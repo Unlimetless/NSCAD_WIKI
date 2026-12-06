@@ -1,0 +1,69 @@
+// NSCAD 2D CAD Kernel - circle and circle hits decided by distances
+// The squared half chord was compared with GEOMETRIC_EPS, so two
+// hits up to 2 mm apart were reported as one point. Now they are one point
+// only when they are within GEOMETRIC_EPS of each other (D7).
+#include "test_framework.h"
+#include "kernel.h"
+#include <limits>
+
+using namespace nscad::kernel;
+
+TEST_CASE(IntersectCircleCircle_HitsApart_TwoHits) {
+    Point2D i1;
+    Point2D i2;
+    int count = 0;
+    ASSERT_TRUE(Geometry::intersect_circle_circle({0.0, 0.0}, 1.0, {1.9999995, 0.0}, 1.0, i1, i2, count));
+    ASSERT_EQ(count, 2);
+    ASSERT_TRUE(i1.distance_to(i2) > 1e-3);
+    return true;
+}
+
+TEST_CASE(IntersectCircleCircle_Touching_OneHit) {
+    Point2D i1;
+    Point2D i2;
+    int count = 0;
+    ASSERT_TRUE(Geometry::intersect_circle_circle({0.0, 0.0}, 1.0, {2.0, 0.0}, 1.0, i1, i2, count));
+    ASSERT_EQ(count, 1);
+    ASSERT_NEAR(i1.x, 1.0, 1e-12);
+    ASSERT_NEAR(i1.y, 0.0, 1e-12);
+    return true;
+}
+
+TEST_CASE(IntersectCircleCircle_OneInsideTheOtherHasNoHit) {
+    Point2D i1;
+    Point2D i2;
+    int count = 7;
+    ASSERT_FALSE(Geometry::intersect_circle_circle({0.0, 0.0}, 5.0, {1.0, 0.0}, 1.0, i1, i2, count));
+    ASSERT_EQ(count, 0);
+
+    count = 7;
+    ASSERT_FALSE(Geometry::intersect_circle_circle({0.0, 0.0}, -1.0, {3.0, 0.0}, 1.0, i1, i2, count));
+    ASSERT_EQ(count, 0);
+
+    const double nan = std::numeric_limits<double>::quiet_NaN();
+    count = 7;
+    ASSERT_FALSE(Geometry::intersect_circle_circle({0.0, 0.0}, 1.0, {3.0, 0.0}, -1.0, i1, i2, count));
+    ASSERT_EQ(count, 0);
+    count = 7;
+    ASSERT_FALSE(Geometry::intersect_circle_circle({0.0, 0.0}, nan, {3.0, 0.0}, 1.0, i1, i2, count));
+    ASSERT_EQ(count, 0);
+    count = 7;
+    ASSERT_FALSE(Geometry::intersect_circle_circle({0.0, 0.0}, 1.0, {3.0, 0.0}, nan, i1, i2, count));
+    ASSERT_EQ(count, 0);
+    return true;
+}
+
+// Radius 1 at x = 0 and x = 4 are 4 apart, farther than 1 + 1.
+// The same center is not two hit points either.
+TEST_CASE(IntersectCircleCircle_ApartOrTheSameCenterHasNoHit) {
+    Point2D i1;
+    Point2D i2;
+    int count = 7;
+    ASSERT_FALSE(Geometry::intersect_circle_circle({0.0, 0.0}, 1.0, {4.0, 0.0}, 1.0, i1, i2, count));
+    ASSERT_EQ(count, 0);
+
+    count = 7;
+    ASSERT_FALSE(Geometry::intersect_circle_circle({0.0, 0.0}, 5.0, {0.0, 0.0}, 3.0, i1, i2, count));
+    ASSERT_EQ(count, 0);
+    return true;
+}

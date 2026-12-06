@@ -1,0 +1,35 @@
+# Build directories
+build/
+build-*/
+build_cmake/
+cmake-build-*/
+bin/
+lib/
+out/
+
+# IDE and Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Distribution artifacts (rebuilt automatically by build.sh / build.ps1)
+dist/
+
+# Archived source backups (kept locally for reference; not for version control)
+*.v0.3.2
+*.backup
+*.bak
+
+# CMake generated files
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+Makefile
+compile_commands.json
+CTestTestfile.cmake
+
+# Clangd / LSP cache
+.cache/

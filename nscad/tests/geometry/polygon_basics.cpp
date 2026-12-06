@@ -1,0 +1,100 @@
+#include "test_framework.h"
+#include "kernel.h"
+#include <limits>
+
+using namespace nscad::kernel;
+
+TEST_CASE(Polygon_ShoelaceAreaAndPerimeter) {
+    // 10x20 Rectangle (CCW)
+    Polygon2D rect{{0.0, 0.0}, {10.0, 0.0}, {10.0, 20.0}, {0.0, 20.0}};
+
+    ASSERT_TRUE(rect.is_ccw());
+    ASSERT_NEAR(rect.signed_area(), 200.0, 1e-9);
+    ASSERT_NEAR(rect.area(), 200.0, 1e-9);
+    ASSERT_NEAR(rect.perimeter(), 60.0, 1e-9);
+
+    Point2D c = rect.centroid();
+    ASSERT_NEAR(c.x, 5.0, 1e-9);
+    ASSERT_NEAR(c.y, 10.0, 1e-9);
+
+    // L-Shaped Polygon (CCW)
+    // (0,0) -> (10,0) -> (10,5) -> (5,5) -> (5,10) -> (0,10)
+    // Area: 10x5 (bottom) + 5x5 (top) = 50 + 25 = 75
+    Polygon2D l_poly{{0.0, 0.0}, {10.0, 0.0}, {10.0, 5.0}, {5.0, 5.0}, {5.0, 10.0}, {0.0, 10.0}};
+    ASSERT_TRUE(l_poly.is_ccw());
+    ASSERT_NEAR(l_poly.area(), 75.0, 1e-9);
+    ASSERT_NEAR(l_poly.perimeter(), 10.0 + 5.0 + 5.0 + 5.0 + 5.0 + 10.0, 1e-9); // 40
+
+    return true;
+}
+
+TEST_CASE(Polygon_OrientationAndEnsureCCW) {
+    // Clockwise triangle (0,0) -> (0,10) -> (10,0)
+    Polygon2D cw_tri{{0.0, 0.0}, {0.0, 10.0}, {10.0, 0.0}};
+
+    ASSERT_FALSE(cw_tri.is_ccw());
+    ASSERT_NEAR(cw_tri.signed_area(), -50.0, 1e-9);
+    ASSERT_NEAR(cw_tri.area(), 50.0, 1e-9);
+
+    cw_tri.ensure_ccw();
+    ASSERT_TRUE(cw_tri.is_ccw());
+    ASSERT_NEAR(cw_tri.signed_area(), 50.0, 1e-9);
+
+    return true;
+}
+
+TEST_CASE(Polygon_PointInPolygonContainment) {
+    Polygon2D poly{{0.0, 0.0}, {20.0, 0.0}, {20.0, 20.0}, {0.0, 20.0}};
+
+    // Inside points
+    ASSERT_TRUE(poly.contains_point(Point2D{10.0, 10.0}));
+    ASSERT_TRUE(poly.contains_point(Point2D{1.0, 1.0}));
+    ASSERT_TRUE(poly.contains_point(Point2D{19.0, 19.0}));
+
+    // Outside points
+    ASSERT_FALSE(poly.contains_point(Point2D{-1.0, 10.0}));
+    ASSERT_FALSE(poly.contains_point(Point2D{25.0, 10.0}));
+    ASSERT_FALSE(poly.contains_point(Point2D{10.0, -5.0}));
+    ASSERT_FALSE(poly.contains_point(Point2D{10.0, 25.0}));
+
+    // Boundary points
+    ASSERT_TRUE(poly.contains_point(Point2D{0.0, 10.0}));
+    ASSERT_TRUE(poly.contains_point(Point2D{10.0, 0.0}));
+    ASSERT_TRUE(poly.contains_point(Point2D{20.0, 20.0})); // vertex
+
+    return true;
+}
+
+TEST_CASE(Polygon_AreaAndCentroidAtLargeOffsets) {
+    // 30 x 40 polygon located at 8-digit coordinates (45M, 5M).
+    // Translation-invariant formulas keep full precision here (the old
+    // absolute shoelace lost ~0.1 m^2 accuracy at this offset).
+    Polygon2D polygon{{45'000'000.0, 5'000'000.0},
+                      {45'000'030.0, 5'000'000.0},
+                      {45'000'030.0, 5'000'040.0},
+                      {45'000'000.0, 5'000'040.0}};
+    ASSERT_NEAR(polygon.area(), 1200.0, 1e-3);
+    ASSERT_TRUE(polygon.is_ccw());
+
+    const Point2D c = polygon.centroid();
+    ASSERT_NEAR(c.x, 45'000'015.0, 1e-3);
+    ASSERT_NEAR(c.y, 5'000'020.0, 1e-3);
+
+    return true;
+}
+
+TEST_CASE(Polygon_AFlatRingAveragesItsVertices) {
+    Polygon2D flat{{0.0, 0.0}, {5.0, 0.0}, {10.0, 0.0}};
+    ASSERT_NEAR(flat.area(), 0.0, 1e-12);
+    const Point2D middle = flat.centroid();
+    ASSERT_NEAR(middle.x, 5.0, 1e-9);
+    ASSERT_NEAR(middle.y, 0.0, 1e-9);
+    ASSERT_NEAR(flat.perimeter(), 20.0, 1e-9);
+
+    Polygon2D square{{0.0, 0.0}, {10.0, 0.0}, {10.0, 10.0}, {0.0, 10.0}};
+    const double nan = std::numeric_limits<double>::quiet_NaN();
+    ASSERT_FALSE(square.contains_point({nan, 5.0}));
+    ASSERT_TRUE(square.contains_point({5.0, 0.0}));
+    ASSERT_FALSE(square.contains_point({20.0, 5.0}));
+    return true;
+}

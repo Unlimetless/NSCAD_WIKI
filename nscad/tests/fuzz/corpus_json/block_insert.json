@@ -1,0 +1,120 @@
+{
+  "format": "nscad",
+  "version": "0.7.0",
+  "next_id": 2,
+  "layers": [
+    {
+      "name": "0",
+      "color_rgb": 16777215,
+      "line_weight": 0.25,
+      "line_type": "CONTINUOUS",
+      "visible": true,
+      "locked": false,
+      "frozen": false,
+      "plottable": true,
+      "transparency": 0.0
+    },
+    {
+      "name": "LINE",
+      "color_rgb": 16711935,
+      "line_weight": 0.35,
+      "line_type": "CONTINUOUS",
+      "visible": true,
+      "locked": false,
+      "frozen": false,
+      "plottable": true,
+      "transparency": 0.0
+    }
+  ],
+  "linetypes": [
+    {
+      "name": "CONTINUOUS",
+      "description": "Solid line",
+      "pattern": []
+    },
+    {
+      "name": "DASHED",
+      "description": "Dashed __ __ __ __",
+      "pattern": [12.7, -6.35]
+    },
+    {
+      "name": "HIDDEN",
+      "description": "Hidden _ _ _ _ _ _",
+      "pattern": [6.35, -3.175]
+    },
+    {
+      "name": "CENTER",
+      "description": "Center ____ _ ____ _",
+      "pattern": [31.75, -6.35, 6.35, -6.35]
+    },
+    {
+      "name": "PHANTOM",
+      "description": "Phantom ______ _ _ ______",
+      "pattern": [31.75, -6.35, 6.35, -6.35, 6.35, -6.35]
+    },
+    {
+      "name": "DOT",
+      "description": "Dot . . . . . . . .",
+      "pattern": [0.0, -6.35]
+    }
+  ],
+  "text_styles": [
+    {
+      "name": "STANDARD",
+      "font_family": "Arial",
+      "fixed_height": 0.0,
+      "width_factor": 1.0,
+      "oblique_angle_rad": 0.0,
+      "is_vertical": false,
+      "is_backwards": false,
+      "is_upside_down": false
+    }
+  ],
+  "dim_styles": [
+    {
+      "name": "STANDARD",
+      "text_height": 0.6,
+      "text_gap": 0.15,
+      "extension_offset": 0.1,
+      "extension_overshoot": 0.25,
+      "tick_size": 0.2,
+      "tier_spacing": 1.5,
+      "precision": 2,
+      "unit_suffix": "",
+      "layer": "0"
+    }
+  ],
+  "blocks": [
+    {
+      "name": "OPEN",
+      "description": "",
+      "base_point": [0.0, 0.0],
+      "entities": [
+        {
+          "id": 0,
+          "type": "Line",
+          "layer": "LINE",
+          "color_rgb": 4294967295,
+          "line_weight": -1.0,
+          "line_type": "BYLAYER",
+          "start_pt": [0.0, 0.0],
+          "end_pt": [1.0, 0.0]
+        }
+      ]
+    }
+  ],
+  "entities": [
+    {
+      "id": 1,
+      "type": "Insert",
+      "layer": "LINE",
+      "color_rgb": 4294967295,
+      "line_weight": -1.0,
+      "line_type": "BYLAYER",
+      "block_name": "OPEN",
+      "insert": [2.0, 2.0],
+      "scale": [1.0, 1.0],
+      "rotation": 0.0
+    }
+  ]
+}

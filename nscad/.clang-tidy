@@ -1,0 +1,22 @@
+# clang-tidy configuration for nscad-kernel.
+# Gate: every check below must report zero findings on src/ and include/.
+#
+# Disabled checks and options, with rationale:
+# - bugprone-easily-swappable-parameters: flags conventional geometry
+#   signatures such as (center, radius, start_angle, end_angle). Fixing
+#   them would need strong types in the public API and break consumers.
+#   Argument order is covered by tests instead.
+# - bugprone-signed-bitwise.IgnorePositiveIntegerLiterals: flag masks
+#   like (1u << 3) and literal masks like 0xE0 are positive literals and
+#   cannot be negative; real signed operands are still reported.
+Checks: >
+  -*,
+  bugprone-*,
+  cert-*,
+  clang-analyzer-*,
+  -bugprone-easily-swappable-parameters
+WarningsAsErrors: '*'
+HeaderFilterRegex: '.*/(src|include)/.*'
+CheckOptions:
+  - key: bugprone-signed-bitwise.IgnorePositiveIntegerLiterals
+    value: true

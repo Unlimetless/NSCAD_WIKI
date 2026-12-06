@@ -1,0 +1,182 @@
+// Polygon.cpp - Core Polygon2D measurements, winding, containment, and bounds.
+//
+// Public entry points:
+//   Polygon2D::signed_area     - signed area via translation-invariant shoelace
+//   Polygon2D::area            - non-negative area
+//   Polygon2D::is_ccw          - true when signed area is positive
+//   Polygon2D::ensure_ccw      - reverses vertices if signed area is negative
+//   Polygon2D::centroid        - area-weighted centroid (or vertex average if zero-area)
+//   Polygon2D::perimeter       - closed boundary length
+//   Polygon2D::contains_point  - ray-casting and boundary containment test
+//   Polygon2D::bounds          - axis-aligned bounding box
+//
+// Internal steps / helpers (in file order):
+//   internal::all_finite       - true when every vertex coordinate is finite
+//   raw_signed_area            - translation-invariant shoelace formula
+//
+// Shared with: PolygonValidate.cpp via src/internal/polygon_internal.hpp
+// Tests: tests/geometry/polygon_basics.cpp, tests/input_gate/polygon_validation.cpp
+// Contract: returns 0.0 / false / empty bounds on degenerate or non-finite input.
+#include "nscad/geometry.hpp"
+#include "nscad/policy.hpp"
+#include "internal/polygon_internal.hpp"
+#include <algorithm>
+#include <cmath>
+#include <cstddef>
+#include <limits>
+#include <utility>
+
+namespace nscad::kernel {
+
+namespace internal {
+
+// True when every vertex coordinate is finite (no NaN/Inf).
+bool all_finite(const std::vector<Point2D>& pts) noexcept {
+    for (const auto& p : pts) {
+        if (!std::isfinite(p.x) || !std::isfinite(p.y)) {
+            return false;
+        }
+    }
+    return true;
+}
+
+} // namespace internal
+
+namespace {
+
+// Translation-invariant shoelace (fan around vertex 0): subtracting
+// the anchor keeps intermediate magnitudes at the polygon EXTENT scale, so
+// accuracy is preserved even at large coordinate magnitudes.
+double raw_signed_area(const std::vector<Point2D>& pts) noexcept {
+    const std::size_t n = pts.size();
+    if (n < 3) {
+        return 0.0;
+    }
+    const Point2D& o = pts[0];
+    double sum = 0.0;
+    for (std::size_t i = 1; i + 1 < n; ++i) {
+        sum += (pts[i] - o).cross(pts[i + 1] - o);
+    }
+    return 0.5 * sum;
+}
+
+} // namespace
+
+double Polygon2D::signed_area() const noexcept {
+    // Safe value 0 for a non-finite vertex or fewer than 3 vertices.
+    if (vertices.size() < 3 || !internal::all_finite(vertices)) {
+        return 0.0;
+    }
+    return raw_signed_area(vertices);
+}
+
+double Polygon2D::area() const noexcept {
+    // signed_area() already reports the safe value 0.
+    return std::abs(signed_area());
+}
+
+bool Polygon2D::is_ccw() const noexcept {
+    return signed_area() > policy::GEOMETRIC_EPS;
+}
+
+void Polygon2D::ensure_ccw() noexcept {
+    if (signed_area() < -policy::GEOMETRIC_EPS) {
+        std::reverse(vertices.begin(), vertices.end());
+    }
+}
+
+Point2D Polygon2D::centroid() const noexcept {
+    const size_t n = vertices.size();
+    // Safe value {0,0} for a non-finite vertex or fewer than 3
+    // vertices.
+    if (n < 3 || !internal::all_finite(vertices)) {
+        return {0.0, 0.0};
+    }
+
+    const double sa = signed_area();
+    if (policy::is_zero(sa)) {
+        // Degenerate polygon, return vertex average
+        Point2D sum{0.0, 0.0};
+        for (const auto& v : vertices) {
+            sum += v;
+        }
+        return sum / static_cast<double>(n);
+    }
+
+    // Translation-invariant centroid (relative to anchor vertex 0) - keeps
+    // full precision at 8-digit coordinate magnitudes.
+    const Point2D& o = vertices[0];
+    double cx = 0.0;
+    double cy = 0.0;
+    for (size_t i = 0; i < n; ++i) {
+        const size_t next = (i + 1) % n;
+        const Point2D u1 = vertices[i] - o;
+        const Point2D u2 = vertices[next] - o;
+        const double factor = u1.cross(u2);
+        cx += (u1.x + u2.x) * factor;
+        cy += (u1.y + u2.y) * factor;
+    }
+
+    const double denom = 6.0 * sa;
+    return o + Point2D{cx / denom, cy / denom};
+}
+
+double Polygon2D::perimeter() const noexcept {
+    const size_t n = vertices.size();
+    // Safe value 0 for a non-finite vertex or fewer than 3 vertices.
+    if (n < 3 || !internal::all_finite(vertices)) {
+        return 0.0;
+    }
+
+    double total = 0.0;
+    for (size_t i = 0; i < n; ++i) {
+        const size_t next = (i + 1) % n;
+        total += vertices[i].distance_to(vertices[next]);
+    }
+    return total;
+}
+
+bool Polygon2D::contains_point(const Point2D& pt) const noexcept {
+    // An invalid polygon contains no point.
+    if (validate() != KernelError::None) {
+        return false;
+    }
+    // A non-finite query point is never inside.
+    if (!std::isfinite(pt.x) || !std::isfinite(pt.y)) {
+        return false;
+    }
+    const size_t n = vertices.size();
+    if (n < 3) {
+        return false;
+    }
+
+    bool inside = false;
+    for (size_t i = 0, j = n - 1; i < n; j = i++) {
+        // Boundary check (1 um geometric tolerance)
+        if (Geometry::distance_to_segment(pt, vertices[i], vertices[j]) <= GEOMETRIC_TOLERANCE) {
+            return true;
+        }
+
+        const bool yi_gt = vertices[i].y > pt.y;
+        const bool yj_gt = vertices[j].y > pt.y;
+        if (yi_gt != yj_gt) {
+            const double intersect_x = vertices[j].x +
+                (pt.y - vertices[j].y) * (vertices[i].x - vertices[j].x) / (vertices[i].y - vertices[j].y);
+            if (pt.x < intersect_x) {
+                inside = !inside;
+            }
+        }
+    }
+    return inside;
+}
+
+Bounds2D Polygon2D::bounds() const noexcept {
+    Bounds2D b;
+    for (const auto& v : vertices) {
+        b.expand(v);
+    }
+    return b;
+}
+
+
+} // namespace nscad::kernel

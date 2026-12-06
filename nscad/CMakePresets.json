@@ -1,0 +1,148 @@
+{
+  "version": 3,
+  "configurePresets": [
+    {
+      "name": "default",
+      "displayName": "Default Debug",
+      "description": "Standard Debug build configuration",
+      "binaryDir": "${sourceDir}/build/Debug",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
+        "NSCAD_BUILD_TESTS": "ON"
+      }
+    },
+    {
+      "name": "release",
+      "displayName": "Release Build",
+      "description": "Optimized Release build configuration",
+      "binaryDir": "${sourceDir}/build/Release",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "NSCAD_BUILD_TESTS": "ON"
+      }
+    },
+    {
+      "name": "asan-ubsan",
+      "displayName": "ASAN/UBSAN Debug",
+      "description": "AddressSanitizer and UndefinedBehaviorSanitizer debug build",
+      "binaryDir": "${sourceDir}/build/asan",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "NSCAD_ENABLE_SANITIZERS": "ON",
+        "NSCAD_BUILD_TESTS": "ON"
+      }
+    },
+    {
+      "name": "windows-msvc",
+      "displayName": "Windows MSVC",
+      "description": "Windows MSVC build preset",
+      "generator": "Visual Studio 17 2022",
+      "architecture": "x64",
+      "binaryDir": "${sourceDir}/build/msvc",
+      "cacheVariables": {
+        "NSCAD_BUILD_TESTS": "ON"
+      },
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Windows"
+      }
+    },
+    {
+      "name": "wasm-wasi",
+      "displayName": "WebAssembly (WASI-SDK)",
+      "description": "WebAssembly wasm32-wasi build preset",
+      "binaryDir": "${sourceDir}/build/wasm",
+      "cacheVariables": {
+        "CMAKE_TOOLCHAIN_FILE": "$env{HOME}/.wasi-sdk/share/cmake/wasi-sdk.cmake",
+        "WASI_SDK_PREFIX": "$env{HOME}/.wasi-sdk",
+        "CMAKE_BUILD_TYPE": "Release",
+        "NSCAD_BUILD_TESTS": "OFF"
+      }
+    },
+    {
+      "name": "wasm-emscripten",
+      "displayName": "WebAssembly (Emscripten)",
+      "description": "WebAssembly wasm32-emscripten build preset using the local emsdk installation (requires the EMSDK environment variable)",
+      "binaryDir": "${sourceDir}/build/wasm-emscripten",
+      "cacheVariables": {
+        "CMAKE_TOOLCHAIN_FILE": "$env{EMSDK}/upstream/emscripten/cmake/Modules/Platform/Emscripten.cmake",
+        "CMAKE_CROSSCOMPILING_EMULATOR": "node",
+        "CMAKE_BUILD_TYPE": "Release",
+        "NSCAD_BUILD_TESTS": "ON"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "default",
+      "configurePreset": "default"
+    },
+    {
+      "name": "release",
+      "configurePreset": "release"
+    },
+    {
+      "name": "asan-ubsan",
+      "configurePreset": "asan-ubsan"
+    },
+    {
+      "name": "windows-msvc-debug",
+      "configurePreset": "windows-msvc",
+      "configuration": "Debug"
+    },
+    {
+      "name": "windows-msvc-release",
+      "configurePreset": "windows-msvc",
+      "configuration": "Release"
+    },
+    {
+      "name": "wasm-wasi",
+      "configurePreset": "wasm-wasi"
+    },
+    {
+      "name": "wasm-emscripten",
+      "configurePreset": "wasm-emscripten"
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "default",
+      "configurePreset": "default",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "release",
+      "configurePreset": "release",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "asan-ubsan",
+      "configurePreset": "asan-ubsan",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "windows-msvc-release",
+      "configurePreset": "windows-msvc",
+      "configuration": "Release",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "wasm-emscripten",
+      "configurePreset": "wasm-emscripten",
+      "output": {
+        "outputOnFailure": true
+      }
+    }
+  ]
+}
+

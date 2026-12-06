@@ -1,0 +1,239 @@
+// Tests for src/edit/EditTrim.cpp.
+#include "test_framework.h"
+#include "kernel.h"
+#include <limits>
+#include <vector>
+
+using namespace nscad::kernel;
+
+TEST_CASE(Edit_TrimLineToCutter) {
+    CadDatabase db;
+    const uint64_t target = db.add_line({0.0, 0.0}, {10.0, 0.0});
+    const uint64_t cutter = db.add_line({6.0, -5.0}, {6.0, 5.0});
+    ASSERT_TRUE(db.trim_entity(target, {cutter}, {9.0, 0.0}));
+    const CadEntity* line = db.get_entity(target);
+    ASSERT_TRUE(line != nullptr);
+    ASSERT_NEAR(line->start_pt().x, 0.0, 1e-6);
+    ASSERT_NEAR(line->end_pt().x, 6.0, 1e-6);
+    ASSERT_NEAR(line->end_pt().y, 0.0, 1e-6);
+    return true;
+}
+
+TEST_CASE(Edit_ExtendLineToCutter) {
+    CadDatabase db;
+    const uint64_t target = db.add_line({0.0, 0.0}, {4.0, 0.0});
+    const uint64_t cutter = db.add_line({8.0, -5.0}, {8.0, 5.0});
+    ASSERT_TRUE(db.extend_entity(target, {cutter}, {4.0, 0.0}));
+    const CadEntity* line = db.get_entity(target);
+    ASSERT_TRUE(line != nullptr);
+    ASSERT_NEAR(line->end_pt().x, 8.0, 1e-6);
+    ASSERT_NEAR(line->end_pt().y, 0.0, 1e-6);
+    ASSERT_NEAR(line->start_pt().x, 0.0, 1e-6);
+    return true;
+}
+
+TEST_CASE(Edit_TrimCircleBecomesTheArcThatMissesThePick) {
+    CadDatabase db;
+    const uint64_t circle = db.add_circle({0.0, 0.0}, 5.0);
+    const uint64_t upright = db.add_line({0.0, -6.0}, {0.0, 6.0});
+    const uint64_t flat = db.add_line({-6.0, 0.0}, {6.0, 0.0});
+    ASSERT_TRUE(circle > 0 && upright > 0 && flat > 0);
+    ASSERT_TRUE(db.trim_entity(circle, {upright, flat}, {3.0, 3.0}));
+    const CadEntity* arc = db.get_entity(circle);
+    ASSERT_TRUE(arc != nullptr);
+    ASSERT_EQ(arc->type(), EntityType::Arc);
+    ASSERT_NEAR(arc->center_pt().x, 0.0, 1e-9);
+    ASSERT_NEAR(arc->radius(), 5.0, 1e-9);
+    ASSERT_NEAR(arc->start_angle(), PI * 0.5, 1e-9);
+    ASSERT_NEAR(arc->end_angle(), PI * 2.0, 1e-9);
+    return true;
+}
+
+TEST_CASE(Edit_TrimArcDropsTheSideThatHoldsThePick) {
+    CadDatabase db;
+    const uint64_t arc = db.add_arc({0.0, 0.0}, 10.0, 0.0, PI * 0.5);
+    const uint64_t cutter = db.add_line({5.0, -2.0}, {5.0, 12.0});
+    const double pick_ang = PI / 18.0;
+    ASSERT_TRUE(arc > 0 && cutter > 0);
+    ASSERT_TRUE(db.trim_entity(arc, {cutter}, {10.0 * std::cos(pick_ang), 10.0 * std::sin(pick_ang)}));
+    const CadEntity* kept = db.get_entity(arc);
+    ASSERT_TRUE(kept != nullptr);
+    ASSERT_NEAR(kept->radius(), 10.0, 1e-9);
+    ASSERT_NEAR(kept->start_angle(), PI / 3.0, 1e-9);
+    ASSERT_NEAR(kept->end_angle(), PI * 0.5, 1e-9);
+    return true;
+}
+
+TEST_CASE(Edit_TrimBetweenTwoHitsKeepsBothOuterPieces) {
+    CadDatabase db;
+    const uint64_t target = db.add_line({0.0, 0.0}, {10.0, 0.0});
+    const uint64_t cutter = db.add_circle({5.0, 0.0}, 2.0);
+    ASSERT_TRUE(target > 0 && cutter > 0);
+    ASSERT_TRUE(db.trim_entity(target, {cutter}, {5.0, 0.0}));
+    const CadEntity* kept = db.get_entity(target);
+    ASSERT_TRUE(kept != nullptr);
+    ASSERT_NEAR(kept->start_pt().x, 7.0, 1e-9);
+    ASSERT_NEAR(kept->start_pt().y, 0.0, 1e-9);
+    ASSERT_NEAR(kept->end_pt().x, 10.0, 1e-9);
+    bool other = false;
+    for (const CadEntity& ent : db.entities()) {
+        if (ent.id == target || ent.id == cutter) continue;
+        if (ent.type() == EntityType::Line &&
+            ent.start_pt().nearly_equals({0.0, 0.0}, 1e-9) &&
+            ent.end_pt().nearly_equals({3.0, 0.0}, 1e-9)) {
+            other = true;
+        }
+    }
+    ASSERT_TRUE(other);
+    return true;
+}
+
+TEST_CASE(Edit_ExtendPolylineGrowsTheNearerEnd) {
+    CadDatabase db;
+    const uint64_t poly = db.add_polyline({{0.0, 0.0}, {4.0, 0.0}, {4.0, 3.0}});
+    const uint64_t back = db.add_line({-3.0, -5.0}, {-3.0, 5.0});
+    ASSERT_TRUE(poly > 0 && back > 0);
+    ASSERT_TRUE(db.extend_entity(poly, {back}, {0.0, 0.0}));
+    const CadEntity* grown = db.get_entity(poly);
+    ASSERT_TRUE(grown != nullptr);
+    ASSERT_EQ(grown->points().size(), std::size_t{3});
+    ASSERT_NEAR(grown->points()[0].x, -3.0, 1e-9);
+    ASSERT_NEAR(grown->points()[0].y, 0.0, 1e-9);
+    ASSERT_NEAR(grown->points()[1].x, 4.0, 1e-9);
+    ASSERT_NEAR(grown->points()[2].y, 3.0, 1e-9);
+
+    const uint64_t line = db.add_line({2.0, 0.0}, {6.0, 0.0});
+    const uint64_t stop = db.add_line({0.0, -2.0}, {0.0, 2.0});
+    ASSERT_TRUE(line > 0 && stop > 0);
+    ASSERT_TRUE(db.extend_entity(line, {stop}, {2.0, 0.0}));
+    ASSERT_NEAR(db.get_entity(line)->start_pt().x, 0.0, 1e-9);
+    ASSERT_NEAR(db.get_entity(line)->end_pt().x, 6.0, 1e-9);
+    return true;
+}
+
+TEST_CASE(Edit_TrimLineByAnArcKeepsBothOuterPieces) {
+    CadDatabase db;
+    const uint64_t target = db.add_line({0.0, 0.0}, {10.0, 0.0});
+    const uint64_t arc = db.add_arc({5.0, 0.0}, 2.0, -0.5, PI + 0.5);
+    ASSERT_TRUE(target > 0 && arc > 0);
+    ASSERT_TRUE(db.trim_entity(target, {arc}, {5.0, 0.0}));
+    const CadEntity* kept = db.get_entity(target);
+    ASSERT_TRUE(kept != nullptr);
+    ASSERT_NEAR(kept->start_pt().x, 7.0, 1e-9);
+    ASSERT_NEAR(kept->start_pt().y, 0.0, 1e-9);
+    ASSERT_NEAR(kept->end_pt().x, 10.0, 1e-9);
+    bool other = false;
+    for (const CadEntity& ent : db.entities()) {
+        if (ent.id == target || ent.id == arc) continue;
+        if (ent.type() == EntityType::Line &&
+            ent.start_pt().nearly_equals({0.0, 0.0}, 1e-9) &&
+            ent.end_pt().nearly_equals({3.0, 0.0}, 1e-9)) {
+            other = true;
+        }
+    }
+    ASSERT_TRUE(other);
+    return true;
+}
+
+TEST_CASE(Edit_ExtendGrowsTheFarEnd) {
+    CadDatabase db;
+    const uint64_t line = db.add_line({2.0, 0.0}, {6.0, 0.0});
+    const uint64_t upright = db.add_line({10.0, -2.0}, {10.0, 2.0});
+    ASSERT_TRUE(line > 0 && upright > 0);
+    ASSERT_TRUE(db.extend_entity(line, {upright}, {6.0, 0.0}));
+    ASSERT_NEAR(db.get_entity(line)->start_pt().x, 2.0, 1e-9);
+    ASSERT_NEAR(db.get_entity(line)->end_pt().x, 10.0, 1e-9);
+    ASSERT_NEAR(db.get_entity(line)->end_pt().y, 0.0, 1e-9);
+
+    const uint64_t poly = db.add_polyline({{0.0, 0.0}, {4.0, 0.0}, {4.0, 3.0}});
+    const uint64_t flat = db.add_line({-2.0, 7.0}, {8.0, 7.0});
+    ASSERT_TRUE(poly > 0 && flat > 0);
+    ASSERT_TRUE(db.extend_entity(poly, {flat}, {4.0, 3.0}));
+    const CadEntity* grown = db.get_entity(poly);
+    ASSERT_TRUE(grown != nullptr);
+    ASSERT_EQ(grown->points().size(), std::size_t{3});
+    ASSERT_NEAR(grown->points()[0].x, 0.0, 1e-9);
+    ASSERT_NEAR(grown->points()[1].y, 0.0, 1e-9);
+    ASSERT_NEAR(grown->points()[2].x, 4.0, 1e-9);
+    ASSERT_NEAR(grown->points()[2].y, 7.0, 1e-9);
+    return true;
+}
+
+TEST_CASE(Edit_APickOnTheCenterAndAnEllipseLeaveTheLine) {
+    CadDatabase db;
+    const uint64_t circle = db.add_circle({0.0, 0.0}, 5.0);
+    const uint64_t cutter = db.add_line({0.0, -10.0}, {0.0, 10.0});
+    ASSERT_TRUE(circle > 0 && cutter > 0);
+    ASSERT_FALSE(db.trim_entity(circle, {cutter}, {0.0, 0.0}));
+    ASSERT_EQ(db.last_error(), KernelError::NoIntersection);
+    ASSERT_TRUE(db.get_entity(circle)->type() == EntityType::Circle);
+    ASSERT_NEAR(db.get_entity(circle)->radius(), 5.0, 1e-9);
+
+    const uint64_t line = db.add_line({0.0, 0.0}, {10.0, 0.0});
+    const uint64_t oval = db.add_ellipse({5.0, 0.0}, {2.0, 0.0}, 0.5);
+    ASSERT_TRUE(line > 0 && oval > 0);
+    ASSERT_FALSE(db.trim_entity(line, {oval}, {5.0, 0.0}));
+    ASSERT_EQ(db.last_error(), KernelError::NoIntersection);
+    ASSERT_NEAR(db.get_entity(line)->end_pt().x, 10.0, 1e-9);
+    ASSERT_NEAR(db.get_entity(oval)->axis_ratio(), 0.5, 1e-9);
+    return true;
+}
+
+TEST_CASE(Edit_ExtendRefusesAMissingIdAndAPickPastTheNumbers) {
+    CadDatabase db;
+    ASSERT_FALSE(db.extend_entity(99, {}, {1.0, 0.0}));
+    ASSERT_EQ(db.last_error(), KernelError::UnknownEntity);
+
+    const uint64_t line = db.add_line({0.0, 0.0}, {10.0, 0.0});
+    ASSERT_TRUE(line > 0);
+    ASSERT_FALSE(db.extend_entity(line, {}, {std::numeric_limits<double>::quiet_NaN(), 0.0}));
+    ASSERT_EQ(db.last_error(), KernelError::InvalidCoordinates);
+    ASSERT_NEAR(db.get_entity(line)->end_pt().x, 10.0, 1e-9);
+    return true;
+}
+
+TEST_CASE(Edit_TheNearerCutterWinsAndAZeroEndStays) {
+    CadDatabase db;
+    const uint64_t line = db.add_line({0.0, 0.0}, {10.0, 0.0});
+    const uint64_t far = db.add_line({-4.0, -5.0}, {-4.0, 5.0});
+    const uint64_t near = db.add_line({-1.0, -5.0}, {-1.0, 5.0});
+    ASSERT_TRUE(line > 0 && far > 0 && near > 0);
+    ASSERT_TRUE(db.extend_entity(line, {far, near}, {1.0, 0.0}));
+    ASSERT_NEAR(db.get_entity(line)->start_pt().x, -1.0, 1e-9);
+    ASSERT_NEAR(db.get_entity(line)->start_pt().y, 0.0, 1e-9);
+    ASSERT_NEAR(db.get_entity(line)->end_pt().x, 10.0, 1e-9);
+
+    const uint64_t flat = db.add_polyline({{0.0, 0.0}, {10.0, 0.0}, {10.0, 0.0}});
+    ASSERT_TRUE(flat > 0);
+    ASSERT_FALSE(db.extend_entity(flat, {near}, {10.0, 0.0}));
+    ASSERT_EQ(db.last_error(), KernelError::DegeneratePolyline);
+    ASSERT_EQ(db.get_entity(flat)->points().size(), std::size_t{3});
+    ASSERT_NEAR(db.get_entity(flat)->points()[0].x, 0.0, 1e-9);
+    ASSERT_NEAR(db.get_entity(flat)->points()[2].x, 10.0, 1e-9);
+    ASSERT_NEAR(db.get_entity(flat)->points()[2].y, 0.0, 1e-9);
+    return true;
+}
+
+TEST_CASE(Edit_TheNearerFarCutterWinsAndAZeroChamferStays) {
+    CadDatabase db;
+    const uint64_t line = db.add_line({0.0, 0.0}, {10.0, 0.0});
+    const uint64_t far = db.add_line({16.0, -5.0}, {16.0, 5.0});
+    const uint64_t near = db.add_line({12.0, -5.0}, {12.0, 5.0});
+    ASSERT_TRUE(line > 0 && far > 0 && near > 0);
+    ASSERT_TRUE(db.extend_entity(line, {far, near}, {9.0, 0.0}));
+    ASSERT_NEAR(db.get_entity(line)->start_pt().x, 0.0, 1e-9);
+    ASSERT_NEAR(db.get_entity(line)->end_pt().x, 12.0, 1e-9);
+    ASSERT_NEAR(db.get_entity(line)->end_pt().y, 0.0, 1e-9);
+
+    const uint64_t east = db.add_line({0.0, 0.0}, {10.0, 0.0});
+    const uint64_t north = db.add_line({0.0, 0.0}, {0.0, 10.0});
+    ASSERT_TRUE(east > 0 && north > 0);
+    const double nan = std::numeric_limits<double>::quiet_NaN();
+    ASSERT_EQ(db.chamfer_lines(east, north, 2.0, 0.0), std::uint64_t{0});
+    ASSERT_EQ(db.last_error(), KernelError::InvalidCoordinates);
+    ASSERT_EQ(db.chamfer_lines(east, north, 2.0, nan), std::uint64_t{0});
+    ASSERT_EQ(db.last_error(), KernelError::InvalidCoordinates);
+    ASSERT_NEAR(db.get_entity(east)->end_pt().x, 10.0, 1e-9);
+    ASSERT_NEAR(db.get_entity(north)->end_pt().y, 10.0, 1e-9);
+    return true;
+}

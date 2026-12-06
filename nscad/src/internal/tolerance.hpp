@@ -1,0 +1,53 @@
+// NSCAD 2D CAD Kernel - tolerance rules derived from the one distance
+// tolerance, policy::GEOMETRIC_EPS (1e-6, the same-point distance).
+//
+// A parameter t on a segment of length L is a distance only once
+// it is multiplied by L: a fixed tolerance on t (1e-6) was 1 cm on a 10 km
+// segment and 10 nm on a 1 cm line. Each rule below is the same-point rule
+// applied to t L. Kernel-only, so it is compiled with the kernel flags.
+#pragma once
+
+#include "nscad/policy.hpp"
+#include <algorithm>
+#include <cmath>
+
+namespace nscad::kernel::detail {
+
+// t is more than GEOMETRIC_EPS away from both ends of the segment.
+[[nodiscard]] inline bool param_inside(double t, double len) noexcept {
+    return t * len > policy::GEOMETRIC_EPS && (1.0 - t) * len > policy::GEOMETRIC_EPS;
+}
+
+// t lies more than GEOMETRIC_EPS before the start of the segment.
+[[nodiscard]] inline bool param_before_start(double t, double len) noexcept {
+    return -t * len > policy::GEOMETRIC_EPS;
+}
+
+// t lies more than GEOMETRIC_EPS beyond the end of the segment.
+[[nodiscard]] inline bool param_after_end(double t, double len) noexcept {
+    return (t - 1.0) * len > policy::GEOMETRIC_EPS;
+}
+
+// s is on the segment, or beyond an end by at most GEOMETRIC_EPS.
+[[nodiscard]] inline bool param_on_segment(double s, double len) noexcept {
+    return -s * len <= policy::GEOMETRIC_EPS && (s - 1.0) * len <= policy::GEOMETRIC_EPS;
+}
+
+// t1 and t2 on one segment name the same point.
+[[nodiscard]] inline bool same_param(double t1, double t2, double len) noexcept {
+    return std::abs(t1 - t2) * len <= policy::GEOMETRIC_EPS;
+}
+
+// On an arc of radius r an angle is a distance once multiplied by
+// r: two directions closer than this name the same point on the arc.
+[[nodiscard]] inline double arc_angle_tol(double r) noexcept {
+    return std::max(policy::ANGLE_ABS, policy::GEOMETRIC_EPS / r);
+}
+
+// A length far reaches need when it falls short by at most
+// GEOMETRIC_EPS: the point it falls short of is its end.
+[[nodiscard]] inline bool length_reaches(double far, double need) noexcept {
+    return far >= need - policy::GEOMETRIC_EPS;
+}
+
+} // namespace nscad::kernel::detail
