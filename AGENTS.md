@@ -1,0 +1,90 @@
+---
+type: index
+title: "AGENTS.md — NSCAD LLM Wiki Şeması ve OKF Kuralları"
+description: "Üç katmanlı LLM Wiki mimarisi, Google OKF sayfa kimlik kartı ve Ingest/Query/Lint bakım kuralları."
+resource: "AGENTS.md"
+tags: [schema, okf, llm-wiki, governance]
+authored_by: "setup"
+created: "2026-12-07"
+updated: "2026-12-07"
+source_commit: "8b747d5"
+human_approved: false
+---
+
+# AGENTS.md — NSCAD LLM Wiki Şeması ve OKF Kuralları
+
+Üst dizin: [Ana İndeks](index.md) | Genel Bakış: [Genel Bakış](overview.md) | Günlük: [log.md](log.md) | Açık Sorular: [open-questions.md](open-questions.md)
+
+Bu belge, bu depo kökündeki (`NSCAD_WIKI`) **Karpathy LLM Wiki + Google OKF (Open Knowledge Format) + C++ AST Kod İndeksi** yapısının tek kural dosyasıdır.
+
+---
+
+## 1. Üç Katmanlı Mimari
+
+1. **Katman 1 — Değiştirilmez Gerçek Kaynağı (`nscad/`, `raw/`)**
+   - `nscad/`: C++20 2B CAD geometrik çekirdek kaynak kodu (`include/`, `src/`, `tests/`, `tools/`, `cmake/`).
+   - `raw/`: Dış makaleler (`papers/`), ham notlar (`notes/`) ve görsel ekler (`assets/`).
+   - **Kural**: `raw/` dosyaları üzerine yazılmaz. Wiki kurulumu ve indeksleme işlemlerinde `nscad/` salt-okunurdur.
+
+2. **Katman 2 — OKF Uyumlu Derlenmiş Bilgi Grafiği (`wiki/` ve kök dosyalar)**
+   - `index.md`: Kök katalog (`okf_version: "0.3"`). Tüm sayfaları tek satırlık `description` ile listeler (*progressive disclosure*).
+   - `overview.md`: Wiki'nin amacı, çekirdek özeti ve haritası.
+   - `log.md`: Frontmatter **taşımaz**; kayıtlar silinmez (`no-delete`), en yeni kayıt en üstte olacak şekilde yalnızca `## YYYY-MM-DD` (ISO 8601) başlıkları altında tutulur.
+   - `open-questions.md`: Cevabı bulunamayan sorular ve `scripts/lint_wiki.py --sync-open-questions` çıktısının yazıldığı yer.
+   - `wiki/index/`: Script tarafından üretilen deterministik kod indeksleri (`codebase-inventory`, `symbol-index`, `dependency-graph`, `call-graph`, `tolerance-map`, `math-callsites`, `test-coverage-map`) ve değişmezler matrisi (`invariants-and-contracts`).
+   - `wiki/sources/`: Modül kaynak kartları (`mod-*.md`) ve ileride `raw/` kaynaklarından derlenecek özet sayfalar.
+   - `wiki/entities/`: AST/sembol grafiğinde **2 veya daha fazla modülden** referanslanan somut C++ varlıkları.
+   - `wiki/concepts/`: **2 veya daha fazla modülü** ilgilendiren çekirdek kavramlar.
+   - `wiki/notes/`: Çoklu sayfa sorgu oturumlarından üretilen kalıcı sentezler.
+
+3. **Katman 3 — Deterministik Otomasyon (`scripts/`)**
+   - `scripts/build_index.py`: İzole `/tmp/nscad-index-build` üzerinde CMake + `clang++` AST çalıştırarak `wiki/_generated/codebase_index.json`, `wiki/index/*.md` ve `wiki/sources/mod-*.md` dosyalarını üretir.
+   - `scripts/query_index.py`: `codebase_index.json` üzerinden 0 token ile çağrı zinciri, etki yarıçapı (`--impact`), tolerans (`--tolerance`) ve test kapsamı (`--tests`) sorgular.
+   - `scripts/lint_wiki.py`: OKF şemasını, bağlantıları, yetim sayfaları, kaynak satır atıflarını ve kod tabanı sapmasını (`drift`) denetler. **Hiçbir sayfayı otomatik düzeltmez, yalnızca raporlar.**
+
+---
+
+## 2. Google OKF Sayfa Kimlik Kartı Sözleşmesi
+
+Ayrılmış dosyalar (`index.md` altındaki alt dizin indeksleri ve `log.md`) hariç tüm `wiki/` ve belge sayfaları geçerli YAML frontmatter ile başlar:
+
+```yaml
+---
+type: source | entity | concept | index | note
+title: "Okunabilir Başlık"
+description: "Progressive disclosure için tek cümlelik özet."
+resource: "nscad/..."
+tags: [etiket-1, etiket-2]
+authored_by: "build_index.py"
+created: "YYYY-MM-DD"
+updated: "YYYY-MM-DD"
+source_commit: "<nscad git short hash>"
+human_approved: false
+---
+```
+
+- **İnsan Onayı Kuralı (`human_approved`)**: Scriptler ve ajanlar yeni/otomatik sayfalarda her zaman `human_approved: false` yazar; yalnızca insan onaylayıp `human_approved: true` yapabilir. Bir sayfanın frontmatter'ında `human_approved: true` varsa script veya ajan o sayfanın üzerine yazmaz.
+- **Deterministik Tarih Kuralı**: Otomatik üretilen sayfalarda `updated` ve `source_commit` değerleri sistem saatinden değil `git log -1 -- nscad` çıktısından alınır; böylece aynı makine ve toolchain'de art arda çalıştırmalar **0 byte fark** verir.
+- **Otomatik Blok Koruması**: `wiki/sources/mod-*.md` dosyalarındaki `<!-- AUTO-GENERATED:START -->` ve `<!-- AUTO-GENERATED:END -->` işaretçileri arasındaki içerik `build_index.py` tarafından güncellenir; işaretçilerin altındaki `## Sentez` notları korunur.
+
+---
+
+## 3. Zorunlu Kaynak Atıfları ve Link Biçimi
+
+- `wiki/sources/`, `wiki/entities/` ve `wiki/concepts/` altındaki **Ana İddialar** maddelerinde her iddia `sembol + nscad/<yol>:<satır>` biçiminde doğrulanabilir kaynak referansı taşır. Kaynağı olmayan iddia cümlesi eklenmez.
+- Tüm iç bağlantılar standart göreli Markdown linki (`[Başlık](yol/dosya.md)`) olarak yazılır; Obsidian, Git ve OKF araçlarıyla %100 taşınabilirdir.
+
+---
+
+## 4. Temel Wiki İşlemleri (`Ingest`, `Query`, `Lint`)
+
+1. **`Ingest`**: `raw/` içine yeni bir kaynak eklendiğinde kaynak okunur (değiştirilmez), `wiki/sources/` altına özet sayfası eklenir, 2+ kaynakta geçen varlık/kavramlar `wiki/entities/` ve `wiki/concepts/` altında güncellenir, [index.md](index.md) ve [log.md](log.md) işlenir.
+2. **`Query` (Progressive Disclosure)**: C++ dosyalarını taramadan önce [index.md](index.md) okunur; etki analizi veya çağrı zinciri için önce `python3 scripts/query_index.py` çalıştırılır, ardından yalnızca gereken `nscad/` satır aralığı okunur. Cevabı bulunamayan sorular [open-questions.md](open-questions.md) dosyasına eklenir.
+3. **`Lint`**: `python3 scripts/lint_wiki.py --strict` çalıştırılır. Linter sayfaları sessizce düzenlemez; bulguları raporlar ve `--sync-open-questions` ile [open-questions.md](open-questions.md) içine işler.
+
+---
+
+## 5. Yasak Komutlar ve Dosya Değişikliği Kuralı
+
+- Bu repoda şu komutların çalıştırılması kesinlikle yasaktır: `python3 -c`, `python3 -` (stdin), Python'a verilen heredoc (`<<`) veya here-string (`<<<`), `node -e`, `sed -i`, `perl -i` ve `--no-verify`.
+- Dosya değişikliği yalnızca editör (dosya düzenleme aracı) ile veya `scripts/` altındaki gerçek bir script dosyası çalıştırılarak yapılır.

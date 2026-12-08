@@ -1,0 +1,125 @@
+---
+type: source
+title: "Modül: geometry (Geometry Primitives & Transform2D)"
+description: "`Point2D`, `Bounds2D`, analitik geometri yardımcıları, `KernelError` ve `Transform2D`. (7 dosya, 2072 LOC)."
+resource: "nscad/include/nscad/geometry.hpp"
+tags: [module, geometry, nscad]
+authored_by: "build_index.py"
+created: "2026-12-06"
+updated: "2026-12-06"
+source_commit: "8b747d5"
+human_approved: false
+---
+
+<!-- AUTO-GENERATED:START -->
+# Modül Kaynak Kartı: `geometry` — Geometry Primitives & Transform2D
+
+Üst dizin: [Ana İndeks](../../index.md) | Envanter: [codebase-inventory.md](../index/codebase-inventory.md) | Çağrı Grafiği: [call-graph.md](../index/call-graph.md)
+
+## Özet
+
+`Point2D`, `Bounds2D`, analitik geometri yardımcıları, `KernelError` ve `Transform2D`.
+
+## Dosya & Sembol Envanteri
+
+- **Toplam Dosya**: 7 (`include/`: 2, `src/`: 5), toplam **2072** LOC (`nscad/include/nscad/geometry.hpp:1`).
+- **Bağımlı Olduğu Modüller**: [database](mod-database.md), [dimension](mod-dimension.md), [internal](mod-internal.md), [math](mod-math.md), [policy](mod-policy.md), [polygon](mod-polygon.md), [text](mod-text.md)
+- **Bu Modülü Kullanan Modüller**: [block](mod-block.md), [boolean](mod-boolean.md), [constraint](mod-constraint.md), [database](mod-database.md), [dimension](mod-dimension.md), [edit](mod-edit.md), [hatch](mod-hatch.md), [internal](mod-internal.md), [polygon](mod-polygon.md), [selection](mod-selection.md), [snap](mod-snap.md), [text](mod-text.md)
+
+| Katman | Dosya | Satır | SHA-256 |
+|---|---|---|---|
+| `include` | `nscad/include/nscad/geometry.hpp` | 590 | `d71b18c55738c87e6cd81cab8b9c319a697d0ddd3f0328a498702545345e8809` |
+| `include` | `nscad/include/nscad/transform2d.hpp` | 156 | `16801bda273274f3ee00ec4e86319f52280df3f519d5fe516cdd764e85050646` |
+| `src` | `nscad/src/geometry/Bounds.cpp` | 82 | `87aae94ad13075eab9cac047cb4f592c5eb736f989bc75ed29fb0c072dcda631` |
+| `src` | `nscad/src/geometry/Entity.cpp` | 308 | `9fe4be5cdb669323a4394ccf38e228b03c88f1dce3b334c25bd11688bbcfe1aa` |
+| `src` | `nscad/src/geometry/Geometry.cpp` | 687 | `2f976fcbbad568e1145e8e842f8e7a789b93623c83cf7622c7d2fda38234266c` |
+| `src` | `nscad/src/geometry/Point.cpp` | 33 | `1c8359cd8fb7f07bff3c8d4de12e882ade9a4d731f0373b1b0fdac6f0d646845` |
+| `src` | `nscad/src/geometry/Transform2D.cpp` | 216 | `4b35d2911abb93f4aa7367d7c1a2c6df4135a3c121c6db06dbf5ae40c9c5fda3` |
+
+## Ana İddialar
+
+- `struct` `nscad::kernel::(anon)::ChordFrame` tipi bu modülde tanımlıdır (`nscad/src/geometry/Geometry.cpp:33`).
+- `struct` `nscad::kernel::Bounds2D` tipi bu modülde tanımlıdır (`nscad/include/nscad/geometry.hpp:363`).
+- `struct` `nscad::kernel::BulgeArc` tipi bu modülde tanımlıdır (`nscad/include/nscad/geometry.hpp:397`).
+- `enum` `nscad::kernel::BulgeKind` tipi bu modülde tanımlıdır (`nscad/include/nscad/geometry.hpp:412`).
+- `struct` `nscad::kernel::Geometry::ClipLineResult` tipi bu modülde tanımlıdır (`nscad/include/nscad/geometry.hpp:437`).
+- `class` `nscad::kernel::Geometry` tipi bu modülde tanımlıdır (`nscad/include/nscad/geometry.hpp:416`).
+- `enum` `nscad::kernel::KernelError` tipi bu modülde tanımlıdır (`nscad/include/nscad/geometry.hpp:58`).
+- `struct` `nscad::kernel::Point2D` tipi bu modülde tanımlıdır (`nscad/include/nscad/geometry.hpp:293`).
+- `class` `nscad::kernel::Polygon2D` tipi bu modülde tanımlıdır (`nscad/include/nscad/geometry.hpp:539`).
+- `struct` `nscad::kernel::ResolveBudget` tipi bu modülde tanımlıdır (`nscad/include/nscad/geometry.hpp:44`).
+- `enum` `nscad::kernel::TextHAlign` tipi bu modülde tanımlıdır (`nscad/include/nscad/geometry.hpp:278`).
+- `enum` `nscad::kernel::TextVAlign` tipi bu modülde tanımlıdır (`nscad/include/nscad/geometry.hpp:284`).
+- `class` `nscad::kernel::Transform2D` tipi bu modülde tanımlıdır (`nscad/include/nscad/transform2d.hpp:27`).
+- `struct` `nscad::kernel::Vertex2D` tipi bu modülde tanımlıdır (`nscad/include/nscad/geometry.hpp:350`).
+- `nscad::kernel::Transform2D::Transform2D` API girişi (`nscad/include/nscad/transform2d.hpp:37`) 0 çekirdek çağırana ve 0 doğrudan teste bağlıdır.
+- `nscad::kernel::Transform2D::Transform2D` API girişi (`nscad/include/nscad/transform2d.hpp:30`) 0 çekirdek çağırana ve 0 doğrudan teste bağlıdır.
+- `nscad::kernel::Transform2D::operator*=` API girişi (`nscad/include/nscad/transform2d.hpp:120`) 0 çekirdek çağırana ve 0 doğrudan teste bağlıdır.
+- `nscad::kernel::ResolveBudget::try_consume` API girişi (`nscad/include/nscad/geometry.hpp:49`) 18 çekirdek çağırana ve 0 doğrudan teste bağlıdır.
+- `nscad::kernel::Point2D::operator/=` API girişi (`nscad/include/nscad/geometry.hpp:313`) 0 çekirdek çağırana ve 0 doğrudan teste bağlıdır.
+- `nscad::kernel::Point2D::operator-=` API girişi (`nscad/include/nscad/geometry.hpp:311`) 0 çekirdek çağırana ve 0 doğrudan teste bağlıdır.
+- `nscad::kernel::Point2D::operator*=` API girişi (`nscad/include/nscad/geometry.hpp:312`) 0 çekirdek çağırana ve 0 doğrudan teste bağlıdır.
+- `nscad::kernel::Point2D::operator+=` API girişi (`nscad/include/nscad/geometry.hpp:310`) 3 çekirdek çağırana ve 0 doğrudan teste bağlıdır.
+- `nscad::kernel::Bounds2D::reset` API girişi (`nscad/include/nscad/geometry.hpp:382`) 17 çekirdek çağırana ve 0 doğrudan teste bağlıdır.
+- `nscad::kernel::Bounds2D::Bounds2D` API girişi (`nscad/include/nscad/geometry.hpp:368`) 0 çekirdek çağırana ve 0 doğrudan teste bağlıdır.
+- `nscad::kernel::Polygon2D::add_vertex` API girişi (`nscad/include/nscad/geometry.hpp:553`) 8 çekirdek çağırana ve 1 doğrudan teste bağlıdır.
+- `nscad::kernel::Polygon2D::Polygon2D` API girişi (`nscad/include/nscad/geometry.hpp:545`) 0 çekirdek çağırana ve 0 doğrudan teste bağlıdır.
+- `nscad::kernel::Polygon2D::Polygon2D` API girişi (`nscad/include/nscad/geometry.hpp:544`) 0 çekirdek çağırana ve 0 doğrudan teste bağlıdır.
+- `nscad::kernel::Polygon2D::Polygon2D` API girişi (`nscad/include/nscad/geometry.hpp:543`) 0 çekirdek çağırana ve 0 doğrudan teste bağlıdır.
+- `nscad::kernel::Polygon2D::operator[]` API girişi (`nscad/include/nscad/geometry.hpp:552`) 11 çekirdek çağırana ve 1 doğrudan teste bağlıdır.
+- `nscad::kernel::to_string` API girişi (`nscad/include/nscad/geometry.hpp:178`) 5 çekirdek çağırana ve 22 doğrudan teste bağlıdır.
+- `nscad::kernel::operator*` API girişi (`nscad/include/nscad/geometry.hpp:357`) 0 çekirdek çağırana ve 1 doğrudan teste bağlıdır.
+- `nscad::kernel::Transform2D::determinant` API girişi (`nscad/include/nscad/transform2d.hpp:100`) 12 çekirdek çağırana ve 2 doğrudan teste bağlıdır.
+- `nscad::kernel::Transform2D::is_invertible` API girişi (`nscad/include/nscad/transform2d.hpp:104`) 2 çekirdek çağırana ve 1 doğrudan teste bağlıdır.
+- `nscad::kernel::Transform2D::transform_vector` API girişi (`nscad/include/nscad/transform2d.hpp:136`) 11 çekirdek çağırana ve 1 doğrudan teste bağlıdır.
+- Modül `policy::ANGLE_EPS` sabitini 4 noktada kullanır (örn. `nscad/include/nscad/geometry.hpp:30`).
+- Modül `policy::DET_EPS` sabitini 2 noktada kullanır (örn. `nscad/include/nscad/transform2d.hpp:104`).
+- Modül `policy::GEOMETRIC_EPS` sabitini 12 noktada kullanır (örn. `nscad/include/nscad/geometry.hpp:31`).
+- Modül `policy::MAX_COORDINATE` sabitini 1 noktada kullanır (örn. `nscad/include/nscad/geometry.hpp:32`).
+- Modül `policy::MIN_ARC_STEP_RAD` sabitini 1 noktada kullanır (örn. `nscad/src/geometry/Geometry.cpp:521`).
+- Modül `policy::MIN_LEN_SQ` sabitini 1 noktada kullanır (örn. `nscad/src/geometry/Geometry.cpp:571`).
+- Modül `policy::NORMALIZATION_EPS` sabitini 1 noktada kullanır (örn. `nscad/src/geometry/Transform2D.cpp:77`).
+- Modül `policy::PARALLEL_REL_TOL` sabitini 4 noktada kullanır (örn. `nscad/src/geometry/Geometry.cpp:23`).
+- Modül `policy::TESSELLATION_CHORD_ERROR` sabitini 2 noktada kullanır (örn. `nscad/include/nscad/geometry.hpp:510`).
+- Modül `policy::TEXT_WIDTH_FACTOR` sabitini 2 noktada kullanır (örn. `nscad/src/geometry/Entity.cpp:111`).
+- Deterministik `math::acos` 1 noktada çağrılır (örn. `nscad/src/geometry/Geometry.cpp:518`).
+- Deterministik `math::atan` 1 noktada çağrılır (örn. `nscad/src/geometry/Geometry.cpp:349`).
+- Deterministik `math::atan2` 8 noktada çağrılır (örn. `nscad/src/geometry/Entity.cpp:186`).
+- Deterministik `math::sin` 3 noktada çağrılır (örn. `nscad/src/geometry/Geometry.cpp:42`).
+- Deterministik `math::sincos` 11 noktada çağrılır (örn. `nscad/src/geometry/Entity.cpp:72`).
+- Exact/açı yardımcısı `reduce_large_angle` 8 noktada çağrılır (örn. `nscad/src/geometry/Entity.cpp:72`).
+
+## Doğrudan AST Test Kapsamı
+
+- `nscad/tests/atomicity/block_undo.cpp`
+- `nscad/tests/atomicity/edit_all_or_nothing.cpp`
+- `nscad/tests/atomicity/edit_guards_stretch_grip.cpp`
+- `nscad/tests/atomicity/journal_before_mutate.cpp`
+- `nscad/tests/atomicity/measure_style_conflict_refusal.cpp`
+- `nscad/tests/atomicity/operation_scope.cpp`
+- `nscad/tests/atomicity/selection_edit_step.cpp`
+- `nscad/tests/atomicity/undo_empty_history.cpp`
+- `nscad/tests/boolean/coincidence_predicate_contract.cpp`
+- `nscad/tests/boolean/eps_boundary_contract.cpp`
+- `nscad/tests/boolean/near_collinear_contract.cpp`
+- `nscad/tests/edit/edit_fillet.cpp`
+- `nscad/tests/edit/edit_offset.cpp`
+- `nscad/tests/edit/edit_trim.cpp`
+- `nscad/tests/geometry/arc_ccw_angle_order.cpp`
+- `nscad/tests/geometry/block_insert_transform.cpp`
+- `nscad/tests/geometry/block_resolve_semantics.cpp`
+- `nscad/tests/geometry/block_transform_parity.cpp`
+- `nscad/tests/geometry/block_transform_shapes.cpp`
+- `nscad/tests/geometry/boolean_characterization.cpp`
+- *(+91 ek test; tam liste [test-coverage-map.md](../index/test-coverage-map.md) içinde)*
+
+## İlişkili Varlıklar ve Kavramlar
+
+- **Kavramlar**: [architecture-overview](../concepts/architecture-overview.md), [tolerance-policy](../concepts/tolerance-policy.md), [deterministic-math](../concepts/deterministic-math.md)
+- **Varlıklar**: [Bounds2D](../entities/bounds2d.md), [BulgeArc](../entities/bulge-arc.md), [BulgeKind](../entities/bulge-kind.md), [CadBlock](../entities/cad-block.md), [CadEntity](../entities/cad-entity.md), [DimStyle](../entities/dim-style.md), [DimensionGeometry](../entities/dimension-geometry.md), [DimensionType](../entities/dimension-type.md), [EntityType](../entities/entity-type.md), [HatchKernel](../entities/hatch-kernel.md), [KernelError](../entities/kernel-error.md), [OrdinateAxis](../entities/ordinate-axis.md), [Point2D](../entities/point2d.md), [Polygon2D](../entities/polygon2d.md), [Region](../entities/region.md), [ResolveBudget](../entities/resolve-budget.md), [TextHAlign](../entities/text-halign.md), [TextVAlign](../entities/text-valign.md), [Transform2D](../entities/transform2d.md)
+
+<!-- AUTO-GENERATED:END -->
+
+## Sentez
+
+*(Henüz elle sentez notu eklenmedi.)*

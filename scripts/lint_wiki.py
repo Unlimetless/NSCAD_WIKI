@@ -1,0 +1,453 @@
+#!/usr/bin/env python3
+"""
+Deterministic Google OKF + Graph + Mechanical Source Citation Linter.
+
+Never silently fixes wiki pages; reports ERRORS and WARNINGS only.
+Optionally updates the bounded `<!-- LINT-REPORT:START/END -->` block in
+`open-questions.md` when invoked with `--sync-open-questions`.
+"""
+
+from __future__ import annotations
+
+import argparse
+import datetime
+import hashlib
+import json
+import os
+import re
+import sys
+from collections import defaultdict, deque
+from pathlib import Path
+from typing import Any
+
+
+ROOT_DIR = Path(__file__).resolve().parent.parent
+NSCAD_DIR = (ROOT_DIR / "nscad").resolve()
+WIKI_DIR = ROOT_DIR / "wiki"
+INDEX_JSON = WIKI_DIR / "_generated" / "codebase_index.json"
+OPEN_Q_PATH = ROOT_DIR / "open-questions.md"
+
+REPORT_START = "<!-- LINT-REPORT:START -->"
+REPORT_END = "<!-- LINT-REPORT:END -->"
+
+REQUIRED_OKF_KEYS = ("type", "title", "description", "authored_by", "updated", "human_approved")
+
+
+def collect_markdown_files() -> list[Path]:
+    md_files: list[Path] = []
+    for name in ("index.md", "overview.md", "log.md", "open-questions.md", "AGENTS.md"):
+        p = ROOT_DIR / name
+        if p.exists():
+            md_files.append(p)
+    for sub in ("wiki", "raw"):
+        base = ROOT_DIR / sub
+        if not base.exists():
+            continue
+        for r, dirs, files in os.walk(base):
+            dirs[:] = [d for d in sorted(dirs) if d != "_generated"]
+            for f in sorted(files):
+                if f.endswith(".md"):
+                    md_files.append(Path(r) / f)
+    return sorted(set(md_files))
+
+
+def parse_yaml_frontmatter(text: str) -> tuple[dict[str, Any] | None, str | None]:
+    """Parse minimal OKF YAML frontmatter. Returns (dict, parse_error)."""
+    if not text.startswith("---"):
+        return None, None
+    lines = text.splitlines()
+    end_idx = None
+    for idx in range(1, len(lines)):
+        if lines[idx].strip() == "---":
+            end_idx = idx
+            break
+    if end_idx is None:
+        return None, "Unclosed YAML frontmatter (missing closing '---')"
+
+    fm: dict[str, Any] = {}
+    for line in lines[1:end_idx]:
+        s = line.strip()
+        if not s or s.startswith("#"):
+            continue
+        if ":" not in line:
+            return None, f"Invalid YAML line in frontmatter: {line!r}"
+        k, v = line.split(":", 1)
+        key = k.strip()
+        val = v.strip()
+        if val.startswith("[") and val.endswith("]"):
+            inner = val[1:-1].strip()
+            if not inner:
+                fm[key] = []
+            else:
+                fm[key] = [x.strip().strip('"').strip("'") for x in inner.split(",") if x.strip()]
+        elif val in ("true", "True"):
+            fm[key] = True
+        elif val in ("false", "False"):
+            fm[key] = False
+        else:
+            fm[key] = val.strip('"').strip("'")
+    return fm, None
+
+
+def strip_fenced_and_inline_code(text: str, keep_inline: bool = False) -> str:
+    def _blank(m: re.Match[str]) -> str:
+        return "\n" * m.group(0).count("\n")
+
+    cleaned = re.sub(r'```[\s\S]*?```', _blank, text)
+    if not keep_inline:
+        cleaned = re.sub(r'`[^`\n]+`', '', cleaned)
+    return cleaned
+
+
+def extract_links(rel_file: str, text: str) -> list[tuple[int, str, str]]:
+    """Return list of (line_no, kind['md'|'wiki'], raw_target)."""
+    cleaned = strip_fenced_and_inline_code(text, keep_inline=False)
+    results: list[tuple[int, str, str]] = []
+    md_re = re.compile(r'(?<!!)\[[^\]]+\]\(([^)\n]+)\)')
+    wiki_re = re.compile(r'\[\[([^\[\]\n]+?)\]\]')
+
+    for idx, line in enumerate(cleaned.splitlines(), start=1):
+        for m in md_re.finditer(line):
+            raw = m.group(1).strip()
+            if raw.startswith(("http://", "https://", "mailto:", "#")):
+                continue
+            target = raw.split("#", 1)[0].strip()
+            if target:
+                results.append((idx, "md", target))
+        for m in wiki_re.finditer(line):
+            raw = m.group(1).strip()
+            target = re.split(r'\\?\|', raw, maxsplit=1)[0].strip()
+            target = target.split("#", 1)[0].strip()
+            if target:
+                results.append((idx, "wiki", target))
+    return results
+
+
+def run_lint(max_age_days: int = 60) -> dict[str, Any]:
+    md_files = collect_markdown_files()
+    rel_map = {p.relative_to(ROOT_DIR).as_posix(): p for p in md_files}
+    errors: list[str] = []
+    warnings: list[str] = []
+
+    frontmatters: dict[str, dict[str, Any] | None] = {}
+    contents: dict[str, str] = {}
+    stem_lookup: dict[str, list[str]] = defaultdict(list)
+
+    for rel, path in sorted(rel_map.items()):
+        text = path.read_text(encoding="utf-8", errors="replace")
+        contents[rel] = text
+        fm, parse_err = parse_yaml_frontmatter(text)
+        frontmatters[rel] = fm
+        stem_lookup[path.stem].append(rel)
+
+        # 1. Reserved files rules
+        if rel == "index.md":
+            if parse_err:
+                errors.append(f"[frontmatter-parseable] {rel}: {parse_err}")
+            elif fm is None or not fm.get("okf_version"):
+                errors.append("[root-index-okf-version] Root index.md must declare 'okf_version' in YAML frontmatter.")
+            continue
+
+        if rel.endswith("/index.md"):
+            if fm is not None:
+                errors.append(f"[sub-index-frontmatter] Subdirectory index '{rel}' must NOT carry YAML frontmatter.")
+            continue
+
+        if rel == "log.md":
+            if fm is not None:
+                errors.append("[log-reserved-format] Reserved file 'log.md' must NOT carry YAML frontmatter.")
+            for lno, ln in enumerate(text.splitlines(), start=1):
+                if ln.startswith("## ") and not re.match(r'^## \d{4}-\d{2}-\d{2}$', ln.strip()):
+                    errors.append(f"[log-reserved-format] log.md:{lno} heading must be ISO 8601 '## YYYY-MM-DD' (got {ln.strip()!r}).")
+            continue
+
+        # 2. Non-reserved frontmatter validation
+        if parse_err:
+            errors.append(f"[frontmatter-parseable] {rel}: {parse_err}")
+            continue
+        if fm is None:
+            errors.append(f"[frontmatter-present] Missing YAML frontmatter in {rel}")
+            continue
+
+        for req in REQUIRED_OKF_KEYS:
+            if req not in fm:
+                errors.append(f"[okf-required-fields] Missing '{req}' in {rel}")
+            elif req == "human_approved":
+                if not isinstance(fm[req], bool):
+                    errors.append(f"[okf-required-fields] 'human_approved' must be boolean true/false in {rel}")
+            elif not str(fm[req]).strip():
+                errors.append(f"[okf-required-fields] Empty '{req}' in {rel}")
+
+        if rel.startswith(("wiki/sources/", "wiki/entities/")):
+            if not str(fm.get("resource", "")).strip():
+                warnings.append(f"[missing-resource] Missing 'resource' field in {rel}")
+
+    # 3. Links, orphans, reachability from index.md
+    outbound: dict[str, set[str]] = defaultdict(set)
+    inbound: dict[str, set[str]] = defaultdict(set)
+    for rel, text in sorted(contents.items()):
+        src_dir = (ROOT_DIR / rel).parent
+        for lno, lkind, tgt in extract_links(rel, text):
+            resolved_rel: str | None = None
+            if lkind == "md":
+                cand = (src_dir / tgt).resolve()
+                try:
+                    c_rel = cand.relative_to(ROOT_DIR.resolve()).as_posix()
+                except ValueError:
+                    c_rel = ""
+                if c_rel and cand.exists():
+                    # Directory links like ../sources/ resolve cleanly if dir exists
+                    resolved_rel = c_rel
+                else:
+                    errors.append(f"[broken-links] Broken markdown link '({tgt})' at {rel}:{lno}")
+            else:
+                matches = stem_lookup.get(tgt, [])
+                if not matches:
+                    errors.append(f"[broken-links] Broken wikilink '[[{tgt}]]' at {rel}:{lno}")
+                else:
+                    resolved_rel = matches[0]
+
+            if resolved_rel and resolved_rel in rel_map and resolved_rel != rel:
+                outbound[rel].add(resolved_rel)
+                inbound[resolved_rel].add(rel)
+
+    wiki_pages = sorted(r for r in rel_map if r.startswith("wiki/"))
+    orphans: list[str] = []
+    for rel in wiki_pages:
+        if len(inbound[rel]) == 0:
+            orphans.append(rel)
+            errors.append(f"[orphan-pages] Orphan wiki page (0 inbound links): {rel}")
+
+    reachable: set[str] = set()
+    if "index.md" in rel_map:
+        q: deque[str] = deque(["index.md"])
+        reachable.add("index.md")
+        while q:
+            cur = q.popleft()
+            for nxt in outbound.get(cur, set()):
+                if nxt not in reachable:
+                    reachable.add(nxt)
+                    q.append(nxt)
+        for rel in wiki_pages:
+            if rel not in reachable:
+                errors.append(f"[index-reachability] Unreachable from index.md: {rel}")
+
+    # 4. Mechanical verification of source citations (nscad/<path>:<line[-end]>, scripts/..., AGENTS.md:...)
+    line_count_cache: dict[Path, int] = {}
+    cited_files_by_page: dict[str, set[str]] = defaultdict(set)
+    nscad_ref_re = re.compile(r'\bnscad/([A-Za-z0-9_./-]+\.(?:hpp|h|cpp|c|cc|txt|md|cmake|sh)):(\d+)(?:-(\d+))?\b')
+    repo_ref_re = re.compile(r'\b(scripts/[A-Za-z0-9_./-]+\.py|AGENTS\.md):(\d+)(?:-(\d+))?\b')
+
+    def check_line_ref(target_file: Path, disp: str, s_ln: int, e_ln: int | None, src_rel: str, src_lno: int) -> bool:
+        if not target_file.exists():
+            errors.append(f"[invalid-source-ref] Missing file '{disp}' cited at {src_rel}:{src_lno}")
+            return False
+        if target_file not in line_count_cache:
+            line_count_cache[target_file] = len(target_file.read_text(encoding="utf-8", errors="replace").splitlines())
+        max_ln = line_count_cache[target_file]
+        end_val = e_ln if e_ln is not None else s_ln
+        if s_ln < 1 or end_val < s_ln or end_val > max_ln:
+            errors.append(f"[invalid-source-ref] Out-of-range line '{disp}' (max {max_ln}) cited at {src_rel}:{src_lno}")
+            return False
+        return True
+
+    for rel, text in sorted(contents.items()):
+        no_fenced = strip_fenced_and_inline_code(text, keep_inline=True)
+        for lno, line in enumerate(no_fenced.splitlines(), start=1):
+            for m in nscad_ref_re.finditer(line):
+                sub_path = m.group(1)
+                s_ln = int(m.group(2))
+                e_ln = int(m.group(3)) if m.group(3) else None
+                disp = f"nscad/{sub_path}:{s_ln}" + (f"-{e_ln}" if e_ln is not None else "")
+                if check_line_ref(NSCAD_DIR / sub_path, disp, s_ln, e_ln, rel, lno):
+                    cited_files_by_page[sub_path].add(rel)
+            for m in repo_ref_re.finditer(line):
+                sub_path = m.group(1)
+                s_ln = int(m.group(2))
+                e_ln = int(m.group(3)) if m.group(3) else None
+                disp = f"{sub_path}:{s_ln}" + (f"-{e_ln}" if e_ln is not None else "")
+                check_line_ref(ROOT_DIR / sub_path, disp, s_ln, e_ln, rel, lno)
+
+    # 5. Uncited claims check in ## Ana İddialar / ## Sentez sections and invariants-and-contracts.md table
+    for rel, text in sorted(contents.items()):
+        if rel == "wiki/index/invariants-and-contracts.md":
+            seen_sep = False
+            for lno, line in enumerate(text.splitlines(), start=1):
+                s = line.strip()
+                if not s.startswith("|"):
+                    continue
+                if re.match(r'^\|[\s\-|:]+\|$', s):
+                    seen_sep = True
+                    continue
+                if seen_sep:
+                    has_ref = bool(nscad_ref_re.search(s)) or bool(re.search(r'\[\^[^\]]+\]', s))
+                    if not has_ref:
+                        warnings.append(f"[uncited-claims] Invariant table row lacks 'nscad/<path>:<line>' or footnote at {rel}:{lno}")
+            continue
+
+        if not rel.startswith(("wiki/concepts/", "wiki/entities/", "wiki/sources/")):
+            continue
+        section_name = ""
+        for lno, line in enumerate(text.splitlines(), start=1):
+            s = line.strip()
+            if s.startswith("## "):
+                if s.startswith("## Ana İddialar"):
+                    section_name = "Ana İddialar"
+                elif s.startswith("## Sentez"):
+                    section_name = "Sentez"
+                else:
+                    section_name = ""
+                continue
+            if section_name and s.startswith("- "):
+                has_ref = bool(nscad_ref_re.search(s)) or bool(re.search(r'\[\^[^\]]+\]', s))
+                if not has_ref:
+                    warnings.append(
+                        f"[uncited-claims] {section_name} bullet lacks 'nscad/<path>:<line>' or footnote at {rel}:{lno}"
+                    )
+
+    # 6. Codebase index checks: unknown-symbol-ref + codebase-drift
+    idx_data: dict[str, Any] | None = None
+    if INDEX_JSON.exists():
+        idx_data = json.loads(INDEX_JSON.read_text(encoding="utf-8"))
+        known_symbols: set[str] = set()
+        for t in idx_data.get("types", []):
+            known_symbols.add(t["name"])
+            known_symbols.add(t["qualified_name"])
+        for f in idx_data.get("functions", []):
+            known_symbols.add(f["name"])
+            known_symbols.add(f["qualified_name"])
+
+        for rel, fm in sorted(frontmatters.items()):
+            if rel.startswith("wiki/entities/") and fm:
+                # Check symbol backticks in H1 or title
+                text = contents[rel]
+                h1 = next((ln for ln in text.splitlines() if ln.startswith("# ")), "")
+                for sym_m in re.finditer(r'`([A-Za-z_][A-Za-z0-9_:]*)`', h1):
+                    sym = sym_m.group(1)
+                    if sym not in known_symbols:
+                        warnings.append(f"[unknown-symbol-ref] Entity symbol `{sym}` in {rel} not found in codebase_index.json")
+
+        # Drift check across ALL tracked nscad/ files (include, src, tests, tools, cmake, root CMakeLists.txt)
+        recorded = {
+            r["path"]: r["sha256"]
+            for r in idx_data.get("files", [])
+        }
+        current: dict[str, str] = {}
+        for r, dirs, files in os.walk(NSCAD_DIR):
+            dirs[:] = [d for d in sorted(dirs) if d not in (".git", "build", ".cache")]
+            for fname in sorted(files):
+                if fname == ".DS_Store":
+                    continue
+                p = Path(r) / fname
+                rel_p = p.relative_to(NSCAD_DIR).as_posix()
+                current[rel_p] = hashlib.sha256(p.read_bytes()).hexdigest()
+
+        drifted_files: list[str] = []
+        for rp, sha in sorted(current.items()):
+            if rp not in recorded:
+                warnings.append(f"[codebase-drift] New nscad file not in codebase_index.json: nscad/{rp}")
+                drifted_files.append(rp)
+            elif recorded[rp] != sha:
+                warnings.append(f"[codebase-drift] Modified nscad file (hash drift): nscad/{rp}")
+                drifted_files.append(rp)
+        for rp in sorted(recorded.keys()):
+            if rp not in current:
+                warnings.append(f"[codebase-drift] Deleted nscad file still in codebase_index.json: nscad/{rp}")
+                drifted_files.append(rp)
+
+        for df in drifted_files:
+            impacted_pages = sorted(cited_files_by_page.get(df, set()))
+            if impacted_pages:
+                warnings.append(f"[codebase-drift] Pages citing modified 'nscad/{df}' need review: {', '.join(impacted_pages)}")
+    else:
+        warnings.append("[codebase-drift] Missing wiki/_generated/codebase_index.json — run `python3 scripts/build_index.py`.")
+
+    # 7. Stale pages (> max_age_days) ONLY for human/LLM interpretive pages (strictly by authored_by)
+    today = datetime.date.today()
+    for rel, fm in sorted(frontmatters.items()):
+        if not fm:
+            continue
+        is_auto = (
+            fm.get("authored_by") == "build_index.py"
+            or rel in ("index.md", "log.md", "AGENTS.md", "raw/README.md", "wiki/notes/README.md")
+        )
+        if is_auto:
+            continue
+        upd = str(fm.get("updated", "")).strip()
+        try:
+            upd_date = datetime.date.fromisoformat(upd)
+            age = (today - upd_date).days
+            if age > max_age_days:
+                warnings.append(f"[stale-pages] Interpretive page '{rel}' updated {age} days ago (>{max_age_days}d).")
+        except ValueError:
+            errors.append(f"[okf-required-fields] Invalid ISO date 'updated: {upd}' in {rel}")
+
+    return {
+        "pages_checked": len(rel_map),
+        "wiki_pages": len(wiki_pages),
+        "errors": errors,
+        "warnings": warnings,
+        "orphans": orphans,
+        "unreachable_from_index": [r for r in wiki_pages if r not in reachable],
+    }
+
+
+def sync_open_questions(report: dict[str, Any]) -> None:
+    if not OPEN_Q_PATH.exists():
+        return
+    text = OPEN_Q_PATH.read_text(encoding="utf-8", errors="replace")
+    if REPORT_START not in text or REPORT_END not in text:
+        return
+    before, rest = text.split(REPORT_START, 1)
+    _, after = rest.split(REPORT_END, 1)
+
+    lines = [
+        REPORT_START,
+        f"- Taranan dosya: {report['pages_checked']} | Hata: {len(report['errors'])} | Uyarı: {len(report['warnings'])}",
+    ]
+    if not report["errors"] and not report["warnings"]:
+        lines.append("- Tüm OKF, bağlantı, kaynak atıfı ve drift kontrolleri temiz (`0 ERROR`, `0 WARNING`).")
+    else:
+        for e in report["errors"]:
+            lines.append(f"- **ERROR**: {e}")
+        for w in report["warnings"]:
+            lines.append(f"- **WARNING**: {w}")
+    lines.append(REPORT_END)
+
+    new_text = before + "\n".join(lines) + after
+    OPEN_Q_PATH.write_text(new_text, encoding="utf-8")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Lint NSCAD OKF LLM Wiki")
+    parser.add_argument("--strict", action="store_true", help="Exit 1 on warnings too")
+    parser.add_argument("--json", action="store_true", help="Print JSON output")
+    parser.add_argument("--sync-open-questions", action="store_true", help="Write report block into open-questions.md")
+    parser.add_argument("--max-age-days", type=int, default=60, help="Staleness threshold for interpretive pages")
+    args = parser.parse_args()
+
+    report = run_lint(max_age_days=args.max_age_days)
+    if args.sync_open_questions:
+        sync_open_questions(report)
+
+    if args.json:
+        print(json.dumps(report, indent=2, ensure_ascii=False))
+    else:
+        print(f"NSCAD OKF Lint — {report['pages_checked']} markdown files ({report['wiki_pages']} under wiki/)")
+        print(f"Errors: {len(report['errors'])} | Warnings: {len(report['warnings'])}")
+        for e in report["errors"]:
+            print(f"  [ERROR] {e}")
+        for w in report["warnings"]:
+            print(f"  [WARN]  {w}")
+        if not report["errors"] and not report["warnings"]:
+            print("ALL CHECKS PASSED.")
+
+    if report["errors"]:
+        return 1
+    if args.strict and report["warnings"]:
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
