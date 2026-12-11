@@ -482,6 +482,21 @@ TEST_CASE(Hostile_CheckedStreamSize) {
     return true;
 }
 
+// The negative-size guard must reject on its own. With max_bytes =
+// UINT64_MAX the limit check cannot reject, and on a 64-bit size_t the
+// size_t check cannot either, so only `size < 0` keeps a negative size from
+// wrapping (-1 to 2^64 - 1, LLONG_MIN to 2^63) and being accepted.
+TEST_CASE(Hostile_CheckedStreamSizeNegativeGuard) {
+    for (const long long size : {-1LL, LLONG_MIN + 1, LLONG_MIN}) {
+        for (const std::uint64_t max_bytes : {policy::MAX_DOCUMENT_BYTES, std::uint64_t{UINT64_MAX}}) {
+            std::size_t out = 12345;
+            ASSERT_FALSE(policy::checked_stream_size(size, max_bytes, out));
+            ASSERT_EQ(out, static_cast<std::size_t>(12345));
+        }
+    }
+    return true;
+}
+
 // A document larger than policy::MAX_DOCUMENT_BYTES must be rejected before
 // parsing, and the open document must stay unchanged.
 TEST_CASE(Hostile_DeserializeTooLarge) {
