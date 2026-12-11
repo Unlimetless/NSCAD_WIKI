@@ -98,3 +98,12 @@ human_approved: false
 - Çapraz sorgu aşamasının onaylı çıktıları (`verify.md`, `verdict.md`), ait oldukları mevcut `audits/<konu>/<source_commit>/` klasörüne var olan dosyaların üzerine yazılmadan eklenir (aynı arşiv üzerinde çapraz sorgu tekrarlanırsa mevcut dosyaların üzerine yazılmaz, `verify-2.md` / `verdict-2.md` soneki kullanılır).
 - Denetim ve çapraz sorgu ajanları çalışma sırasında repoya yazmaz; geçici çıktıları `/tmp/nscad-audit/<konu>/` altına üretir. Sahibin açık onayından sonra kalıcı arşive taşıma (rapor `.md` dosyaları ve kanıt kaynak dosyaları; derlenmiş ikililer hariç) ve rapor içindeki `/tmp` yollarının yeni konuma güncellenmesi uygulayıcı veya sahip tarafından, 5. Bölüm kurallarına uygun biçimde (editör veya `scripts/` altındaki gerçek bir script ile; `sed -i` veya yasak komutlar olmadan) yapılır.
 - Onaylı her denetim arşivi (`audits/<konu>/<source_commit>/`), ilgili `wiki/sources/mod-<konu>.md` kartında `<!-- AUTO-GENERATED:END -->` işaretçisinin altındaki manuel `## Onaylı Denetimler` bölümüne göreli Markdown bağlantılarıyla (`internal.md`, `research.md`, `reproduce.md` ve tamamlandıkça `verify.md`, `verdict.md`) bağlanır. Bu bölüm `build_index.py` tarafından korunur ve `lint_wiki.py` bozuk bağlantı denetiminden geçer. Yeniden denetimlerde tarafsızlığı korumak için iç denetçi ajanları `audits/` altındaki hiçbir dosyayı açmaz.
+
+---
+
+## 7. Aksiyon Takibi (`actions/`)
+
+- Repo kökündeki `actions/` dizini (`actions/backlog.md`), 1. Bölüm'deki üç wiki katmanından ve 6. Bölüm'deki değişmez `audits/` kanıt arşivinden bağımsızdır; `lint_wiki.py` tarafından taranmaz ve `build_index.py` tarafından değiştirilmez.
+- `actions/backlog.md`, tüm modüllerden süzülen tek merkezi yapılacaklar listesidir. Her onaylı çapraz sorgu sonrasında (`verdict.md` arşivlendikten sonra), ilgili modülden çıkan `DEFECT`, karar gerektiren `DESIGN_DECISION` ve `TEST_GAP` maddeleri kararlı kimliklerle (`ACT-<MODUL>-001`, ...) buraya eklenir; her satır hedef `nscad/<yol>:<satır>` konumuna, kaynak `verdict.md` dosyasına ve ilgili `wiki/sources/mod-<konu>.md` kartına göreli Markdown bağlantısı verir.
+- Durum yaşam döngüsü: `OPEN` → `APPROVED` → `FIXED (<commit>)` veya `WONTFIX`.
+- Denetim ve çapraz sorgu ajanları `actions/` altındaki hiçbir dosyaya yazmaz. `actions/backlog.md` yalnızca sahibin açık onayıyla uygulayıcı veya sahip tarafından, 5. Bölüm kurallarına uygun biçimde güncellenir.
