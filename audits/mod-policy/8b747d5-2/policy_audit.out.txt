@@ -1,0 +1,93 @@
+ENV bits=64 size_max=18446744073709551615 ldbl_mant=53 streamoff_bytes=8 llong_bytes=8
+REF pow10_6=1 isqrt2=1 isqrt100=1 isqrt2801=1 pi_ok=1 err_one=0 cr_one=1 err_tenth=+5.55111512312578270e-18 cr_tenth=1 exact_le=1 floor_ref_mismatch=0 overflow=0
+EDGE binade_2p53 below_eq_m1=1 above_eq_p2=1
+CONST MAX_COORDINATE hex=0x1.7d784p+26 signed_err=0 cr=1 strtod=1
+CONST GEOMETRIC_EPS hex=0x1.0c6f7a0b5ed8dp-20 signed_err=-4.52518881741137413e-23 cr=1 strtod=1
+CONST ANGLE_EPS hex=0x1.12e0be826d695p-30 signed_err=+6.22815914577798564e-26 cr=1 strtod=1
+CONST PARALLEL_REL_TOL hex=0x1.ad7f29abcaf48p-24 signed_err=-4.52518881741137413e-24 cr=1 strtod=1
+CONST MIN_LEN_SQ hex=0x1.19799812dea11p-40 signed_err=-2.01133523707443846e-29 cr=1 strtod=1
+CONST DET_EPS hex=0x1.19799812dea11p-40 signed_err=-2.01133523707443846e-29 cr=1 strtod=1
+CONST AREA_EPS hex=0x1.4f8b588e368f1p-17 signed_err=+8.18030539140313095e-22 cr=1 strtod=1
+CONST DENOM_EPS hex=0x1.203af9ee75616p-50 signed_err=+7.77053998766610792e-32 cr=1 strtod=1
+CONST NORMALIZATION_EPS hex=0x1.2725dd1d243acp-60 signed_err=+7.15424240546219245e-35 cr=1 strtod=1
+CONST UNDERFLOW_EPS hex=0x1.56e1fc2f8f359p-997 signed_err=+2.50590918352087596e-317 cr=1 strtod=1
+CONST MIN_ARC_STEP_RAD hex=0x1.47ae147ae147bp-7 signed_err=+2.08166817117216851e-19 cr=1 strtod=1
+CONST TESSELLATION_CHORD_ERROR hex=0x1.47ae147ae147bp-7 signed_err=+2.08166817117216851e-19 cr=1 strtod=1
+CONST TEXT_WIDTH_FACTOR hex=0x1.3333333333333p-1 signed_err=-2.22044604925031308e-17 cr=1 strtod=1
+CONST DIM_CHAIN_MERGE_DIST hex=0x1.0624dd2f1a9fcp-10 signed_err=+2.08166817117216851e-20 cr=1 strtod=1
+CONST ANGLE_ABS hex=0x1.6849b86a12b9bp-47 signed_err=-1.18069064544010130e-32 cr=1 strtod=1
+CONST MAX_SAFE_INTEGRAL hex=0x1p+53 signed_err=0 cr=1 strtod=1
+CONST INV_SQRT_2 hex=0x1.6a09e667f3bcdp-1 signed_err=+4.83364665672645651e-17 cr=1 strtod=1
+REL angle_abs_eq_div=1 min_arc_eq_chord=1
+REL exact_square_vs_MIN_LEN_SQ cmp=-1 double_prod_eq=1 double_prod=0x1.19799812dea11p-40 Lstar=0x1.0c6f7a0b5ed8dp-20 eps=0x1.0c6f7a0b5ed8dp-20 bit_gap_eps_minus_Lstar=0
+REL ulp_max=0x1p-26 eq_2neg26=1
+REL geom_over_ulp=+6.71088639999999969e+1
+REL denom_over_ulp=+6.71088640000000052e-8
+REL underflow_gt_dblmin=1 underflow_over_dblmin=+4.49423283715578988e+7 sqrt_dblmin_eq_2neg511=1 sqrt_dblmin_over_underflow=+1.49166814624004131e+146
+REL angle_eps_degrees=+5.72957795130823244e-8 comment_over_true=+9.94837673636767796e+2
+REL max_safe_eq_2p53=1 entity_plus1_eq_safe=1 size_bound_eq_safe=1 constraints_eq_entities=1 undo_bytes=268435456 doc_bytes=268435456 json_values=4194304 max_entity_id=9007199254740991
+INT hatch_scanlines=10000 hatch_segments=1000000 hatch_edge_tests=100000000 snap_pairs=1000000 entities=1000000 simple_vertices=4096 json_depth=128 semantic=64,4096,256,64,8192 dim_precision=6
+INT formulas undo=1 doc=1 json=1 entity=1
+NEAR eps_boundary got=1 exact=1
+NEAR one_ulp_past_eps got=0 exact=0
+NEAR max_next got=1 exact=1
+NEAR max_minus_1 got=0 exact=0
+NEAR max_minus_eps got=1 exact=1
+NEAR equal_neg_eps got=0 exact=0
+NEAR equal_neg0_eps got=1 exact=1
+NEAR equal_nan_eps got=0 exact=na ieee_eq=1
+NEAR nan_nan got=0 exact=na ieee_eq=0
+NEAR posinf_posinf got=0 exact=na ieee_eq=1
+NEAR neginf_neginf got=0 exact=na ieee_eq=1
+NEAR posinf_0_infinf got=1 exact=na ieee_eq=0
+NEAR neg0_pos0 got=1 exact=1
+NEAR area_tie got=0 exact=0
+NEAR exact_half got=1 exact=1
+NEAR just_under_half got=0 exact=0
+NEAR_MIS a=0x1p-1 b=-0x1p-1074 eps=0x1p-1 got=1 exact=0 rounded=1
+NEAR_MIS a=-0x1p-1 b=0x1p-1074 eps=0x1p-1 got=1 exact=0 rounded=1
+NEAR_MIS a=-0x1p-1 b=0x1p-1022 eps=0x1p-1 got=1 exact=0 rounded=1
+NEAR_MIS a=-0x1p-1 b=0x1.56e1fc2f8f359p-997 eps=0x1p-1 got=1 exact=0 rounded=1
+NEAR_MIS a=0x1.0c6f7a0b5ed8dp-20 b=-0x1p-1074 eps=0x1.0c6f7a0b5ed8dp-20 got=1 exact=0 rounded=1
+NEAR_MIS a=0x1p-1074 b=-0x1p-1 eps=0x1p-1 got=1 exact=0 rounded=1
+NEAR_MIS a=-0x1p-1074 b=0x1p-1 eps=0x1p-1 got=1 exact=0 rounded=1
+NEAR_MIS a=-0x1p-1074 b=0x1.0c6f7a0b5ed8dp-20 eps=0x1.0c6f7a0b5ed8dp-20 got=1 exact=0 rounded=1
+NEAR_MIS a=-0x1p-1074 b=0x1.4f8b588e368f1p-17 eps=0x1.4f8b588e368f1p-17 got=1 exact=0 rounded=1
+NEAR_MIS a=0x1p-1022 b=-0x1p-1 eps=0x1p-1 got=1 exact=0 rounded=1
+NEAR_MIS a=0x1.56e1fc2f8f359p-997 b=-0x1p-1 eps=0x1p-1 got=1 exact=0 rounded=1
+NEAR_MIS a=0x1.4f8b588e368f1p-17 b=-0x1p-1074 eps=0x1.4f8b588e368f1p-17 got=1 exact=0 rounded=1
+SWEEP near_finite n=2800 mismatch=12
+SWEEP iszero_exact n=65504 mismatch=0
+SWEEP iszero_vs_near n=65504 mismatch=0
+EDGE is_zero_eps got=1 is_zero_next got=0 is_zero_neg0 got=1 is_zero_nan got=0 is_zero_posinf got=0 is_zero_posinf_infinf got=1
+SWEEP floor_i64 n=16397 mismatch=0
+SWEEP ceil_i64 n=16397 mismatch=0
+SWEEP floor_size n=16397 mismatch=0
+SWEEP ceil_size_math n=16397 mismatch=4092 outside_open_unit=0
+SWEEP ceil_size_contract n=16397 mismatch=0
+EDGE floor_neg0 ok=1 out=0
+EDGE floor_2p53 ok=1 out=9007199254740992
+EDGE floor_m2p53 ok=1 out=-9007199254740992
+EDGE floor_2p53_plus2 ok=0 preserved=1
+EDGE floor_2p60 ok=0 preserved=1
+EDGE floor_m2p63 ok=0 preserved=1
+EDGE floor_nan ok=0 preserved=1
+EDGE floor_posinf ok=0 preserved=1
+EDGE floor_neginf ok=0 preserved=1
+EDGE floor_1e300 ok=0 preserved=1
+EDGE ceil_i64_m0p5 ok=1 out=0
+EDGE ceil_size_m0p5 ok=0 preserved=1 math_ceil=0
+EDGE ceil_size_neg_subnorm ok=0 preserved=1
+EDGE floor_size_neg0 ok=1 out=0
+EDGE ceil_size_pos_subnorm ok=1 out=1
+EDGE size_bound floor_ok=1 floor_out=9007199254740992 ceil_ok=1 ceil_out=9007199254740992
+STREAM neg1 ok=0 preserved=1
+STREAM llong_min ok=0 preserved=1
+STREAM zero ok=1 out=0
+STREAM zero_max0 ok=1 out=0
+STREAM one_max0 ok=0 preserved=1
+STREAM at_limit ok=1 out=268435456
+STREAM over_limit ok=0 preserved=1
+STREAM llong_max_unlimited ok=1 out=9223372036854775807
+STREAM two32_unlimited ok=1 out=4294967296
+END overflow=0
