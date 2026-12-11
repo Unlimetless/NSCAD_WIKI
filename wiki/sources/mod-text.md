@@ -5,9 +5,9 @@ description: "Ok/çizgi/not (`Leader`) ve çok satırlı metin sarmalama (`MText
 resource: "nscad/include/nscad/leader.hpp"
 tags: [module, text, nscad]
 authored_by: "build_index.py"
-created: "2026-12-06"
-updated: "2026-12-06"
-source_commit: "8b747d5"
+created: "2026-12-11"
+updated: "2026-12-11"
+source_commit: "5de45e3"
 human_approved: false
 ---
 

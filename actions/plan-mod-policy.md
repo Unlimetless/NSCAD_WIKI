@@ -5,7 +5,7 @@
 - **Source Archives:** [verdict.md](../audits/mod-policy/8b747d5-2/verdict.md), [verify.md](../audits/mod-policy/8b747d5-2/verify.md)
 - **Backlog:** [backlog.md](backlog.md)
 - **Module Card:** [mod-policy.md](../wiki/sources/mod-policy.md)
-- **Plan Status:** `APPROVED` (executing Phase 4a on local twin `NSCAD_WIKI/nscad/`)
+- **Plan Status:** `COMPLETED (5de45e3)` (applied to local twin `NSCAD_WIKI/nscad/`, verified via `ctest` + `build_index.py` + `lint_wiki.py --strict`)
 
 ---
 

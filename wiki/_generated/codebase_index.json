@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
-  "source_commit": "8b747d5",
-  "source_date": "2026-12-06",
+  "source_commit": "5de45e3",
+  "source_date": "2026-12-11",
   "compiler_version": "Apple clang version 21.0.0 (clang-2100.1.1.101)",
   "static_analysis_note": "Call graph and blast radius are static AST lower bounds ('en az bunlar etkilenir'); virtual calls, function pointers, std::function/callbacks, and uninstantiated templates may add runtime callers.",
   "totals": {
@@ -28,11 +28,11 @@
     "compiled_cpp": 270,
     "disabled_by_option_cpp": 1,
     "uncompiled_cpp": 8,
-    "core_loc": 28160,
-    "test_loc": 52064,
-    "ast_functions": 5335,
+    "core_loc": 28161,
+    "test_loc": 52095,
+    "ast_functions": 5337,
     "core_ast_functions": 1140,
-    "ast_types": 1945
+    "ast_types": 1946
   },
   "modules": [
     {
@@ -1074,7 +1074,7 @@
         "module": "policy",
         "line": 27,
         "qualified": false,
-        "snippet": "inline constexpr double ANGLE_EPS            = 1e-9;   // ~0.000057 deg angular resolution"
+        "snippet": "inline constexpr double ANGLE_EPS            = 1e-9;   // ~5.73e-8 deg (~0.000000057 deg) angular resolution"
       },
       {
         "constant": "ANGLE_EPS",
@@ -9959,7 +9959,7 @@
       "name": "TestRegistrar_Bounds_AnEmptyBoxHoldsNothing",
       "kind": "struct",
       "file": "tests/geometry/geometry_primitives.cpp",
-      "line": 602,
+      "line": 633,
       "module": "tests"
     },
     {
@@ -18119,7 +18119,7 @@
       "name": "TestRegistrar_Point_AZeroVectorHasNoDirection",
       "kind": "struct",
       "file": "tests/geometry/geometry_primitives.cpp",
-      "line": 591,
+      "line": 622,
       "module": "tests"
     },
     {
@@ -18184,6 +18184,14 @@
       "kind": "struct",
       "file": "tests/geometry/geometry_primitives.cpp",
       "line": 536,
+      "module": "tests"
+    },
+    {
+      "qualified_name": "(anon)::TestRegistrar_Policy_IsZero_ContractAndBoundaries",
+      "name": "TestRegistrar_Policy_IsZero_ContractAndBoundaries",
+      "kind": "struct",
+      "file": "tests/geometry/geometry_primitives.cpp",
+      "line": 590,
       "module": "tests"
     },
     {
@@ -53158,7 +53166,9 @@
         "tables",
         "undo"
       ],
-      "direct_tests": [],
+      "direct_tests": [
+        "tests/geometry/geometry_primitives.cpp"
+      ],
       "transitive_tests": [
         "tests/atomicity/alloc_commit_undo_journal.cpp",
         "tests/atomicity/alloc_copy_selection.cpp",
@@ -149695,7 +149705,7 @@
       "name": "test_func_Bounds_AnEmptyBoxHoldsNothing",
       "signature": "bool ()",
       "file": "tests/geometry/geometry_primitives.cpp",
-      "line": 602,
+      "line": 633,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -149752,7 +149762,7 @@
       "name": "test_func_Point_AZeroVectorHasNoDirection",
       "signature": "bool ()",
       "file": "tests/geometry/geometry_primitives.cpp",
-      "line": 591,
+      "line": 622,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -149815,6 +149825,20 @@
       "module": "tests",
       "callees": [
         "__ZNK5nscad6kernel7Point2DngEv"
+      ]
+    },
+    {
+      "key": "tests/geometry/geometry_primitives.cpp::__ZL45test_func_Policy_IsZero_ContractAndBoundariesv|bool ()",
+      "qualified_name": "test_func_Policy_IsZero_ContractAndBoundaries",
+      "name": "test_func_Policy_IsZero_ContractAndBoundaries",
+      "signature": "bool ()",
+      "file": "tests/geometry/geometry_primitives.cpp",
+      "line": 590,
+      "is_definition": true,
+      "layer": "tests",
+      "module": "tests",
+      "callees": [
+        "__ZN5nscad6kernel6policy7is_zeroEdd"
       ]
     },
     {
@@ -150183,7 +150207,7 @@
       "name": "TestRegistrar_Bounds_AnEmptyBoxHoldsNothing",
       "signature": "void ()",
       "file": "tests/geometry/geometry_primitives.cpp",
-      "line": 602,
+      "line": 633,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -150219,7 +150243,7 @@
       "name": "TestRegistrar_Point_AZeroVectorHasNoDirection",
       "signature": "void ()",
       "file": "tests/geometry/geometry_primitives.cpp",
-      "line": 591,
+      "line": 622,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -150268,6 +150292,18 @@
       "signature": "void ()",
       "file": "tests/geometry/geometry_primitives.cpp",
       "line": 198,
+      "is_definition": true,
+      "layer": "tests",
+      "module": "tests",
+      "callees": []
+    },
+    {
+      "key": "tests/geometry/geometry_primitives.cpp::__ZN12_GLOBAL__N_149TestRegistrar_Policy_IsZero_ContractAndBoundariesC1Ev|void ()",
+      "qualified_name": "(anon)::TestRegistrar_Policy_IsZero_ContractAndBoundaries::TestRegistrar_Policy_IsZero_ContractAndBoundaries",
+      "name": "TestRegistrar_Policy_IsZero_ContractAndBoundaries",
+      "signature": "void ()",
+      "file": "tests/geometry/geometry_primitives.cpp",
+      "line": 590,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -186502,163 +186538,163 @@
       "path": "include/kernel.h",
       "layer": "include",
       "module": "policy",
-      "lines": 45,
-      "bytes": 1725,
-      "sha256": "8094f9adcf3589b14e6f4863d24b29651348ea8b738804504cfcfcaff5864b26",
+      "lines": 46,
+      "bytes": 1802,
+      "sha256": "ec02f02ed28405a0aa3d5fabf9798491de40caad714743a934e2fcf165800030",
       "compile_status": "n/a",
       "includes": [
         {
-          "line": 17,
+          "line": 18,
           "raw": "nscad/policy.hpp",
           "resolved": "include/nscad/policy.hpp",
           "internal": true
         },
         {
-          "line": 19,
+          "line": 20,
           "raw": "nscad/math.hpp",
           "resolved": "include/nscad/math.hpp",
           "internal": true
         },
         {
-          "line": 20,
+          "line": 21,
           "raw": "nscad/geometry.hpp",
           "resolved": "include/nscad/geometry.hpp",
           "internal": true
         },
         {
-          "line": 21,
+          "line": 22,
           "raw": "nscad/polygon_offset.hpp",
           "resolved": "include/nscad/polygon_offset.hpp",
           "internal": true
         },
         {
-          "line": 22,
+          "line": 23,
           "raw": "nscad/offset_rings.hpp",
           "resolved": "include/nscad/offset_rings.hpp",
           "internal": true
         },
         {
-          "line": 23,
+          "line": 24,
           "raw": "nscad/polygon_slice.hpp",
           "resolved": "include/nscad/polygon_slice.hpp",
           "internal": true
         },
         {
-          "line": 24,
+          "line": 25,
           "raw": "nscad/transform2d.hpp",
           "resolved": "include/nscad/transform2d.hpp",
           "internal": true
         },
         {
-          "line": 25,
+          "line": 26,
           "raw": "nscad/spatial_index.hpp",
           "resolved": "include/nscad/spatial_index.hpp",
           "internal": true
         },
         {
-          "line": 26,
+          "line": 27,
           "raw": "nscad/snap_engine.hpp",
           "resolved": "include/nscad/snap_engine.hpp",
           "internal": true
         },
         {
-          "line": 27,
+          "line": 28,
           "raw": "nscad/polygon_boolean.hpp",
           "resolved": "include/nscad/polygon_boolean.hpp",
           "internal": true
         },
         {
-          "line": 28,
+          "line": 29,
           "raw": "nscad/region.hpp",
           "resolved": "include/nscad/region.hpp",
           "internal": true
         },
         {
-          "line": 29,
+          "line": 30,
           "raw": "nscad/simplify.hpp",
           "resolved": "include/nscad/simplify.hpp",
           "internal": true
         },
         {
-          "line": 30,
+          "line": 31,
           "raw": "nscad/attribute.hpp",
           "resolved": "include/nscad/attribute.hpp",
           "internal": true
         },
         {
-          "line": 31,
+          "line": 32,
           "raw": "nscad/entities.hpp",
           "resolved": "include/nscad/entities.hpp",
           "internal": true
         },
         {
-          "line": 32,
+          "line": 33,
           "raw": "nscad/styles.hpp",
           "resolved": "include/nscad/styles.hpp",
           "internal": true
         },
         {
-          "line": 33,
+          "line": 34,
           "raw": "nscad/dimensions.hpp",
           "resolved": "include/nscad/dimensions.hpp",
           "internal": true
         },
         {
-          "line": 34,
+          "line": 35,
           "raw": "nscad/leader.hpp",
           "resolved": "include/nscad/leader.hpp",
           "internal": true
         },
         {
-          "line": 35,
+          "line": 36,
           "raw": "nscad/mtext.hpp",
           "resolved": "include/nscad/mtext.hpp",
           "internal": true
         },
         {
-          "line": 36,
+          "line": 37,
           "raw": "nscad/grip.hpp",
           "resolved": "include/nscad/grip.hpp",
           "internal": true
         },
         {
-          "line": 37,
+          "line": 38,
           "raw": "nscad/hatch.hpp",
           "resolved": "include/nscad/hatch.hpp",
           "internal": true
         },
         {
-          "line": 38,
+          "line": 39,
           "raw": "nscad/selection.hpp",
           "resolved": "include/nscad/selection.hpp",
           "internal": true
         },
         {
-          "line": 39,
+          "line": 40,
           "raw": "nscad/transaction.hpp",
           "resolved": "include/nscad/transaction.hpp",
           "internal": true
         },
         {
-          "line": 40,
+          "line": 41,
           "raw": "nscad/undo_stack.hpp",
           "resolved": "include/nscad/undo_stack.hpp",
           "internal": true
         },
         {
-          "line": 41,
+          "line": 42,
           "raw": "nscad/constraint.hpp",
           "resolved": "include/nscad/constraint.hpp",
           "internal": true
         },
         {
-          "line": 42,
+          "line": 43,
           "raw": "nscad/persistence.hpp",
           "resolved": "include/nscad/persistence.hpp",
           "internal": true
         },
         {
-          "line": 43,
+          "line": 44,
           "raw": "nscad/database.hpp",
           "resolved": "include/nscad/database.hpp",
           "internal": true
@@ -187304,8 +187340,8 @@
       "layer": "include",
       "module": "policy",
       "lines": 247,
-      "bytes": 13534,
-      "sha256": "15008523af86cb72a9f3dfafada02b99cb74062c90d30205c5f1a4733a6461d0",
+      "bytes": 13552,
+      "sha256": "423f8ca2ccbfe6013977a629a9449041f3e910692ca9fdd4f5479e39be17dd71",
       "compile_status": "n/a",
       "includes": [
         {
@@ -197047,9 +197083,9 @@
       "path": "tests/geometry/geometry_primitives.cpp",
       "layer": "tests",
       "module": "tests",
-      "lines": 619,
-      "bytes": 24493,
-      "sha256": "09b4a83d926bc11ea5aac6916da4b2c17eb18274aedacbd2209ab8c0a6079e74",
+      "lines": 650,
+      "bytes": 25903,
+      "sha256": "5ed218d5d8ce94337841c945eefd908202b980203526746b58afad55c3565e2d",
       "compile_status": "compiled",
       "includes": [
         {

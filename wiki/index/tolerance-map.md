@@ -5,9 +5,9 @@ description: "policy.hpp sabitleri, internal/tolerance.hpp ölçekli yardımcıl
 resource: "nscad/include/nscad/policy.hpp"
 tags: [index, tolerance, policy, math]
 authored_by: "build_index.py"
-created: "2026-12-06"
-updated: "2026-12-06"
-source_commit: "8b747d5"
+created: "2026-12-11"
+updated: "2026-12-11"
+source_commit: "5de45e3"
 human_approved: false
 ---
 
@@ -291,7 +291,7 @@ human_approved: false
 ### `ANGLE_EPS` (`1e-9`) — 20 referans
 
 - `nscad/include/nscad/geometry.hpp:30` ([geometry](../sources/mod-geometry.md)) *(niteliksiz/yerel)*: `inline constexpr double EPSILON = policy::ANGLE_EPS;`
-- `nscad/include/nscad/policy.hpp:27` ([policy](../sources/mod-policy.md)) *(niteliksiz/yerel)*: `inline constexpr double ANGLE_EPS            = 1e-9;   // ~0.000057 deg angular resolution`
+- `nscad/include/nscad/policy.hpp:27` ([policy](../sources/mod-policy.md)) *(niteliksiz/yerel)*: `inline constexpr double ANGLE_EPS            = 1e-9;   // ~5.73e-8 deg (~0.000000057 deg) angular resolution`
 - `nscad/src/block/BlockMath.cpp:193` ([block](../sources/mod-block.md)) *(niteliksiz/yerel)*: `if (angle > PI * 0.5 + policy::ANGLE_EPS) {`
 - `nscad/src/block/BlockMath.cpp:195` ([block](../sources/mod-block.md)) *(niteliksiz/yerel)*: `} else if (angle < -PI * 0.5 - policy::ANGLE_EPS) {`
 - `nscad/src/database/DatabaseValidation.cpp:72` ([database](../sources/mod-database.md)) *(niteliksiz/yerel)*: `if (span < policy::ANGLE_EPS) {`

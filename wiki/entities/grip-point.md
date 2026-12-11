@@ -5,9 +5,9 @@ description: "nscad::kernel::GripPoint (struct): 3 çekirdek modülünde referan
 resource: "nscad/include/nscad/grip.hpp"
 tags: [entity, edit, grip-point, core-type]
 authored_by: "build_index.py"
-created: "2026-12-06"
-updated: "2026-12-06"
-source_commit: "8b747d5"
+created: "2026-12-11"
+updated: "2026-12-11"
+source_commit: "5de45e3"
 human_approved: false
 ---
 

@@ -5,9 +5,9 @@ description: "Kapalı form (closed-form) 2B geometrik kısıt çözücü. (2 dos
 resource: "nscad/include/nscad/constraint.hpp"
 tags: [module, constraint, nscad]
 authored_by: "build_index.py"
-created: "2026-12-06"
-updated: "2026-12-06"
-source_commit: "8b747d5"
+created: "2026-12-11"
+updated: "2026-12-11"
+source_commit: "5de45e3"
 human_approved: false
 ---
 

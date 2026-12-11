@@ -5,15 +5,15 @@ description: "nscad/ dosya envanteri, satır sayıları, SHA-256 özetleri ve de
 resource: "nscad/"
 tags: [index, inventory, nscad]
 authored_by: "build_index.py"
-created: "2026-12-06"
-updated: "2026-12-06"
-source_commit: "8b747d5"
+created: "2026-12-11"
+updated: "2026-12-11"
+source_commit: "5de45e3"
 human_approved: false
 ---
 
 # Kod Tabanı Envanteri (`nscad/`)
 
-Üst dizin: [Ana İndeks](../../index.md) | Genel Bakış: [overview.md](../../overview.md) | Commit: `8b747d5` (`2026-12-06`)
+Üst dizin: [Ana İndeks](../../index.md) | Genel Bakış: [overview.md](../../overview.md) | Commit: `5de45e3` (`2026-12-11`)
 
 ## Özet Metrikler
 
@@ -24,8 +24,8 @@ human_approved: false
 | `src/` (Implementation) | 72 |
 | `tests/` | 231 |
 | `tools/` | 18 |
-| Çekirdek Satır Sayısı (`include` + `src`) | 28160 |
-| Test Satır Sayısı (`tests/`) | 52064 |
+| Çekirdek Satır Sayısı (`include` + `src`) | 28161 |
+| Test Satır Sayısı (`tests/`) | 52095 |
 | Derlenen `.cpp` (`compiled`) | 270 |
 | Yapılandırma dışı `.cpp` (`disabled_by_option`) | 1 |
 | Derleme dışı `.cpp` (`uncompiled`) | 8 |
@@ -45,7 +45,7 @@ human_approved: false
 | `hatch` | [mod-hatch](../sources/mod-hatch.md) | 1 | 2 | 719 | Tarama sınır döngüleri ve tarama çizgisi (scanline) dolgu üretimi. |
 | `internal` | [mod-internal](../sources/mod-internal.md) | 0 | 23 | 3178 | Shewchuk `exact_orient`/`exact_crossing`, ölçekli toleranslar, `angle_reduce` ve iç yardımcılar. |
 | `math` | [mod-math](../sources/mod-math.md) | 1 | 6 | 922 | Platformdan bağımsız, `<= 1 ULP` deterministik trigonometri ve `hypot` motoru. |
-| `policy` | [mod-policy](../sources/mod-policy.md) | 2 | 0 | 292 | Merkezi sayısal tolerans sözleşmesi (`policy.hpp`) ve `kernel.h` şemsiye başlığı. |
+| `policy` | [mod-policy](../sources/mod-policy.md) | 2 | 0 | 293 | Merkezi sayısal tolerans sözleşmesi (`policy.hpp`) ve `kernel.h` şemsiye başlığı. |
 | `polygon` | [mod-polygon](../sources/mod-polygon.md) | 5 | 8 | 3441 | `Polygon2D` ölçüm/doğrulama, tek/çoklu halka offset, kesme, `Region` ve `Simplify`. |
 | `selection` | [mod-selection](../sources/mod-selection.md) | 2 | 2 | 1558 | Seçim kümeleri, toplu dönüşümler ve Guttman kuadratik R-Tree indeksi. |
 | `snap` | [mod-snap](../sources/mod-snap.md) | 1 | 1 | 848 | Nesne yakalama (`SnapEngine`), dik/polar/grid ve kesişim çift limiti. |
@@ -71,7 +71,7 @@ human_approved: false
 
 | Modül | Dosya Yolu | Durum | Satır | SHA-256 |
 |---|---|---|---|---|
-| [policy](../sources/mod-policy.md) | `nscad/include/kernel.h` | `n/a` | 45 | `8094f9adcf3589b14e6f4863d24b29651348ea8b738804504cfcfcaff5864b26` |
+| [policy](../sources/mod-policy.md) | `nscad/include/kernel.h` | `n/a` | 46 | `ec02f02ed28405a0aa3d5fabf9798491de40caad714743a934e2fcf165800030` |
 | [block](../sources/mod-block.md) | `nscad/include/nscad/attribute.hpp` | `n/a` | 75 | `491306ed9f1ccbdc6ad08eff723fc6331995afb687383bc8754d2fd89be6c2e0` |
 | [constraint](../sources/mod-constraint.md) | `nscad/include/nscad/constraint.hpp` | `n/a` | 115 | `479c5b06d61f4666d1ca4668d540fb0ed498adca21d43df98a9a26f32a0c0e1a` |
 | [database](../sources/mod-database.md) | `nscad/include/nscad/database.hpp` | `n/a` | 960 | `f5aa2f85d92d37351f73e3d3b8b6ff7c73872d4c2a19ecb7761f1ae80fc8c617` |
@@ -85,7 +85,7 @@ human_approved: false
 | [text](../sources/mod-text.md) | `nscad/include/nscad/mtext.hpp` | `n/a` | 27 | `444ca212dea6137717248e4e445bf65c877b37facaa0901be440edbca1d52f3c` |
 | [polygon](../sources/mod-polygon.md) | `nscad/include/nscad/offset_rings.hpp` | `n/a` | 74 | `bbafe8bb84411d962418a63d229be2e25ba49f1060cd58b974b4463a7d1deca2` |
 | [format](../sources/mod-format.md) | `nscad/include/nscad/persistence.hpp` | `n/a` | 151 | `dd291e56ef95f4ea712fe02bfc8559730053da665f558824cf60624bf6df4a11` |
-| [policy](../sources/mod-policy.md) | `nscad/include/nscad/policy.hpp` | `n/a` | 247 | `15008523af86cb72a9f3dfafada02b99cb74062c90d30205c5f1a4733a6461d0` |
+| [policy](../sources/mod-policy.md) | `nscad/include/nscad/policy.hpp` | `n/a` | 247 | `423f8ca2ccbfe6013977a629a9449041f3e910692ca9fdd4f5479e39be17dd71` |
 | [boolean](../sources/mod-boolean.md) | `nscad/include/nscad/polygon_boolean.hpp` | `n/a` | 89 | `1a7bb1d99c8ef45f7bf6696b1bcf945b1b082522523f7c11726deb61ec6adc4c` |
 | [polygon](../sources/mod-polygon.md) | `nscad/include/nscad/polygon_offset.hpp` | `n/a` | 63 | `d4748e921be5dac406c654bc8438d5e9708ba01bd2aa8bcebf1d2732a991836b` |
 | [polygon](../sources/mod-polygon.md) | `nscad/include/nscad/polygon_slice.hpp` | `n/a` | 15 | `c43eacdbc07e5ba7a258c63a86afeb9cd1601203b86b379609fa1b678354cd2d` |

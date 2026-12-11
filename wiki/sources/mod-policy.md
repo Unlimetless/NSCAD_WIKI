@@ -1,13 +1,13 @@
 ---
 type: source
 title: "Modül: policy (Policy & Kernel Umbrella)"
-description: "Merkezi sayısal tolerans sözleşmesi (`policy.hpp`) ve `kernel.h` şemsiye başlığı. (2 dosya, 292 LOC)."
+description: "Merkezi sayısal tolerans sözleşmesi (`policy.hpp`) ve `kernel.h` şemsiye başlığı. (2 dosya, 293 LOC)."
 resource: "nscad/include/kernel.h"
 tags: [module, policy, nscad]
 authored_by: "build_index.py"
-created: "2026-12-06"
-updated: "2026-12-06"
-source_commit: "8b747d5"
+created: "2026-12-11"
+updated: "2026-12-11"
+source_commit: "5de45e3"
 human_approved: false
 ---
 
@@ -22,14 +22,14 @@ Merkezi sayısal tolerans sözleşmesi (`policy.hpp`) ve `kernel.h` şemsiye ba�
 
 ## Dosya & Sembol Envanteri
 
-- **Toplam Dosya**: 2 (`include/`: 2, `src/`: 0), toplam **292** LOC (`nscad/include/kernel.h:1`).
+- **Toplam Dosya**: 2 (`include/`: 2, `src/`: 0), toplam **293** LOC (`nscad/include/kernel.h:1`).
 - **Bağımlı Olduğu Modüller**: *(yok — yaprak modül)*
 - **Bu Modülü Kullanan Modüller**: [block](mod-block.md), [boolean](mod-boolean.md), [constraint](mod-constraint.md), [database](mod-database.md), [dimension](mod-dimension.md), [edit](mod-edit.md), [format](mod-format.md), [geometry](mod-geometry.md), [hatch](mod-hatch.md), [internal](mod-internal.md), [polygon](mod-polygon.md), [selection](mod-selection.md), [snap](mod-snap.md), [text](mod-text.md), [undo](mod-undo.md)
 
 | Katman | Dosya | Satır | SHA-256 |
 |---|---|---|---|
-| `include` | `nscad/include/kernel.h` | 45 | `8094f9adcf3589b14e6f4863d24b29651348ea8b738804504cfcfcaff5864b26` |
-| `include` | `nscad/include/nscad/policy.hpp` | 247 | `15008523af86cb72a9f3dfafada02b99cb74062c90d30205c5f1a4733a6461d0` |
+| `include` | `nscad/include/kernel.h` | 46 | `ec02f02ed28405a0aa3d5fabf9798491de40caad714743a934e2fcf165800030` |
+| `include` | `nscad/include/nscad/policy.hpp` | 247 | `423f8ca2ccbfe6013977a629a9449041f3e910692ca9fdd4f5479e39be17dd71` |
 
 ## Ana İddialar
 
@@ -39,7 +39,7 @@ Merkezi sayısal tolerans sözleşmesi (`policy.hpp`) ve `kernel.h` şemsiye ba�
 - `nscad::kernel::policy::checked_ceil_to_int64` API girişi (`nscad/include/nscad/policy.hpp:159`) 1 doğrudan çağıran / 1 geçişli (doğrudan dahil) ve 1 doğrudan teste bağlıdır.
 - `nscad::kernel::policy::checked_floor_to_size` API girişi (`nscad/include/nscad/policy.hpp:186`) 1 doğrudan çağıran / 2 geçişli (doğrudan dahil) ve 2 doğrudan teste bağlıdır.
 - `nscad::kernel::policy::checked_floor_to_int64` API girişi (`nscad/include/nscad/policy.hpp:148`) 1 doğrudan çağıran / 1 geçişli (doğrudan dahil) ve 1 doğrudan teste bağlıdır.
-- `nscad::kernel::policy::is_zero` API girişi (`nscad/include/nscad/policy.hpp:123`) 14 doğrudan çağıran / 82 geçişli (doğrudan dahil) ve 0 doğrudan teste bağlıdır.
+- `nscad::kernel::policy::is_zero` API girişi (`nscad/include/nscad/policy.hpp:123`) 14 doğrudan çağıran / 82 geçişli (doğrudan dahil) ve 1 doğrudan teste bağlıdır.
 - Modül `policy::ANGLE_ABS` sabitini tanımlar (`nscad/include/nscad/policy.hpp:32`); çekirdek genelinde 1 doğrudan kullanım (örn. `nscad/src/internal/tolerance.hpp:44`) vardır.
 - Modül `policy::ANGLE_EPS` sabitini tanımlar (`nscad/include/nscad/policy.hpp:27`); çekirdek genelinde 18 doğrudan kullanım (örn. `nscad/src/block/BlockMath.cpp:193`) ve 1 takma ad (örn. `nscad/include/nscad/geometry.hpp:30`) vardır.
 - Modül `policy::AREA_EPS` sabitini tanımlar (`nscad/include/nscad/policy.hpp:36`); çekirdek genelinde 2 doğrudan kullanım (örn. `nscad/src/selection/SpatialIndex.cpp:141`) vardır.
