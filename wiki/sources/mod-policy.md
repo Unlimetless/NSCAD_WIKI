@@ -93,3 +93,8 @@ Merkezi sayısal tolerans sözleşmesi (`policy.hpp`) ve `kernel.h` şemsiye ba�
 ## Sentez
 
 *(Henüz elle sentez notu eklenmedi.)*
+
+## Onaylı Denetimler
+
+- `8b747d5-2` (tam denetim + çapraz sorgu): [internal.md](../../audits/mod-policy/8b747d5-2/internal.md) | [research.md](../../audits/mod-policy/8b747d5-2/research.md) | [reproduce.md](../../audits/mod-policy/8b747d5-2/reproduce.md) | [verify.md](../../audits/mod-policy/8b747d5-2/verify.md) | [verdict.md](../../audits/mod-policy/8b747d5-2/verdict.md)
+- `8b747d5` (ilk pilot): [internal.md](../../audits/mod-policy/8b747d5/internal.md) | [research.md](../../audits/mod-policy/8b747d5/research.md) | [reproduce.md](../../audits/mod-policy/8b747d5/reproduce.md)
