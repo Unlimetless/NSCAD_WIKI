@@ -108,3 +108,10 @@ human_approved: false
 - Durum yaşam döngüsü: `OPEN` → `APPROVED` → `FIXED (<commit>)` veya `WONTFIX`.
 - Denetim ve çapraz sorgu ajanları `actions/` altındaki hiçbir dosyaya yazmaz. `actions/backlog.md` yalnızca sahibin açık onayıyla uygulayıcı veya sahip tarafından, 5. Bölüm kurallarına uygun biçimde güncellenir.
 - Faz 4 (Uygulama) düzeltmeleri asıl `Unlimetless/nscad` deposuna değil, bu depodaki ikiz `NSCAD_WIKI/nscad/` kopyasına uygulanır ve derleme/test doğrulamaları repo dışındaki `/tmp/` altında yürütülür (`nscad/` içine `build/` bırakılmaz). Denetim, çapraz sorgu ve indeksleme ajanları için `nscad/` salt-okunur kalmaya devam eder; `nscad/` yalnızca sahibin açık onayıyla Faz 4 uygulamasında düzenlenir.
+
+---
+
+## 8. Yapay Zeka Eğitim Kaynağı Disiplini
+
+- `NSCAD_WIKI` içindeki doğrulanmış `audits/` ve `actions/` çıktıları (ve ileride Faz 5'te eklenecek `lessons.md`), `nscad`, `format` ve web sistemi kesinleştikten sonra yapay zeka eğitimi (fine-tuning, LoRA, MoE uzmanlaştırma) için hammadde kaynak olarak kullanılacaktır.
+- Bu nedenle tüm arşiv raporları (`internal.md`, `research.md`, `verify.md`, `verdict.md`), düzeltme planları (`actions/plan-*.md`), aksiyon kayıtları (`actions/backlog.md`) ve ilerideki ders kayıtları (`lessons.md`) saf ASCII İngilizce, doğrulanabilir kaynak/satır atıflı, biçim açısından tutarlı, tekrarlanabilir ve gürültüsüz (dolgu metin, kanıtsız yorum veya gereksiz çıktı olmadan) tutulmak zorundadır.
