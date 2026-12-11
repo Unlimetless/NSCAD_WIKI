@@ -24,7 +24,7 @@ inline constexpr std::uint8_t MAX_DIM_PRECISION = 6;
 // Spatial and Geometric Tolerances:
 // Physical CAD tolerance floor is 1 micrometer (1e-6 m), safely above floating-point noise.
 inline constexpr double GEOMETRIC_EPS        = 1e-6;   // 1 um coordinate comparison
-inline constexpr double ANGLE_EPS            = 1e-9;   // ~0.000057 deg angular resolution
+inline constexpr double ANGLE_EPS            = 1e-9;   // ~5.73e-8 deg (~0.000000057 deg) angular resolution
 // Floor of the angle tolerance on an arc: GEOMETRIC_EPS over the
 // largest radius the envelope holds (MAX_COORDINATE), so DIST / r never
 // goes below it for an arc inside the envelope. The quotient is 1e-14

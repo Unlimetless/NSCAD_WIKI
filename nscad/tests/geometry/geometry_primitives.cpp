@@ -587,6 +587,37 @@ TEST_CASE(Policy_CheckedFloatToInt_NormalValuesRoundCorrectly) {
     return true;
 }
 
+TEST_CASE(Policy_IsZero_ContractAndBoundaries) {
+    // Signed zeros are accepted under default tolerance (GEOMETRIC_EPS = 1e-6).
+    ASSERT_TRUE(policy::is_zero(0.0));
+    ASSERT_TRUE(policy::is_zero(-0.0));
+
+    // Inclusive boundary at +/- GEOMETRIC_EPS; one ULP past fails.
+    ASSERT_TRUE(policy::is_zero(policy::GEOMETRIC_EPS));
+    ASSERT_TRUE(policy::is_zero(-policy::GEOMETRIC_EPS));
+    const double past_default = std::nextafter(policy::GEOMETRIC_EPS, 2.0);
+    ASSERT_FALSE(policy::is_zero(past_default));
+    ASSERT_FALSE(policy::is_zero(-past_default));
+
+    // Custom tolerances: exact zero, signed zero, negative tolerance, explicit epsilon.
+    ASSERT_TRUE(policy::is_zero(0.0, 0.0));
+    ASSERT_TRUE(policy::is_zero(-0.0, 0.0));
+    ASSERT_FALSE(policy::is_zero(std::numeric_limits<double>::denorm_min(), 0.0));
+    ASSERT_TRUE(policy::is_zero(0.0, -0.0));
+    ASSERT_FALSE(policy::is_zero(0.0, -1.0));
+    ASSERT_TRUE(policy::is_zero(1e-3, 1e-3));
+    ASSERT_FALSE(policy::is_zero(std::nextafter(1e-3, 2.0), 1e-3));
+
+    // Non-finite values and NaN epsilon return false.
+    const double qnan = std::numeric_limits<double>::quiet_NaN();
+    const double inf  = std::numeric_limits<double>::infinity();
+    ASSERT_FALSE(policy::is_zero(qnan));
+    ASSERT_FALSE(policy::is_zero(inf));
+    ASSERT_FALSE(policy::is_zero(-inf));
+    ASSERT_FALSE(policy::is_zero(0.0, qnan));
+    return true;
+}
+
 // A zero vector (0, 0) has no direction. Its unit vector is (0, 0).
 TEST_CASE(Point_AZeroVectorHasNoDirection) {
     const Point2D zero{0.0, 0.0};
