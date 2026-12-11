@@ -37,7 +37,7 @@ Akışlı `.nscad` JSON kaydetme/yükleme ve şema doğrulama.
 
 - `enum` `nscad::kernel::PersistenceError` tipi bu modülde tanımlıdır (`nscad/include/nscad/persistence.hpp:14`).
 - `struct` `nscad::kernel::PersistenceResult` tipi bu modülde tanımlıdır (`nscad/include/nscad/persistence.hpp:70`).
-- `nscad::kernel::PersistenceResult::operator bool` API girişi (`nscad/include/nscad/persistence.hpp:75`) 0 çekirdek çağırana ve 0 doğrudan teste bağlıdır.
+- `nscad::kernel::PersistenceResult::operator bool` API girişi (`nscad/include/nscad/persistence.hpp:75`) 0 doğrudan çağıran / 0 geçişli (doğrudan dahil) ve 0 doğrudan teste bağlıdır.
 - Modül `policy::MAX_CONSTRAINTS` sabitini 1 noktada kullanır (örn. `nscad/src/format/Persistence.cpp:935`).
 - Modül `policy::MAX_DOCUMENT_BYTES` sabitini 3 noktada kullanır (örn. `nscad/src/format/Persistence.cpp:381`).
 - Modül `policy::MAX_ENTITY_ID` sabitini 4 noktada kullanır (örn. `nscad/src/format/Persistence.cpp:338`).

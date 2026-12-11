@@ -44,26 +44,26 @@ Ters-delta işlem günlüğü ve sınırlı geri alma yığını (`UndoStack`).
 - `struct` `nscad::kernel::UndoStack::Entry` tipi bu modülde tanımlıdır (`nscad/include/nscad/undo_stack.hpp:107`).
 - `class` `nscad::kernel::UndoStack::Ring` tipi bu modülde tanımlıdır (`nscad/include/nscad/undo_stack.hpp:116`).
 - `class` `nscad::kernel::UndoStack` tipi bu modülde tanımlıdır (`nscad/include/nscad/undo_stack.hpp:28`).
-- `nscad::kernel::TransactionGuard::TransactionGuard` API girişi (`nscad/include/nscad/transaction.hpp:107`) 0 çekirdek çağırana ve 0 doğrudan teste bağlıdır.
-- `nscad::kernel::TransactionGuard::TransactionGuard` API girişi (`nscad/include/nscad/transaction.hpp:105`) 0 çekirdek çağırana ve 0 doğrudan teste bağlıdır.
-- `nscad::kernel::TransactionGuard::operator=` API girişi (`nscad/include/nscad/transaction.hpp:108`) 0 çekirdek çağırana ve 0 doğrudan teste bağlıdır.
-- `nscad::kernel::TransactionGuard::operator=` API girişi (`nscad/include/nscad/transaction.hpp:106`) 0 çekirdek çağırana ve 0 doğrudan teste bağlıdır.
-- `nscad::kernel::UndoStack::clear_redo` API girişi (`nscad/include/nscad/undo_stack.hpp:89`) 17 çekirdek çağırana ve 0 doğrudan teste bağlıdır.
-- `nscad::kernel::UndoStack::Ring::reset_counts` API girişi (`nscad/include/nscad/undo_stack.hpp:181`) 28 çekirdek çağırana ve 0 doğrudan teste bağlıdır.
-- `nscad::kernel::UndoStack::Ring::back` API girişi (`nscad/include/nscad/undo_stack.hpp:152`) 6 çekirdek çağırana ve 0 doğrudan teste bağlıdır.
-- `nscad::kernel::UndoStack::Ring::clear` API girişi (`nscad/include/nscad/undo_stack.hpp:168`) 24 çekirdek çağırana ve 0 doğrudan teste bağlıdır.
-- `nscad::kernel::UndoStack::Ring::front` API girişi (`nscad/include/nscad/undo_stack.hpp:151`) 21 çekirdek çağırana ve 0 doğrudan teste bağlıdır.
-- `nscad::kernel::UndoStack::Ring::prepare` API girişi (`nscad/include/nscad/undo_stack.hpp:142`) 21 çekirdek çağırana ve 0 doğrudan teste bağlıdır.
-- `nscad::kernel::UndoStack::Ring::pop_back` API girişi (`nscad/include/nscad/undo_stack.hpp:164`) 28 çekirdek çağırana ve 0 doğrudan teste bağlıdır.
-- `nscad::kernel::UndoStack::Ring::pop_front` API girişi (`nscad/include/nscad/undo_stack.hpp:159`) 21 çekirdek çağırana ve 0 doğrudan teste bağlıdır.
-- `nscad::kernel::UndoStack::Ring::push_back` API girişi (`nscad/include/nscad/undo_stack.hpp:155`) 21 çekirdek çağırana ve 0 doğrudan teste bağlıdır.
-- `nscad::kernel::UndoStack::Ring::Ring` API girişi (`nscad/include/nscad/undo_stack.hpp:123`) 0 çekirdek çağırana ve 0 doğrudan teste bağlıdır.
-- `nscad::kernel::UndoStack::Ring::Ring` API girişi (`nscad/include/nscad/undo_stack.hpp:121`) 0 çekirdek çağırana ve 0 doğrudan teste bağlıdır.
-- `nscad::kernel::UndoStack::Ring::Ring` API girişi (`nscad/include/nscad/undo_stack.hpp:120`) 0 çekirdek çağırana ve 0 doğrudan teste bağlıdır.
-- `nscad::kernel::UndoStack::Ring::~Ring` API girişi (`nscad/include/nscad/undo_stack.hpp:140`) 0 çekirdek çağırana ve 0 doğrudan teste bağlıdır.
-- `nscad::kernel::UndoStack::Ring::operator=` API girişi (`nscad/include/nscad/undo_stack.hpp:130`) 0 çekirdek çağırana ve 0 doğrudan teste bağlıdır.
-- `nscad::kernel::UndoStack::Ring::operator=` API girişi (`nscad/include/nscad/undo_stack.hpp:122`) 0 çekirdek çağırana ve 0 doğrudan teste bağlıdır.
-- `nscad::kernel::UndoStack::push` API girişi (`nscad/include/nscad/undo_stack.hpp:45`) 14 çekirdek çağırana ve 3 doğrudan teste bağlıdır.
+- `nscad::kernel::TransactionGuard::TransactionGuard` API girişi (`nscad/include/nscad/transaction.hpp:107`) 0 doğrudan çağıran / 0 geçişli (doğrudan dahil) ve 0 doğrudan teste bağlıdır.
+- `nscad::kernel::TransactionGuard::TransactionGuard` API girişi (`nscad/include/nscad/transaction.hpp:105`) 0 doğrudan çağıran / 0 geçişli (doğrudan dahil) ve 0 doğrudan teste bağlıdır.
+- `nscad::kernel::TransactionGuard::operator=` API girişi (`nscad/include/nscad/transaction.hpp:108`) 0 doğrudan çağıran / 0 geçişli (doğrudan dahil) ve 0 doğrudan teste bağlıdır.
+- `nscad::kernel::TransactionGuard::operator=` API girişi (`nscad/include/nscad/transaction.hpp:106`) 0 doğrudan çağıran / 0 geçişli (doğrudan dahil) ve 0 doğrudan teste bağlıdır.
+- `nscad::kernel::UndoStack::clear_redo` API girişi (`nscad/include/nscad/undo_stack.hpp:89`) 2 doğrudan çağıran / 17 geçişli (doğrudan dahil) ve 0 doğrudan teste bağlıdır.
+- `nscad::kernel::UndoStack::Ring::reset_counts` API girişi (`nscad/include/nscad/undo_stack.hpp:181`) 4 doğrudan çağıran / 28 geçişli (doğrudan dahil) ve 0 doğrudan teste bağlıdır.
+- `nscad::kernel::UndoStack::Ring::back` API girişi (`nscad/include/nscad/undo_stack.hpp:152`) 1 doğrudan çağıran / 6 geçişli (doğrudan dahil) ve 0 doğrudan teste bağlıdır.
+- `nscad::kernel::UndoStack::Ring::clear` API girişi (`nscad/include/nscad/undo_stack.hpp:168`) 3 doğrudan çağıran / 24 geçişli (doğrudan dahil) ve 0 doğrudan teste bağlıdır.
+- `nscad::kernel::UndoStack::Ring::front` API girişi (`nscad/include/nscad/undo_stack.hpp:151`) 1 doğrudan çağıran / 21 geçişli (doğrudan dahil) ve 0 doğrudan teste bağlıdır.
+- `nscad::kernel::UndoStack::Ring::prepare` API girişi (`nscad/include/nscad/undo_stack.hpp:142`) 1 doğrudan çağıran / 21 geçişli (doğrudan dahil) ve 0 doğrudan teste bağlıdır.
+- `nscad::kernel::UndoStack::Ring::pop_back` API girişi (`nscad/include/nscad/undo_stack.hpp:164`) 2 doğrudan çağıran / 28 geçişli (doğrudan dahil) ve 0 doğrudan teste bağlıdır.
+- `nscad::kernel::UndoStack::Ring::pop_front` API girişi (`nscad/include/nscad/undo_stack.hpp:159`) 1 doğrudan çağıran / 21 geçişli (doğrudan dahil) ve 0 doğrudan teste bağlıdır.
+- `nscad::kernel::UndoStack::Ring::push_back` API girişi (`nscad/include/nscad/undo_stack.hpp:155`) 1 doğrudan çağıran / 21 geçişli (doğrudan dahil) ve 0 doğrudan teste bağlıdır.
+- `nscad::kernel::UndoStack::Ring::Ring` API girişi (`nscad/include/nscad/undo_stack.hpp:123`) 0 doğrudan çağıran / 0 geçişli (doğrudan dahil) ve 0 doğrudan teste bağlıdır.
+- `nscad::kernel::UndoStack::Ring::Ring` API girişi (`nscad/include/nscad/undo_stack.hpp:121`) 0 doğrudan çağıran / 0 geçişli (doğrudan dahil) ve 0 doğrudan teste bağlıdır.
+- `nscad::kernel::UndoStack::Ring::Ring` API girişi (`nscad/include/nscad/undo_stack.hpp:120`) 0 doğrudan çağıran / 0 geçişli (doğrudan dahil) ve 0 doğrudan teste bağlıdır.
+- `nscad::kernel::UndoStack::Ring::~Ring` API girişi (`nscad/include/nscad/undo_stack.hpp:140`) 0 doğrudan çağıran / 0 geçişli (doğrudan dahil) ve 0 doğrudan teste bağlıdır.
+- `nscad::kernel::UndoStack::Ring::operator=` API girişi (`nscad/include/nscad/undo_stack.hpp:130`) 0 doğrudan çağıran / 0 geçişli (doğrudan dahil) ve 0 doğrudan teste bağlıdır.
+- `nscad::kernel::UndoStack::Ring::operator=` API girişi (`nscad/include/nscad/undo_stack.hpp:122`) 0 doğrudan çağıran / 0 geçişli (doğrudan dahil) ve 0 doğrudan teste bağlıdır.
+- `nscad::kernel::UndoStack::push` API girişi (`nscad/include/nscad/undo_stack.hpp:45`) 1 doğrudan çağıran / 14 geçişli (doğrudan dahil) ve 3 doğrudan teste bağlıdır.
 - Modül `policy::MAX_ENTITY_ID` sabitini 1 noktada kullanır (örn. `nscad/src/undo/Undo.cpp:478`).
 - Modül `policy::MAX_UNDO_BYTES` sabitini 1 noktada kullanır (örn. `nscad/include/nscad/undo_stack.hpp:36`).
 

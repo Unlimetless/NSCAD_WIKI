@@ -41,13 +41,13 @@ Seçim kümeleri, toplu dönüşümler ve Guttman kuadratik R-Tree indeksi.
 - `struct` `nscad::kernel::Node` tipi bu modülde tanımlıdır (`nscad/src/selection/SpatialIndex.cpp:32`).
 - `class` `nscad::kernel::SelectionSet` tipi bu modülde tanımlıdır (`nscad/include/nscad/selection.hpp:24`).
 - `class` `nscad::kernel::SpatialIndex` tipi bu modülde tanımlıdır (`nscad/include/nscad/spatial_index.hpp:16`).
-- `nscad::kernel::SelectionSet::SelectionSet` API girişi (`nscad/include/nscad/selection.hpp:26`) 0 çekirdek çağırana ve 0 doğrudan teste bağlıdır.
-- `nscad::kernel::SpatialIndex::SpatialIndex` API girişi (`nscad/include/nscad/spatial_index.hpp:27`) 0 çekirdek çağırana ve 0 doğrudan teste bağlıdır.
-- `nscad::kernel::SpatialIndex::operator=` API girişi (`nscad/include/nscad/spatial_index.hpp:28`) 0 çekirdek çağırana ve 0 doğrudan teste bağlıdır.
-- `nscad::kernel::SelectionSet::size` API girişi (`nscad/include/nscad/selection.hpp:44`) 0 çekirdek çağırana ve 9 doğrudan teste bağlıdır.
-- `nscad::kernel::SelectionSet::empty` API girişi (`nscad/include/nscad/selection.hpp:47`) 4 çekirdek çağırana ve 6 doğrudan teste bağlıdır.
-- `nscad::kernel::SpatialIndex::size` API girişi (`nscad/include/nscad/spatial_index.hpp:50`) 0 çekirdek çağırana ve 2 doğrudan teste bağlıdır.
-- `nscad::kernel::SpatialIndex::empty` API girişi (`nscad/include/nscad/spatial_index.hpp:53`) 0 çekirdek çağırana ve 2 doğrudan teste bağlıdır.
+- `nscad::kernel::SelectionSet::SelectionSet` API girişi (`nscad/include/nscad/selection.hpp:26`) 0 doğrudan çağıran / 0 geçişli (doğrudan dahil) ve 0 doğrudan teste bağlıdır.
+- `nscad::kernel::SpatialIndex::SpatialIndex` API girişi (`nscad/include/nscad/spatial_index.hpp:27`) 0 doğrudan çağıran / 0 geçişli (doğrudan dahil) ve 0 doğrudan teste bağlıdır.
+- `nscad::kernel::SpatialIndex::operator=` API girişi (`nscad/include/nscad/spatial_index.hpp:28`) 0 doğrudan çağıran / 0 geçişli (doğrudan dahil) ve 0 doğrudan teste bağlıdır.
+- `nscad::kernel::SelectionSet::size` API girişi (`nscad/include/nscad/selection.hpp:44`) 0 doğrudan çağıran / 0 geçişli (doğrudan dahil) ve 9 doğrudan teste bağlıdır.
+- `nscad::kernel::SelectionSet::empty` API girişi (`nscad/include/nscad/selection.hpp:47`) 4 doğrudan çağıran / 4 geçişli (doğrudan dahil) ve 6 doğrudan teste bağlıdır.
+- `nscad::kernel::SpatialIndex::size` API girişi (`nscad/include/nscad/spatial_index.hpp:50`) 0 doğrudan çağıran / 0 geçişli (doğrudan dahil) ve 2 doğrudan teste bağlıdır.
+- `nscad::kernel::SpatialIndex::empty` API girişi (`nscad/include/nscad/spatial_index.hpp:53`) 0 doğrudan çağıran / 0 geçişli (doğrudan dahil) ve 2 doğrudan teste bağlıdır.
 - Modül `policy::AREA_EPS` sabitini 2 noktada kullanır (örn. `nscad/src/selection/SpatialIndex.cpp:141`).
 - Modül `policy::GEOMETRIC_EPS` sabitini 1 noktada kullanır (örn. `nscad/src/selection/Selection.cpp:693`).
 - Modül `policy::MAX_COORDINATE` sabitini 6 noktada kullanır (örn. `nscad/src/selection/Selection.cpp:180`).

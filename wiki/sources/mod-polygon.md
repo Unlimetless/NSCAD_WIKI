@@ -55,9 +55,9 @@ human_approved: false
 - `struct` `nscad::kernel::detail::OutsetRegion` tipi bu modülde tanımlıdır (`nscad/src/polygon/OffsetRings.cpp:395`).
 - `struct` `nscad::kernel::detail::RingOwner` tipi bu modülde tanımlıdır (`nscad/src/polygon/OffsetRings.cpp:548`).
 - `struct` `nscad::kernel::detail::TaggedRing` tipi bu modülde tanımlıdır (`nscad/src/polygon/OffsetRings.cpp:614`).
-- `nscad::kernel::Region::hole_count` API girişi (`nscad/include/nscad/region.hpp:31`) 0 çekirdek çağırana ve 2 doğrudan teste bağlıdır.
-- `nscad::kernel::Region::area` API girişi (`nscad/include/nscad/region.hpp:23`) 1 çekirdek çağırana ve 2 doğrudan teste bağlıdır.
-- `nscad::kernel::Region::empty` API girişi (`nscad/include/nscad/region.hpp:30`) 0 çekirdek çağırana ve 0 doğrudan teste bağlıdır.
+- `nscad::kernel::Region::hole_count` API girişi (`nscad/include/nscad/region.hpp:31`) 0 doğrudan çağıran / 0 geçişli (doğrudan dahil) ve 2 doğrudan teste bağlıdır.
+- `nscad::kernel::Region::area` API girişi (`nscad/include/nscad/region.hpp:23`) 1 doğrudan çağıran / 1 geçişli (doğrudan dahil) ve 2 doğrudan teste bağlıdır.
+- `nscad::kernel::Region::empty` API girişi (`nscad/include/nscad/region.hpp:30`) 0 doğrudan çağıran / 0 geçişli (doğrudan dahil) ve 0 doğrudan teste bağlıdır.
 - Modül `policy::ANGLE_EPS` sabitini 3 noktada kullanır (örn. `nscad/src/polygon/OffsetRings.cpp:78`).
 - Modül `policy::DENOM_EPS` sabitini 2 noktada kullanır (örn. `nscad/src/polygon/PolygonSlice.cpp:78`).
 - Modül `policy::GEOMETRIC_EPS` sabitini 33 noktada kullanır (örn. `nscad/include/nscad/region.hpp:42`).

@@ -52,34 +52,34 @@ human_approved: false
 - `enum` `nscad::kernel::TextVAlign` tipi bu modülde tanımlıdır (`nscad/include/nscad/geometry.hpp:284`).
 - `class` `nscad::kernel::Transform2D` tipi bu modülde tanımlıdır (`nscad/include/nscad/transform2d.hpp:27`).
 - `struct` `nscad::kernel::Vertex2D` tipi bu modülde tanımlıdır (`nscad/include/nscad/geometry.hpp:350`).
-- `nscad::kernel::Transform2D::Transform2D` API girişi (`nscad/include/nscad/transform2d.hpp:37`) 0 çekirdek çağırana ve 0 doğrudan teste bağlıdır.
-- `nscad::kernel::Transform2D::Transform2D` API girişi (`nscad/include/nscad/transform2d.hpp:30`) 0 çekirdek çağırana ve 0 doğrudan teste bağlıdır.
-- `nscad::kernel::Transform2D::operator*=` API girişi (`nscad/include/nscad/transform2d.hpp:120`) 0 çekirdek çağırana ve 0 doğrudan teste bağlıdır.
-- `nscad::kernel::ResolveBudget::try_consume` API girişi (`nscad/include/nscad/geometry.hpp:49`) 18 çekirdek çağırana ve 0 doğrudan teste bağlıdır.
-- `nscad::kernel::Point2D::operator/=` API girişi (`nscad/include/nscad/geometry.hpp:313`) 0 çekirdek çağırana ve 0 doğrudan teste bağlıdır.
-- `nscad::kernel::Point2D::operator-=` API girişi (`nscad/include/nscad/geometry.hpp:311`) 0 çekirdek çağırana ve 0 doğrudan teste bağlıdır.
-- `nscad::kernel::Point2D::operator*=` API girişi (`nscad/include/nscad/geometry.hpp:312`) 0 çekirdek çağırana ve 0 doğrudan teste bağlıdır.
-- `nscad::kernel::Point2D::operator+=` API girişi (`nscad/include/nscad/geometry.hpp:310`) 3 çekirdek çağırana ve 0 doğrudan teste bağlıdır.
-- `nscad::kernel::Bounds2D::reset` API girişi (`nscad/include/nscad/geometry.hpp:382`) 17 çekirdek çağırana ve 0 doğrudan teste bağlıdır.
-- `nscad::kernel::Bounds2D::Bounds2D` API girişi (`nscad/include/nscad/geometry.hpp:368`) 0 çekirdek çağırana ve 0 doğrudan teste bağlıdır.
-- `nscad::kernel::Polygon2D::add_vertex` API girişi (`nscad/include/nscad/geometry.hpp:553`) 8 çekirdek çağırana ve 1 doğrudan teste bağlıdır.
-- `nscad::kernel::Polygon2D::Polygon2D` API girişi (`nscad/include/nscad/geometry.hpp:545`) 0 çekirdek çağırana ve 0 doğrudan teste bağlıdır.
-- `nscad::kernel::Polygon2D::Polygon2D` API girişi (`nscad/include/nscad/geometry.hpp:544`) 0 çekirdek çağırana ve 0 doğrudan teste bağlıdır.
-- `nscad::kernel::Polygon2D::Polygon2D` API girişi (`nscad/include/nscad/geometry.hpp:543`) 0 çekirdek çağırana ve 0 doğrudan teste bağlıdır.
-- `nscad::kernel::Polygon2D::operator[]` API girişi (`nscad/include/nscad/geometry.hpp:552`) 11 çekirdek çağırana ve 1 doğrudan teste bağlıdır.
-- `nscad::kernel::to_string` API girişi (`nscad/include/nscad/geometry.hpp:178`) 5 çekirdek çağırana ve 22 doğrudan teste bağlıdır.
-- `nscad::kernel::operator*` API girişi (`nscad/include/nscad/geometry.hpp:357`) 0 çekirdek çağırana ve 1 doğrudan teste bağlıdır.
-- `nscad::kernel::Transform2D::determinant` API girişi (`nscad/include/nscad/transform2d.hpp:100`) 12 çekirdek çağırana ve 2 doğrudan teste bağlıdır.
-- `nscad::kernel::Transform2D::is_invertible` API girişi (`nscad/include/nscad/transform2d.hpp:104`) 2 çekirdek çağırana ve 1 doğrudan teste bağlıdır.
-- `nscad::kernel::Transform2D::transform_vector` API girişi (`nscad/include/nscad/transform2d.hpp:136`) 11 çekirdek çağırana ve 1 doğrudan teste bağlıdır.
-- Modül `policy::ANGLE_EPS` sabitini 4 noktada kullanır (örn. `nscad/include/nscad/geometry.hpp:30`).
+- `nscad::kernel::Transform2D::Transform2D` API girişi (`nscad/include/nscad/transform2d.hpp:37`) 0 doğrudan çağıran / 0 geçişli (doğrudan dahil) ve 0 doğrudan teste bağlıdır.
+- `nscad::kernel::Transform2D::Transform2D` API girişi (`nscad/include/nscad/transform2d.hpp:30`) 0 doğrudan çağıran / 0 geçişli (doğrudan dahil) ve 0 doğrudan teste bağlıdır.
+- `nscad::kernel::Transform2D::operator*=` API girişi (`nscad/include/nscad/transform2d.hpp:120`) 0 doğrudan çağıran / 0 geçişli (doğrudan dahil) ve 0 doğrudan teste bağlıdır.
+- `nscad::kernel::ResolveBudget::try_consume` API girişi (`nscad/include/nscad/geometry.hpp:49`) 2 doğrudan çağıran / 18 geçişli (doğrudan dahil) ve 0 doğrudan teste bağlıdır.
+- `nscad::kernel::Point2D::operator/=` API girişi (`nscad/include/nscad/geometry.hpp:313`) 0 doğrudan çağıran / 0 geçişli (doğrudan dahil) ve 0 doğrudan teste bağlıdır.
+- `nscad::kernel::Point2D::operator-=` API girişi (`nscad/include/nscad/geometry.hpp:311`) 0 doğrudan çağıran / 0 geçişli (doğrudan dahil) ve 0 doğrudan teste bağlıdır.
+- `nscad::kernel::Point2D::operator*=` API girişi (`nscad/include/nscad/geometry.hpp:312`) 0 doğrudan çağıran / 0 geçişli (doğrudan dahil) ve 0 doğrudan teste bağlıdır.
+- `nscad::kernel::Point2D::operator+=` API girişi (`nscad/include/nscad/geometry.hpp:310`) 3 doğrudan çağıran / 3 geçişli (doğrudan dahil) ve 0 doğrudan teste bağlıdır.
+- `nscad::kernel::Bounds2D::reset` API girişi (`nscad/include/nscad/geometry.hpp:382`) 3 doğrudan çağıran / 17 geçişli (doğrudan dahil) ve 0 doğrudan teste bağlıdır.
+- `nscad::kernel::Bounds2D::Bounds2D` API girişi (`nscad/include/nscad/geometry.hpp:368`) 0 doğrudan çağıran / 0 geçişli (doğrudan dahil) ve 0 doğrudan teste bağlıdır.
+- `nscad::kernel::Polygon2D::add_vertex` API girişi (`nscad/include/nscad/geometry.hpp:553`) 1 doğrudan çağıran / 8 geçişli (doğrudan dahil) ve 1 doğrudan teste bağlıdır.
+- `nscad::kernel::Polygon2D::Polygon2D` API girişi (`nscad/include/nscad/geometry.hpp:545`) 0 doğrudan çağıran / 0 geçişli (doğrudan dahil) ve 0 doğrudan teste bağlıdır.
+- `nscad::kernel::Polygon2D::Polygon2D` API girişi (`nscad/include/nscad/geometry.hpp:544`) 0 doğrudan çağıran / 0 geçişli (doğrudan dahil) ve 0 doğrudan teste bağlıdır.
+- `nscad::kernel::Polygon2D::Polygon2D` API girişi (`nscad/include/nscad/geometry.hpp:543`) 0 doğrudan çağıran / 0 geçişli (doğrudan dahil) ve 0 doğrudan teste bağlıdır.
+- `nscad::kernel::Polygon2D::operator[]` API girişi (`nscad/include/nscad/geometry.hpp:552`) 3 doğrudan çağıran / 11 geçişli (doğrudan dahil) ve 1 doğrudan teste bağlıdır.
+- `nscad::kernel::to_string` API girişi (`nscad/include/nscad/geometry.hpp:178`) 2 doğrudan çağıran / 5 geçişli (doğrudan dahil) ve 22 doğrudan teste bağlıdır.
+- `nscad::kernel::operator*` API girişi (`nscad/include/nscad/geometry.hpp:357`) 0 doğrudan çağıran / 0 geçişli (doğrudan dahil) ve 1 doğrudan teste bağlıdır.
+- `nscad::kernel::Transform2D::determinant` API girişi (`nscad/include/nscad/transform2d.hpp:100`) 3 doğrudan çağıran / 12 geçişli (doğrudan dahil) ve 2 doğrudan teste bağlıdır.
+- `nscad::kernel::Transform2D::is_invertible` API girişi (`nscad/include/nscad/transform2d.hpp:104`) 2 doğrudan çağıran / 2 geçişli (doğrudan dahil) ve 1 doğrudan teste bağlıdır.
+- `nscad::kernel::Transform2D::transform_vector` API girişi (`nscad/include/nscad/transform2d.hpp:136`) 2 doğrudan çağıran / 11 geçişli (doğrudan dahil) ve 1 doğrudan teste bağlıdır.
+- Modül `policy::ANGLE_EPS` sabitini 3 noktada doğrudan kullanır (örn. `nscad/src/geometry/Entity.cpp:63`) ve 1 takma ad tanımlar (örn. `nscad/include/nscad/geometry.hpp:30`).
 - Modül `policy::DET_EPS` sabitini 2 noktada kullanır (örn. `nscad/include/nscad/transform2d.hpp:104`).
-- Modül `policy::GEOMETRIC_EPS` sabitini 12 noktada kullanır (örn. `nscad/include/nscad/geometry.hpp:31`).
-- Modül `policy::MAX_COORDINATE` sabitini 1 noktada kullanır (örn. `nscad/include/nscad/geometry.hpp:32`).
+- Modül `policy::GEOMETRIC_EPS` sabitini 11 noktada doğrudan kullanır (örn. `nscad/src/geometry/Entity.cpp:258`) ve 1 takma ad tanımlar (örn. `nscad/include/nscad/geometry.hpp:31`).
+- Modül `policy::MAX_COORDINATE` sabiti için 1 takma ad tanımlar (örn. `nscad/include/nscad/geometry.hpp:32`).
 - Modül `policy::MIN_ARC_STEP_RAD` sabitini 1 noktada kullanır (örn. `nscad/src/geometry/Geometry.cpp:521`).
 - Modül `policy::MIN_LEN_SQ` sabitini 1 noktada kullanır (örn. `nscad/src/geometry/Geometry.cpp:571`).
 - Modül `policy::NORMALIZATION_EPS` sabitini 1 noktada kullanır (örn. `nscad/src/geometry/Transform2D.cpp:77`).
-- Modül `policy::PARALLEL_REL_TOL` sabitini 4 noktada kullanır (örn. `nscad/src/geometry/Geometry.cpp:23`).
+- Modül `policy::PARALLEL_REL_TOL` sabitini 3 noktada doğrudan kullanır (örn. `nscad/src/geometry/Geometry.cpp:99`) ve 1 takma ad tanımlar (örn. `nscad/src/geometry/Geometry.cpp:23`).
 - Modül `policy::TESSELLATION_CHORD_ERROR` sabitini 2 noktada kullanır (örn. `nscad/include/nscad/geometry.hpp:510`).
 - Modül `policy::TEXT_WIDTH_FACTOR` sabitini 2 noktada kullanır (örn. `nscad/src/geometry/Entity.cpp:111`).
 - Deterministik `math::acos` 1 noktada çağrılır (örn. `nscad/src/geometry/Geometry.cpp:518`).

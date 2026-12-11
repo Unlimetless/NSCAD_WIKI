@@ -55,26 +55,26 @@ Ana veritabanı CRUD, katman kuralları, çizim sırası, doğrulama ve semantik
 - `struct` `nscad::kernel::CircleData` tipi bu modülde tanımlıdır (`nscad/include/nscad/entities.hpp:116`).
 - `struct` `nscad::kernel::DimensionData` tipi bu modülde tanımlıdır (`nscad/include/nscad/entities.hpp:134`).
 - `enum` `nscad::kernel::DimensionType` tipi bu modülde tanımlıdır (`nscad/include/nscad/entities.hpp:62`).
-- `nscad::kernel::CadDatabase::clear_selection` API girişi (`nscad/include/nscad/database.hpp:450`) 0 çekirdek çağırana ve 4 doğrudan teste bağlıdır.
-- `nscad::kernel::CadDatabase::set_entity_limit` API girişi (`nscad/include/nscad/database.hpp:607`) 0 çekirdek çağırana ve 9 doğrudan teste bağlıdır.
-- `nscad::kernel::CadDatabase::set_resolve_budget` API girişi (`nscad/include/nscad/database.hpp:734`) 0 çekirdek çağırana ve 5 doğrudan teste bağlıdır.
-- `nscad::kernel::CadDatabase::set_undo_byte_budget` API girişi (`nscad/include/nscad/database.hpp:600`) 0 çekirdek çağırana ve 4 doğrudan teste bağlıdır.
-- `nscad::kernel::ordinate_value` API girişi (`nscad/include/nscad/entities.hpp:76`) 13 çekirdek çağırana ve 0 doğrudan teste bağlıdır.
-- `nscad::kernel::line_weight_is_byblock` API girişi (`nscad/include/nscad/entities.hpp:55`) 57 çekirdek çağırana ve 0 doğrudan teste bağlıdır.
-- `nscad::kernel::line_weight_is_bylayer` API girişi (`nscad/include/nscad/entities.hpp:52`) 51 çekirdek çağırana ve 0 doğrudan teste bağlıdır.
-- `nscad::kernel::CadBlock::invalidate_bounds` API girişi (`nscad/include/nscad/entities.hpp:544`) 22 çekirdek çağırana ve 0 doğrudan teste bağlıdır.
-- `nscad::kernel::CadEntity::arrow_size` API girişi (`nscad/include/nscad/entities.hpp:416`) 16 çekirdek çağırana ve 5 doğrudan teste bağlıdır.
-- `nscad::kernel::CadEntity::axis_ratio` API girişi (`nscad/include/nscad/entities.hpp:400`) 16 çekirdek çağırana ve 5 doğrudan teste bağlıdır.
-- `nscad::kernel::CadEntity::block_name` API girişi (`nscad/include/nscad/entities.hpp:402`) 6 çekirdek çağırana ve 21 doğrudan teste bağlıdır.
-- `nscad::kernel::CadEntity::major_axis` API girişi (`nscad/include/nscad/entities.hpp:398`) 16 çekirdek çağırana ve 6 doğrudan teste bağlıdır.
-- `nscad::kernel::CadEntity::text_value` API girişi (`nscad/include/nscad/entities.hpp:336`) 18 çekirdek çağırana ve 8 doğrudan teste bağlıdır.
-- `nscad::kernel::CadEntity::leader_tips` API girişi (`nscad/include/nscad/entities.hpp:412`) 18 çekirdek çağırana ve 2 doğrudan teste bağlıdır.
-- `nscad::kernel::CadEntity::mtext_width` API girişi (`nscad/include/nscad/entities.hpp:396`) 15 çekirdek çağırana ve 3 doğrudan teste bağlıdır.
-- `nscad::kernel::CadEntity::start_angle` API girişi (`nscad/include/nscad/entities.hpp:304`) 19 çekirdek çağırana ve 11 doğrudan teste bağlıdır.
-- `nscad::kernel::CadEntity::text_halign` API girişi (`nscad/include/nscad/entities.hpp:376`) 16 çekirdek çağırana ve 4 doğrudan teste bağlıdır.
-- `nscad::kernel::CadEntity::text_height` API girişi (`nscad/include/nscad/entities.hpp:348`) 31 çekirdek çağırana ve 11 doğrudan teste bağlıdır.
-- `nscad::kernel::CadEntity::text_valign` API girişi (`nscad/include/nscad/entities.hpp:386`) 16 çekirdek çağırana ve 4 doğrudan teste bağlıdır.
-- `nscad::kernel::CadEntity::rotation_rad` API girişi (`nscad/include/nscad/entities.hpp:362`) 29 çekirdek çağırana ve 10 doğrudan teste bağlıdır.
+- `nscad::kernel::CadDatabase::clear_selection` API girişi (`nscad/include/nscad/database.hpp:450`) 0 doğrudan çağıran / 0 geçişli (doğrudan dahil) ve 4 doğrudan teste bağlıdır.
+- `nscad::kernel::CadDatabase::set_entity_limit` API girişi (`nscad/include/nscad/database.hpp:607`) 0 doğrudan çağıran / 0 geçişli (doğrudan dahil) ve 9 doğrudan teste bağlıdır.
+- `nscad::kernel::CadDatabase::set_resolve_budget` API girişi (`nscad/include/nscad/database.hpp:734`) 0 doğrudan çağıran / 0 geçişli (doğrudan dahil) ve 5 doğrudan teste bağlıdır.
+- `nscad::kernel::CadDatabase::set_undo_byte_budget` API girişi (`nscad/include/nscad/database.hpp:600`) 0 doğrudan çağıran / 0 geçişli (doğrudan dahil) ve 4 doğrudan teste bağlıdır.
+- `nscad::kernel::ordinate_value` API girişi (`nscad/include/nscad/entities.hpp:76`) 3 doğrudan çağıran / 13 geçişli (doğrudan dahil) ve 0 doğrudan teste bağlıdır.
+- `nscad::kernel::line_weight_is_byblock` API girişi (`nscad/include/nscad/entities.hpp:55`) 4 doğrudan çağıran / 57 geçişli (doğrudan dahil) ve 0 doğrudan teste bağlıdır.
+- `nscad::kernel::line_weight_is_bylayer` API girişi (`nscad/include/nscad/entities.hpp:52`) 2 doğrudan çağıran / 51 geçişli (doğrudan dahil) ve 0 doğrudan teste bağlıdır.
+- `nscad::kernel::CadBlock::invalidate_bounds` API girişi (`nscad/include/nscad/entities.hpp:544`) 3 doğrudan çağıran / 22 geçişli (doğrudan dahil) ve 0 doğrudan teste bağlıdır.
+- `nscad::kernel::CadEntity::arrow_size` API girişi (`nscad/include/nscad/entities.hpp:416`) 3 doğrudan çağıran / 16 geçişli (doğrudan dahil) ve 5 doğrudan teste bağlıdır.
+- `nscad::kernel::CadEntity::axis_ratio` API girişi (`nscad/include/nscad/entities.hpp:400`) 4 doğrudan çağıran / 16 geçişli (doğrudan dahil) ve 5 doğrudan teste bağlıdır.
+- `nscad::kernel::CadEntity::block_name` API girişi (`nscad/include/nscad/entities.hpp:402`) 2 doğrudan çağıran / 6 geçişli (doğrudan dahil) ve 21 doğrudan teste bağlıdır.
+- `nscad::kernel::CadEntity::major_axis` API girişi (`nscad/include/nscad/entities.hpp:398`) 4 doğrudan çağıran / 16 geçişli (doğrudan dahil) ve 6 doğrudan teste bağlıdır.
+- `nscad::kernel::CadEntity::text_value` API girişi (`nscad/include/nscad/entities.hpp:336`) 8 doğrudan çağıran / 18 geçişli (doğrudan dahil) ve 8 doğrudan teste bağlıdır.
+- `nscad::kernel::CadEntity::leader_tips` API girişi (`nscad/include/nscad/entities.hpp:412`) 5 doğrudan çağıran / 18 geçişli (doğrudan dahil) ve 2 doğrudan teste bağlıdır.
+- `nscad::kernel::CadEntity::mtext_width` API girişi (`nscad/include/nscad/entities.hpp:396`) 3 doğrudan çağıran / 15 geçişli (doğrudan dahil) ve 3 doğrudan teste bağlıdır.
+- `nscad::kernel::CadEntity::start_angle` API girişi (`nscad/include/nscad/entities.hpp:304`) 7 doğrudan çağıran / 19 geçişli (doğrudan dahil) ve 11 doğrudan teste bağlıdır.
+- `nscad::kernel::CadEntity::text_halign` API girişi (`nscad/include/nscad/entities.hpp:376`) 7 doğrudan çağıran / 16 geçişli (doğrudan dahil) ve 4 doğrudan teste bağlıdır.
+- `nscad::kernel::CadEntity::text_height` API girişi (`nscad/include/nscad/entities.hpp:348`) 12 doğrudan çağıran / 31 geçişli (doğrudan dahil) ve 11 doğrudan teste bağlıdır.
+- `nscad::kernel::CadEntity::text_valign` API girişi (`nscad/include/nscad/entities.hpp:386`) 7 doğrudan çağıran / 16 geçişli (doğrudan dahil) ve 4 doğrudan teste bağlıdır.
+- `nscad::kernel::CadEntity::rotation_rad` API girişi (`nscad/include/nscad/entities.hpp:362`) 12 doğrudan çağıran / 29 geçişli (doğrudan dahil) ve 10 doğrudan teste bağlıdır.
 - Modül `policy::ANGLE_EPS` sabitini 1 noktada kullanır (örn. `nscad/src/database/DatabaseValidation.cpp:72`).
 - Modül `policy::GEOMETRIC_EPS` sabitini 4 noktada kullanır (örn. `nscad/src/database/DatabaseValidation.cpp:207`).
 - Modül `policy::MAX_COORDINATE` sabitini 4 noktada kullanır (örn. `nscad/src/database/DatabaseValidation.cpp:38`).

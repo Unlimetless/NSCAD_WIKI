@@ -88,3 +88,11 @@ human_approved: false
 
 - Bu repoda şu komutların çalıştırılması kesinlikle yasaktır: `python3 -c`, `python3 -` (stdin), Python'a verilen heredoc (`<<`) veya here-string (`<<<`), `node -e`, `sed -i`, `perl -i` ve `--no-verify`.
 - Dosya değişikliği yalnızca editör (dosya düzenleme aracı) ile veya `scripts/` altındaki gerçek bir script dosyası çalıştırılarak yapılır.
+
+---
+
+## 6. Denetim Çıktıları (`audits/`)
+
+- Repo kökündeki `audits/` dizini, 1. Bölüm'deki üç wiki katmanından (`nscad/`+`raw/`, `wiki/`, `scripts/`) bağımsızdır; `lint_wiki.py` tarafından taranmaz ve `build_index.py` tarafından değiştirilmez.
+- Dizin yapısı `audits/<konu>/<source_commit>/` biçimindedir (ör. `audits/mod-policy/8b747d5/`). Var olan bir klasörün üzerine asla yazılmaz; aynı `source_commit` üzerinde yeniden denetim yapılırsa ardışık sonek kullanılır (`8b747d5-2`, `8b747d5-3`, ...).
+- Denetim ajanları çalışma sırasında repoya yazmaz; geçici çıktıları `/tmp/nscad-audit/<konu>/` altına üretir. Sahibin açık onayından sonra kalıcı arşive taşıma (rapor `.md` dosyaları ve kanıt kaynak dosyaları; derlenmiş ikililer hariç) ve rapor içindeki `/tmp` yollarının yeni konuma güncellenmesi uygulayıcı veya sahip tarafından, 5. Bölüm kurallarına uygun biçimde (editör veya `scripts/` altındaki gerçek bir script ile; `sed -i` veya yasak komutlar olmadan) yapılır.

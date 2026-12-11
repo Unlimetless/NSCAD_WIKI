@@ -49,8 +49,8 @@ human_approved: false
 - `struct` `nscad::kernel::GripPoint` tipi bu modülde tanımlıdır (`nscad/include/nscad/grip.hpp:42`).
 - `enum` `nscad::kernel::GripRole` tipi bu modülde tanımlıdır (`nscad/include/nscad/grip.hpp:16`).
 - `enum` `nscad::kernel::StretchResult` tipi bu modülde tanımlıdır (`nscad/include/nscad/grip.hpp:50`).
-- `nscad::kernel::to_string` API girişi (`nscad/include/nscad/grip.hpp:63`) 0 çekirdek çağırana ve 0 doğrudan teste bağlıdır.
-- `nscad::kernel::to_string` API girişi (`nscad/include/nscad/grip.hpp:27`) 0 çekirdek çağırana ve 0 doğrudan teste bağlıdır.
+- `nscad::kernel::to_string` API girişi (`nscad/include/nscad/grip.hpp:63`) 0 doğrudan çağıran / 0 geçişli (doğrudan dahil) ve 0 doğrudan teste bağlıdır.
+- `nscad::kernel::to_string` API girişi (`nscad/include/nscad/grip.hpp:27`) 0 doğrudan çağıran / 0 geçişli (doğrudan dahil) ve 0 doğrudan teste bağlıdır.
 - Modül `policy::ANGLE_EPS` sabitini 2 noktada kullanır (örn. `nscad/src/edit/EditFillet.cpp:73`).
 - Modül `policy::GEOMETRIC_EPS` sabitini 40 noktada kullanır (örn. `nscad/src/edit/EditOffset.cpp:43`).
 - Modül `policy::MAX_COORDINATE` sabitini 1 noktada kullanır (örn. `nscad/src/edit/Grip.cpp:283`).

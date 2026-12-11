@@ -33,48 +33,48 @@ Merkezi sayısal tolerans sözleşmesi (`policy.hpp`) ve `kernel.h` şemsiye ba�
 
 ## Ana İddialar
 
-- `nscad::kernel::policy::nearly_equal` API girişi (`nscad/include/nscad/policy.hpp:119`) 12 çekirdek çağırana ve 1 doğrudan teste bağlıdır.
-- `nscad::kernel::policy::checked_stream_size` API girişi (`nscad/include/nscad/policy.hpp:236`) 2 çekirdek çağırana ve 1 doğrudan teste bağlıdır.
-- `nscad::kernel::policy::checked_ceil_to_size` API girişi (`nscad/include/nscad/policy.hpp:197`) 1 çekirdek çağırana ve 2 doğrudan teste bağlıdır.
-- `nscad::kernel::policy::checked_ceil_to_int64` API girişi (`nscad/include/nscad/policy.hpp:159`) 1 çekirdek çağırana ve 1 doğrudan teste bağlıdır.
-- `nscad::kernel::policy::checked_floor_to_size` API girişi (`nscad/include/nscad/policy.hpp:186`) 2 çekirdek çağırana ve 2 doğrudan teste bağlıdır.
-- `nscad::kernel::policy::checked_floor_to_int64` API girişi (`nscad/include/nscad/policy.hpp:148`) 1 çekirdek çağırana ve 1 doğrudan teste bağlıdır.
-- `nscad::kernel::policy::is_zero` API girişi (`nscad/include/nscad/policy.hpp:123`) 82 çekirdek çağırana ve 0 doğrudan teste bağlıdır.
-- Modül `policy::ANGLE_ABS` sabitini 1 noktada kullanır (örn. `nscad/include/nscad/policy.hpp:32`).
-- Modül `policy::ANGLE_EPS` sabitini 1 noktada kullanır (örn. `nscad/include/nscad/policy.hpp:27`).
-- Modül `policy::AREA_EPS` sabitini 1 noktada kullanır (örn. `nscad/include/nscad/policy.hpp:36`).
-- Modül `policy::DENOM_EPS` sabitini 1 noktada kullanır (örn. `nscad/include/nscad/policy.hpp:37`).
-- Modül `policy::DET_EPS` sabitini 1 noktada kullanır (örn. `nscad/include/nscad/policy.hpp:35`).
-- Modül `policy::DIM_CHAIN_MERGE_DIST` sabitini 1 noktada kullanır (örn. `nscad/include/nscad/policy.hpp:50`).
-- Modül `policy::GEOMETRIC_EPS` sabitini 4 noktada kullanır (örn. `nscad/include/nscad/policy.hpp:26`).
-- Modül `policy::INV_SQRT_2` sabitini 1 noktada kullanır (örn. `nscad/include/nscad/policy.hpp:41`).
-- Modül `policy::MAX_CONSTRAINTS` sabitini 1 noktada kullanır (örn. `nscad/include/nscad/policy.hpp:104`).
-- Modül `policy::MAX_COORDINATE` sabitini 2 noktada kullanır (örn. `nscad/include/nscad/policy.hpp:17`).
-- Modül `policy::MAX_DIM_PRECISION` sabitini 1 noktada kullanır (örn. `nscad/include/nscad/policy.hpp:22`).
-- Modül `policy::MAX_DOCUMENT_BYTES` sabitini 1 noktada kullanır (örn. `nscad/include/nscad/policy.hpp:210`).
-- Modül `policy::MAX_ENTITIES` sabitini 2 noktada kullanır (örn. `nscad/include/nscad/policy.hpp:101`).
-- Modül `policy::MAX_ENTITY_ID` sabitini 1 noktada kullanır (örn. `nscad/include/nscad/policy.hpp:224`).
-- Modül `policy::MAX_HATCH_EDGE_TESTS` sabitini 1 noktada kullanır (örn. `nscad/include/nscad/policy.hpp:72`).
-- Modül `policy::MAX_HATCH_SCANLINES_PER_PATTERN_LINE` sabitini 1 noktada kullanır (örn. `nscad/include/nscad/policy.hpp:59`).
-- Modül `policy::MAX_HATCH_SEGMENTS` sabitini 1 noktada kullanır (örn. `nscad/include/nscad/policy.hpp:71`).
-- Modül `policy::MAX_JSON_DEPTH` sabitini 1 noktada kullanır (örn. `nscad/include/nscad/policy.hpp:207`).
-- Modül `policy::MAX_JSON_VALUES` sabitini 1 noktada kullanır (örn. `nscad/include/nscad/policy.hpp:215`).
-- Modül `policy::MAX_SAFE_INTEGRAL` sabitini 6 noktada kullanır (örn. `nscad/include/nscad/policy.hpp:143`).
-- Modül `policy::MAX_SEMANTIC_BYTES` sabitini 1 noktada kullanır (örn. `nscad/include/nscad/policy.hpp:232`).
-- Modül `policy::MAX_SEMANTIC_FIELDS` sabitini 1 noktada kullanır (örn. `nscad/include/nscad/policy.hpp:231`).
-- Modül `policy::MAX_SEMANTIC_KEY_BYTES` sabitini 1 noktada kullanır (örn. `nscad/include/nscad/policy.hpp:228`).
-- Modül `policy::MAX_SEMANTIC_LIST_ITEMS` sabitini 1 noktada kullanır (örn. `nscad/include/nscad/policy.hpp:230`).
-- Modül `policy::MAX_SEMANTIC_TEXT_BYTES` sabitini 1 noktada kullanır (örn. `nscad/include/nscad/policy.hpp:229`).
-- Modül `policy::MAX_SIMPLE_CHECK_VERTICES` sabitini 1 noktada kullanır (örn. `nscad/include/nscad/policy.hpp:116`).
-- Modül `policy::MAX_SNAP_PAIR_TESTS` sabitini 1 noktada kullanır (örn. `nscad/include/nscad/policy.hpp:84`).
-- Modül `policy::MAX_UNDO_BYTES` sabitini 1 noktada kullanır (örn. `nscad/include/nscad/policy.hpp:92`).
-- Modül `policy::MIN_ARC_STEP_RAD` sabitini 1 noktada kullanır (örn. `nscad/include/nscad/policy.hpp:42`).
-- Modül `policy::MIN_LEN_SQ` sabitini 1 noktada kullanır (örn. `nscad/include/nscad/policy.hpp:34`).
-- Modül `policy::NORMALIZATION_EPS` sabitini 1 noktada kullanır (örn. `nscad/include/nscad/policy.hpp:38`).
-- Modül `policy::PARALLEL_REL_TOL` sabitini 1 noktada kullanır (örn. `nscad/include/nscad/policy.hpp:33`).
-- Modül `policy::TESSELLATION_CHORD_ERROR` sabitini 1 noktada kullanır (örn. `nscad/include/nscad/policy.hpp:45`).
-- Modül `policy::TEXT_WIDTH_FACTOR` sabitini 1 noktada kullanır (örn. `nscad/include/nscad/policy.hpp:46`).
-- Modül `policy::UNDERFLOW_EPS` sabitini 1 noktada kullanır (örn. `nscad/include/nscad/policy.hpp:39`).
+- `nscad::kernel::policy::nearly_equal` API girişi (`nscad/include/nscad/policy.hpp:119`) 2 doğrudan çağıran / 12 geçişli (doğrudan dahil) ve 1 doğrudan teste bağlıdır.
+- `nscad::kernel::policy::checked_stream_size` API girişi (`nscad/include/nscad/policy.hpp:236`) 1 doğrudan çağıran / 2 geçişli (doğrudan dahil) ve 1 doğrudan teste bağlıdır.
+- `nscad::kernel::policy::checked_ceil_to_size` API girişi (`nscad/include/nscad/policy.hpp:197`) 1 doğrudan çağıran / 1 geçişli (doğrudan dahil) ve 2 doğrudan teste bağlıdır.
+- `nscad::kernel::policy::checked_ceil_to_int64` API girişi (`nscad/include/nscad/policy.hpp:159`) 1 doğrudan çağıran / 1 geçişli (doğrudan dahil) ve 1 doğrudan teste bağlıdır.
+- `nscad::kernel::policy::checked_floor_to_size` API girişi (`nscad/include/nscad/policy.hpp:186`) 1 doğrudan çağıran / 2 geçişli (doğrudan dahil) ve 2 doğrudan teste bağlıdır.
+- `nscad::kernel::policy::checked_floor_to_int64` API girişi (`nscad/include/nscad/policy.hpp:148`) 1 doğrudan çağıran / 1 geçişli (doğrudan dahil) ve 1 doğrudan teste bağlıdır.
+- `nscad::kernel::policy::is_zero` API girişi (`nscad/include/nscad/policy.hpp:123`) 14 doğrudan çağıran / 82 geçişli (doğrudan dahil) ve 0 doğrudan teste bağlıdır.
+- Modül `policy::ANGLE_ABS` sabitini tanımlar (`nscad/include/nscad/policy.hpp:32`); çekirdek genelinde 1 doğrudan kullanım (örn. `nscad/src/internal/tolerance.hpp:44`) vardır.
+- Modül `policy::ANGLE_EPS` sabitini tanımlar (`nscad/include/nscad/policy.hpp:27`); çekirdek genelinde 18 doğrudan kullanım (örn. `nscad/src/block/BlockMath.cpp:193`) ve 1 takma ad (örn. `nscad/include/nscad/geometry.hpp:30`) vardır.
+- Modül `policy::AREA_EPS` sabitini tanımlar (`nscad/include/nscad/policy.hpp:36`); çekirdek genelinde 2 doğrudan kullanım (örn. `nscad/src/selection/SpatialIndex.cpp:141`) vardır.
+- Modül `policy::DENOM_EPS` sabitini tanımlar (`nscad/include/nscad/policy.hpp:37`); çekirdek genelinde 2 doğrudan kullanım (örn. `nscad/src/polygon/PolygonSlice.cpp:78`) vardır.
+- Modül `policy::DET_EPS` sabitini tanımlar (`nscad/include/nscad/policy.hpp:35`); çekirdek genelinde 2 doğrudan kullanım (örn. `nscad/include/nscad/transform2d.hpp:104`) vardır.
+- Modül `policy::DIM_CHAIN_MERGE_DIST` sabitini tanımlar (`nscad/include/nscad/policy.hpp:50`); çekirdek genelinde 1 doğrudan kullanım (örn. `nscad/src/dimension/Dimension.cpp:771`) vardır.
+- Modül `policy::GEOMETRIC_EPS` sabitini tanımlar (`nscad/include/nscad/policy.hpp:26`); çekirdek genelinde 162 doğrudan kullanım (örn. `nscad/include/nscad/hatch.hpp:160`) ve 1 takma ad (örn. `nscad/include/nscad/geometry.hpp:31`) vardır.
+- Modül `policy::INV_SQRT_2` sabitini tanımlar (`nscad/include/nscad/policy.hpp:41`); çekirdek genelinde 3 doğrudan kullanım (örn. `nscad/src/dimension/Dimension.cpp:159`) vardır.
+- Modül `policy::MAX_CONSTRAINTS` sabitini tanımlar (`nscad/include/nscad/policy.hpp:104`); çekirdek genelinde 2 doğrudan kullanım (örn. `nscad/src/constraint/Constraint.cpp:529`) vardır.
+- Modül `policy::MAX_COORDINATE` sabitini tanımlar (`nscad/include/nscad/policy.hpp:17`); çekirdek genelinde 17 doğrudan kullanım (örn. `nscad/include/nscad/policy.hpp:32`) ve 1 takma ad (örn. `nscad/include/nscad/geometry.hpp:32`) vardır.
+- Modül `policy::MAX_DIM_PRECISION` sabitini tanımlar (`nscad/include/nscad/policy.hpp:22`); çekirdek genelinde 3 doğrudan kullanım (örn. `nscad/src/database/DatabaseValidation.cpp:601`) vardır.
+- Modül `policy::MAX_DOCUMENT_BYTES` sabitini tanımlar (`nscad/include/nscad/policy.hpp:210`); çekirdek genelinde 3 doğrudan kullanım (örn. `nscad/src/format/Persistence.cpp:381`) vardır.
+- Modül `policy::MAX_ENTITIES` sabitini tanımlar (`nscad/include/nscad/policy.hpp:101`); çekirdek genelinde 2 doğrudan kullanım (örn. `nscad/include/nscad/database.hpp:896`) vardır.
+- Modül `policy::MAX_ENTITY_ID` sabitini tanımlar (`nscad/include/nscad/policy.hpp:224`); çekirdek genelinde 15 doğrudan kullanım (örn. `nscad/src/block/Attribute.cpp:30`) vardır.
+- Modül `policy::MAX_HATCH_EDGE_TESTS` sabitini tanımlar (`nscad/include/nscad/policy.hpp:72`); çekirdek genelinde 1 doğrudan kullanım (örn. `nscad/src/hatch/HatchEngine.cpp:313`) vardır.
+- Modül `policy::MAX_HATCH_SCANLINES_PER_PATTERN_LINE` sabitini tanımlar (`nscad/include/nscad/policy.hpp:59`); çekirdek genelinde 2 doğrudan kullanım (örn. `nscad/src/hatch/HatchEngine.cpp:292`) vardır.
+- Modül `policy::MAX_HATCH_SEGMENTS` sabitini tanımlar (`nscad/include/nscad/policy.hpp:71`); çekirdek genelinde 1 doğrudan kullanım (örn. `nscad/src/hatch/HatchEngine.cpp:359`) vardır.
+- Modül `policy::MAX_JSON_DEPTH` sabitini tanımlar (`nscad/include/nscad/policy.hpp:207`); çekirdek genelinde 2 doğrudan kullanım (örn. `nscad/src/internal/json_dom.hpp:430`) vardır.
+- Modül `policy::MAX_JSON_VALUES` sabitini tanımlar (`nscad/include/nscad/policy.hpp:215`); çekirdek genelinde 2 doğrudan kullanım (örn. `nscad/src/format/Persistence.cpp:1009`) vardır.
+- Modül `policy::MAX_SAFE_INTEGRAL` sabitini tanımlar (`nscad/include/nscad/policy.hpp:143`); çekirdek genelinde 9 doğrudan kullanım (örn. `nscad/include/nscad/policy.hpp:151`) vardır.
+- Modül `policy::MAX_SEMANTIC_BYTES` sabitini tanımlar (`nscad/include/nscad/policy.hpp:232`); çekirdek genelinde 8 doğrudan kullanım (örn. `nscad/src/internal/semantic_check.hpp:131`) vardır.
+- Modül `policy::MAX_SEMANTIC_FIELDS` sabitini tanımlar (`nscad/include/nscad/policy.hpp:231`); çekirdek genelinde 2 doğrudan kullanım (örn. `nscad/src/internal/semantic_check.hpp:108`) vardır.
+- Modül `policy::MAX_SEMANTIC_KEY_BYTES` sabitini tanımlar (`nscad/include/nscad/policy.hpp:228`); çekirdek genelinde 1 doğrudan kullanım (örn. `nscad/src/internal/semantic_check.hpp:18`) vardır.
+- Modül `policy::MAX_SEMANTIC_LIST_ITEMS` sabitini tanımlar (`nscad/include/nscad/policy.hpp:230`); çekirdek genelinde 2 doğrudan kullanım (örn. `nscad/src/internal/semantic_check.hpp:112`) vardır.
+- Modül `policy::MAX_SEMANTIC_TEXT_BYTES` sabitini tanımlar (`nscad/include/nscad/policy.hpp:229`); çekirdek genelinde 1 doğrudan kullanım (örn. `nscad/src/internal/semantic_check.hpp:33`) vardır.
+- Modül `policy::MAX_SIMPLE_CHECK_VERTICES` sabitini tanımlar (`nscad/include/nscad/policy.hpp:116`); çekirdek genelinde 1 doğrudan kullanım (örn. `nscad/src/internal/refint.hpp:129`) vardır.
+- Modül `policy::MAX_SNAP_PAIR_TESTS` sabitini tanımlar (`nscad/include/nscad/policy.hpp:84`); çekirdek genelinde 1 doğrudan kullanım (örn. `nscad/src/snap/SnapEngine.cpp:440`) vardır.
+- Modül `policy::MAX_UNDO_BYTES` sabitini tanımlar (`nscad/include/nscad/policy.hpp:92`); çekirdek genelinde 1 doğrudan kullanım (örn. `nscad/include/nscad/undo_stack.hpp:36`) vardır.
+- Modül `policy::MIN_ARC_STEP_RAD` sabitini tanımlar (`nscad/include/nscad/policy.hpp:42`); çekirdek genelinde 1 doğrudan kullanım (örn. `nscad/src/geometry/Geometry.cpp:521`) vardır.
+- Modül `policy::MIN_LEN_SQ` sabitini tanımlar (`nscad/include/nscad/policy.hpp:34`); çekirdek genelinde 22 doğrudan kullanım (örn. `nscad/src/constraint/Constraint.cpp:127`) vardır.
+- Modül `policy::NORMALIZATION_EPS` sabitini tanımlar (`nscad/include/nscad/policy.hpp:38`); çekirdek genelinde 1 doğrudan kullanım (örn. `nscad/src/geometry/Transform2D.cpp:77`) vardır.
+- Modül `policy::PARALLEL_REL_TOL` sabitini tanımlar (`nscad/include/nscad/policy.hpp:33`); çekirdek genelinde 10 doğrudan kullanım (örn. `nscad/src/block/BlockMath.cpp:79`) ve 1 takma ad (örn. `nscad/src/geometry/Geometry.cpp:23`) vardır.
+- Modül `policy::TESSELLATION_CHORD_ERROR` sabitini tanımlar (`nscad/include/nscad/policy.hpp:45`); çekirdek genelinde 2 doğrudan kullanım (örn. `nscad/include/nscad/geometry.hpp:510`) vardır.
+- Modül `policy::TEXT_WIDTH_FACTOR` sabitini tanımlar (`nscad/include/nscad/policy.hpp:46`); çekirdek genelinde 5 doğrudan kullanım (örn. `nscad/src/dimension/Dimension.cpp:887`) vardır.
+- Modül `policy::UNDERFLOW_EPS` sabitini tanımlar (`nscad/include/nscad/policy.hpp:39`); çekirdek genelinde 1 doğrudan kullanım (örn. `nscad/src/block/BlockMath.cpp:53`) vardır.
 
 ## Doğrudan AST Test Kapsamı
 

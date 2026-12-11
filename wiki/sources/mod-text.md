@@ -37,9 +37,9 @@ Ok/çizgi/not (`Leader`) ve çok satırlı metin sarmalama (`MText`).
 
 - `class` `nscad::kernel::Leader` tipi bu modülde tanımlıdır (`nscad/include/nscad/leader.hpp:10`).
 - `class` `nscad::kernel::MText` tipi bu modülde tanımlıdır (`nscad/include/nscad/mtext.hpp:13`).
-- `nscad::kernel::Leader::explode` API girişi (`nscad/include/nscad/leader.hpp:17`) 0 çekirdek çağırana ve 2 doğrudan teste bağlıdır.
-- `nscad::kernel::MText::wrap` API girişi (`nscad/include/nscad/mtext.hpp:18`) 0 çekirdek çağırana ve 5 doğrudan teste bağlıdır.
-- `nscad::kernel::MText::explode` API girişi (`nscad/include/nscad/mtext.hpp:22`) 14 çekirdek çağırana ve 2 doğrudan teste bağlıdır.
+- `nscad::kernel::Leader::explode` API girişi (`nscad/include/nscad/leader.hpp:17`) 0 doğrudan çağıran / 0 geçişli (doğrudan dahil) ve 2 doğrudan teste bağlıdır.
+- `nscad::kernel::MText::wrap` API girişi (`nscad/include/nscad/mtext.hpp:18`) 0 doğrudan çağıran / 0 geçişli (doğrudan dahil) ve 5 doğrudan teste bağlıdır.
+- `nscad::kernel::MText::explode` API girişi (`nscad/include/nscad/mtext.hpp:22`) 1 doğrudan çağıran / 14 geçişli (doğrudan dahil) ve 2 doğrudan teste bağlıdır.
 - Modül `policy::ANGLE_EPS` sabitini 3 noktada kullanır (örn. `nscad/src/text/Leader.cpp:52`).
 - Modül `policy::GEOMETRIC_EPS` sabitini 4 noktada kullanır (örn. `nscad/src/text/Leader.cpp:20`).
 - Modül `policy::TEXT_WIDTH_FACTOR` sabitini 2 noktada kullanır (örn. `nscad/src/text/MText.cpp:68`).

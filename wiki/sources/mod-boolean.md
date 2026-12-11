@@ -44,10 +44,10 @@ Düzlemsel düzenleme (planar arrangement) üzerinde `Union`, `Intersection`, `D
 - `struct` `nscad::kernel::PolyBoolResult` tipi bu modülde tanımlıdır (`nscad/include/nscad/polygon_boolean.hpp:26`).
 - `enum` `nscad::kernel::PolygonBoolOp` tipi bu modülde tanımlıdır (`nscad/include/nscad/polygon_boolean.hpp:13`).
 - `using` `nscad::kernel::PolygonWithHoles` tipi bu modülde tanımlıdır (`nscad/include/nscad/polygon_boolean.hpp:24`).
-- `nscad::kernel::PolyBoolResult::piece_count` API girişi (`nscad/include/nscad/polygon_boolean.hpp:55`) 0 çekirdek çağırana ve 4 doğrudan teste bağlıdır.
-- `nscad::kernel::PolyBoolResult::total_shape_area` API girişi (`nscad/include/nscad/polygon_boolean.hpp:62`) 0 çekirdek çağırana ve 15 doğrudan teste bağlıdır.
-- `nscad::kernel::PolyBoolResult::empty` API girişi (`nscad/include/nscad/polygon_boolean.hpp:54`) 0 çekirdek çağırana ve 7 doğrudan teste bağlıdır.
-- `nscad::kernel::PolyBoolResult::has_holes` API girişi (`nscad/include/nscad/polygon_boolean.hpp:56`) 8 çekirdek çağırana ve 1 doğrudan teste bağlıdır.
+- `nscad::kernel::PolyBoolResult::piece_count` API girişi (`nscad/include/nscad/polygon_boolean.hpp:55`) 0 doğrudan çağıran / 0 geçişli (doğrudan dahil) ve 4 doğrudan teste bağlıdır.
+- `nscad::kernel::PolyBoolResult::total_shape_area` API girişi (`nscad/include/nscad/polygon_boolean.hpp:62`) 0 doğrudan çağıran / 0 geçişli (doğrudan dahil) ve 15 doğrudan teste bağlıdır.
+- `nscad::kernel::PolyBoolResult::empty` API girişi (`nscad/include/nscad/polygon_boolean.hpp:54`) 0 doğrudan çağıran / 0 geçişli (doğrudan dahil) ve 7 doğrudan teste bağlıdır.
+- `nscad::kernel::PolyBoolResult::has_holes` API girişi (`nscad/include/nscad/polygon_boolean.hpp:56`) 2 doğrudan çağıran / 8 geçişli (doğrudan dahil) ve 1 doğrudan teste bağlıdır.
 - Modül `policy::GEOMETRIC_EPS` sabitini 12 noktada kullanır (örn. `nscad/src/boolean/PolygonBoolean.cpp:316`).
 - Deterministik `math::atan2` 1 noktada çağrılır (örn. `nscad/src/boolean/PolygonBoolean.cpp:1271`).
 - Exact/açı yardımcısı `exact_proper_crossing` 1 noktada çağrılır (örn. `nscad/src/boolean/PolygonBoolean.cpp:652`).

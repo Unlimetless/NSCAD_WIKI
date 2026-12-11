@@ -37,13 +37,13 @@ Kapalı form (closed-form) 2B geometrik kısıt çözücü.
 - `enum` `nscad::kernel::ConstraintAnchor` tipi bu modülde tanımlıdır (`nscad/include/nscad/constraint.hpp:39`).
 - `enum` `nscad::kernel::ConstraintKind` tipi bu modülde tanımlıdır (`nscad/include/nscad/constraint.hpp:17`).
 - `class` `nscad::kernel::ConstraintSolver` tipi bu modülde tanımlıdır (`nscad/include/nscad/constraint.hpp:61`).
-- `nscad::kernel::ConstraintSolver::constraints` API girişi (`nscad/include/nscad/constraint.hpp:107`) 31 çekirdek çağırana ve 1 doğrudan teste bağlıdır.
-- `nscad::kernel::ConstraintSolver::clear` API girişi (`nscad/include/nscad/constraint.hpp:95`) 2 çekirdek çağırana ve 1 doğrudan teste bağlıdır.
-- `nscad::kernel::ConstraintSolver::ConstraintSolver` API girişi (`nscad/include/nscad/constraint.hpp:65`) 0 çekirdek çağırana ve 0 doğrudan teste bağlıdır.
-- `nscad::kernel::to_string` API girişi (`nscad/include/nscad/constraint.hpp:26`) 9 çekirdek çağırana ve 0 doğrudan teste bağlıdır.
-- `nscad::kernel::ConstraintSolver::constraints` API girişi (`nscad/include/nscad/constraint.hpp:104`) 8 çekirdek çağırana ve 3 doğrudan teste bağlıdır.
-- `nscad::kernel::ConstraintSolver::size` API girişi (`nscad/include/nscad/constraint.hpp:98`) 2 çekirdek çağırana ve 9 doğrudan teste bağlıdır.
-- `nscad::kernel::ConstraintSolver::empty` API girişi (`nscad/include/nscad/constraint.hpp:101`) 0 çekirdek çağırana ve 2 doğrudan teste bağlıdır.
+- `nscad::kernel::ConstraintSolver::constraints` API girişi (`nscad/include/nscad/constraint.hpp:107`) 7 doğrudan çağıran / 31 geçişli (doğrudan dahil) ve 1 doğrudan teste bağlıdır.
+- `nscad::kernel::ConstraintSolver::clear` API girişi (`nscad/include/nscad/constraint.hpp:95`) 2 doğrudan çağıran / 2 geçişli (doğrudan dahil) ve 1 doğrudan teste bağlıdır.
+- `nscad::kernel::ConstraintSolver::ConstraintSolver` API girişi (`nscad/include/nscad/constraint.hpp:65`) 0 doğrudan çağıran / 0 geçişli (doğrudan dahil) ve 0 doğrudan teste bağlıdır.
+- `nscad::kernel::to_string` API girişi (`nscad/include/nscad/constraint.hpp:26`) 2 doğrudan çağıran / 9 geçişli (doğrudan dahil) ve 0 doğrudan teste bağlıdır.
+- `nscad::kernel::ConstraintSolver::constraints` API girişi (`nscad/include/nscad/constraint.hpp:104`) 2 doğrudan çağıran / 8 geçişli (doğrudan dahil) ve 3 doğrudan teste bağlıdır.
+- `nscad::kernel::ConstraintSolver::size` API girişi (`nscad/include/nscad/constraint.hpp:98`) 2 doğrudan çağıran / 2 geçişli (doğrudan dahil) ve 9 doğrudan teste bağlıdır.
+- `nscad::kernel::ConstraintSolver::empty` API girişi (`nscad/include/nscad/constraint.hpp:101`) 0 doğrudan çağıran / 0 geçişli (doğrudan dahil) ve 2 doğrudan teste bağlıdır.
 - Modül `policy::GEOMETRIC_EPS` sabitini 6 noktada kullanır (örn. `nscad/src/constraint/Constraint.cpp:132`).
 - Modül `policy::MAX_CONSTRAINTS` sabitini 1 noktada kullanır (örn. `nscad/src/constraint/Constraint.cpp:529`).
 - Modül `policy::MIN_LEN_SQ` sabitini 10 noktada kullanır (örn. `nscad/src/constraint/Constraint.cpp:127`).

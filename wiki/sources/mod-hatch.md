@@ -43,9 +43,9 @@ Tarama sınır döngüleri ve tarama çizgisi (scanline) dolgu üretimi.
 - `enum` `nscad::kernel::HatchRule` tipi bu modülde tanımlıdır (`nscad/include/nscad/hatch.hpp:20`).
 - `struct` `nscad::kernel::HatchSegment` tipi bu modülde tanımlıdır (`nscad/include/nscad/hatch.hpp:108`).
 - `class` `nscad::kernel::PatternTable` tipi bu modülde tanımlıdır (`nscad/include/nscad/hatch.hpp:93`).
-- `nscad::kernel::HatchKernel::is_associative` API girişi (`nscad/include/nscad/hatch.hpp:84`) 24 çekirdek çağırana ve 8 doğrudan teste bağlıdır.
-- `nscad::kernel::HatchKernel::is_solid` API girişi (`nscad/include/nscad/hatch.hpp:80`) 1 çekirdek çağırana ve 2 doğrudan teste bağlıdır.
-- `nscad::kernel::PatternTable::instance` API girişi (`nscad/include/nscad/hatch.hpp:95`) 48 çekirdek çağırana ve 1 doğrudan teste bağlıdır.
+- `nscad::kernel::HatchKernel::is_associative` API girişi (`nscad/include/nscad/hatch.hpp:84`) 4 doğrudan çağıran / 24 geçişli (doğrudan dahil) ve 8 doğrudan teste bağlıdır.
+- `nscad::kernel::HatchKernel::is_solid` API girişi (`nscad/include/nscad/hatch.hpp:80`) 1 doğrudan çağıran / 1 geçişli (doğrudan dahil) ve 2 doğrudan teste bağlıdır.
+- `nscad::kernel::PatternTable::instance` API girişi (`nscad/include/nscad/hatch.hpp:95`) 1 doğrudan çağıran / 48 geçişli (doğrudan dahil) ve 1 doğrudan teste bağlıdır.
 - Modül `policy::GEOMETRIC_EPS` sabitini 10 noktada kullanır (örn. `nscad/include/nscad/hatch.hpp:160`).
 - Modül `policy::MAX_HATCH_EDGE_TESTS` sabitini 1 noktada kullanır (örn. `nscad/src/hatch/HatchEngine.cpp:313`).
 - Modül `policy::MAX_HATCH_SCANLINES_PER_PATTERN_LINE` sabitini 2 noktada kullanır (örn. `nscad/src/hatch/HatchEngine.cpp:292`).

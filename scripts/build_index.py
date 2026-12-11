@@ -1531,10 +1531,23 @@ def write_test_coverage_map_md(data: dict[str, Any]) -> None:
     write_if_unlocked(INDEX_DIR / "test-coverage-map.md", "\n".join(lines) + "\n")
 
 
+def is_policy_alias_snippet(snippet: str, cname: str) -> bool:
+    """Return True only when a snippet is a standalone constexpr alias to policy::<cname>."""
+    code_part = snippet.split("//", 1)[0].strip()
+    return bool(re.match(
+        rf'^(?:(?:inline|static)\s+)*constexpr\s+[^=;]+?\s+[A-Za-z_][A-Za-z0-9_]*\s*=\s*(?:[A-Za-z0-9_:]+::)?policy::{re.escape(cname)}\s*;$',
+        code_part,
+    ))
+
+
 def write_module_cards_md(data: dict[str, Any]) -> None:
     d, c = data["source_date"], data["source_commit"]
     mod_deps = data["module_dependencies"]
     tol_usage = data["tolerance_usage"]
+    policy_defs = {
+        pc["name"]: (pc["defined_in"], pc["line"])
+        for pc in data.get("policy_constants", [])
+    }
     mcalls = data["math_callsites"]
     ecalls = data["exact_predicate_calls"]
 
@@ -1626,13 +1639,60 @@ def write_module_cards_md(data: dict[str, Any]) -> None:
         for t in mod_types[:15]:
             body.append(f"- `{t['kind']}` `{t['qualified_name']}` tipi bu modülde tanımlıdır (`nscad/{t['file']}:{t['line']}`).")
         for f in [x for x in mod_funcs if x["file"].startswith("include/")][:20]:
+            direct_cnt = len(f.get("callers", []))
+            trans_cnt = len(f.get("transitive_callers", []))
             body.append(
                 f"- `{f['qualified_name']}` API girişi (`nscad/{f['file']}:{f['line']}`) "
-                f"{len(f.get('transitive_callers', []))} çekirdek çağırana ve {len(f.get('direct_tests', []))} doğrudan teste bağlıdır."
+                f"{direct_cnt} doğrudan çağıran / {trans_cnt} geçişli (doğrudan dahil) ve {len(f.get('direct_tests', []))} doğrudan teste bağlıdır."
             )
-        for cname, refs in sorted(mod_tols.items()):
-            r0 = refs[0]
-            body.append(f"- Modül `policy::{cname}` sabitini {len(refs)} noktada kullanır (örn. `nscad/{r0['file']}:{r0['line']}`).")
+        if mid == "policy":
+            for cname, (def_file, def_line) in sorted(policy_defs.items()):
+                refs = [
+                    r for r in tol_usage.get(cname, [])
+                    if not (r["file"] == def_file and r["line"] == def_line)
+                ]
+                alias_refs = [r for r in refs if is_policy_alias_snippet(r.get("snippet", ""), cname)]
+                direct_refs = [r for r in refs if not is_policy_alias_snippet(r.get("snippet", ""), cname)]
+                if direct_refs and alias_refs:
+                    u0, a0 = direct_refs[0], alias_refs[0]
+                    body.append(
+                        f"- Modül `policy::{cname}` sabitini tanımlar (`nscad/{def_file}:{def_line}`); "
+                        f"çekirdek genelinde {len(direct_refs)} doğrudan kullanım (örn. `nscad/{u0['file']}:{u0['line']}`) "
+                        f"ve {len(alias_refs)} takma ad (örn. `nscad/{a0['file']}:{a0['line']}`) vardır."
+                    )
+                elif direct_refs:
+                    u0 = direct_refs[0]
+                    body.append(
+                        f"- Modül `policy::{cname}` sabitini tanımlar (`nscad/{def_file}:{def_line}`); "
+                        f"çekirdek genelinde {len(direct_refs)} doğrudan kullanım (örn. `nscad/{u0['file']}:{u0['line']}`) vardır."
+                    )
+                elif alias_refs:
+                    a0 = alias_refs[0]
+                    body.append(
+                        f"- Modül `policy::{cname}` sabitini tanımlar (`nscad/{def_file}:{def_line}`); "
+                        f"çekirdek genelinde 0 doğrudan kullanım ve {len(alias_refs)} takma ad (örn. `nscad/{a0['file']}:{a0['line']}`) vardır."
+                    )
+                else:
+                    body.append(
+                        f"- Modül `policy::{cname}` sabitini tanımlar (`nscad/{def_file}:{def_line}`); "
+                        f"çekirdek genelinde 0 doğrudan kullanım vardır."
+                    )
+        else:
+            for cname, refs in sorted(mod_tols.items()):
+                alias_refs = [r for r in refs if is_policy_alias_snippet(r.get("snippet", ""), cname)]
+                direct_refs = [r for r in refs if not is_policy_alias_snippet(r.get("snippet", ""), cname)]
+                if direct_refs and alias_refs:
+                    u0, a0 = direct_refs[0], alias_refs[0]
+                    body.append(
+                        f"- Modül `policy::{cname}` sabitini {len(direct_refs)} noktada doğrudan kullanır (örn. `nscad/{u0['file']}:{u0['line']}`) "
+                        f"ve {len(alias_refs)} takma ad tanımlar (örn. `nscad/{a0['file']}:{a0['line']}`)."
+                    )
+                elif direct_refs:
+                    u0 = direct_refs[0]
+                    body.append(f"- Modül `policy::{cname}` sabitini {len(direct_refs)} noktada kullanır (örn. `nscad/{u0['file']}:{u0['line']}`).")
+                elif alias_refs:
+                    a0 = alias_refs[0]
+                    body.append(f"- Modül `policy::{cname}` sabiti için {len(alias_refs)} takma ad tanımlar (örn. `nscad/{a0['file']}:{a0['line']}`).")
         for fn, refs in sorted(mod_math.items()):
             r0 = refs[0]
             body.append(f"- Deterministik `{fn}` {len(refs)} noktada çağrılır (örn. `nscad/{r0['file']}:{r0['line']}`).")

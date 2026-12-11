@@ -38,13 +38,13 @@ Nesne yakalama (`SnapEngine`), dik/polar/grid ve kesişim çift limiti.
 - `using` `nscad::kernel::SnapFlags` tipi bu modülde tanımlıdır (`nscad/include/nscad/snap_engine.hpp:29`).
 - `enum` `nscad::kernel::SnapMode` tipi bu modülde tanımlıdır (`nscad/include/nscad/snap_engine.hpp:17`).
 - `struct` `nscad::kernel::SnapResult` tipi bu modülde tanımlıdır (`nscad/include/nscad/snap_engine.hpp:68`).
-- `nscad::kernel::SnapEngine::set_tolerance` API girişi (`nscad/include/nscad/snap_engine.hpp:107`) 0 çekirdek çağırana ve 0 doğrudan teste bağlıdır.
-- `nscad::kernel::SnapEngine::set_active_modes` API girişi (`nscad/include/nscad/snap_engine.hpp:103`) 0 çekirdek çağırana ve 1 doğrudan teste bağlıdır.
-- `nscad::kernel::SnapEngine::SnapEngine` API girişi (`nscad/include/nscad/snap_engine.hpp:95`) 0 çekirdek çağırana ve 0 doğrudan teste bağlıdır.
-- `nscad::kernel::snap_supports` API girişi (`nscad/include/nscad/snap_engine.hpp:42`) 1 çekirdek çağırana ve 1 doğrudan teste bağlıdır.
-- `nscad::kernel::SnapEngine::active_modes` API girişi (`nscad/include/nscad/snap_engine.hpp:104`) 0 çekirdek çağırana ve 1 doğrudan teste bağlıdır.
-- `nscad::kernel::SnapEngine::tolerance` API girişi (`nscad/include/nscad/snap_engine.hpp:110`) 0 çekirdek çağırana ve 1 doğrudan teste bağlıdır.
-- `nscad::kernel::SnapEngine::supports` API girişi (`nscad/include/nscad/snap_engine.hpp:99`) 0 çekirdek çağırana ve 1 doğrudan teste bağlıdır.
+- `nscad::kernel::SnapEngine::set_tolerance` API girişi (`nscad/include/nscad/snap_engine.hpp:107`) 0 doğrudan çağıran / 0 geçişli (doğrudan dahil) ve 0 doğrudan teste bağlıdır.
+- `nscad::kernel::SnapEngine::set_active_modes` API girişi (`nscad/include/nscad/snap_engine.hpp:103`) 0 doğrudan çağıran / 0 geçişli (doğrudan dahil) ve 1 doğrudan teste bağlıdır.
+- `nscad::kernel::SnapEngine::SnapEngine` API girişi (`nscad/include/nscad/snap_engine.hpp:95`) 0 doğrudan çağıran / 0 geçişli (doğrudan dahil) ve 0 doğrudan teste bağlıdır.
+- `nscad::kernel::snap_supports` API girişi (`nscad/include/nscad/snap_engine.hpp:42`) 1 doğrudan çağıran / 1 geçişli (doğrudan dahil) ve 1 doğrudan teste bağlıdır.
+- `nscad::kernel::SnapEngine::active_modes` API girişi (`nscad/include/nscad/snap_engine.hpp:104`) 0 doğrudan çağıran / 0 geçişli (doğrudan dahil) ve 1 doğrudan teste bağlıdır.
+- `nscad::kernel::SnapEngine::tolerance` API girişi (`nscad/include/nscad/snap_engine.hpp:110`) 0 doğrudan çağıran / 0 geçişli (doğrudan dahil) ve 1 doğrudan teste bağlıdır.
+- `nscad::kernel::SnapEngine::supports` API girişi (`nscad/include/nscad/snap_engine.hpp:99`) 0 doğrudan çağıran / 0 geçişli (doğrudan dahil) ve 1 doğrudan teste bağlıdır.
 - Modül `policy::ANGLE_EPS` sabitini 2 noktada kullanır (örn. `nscad/src/snap/SnapEngine.cpp:591`).
 - Modül `policy::GEOMETRIC_EPS` sabitini 11 noktada kullanır (örn. `nscad/src/snap/SnapEngine.cpp:74`).
 - Modül `policy::MAX_SNAP_PAIR_TESTS` sabitini 1 noktada kullanır (örn. `nscad/src/snap/SnapEngine.cpp:440`).
