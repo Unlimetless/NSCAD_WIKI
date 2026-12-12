@@ -58,3 +58,7 @@ Platformdan bağımsız, `<= 1 ULP` deterministik trigonometri ve `hypot` motoru
 ## Sentez
 
 *(Henüz elle sentez notu eklenmedi.)*
+
+## Onaylı Denetimler
+
+- `9106f00` (Faz 1 + Faz 2): [internal.md](../../audits/math/9106f00/internal.md) | [research.md](../../audits/math/9106f00/research.md) | [reproduce.md](../../audits/math/9106f00/reproduce.md) | [verify.md](../../audits/math/9106f00/verify.md) | [verdict.md](../../audits/math/9106f00/verdict.md)

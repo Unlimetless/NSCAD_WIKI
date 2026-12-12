@@ -232,6 +232,69 @@ def run_lint(max_age_days: int = 60) -> dict[str, Any]:
             if rel not in reachable:
                 errors.append(f"[index-reachability] Unreachable from index.md: {rel}")
 
+    # 3b. Mechanical Obsidian graph connectivity check for audits/ and actions/ markdown files
+    artifact_mds: dict[str, Path] = {}
+    for sub in ("audits", "actions"):
+        base = ROOT_DIR / sub
+        if not base.exists():
+            continue
+        for r, dirs, files in os.walk(base):
+            dirs[:] = [d for d in sorted(dirs) if not d.startswith(".")]
+            for f in sorted(files):
+                if f.endswith(".md"):
+                    ap = Path(r) / f
+                    artifact_mds[ap.relative_to(ROOT_DIR).as_posix()] = ap
+
+    if artifact_mds and "index.md" in rel_map:
+        all_nodes = set(rel_map.keys()) | set(artifact_mds.keys())
+        undirected: dict[str, set[str]] = defaultdict(set)
+        for src_rel, targets in outbound.items():
+            for dst_rel in targets:
+                undirected[src_rel].add(dst_rel)
+                undirected[dst_rel].add(src_rel)
+        # Also collect edges from wiki/root files into audits/actions and between audits/actions
+        for src_rel, text_src in sorted(contents.items()):
+            src_dir = (ROOT_DIR / src_rel).parent
+            for _, lkind, tgt in extract_links(src_rel, text_src):
+                if lkind != "md":
+                    continue
+                cand = (src_dir / tgt).resolve()
+                try:
+                    c_rel = cand.relative_to(ROOT_DIR.resolve()).as_posix()
+                except ValueError:
+                    continue
+                if c_rel in all_nodes and c_rel != src_rel:
+                    undirected[src_rel].add(c_rel)
+                    undirected[c_rel].add(src_rel)
+        for art_rel, art_path in sorted(artifact_mds.items()):
+            art_text = art_path.read_text(encoding="utf-8", errors="replace")
+            art_dir = art_path.parent
+            for _, lkind, tgt in extract_links(art_rel, art_text):
+                if lkind != "md":
+                    continue
+                cand = (art_dir / tgt).resolve()
+                try:
+                    c_rel = cand.relative_to(ROOT_DIR.resolve()).as_posix()
+                except ValueError:
+                    continue
+                if c_rel in all_nodes and c_rel != art_rel:
+                    undirected[art_rel].add(c_rel)
+                    undirected[c_rel].add(art_rel)
+
+        connected: set[str] = {"index.md"}
+        aq: deque[str] = deque(["index.md"])
+        while aq:
+            cur = aq.popleft()
+            for nxt in undirected.get(cur, set()):
+                if nxt not in connected:
+                    connected.add(nxt)
+                    aq.append(nxt)
+        for art_rel in sorted(artifact_mds.keys()):
+            if art_rel not in connected:
+                errors.append(
+                    f"[artifact-orphan] Unconnected audits/actions file (floating in Obsidian graph): {art_rel}"
+                )
+
     # 4. Mechanical verification of source citations (nscad/<path>:<line[-end]>, scripts/..., AGENTS.md:...)
     line_count_cache: dict[Path, int] = {}
     cited_files_by_page: dict[str, set[str]] = defaultdict(set)
