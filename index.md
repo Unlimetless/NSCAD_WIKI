@@ -12,6 +12,7 @@ Bu kök katalog, **progressive disclosure** (*kademeli açılım*) ilkesine gör
 - **Şema & Kurallar**: [AGENTS.md](AGENTS.md) — Üç katmanlı mimari, Google OKF kimlik kartı ve `Ingest`/`Query`/`Lint` kuralları.
 - **İşlem Günlüğü**: [log.md](log.md) — ISO 8601 (`## YYYY-MM-DD`) tarih başlıklarıyla tutulan değişiklik günlüğü.
 - **Açık Sorular & Lint Raporu**: [open-questions.md](open-questions.md) — Cevapsız sorular ve deterministik linter çıktısı.
+- **Mühendislik Dersleri**: [lessons.md](lessons.md) — Faz 5: `audits/` ve `actions/` içindeki doğrulanmış bulgulardan damıtılmış, değişmez kimlikli (`LES-<MODUL>-NNN`), saf ASCII İngilizce dersler (denetim/plan ajanları ve yapay zeka eğitimi için).
 - **Sorgu Aracı**: `python3 scripts/query_index.py --impact <sembol>` (`wiki/_generated/codebase_index.json` üzerinden sıfır tokenla etki yarıçapı sorgusu).
 
 ---

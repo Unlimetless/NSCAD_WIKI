@@ -35,7 +35,7 @@ REQUIRED_OKF_KEYS = ("type", "title", "description", "authored_by", "updated", "
 
 def collect_markdown_files() -> list[Path]:
     md_files: list[Path] = []
-    for name in ("index.md", "overview.md", "log.md", "open-questions.md", "AGENTS.md"):
+    for name in ("index.md", "overview.md", "log.md", "open-questions.md", "AGENTS.md", "lessons.md"):
         p = ROOT_DIR / name
         if p.exists():
             md_files.append(p)
@@ -232,7 +232,7 @@ def run_lint(max_age_days: int = 60) -> dict[str, Any]:
             if rel not in reachable:
                 errors.append(f"[index-reachability] Unreachable from index.md: {rel}")
 
-    # 3b. Mechanical Obsidian graph connectivity check for audits/ and actions/ markdown files
+    # 3b. Mechanical Obsidian graph connectivity check for audits/, actions/ and lessons.md markdown files
     artifact_mds: dict[str, Path] = {}
     for sub in ("audits", "actions"):
         base = ROOT_DIR / sub
@@ -244,6 +244,10 @@ def run_lint(max_age_days: int = 60) -> dict[str, Any]:
                 if f.endswith(".md"):
                     ap = Path(r) / f
                     artifact_mds[ap.relative_to(ROOT_DIR).as_posix()] = ap
+
+    lessons_path = ROOT_DIR / "lessons.md"
+    if lessons_path.exists():
+        artifact_mds["lessons.md"] = lessons_path
 
     if artifact_mds and "index.md" in rel_map:
         all_nodes = set(rel_map.keys()) | set(artifact_mds.keys())
@@ -294,6 +298,15 @@ def run_lint(max_age_days: int = 60) -> dict[str, Any]:
                 errors.append(
                     f"[artifact-orphan] Unconnected audits/actions file (floating in Obsidian graph): {art_rel}"
                 )
+
+    # 3c. lessons.md is the AI training corpus file and must be pure ASCII (0 bytes above 0x7F).
+    # Link validity ([broken-links]) and nscad line references ([invalid-source-ref]) are checked
+    # in sections 3 and 4 because lessons.md is part of collect_markdown_files().
+    if lessons_path.exists():
+        for lno, raw_line in enumerate(lessons_path.read_bytes().split(b"\n"), start=1):
+            non_ascii = sum(1 for b in raw_line if b > 0x7F)
+            if non_ascii:
+                errors.append(f"[lessons-non-ascii] lessons.md:{lno} contains {non_ascii} non-ASCII byte(s)")
 
     # 4. Mechanical verification of source citations (nscad/<path>:<line[-end]>, scripts/..., AGENTS.md:...)
     line_count_cache: dict[Path, int] = {}

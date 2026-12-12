@@ -6,7 +6,7 @@ resource: "AGENTS.md"
 tags: [schema, okf, llm-wiki, governance]
 authored_by: "setup"
 created: "2026-12-07"
-updated: "2026-12-07"
+updated: "2026-12-12"
 source_commit: "8b747d5"
 human_approved: false
 ---
@@ -113,5 +113,6 @@ human_approved: false
 
 ## 8. Yapay Zeka Eğitim Kaynağı Disiplini
 
-- `NSCAD_WIKI` içindeki doğrulanmış `audits/` ve `actions/` çıktıları (ve ileride Faz 5'te eklenecek `lessons.md`), `nscad`, `format` ve web sistemi kesinleştikten sonra yapay zeka eğitimi (fine-tuning, LoRA, MoE uzmanlaştırma) için hammadde kaynak olarak kullanılacaktır.
-- Bu nedenle tüm arşiv raporları (`internal.md`, `research.md`, `verify.md`, `verdict.md`), düzeltme planları (`actions/plan-*.md`), aksiyon kayıtları (`actions/backlog.md`) ve ilerideki ders kayıtları (`lessons.md`) saf ASCII İngilizce, doğrulanabilir kaynak/satır atıflı, biçim açısından tutarlı, tekrarlanabilir ve gürültüsüz (dolgu metin, kanıtsız yorum veya gereksiz çıktı olmadan) tutulmak zorundadır.
+- `NSCAD_WIKI` içindeki doğrulanmış `audits/` ve `actions/` çıktıları (ve Faz 5 ile depo köküne eklenen, aktif [lessons.md](lessons.md)), `nscad`, `format` ve web sistemi kesinleştikten sonra yapay zeka eğitimi (fine-tuning, LoRA, MoE uzmanlaştırma) için hammadde kaynak olarak kullanılacaktır.
+- Bu nedenle tüm arşiv raporları (`internal.md`, `research.md`, `verify.md`, `verdict.md`), düzeltme planları (`actions/plan-*.md`), aksiyon kayıtları (`actions/backlog.md`) ve ders kayıtları ([lessons.md](lessons.md)) saf ASCII İngilizce, doğrulanabilir kaynak/satır atıflı, biçim açısından tutarlı, tekrarlanabilir ve gürültüsüz (dolgu metin, kanıtsız yorum veya gereksiz çıktı olmadan) tutulmak zorundadır.
+- [lessons.md](lessons.md), `audits/` ve `actions/` içindeki doğrulanmış bulguları değişmez kimlikli (`LES-<MODUL>-NNN`) derslere damıtır; denetim ve plan ajanları yeni bir birime başlamadan önce okur. `python3 scripts/lint_wiki.py --strict`, dosyanın [index.md](index.md) üzerinden Obsidian grafiğine bağlı olduğunu (`[artifact-orphan]`), saf ASCII olduğunu (`[lessons-non-ascii]`) ve bağlantılarının kırık olmadığını (`[broken-links]`) mekanik olarak doğrular.
