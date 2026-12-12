@@ -1,0 +1,501 @@
+{
+  "schema_version": "1.0",
+  "source_commit": "c1d496b",
+  "vertical_units": [
+    {
+      "id": "policy",
+      "archive_dir": "audits/mod-policy",
+      "card": "wiki/sources/mod-policy.md",
+      "status": "AUDITED (c1d496b)",
+      "focus": "Central numeric tolerance policy constants, checked conversions, and umbrella header kernel.h.",
+      "files": [
+        "nscad/include/kernel.h",
+        "nscad/include/nscad/policy.hpp"
+      ]
+    },
+    {
+      "id": "math",
+      "archive_dir": "audits/math",
+      "card": "wiki/sources/mod-math.md",
+      "status": "PENDING",
+      "focus": "Deterministic <= 1 ULP fdlibm-derived trigonometry, inverse trigonometry, hypot, and large-angle reduction.",
+      "files": [
+        "nscad/include/nscad/math.hpp",
+        "nscad/src/math/Hypot.cpp",
+        "nscad/src/math/TrigArc.cpp",
+        "nscad/src/math/TrigInverse.cpp",
+        "nscad/src/math/TrigReduce.hpp",
+        "nscad/src/math/TrigSinCos.cpp",
+        "nscad/src/math/TrigTan.cpp",
+        "nscad/src/internal/angle_reduce.hpp"
+      ]
+    },
+    {
+      "id": "exact-predicates",
+      "archive_dir": "audits/exact-predicates",
+      "card": "wiki/sources/mod-internal.md",
+      "status": "PENDING",
+      "focus": "Adaptive Shewchuk exact_orient, BigInt exact_crossing, and internal scaled tolerance helpers.",
+      "files": [
+        "nscad/src/internal/exact_orient.hpp",
+        "nscad/src/internal/exact_crossing.hpp",
+        "nscad/src/internal/tolerance.hpp"
+      ]
+    },
+    {
+      "id": "transform2d",
+      "archive_dir": "audits/transform2d",
+      "card": "wiki/sources/mod-geometry.md",
+      "status": "PENDING",
+      "focus": "2D affine Transform2D matrix operations, determinant/invertibility, composition, and inverse.",
+      "files": [
+        "nscad/include/nscad/transform2d.hpp",
+        "nscad/src/geometry/Transform2D.cpp"
+      ]
+    },
+    {
+      "id": "geometry-primitives",
+      "archive_dir": "audits/geometry-primitives",
+      "card": "wiki/sources/mod-geometry.md",
+      "status": "PENDING",
+      "focus": "Point2D, Bounds2D, geometry header types/structs, and primitive operations.",
+      "files": [
+        "nscad/include/nscad/geometry.hpp",
+        "nscad/src/geometry/Point.cpp",
+        "nscad/src/geometry/Bounds.cpp"
+      ]
+    },
+    {
+      "id": "geometry-analytic",
+      "archive_dir": "audits/geometry-analytic",
+      "card": "wiki/sources/mod-geometry.md",
+      "status": "PENDING",
+      "focus": "Analytic 2D intersections, distances, projections, and bulge arc tessellation.",
+      "files": [
+        "nscad/src/geometry/Geometry.cpp"
+      ]
+    },
+    {
+      "id": "entity-bounds",
+      "archive_dir": "audits/entity-bounds",
+      "card": "wiki/sources/mod-geometry.md",
+      "status": "PENDING",
+      "focus": "CadEntity geometric dispatch for bounding boxes and affine transforms.",
+      "files": [
+        "nscad/src/geometry/Entity.cpp"
+      ]
+    },
+    {
+      "id": "polygon-core-slice",
+      "archive_dir": "audits/polygon-core-slice",
+      "card": "wiki/sources/mod-polygon.md",
+      "status": "PENDING",
+      "focus": "Polygon2D measurement/orientation/centroid, polygon validation, and polygon slicing.",
+      "files": [
+        "nscad/include/nscad/polygon_slice.hpp",
+        "nscad/src/polygon/Polygon.cpp",
+        "nscad/src/polygon/PolygonValidate.cpp",
+        "nscad/src/polygon/PolygonSlice.cpp",
+        "nscad/src/internal/polygon_internal.hpp"
+      ]
+    },
+    {
+      "id": "region-simplify",
+      "archive_dir": "audits/region-simplify",
+      "card": "wiki/sources/mod-polygon.md",
+      "status": "PENDING",
+      "focus": "Region with holes representation and polyline/polygon simplification.",
+      "files": [
+        "nscad/include/nscad/region.hpp",
+        "nscad/include/nscad/simplify.hpp",
+        "nscad/src/polygon/Region.cpp",
+        "nscad/src/polygon/Simplify.cpp"
+      ]
+    },
+    {
+      "id": "polygon-offset",
+      "archive_dir": "audits/polygon-offset",
+      "card": "wiki/sources/mod-polygon.md",
+      "status": "PENDING",
+      "focus": "Single-ring mitered polygon offset engine and offset construction helpers.",
+      "files": [
+        "nscad/include/nscad/polygon_offset.hpp",
+        "nscad/src/polygon/PolygonOffset.cpp",
+        "nscad/src/internal/offset_construction.hpp"
+      ]
+    },
+    {
+      "id": "offset-rings",
+      "archive_dir": "audits/offset-rings",
+      "card": "wiki/sources/mod-polygon.md",
+      "status": "PENDING",
+      "focus": "Multi-ring topological offset via boolean cleanup, OffsetRingsCheck, and loop width guards.",
+      "files": [
+        "nscad/include/nscad/offset_rings.hpp",
+        "nscad/src/polygon/OffsetRings.cpp",
+        "nscad/src/polygon/OffsetRingsCheck.cpp",
+        "nscad/src/internal/loop_width.hpp"
+      ]
+    },
+    {
+      "id": "polygon-boolean",
+      "archive_dir": "audits/polygon-boolean",
+      "card": "wiki/sources/mod-boolean.md",
+      "status": "PENDING",
+      "focus": "Planar arrangement 2D polygon CSG (Union, Intersection, Difference, Xor).",
+      "files": [
+        "nscad/include/nscad/polygon_boolean.hpp",
+        "nscad/src/boolean/PolygonBoolean.cpp",
+        "nscad/src/internal/polygon_boolean_internal.hpp"
+      ]
+    },
+    {
+      "id": "edit-trim",
+      "archive_dir": "audits/edit-trim",
+      "card": "wiki/sources/mod-edit.md",
+      "status": "PENDING",
+      "focus": "CAD Trim and Extend operations with edit guards and internal helpers.",
+      "files": [
+        "nscad/src/edit/EditTrim.cpp",
+        "nscad/src/internal/edit_guards.hpp",
+        "nscad/src/internal/edit_internal.hpp"
+      ]
+    },
+    {
+      "id": "edit-fillet-offset",
+      "archive_dir": "audits/edit-fillet-offset",
+      "card": "wiki/sources/mod-edit.md",
+      "status": "PENDING",
+      "focus": "Entity-level Fillet, Chamfer, and entity Offset editing operations.",
+      "files": [
+        "nscad/src/edit/EditFillet.cpp",
+        "nscad/src/edit/EditOffset.cpp"
+      ]
+    },
+    {
+      "id": "edit-grip",
+      "archive_dir": "audits/edit-grip",
+      "card": "wiki/sources/mod-edit.md",
+      "status": "PENDING",
+      "focus": "Grip point extraction and constrained grip stretch editing.",
+      "files": [
+        "nscad/include/nscad/grip.hpp",
+        "nscad/src/edit/Grip.cpp"
+      ]
+    },
+    {
+      "id": "constraint-solver",
+      "archive_dir": "audits/constraint-solver",
+      "card": "wiki/sources/mod-constraint.md",
+      "status": "PENDING",
+      "focus": "Closed-form 2D geometric ConstraintSolver and atomic constraint evaluation.",
+      "files": [
+        "nscad/include/nscad/constraint.hpp",
+        "nscad/src/constraint/Constraint.cpp"
+      ]
+    },
+    {
+      "id": "hatch",
+      "archive_dir": "audits/hatch",
+      "card": "wiki/sources/mod-hatch.md",
+      "status": "PENDING",
+      "focus": "Boundary loop extraction, pattern table lookup, and scanline hatch generation.",
+      "files": [
+        "nscad/include/nscad/hatch.hpp",
+        "nscad/src/hatch/HatchEngine.cpp",
+        "nscad/src/hatch/HatchLoops.cpp"
+      ]
+    },
+    {
+      "id": "snap-engine",
+      "archive_dir": "audits/snap-engine",
+      "card": "wiki/sources/mod-snap.md",
+      "status": "PENDING",
+      "focus": "2D OSNAP, polar/grid/perpendicular/tangent snap, and intersection pair caps.",
+      "files": [
+        "nscad/include/nscad/snap_engine.hpp",
+        "nscad/src/snap/SnapEngine.cpp"
+      ]
+    },
+    {
+      "id": "selection",
+      "archive_dir": "audits/selection",
+      "card": "wiki/sources/mod-selection.md",
+      "status": "PENDING",
+      "focus": "SelectionSet window/crossing queries and bulk entity transformations.",
+      "files": [
+        "nscad/include/nscad/selection.hpp",
+        "nscad/src/selection/Selection.cpp"
+      ]
+    },
+    {
+      "id": "spatial-index",
+      "archive_dir": "audits/spatial-index",
+      "card": "wiki/sources/mod-selection.md",
+      "status": "PENDING",
+      "focus": "Guttman quadratic R-Tree SpatialIndex insertion, removal, and box/point queries.",
+      "files": [
+        "nscad/include/nscad/spatial_index.hpp",
+        "nscad/src/selection/SpatialIndex.cpp"
+      ]
+    },
+    {
+      "id": "dimension",
+      "archive_dir": "audits/dimension",
+      "card": "wiki/sources/mod-dimension.md",
+      "status": "PENDING",
+      "focus": "Aligned, rotated, radius, diameter, angular, and ordinate dimension geometry.",
+      "files": [
+        "nscad/include/nscad/dimensions.hpp",
+        "nscad/src/dimension/Dimension.cpp"
+      ]
+    },
+    {
+      "id": "block-resolve-math",
+      "archive_dir": "audits/block-resolve-math",
+      "card": "wiki/sources/mod-block.md",
+      "status": "PENDING",
+      "focus": "Hierarchical block insertion resolution, cycle guards, and block normal/transform math.",
+      "files": [
+        "nscad/src/block/BlockMath.cpp",
+        "nscad/src/block/BlockResolve.cpp",
+        "nscad/src/internal/block_resolve.hpp"
+      ]
+    },
+    {
+      "id": "block-api-attributes",
+      "archive_dir": "audits/block-api-attributes",
+      "card": "wiki/sources/mod-block.md",
+      "status": "PENDING",
+      "focus": "Block definitions/explosion API and ATTDEF/ATTRIB block attributes.",
+      "files": [
+        "nscad/include/nscad/attribute.hpp",
+        "nscad/src/block/Attribute.cpp",
+        "nscad/src/block/BlockApi.cpp",
+        "nscad/src/internal/attribute_ids.hpp"
+      ]
+    },
+    {
+      "id": "text-leader-mtext",
+      "archive_dir": "audits/text-leader-mtext",
+      "card": "wiki/sources/mod-text.md",
+      "status": "PENDING",
+      "focus": "Leader geometry, MText wrapping/explosion, and text angle folding.",
+      "files": [
+        "nscad/include/nscad/leader.hpp",
+        "nscad/include/nscad/mtext.hpp",
+        "nscad/src/text/Leader.cpp",
+        "nscad/src/text/MText.cpp",
+        "nscad/src/internal/text_angle.hpp"
+      ]
+    },
+    {
+      "id": "tables-styles",
+      "archive_dir": "audits/tables-styles",
+      "card": "wiki/sources/mod-tables.md",
+      "status": "PENDING",
+      "focus": "Linetype, TextStyle, DimStyle symbol tables, ASCII utilities, and symbol name validation.",
+      "files": [
+        "nscad/include/nscad/styles.hpp",
+        "nscad/src/tables/StyleTables.cpp",
+        "nscad/src/internal/ascii_utils.hpp",
+        "nscad/src/internal/name_checks.hpp"
+      ]
+    },
+    {
+      "id": "entities-semantic",
+      "archive_dir": "audits/entities-semantic",
+      "card": "wiki/sources/mod-database.md",
+      "status": "PENDING",
+      "focus": "Public CadEntity/CadLayer/CadBlock definitions and semantic metadata validation.",
+      "files": [
+        "nscad/include/nscad/entities.hpp",
+        "nscad/include/nscad/semantic.hpp",
+        "nscad/src/internal/semantic_check.hpp"
+      ]
+    },
+    {
+      "id": "database-core-crud",
+      "archive_dir": "audits/database-core-crud",
+      "card": "wiki/sources/mod-database.md",
+      "status": "PENDING",
+      "focus": "CadDatabase lifecycle, entity CRUD, bounds queries, and capacity reservation helpers.",
+      "files": [
+        "nscad/include/nscad/database.hpp",
+        "nscad/src/database/CadDatabase.cpp",
+        "nscad/src/database/DatabaseCrud.cpp",
+        "nscad/src/database/DatabaseBounds.cpp",
+        "nscad/src/internal/reserve.hpp"
+      ]
+    },
+    {
+      "id": "database-layers-order",
+      "archive_dir": "audits/database-layers-order",
+      "card": "wiki/sources/mod-database.md",
+      "status": "PENDING",
+      "focus": "Layer management, locked/frozen rules, and entity draw-order manipulation.",
+      "files": [
+        "nscad/src/database/DatabaseLayers.cpp",
+        "nscad/src/database/DatabaseDrawOrder.cpp",
+        "nscad/src/internal/layer_rules.hpp"
+      ]
+    },
+    {
+      "id": "database-validation-refint",
+      "archive_dir": "audits/database-validation-refint",
+      "card": "wiki/sources/mod-database.md",
+      "status": "PENDING",
+      "focus": "Input coordinate/field validation and referential integrity across entities, blocks, and hatches.",
+      "files": [
+        "nscad/src/database/DatabaseValidation.cpp",
+        "nscad/src/internal/refint.hpp"
+      ]
+    },
+    {
+      "id": "undo-transaction",
+      "archive_dir": "audits/undo-transaction",
+      "card": "wiki/sources/mod-undo.md",
+      "status": "PENDING",
+      "focus": "Inverse-delta TransactionGuard recording, commit, and atomic rollback.",
+      "files": [
+        "nscad/include/nscad/transaction.hpp",
+        "nscad/src/undo/Transaction.cpp"
+      ]
+    },
+    {
+      "id": "undo-stack",
+      "archive_dir": "audits/undo-stack",
+      "card": "wiki/sources/mod-undo.md",
+      "status": "PENDING",
+      "focus": "Bounded memory UndoStack ring buffer, undo/redo replay, and budget enforcement.",
+      "files": [
+        "nscad/include/nscad/undo_stack.hpp",
+        "nscad/src/undo/Undo.cpp"
+      ]
+    },
+    {
+      "id": "json-dom",
+      "archive_dir": "audits/json-dom",
+      "card": "wiki/sources/mod-internal.md",
+      "status": "PENDING",
+      "focus": "Standalone bounded-depth/value JSON parser and serializer.",
+      "files": [
+        "nscad/src/internal/json_dom.hpp"
+      ]
+    },
+    {
+      "id": "persistence-core",
+      "archive_dir": "audits/persistence-core",
+      "card": "wiki/sources/mod-format.md",
+      "status": "PENDING",
+      "focus": "Top-level .nscad database save/load streaming, strict schema gate, and DoS limits.",
+      "files": [
+        "nscad/include/nscad/persistence.hpp",
+        "nscad/src/format/Persistence.cpp"
+      ]
+    },
+    {
+      "id": "persistence-entities",
+      "archive_dir": "audits/persistence-entities",
+      "card": "wiki/sources/mod-format.md",
+      "status": "PENDING",
+      "focus": "Entity, attribute, and semantic field JSON serialization/deserialization.",
+      "files": [
+        "nscad/src/format/PersistenceEntity.cpp",
+        "nscad/src/format/AttributePersistence.cpp",
+        "nscad/src/internal/attribute_persistence.hpp",
+        "nscad/src/internal/persistence_entities.hpp",
+        "nscad/src/internal/semantic_persistence.hpp"
+      ]
+    }
+  ],
+  "horizontal_units": [
+    {
+      "id": "x-tolerance-consistency",
+      "archive_dir": "audits/x-tolerance-consistency",
+      "status": "PENDING",
+      "index_refs": [
+        "wiki/index/tolerance-map.md",
+        "wiki/concepts/tolerance-policy.md"
+      ],
+      "focus": "Kernel-wide dimensional and boundary consistency for GEOMETRIC_EPS, MIN_LEN_SQ, AREA_EPS, DET_EPS, and DENOM_EPS."
+    },
+    {
+      "id": "x-determinism-math",
+      "archive_dir": "audits/x-determinism-math",
+      "status": "PENDING",
+      "index_refs": [
+        "wiki/index/math-callsites.md",
+        "wiki/concepts/deterministic-math.md"
+      ],
+      "focus": "Cross-module determinism check for math::* vs std::* callsites, -ffp-contract=off, and transcendental consistency."
+    },
+    {
+      "id": "x-input-gates-envelope",
+      "archive_dir": "audits/x-input-gates-envelope",
+      "status": "PENDING",
+      "index_refs": [
+        "wiki/index/invariants-and-contracts.md",
+        "wiki/index/tolerance-map.md"
+      ],
+      "focus": "Uniform rejection of NaN, Inf, and coordinates outside [-MAX_COORDINATE, MAX_COORDINATE] across all public APIs."
+    },
+    {
+      "id": "x-error-atomicity-undo",
+      "archive_dir": "audits/x-error-atomicity-undo",
+      "status": "PENDING",
+      "index_refs": [
+        "wiki/index/invariants-and-contracts.md",
+        "wiki/sources/mod-undo.md"
+      ],
+      "focus": "KernelError fidelity, output preservation on failure, atomic rollback, and allocation-failure safety."
+    },
+    {
+      "id": "x-dos-resource-caps",
+      "archive_dir": "audits/x-dos-resource-caps",
+      "status": "PENDING",
+      "index_refs": [
+        "wiki/index/tolerance-map.md",
+        "wiki/sources/mod-policy.md"
+      ],
+      "focus": "Consistency of all MAX_* resource caps, integer overflow/wraparound guards, and unbounded allocation prevention."
+    }
+  ],
+  "layer3_targets": [
+    {
+      "id": "l3-boolean-diff",
+      "runner_dir": "/tmp/nscad-l3-boolean",
+      "license_refs": [
+        "Clipper2 (BSL-1.0)",
+        "Boost.Geometry (BSL-1.0)"
+      ],
+      "focus": "Out-of-tree property and differential fuzzing of PolygonBoolean CSG area, topology, and containment invariants against BSL-1.0 references."
+    },
+    {
+      "id": "l3-offset-invariants",
+      "runner_dir": "/tmp/nscad-l3-offset",
+      "license_refs": [
+        "Clipper2 (BSL-1.0)"
+      ],
+      "focus": "Out-of-tree property and differential fuzzing of PolygonOffset / OffsetRings distance, self-intersection, and area monotonicity."
+    },
+    {
+      "id": "l3-transform-roundtrip",
+      "runner_dir": "/tmp/nscad-l3-transform",
+      "license_refs": [],
+      "focus": "Out-of-tree randomized fuzzing of Transform2D inverse round-trip, determinant thresholds, and NaN/Inf contracts."
+    },
+    {
+      "id": "l3-persistence-roundtrip",
+      "runner_dir": "/tmp/nscad-l3-persistence",
+      "license_refs": [],
+      "focus": "Out-of-tree fuzzing of Save -> Load -> Save bit-identity and hostile malformed JSON inputs."
+    },
+    {
+      "id": "l3-undo-state-equality",
+      "runner_dir": "/tmp/nscad-l3-undo",
+      "license_refs": [],
+      "focus": "Out-of-tree randomized operation sequences verifying Do -> Undo -> Redo exact CadDatabase state equality and rollback atomicity."
+    }
+  ]
+}
