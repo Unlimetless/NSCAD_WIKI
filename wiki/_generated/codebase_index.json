@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "source_commit": "5de45e3",
+  "source_commit": "c1d496b",
   "source_date": "2026-12-11",
   "compiler_version": "Apple clang version 21.0.0 (clang-2100.1.1.101)",
   "static_analysis_note": "Call graph and blast radius are static AST lower bounds ('en az bunlar etkilenir'); virtual calls, function pointers, std::function/callbacks, and uninstantiated templates may add runtime callers.",
@@ -29,10 +29,10 @@
     "disabled_by_option_cpp": 1,
     "uncompiled_cpp": 8,
     "core_loc": 28161,
-    "test_loc": 52095,
-    "ast_functions": 5337,
+    "test_loc": 52110,
+    "ast_functions": 5339,
     "core_ast_functions": 1140,
-    "ast_types": 1946
+    "ast_types": 1947
   },
   "modules": [
     {
@@ -15219,6 +15219,14 @@
       "module": "tests"
     },
     {
+      "qualified_name": "(anon)::TestRegistrar_Hostile_CheckedStreamSizeNegativeGuard",
+      "name": "TestRegistrar_Hostile_CheckedStreamSizeNegativeGuard",
+      "kind": "struct",
+      "file": "tests/persistence/hostile_characterization.cpp",
+      "line": 489,
+      "module": "tests"
+    },
+    {
       "qualified_name": "(anon)::TestRegistrar_Hostile_DeepJsonRejected",
       "name": "TestRegistrar_Hostile_DeepJsonRejected",
       "kind": "struct",
@@ -15231,7 +15239,7 @@
       "name": "TestRegistrar_Hostile_DeserializeTooLarge",
       "kind": "struct",
       "file": "tests/persistence/hostile_characterization.cpp",
-      "line": 487,
+      "line": 502,
       "module": "tests"
     },
     {
@@ -15319,7 +15327,7 @@
       "name": "TestRegistrar_Hostile_LoadCoordinateOutOfRange",
       "kind": "struct",
       "file": "tests/persistence/hostile_characterization.cpp",
-      "line": 527,
+      "line": 542,
       "module": "tests"
     },
     {
@@ -15327,7 +15335,7 @@
       "name": "TestRegistrar_Hostile_LoadDegenerateLine",
       "kind": "struct",
       "file": "tests/persistence/hostile_characterization.cpp",
-      "line": 562,
+      "line": 577,
       "module": "tests"
     },
     {
@@ -15335,7 +15343,7 @@
       "name": "TestRegistrar_Hostile_LoadIdAboveCap_Rejected",
       "kind": "struct",
       "file": "tests/persistence/hostile_characterization.cpp",
-      "line": 595,
+      "line": 610,
       "module": "tests"
     },
     {
@@ -15343,7 +15351,7 @@
       "name": "TestRegistrar_Hostile_LoadIdTooLarge",
       "kind": "struct",
       "file": "tests/persistence/hostile_characterization.cpp",
-      "line": 577,
+      "line": 592,
       "module": "tests"
     },
     {
@@ -15351,7 +15359,7 @@
       "name": "TestRegistrar_Hostile_LoadMissingFile_StillFileNotFound",
       "kind": "struct",
       "file": "tests/persistence/hostile_characterization.cpp",
-      "line": 610,
+      "line": 625,
       "module": "tests"
     },
     {
@@ -15359,7 +15367,7 @@
       "name": "TestRegistrar_Hostile_LoadUndefinedLayer",
       "kind": "struct",
       "file": "tests/persistence/hostile_characterization.cpp",
-      "line": 545,
+      "line": 560,
       "module": "tests"
     },
     {
@@ -15367,7 +15375,7 @@
       "name": "TestRegistrar_Hostile_SaveIsBinaryExact",
       "kind": "struct",
       "file": "tests/persistence/hostile_characterization.cpp",
-      "line": 634,
+      "line": 649,
       "module": "tests"
     },
     {
@@ -15375,7 +15383,7 @@
       "name": "TestRegistrar_Hostile_SaveMissingDirFails",
       "kind": "struct",
       "file": "tests/persistence/hostile_characterization.cpp",
-      "line": 663,
+      "line": 678,
       "module": "tests"
     },
     {
@@ -15383,7 +15391,7 @@
       "name": "TestRegistrar_Hostile_SaveOverwritesStaleTmp",
       "kind": "struct",
       "file": "tests/persistence/hostile_characterization.cpp",
-      "line": 722,
+      "line": 737,
       "module": "tests"
     },
     {
@@ -15391,7 +15399,7 @@
       "name": "TestRegistrar_Hostile_SaveRenameFailureKeepsTarget",
       "kind": "struct",
       "file": "tests/persistence/hostile_characterization.cpp",
-      "line": 687,
+      "line": 702,
       "module": "tests"
     },
     {
@@ -170123,7 +170131,7 @@
       "name": "test_func_Hostile_LoadIdTooLarge",
       "signature": "bool ()",
       "file": "tests/persistence/hostile_characterization.cpp",
-      "line": 577,
+      "line": 592,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -170168,7 +170176,7 @@
       "name": "test_func_Hostile_SaveIsBinaryExact",
       "signature": "bool ()",
       "file": "tests/persistence/hostile_characterization.cpp",
-      "line": 634,
+      "line": 649,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -170184,7 +170192,7 @@
       "name": "test_func_Hostile_LoadDegenerateLine",
       "signature": "bool ()",
       "file": "tests/persistence/hostile_characterization.cpp",
-      "line": 562,
+      "line": 577,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -170199,7 +170207,7 @@
       "name": "test_func_Hostile_LoadUndefinedLayer",
       "signature": "bool ()",
       "file": "tests/persistence/hostile_characterization.cpp",
-      "line": 545,
+      "line": 560,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -170214,7 +170222,7 @@
       "name": "test_func_Hostile_DeserializeTooLarge",
       "signature": "bool ()",
       "file": "tests/persistence/hostile_characterization.cpp",
-      "line": 487,
+      "line": 502,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -170230,7 +170238,7 @@
       "name": "test_func_Hostile_SaveMissingDirFails",
       "signature": "bool ()",
       "file": "tests/persistence/hostile_characterization.cpp",
-      "line": 663,
+      "line": 678,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -170310,7 +170318,7 @@
       "name": "test_func_Hostile_SaveOverwritesStaleTmp",
       "signature": "bool ()",
       "file": "tests/persistence/hostile_characterization.cpp",
-      "line": 722,
+      "line": 737,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -170326,7 +170334,7 @@
       "name": "test_func_Hostile_LoadIdAboveCap_Rejected",
       "signature": "bool ()",
       "file": "tests/persistence/hostile_characterization.cpp",
-      "line": 595,
+      "line": 610,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -170380,7 +170388,7 @@
       "name": "test_func_Hostile_LoadCoordinateOutOfRange",
       "signature": "bool ()",
       "file": "tests/persistence/hostile_characterization.cpp",
-      "line": 527,
+      "line": 542,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -170477,13 +170485,27 @@
       "name": "test_func_Hostile_SaveRenameFailureKeepsTarget",
       "signature": "bool ()",
       "file": "tests/persistence/hostile_characterization.cpp",
-      "line": 687,
+      "line": 702,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
       "callees": [
         "__ZN5nscad6kernel11CadDatabase8add_lineERKNS0_7Point2DES4_RKNSt3__112basic_stringIcNS5_11char_traitsIcEENS5_9allocatorIcEEEEj",
         "__ZN5nscad6kernel13save_databaseERKNS0_11CadDatabaseERKNSt3__112basic_stringIcNS4_11char_traitsIcEENS4_9allocatorIcEEEE"
+      ]
+    },
+    {
+      "key": "tests/persistence/hostile_characterization.cpp::__ZL48test_func_Hostile_CheckedStreamSizeNegativeGuardv|bool ()",
+      "qualified_name": "test_func_Hostile_CheckedStreamSizeNegativeGuard",
+      "name": "test_func_Hostile_CheckedStreamSizeNegativeGuard",
+      "signature": "bool ()",
+      "file": "tests/persistence/hostile_characterization.cpp",
+      "line": 489,
+      "is_definition": true,
+      "layer": "tests",
+      "module": "tests",
+      "callees": [
+        "__ZN5nscad6kernel6policy19checked_stream_sizeExyRm"
       ]
     },
     {
@@ -170524,7 +170546,7 @@
       "name": "test_func_Hostile_LoadMissingFile_StillFileNotFound",
       "signature": "bool ()",
       "file": "tests/persistence/hostile_characterization.cpp",
-      "line": 610,
+      "line": 625,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -170558,7 +170580,7 @@
       "name": "TestRegistrar_Hostile_LoadIdTooLarge",
       "signature": "void ()",
       "file": "tests/persistence/hostile_characterization.cpp",
-      "line": 577,
+      "line": 592,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -170594,7 +170616,7 @@
       "name": "TestRegistrar_Hostile_SaveIsBinaryExact",
       "signature": "void ()",
       "file": "tests/persistence/hostile_characterization.cpp",
-      "line": 634,
+      "line": 649,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -170606,7 +170628,7 @@
       "name": "TestRegistrar_Hostile_LoadDegenerateLine",
       "signature": "void ()",
       "file": "tests/persistence/hostile_characterization.cpp",
-      "line": 562,
+      "line": 577,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -170618,7 +170640,7 @@
       "name": "TestRegistrar_Hostile_LoadUndefinedLayer",
       "signature": "void ()",
       "file": "tests/persistence/hostile_characterization.cpp",
-      "line": 545,
+      "line": 560,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -170630,7 +170652,7 @@
       "name": "TestRegistrar_Hostile_DeserializeTooLarge",
       "signature": "void ()",
       "file": "tests/persistence/hostile_characterization.cpp",
-      "line": 487,
+      "line": 502,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -170642,7 +170664,7 @@
       "name": "TestRegistrar_Hostile_SaveMissingDirFails",
       "signature": "void ()",
       "file": "tests/persistence/hostile_characterization.cpp",
-      "line": 663,
+      "line": 678,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -170702,7 +170724,7 @@
       "name": "TestRegistrar_Hostile_SaveOverwritesStaleTmp",
       "signature": "void ()",
       "file": "tests/persistence/hostile_characterization.cpp",
-      "line": 722,
+      "line": 737,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -170714,7 +170736,7 @@
       "name": "TestRegistrar_Hostile_LoadIdAboveCap_Rejected",
       "signature": "void ()",
       "file": "tests/persistence/hostile_characterization.cpp",
-      "line": 595,
+      "line": 610,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -170750,7 +170772,7 @@
       "name": "TestRegistrar_Hostile_LoadCoordinateOutOfRange",
       "signature": "void ()",
       "file": "tests/persistence/hostile_characterization.cpp",
-      "line": 527,
+      "line": 542,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -170822,7 +170844,19 @@
       "name": "TestRegistrar_Hostile_SaveRenameFailureKeepsTarget",
       "signature": "void ()",
       "file": "tests/persistence/hostile_characterization.cpp",
-      "line": 687,
+      "line": 702,
+      "is_definition": true,
+      "layer": "tests",
+      "module": "tests",
+      "callees": []
+    },
+    {
+      "key": "tests/persistence/hostile_characterization.cpp::__ZN12_GLOBAL__N_152TestRegistrar_Hostile_CheckedStreamSizeNegativeGuardC1Ev|void ()",
+      "qualified_name": "(anon)::TestRegistrar_Hostile_CheckedStreamSizeNegativeGuard::TestRegistrar_Hostile_CheckedStreamSizeNegativeGuard",
+      "name": "TestRegistrar_Hostile_CheckedStreamSizeNegativeGuard",
+      "signature": "void ()",
+      "file": "tests/persistence/hostile_characterization.cpp",
+      "line": 489,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -170858,7 +170892,7 @@
       "name": "TestRegistrar_Hostile_LoadMissingFile_StillFileNotFound",
       "signature": "void ()",
       "file": "tests/persistence/hostile_characterization.cpp",
-      "line": 610,
+      "line": 625,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -200157,9 +200191,9 @@
       "path": "tests/persistence/hostile_characterization.cpp",
       "layer": "tests",
       "module": "tests",
-      "lines": 757,
-      "bytes": 30025,
-      "sha256": "e75f8040b852078b9742cc68aa2428a370932c11ba23146ad36f710b2b590317",
+      "lines": 772,
+      "bytes": 30745,
+      "sha256": "1ef01ca1234ac34f9cfc45640c2580d45576bc910647a4406e8149bf18ed58ff",
       "compile_status": "compiled",
       "includes": [
         {

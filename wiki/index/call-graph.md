@@ -7,7 +7,7 @@ tags: [index, call-graph, ast, blast-radius]
 authored_by: "build_index.py"
 created: "2026-12-11"
 updated: "2026-12-11"
-source_commit: "5de45e3"
+source_commit: "c1d496b"
 human_approved: false
 ---
 

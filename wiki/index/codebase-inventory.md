@@ -7,13 +7,13 @@ tags: [index, inventory, nscad]
 authored_by: "build_index.py"
 created: "2026-12-11"
 updated: "2026-12-11"
-source_commit: "5de45e3"
+source_commit: "c1d496b"
 human_approved: false
 ---
 
 # Kod Tabanı Envanteri (`nscad/`)
 
-Üst dizin: [Ana İndeks](../../index.md) | Genel Bakış: [overview.md](../../overview.md) | Commit: `5de45e3` (`2026-12-11`)
+Üst dizin: [Ana İndeks](../../index.md) | Genel Bakış: [overview.md](../../overview.md) | Commit: `c1d496b` (`2026-12-11`)
 
 ## Özet Metrikler
 
@@ -25,7 +25,7 @@ human_approved: false
 | `tests/` | 231 |
 | `tools/` | 18 |
 | Çekirdek Satır Sayısı (`include` + `src`) | 28161 |
-| Test Satır Sayısı (`tests/`) | 52095 |
+| Test Satır Sayısı (`tests/`) | 52110 |
 | Derlenen `.cpp` (`compiled`) | 270 |
 | Yapılandırma dışı `.cpp` (`disabled_by_option`) | 1 |
 | Derleme dışı `.cpp` (`uncompiled`) | 8 |

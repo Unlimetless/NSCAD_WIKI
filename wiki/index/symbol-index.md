@@ -7,7 +7,7 @@ tags: [index, symbols, ast]
 authored_by: "build_index.py"
 created: "2026-12-11"
 updated: "2026-12-11"
-source_commit: "5de45e3"
+source_commit: "c1d496b"
 human_approved: false
 ---
 
@@ -15,7 +15,7 @@ human_approved: false
 
 Üst dizin: [Ana İndeks](../../index.md) | İlgili: [Çağrı Grafiği](call-graph.md), [Envanter](codebase-inventory.md)
 
-> Derleyici: `Apple clang version 21.0.0 (clang-2100.1.1.101)` | Toplam AST tipi: **1946** | Toplam AST fonksiyon/metodu: **5337** (tam makine-okunur katalog: `wiki/_generated/codebase_index.json`).
+> Derleyici: `Apple clang version 21.0.0 (clang-2100.1.1.101)` | Toplam AST tipi: **1947** | Toplam AST fonksiyon/metodu: **5339** (tam makine-okunur katalog: `wiki/_generated/codebase_index.json`).
 
 ## Modül: `block` ([mod-block](../sources/mod-block.md))
 

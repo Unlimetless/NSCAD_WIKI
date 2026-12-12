@@ -8,7 +8,7 @@
 - **Module Card:** `wiki/sources/mod-policy.md:37` (`checked_stream_size`: 1 direct caller, 2 transitive, 1 direct test)
 - **Revision:** round 2, final approved version; incorporates Round 2 `plan-review.md` items 1-3 (`TMPDIR` isolation and fail-fast verification, transitive `tessellate_polyline` / `hatch_loops` / `MText::explode` / `CadEntity::bounds` links, and three tightened boundary wordings). Edit 1 is unchanged.
 - **Files Permitted to Edit in Phase 4:** `nscad/tests/persistence/hostile_characterization.cpp` (ONLY)
-- **Plan Status:** `APPROVED` (ready for Phase 4 local-twin application by `nscad-uygulayici`; `nscad/` untouched)
+- **Plan Status:** `COMPLETED (c1d496b)` (applied to local twin `NSCAD_WIKI/nscad/` by `nscad-uygulayici`, verified via `ctest` + i386 `-fsyntax-only` + `build_index.py` + `lint_wiki.py --strict`)
 
 ---
 
