@@ -5,9 +5,9 @@ description: "Ters-delta işlem günlüğü ve sınırlı geri alma yığını (
 resource: "nscad/include/nscad/transaction.hpp"
 tags: [module, undo, nscad]
 authored_by: "build_index.py"
-created: "2026-12-11"
-updated: "2026-12-11"
-source_commit: "c1d496b"
+created: "2026-12-12"
+updated: "2026-12-12"
+source_commit: "9106f00"
 human_approved: false
 ---
 

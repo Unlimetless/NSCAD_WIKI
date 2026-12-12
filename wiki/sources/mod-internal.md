@@ -5,9 +5,9 @@ description: "Shewchuk `exact_orient`/`exact_crossing`, ölçekli toleranslar, `
 resource: "nscad/src/internal/"
 tags: [module, internal, nscad]
 authored_by: "build_index.py"
-created: "2026-12-11"
-updated: "2026-12-11"
-source_commit: "c1d496b"
+created: "2026-12-12"
+updated: "2026-12-12"
+source_commit: "9106f00"
 human_approved: false
 ---
 

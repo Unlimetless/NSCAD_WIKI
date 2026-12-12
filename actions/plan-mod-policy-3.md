@@ -8,7 +8,7 @@
 - **Module Card:** `wiki/sources/mod-policy.md` (`source_commit: c1d496b`)
 - **Index:** `python3 scripts/query_index.py` on `wiki/_generated/codebase_index.json` at `source_commit c1d496b`. Static AST is a lower bound. Out-of-line definitions often report `callers=[]` while the header declaration holds the callers. Out-of-line methods are indexed under the unqualified name (`inverse`, `normalized`, `is_ccw`, `centroid`, `ensure_ccw`, `slice`).
 - **ID map:** The action table in `verdict.md:449-461` renumbers these findings. Use backlog IDs below. Verdict table `ACT-POLICY-001` is backlog `009` (C03). Verdict `002` is backlog `010` (C04). Verdict `003` is backlog `011` (C05). Verdict `004` is backlog `005` (C06). Verdict `005` is backlog `012` (C08, deferred). Verdict `006` is backlog `013` (C15, deferred). Verdict `007` is backlog `014` (C03 tests). Verdict `008` is backlog `015` (C04 tests). Verdict `009` is backlog `016` (C08 tests, deferred).
-- **Plan Status:** `APPROVED` (ready for Phase 4 local-twin application by `nscad-uygulayici`; `nscad/` untouched)
+- **Plan Status:** `COMPLETED (9106f00)` (applied to local twin `NSCAD_WIKI/nscad/` by `uygulayici`, verified via `ctest` 10/10 + `kernel_tests` 1728/1728 + `build_index.py` + `lint_wiki.py --strict`)
 
 ## Files Permitted to Edit in Phase 4
 

@@ -5,9 +5,9 @@ description: "nscad::kernel::Point2D (struct): 15 çekirdek modülünde referans
 resource: "nscad/include/nscad/geometry.hpp"
 tags: [entity, geometry, point2d, core-type]
 authored_by: "build_index.py"
-created: "2026-12-11"
-updated: "2026-12-11"
-source_commit: "c1d496b"
+created: "2026-12-12"
+updated: "2026-12-12"
+source_commit: "9106f00"
 human_approved: false
 ---
 

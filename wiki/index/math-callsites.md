@@ -5,9 +5,9 @@ description: "Deterministik math::*, detail::exact::*, std:: sızıntıları ve 
 resource: "nscad/include/nscad/math.hpp"
 tags: [index, math, determinism, exact-predicates]
 authored_by: "build_index.py"
-created: "2026-12-11"
-updated: "2026-12-11"
-source_commit: "c1d496b"
+created: "2026-12-12"
+updated: "2026-12-12"
+source_commit: "9106f00"
 human_approved: false
 ---
 
@@ -149,8 +149,8 @@ human_approved: false
 - `nscad/src/geometry/Geometry.cpp:197` ([geometry](../sources/mod-geometry.md)): `return math::atan2(to.y - from.y, to.x - from.x);`
 - `nscad/src/geometry/Geometry.cpp:350` ([geometry](../sources/mod-geometry.md)): `arc.start_angle = normalize_angle(math::atan2(p1.y - arc.center.y, p1.x - arc.center.x));`
 - `nscad/src/geometry/Geometry.cpp:477` ([geometry](../sources/mod-geometry.md)): `const double phi = math::atan2(d.dot(f.t), d.dot(f.n));`
-- `nscad/src/geometry/Geometry.cpp:669` ([geometry](../sources/mod-geometry.md)): `const double a1 = math::atan2(c1.y - center.y, c1.x - center.x);`
-- `nscad/src/geometry/Geometry.cpp:675` ([geometry](../sources/mod-geometry.md)): `const double a2 = math::atan2(c2.y - center.y, c2.x - center.x);`
+- `nscad/src/geometry/Geometry.cpp:668` ([geometry](../sources/mod-geometry.md)): `const double a1 = math::atan2(c1.y - center.y, c1.x - center.x);`
+- `nscad/src/geometry/Geometry.cpp:674` ([geometry](../sources/mod-geometry.md)): `const double a2 = math::atan2(c2.y - center.y, c2.x - center.x);`
 - `nscad/src/internal/polygon_boolean_internal.hpp:212` ([internal](../sources/mod-internal.md)): `double ang = math::atan2(reversed.cross(out), reversed.dot(out));`
 - `nscad/src/selection/Selection.cpp:425` ([selection](../sources/mod-selection.md)): `const double theta = math::atan2(neg_x ? -b : b, neg_x ? -a : a);`
 - `nscad/src/selection/Selection.cpp:473` ([selection](../sources/mod-selection.md)): `out.rotation_rad() = detail::readable_text_angle(math::atan2(dy, dx));`

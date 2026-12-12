@@ -5,9 +5,9 @@ description: "Clang AST ile çıkarılmış tipler, policy sabitleri ve fonksiyo
 resource: "nscad/include/"
 tags: [index, symbols, ast]
 authored_by: "build_index.py"
-created: "2026-12-11"
-updated: "2026-12-11"
-source_commit: "c1d496b"
+created: "2026-12-12"
+updated: "2026-12-12"
+source_commit: "9106f00"
 human_approved: false
 ---
 
@@ -15,7 +15,7 @@ human_approved: false
 
 Üst dizin: [Ana İndeks](../../index.md) | İlgili: [Çağrı Grafiği](call-graph.md), [Envanter](codebase-inventory.md)
 
-> Derleyici: `Apple clang version 21.0.0 (clang-2100.1.1.101)` | Toplam AST tipi: **1947** | Toplam AST fonksiyon/metodu: **5339** (tam makine-okunur katalog: `wiki/_generated/codebase_index.json`).
+> Derleyici: `Apple clang version 21.0.0 (clang-2100.1.1.101)` | Toplam AST tipi: **1954** | Toplam AST fonksiyon/metodu: **5353** (tam makine-okunur katalog: `wiki/_generated/codebase_index.json`).
 
 ## Modül: `block` ([mod-block](../sources/mod-block.md))
 
@@ -493,21 +493,21 @@ human_approved: false
 - `nscad::kernel::bulge_midpoint` (`Point2D (const Point2D &, const Point2D &, double) noexcept`) — tanım (`nscad/src/geometry/Geometry.cpp:375`)
 - `nscad::kernel::extend_segment` (`std::pair<Point2D, Point2D> (const Point2D &, const Point2D &, double, double) noexcept`) — tanım (`nscad/src/geometry/Geometry.cpp:260`)
 - `nscad::kernel::intersect_lines` (`bool (const Point2D &, const Point2D &, const Point2D &, const Point2D &, Point2D &) noexcept`) — tanım (`nscad/src/geometry/Geometry.cpp:87`)
-- `nscad::kernel::is_angle_on_arc` (`bool (double, double, double) noexcept`) — tanım (`nscad/src/geometry/Geometry.cpp:550`)
+- `nscad::kernel::is_angle_on_arc` (`bool (double, double, double) noexcept`) — tanım (`nscad/src/geometry/Geometry.cpp:549`)
 - `nscad::kernel::normalize_angle` (`double (double) noexcept`) — tanım (`nscad/src/geometry/Geometry.cpp:200`)
 - `nscad::kernel::clip_line_to_box` (`Geometry::ClipLineResult (const Point2D &, const Point2D &, const Bounds2D &) noexcept`) — tanım (`nscad/src/geometry/Geometry.cpp:209`)
 - `nscad::kernel::segments_overlap` (`bool (const Point2D &, const Point2D &, const Point2D &, const Point2D &) noexcept`) — tanım (`nscad/src/geometry/Geometry.cpp:146`)
 - `nscad::kernel::tessellate_bulge` (`std::vector<Point2D> (const Point2D &, const Point2D &, double, double) noexcept`) — tanım (`nscad/src/geometry/Geometry.cpp:491`)
 - `nscad::kernel::arc_segment_bounds` (`Bounds2D (const Point2D &, const Point2D &, double) noexcept`) — tanım (`nscad/src/geometry/Geometry.cpp:457`)
 - `nscad::kernel::bulge_segment_area` (`double (const Point2D &, const Point2D &, double) noexcept`) — tanım (`nscad/src/geometry/Geometry.cpp:391`)
-- `nscad::kernel::intersect_line_arc` (`bool (const Point2D &, const Point2D &, const Point2D &, double, double, double, Point2D &, Point2D &, int &) noexcept`) — tanım (`nscad/src/geometry/Geometry.cpp:655`)
+- `nscad::kernel::intersect_line_arc` (`bool (const Point2D &, const Point2D &, const Point2D &, double, double, double, Point2D &, Point2D &, int &) noexcept`) — tanım (`nscad/src/geometry/Geometry.cpp:654`)
 - `nscad::kernel::intersect_segments` (`bool (const Point2D &, const Point2D &, const Point2D &, const Point2D &, Point2D &) noexcept`) — tanım (`nscad/src/geometry/Geometry.cpp:112`)
 - `nscad::kernel::distance_to_segment` (`double (const Point2D &, const Point2D &, const Point2D &) noexcept`) — tanım (`nscad/src/geometry/Geometry.cpp:82`)
 - `nscad::kernel::tessellate_polyline` (`std::vector<Point2D> (std::span<const Point2D>, std::span<const double>, bool, double)`) — tanım (`nscad/src/geometry/Geometry.cpp:427`)
 - `nscad::kernel::bulge_segment_length` (`double (const Point2D &, const Point2D &, double) noexcept`) — tanım (`nscad/src/geometry/Geometry.cpp:383`)
-- `nscad::kernel::intersect_line_circle` (`bool (const Point2D &, const Point2D &, const Point2D &, double, Point2D &, Point2D &, int &) noexcept`) — tanım (`nscad/src/geometry/Geometry.cpp:561`)
+- `nscad::kernel::intersect_line_circle` (`bool (const Point2D &, const Point2D &, const Point2D &, double, Point2D &, Point2D &, int &) noexcept`) — tanım (`nscad/src/geometry/Geometry.cpp:560`)
 - `nscad::kernel::bulge_ring_signed_area` (`double (std::span<const Point2D>, std::span<const double>) noexcept`) — tanım (`nscad/src/geometry/Geometry.cpp:414`)
-- `nscad::kernel::intersect_circle_circle` (`bool (const Point2D &, double, const Point2D &, double, Point2D &, Point2D &, int &) noexcept`) — tanım (`nscad/src/geometry/Geometry.cpp:604`)
+- `nscad::kernel::intersect_circle_circle` (`bool (const Point2D &, double, const Point2D &, double, Point2D &, Point2D &, int &) noexcept`) — tanım (`nscad/src/geometry/Geometry.cpp:603`)
 - `nscad::kernel::offset_polygon_variable` (`std::vector<Point2D> (const std::vector<Point2D> &, std::span<const double>) noexcept`) — tanım (`nscad/src/geometry/Geometry.cpp:271`)
 - `nscad::kernel::closest_point_on_segment` (`Point2D (const Point2D &, const Point2D &, const Point2D &) noexcept`) — tanım (`nscad/src/geometry/Geometry.cpp:62`)
 - `nscad::kernel::angle` (`double (const Point2D &, const Point2D &) noexcept`) — tanım (`nscad/src/geometry/Geometry.cpp:196`)
@@ -672,13 +672,13 @@ human_approved: false
 
 ### Fonksiyonlar & Metodlar (İlk 60)
 
-- `nscad::kernel::policy::nearly_equal` (`bool (double, double, double) noexcept`) — tanım (`nscad/include/nscad/policy.hpp:119`)
-- `nscad::kernel::policy::checked_stream_size` (`bool (long long, std::uint64_t, std::size_t &) noexcept`) — tanım (`nscad/include/nscad/policy.hpp:236`)
-- `nscad::kernel::policy::checked_ceil_to_size` (`bool (double, std::size_t &) noexcept`) — tanım (`nscad/include/nscad/policy.hpp:197`)
-- `nscad::kernel::policy::checked_ceil_to_int64` (`bool (double, std::int64_t &) noexcept`) — tanım (`nscad/include/nscad/policy.hpp:159`)
-- `nscad::kernel::policy::checked_floor_to_size` (`bool (double, std::size_t &) noexcept`) — tanım (`nscad/include/nscad/policy.hpp:186`)
-- `nscad::kernel::policy::checked_floor_to_int64` (`bool (double, std::int64_t &) noexcept`) — tanım (`nscad/include/nscad/policy.hpp:148`)
-- `nscad::kernel::policy::is_zero` (`bool (double, double) noexcept`) — tanım (`nscad/include/nscad/policy.hpp:123`)
+- `nscad::kernel::policy::nearly_equal` (`bool (double, double, double) noexcept`) — tanım (`nscad/include/nscad/policy.hpp:118`)
+- `nscad::kernel::policy::checked_stream_size` (`bool (long long, std::uint64_t, std::size_t &) noexcept`) — tanım (`nscad/include/nscad/policy.hpp:235`)
+- `nscad::kernel::policy::checked_ceil_to_size` (`bool (double, std::size_t &) noexcept`) — tanım (`nscad/include/nscad/policy.hpp:196`)
+- `nscad::kernel::policy::checked_ceil_to_int64` (`bool (double, std::int64_t &) noexcept`) — tanım (`nscad/include/nscad/policy.hpp:158`)
+- `nscad::kernel::policy::checked_floor_to_size` (`bool (double, std::size_t &) noexcept`) — tanım (`nscad/include/nscad/policy.hpp:185`)
+- `nscad::kernel::policy::checked_floor_to_int64` (`bool (double, std::int64_t &) noexcept`) — tanım (`nscad/include/nscad/policy.hpp:147`)
+- `nscad::kernel::policy::is_zero` (`bool (double, double) noexcept`) — tanım (`nscad/include/nscad/policy.hpp:122`)
 
 ## Modül: `polygon` ([mod-polygon](../sources/mod-polygon.md))
 

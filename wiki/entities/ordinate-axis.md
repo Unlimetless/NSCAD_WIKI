@@ -5,9 +5,9 @@ description: "nscad::kernel::OrdinateAxis (enum): 6 çekirdek modülünde refera
 resource: "nscad/include/nscad/entities.hpp"
 tags: [entity, database, ordinate-axis, core-type]
 authored_by: "build_index.py"
-created: "2026-12-11"
-updated: "2026-12-11"
-source_commit: "c1d496b"
+created: "2026-12-12"
+updated: "2026-12-12"
+source_commit: "9106f00"
 human_approved: false
 ---
 

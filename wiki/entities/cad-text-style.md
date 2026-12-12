@@ -5,9 +5,9 @@ description: "nscad::kernel::CadTextStyle (struct): 7 çekirdek modülünde refe
 resource: "nscad/include/nscad/styles.hpp"
 tags: [entity, tables, cad-text-style, core-type]
 authored_by: "build_index.py"
-created: "2026-12-11"
-updated: "2026-12-11"
-source_commit: "c1d496b"
+created: "2026-12-12"
+updated: "2026-12-12"
+source_commit: "9106f00"
 human_approved: false
 ---
 

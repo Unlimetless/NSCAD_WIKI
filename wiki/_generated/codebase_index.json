@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
-  "source_commit": "c1d496b",
-  "source_date": "2026-12-11",
+  "source_commit": "9106f00",
+  "source_date": "2026-12-12",
   "compiler_version": "Apple clang version 21.0.0 (clang-2100.1.1.101)",
   "static_analysis_note": "Call graph and blast radius are static AST lower bounds ('en az bunlar etkilenir'); virtual calls, function pointers, std::function/callbacks, and uninstantiated templates may add runtime callers.",
   "totals": {
@@ -28,11 +28,11 @@
     "compiled_cpp": 270,
     "disabled_by_option_cpp": 1,
     "uncompiled_cpp": 8,
-    "core_loc": 28161,
-    "test_loc": 52110,
-    "ast_functions": 5339,
+    "core_loc": 28159,
+    "test_loc": 52310,
+    "ast_functions": 5353,
     "core_ast_functions": 1140,
-    "ast_types": 1947
+    "ast_types": 1954
   },
   "modules": [
     {
@@ -864,18 +864,10 @@
       "doc": "Named numerical contracts (previously unnamed literals):"
     },
     {
-      "name": "MIN_ARC_STEP_RAD",
-      "type": "double",
-      "value": "0.01",
-      "line": 42,
-      "defined_in": "include/nscad/policy.hpp",
-      "doc": ""
-    },
-    {
       "name": "TESSELLATION_CHORD_ERROR",
       "type": "double",
       "value": "0.01",
-      "line": 45,
+      "line": 44,
       "defined_in": "include/nscad/policy.hpp",
       "doc": "Default largest distance (metres) between a tessellated arc and its chords, for callers that do not pass one."
     },
@@ -883,7 +875,7 @@
       "name": "TEXT_WIDTH_FACTOR",
       "type": "double",
       "value": "0.6",
-      "line": 46,
+      "line": 45,
       "defined_in": "include/nscad/policy.hpp",
       "doc": ""
     },
@@ -891,7 +883,7 @@
       "name": "DIM_CHAIN_MERGE_DIST",
       "type": "double",
       "value": "1e-3",
-      "line": 50,
+      "line": 49,
       "defined_in": "include/nscad/policy.hpp",
       "doc": "Stacked tiers: chain points this close (metres, along the line) are one vertex. A distance, not a fraction of the segment: 0.01 of a 10 m segment merged two gaps 9 cm apart (D8)."
     },
@@ -899,7 +891,7 @@
       "name": "MAX_HATCH_SCANLINES_PER_PATTERN_LINE",
       "type": "std::int64_t",
       "value": "10000",
-      "line": 59,
+      "line": 58,
       "defined_in": "include/nscad/policy.hpp",
       "doc": "Maximum number of scanlines generated for a single hatch pattern line. This is the denial-of-service guard for minute pattern scales (a hatch pattern with a very small spacing would otherwise ask f..."
     },
@@ -907,7 +899,7 @@
       "name": "MAX_HATCH_SEGMENTS",
       "type": "std::size_t",
       "value": "1000000",
-      "line": 71,
+      "line": 70,
       "defined_in": "include/nscad/policy.hpp",
       "doc": "Whole-hatch output and work caps. The per-pattern-line scanline cap above does not bound the total: every scanline tests every boundary edge and emits one segment per inside interval, so a comb sha..."
     },
@@ -915,7 +907,7 @@
       "name": "MAX_HATCH_EDGE_TESTS",
       "type": "std::size_t",
       "value": "100000000",
-      "line": 72,
+      "line": 71,
       "defined_in": "include/nscad/policy.hpp",
       "doc": ""
     },
@@ -923,7 +915,7 @@
       "name": "MAX_SNAP_PAIR_TESTS",
       "type": "std::size_t",
       "value": "1000000",
-      "line": 84,
+      "line": 83,
       "defined_in": "include/nscad/policy.hpp",
       "doc": "Intersection snap work cap. SnapEngine::snap tests each unordered pair of candidates whose conservative box contains the cursor. That is C(n_near, 2) tests, about 5-12 ns each (1000 crossing lines ..."
     },
@@ -931,7 +923,7 @@
       "name": "MAX_UNDO_BYTES",
       "type": "std::size_t",
       "value": "std::size_t{256} * 1024u * 1024u",
-      "line": 92,
+      "line": 91,
       "defined_in": "include/nscad/policy.hpp",
       "doc": "Undo/redo history byte budget (estimated journal size, see estimate_bytes(CadTransaction)). The 100 step depth alone did not bound memory: one step that removes 1M entities kept ~2 GB. The oldest s..."
     },
@@ -939,7 +931,7 @@
       "name": "MAX_ENTITIES",
       "type": "std::size_t",
       "value": "1000000",
-      "line": 101,
+      "line": 100,
       "defined_in": "include/nscad/policy.hpp",
       "doc": "Maximum number of entities in one document. Without it an array copy or explode could grow the entity table until the process runs out of memory. Adds beyond the limit are refused with KernelError:..."
     },
@@ -947,7 +939,7 @@
       "name": "MAX_CONSTRAINTS",
       "type": "std::size_t",
       "value": "MAX_ENTITIES",
-      "line": 104,
+      "line": 103,
       "defined_in": "include/nscad/policy.hpp",
       "doc": "add_constraint refuses a constraint beyond it (InvalidConstraint), so save never writes a table load refuses."
     },
@@ -955,7 +947,7 @@
       "name": "MAX_SIMPLE_CHECK_VERTICES",
       "type": "std::size_t",
       "value": "4096",
-      "line": 116,
+      "line": 115,
       "defined_in": "include/nscad/policy.hpp",
       "doc": "Most vertices in one hatch boundary loop (outer loop or hole). Every loop is checked to be simple on add, edit, undo and load, and Polygon2D::is_simple_ignoring_zero_length_edges compares every pai..."
     },
@@ -963,7 +955,7 @@
       "name": "MAX_SAFE_INTEGRAL",
       "type": "double",
       "value": "9007199254740992.0",
-      "line": 143,
+      "line": 142,
       "defined_in": "include/nscad/policy.hpp",
       "doc": "Largest magnitude that a double can represent as an integer exactly (2^53). Beyond this, doubles can no longer represent consecutive integers, so an integral conversion would silently lose informat..."
     },
@@ -971,7 +963,7 @@
       "name": "MAX_JSON_DEPTH",
       "type": "std::size_t",
       "value": "128",
-      "line": 207,
+      "line": 206,
       "defined_in": "include/nscad/policy.hpp",
       "doc": "Maximum nesting depth of objects/arrays accepted by the JSON reader. Real .nscad files nest a few levels; this stays far below the wasm stack limit."
     },
@@ -979,7 +971,7 @@
       "name": "MAX_DOCUMENT_BYTES",
       "type": "std::uint64_t",
       "value": "256ull * 1024ull * 1024ull",
-      "line": 210,
+      "line": 209,
       "defined_in": "include/nscad/policy.hpp",
       "doc": "Maximum size in bytes of a .nscad document accepted by load/deserialize."
     },
@@ -987,7 +979,7 @@
       "name": "MAX_JSON_VALUES",
       "type": "std::size_t",
       "value": "std::size_t{4} * 1024u * 1024u",
-      "line": 215,
+      "line": 214,
       "defined_in": "include/nscad/policy.hpp",
       "doc": "Maximum number of JSON values (scalars + containers) in one document. Measured: 50k entities = 650k values; 4M allows ~300k entities and caps parser memory near 500 MB."
     },
@@ -995,7 +987,7 @@
       "name": "MAX_ENTITY_ID",
       "type": "std::uint64_t",
       "value": "(std::uint64_t{1} << 53) - 1",
-      "line": 224,
+      "line": 223,
       "defined_in": "include/nscad/policy.hpp",
       "doc": "Largest valid entity id: 2^53 - 1. A .nscad file stores ids as JSON numbers, which the reader (and every JavaScript consumer of the wasm build) holds as doubles; a double holds every integer up to ..."
     },
@@ -1003,7 +995,7 @@
       "name": "MAX_SEMANTIC_KEY_BYTES",
       "type": "std::size_t",
       "value": "64",
-      "line": 228,
+      "line": 227,
       "defined_in": "include/nscad/policy.hpp",
       "doc": "Opaque field records. The byte cap is an upper bound on a later extended-data payload, not a count of heap bytes."
     },
@@ -1011,7 +1003,7 @@
       "name": "MAX_SEMANTIC_TEXT_BYTES",
       "type": "std::size_t",
       "value": "4096",
-      "line": 229,
+      "line": 228,
       "defined_in": "include/nscad/policy.hpp",
       "doc": ""
     },
@@ -1019,7 +1011,7 @@
       "name": "MAX_SEMANTIC_LIST_ITEMS",
       "type": "std::size_t",
       "value": "256",
-      "line": 230,
+      "line": 229,
       "defined_in": "include/nscad/policy.hpp",
       "doc": ""
     },
@@ -1027,7 +1019,7 @@
       "name": "MAX_SEMANTIC_FIELDS",
       "type": "std::size_t",
       "value": "64",
-      "line": 231,
+      "line": 230,
       "defined_in": "include/nscad/policy.hpp",
       "doc": ""
     },
@@ -1035,7 +1027,7 @@
       "name": "MAX_SEMANTIC_BYTES",
       "type": "std::size_t",
       "value": "8192",
-      "line": 232,
+      "line": 231,
       "defined_in": "include/nscad/policy.hpp",
       "doc": ""
     }
@@ -1136,7 +1128,7 @@
         "constant": "ANGLE_EPS",
         "file": "src/geometry/Geometry.cpp",
         "module": "geometry",
-        "line": 558,
+        "line": 557,
         "qualified": false,
         "snippet": "return cur <= span + policy::ANGLE_EPS || cur >= TWO_PI - policy::ANGLE_EPS;"
       },
@@ -1289,14 +1281,6 @@
         "line": 104,
         "qualified": false,
         "snippet": "[[nodiscard]] bool is_invertible(double eps = policy::DET_EPS) const noexcept {"
-      },
-      {
-        "constant": "DET_EPS",
-        "file": "src/geometry/Transform2D.cpp",
-        "module": "geometry",
-        "line": 131,
-        "qualified": false,
-        "snippet": "if (std::abs(det) < policy::DET_EPS) {"
       }
     ],
     "DIM_CHAIN_MERGE_DIST": [
@@ -1304,7 +1288,7 @@
         "constant": "DIM_CHAIN_MERGE_DIST",
         "file": "include/nscad/policy.hpp",
         "module": "policy",
-        "line": 50,
+        "line": 49,
         "qualified": false,
         "snippet": "inline constexpr double DIM_CHAIN_MERGE_DIST = 1e-3;"
       },
@@ -1354,7 +1338,7 @@
         "constant": "GEOMETRIC_EPS",
         "file": "include/nscad/policy.hpp",
         "module": "policy",
-        "line": 119,
+        "line": 118,
         "qualified": false,
         "snippet": "[[nodiscard]] inline bool nearly_equal(double a, double b, double eps = GEOMETRIC_EPS) noexcept {"
       },
@@ -1362,7 +1346,7 @@
         "constant": "GEOMETRIC_EPS",
         "file": "include/nscad/policy.hpp",
         "module": "policy",
-        "line": 123,
+        "line": 122,
         "qualified": false,
         "snippet": "[[nodiscard]] inline bool is_zero(double a, double eps = GEOMETRIC_EPS) noexcept {"
       },
@@ -2034,7 +2018,7 @@
         "constant": "GEOMETRIC_EPS",
         "file": "src/geometry/Geometry.cpp",
         "module": "geometry",
-        "line": 581,
+        "line": 580,
         "qualified": false,
         "snippet": "if (h > radius + policy::GEOMETRIC_EPS) {"
       },
@@ -2042,7 +2026,7 @@
         "constant": "GEOMETRIC_EPS",
         "file": "src/geometry/Geometry.cpp",
         "module": "geometry",
-        "line": 585,
+        "line": 584,
         "qualified": false,
         "snippet": "if (2.0 * w <= policy::GEOMETRIC_EPS) {"
       },
@@ -2050,7 +2034,7 @@
         "constant": "GEOMETRIC_EPS",
         "file": "src/geometry/Geometry.cpp",
         "module": "geometry",
-        "line": 614,
+        "line": 613,
         "qualified": false,
         "snippet": "if (dist < policy::GEOMETRIC_EPS) {"
       },
@@ -2058,7 +2042,7 @@
         "constant": "GEOMETRIC_EPS",
         "file": "src/geometry/Geometry.cpp",
         "module": "geometry",
-        "line": 617,
+        "line": 616,
         "qualified": false,
         "snippet": "if (dist > r1 + r2 + policy::GEOMETRIC_EPS) {"
       },
@@ -2066,7 +2050,7 @@
         "constant": "GEOMETRIC_EPS",
         "file": "src/geometry/Geometry.cpp",
         "module": "geometry",
-        "line": 620,
+        "line": 619,
         "qualified": false,
         "snippet": "if (dist < std::abs(r1 - r2) - policy::GEOMETRIC_EPS) {"
       },
@@ -2074,7 +2058,7 @@
         "constant": "GEOMETRIC_EPS",
         "file": "src/geometry/Geometry.cpp",
         "module": "geometry",
-        "line": 632,
+        "line": 631,
         "qualified": false,
         "snippet": "if (2.0 * h <= policy::GEOMETRIC_EPS) {"
       },
@@ -2288,22 +2272,6 @@
       },
       {
         "constant": "GEOMETRIC_EPS",
-        "file": "src/polygon/Polygon.cpp",
-        "module": "polygon",
-        "line": 79,
-        "qualified": false,
-        "snippet": "return signed_area() > policy::GEOMETRIC_EPS;"
-      },
-      {
-        "constant": "GEOMETRIC_EPS",
-        "file": "src/polygon/Polygon.cpp",
-        "module": "polygon",
-        "line": 83,
-        "qualified": false,
-        "snippet": "if (signed_area() < -policy::GEOMETRIC_EPS) {"
-      },
-      {
-        "constant": "GEOMETRIC_EPS",
         "file": "src/polygon/PolygonOffset.cpp",
         "module": "polygon",
         "line": 69,
@@ -2402,14 +2370,6 @@
         "constant": "GEOMETRIC_EPS",
         "file": "src/polygon/PolygonOffset.cpp",
         "module": "polygon",
-        "line": 869,
-        "qualified": false,
-        "snippet": "if (state.result.signed_area() <= policy::GEOMETRIC_EPS || !state.result.is_simple()) {"
-      },
-      {
-        "constant": "GEOMETRIC_EPS",
-        "file": "src/polygon/PolygonOffset.cpp",
-        "module": "polygon",
         "line": 895,
         "qualified": false,
         "snippet": "if (ad > policy::GEOMETRIC_EPS) {"
@@ -2461,14 +2421,6 @@
         "line": 72,
         "qualified": false,
         "snippet": "const bool n_in = keep_positive ? (dn >= -policy::GEOMETRIC_EPS) : (dn <= policy::GEOMETRIC_EPS);"
-      },
-      {
-        "constant": "GEOMETRIC_EPS",
-        "file": "src/polygon/PolygonSlice.cpp",
-        "module": "polygon",
-        "line": 100,
-        "qualified": false,
-        "snippet": "if (poly.size() >= 3 && poly.area() > policy::GEOMETRIC_EPS) {"
       },
       {
         "constant": "GEOMETRIC_EPS",
@@ -2670,7 +2622,7 @@
         "constant": "MAX_CONSTRAINTS",
         "file": "include/nscad/policy.hpp",
         "module": "policy",
-        "line": 104,
+        "line": 103,
         "qualified": false,
         "snippet": "inline constexpr std::size_t MAX_CONSTRAINTS = MAX_ENTITIES;"
       },
@@ -2884,7 +2836,7 @@
         "constant": "MAX_DOCUMENT_BYTES",
         "file": "include/nscad/policy.hpp",
         "module": "policy",
-        "line": 210,
+        "line": 209,
         "qualified": false,
         "snippet": "inline constexpr std::uint64_t MAX_DOCUMENT_BYTES = 256ull * 1024ull * 1024ull;"
       },
@@ -2926,7 +2878,7 @@
         "constant": "MAX_ENTITIES",
         "file": "include/nscad/policy.hpp",
         "module": "policy",
-        "line": 101,
+        "line": 100,
         "qualified": false,
         "snippet": "inline constexpr std::size_t MAX_ENTITIES = 1000000;"
       },
@@ -2934,7 +2886,7 @@
         "constant": "MAX_ENTITIES",
         "file": "include/nscad/policy.hpp",
         "module": "policy",
-        "line": 104,
+        "line": 103,
         "qualified": false,
         "snippet": "inline constexpr std::size_t MAX_CONSTRAINTS = MAX_ENTITIES;"
       }
@@ -2944,7 +2896,7 @@
         "constant": "MAX_ENTITY_ID",
         "file": "include/nscad/policy.hpp",
         "module": "policy",
-        "line": 224,
+        "line": 223,
         "qualified": false,
         "snippet": "inline constexpr std::uint64_t MAX_ENTITY_ID = (std::uint64_t{1} << 53) - 1;"
       },
@@ -3074,7 +3026,7 @@
         "constant": "MAX_HATCH_EDGE_TESTS",
         "file": "include/nscad/policy.hpp",
         "module": "policy",
-        "line": 72,
+        "line": 71,
         "qualified": false,
         "snippet": "inline constexpr std::size_t MAX_HATCH_EDGE_TESTS = 100000000;"
       },
@@ -3092,7 +3044,7 @@
         "constant": "MAX_HATCH_SCANLINES_PER_PATTERN_LINE",
         "file": "include/nscad/policy.hpp",
         "module": "policy",
-        "line": 59,
+        "line": 58,
         "qualified": false,
         "snippet": "inline constexpr std::int64_t MAX_HATCH_SCANLINES_PER_PATTERN_LINE = 10000;"
       },
@@ -3118,7 +3070,7 @@
         "constant": "MAX_HATCH_SEGMENTS",
         "file": "include/nscad/policy.hpp",
         "module": "policy",
-        "line": 71,
+        "line": 70,
         "qualified": false,
         "snippet": "inline constexpr std::size_t MAX_HATCH_SEGMENTS   = 1000000;"
       },
@@ -3136,7 +3088,7 @@
         "constant": "MAX_JSON_DEPTH",
         "file": "include/nscad/policy.hpp",
         "module": "policy",
-        "line": 207,
+        "line": 206,
         "qualified": false,
         "snippet": "inline constexpr std::size_t MAX_JSON_DEPTH = 128;"
       },
@@ -3162,7 +3114,7 @@
         "constant": "MAX_JSON_VALUES",
         "file": "include/nscad/policy.hpp",
         "module": "policy",
-        "line": 215,
+        "line": 214,
         "qualified": false,
         "snippet": "inline constexpr std::size_t MAX_JSON_VALUES = std::size_t{4} * 1024u * 1024u;"
       },
@@ -3188,7 +3140,7 @@
         "constant": "MAX_SAFE_INTEGRAL",
         "file": "include/nscad/policy.hpp",
         "module": "policy",
-        "line": 143,
+        "line": 142,
         "qualified": false,
         "snippet": "inline constexpr double MAX_SAFE_INTEGRAL = 9007199254740992.0;"
       },
@@ -3196,7 +3148,7 @@
         "constant": "MAX_SAFE_INTEGRAL",
         "file": "include/nscad/policy.hpp",
         "module": "policy",
-        "line": 151,
+        "line": 150,
         "qualified": false,
         "snippet": "if (!(r >= -MAX_SAFE_INTEGRAL && r <= MAX_SAFE_INTEGRAL)) return false;"
       },
@@ -3204,7 +3156,7 @@
         "constant": "MAX_SAFE_INTEGRAL",
         "file": "include/nscad/policy.hpp",
         "module": "policy",
-        "line": 162,
+        "line": 161,
         "qualified": false,
         "snippet": "if (!(r >= -MAX_SAFE_INTEGRAL && r <= MAX_SAFE_INTEGRAL)) return false;"
       },
@@ -3212,7 +3164,7 @@
         "constant": "MAX_SAFE_INTEGRAL",
         "file": "include/nscad/policy.hpp",
         "module": "policy",
-        "line": 175,
+        "line": 174,
         "qualified": false,
         "snippet": "(static_cast<double>(SIZE_MAX) < MAX_SAFE_INTEGRAL) ? static_cast<double>(SIZE_MAX)"
       },
@@ -3220,7 +3172,7 @@
         "constant": "MAX_SAFE_INTEGRAL",
         "file": "include/nscad/policy.hpp",
         "module": "policy",
-        "line": 176,
+        "line": 175,
         "qualified": false,
         "snippet": ": MAX_SAFE_INTEGRAL;"
       },
@@ -3228,7 +3180,7 @@
         "constant": "MAX_SAFE_INTEGRAL",
         "file": "include/nscad/policy.hpp",
         "module": "policy",
-        "line": 178,
+        "line": 177,
         "qualified": false,
         "snippet": "static_assert(MAX_SIZE_FROM_DOUBLE >= 0.0 && MAX_SIZE_FROM_DOUBLE <= MAX_SAFE_INTEGRAL,"
       },
@@ -3270,7 +3222,7 @@
         "constant": "MAX_SEMANTIC_BYTES",
         "file": "include/nscad/policy.hpp",
         "module": "policy",
-        "line": 232,
+        "line": 231,
         "qualified": false,
         "snippet": "inline constexpr std::size_t MAX_SEMANTIC_BYTES = 8192;"
       },
@@ -3344,7 +3296,7 @@
         "constant": "MAX_SEMANTIC_FIELDS",
         "file": "include/nscad/policy.hpp",
         "module": "policy",
-        "line": 231,
+        "line": 230,
         "qualified": false,
         "snippet": "inline constexpr std::size_t MAX_SEMANTIC_FIELDS = 64;"
       },
@@ -3370,7 +3322,7 @@
         "constant": "MAX_SEMANTIC_KEY_BYTES",
         "file": "include/nscad/policy.hpp",
         "module": "policy",
-        "line": 228,
+        "line": 227,
         "qualified": false,
         "snippet": "inline constexpr std::size_t MAX_SEMANTIC_KEY_BYTES = 64;"
       },
@@ -3388,7 +3340,7 @@
         "constant": "MAX_SEMANTIC_LIST_ITEMS",
         "file": "include/nscad/policy.hpp",
         "module": "policy",
-        "line": 230,
+        "line": 229,
         "qualified": false,
         "snippet": "inline constexpr std::size_t MAX_SEMANTIC_LIST_ITEMS = 256;"
       },
@@ -3414,7 +3366,7 @@
         "constant": "MAX_SEMANTIC_TEXT_BYTES",
         "file": "include/nscad/policy.hpp",
         "module": "policy",
-        "line": 229,
+        "line": 228,
         "qualified": false,
         "snippet": "inline constexpr std::size_t MAX_SEMANTIC_TEXT_BYTES = 4096;"
       },
@@ -3432,7 +3384,7 @@
         "constant": "MAX_SIMPLE_CHECK_VERTICES",
         "file": "include/nscad/policy.hpp",
         "module": "policy",
-        "line": 116,
+        "line": 115,
         "qualified": false,
         "snippet": "inline constexpr std::size_t MAX_SIMPLE_CHECK_VERTICES = 4096;"
       },
@@ -3450,7 +3402,7 @@
         "constant": "MAX_SNAP_PAIR_TESTS",
         "file": "include/nscad/policy.hpp",
         "module": "policy",
-        "line": 84,
+        "line": 83,
         "qualified": false,
         "snippet": "inline constexpr std::size_t MAX_SNAP_PAIR_TESTS = 1000000;"
       },
@@ -3468,7 +3420,7 @@
         "constant": "MAX_UNDO_BYTES",
         "file": "include/nscad/policy.hpp",
         "module": "policy",
-        "line": 92,
+        "line": 91,
         "qualified": false,
         "snippet": "inline constexpr std::size_t MAX_UNDO_BYTES = std::size_t{256} * 1024u * 1024u;"
       },
@@ -3479,24 +3431,6 @@
         "line": 36,
         "qualified": false,
         "snippet": "explicit UndoStack(std::size_t max_bytes = policy::MAX_UNDO_BYTES) noexcept"
-      }
-    ],
-    "MIN_ARC_STEP_RAD": [
-      {
-        "constant": "MIN_ARC_STEP_RAD",
-        "file": "include/nscad/policy.hpp",
-        "module": "policy",
-        "line": 42,
-        "qualified": false,
-        "snippet": "inline constexpr double MIN_ARC_STEP_RAD   = 0.01;  // Bulge tessellation minimum angular step guard"
-      },
-      {
-        "constant": "MIN_ARC_STEP_RAD",
-        "file": "src/geometry/Geometry.cpp",
-        "module": "geometry",
-        "line": 521,
-        "qualified": false,
-        "snippet": "if (dtheta < policy::MIN_ARC_STEP_RAD) dtheta = policy::MIN_ARC_STEP_RAD;"
       }
     ],
     "MIN_LEN_SQ": [
@@ -3530,7 +3464,7 @@
         "module": "constraint",
         "line": 163,
         "qualified": false,
-        "snippet": "Point2D u = (v.length_sq() < policy::MIN_LEN_SQ) ? Point2D{1.0, 0.0} : v.normalized();"
+        "snippet": "Point2D u = (v.length_sq() <= policy::MIN_LEN_SQ) ? Point2D{1.0, 0.0} : v.normalized();"
       },
       {
         "constant": "MIN_LEN_SQ",
@@ -3570,7 +3504,7 @@
         "module": "constraint",
         "line": 437,
         "qualified": false,
-        "snippet": "const Point2D u = (v.length_sq() < policy::MIN_LEN_SQ) ? Point2D{1.0, 0.0} : v.normalized();"
+        "snippet": "const Point2D u = (v.length_sq() <= policy::MIN_LEN_SQ) ? Point2D{1.0, 0.0} : v.normalized();"
       },
       {
         "constant": "MIN_LEN_SQ",
@@ -3578,7 +3512,7 @@
         "module": "constraint",
         "line": 449,
         "qualified": false,
-        "snippet": "const Point2D u = (v.length_sq() < policy::MIN_LEN_SQ) ? Point2D{1.0, 0.0} : v.normalized();"
+        "snippet": "const Point2D u = (v.length_sq() <= policy::MIN_LEN_SQ) ? Point2D{1.0, 0.0} : v.normalized();"
       },
       {
         "constant": "MIN_LEN_SQ",
@@ -3586,7 +3520,7 @@
         "module": "constraint",
         "line": 457,
         "qualified": false,
-        "snippet": "const Point2D u = (v.length_sq() < policy::MIN_LEN_SQ) ? Point2D{1.0, 0.0} : v.normalized();"
+        "snippet": "const Point2D u = (v.length_sq() <= policy::MIN_LEN_SQ) ? Point2D{1.0, 0.0} : v.normalized();"
       },
       {
         "constant": "MIN_LEN_SQ",
@@ -3632,9 +3566,33 @@
         "constant": "MIN_LEN_SQ",
         "file": "src/geometry/Geometry.cpp",
         "module": "geometry",
-        "line": 571,
+        "line": 570,
         "qualified": false,
         "snippet": "if (a < policy::MIN_LEN_SQ) return false;"
+      },
+      {
+        "constant": "MIN_LEN_SQ",
+        "file": "src/polygon/Polygon.cpp",
+        "module": "polygon",
+        "line": 79,
+        "qualified": false,
+        "snippet": "return signed_area() > policy::MIN_LEN_SQ;"
+      },
+      {
+        "constant": "MIN_LEN_SQ",
+        "file": "src/polygon/Polygon.cpp",
+        "module": "polygon",
+        "line": 83,
+        "qualified": false,
+        "snippet": "if (signed_area() < -policy::MIN_LEN_SQ) {"
+      },
+      {
+        "constant": "MIN_LEN_SQ",
+        "file": "src/polygon/Polygon.cpp",
+        "module": "polygon",
+        "line": 97,
+        "qualified": false,
+        "snippet": "if (policy::is_zero(sa, policy::MIN_LEN_SQ)) {"
       },
       {
         "constant": "MIN_LEN_SQ",
@@ -3643,6 +3601,14 @@
         "line": 523,
         "qualified": false,
         "snippet": "if (dot <= 0.0 || len_sq < policy::MIN_LEN_SQ) {"
+      },
+      {
+        "constant": "MIN_LEN_SQ",
+        "file": "src/polygon/PolygonOffset.cpp",
+        "module": "polygon",
+        "line": 869,
+        "qualified": false,
+        "snippet": "if (state.result.signed_area() <= policy::MIN_LEN_SQ || !state.result.is_simple()) {"
       },
       {
         "constant": "MIN_LEN_SQ",
@@ -3658,7 +3624,15 @@
         "module": "polygon",
         "line": 95,
         "qualified": false,
-        "snippet": "if (cleaned.size() > 1 && cleaned.front().distance_to_sq(cleaned.back()) < policy::MIN_LEN_SQ) {"
+        "snippet": "if (cleaned.size() > 1 && cleaned.front().distance_to_sq(cleaned.back()) <= policy::MIN_LEN_SQ) {"
+      },
+      {
+        "constant": "MIN_LEN_SQ",
+        "file": "src/polygon/PolygonSlice.cpp",
+        "module": "polygon",
+        "line": 100,
+        "qualified": false,
+        "snippet": "if (poly.size() >= 3 && poly.area() > policy::MIN_LEN_SQ) {"
       },
       {
         "constant": "MIN_LEN_SQ",
@@ -3822,7 +3796,7 @@
         "constant": "TESSELLATION_CHORD_ERROR",
         "file": "include/nscad/policy.hpp",
         "module": "policy",
-        "line": 45,
+        "line": 44,
         "qualified": false,
         "snippet": "inline constexpr double TESSELLATION_CHORD_ERROR = 0.01;"
       }
@@ -3832,7 +3806,7 @@
         "constant": "TEXT_WIDTH_FACTOR",
         "file": "include/nscad/policy.hpp",
         "module": "policy",
-        "line": 46,
+        "line": 45,
         "qualified": false,
         "snippet": "inline constexpr double TEXT_WIDTH_FACTOR  = 0.6;   // Monospace glyph width estimate (per height, per byte)"
       },
@@ -4324,14 +4298,14 @@
         "func": "math::atan2",
         "file": "src/geometry/Geometry.cpp",
         "module": "geometry",
-        "line": 669,
+        "line": 668,
         "snippet": "const double a1 = math::atan2(c1.y - center.y, c1.x - center.x);"
       },
       {
         "func": "math::atan2",
         "file": "src/geometry/Geometry.cpp",
         "module": "geometry",
-        "line": 675,
+        "line": 674,
         "snippet": "const double a2 = math::atan2(c2.y - center.y, c2.x - center.x);"
       },
       {
@@ -4949,42 +4923,42 @@
       "func": "std::abs",
       "file": "include/nscad/policy.hpp",
       "module": "policy",
-      "line": 120,
+      "line": 119,
       "snippet": "return std::abs(a - b) <= eps;"
     },
     {
       "func": "std::abs",
       "file": "include/nscad/policy.hpp",
       "module": "policy",
-      "line": 124,
+      "line": 123,
       "snippet": "return std::abs(a) <= eps;"
     },
     {
       "func": "std::floor",
       "file": "include/nscad/policy.hpp",
       "module": "policy",
-      "line": 150,
+      "line": 149,
       "snippet": "const double r = std::floor(v);"
     },
     {
       "func": "std::ceil",
       "file": "include/nscad/policy.hpp",
       "module": "policy",
-      "line": 161,
+      "line": 160,
       "snippet": "const double r = std::ceil(v);"
     },
     {
       "func": "std::floor",
       "file": "include/nscad/policy.hpp",
       "module": "policy",
-      "line": 188,
+      "line": 187,
       "snippet": "const double r = std::floor(v);"
     },
     {
       "func": "std::ceil",
       "file": "include/nscad/policy.hpp",
       "module": "policy",
-      "line": 199,
+      "line": 198,
       "snippet": "const double r = std::ceil(v);"
     },
     {
@@ -5411,35 +5385,35 @@
       "func": "std::abs",
       "file": "src/geometry/Geometry.cpp",
       "module": "geometry",
-      "line": 528,
+      "line": 527,
       "snippet": "if (policy::checked_ceil_to_size(std::abs(sweep) / dtheta, converted)) {"
     },
     {
       "func": "std::sqrt",
       "file": "src/geometry/Geometry.cpp",
       "module": "geometry",
-      "line": 578,
+      "line": 577,
       "snippet": "const Point2D u = d * (1.0 / std::sqrt(a));"
     },
     {
       "func": "std::sqrt",
       "file": "src/geometry/Geometry.cpp",
       "module": "geometry",
-      "line": 584,
+      "line": 583,
       "snippet": "const double w = h < radius ? std::sqrt((radius - h) * (radius + h)) : 0.0;"
     },
     {
       "func": "std::abs",
       "file": "src/geometry/Geometry.cpp",
       "module": "geometry",
-      "line": 620,
+      "line": 619,
       "snippet": "if (dist < std::abs(r1 - r2) - policy::GEOMETRIC_EPS) {"
     },
     {
       "func": "std::sqrt",
       "file": "src/geometry/Geometry.cpp",
       "module": "geometry",
-      "line": 630,
+      "line": 629,
       "snippet": "const double h = std::sqrt(std::max(0.0, h2));"
     },
     {
@@ -5469,13 +5443,6 @@
       "module": "geometry",
       "line": 83,
       "snippet": "const double inv_len = 1.0 / std::sqrt(len_sq);"
-    },
-    {
-      "func": "std::abs",
-      "file": "src/geometry/Transform2D.cpp",
-      "module": "geometry",
-      "line": 131,
-      "snippet": "if (std::abs(det) < policy::DET_EPS) {"
     },
     {
       "func": "std::abs",
@@ -7735,7 +7702,7 @@
       "name": "TestRegistrar_AssociativeHatch_AtCap_SaveLoadSameVertices",
       "kind": "struct",
       "file": "tests/input_gate/associative_hatch_loop_cap.cpp",
-      "line": 120,
+      "line": 121,
       "module": "tests"
     },
     {
@@ -7743,7 +7710,7 @@
       "name": "TestRegistrar_AssociativeHatch_BoundaryPastCap_DissociatesUndoRedo",
       "kind": "struct",
       "file": "tests/input_gate/associative_hatch_loop_cap.cpp",
-      "line": 161,
+      "line": 162,
       "module": "tests"
     },
     {
@@ -7751,7 +7718,7 @@
       "name": "TestRegistrar_AssociativeHatch_LockedHatchBoundaryPastCap_Unchanged",
       "kind": "struct",
       "file": "tests/input_gate/associative_hatch_loop_cap.cpp",
-      "line": 204,
+      "line": 205,
       "module": "tests"
     },
     {
@@ -7759,7 +7726,7 @@
       "name": "TestRegistrar_AssociativeHatch_OverCapBulge_RefusedUnchanged",
       "kind": "struct",
       "file": "tests/input_gate/associative_hatch_loop_cap.cpp",
-      "line": 104,
+      "line": 105,
       "module": "tests"
     },
     {
@@ -7767,7 +7734,7 @@
       "name": "TestRegistrar_AssociativeHatch_OverCapStraight_RefusedUnchanged",
       "kind": "struct",
       "file": "tests/input_gate/associative_hatch_loop_cap.cpp",
-      "line": 92,
+      "line": 93,
       "module": "tests"
     },
     {
@@ -7775,7 +7742,7 @@
       "name": "TestRegistrar_AssociativeHatch_UpdateToOverCap_RefusedUnchanged",
       "kind": "struct",
       "file": "tests/input_gate/associative_hatch_loop_cap.cpp",
-      "line": 143,
+      "line": 144,
       "module": "tests"
     },
     {
@@ -8215,7 +8182,7 @@
       "name": "Stamp",
       "kind": "struct",
       "file": "tests/input_gate/associative_hatch_loop_cap.cpp",
-      "line": 48,
+      "line": 49,
       "module": "tests"
     },
     {
@@ -8239,7 +8206,7 @@
       "name": "TempFile",
       "kind": "struct",
       "file": "tests/input_gate/associative_hatch_loop_cap.cpp",
-      "line": 82,
+      "line": 83,
       "module": "tests"
     },
     {
@@ -9959,7 +9926,7 @@
       "name": "TestRegistrar_Bounds_AnEmptyBoxHoldsNothing",
       "kind": "struct",
       "file": "tests/geometry/geometry_primitives.cpp",
-      "line": 633,
+      "line": 646,
       "module": "tests"
     },
     {
@@ -10119,7 +10086,7 @@
       "name": "TestRegistrar_Bulge_AChordThatOverflowsIsNotAnArc",
       "kind": "struct",
       "file": "tests/geometry/bulge.cpp",
-      "line": 242,
+      "line": 313,
       "module": "tests"
     },
     {
@@ -10127,7 +10094,7 @@
       "name": "TestRegistrar_Bulge_AllZeroVerticesStoreNoBulges",
       "kind": "struct",
       "file": "tests/geometry/bulge.cpp",
-      "line": 95,
+      "line": 109,
       "module": "tests"
     },
     {
@@ -10175,7 +10142,7 @@
       "name": "TestRegistrar_Bulge_EveryCheckAgrees",
       "kind": "struct",
       "file": "tests/geometry/bulge.cpp",
-      "line": 74,
+      "line": 88,
       "module": "tests"
     },
     {
@@ -10199,7 +10166,7 @@
       "name": "TestRegistrar_Bulge_LongChordSmallBulgeIsArc",
       "kind": "struct",
       "file": "tests/geometry/bulge.cpp",
-      "line": 59,
+      "line": 73,
       "module": "tests"
     },
     {
@@ -10207,7 +10174,7 @@
       "name": "TestRegistrar_Bulge_OneVertexAndABrokenBulgeAreRefused",
       "kind": "struct",
       "file": "tests/geometry/bulge.cpp",
-      "line": 222,
+      "line": 293,
       "module": "tests"
     },
     {
@@ -10231,7 +10198,7 @@
       "name": "TestRegistrar_Bulge_SegmentAreaContinuousAtSeriesSwitch",
       "kind": "struct",
       "file": "tests/geometry/bulge.cpp",
-      "line": 189,
+      "line": 203,
       "module": "tests"
     },
     {
@@ -10263,7 +10230,7 @@
       "name": "TestRegistrar_Bulge_TessellationDefaultIsPolicyChordError",
       "kind": "struct",
       "file": "tests/geometry/bulge.cpp",
-      "line": 206,
+      "line": 220,
       "module": "tests"
     },
     {
@@ -12255,7 +12222,7 @@
       "name": "TestRegistrar_Constraint_ACircleCannotBeParallelToALine",
       "kind": "struct",
       "file": "tests/geometry/constraint_solver.cpp",
-      "line": 1101,
+      "line": 1144,
       "module": "tests"
     },
     {
@@ -12263,7 +12230,7 @@
       "name": "TestRegistrar_Constraint_ADisabledLevelLeavesTheLineSlanted",
       "kind": "struct",
       "file": "tests/geometry/constraint_solver.cpp",
-      "line": 687,
+      "line": 730,
       "module": "tests"
     },
     {
@@ -12271,7 +12238,7 @@
       "name": "TestRegistrar_Constraint_AFreeVerticalPointKeepsItsHeight",
       "kind": "struct",
       "file": "tests/geometry/constraint_solver.cpp",
-      "line": 897,
+      "line": 940,
       "module": "tests"
     },
     {
@@ -12279,7 +12246,7 @@
       "name": "TestRegistrar_Constraint_ALengthPastTheCoordinateLimitStays",
       "kind": "struct",
       "file": "tests/geometry/constraint_solver.cpp",
-      "line": 1127,
+      "line": 1170,
       "module": "tests"
     },
     {
@@ -12287,7 +12254,7 @@
       "name": "TestRegistrar_Constraint_AMissingCoincidentPartnerStays",
       "kind": "struct",
       "file": "tests/geometry/constraint_solver.cpp",
-      "line": 1023,
+      "line": 1066,
       "module": "tests"
     },
     {
@@ -12295,7 +12262,7 @@
       "name": "TestRegistrar_Constraint_AMissingPartnerLeavesTheCircleAndTheLine",
       "kind": "struct",
       "file": "tests/geometry/constraint_solver.cpp",
-      "line": 989,
+      "line": 1032,
       "module": "tests"
     },
     {
@@ -12303,7 +12270,7 @@
       "name": "TestRegistrar_Constraint_AMissingSecondPointLeavesTheFirst",
       "kind": "struct",
       "file": "tests/geometry/constraint_solver.cpp",
-      "line": 856,
+      "line": 899,
       "module": "tests"
     },
     {
@@ -12311,7 +12278,7 @@
       "name": "TestRegistrar_Constraint_AMissingVerticalAndACircleStay",
       "kind": "struct",
       "file": "tests/geometry/constraint_solver.cpp",
-      "line": 1054,
+      "line": 1097,
       "module": "tests"
     },
     {
@@ -12319,7 +12286,7 @@
       "name": "TestRegistrar_Constraint_ANegativeLengthAndABlankDirectionStayPut",
       "kind": "struct",
       "file": "tests/geometry/constraint_solver.cpp",
-      "line": 802,
+      "line": 845,
       "module": "tests"
     },
     {
@@ -12327,7 +12294,7 @@
       "name": "TestRegistrar_Constraint_ANonFiniteSecondAnchorIsRefused",
       "kind": "struct",
       "file": "tests/geometry/constraint_solver.cpp",
-      "line": 1149,
+      "line": 1192,
       "module": "tests"
     },
     {
@@ -12335,7 +12302,7 @@
       "name": "TestRegistrar_Constraint_APointAnchorCopiesTheNamedTarget",
       "kind": "struct",
       "file": "tests/geometry/constraint_solver.cpp",
-      "line": 702,
+      "line": 745,
       "module": "tests"
     },
     {
@@ -12343,7 +12310,7 @@
       "name": "TestRegistrar_Constraint_APointTakesTheNamedDirection",
       "kind": "struct",
       "file": "tests/geometry/constraint_solver.cpp",
-      "line": 923,
+      "line": 966,
       "module": "tests"
     },
     {
@@ -12351,7 +12318,7 @@
       "name": "TestRegistrar_Constraint_AVerticalCircleWithNoPartnerStays",
       "kind": "struct",
       "file": "tests/geometry/constraint_solver.cpp",
-      "line": 969,
+      "line": 1012,
       "module": "tests"
     },
     {
@@ -12383,7 +12350,7 @@
       "name": "TestRegistrar_Constraint_Coincident_LineEndMeetsATextPoint",
       "kind": "struct",
       "file": "tests/geometry/constraint_solver.cpp",
-      "line": 633,
+      "line": 676,
       "module": "tests"
     },
     {
@@ -12432,6 +12399,22 @@
       "kind": "struct",
       "file": "tests/geometry/constraint_solver.cpp",
       "line": 150,
+      "module": "tests"
+    },
+    {
+      "qualified_name": "(anon)::TestRegistrar_Constraint_FixedDistance_AtGeometricEpsKeepsLength",
+      "name": "TestRegistrar_Constraint_FixedDistance_AtGeometricEpsKeepsLength",
+      "kind": "struct",
+      "file": "tests/geometry/constraint_solver.cpp",
+      "line": 583,
+      "module": "tests"
+    },
+    {
+      "qualified_name": "(anon)::TestRegistrar_Constraint_FixedDistance_CircleGapAtGeometricEps",
+      "name": "TestRegistrar_Constraint_FixedDistance_CircleGapAtGeometricEps",
+      "kind": "struct",
+      "file": "tests/geometry/constraint_solver.cpp",
+      "line": 605,
       "module": "tests"
     },
     {
@@ -12487,7 +12470,7 @@
       "name": "TestRegistrar_Constraint_LevelCirclesShareTheNamedCenterCoordinate",
       "kind": "struct",
       "file": "tests/geometry/constraint_solver.cpp",
-      "line": 656,
+      "line": 699,
       "module": "tests"
     },
     {
@@ -12535,7 +12518,7 @@
       "name": "TestRegistrar_Constraint_PointAnchorsTakeTheDirectionAndTheLength",
       "kind": "struct",
       "file": "tests/geometry/constraint_solver.cpp",
-      "line": 726,
+      "line": 769,
       "module": "tests"
     },
     {
@@ -12559,7 +12542,7 @@
       "name": "TestRegistrar_Constraint_SolveOnPointsLeavesAnAlreadyLevelPairUntouched",
       "kind": "struct",
       "file": "tests/geometry/constraint_solver.cpp",
-      "line": 619,
+      "line": 662,
       "module": "tests"
     },
     {
@@ -12567,7 +12550,7 @@
       "name": "TestRegistrar_Constraint_SolveRefusesAMissingEntityAndALockedLayer",
       "kind": "struct",
       "file": "tests/geometry/constraint_solver.cpp",
-      "line": 583,
+      "line": 626,
       "module": "tests"
     },
     {
@@ -14175,7 +14158,7 @@
       "name": "TestRegistrar_FlatArc_BoundsContainApexOnLongChord",
       "kind": "struct",
       "file": "tests/geometry/bulge.cpp",
-      "line": 108,
+      "line": 122,
       "module": "tests"
     },
     {
@@ -14183,7 +14166,7 @@
       "name": "TestRegistrar_FlatArc_BoundsFollowQuarterTurns",
       "kind": "struct",
       "file": "tests/geometry/bulge.cpp",
-      "line": 147,
+      "line": 161,
       "module": "tests"
     },
     {
@@ -14191,7 +14174,7 @@
       "name": "TestRegistrar_FlatArc_EnvelopeCheckUsesTrueBox",
       "kind": "struct",
       "file": "tests/geometry/bulge.cpp",
-      "line": 176,
+      "line": 190,
       "module": "tests"
     },
     {
@@ -14199,7 +14182,7 @@
       "name": "TestRegistrar_FlatArc_TessellatedPointsOnArc",
       "kind": "struct",
       "file": "tests/geometry/bulge.cpp",
-      "line": 124,
+      "line": 138,
       "module": "tests"
     },
     {
@@ -18147,6 +18130,14 @@
       "module": "tests"
     },
     {
+      "qualified_name": "(anon)::TestRegistrar_Point_NormalizedAtGeometricEpsIsZero",
+      "name": "TestRegistrar_Point_NormalizedAtGeometricEpsIsZero",
+      "kind": "struct",
+      "file": "tests/geometry/geometry_primitives.cpp",
+      "line": 631,
+      "module": "tests"
+    },
+    {
       "qualified_name": "(anon)::TestRegistrar_Points_EntityLimit_Unchanged",
       "name": "TestRegistrar_Points_EntityLimit_Unchanged",
       "kind": "struct",
@@ -18371,6 +18362,14 @@
       "module": "tests"
     },
     {
+      "qualified_name": "(anon)::TestRegistrar_PolygonSlice_ThinPieceBelowLinearEpsIsKept",
+      "name": "TestRegistrar_PolygonSlice_ThinPieceBelowLinearEpsIsKept",
+      "kind": "struct",
+      "file": "tests/geometry/polygon_slice.cpp",
+      "line": 37,
+      "module": "tests"
+    },
+    {
       "qualified_name": "(anon)::TestRegistrar_PolygonTwoDistinctPoints_Degenerate",
       "name": "TestRegistrar_PolygonTwoDistinctPoints_Degenerate",
       "kind": "struct",
@@ -18592,6 +18591,14 @@
       "kind": "struct",
       "file": "tests/geometry/polygon_slice.cpp",
       "line": 9,
+      "module": "tests"
+    },
+    {
+      "qualified_name": "(anon)::TestRegistrar_Polygon_ThinTrapezoidKeepsOrientationAndCentroid",
+      "name": "TestRegistrar_Polygon_ThinTrapezoidKeepsOrientationAndCentroid",
+      "kind": "struct",
+      "file": "tests/geometry/polygon_basics.cpp",
+      "line": 102,
       "module": "tests"
     },
     {
@@ -20663,7 +20670,15 @@
       "name": "TestRegistrar_TessellateBulgeStepCountStaysCapped",
       "kind": "struct",
       "file": "tests/test_r420_size_conversion.cpp",
-      "line": 143,
+      "line": 141,
+      "module": "tests"
+    },
+    {
+      "qualified_name": "(anon)::TestRegistrar_TessellateBulge_ChordErrorHoldsBelowStepCap",
+      "name": "TestRegistrar_TessellateBulge_ChordErrorHoldsBelowStepCap",
+      "kind": "struct",
+      "file": "tests/geometry/bulge.cpp",
+      "line": 239,
       "module": "tests"
     },
     {
@@ -21111,7 +21126,7 @@
       "name": "TestRegistrar_Transform2D_AChangeOnEachTermMovesAPoint",
       "kind": "struct",
       "file": "tests/geometry/transform2d_basics.cpp",
-      "line": 261,
+      "line": 262,
       "module": "tests"
     },
     {
@@ -21119,7 +21134,7 @@
       "name": "TestRegistrar_Transform2D_AMoveEqualsTheSameMove",
       "kind": "struct",
       "file": "tests/geometry/transform2d_basics.cpp",
-      "line": 292,
+      "line": 293,
       "module": "tests"
     },
     {
@@ -21127,7 +21142,7 @@
       "name": "TestRegistrar_Transform2D_BoundsTransformation",
       "kind": "struct",
       "file": "tests/geometry/transform2d_basics.cpp",
-      "line": 190,
+      "line": 191,
       "module": "tests"
     },
     {
@@ -21135,7 +21150,15 @@
       "name": "TestRegistrar_Transform2D_Composition",
       "kind": "struct",
       "file": "tests/geometry/transform2d_basics.cpp",
-      "line": 132,
+      "line": 133,
+      "module": "tests"
+    },
+    {
+      "qualified_name": "(anon)::TestRegistrar_Transform2D_DetEpsBoundary",
+      "name": "TestRegistrar_Transform2D_DetEpsBoundary",
+      "kind": "struct",
+      "file": "tests/geometry/transform2d_basics.cpp",
+      "line": 305,
       "module": "tests"
     },
     {
@@ -21143,7 +21166,7 @@
       "name": "TestRegistrar_Transform2D_Identity",
       "kind": "struct",
       "file": "tests/geometry/transform2d_basics.cpp",
-      "line": 8,
+      "line": 9,
       "module": "tests"
     },
     {
@@ -21151,7 +21174,7 @@
       "name": "TestRegistrar_Transform2D_InverseAndSingularity",
       "kind": "struct",
       "file": "tests/geometry/transform2d_basics.cpp",
-      "line": 159,
+      "line": 160,
       "module": "tests"
     },
     {
@@ -21159,7 +21182,7 @@
       "name": "TestRegistrar_Transform2D_Mirror",
       "kind": "struct",
       "file": "tests/geometry/transform2d_basics.cpp",
-      "line": 101,
+      "line": 102,
       "module": "tests"
     },
     {
@@ -21167,7 +21190,7 @@
       "name": "TestRegistrar_Transform2D_MirrorOfAPointAndASingularInverse",
       "kind": "struct",
       "file": "tests/geometry/transform2d_basics.cpp",
-      "line": 238,
+      "line": 239,
       "module": "tests"
     },
     {
@@ -21175,7 +21198,7 @@
       "name": "TestRegistrar_Transform2D_Rotation",
       "kind": "struct",
       "file": "tests/geometry/transform2d_basics.cpp",
-      "line": 54,
+      "line": 55,
       "module": "tests"
     },
     {
@@ -21183,7 +21206,7 @@
       "name": "TestRegistrar_Transform2D_Scaling",
       "kind": "struct",
       "file": "tests/geometry/transform2d_basics.cpp",
-      "line": 80,
+      "line": 81,
       "module": "tests"
     },
     {
@@ -21191,7 +21214,7 @@
       "name": "TestRegistrar_Transform2D_TransformPoints",
       "kind": "struct",
       "file": "tests/geometry/transform2d_basics.cpp",
-      "line": 217,
+      "line": 218,
       "module": "tests"
     },
     {
@@ -21199,7 +21222,7 @@
       "name": "TestRegistrar_Transform2D_Translation",
       "kind": "struct",
       "file": "tests/geometry/transform2d_basics.cpp",
-      "line": 27,
+      "line": 28,
       "module": "tests"
     },
     {
@@ -52822,7 +52845,7 @@
       "name": "nearly_equal",
       "signature": "bool (double, double, double) noexcept",
       "file": "include/nscad/policy.hpp",
-      "line": 119,
+      "line": 118,
       "is_definition": true,
       "layer": "include",
       "module": "policy",
@@ -52877,7 +52900,7 @@
       "name": "checked_stream_size",
       "signature": "bool (long long, std::uint64_t, std::size_t &) noexcept",
       "file": "include/nscad/policy.hpp",
-      "line": 236,
+      "line": 235,
       "is_definition": true,
       "layer": "include",
       "module": "policy",
@@ -52912,7 +52935,7 @@
       "name": "checked_ceil_to_size",
       "signature": "bool (double, std::size_t &) noexcept",
       "file": "include/nscad/policy.hpp",
-      "line": 197,
+      "line": 196,
       "is_definition": true,
       "layer": "include",
       "module": "policy",
@@ -52942,7 +52965,7 @@
       "name": "checked_ceil_to_int64",
       "signature": "bool (double, std::int64_t &) noexcept",
       "file": "include/nscad/policy.hpp",
-      "line": 159,
+      "line": 158,
       "is_definition": true,
       "layer": "include",
       "module": "policy",
@@ -52983,7 +53006,7 @@
       "name": "checked_floor_to_size",
       "signature": "bool (double, std::size_t &) noexcept",
       "file": "include/nscad/policy.hpp",
-      "line": 186,
+      "line": 185,
       "is_definition": true,
       "layer": "include",
       "module": "policy",
@@ -53014,7 +53037,7 @@
       "name": "checked_floor_to_int64",
       "signature": "bool (double, std::int64_t &) noexcept",
       "file": "include/nscad/policy.hpp",
-      "line": 148,
+      "line": 147,
       "is_definition": true,
       "layer": "include",
       "module": "policy",
@@ -53055,7 +53078,7 @@
       "name": "is_zero",
       "signature": "bool (double, double) noexcept",
       "file": "include/nscad/policy.hpp",
-      "line": 123,
+      "line": 122,
       "is_definition": true,
       "layer": "include",
       "module": "policy",
@@ -54370,7 +54393,7 @@
       "name": "is_angle_on_arc",
       "signature": "bool (double, double, double) noexcept",
       "file": "src/geometry/Geometry.cpp",
-      "line": 550,
+      "line": 549,
       "is_definition": true,
       "layer": "src",
       "module": "geometry",
@@ -54554,7 +54577,7 @@
       "name": "intersect_line_arc",
       "signature": "bool (const Point2D &, const Point2D &, const Point2D &, double, double, double, Point2D &, Point2D &, int &) noexcept",
       "file": "src/geometry/Geometry.cpp",
-      "line": 655,
+      "line": 654,
       "is_definition": true,
       "layer": "src",
       "module": "geometry",
@@ -54664,7 +54687,7 @@
       "name": "intersect_line_circle",
       "signature": "bool (const Point2D &, const Point2D &, const Point2D &, double, Point2D &, Point2D &, int &) noexcept",
       "file": "src/geometry/Geometry.cpp",
-      "line": 561,
+      "line": 560,
       "is_definition": true,
       "layer": "src",
       "module": "geometry",
@@ -54716,7 +54739,7 @@
       "name": "intersect_circle_circle",
       "signature": "bool (const Point2D &, double, const Point2D &, double, Point2D &, Point2D &, int &) noexcept",
       "file": "src/geometry/Geometry.cpp",
-      "line": 604,
+      "line": 603,
       "is_definition": true,
       "layer": "src",
       "module": "geometry",
@@ -74007,10 +74030,12 @@
       ],
       "callers": [
         "__ZN5nscad6kernel11CadDatabase19transform_selectionERKNS0_11Transform2DE",
+        "__ZNK5nscad6kernel11Transform2D7inverseEPb",
         "__ZNK5nscad6kernel11Transform2D8validateEv"
       ],
       "transitive_callers": [
         "__ZN5nscad6kernel11CadDatabase19transform_selectionERKNS0_11Transform2DE",
+        "__ZNK5nscad6kernel11Transform2D7inverseEPb",
         "__ZNK5nscad6kernel11Transform2D8validateEv"
       ],
       "affected_modules": [
@@ -74736,6 +74761,7 @@
       "module": "geometry",
       "callees": [
         "__ZNK5nscad6kernel11Transform2D11determinantEv",
+        "__ZNK5nscad6kernel11Transform2D13is_invertibleEd",
         "include/nscad/transform2d.hpp::__ZN5nscad6kernel11Transform2D8identityEv|Transform2D () noexcept"
       ],
       "callers": [],
@@ -74766,9 +74792,11 @@
       "transitive_callers": [],
       "affected_modules": [],
       "direct_tests": [
+        "tests/geometry/transform2d_basics.cpp",
         "tests/input_gate/transform_snap_errors.cpp"
       ],
       "transitive_tests": [
+        "tests/geometry/transform2d_basics.cpp",
         "tests/input_gate/transform_snap_errors.cpp"
       ],
       "has_indirect_calls": false
@@ -101447,6 +101475,7 @@
         "tests/boolean/eps_boundary_contract.cpp",
         "tests/geometry/offset_rings.cpp",
         "tests/geometry/polygon_offset.cpp",
+        "tests/geometry/polygon_slice.cpp",
         "tests/geometry/region_basics.cpp",
         "tests/input_gate/coordinate_envelope.cpp",
         "tests/input_gate/polygon_validation.cpp",
@@ -104192,12 +104221,14 @@
       "transitive_callers": [],
       "affected_modules": [],
       "direct_tests": [
+        "tests/geometry/bulge.cpp",
         "tests/geometry/bulge_arc_math.cpp",
         "tests/geometry/bulge_polyline_shapes.cpp",
         "tests/geometry/bulge_tessellation_endpoints.cpp",
         "tests/input_gate/geometry_non_finite.cpp"
       ],
       "transitive_tests": [
+        "tests/geometry/bulge.cpp",
         "tests/geometry/bulge_arc_math.cpp",
         "tests/geometry/bulge_polyline_shapes.cpp",
         "tests/geometry/bulge_tessellation_endpoints.cpp",
@@ -140888,7 +140919,7 @@
       "name": "test_func_Bulge_EveryCheckAgrees",
       "signature": "bool ()",
       "file": "tests/geometry/bulge.cpp",
-      "line": 74,
+      "line": 88,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -140948,7 +140979,7 @@
       "name": "test_func_Bulge_LongChordSmallBulgeIsArc",
       "signature": "bool ()",
       "file": "tests/geometry/bulge.cpp",
-      "line": 59,
+      "line": 73,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -140965,7 +140996,7 @@
       "name": "test_func_FlatArc_TessellatedPointsOnArc",
       "signature": "bool ()",
       "file": "tests/geometry/bulge.cpp",
-      "line": 124,
+      "line": 138,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -140979,7 +141010,7 @@
       "name": "test_func_FlatArc_BoundsFollowQuarterTurns",
       "signature": "bool ()",
       "file": "tests/geometry/bulge.cpp",
-      "line": 147,
+      "line": 161,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -140993,7 +141024,7 @@
       "name": "test_func_FlatArc_EnvelopeCheckUsesTrueBox",
       "signature": "bool ()",
       "file": "tests/geometry/bulge.cpp",
-      "line": 176,
+      "line": 190,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -141008,7 +141039,7 @@
       "name": "test_func_Bulge_AllZeroVerticesStoreNoBulges",
       "signature": "bool ()",
       "file": "tests/geometry/bulge.cpp",
-      "line": 95,
+      "line": 109,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -141024,7 +141055,7 @@
       "name": "test_func_Bulge_AChordThatOverflowsIsNotAnArc",
       "signature": "bool ()",
       "file": "tests/geometry/bulge.cpp",
-      "line": 242,
+      "line": 313,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -141038,7 +141069,7 @@
       "name": "test_func_FlatArc_BoundsContainApexOnLongChord",
       "signature": "bool ()",
       "file": "tests/geometry/bulge.cpp",
-      "line": 108,
+      "line": 122,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -141052,7 +141083,7 @@
       "name": "test_func_Bulge_OneVertexAndABrokenBulgeAreRefused",
       "signature": "bool ()",
       "file": "tests/geometry/bulge.cpp",
-      "line": 222,
+      "line": 293,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -141070,7 +141101,7 @@
       "name": "test_func_Bulge_SegmentAreaContinuousAtSeriesSwitch",
       "signature": "bool ()",
       "file": "tests/geometry/bulge.cpp",
-      "line": 189,
+      "line": 203,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -141084,11 +141115,26 @@
       "name": "test_func_Bulge_TessellationDefaultIsPolicyChordError",
       "signature": "bool ()",
       "file": "tests/geometry/bulge.cpp",
-      "line": 206,
+      "line": 220,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
       "callees": [
+        "include/nscad/geometry.hpp::__ZN5nscad6kernel8Geometry16tessellate_bulgeERKNS0_7Point2DES4_dd|std::vector<Point2D> (const Point2D &, const Point2D &, double, double) noexcept"
+      ]
+    },
+    {
+      "key": "tests/geometry/bulge.cpp::__ZL53test_func_TessellateBulge_ChordErrorHoldsBelowStepCapv|bool ()",
+      "qualified_name": "test_func_TessellateBulge_ChordErrorHoldsBelowStepCap",
+      "name": "test_func_TessellateBulge_ChordErrorHoldsBelowStepCap",
+      "signature": "bool ()",
+      "file": "tests/geometry/bulge.cpp",
+      "line": 239,
+      "is_definition": true,
+      "layer": "tests",
+      "module": "tests",
+      "callees": [
+        "include/nscad/geometry.hpp::__ZN5nscad6kernel8Geometry12bulge_to_arcERKNS0_7Point2DES4_dRS2_RdS6_S6_|bool (const Point2D &, const Point2D &, double, Point2D &, double &, double &, double &) noexcept",
         "include/nscad/geometry.hpp::__ZN5nscad6kernel8Geometry16tessellate_bulgeERKNS0_7Point2DES4_dd|std::vector<Point2D> (const Point2D &, const Point2D &, double, double) noexcept"
       ]
     },
@@ -141098,7 +141144,7 @@
       "name": "TestRegistrar_Bulge_EveryCheckAgrees",
       "signature": "void ()",
       "file": "tests/geometry/bulge.cpp",
-      "line": 74,
+      "line": 88,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -141134,7 +141180,7 @@
       "name": "TestRegistrar_Bulge_LongChordSmallBulgeIsArc",
       "signature": "void ()",
       "file": "tests/geometry/bulge.cpp",
-      "line": 59,
+      "line": 73,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -141146,7 +141192,7 @@
       "name": "TestRegistrar_FlatArc_TessellatedPointsOnArc",
       "signature": "void ()",
       "file": "tests/geometry/bulge.cpp",
-      "line": 124,
+      "line": 138,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -141158,7 +141204,7 @@
       "name": "TestRegistrar_FlatArc_BoundsFollowQuarterTurns",
       "signature": "void ()",
       "file": "tests/geometry/bulge.cpp",
-      "line": 147,
+      "line": 161,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -141170,7 +141216,7 @@
       "name": "TestRegistrar_FlatArc_EnvelopeCheckUsesTrueBox",
       "signature": "void ()",
       "file": "tests/geometry/bulge.cpp",
-      "line": 176,
+      "line": 190,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -141182,7 +141228,7 @@
       "name": "TestRegistrar_Bulge_AllZeroVerticesStoreNoBulges",
       "signature": "void ()",
       "file": "tests/geometry/bulge.cpp",
-      "line": 95,
+      "line": 109,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -141194,7 +141240,7 @@
       "name": "TestRegistrar_Bulge_AChordThatOverflowsIsNotAnArc",
       "signature": "void ()",
       "file": "tests/geometry/bulge.cpp",
-      "line": 242,
+      "line": 313,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -141206,7 +141252,7 @@
       "name": "TestRegistrar_FlatArc_BoundsContainApexOnLongChord",
       "signature": "void ()",
       "file": "tests/geometry/bulge.cpp",
-      "line": 108,
+      "line": 122,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -141218,7 +141264,7 @@
       "name": "TestRegistrar_Bulge_OneVertexAndABrokenBulgeAreRefused",
       "signature": "void ()",
       "file": "tests/geometry/bulge.cpp",
-      "line": 222,
+      "line": 293,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -141230,7 +141276,7 @@
       "name": "TestRegistrar_Bulge_SegmentAreaContinuousAtSeriesSwitch",
       "signature": "void ()",
       "file": "tests/geometry/bulge.cpp",
-      "line": 189,
+      "line": 203,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -141242,7 +141288,19 @@
       "name": "TestRegistrar_Bulge_TessellationDefaultIsPolicyChordError",
       "signature": "void ()",
       "file": "tests/geometry/bulge.cpp",
-      "line": 206,
+      "line": 220,
+      "is_definition": true,
+      "layer": "tests",
+      "module": "tests",
+      "callees": []
+    },
+    {
+      "key": "tests/geometry/bulge.cpp::__ZN12_GLOBAL__N_157TestRegistrar_TessellateBulge_ChordErrorHoldsBelowStepCapC1Ev|void ()",
+      "qualified_name": "(anon)::TestRegistrar_TessellateBulge_ChordErrorHoldsBelowStepCap::TestRegistrar_TessellateBulge_ChordErrorHoldsBelowStepCap",
+      "name": "TestRegistrar_TessellateBulge_ChordErrorHoldsBelowStepCap",
+      "signature": "void ()",
+      "file": "tests/geometry/bulge.cpp",
+      "line": 239,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -147003,7 +147061,7 @@
       "name": "test_func_Constraint_APointTakesTheNamedDirection",
       "signature": "bool ()",
       "file": "tests/geometry/constraint_solver.cpp",
-      "line": 923,
+      "line": 966,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -147060,7 +147118,7 @@
       "name": "test_func_Constraint_ACircleCannotBeParallelToALine",
       "signature": "bool ()",
       "file": "tests/geometry/constraint_solver.cpp",
-      "line": 1101,
+      "line": 1144,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -147084,7 +147142,7 @@
       "name": "test_func_Constraint_AMissingCoincidentPartnerStays",
       "signature": "bool ()",
       "file": "tests/geometry/constraint_solver.cpp",
-      "line": 1023,
+      "line": 1066,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -147105,7 +147163,7 @@
       "name": "test_func_Constraint_AMissingVerticalAndACircleStay",
       "signature": "bool ()",
       "file": "tests/geometry/constraint_solver.cpp",
-      "line": 1054,
+      "line": 1097,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -147143,7 +147201,7 @@
       "name": "test_func_Constraint_ANonFiniteSecondAnchorIsRefused",
       "signature": "bool ()",
       "file": "tests/geometry/constraint_solver.cpp",
-      "line": 1149,
+      "line": 1192,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -147158,7 +147216,7 @@
       "name": "test_func_Constraint_AFreeVerticalPointKeepsItsHeight",
       "signature": "bool ()",
       "file": "tests/geometry/constraint_solver.cpp",
-      "line": 897,
+      "line": 940,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -147176,7 +147234,7 @@
       "name": "test_func_Constraint_APointAnchorCopiesTheNamedTarget",
       "signature": "bool ()",
       "file": "tests/geometry/constraint_solver.cpp",
-      "line": 702,
+      "line": 745,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -147192,7 +147250,7 @@
       "name": "test_func_Constraint_AMissingSecondPointLeavesTheFirst",
       "signature": "bool ()",
       "file": "tests/geometry/constraint_solver.cpp",
-      "line": 856,
+      "line": 899,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -147214,7 +147272,7 @@
       "name": "test_func_Constraint_AVerticalCircleWithNoPartnerStays",
       "signature": "bool ()",
       "file": "tests/geometry/constraint_solver.cpp",
-      "line": 969,
+      "line": 1012,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -147234,7 +147292,7 @@
       "name": "test_func_Constraint_Coincident_LineEndMeetsATextPoint",
       "signature": "bool ()",
       "file": "tests/geometry/constraint_solver.cpp",
-      "line": 633,
+      "line": 676,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -147256,7 +147314,7 @@
       "name": "test_func_Constraint_ADisabledLevelLeavesTheLineSlanted",
       "signature": "bool ()",
       "file": "tests/geometry/constraint_solver.cpp",
-      "line": 687,
+      "line": 730,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -147274,7 +147332,7 @@
       "name": "test_func_Constraint_ALengthPastTheCoordinateLimitStays",
       "signature": "bool ()",
       "file": "tests/geometry/constraint_solver.cpp",
-      "line": 1127,
+      "line": 1170,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -147329,6 +147387,24 @@
       ]
     },
     {
+      "key": "tests/geometry/constraint_solver.cpp::__ZL58test_func_Constraint_FixedDistance_CircleGapAtGeometricEpsv|bool ()",
+      "qualified_name": "test_func_Constraint_FixedDistance_CircleGapAtGeometricEps",
+      "name": "test_func_Constraint_FixedDistance_CircleGapAtGeometricEps",
+      "signature": "bool ()",
+      "file": "tests/geometry/constraint_solver.cpp",
+      "line": 605,
+      "is_definition": true,
+      "layer": "tests",
+      "module": "tests",
+      "callees": [
+        "__ZN5nscad6kernel11CadDatabase10add_circleERKNS0_7Point2DEdRKNSt3__112basic_stringIcNS5_11char_traitsIcEENS5_9allocatorIcEEEEj",
+        "__ZN5nscad6kernel11CadDatabase14add_constraintENS0_10ConstraintE",
+        "__ZN5nscad6kernel11CadDatabase17solve_constraintsEv",
+        "__ZNK5nscad6kernel11CadDatabase10get_entityEy",
+        "__ZNK5nscad6kernel9CadEntity9center_ptEv"
+      ]
+    },
+    {
       "key": "tests/geometry/constraint_solver.cpp::__ZL59test_func_Constraint_SolveOnMovedDatabase_AppliesConstraintv|bool ()",
       "qualified_name": "test_func_Constraint_SolveOnMovedDatabase_AppliesConstraint",
       "name": "test_func_Constraint_SolveOnMovedDatabase_AppliesConstraint",
@@ -147367,12 +147443,29 @@
       ]
     },
     {
+      "key": "tests/geometry/constraint_solver.cpp::__ZL60test_func_Constraint_FixedDistance_AtGeometricEpsKeepsLengthv|bool ()",
+      "qualified_name": "test_func_Constraint_FixedDistance_AtGeometricEpsKeepsLength",
+      "name": "test_func_Constraint_FixedDistance_AtGeometricEpsKeepsLength",
+      "signature": "bool ()",
+      "file": "tests/geometry/constraint_solver.cpp",
+      "line": 583,
+      "is_definition": true,
+      "layer": "tests",
+      "module": "tests",
+      "callees": [
+        "__ZN5nscad6kernel16ConstraintSolver11constraintsEv",
+        "__ZN5nscad6kernel16ConstraintSolver3addENS0_10ConstraintE",
+        "__ZN5nscad6kernel16ConstraintSolver5clearEv",
+        "__ZN5nscad6kernel16ConstraintSolver5solveEv"
+      ]
+    },
+    {
       "key": "tests/geometry/constraint_solver.cpp::__ZL61test_func_Constraint_AMissingPartnerLeavesTheCircleAndTheLinev|bool ()",
       "qualified_name": "test_func_Constraint_AMissingPartnerLeavesTheCircleAndTheLine",
       "name": "test_func_Constraint_AMissingPartnerLeavesTheCircleAndTheLine",
       "signature": "bool ()",
       "file": "tests/geometry/constraint_solver.cpp",
-      "line": 989,
+      "line": 1032,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -147394,7 +147487,7 @@
       "name": "test_func_Constraint_ANegativeLengthAndABlankDirectionStayPut",
       "signature": "bool ()",
       "file": "tests/geometry/constraint_solver.cpp",
-      "line": 802,
+      "line": 845,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -147433,7 +147526,7 @@
       "name": "test_func_Constraint_PointAnchorsTakeTheDirectionAndTheLength",
       "signature": "bool ()",
       "file": "tests/geometry/constraint_solver.cpp",
-      "line": 726,
+      "line": 769,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -147450,7 +147543,7 @@
       "name": "test_func_Constraint_LevelCirclesShareTheNamedCenterCoordinate",
       "signature": "bool ()",
       "file": "tests/geometry/constraint_solver.cpp",
-      "line": 656,
+      "line": 699,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -147469,7 +147562,7 @@
       "name": "test_func_Constraint_SolveRefusesAMissingEntityAndALockedLayer",
       "signature": "bool ()",
       "file": "tests/geometry/constraint_solver.cpp",
-      "line": 583,
+      "line": 626,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -147536,7 +147629,7 @@
       "name": "test_func_Constraint_SolveOnPointsLeavesAnAlreadyLevelPairUntouched",
       "signature": "bool ()",
       "file": "tests/geometry/constraint_solver.cpp",
-      "line": 619,
+      "line": 662,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -147692,7 +147785,7 @@
       "name": "TestRegistrar_Constraint_APointTakesTheNamedDirection",
       "signature": "void ()",
       "file": "tests/geometry/constraint_solver.cpp",
-      "line": 923,
+      "line": 966,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -147728,7 +147821,7 @@
       "name": "TestRegistrar_Constraint_ACircleCannotBeParallelToALine",
       "signature": "void ()",
       "file": "tests/geometry/constraint_solver.cpp",
-      "line": 1101,
+      "line": 1144,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -147740,7 +147833,7 @@
       "name": "TestRegistrar_Constraint_AMissingCoincidentPartnerStays",
       "signature": "void ()",
       "file": "tests/geometry/constraint_solver.cpp",
-      "line": 1023,
+      "line": 1066,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -147752,7 +147845,7 @@
       "name": "TestRegistrar_Constraint_AMissingVerticalAndACircleStay",
       "signature": "void ()",
       "file": "tests/geometry/constraint_solver.cpp",
-      "line": 1054,
+      "line": 1097,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -147776,7 +147869,7 @@
       "name": "TestRegistrar_Constraint_ANonFiniteSecondAnchorIsRefused",
       "signature": "void ()",
       "file": "tests/geometry/constraint_solver.cpp",
-      "line": 1149,
+      "line": 1192,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -147788,7 +147881,7 @@
       "name": "TestRegistrar_Constraint_AFreeVerticalPointKeepsItsHeight",
       "signature": "void ()",
       "file": "tests/geometry/constraint_solver.cpp",
-      "line": 897,
+      "line": 940,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -147800,7 +147893,7 @@
       "name": "TestRegistrar_Constraint_APointAnchorCopiesTheNamedTarget",
       "signature": "void ()",
       "file": "tests/geometry/constraint_solver.cpp",
-      "line": 702,
+      "line": 745,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -147812,7 +147905,7 @@
       "name": "TestRegistrar_Constraint_AMissingSecondPointLeavesTheFirst",
       "signature": "void ()",
       "file": "tests/geometry/constraint_solver.cpp",
-      "line": 856,
+      "line": 899,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -147824,7 +147917,7 @@
       "name": "TestRegistrar_Constraint_AVerticalCircleWithNoPartnerStays",
       "signature": "void ()",
       "file": "tests/geometry/constraint_solver.cpp",
-      "line": 969,
+      "line": 1012,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -147836,7 +147929,7 @@
       "name": "TestRegistrar_Constraint_Coincident_LineEndMeetsATextPoint",
       "signature": "void ()",
       "file": "tests/geometry/constraint_solver.cpp",
-      "line": 633,
+      "line": 676,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -147848,7 +147941,7 @@
       "name": "TestRegistrar_Constraint_ADisabledLevelLeavesTheLineSlanted",
       "signature": "void ()",
       "file": "tests/geometry/constraint_solver.cpp",
-      "line": 687,
+      "line": 730,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -147860,7 +147953,7 @@
       "name": "TestRegistrar_Constraint_ALengthPastTheCoordinateLimitStays",
       "signature": "void ()",
       "file": "tests/geometry/constraint_solver.cpp",
-      "line": 1127,
+      "line": 1170,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -147891,6 +147984,18 @@
       "callees": []
     },
     {
+      "key": "tests/geometry/constraint_solver.cpp::__ZN12_GLOBAL__N_162TestRegistrar_Constraint_FixedDistance_CircleGapAtGeometricEpsC1Ev|void ()",
+      "qualified_name": "(anon)::TestRegistrar_Constraint_FixedDistance_CircleGapAtGeometricEps::TestRegistrar_Constraint_FixedDistance_CircleGapAtGeometricEps",
+      "name": "TestRegistrar_Constraint_FixedDistance_CircleGapAtGeometricEps",
+      "signature": "void ()",
+      "file": "tests/geometry/constraint_solver.cpp",
+      "line": 605,
+      "is_definition": true,
+      "layer": "tests",
+      "module": "tests",
+      "callees": []
+    },
+    {
       "key": "tests/geometry/constraint_solver.cpp::__ZN12_GLOBAL__N_163TestRegistrar_Constraint_SolveOnMovedDatabase_AppliesConstraintC1Ev|void ()",
       "qualified_name": "(anon)::TestRegistrar_Constraint_SolveOnMovedDatabase_AppliesConstraint::TestRegistrar_Constraint_SolveOnMovedDatabase_AppliesConstraint",
       "name": "TestRegistrar_Constraint_SolveOnMovedDatabase_AppliesConstraint",
@@ -147915,12 +148020,24 @@
       "callees": []
     },
     {
+      "key": "tests/geometry/constraint_solver.cpp::__ZN12_GLOBAL__N_164TestRegistrar_Constraint_FixedDistance_AtGeometricEpsKeepsLengthC1Ev|void ()",
+      "qualified_name": "(anon)::TestRegistrar_Constraint_FixedDistance_AtGeometricEpsKeepsLength::TestRegistrar_Constraint_FixedDistance_AtGeometricEpsKeepsLength",
+      "name": "TestRegistrar_Constraint_FixedDistance_AtGeometricEpsKeepsLength",
+      "signature": "void ()",
+      "file": "tests/geometry/constraint_solver.cpp",
+      "line": 583,
+      "is_definition": true,
+      "layer": "tests",
+      "module": "tests",
+      "callees": []
+    },
+    {
       "key": "tests/geometry/constraint_solver.cpp::__ZN12_GLOBAL__N_165TestRegistrar_Constraint_AMissingPartnerLeavesTheCircleAndTheLineC1Ev|void ()",
       "qualified_name": "(anon)::TestRegistrar_Constraint_AMissingPartnerLeavesTheCircleAndTheLine::TestRegistrar_Constraint_AMissingPartnerLeavesTheCircleAndTheLine",
       "name": "TestRegistrar_Constraint_AMissingPartnerLeavesTheCircleAndTheLine",
       "signature": "void ()",
       "file": "tests/geometry/constraint_solver.cpp",
-      "line": 989,
+      "line": 1032,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -147932,7 +148049,7 @@
       "name": "TestRegistrar_Constraint_ANegativeLengthAndABlankDirectionStayPut",
       "signature": "void ()",
       "file": "tests/geometry/constraint_solver.cpp",
-      "line": 802,
+      "line": 845,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -147956,7 +148073,7 @@
       "name": "TestRegistrar_Constraint_PointAnchorsTakeTheDirectionAndTheLength",
       "signature": "void ()",
       "file": "tests/geometry/constraint_solver.cpp",
-      "line": 726,
+      "line": 769,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -147968,7 +148085,7 @@
       "name": "TestRegistrar_Constraint_LevelCirclesShareTheNamedCenterCoordinate",
       "signature": "void ()",
       "file": "tests/geometry/constraint_solver.cpp",
-      "line": 656,
+      "line": 699,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -147980,7 +148097,7 @@
       "name": "TestRegistrar_Constraint_SolveRefusesAMissingEntityAndALockedLayer",
       "signature": "void ()",
       "file": "tests/geometry/constraint_solver.cpp",
-      "line": 583,
+      "line": 626,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -148016,7 +148133,7 @@
       "name": "TestRegistrar_Constraint_SolveOnPointsLeavesAnAlreadyLevelPairUntouched",
       "signature": "void ()",
       "file": "tests/geometry/constraint_solver.cpp",
-      "line": 619,
+      "line": 662,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -149713,7 +149830,7 @@
       "name": "test_func_Bounds_AnEmptyBoxHoldsNothing",
       "signature": "bool ()",
       "file": "tests/geometry/geometry_primitives.cpp",
-      "line": 633,
+      "line": 646,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -149864,6 +149981,20 @@
         "include/nscad/geometry.hpp::__ZN5nscad6kernel8Geometry18intersect_segmentsERKNS0_7Point2DES4_S4_S4_RS2_|bool (const Point2D &, const Point2D &, const Point2D &, const Point2D &, Point2D &) noexcept",
         "include/nscad/geometry.hpp::__ZN5nscad6kernel8Geometry19distance_to_segmentERKNS0_7Point2DES4_S4_|double (const Point2D &, const Point2D &, const Point2D &) noexcept",
         "include/nscad/geometry.hpp::__ZN5nscad6kernel8Geometry24closest_point_on_segmentERKNS0_7Point2DES4_S4_|Point2D (const Point2D &, const Point2D &, const Point2D &) noexcept"
+      ]
+    },
+    {
+      "key": "tests/geometry/geometry_primitives.cpp::__ZL46test_func_Point_NormalizedAtGeometricEpsIsZerov|bool ()",
+      "qualified_name": "test_func_Point_NormalizedAtGeometricEpsIsZero",
+      "name": "test_func_Point_NormalizedAtGeometricEpsIsZero",
+      "signature": "bool ()",
+      "file": "tests/geometry/geometry_primitives.cpp",
+      "line": 631,
+      "is_definition": true,
+      "layer": "tests",
+      "module": "tests",
+      "callees": [
+        "__ZNK5nscad6kernel7Point2D10normalizedEv"
       ]
     },
     {
@@ -150215,7 +150346,7 @@
       "name": "TestRegistrar_Bounds_AnEmptyBoxHoldsNothing",
       "signature": "void ()",
       "file": "tests/geometry/geometry_primitives.cpp",
-      "line": 633,
+      "line": 646,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -150324,6 +150455,18 @@
       "signature": "void ()",
       "file": "tests/geometry/geometry_primitives.cpp",
       "line": 74,
+      "is_definition": true,
+      "layer": "tests",
+      "module": "tests",
+      "callees": []
+    },
+    {
+      "key": "tests/geometry/geometry_primitives.cpp::__ZN12_GLOBAL__N_150TestRegistrar_Point_NormalizedAtGeometricEpsIsZeroC1Ev|void ()",
+      "qualified_name": "(anon)::TestRegistrar_Point_NormalizedAtGeometricEpsIsZero::TestRegistrar_Point_NormalizedAtGeometricEpsIsZero",
+      "name": "TestRegistrar_Point_NormalizedAtGeometricEpsIsZero",
+      "signature": "void ()",
+      "file": "tests/geometry/geometry_primitives.cpp",
+      "line": 631,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -154009,6 +154152,23 @@
       ]
     },
     {
+      "key": "tests/geometry/polygon_basics.cpp::__ZL58test_func_Polygon_ThinTrapezoidKeepsOrientationAndCentroidv|bool ()",
+      "qualified_name": "test_func_Polygon_ThinTrapezoidKeepsOrientationAndCentroid",
+      "name": "test_func_Polygon_ThinTrapezoidKeepsOrientationAndCentroid",
+      "signature": "bool ()",
+      "file": "tests/geometry/polygon_basics.cpp",
+      "line": 102,
+      "is_definition": true,
+      "layer": "tests",
+      "module": "tests",
+      "callees": [
+        "__ZN5nscad6kernel9Polygon2D10ensure_ccwEv",
+        "__ZNK5nscad6kernel9Polygon2D11signed_areaEv",
+        "__ZNK5nscad6kernel9Polygon2D6is_ccwEv",
+        "__ZNK5nscad6kernel9Polygon2D8centroidEv"
+      ]
+    },
+    {
       "key": "tests/geometry/polygon_basics.cpp::__ZN12_GLOBAL__N_145TestRegistrar_Polygon_OrientationAndEnsureCCWC1Ev|void ()",
       "qualified_name": "(anon)::TestRegistrar_Polygon_OrientationAndEnsureCCW::TestRegistrar_Polygon_OrientationAndEnsureCCW",
       "name": "TestRegistrar_Polygon_OrientationAndEnsureCCW",
@@ -154063,6 +154223,18 @@
       "signature": "void ()",
       "file": "tests/geometry/polygon_basics.cpp",
       "line": 68,
+      "is_definition": true,
+      "layer": "tests",
+      "module": "tests",
+      "callees": []
+    },
+    {
+      "key": "tests/geometry/polygon_basics.cpp::__ZN12_GLOBAL__N_162TestRegistrar_Polygon_ThinTrapezoidKeepsOrientationAndCentroidC1Ev|void ()",
+      "qualified_name": "(anon)::TestRegistrar_Polygon_ThinTrapezoidKeepsOrientationAndCentroid::TestRegistrar_Polygon_ThinTrapezoidKeepsOrientationAndCentroid",
+      "name": "TestRegistrar_Polygon_ThinTrapezoidKeepsOrientationAndCentroid",
+      "signature": "void ()",
+      "file": "tests/geometry/polygon_basics.cpp",
+      "line": 102,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -154817,6 +154989,22 @@
       ]
     },
     {
+      "key": "tests/geometry/polygon_slice.cpp::__ZL52test_func_PolygonSlice_ThinPieceBelowLinearEpsIsKeptv|bool ()",
+      "qualified_name": "test_func_PolygonSlice_ThinPieceBelowLinearEpsIsKept",
+      "name": "test_func_PolygonSlice_ThinPieceBelowLinearEpsIsKept",
+      "signature": "bool ()",
+      "file": "tests/geometry/polygon_slice.cpp",
+      "line": 37,
+      "is_definition": true,
+      "layer": "tests",
+      "module": "tests",
+      "callees": [
+        "__ZN5nscad6kernel5sliceERKNS0_9Polygon2DERKNS0_7Point2DES6_",
+        "__ZNK5nscad6kernel9Polygon2D4areaEv",
+        "__ZNK5nscad6kernel9Polygon2D8validateEv"
+      ]
+    },
+    {
       "key": "tests/geometry/polygon_slice.cpp::__ZN12_GLOBAL__N_133TestRegistrar_Polygon_SliceAcrossC1Ev|void ()",
       "qualified_name": "(anon)::TestRegistrar_Polygon_SliceAcross::TestRegistrar_Polygon_SliceAcross",
       "name": "TestRegistrar_Polygon_SliceAcross",
@@ -154835,6 +155023,18 @@
       "signature": "void ()",
       "file": "tests/geometry/polygon_slice.cpp",
       "line": 28,
+      "is_definition": true,
+      "layer": "tests",
+      "module": "tests",
+      "callees": []
+    },
+    {
+      "key": "tests/geometry/polygon_slice.cpp::__ZN12_GLOBAL__N_156TestRegistrar_PolygonSlice_ThinPieceBelowLinearEpsIsKeptC1Ev|void ()",
+      "qualified_name": "(anon)::TestRegistrar_PolygonSlice_ThinPieceBelowLinearEpsIsKept::TestRegistrar_PolygonSlice_ThinPieceBelowLinearEpsIsKept",
+      "name": "TestRegistrar_PolygonSlice_ThinPieceBelowLinearEpsIsKept",
+      "signature": "void ()",
+      "file": "tests/geometry/polygon_slice.cpp",
+      "line": 37,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -158358,7 +158558,7 @@
       "name": "test_func_Transform2D_Mirror",
       "signature": "bool ()",
       "file": "tests/geometry/transform2d_basics.cpp",
-      "line": 101,
+      "line": 102,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -158377,7 +158577,7 @@
       "name": "test_func_Transform2D_Scaling",
       "signature": "bool ()",
       "file": "tests/geometry/transform2d_basics.cpp",
-      "line": 80,
+      "line": 81,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -158394,7 +158594,7 @@
       "name": "test_func_Transform2D_Identity",
       "signature": "bool ()",
       "file": "tests/geometry/transform2d_basics.cpp",
-      "line": 8,
+      "line": 9,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -158412,7 +158612,7 @@
       "name": "test_func_Transform2D_Rotation",
       "signature": "bool ()",
       "file": "tests/geometry/transform2d_basics.cpp",
-      "line": 54,
+      "line": 55,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -158429,7 +158629,7 @@
       "name": "test_func_Transform2D_Composition",
       "signature": "bool ()",
       "file": "tests/geometry/transform2d_basics.cpp",
-      "line": 132,
+      "line": 133,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -158448,7 +158648,7 @@
       "name": "test_func_Transform2D_Translation",
       "signature": "bool ()",
       "file": "tests/geometry/transform2d_basics.cpp",
-      "line": 27,
+      "line": 28,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -158463,12 +158663,29 @@
       ]
     },
     {
+      "key": "tests/geometry/transform2d_basics.cpp::__ZL36test_func_Transform2D_DetEpsBoundaryv|bool ()",
+      "qualified_name": "test_func_Transform2D_DetEpsBoundary",
+      "name": "test_func_Transform2D_DetEpsBoundary",
+      "signature": "bool ()",
+      "file": "tests/geometry/transform2d_basics.cpp",
+      "line": 305,
+      "is_definition": true,
+      "layer": "tests",
+      "module": "tests",
+      "callees": [
+        "__ZNK5nscad6kernel11Transform2D11is_identityEd",
+        "__ZNK5nscad6kernel11Transform2D13is_invertibleEd",
+        "__ZNK5nscad6kernel11Transform2D7inverseEPb",
+        "__ZNK5nscad6kernel11Transform2D8validateEv"
+      ]
+    },
+    {
       "key": "tests/geometry/transform2d_basics.cpp::__ZL37test_func_Transform2D_TransformPointsv|bool ()",
       "qualified_name": "test_func_Transform2D_TransformPoints",
       "name": "test_func_Transform2D_TransformPoints",
       "signature": "bool ()",
       "file": "tests/geometry/transform2d_basics.cpp",
-      "line": 217,
+      "line": 218,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -158483,7 +158700,7 @@
       "name": "test_func_Transform2D_BoundsTransformation",
       "signature": "bool ()",
       "file": "tests/geometry/transform2d_basics.cpp",
-      "line": 190,
+      "line": 191,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -158499,7 +158716,7 @@
       "name": "test_func_Transform2D_InverseAndSingularity",
       "signature": "bool ()",
       "file": "tests/geometry/transform2d_basics.cpp",
-      "line": 159,
+      "line": 160,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -158520,7 +158737,7 @@
       "name": "test_func_Transform2D_AMoveEqualsTheSameMove",
       "signature": "bool ()",
       "file": "tests/geometry/transform2d_basics.cpp",
-      "line": 292,
+      "line": 293,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -158536,7 +158753,7 @@
       "name": "test_func_Transform2D_AChangeOnEachTermMovesAPoint",
       "signature": "bool ()",
       "file": "tests/geometry/transform2d_basics.cpp",
-      "line": 261,
+      "line": 262,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -158554,7 +158771,7 @@
       "name": "test_func_Transform2D_MirrorOfAPointAndASingularInverse",
       "signature": "bool ()",
       "file": "tests/geometry/transform2d_basics.cpp",
-      "line": 238,
+      "line": 239,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -158574,7 +158791,7 @@
       "name": "TestRegistrar_Transform2D_Mirror",
       "signature": "void ()",
       "file": "tests/geometry/transform2d_basics.cpp",
-      "line": 101,
+      "line": 102,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -158586,7 +158803,7 @@
       "name": "TestRegistrar_Transform2D_Scaling",
       "signature": "void ()",
       "file": "tests/geometry/transform2d_basics.cpp",
-      "line": 80,
+      "line": 81,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -158598,7 +158815,7 @@
       "name": "TestRegistrar_Transform2D_Identity",
       "signature": "void ()",
       "file": "tests/geometry/transform2d_basics.cpp",
-      "line": 8,
+      "line": 9,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -158610,7 +158827,7 @@
       "name": "TestRegistrar_Transform2D_Rotation",
       "signature": "void ()",
       "file": "tests/geometry/transform2d_basics.cpp",
-      "line": 54,
+      "line": 55,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -158622,7 +158839,7 @@
       "name": "TestRegistrar_Transform2D_Composition",
       "signature": "void ()",
       "file": "tests/geometry/transform2d_basics.cpp",
-      "line": 132,
+      "line": 133,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -158634,7 +158851,19 @@
       "name": "TestRegistrar_Transform2D_Translation",
       "signature": "void ()",
       "file": "tests/geometry/transform2d_basics.cpp",
-      "line": 27,
+      "line": 28,
+      "is_definition": true,
+      "layer": "tests",
+      "module": "tests",
+      "callees": []
+    },
+    {
+      "key": "tests/geometry/transform2d_basics.cpp::__ZN12_GLOBAL__N_140TestRegistrar_Transform2D_DetEpsBoundaryC1Ev|void ()",
+      "qualified_name": "(anon)::TestRegistrar_Transform2D_DetEpsBoundary::TestRegistrar_Transform2D_DetEpsBoundary",
+      "name": "TestRegistrar_Transform2D_DetEpsBoundary",
+      "signature": "void ()",
+      "file": "tests/geometry/transform2d_basics.cpp",
+      "line": 305,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -158646,7 +158875,7 @@
       "name": "TestRegistrar_Transform2D_TransformPoints",
       "signature": "void ()",
       "file": "tests/geometry/transform2d_basics.cpp",
-      "line": 217,
+      "line": 218,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -158658,7 +158887,7 @@
       "name": "TestRegistrar_Transform2D_BoundsTransformation",
       "signature": "void ()",
       "file": "tests/geometry/transform2d_basics.cpp",
-      "line": 190,
+      "line": 191,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -158670,7 +158899,7 @@
       "name": "TestRegistrar_Transform2D_InverseAndSingularity",
       "signature": "void ()",
       "file": "tests/geometry/transform2d_basics.cpp",
-      "line": 159,
+      "line": 160,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -158682,7 +158911,7 @@
       "name": "TestRegistrar_Transform2D_AMoveEqualsTheSameMove",
       "signature": "void ()",
       "file": "tests/geometry/transform2d_basics.cpp",
-      "line": 292,
+      "line": 293,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -158694,7 +158923,7 @@
       "name": "TestRegistrar_Transform2D_AChangeOnEachTermMovesAPoint",
       "signature": "void ()",
       "file": "tests/geometry/transform2d_basics.cpp",
-      "line": 261,
+      "line": 262,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -158706,7 +158935,7 @@
       "name": "TestRegistrar_Transform2D_MirrorOfAPointAndASingularInverse",
       "signature": "void ()",
       "file": "tests/geometry/transform2d_basics.cpp",
-      "line": 238,
+      "line": 239,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -159643,7 +159872,7 @@
       "name": "TestRegistrar_AssociativeHatch_AtCap_SaveLoadSameVertices",
       "signature": "void ()",
       "file": "tests/input_gate/associative_hatch_loop_cap.cpp",
-      "line": 120,
+      "line": 121,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -159655,7 +159884,7 @@
       "name": "TestRegistrar_AssociativeHatch_OverCapBulge_RefusedUnchanged",
       "signature": "void ()",
       "file": "tests/input_gate/associative_hatch_loop_cap.cpp",
-      "line": 104,
+      "line": 105,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -159667,7 +159896,7 @@
       "name": "TestRegistrar_AssociativeHatch_OverCapStraight_RefusedUnchanged",
       "signature": "void ()",
       "file": "tests/input_gate/associative_hatch_loop_cap.cpp",
-      "line": 92,
+      "line": 93,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -159679,7 +159908,7 @@
       "name": "TestRegistrar_AssociativeHatch_UpdateToOverCap_RefusedUnchanged",
       "signature": "void ()",
       "file": "tests/input_gate/associative_hatch_loop_cap.cpp",
-      "line": 143,
+      "line": 144,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -159691,7 +159920,7 @@
       "name": "TestRegistrar_AssociativeHatch_BoundaryPastCap_DissociatesUndoRedo",
       "signature": "void ()",
       "file": "tests/input_gate/associative_hatch_loop_cap.cpp",
-      "line": 161,
+      "line": 162,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -159703,7 +159932,7 @@
       "name": "TestRegistrar_AssociativeHatch_LockedHatchBoundaryPastCap_Unchanged",
       "signature": "void ()",
       "file": "tests/input_gate/associative_hatch_loop_cap.cpp",
-      "line": 204,
+      "line": 205,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -159715,7 +159944,7 @@
       "name": "refuse_over_cap",
       "signature": "bool (CadDatabase &, uint64_t)",
       "file": "tests/input_gate/associative_hatch_loop_cap.cpp",
-      "line": 65,
+      "line": 66,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -159734,7 +159963,7 @@
       "name": "take",
       "signature": "Stamp (const CadDatabase &)",
       "file": "tests/input_gate/associative_hatch_loop_cap.cpp",
-      "line": 55,
+      "line": 56,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -159751,7 +159980,7 @@
       "name": "test_func_AssociativeHatch_AtCap_SaveLoadSameVertices",
       "signature": "bool ()",
       "file": "tests/input_gate/associative_hatch_loop_cap.cpp",
-      "line": 120,
+      "line": 121,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -159771,7 +160000,7 @@
       "name": "test_func_AssociativeHatch_OverCapBulge_RefusedUnchanged",
       "signature": "bool ()",
       "file": "tests/input_gate/associative_hatch_loop_cap.cpp",
-      "line": 104,
+      "line": 105,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -159786,7 +160015,7 @@
       "name": "test_func_AssociativeHatch_OverCapStraight_RefusedUnchanged",
       "signature": "bool ()",
       "file": "tests/input_gate/associative_hatch_loop_cap.cpp",
-      "line": 92,
+      "line": 93,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -159802,7 +160031,7 @@
       "name": "test_func_AssociativeHatch_UpdateToOverCap_RefusedUnchanged",
       "signature": "bool ()",
       "file": "tests/input_gate/associative_hatch_loop_cap.cpp",
-      "line": 143,
+      "line": 144,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -159821,7 +160050,7 @@
       "name": "test_func_AssociativeHatch_BoundaryPastCap_DissociatesUndoRedo",
       "signature": "bool ()",
       "file": "tests/input_gate/associative_hatch_loop_cap.cpp",
-      "line": 161,
+      "line": 162,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -159851,7 +160080,7 @@
       "name": "test_func_AssociativeHatch_LockedHatchBoundaryPastCap_Unchanged",
       "signature": "bool ()",
       "file": "tests/input_gate/associative_hatch_loop_cap.cpp",
-      "line": 204,
+      "line": 205,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -159875,7 +160104,7 @@
       "name": "regular",
       "signature": "std::vector<Point2D> (std::size_t, double)",
       "file": "tests/input_gate/associative_hatch_loop_cap.cpp",
-      "line": 29,
+      "line": 30,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -159887,7 +160116,7 @@
       "name": "TempFile",
       "signature": "void (const char *)",
       "file": "tests/input_gate/associative_hatch_loop_cap.cpp",
-      "line": 84,
+      "line": 85,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -159899,7 +160128,7 @@
       "name": "~TempFile",
       "signature": "void () noexcept",
       "file": "tests/input_gate/associative_hatch_loop_cap.cpp",
-      "line": 85,
+      "line": 86,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -159911,7 +160140,7 @@
       "name": "same_doc",
       "signature": "bool (const CadDatabase &, const Stamp &)",
       "file": "tests/input_gate/associative_hatch_loop_cap.cpp",
-      "line": 59,
+      "line": 60,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -159923,7 +160152,7 @@
       "name": "same_ring",
       "signature": "bool (const std::vector<Point2D> &, const std::vector<Point2D> &)",
       "file": "tests/input_gate/associative_hatch_loop_cap.cpp",
-      "line": 40,
+      "line": 41,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -159937,7 +160166,7 @@
       "name": "str",
       "signature": "std::string () const",
       "file": "tests/input_gate/associative_hatch_loop_cap.cpp",
-      "line": 89,
+      "line": 90,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -182856,7 +183085,7 @@
       "name": "test_func_TessellateBulgeStepCountStaysCapped",
       "signature": "bool ()",
       "file": "tests/test_r420_size_conversion.cpp",
-      "line": 143,
+      "line": 141,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -182948,7 +183177,7 @@
       "name": "TestRegistrar_TessellateBulgeStepCountStaysCapped",
       "signature": "void ()",
       "file": "tests/test_r420_size_conversion.cpp",
-      "line": 143,
+      "line": 141,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -187083,8 +187312,8 @@
       "layer": "include",
       "module": "geometry",
       "lines": 590,
-      "bytes": 34445,
-      "sha256": "d71b18c55738c87e6cd81cab8b9c319a697d0ddd3f0328a498702545345e8809",
+      "bytes": 34500,
+      "sha256": "74b0932fdc2e145008a506288b37b456cf1ed01deb551c1db090f100336a1cb0",
       "compile_status": "n/a",
       "includes": [
         {
@@ -187373,9 +187602,9 @@
       "path": "include/nscad/policy.hpp",
       "layer": "include",
       "module": "policy",
-      "lines": 247,
-      "bytes": 13552,
-      "sha256": "423f8ca2ccbfe6013977a629a9449041f3e910692ca9fdd4f5479e39be17dd71",
+      "lines": 246,
+      "bytes": 13451,
+      "sha256": "2555f96606c23bf49237686d79bb64bd8d70e8d5132edfe21f871cbd25249683",
       "compile_status": "n/a",
       "includes": [
         {
@@ -188339,8 +188568,8 @@
       "layer": "src",
       "module": "constraint",
       "lines": 566,
-      "bytes": 23203,
-      "sha256": "e04545041d1fcddf991da96423d9195e67d5d3d53e8320a89e35425d7a267038",
+      "bytes": 23207,
+      "sha256": "42c9a3a6c0dde7ac1207f9e57c04dc5d3c67452986a61a6e7a89c067818d3053",
       "compile_status": "compiled",
       "includes": [
         {
@@ -189725,9 +189954,9 @@
       "path": "src/geometry/Geometry.cpp",
       "layer": "src",
       "module": "geometry",
-      "lines": 687,
-      "bytes": 25775,
-      "sha256": "2f976fcbbad568e1145e8e842f8e7a789b93623c83cf7622c7d2fda38234266c",
+      "lines": 686,
+      "bytes": 25697,
+      "sha256": "31bf7ee2f0223d6516123c2c31a9009afea28945ea6c4d78b73853903bbfb6a0",
       "compile_status": "compiled",
       "includes": [
         {
@@ -189802,8 +190031,8 @@
       "layer": "src",
       "module": "geometry",
       "lines": 216,
-      "bytes": 6715,
-      "sha256": "4b35d2911abb93f4aa7367d7c1a2c6df4135a3c121c6db06dbf5ae40c9c5fda3",
+      "bytes": 6700,
+      "sha256": "ce9b747581a6b8cca65c40224daf15b6e6e85ac7a98dfc9c60f7c96ebe6cc376",
       "compile_status": "compiled",
       "includes": [
         {
@@ -191262,8 +191491,8 @@
       "layer": "src",
       "module": "polygon",
       "lines": 182,
-      "bytes": 5652,
-      "sha256": "7ab96a4be22ad4c07be086c86ab52fac9793097ee9f7a23464089b63a5f746dd",
+      "bytes": 5701,
+      "sha256": "22b0eea6b2b47d5bae146cd59f55311b9e63b6c3df9663b263e95e5f3f695901",
       "compile_status": "compiled",
       "includes": [
         {
@@ -191321,8 +191550,8 @@
       "layer": "src",
       "module": "polygon",
       "lines": 1000,
-      "bytes": 42249,
-      "sha256": "3be1a496f96a108747146388df7aed130da9ccee4aed5aed7d1c378580847687",
+      "bytes": 42246,
+      "sha256": "111e35ca02e5440e51e8f38e333034c4a751442fe00c86b9c3f399b0b774abe9",
       "compile_status": "compiled",
       "includes": [
         {
@@ -191398,8 +191627,8 @@
       "layer": "src",
       "module": "polygon",
       "lines": 117,
-      "bytes": 3978,
-      "sha256": "be87323ef5db9f9f2263d50530abe0348f7e0d373ec75453ab088b1c08ee05f2",
+      "bytes": 3976,
+      "sha256": "b3f584e48f251fab69ad12273b30d639c0e11a83ea97165d39392e00a7d17188",
       "compile_status": "compiled",
       "includes": [
         {
@@ -193223,9 +193452,9 @@
       "path": "tests/test_r420_size_conversion.cpp",
       "layer": "tests",
       "module": "tests",
-      "lines": 160,
-      "bytes": 7058,
-      "sha256": "7dd779fbdec89c0d5067c56db235b22c726a571fd009917815d88ceae3f03d74",
+      "lines": 158,
+      "bytes": 6919,
+      "sha256": "130c53d9817ccee7d7210e51e06d7e89c89c6c2093eafa0c6f2e888ec12f2c6a",
       "compile_status": "compiled",
       "includes": [
         {
@@ -196102,9 +196331,9 @@
       "path": "tests/geometry/bulge.cpp",
       "layer": "tests",
       "module": "tests",
-      "lines": 248,
-      "bytes": 10897,
-      "sha256": "5e98708334982d28c8a17527f169077b13eacb3419bb7d74400c12826e91aea7",
+      "lines": 319,
+      "bytes": 13827,
+      "sha256": "d7c530010e03135bd86f5634b93155d1eae571571a8f65ff8425bcce07d8b6e0",
       "compile_status": "compiled",
       "includes": [
         {
@@ -196871,9 +197100,9 @@
       "path": "tests/geometry/constraint_solver.cpp",
       "layer": "tests",
       "module": "tests",
-      "lines": 1158,
-      "bytes": 41102,
-      "sha256": "e4d1f9b3bb8aa630f6936f4832ea403fe083c82a4b1917a94ee2f1a8f229e25d",
+      "lines": 1201,
+      "bytes": 42639,
+      "sha256": "4b4e6c94d6cffa7f6d9d34bfdbb4b9722bba1f5e532f4c4cfc2edf13a6b337c9",
       "compile_status": "compiled",
       "includes": [
         {
@@ -197117,9 +197346,9 @@
       "path": "tests/geometry/geometry_primitives.cpp",
       "layer": "tests",
       "module": "tests",
-      "lines": 650,
-      "bytes": 25903,
-      "sha256": "5ed218d5d8ce94337841c945eefd908202b980203526746b58afad55c3565e2d",
+      "lines": 663,
+      "bytes": 26326,
+      "sha256": "ff7585eda6dc9fe15b61534bb7ebf5e6b6c1ef3940742c49d0f025800ffb6942",
       "compile_status": "compiled",
       "includes": [
         {
@@ -197609,9 +197838,9 @@
       "path": "tests/geometry/polygon_basics.cpp",
       "layer": "tests",
       "module": "tests",
-      "lines": 100,
-      "bytes": 3501,
-      "sha256": "29216068d0610e512f954b5b5bd1acd1a8fabcf76303002830a782245a66bee8",
+      "lines": 129,
+      "bytes": 4512,
+      "sha256": "1d0745179c214d5163a00196f58afbfb1976588d99f763606cae15818fb596ce",
       "compile_status": "compiled",
       "includes": [
         {
@@ -197727,9 +197956,9 @@
       "path": "tests/geometry/polygon_slice.cpp",
       "layer": "tests",
       "module": "tests",
-      "lines": 35,
-      "bytes": 1279,
-      "sha256": "a1873c77b900785e2d668edcfa338129bcfce4c2b99860ee51e45828f0f5ced3",
+      "lines": 47,
+      "bytes": 1760,
+      "sha256": "268b264e8781b0d650a75cab79e54bd59adad9991343d9c67baa91fa244bd06e",
       "compile_status": "compiled",
       "includes": [
         {
@@ -198066,9 +198295,9 @@
       "path": "tests/geometry/transform2d_basics.cpp",
       "layer": "tests",
       "module": "tests",
-      "lines": 302,
-      "bytes": 10092,
-      "sha256": "70280e4955cf94ad11e667b5ee16b7d0726af61b7dd80ccaecd91bdd38832e89",
+      "lines": 335,
+      "bytes": 11396,
+      "sha256": "18600f833f7bf0f9792d00468d8ebcabcc89a9dcd2e20bbdb61ed63d801bea3a",
       "compile_status": "compiled",
       "includes": [
         {
@@ -198087,6 +198316,12 @@
           "line": 4,
           "raw": "cmath",
           "resolved": "cmath",
+          "internal": false
+        },
+        {
+          "line": 5,
+          "raw": "limits",
+          "resolved": "limits",
           "internal": false
         }
       ]
@@ -198171,9 +198406,9 @@
       "path": "tests/input_gate/associative_hatch_loop_cap.cpp",
       "layer": "tests",
       "module": "tests",
-      "lines": 225,
-      "bytes": 9269,
-      "sha256": "0f5e57bfa68f2c276cda6b1d705e3a1592999157184da4b8da83caf70d97a297",
+      "lines": 226,
+      "bytes": 9287,
+      "sha256": "8df33f9f21ec855fc65d138d7b33353324006d992eccbd56dc295adee0faf96e",
       "compile_status": "compiled",
       "includes": [
         {
@@ -198183,55 +198418,55 @@
           "internal": false
         },
         {
-          "line": 13,
+          "line": 14,
           "raw": "kernel.h",
           "resolved": "include/kernel.h",
           "internal": true
         },
         {
-          "line": 14,
+          "line": 15,
           "raw": "cmath",
           "resolved": "cmath",
           "internal": false
         },
         {
-          "line": 15,
+          "line": 16,
           "raw": "cstddef",
           "resolved": "cstddef",
           "internal": false
         },
         {
-          "line": 16,
+          "line": 17,
           "raw": "cstdint",
           "resolved": "cstdint",
           "internal": false
         },
         {
-          "line": 17,
+          "line": 18,
           "raw": "filesystem",
           "resolved": "filesystem",
           "internal": false
         },
         {
-          "line": 18,
+          "line": 19,
           "raw": "numbers",
           "resolved": "numbers",
           "internal": false
         },
         {
-          "line": 19,
+          "line": 20,
           "raw": "string",
           "resolved": "string",
           "internal": false
         },
         {
-          "line": 20,
+          "line": 21,
           "raw": "utility",
           "resolved": "utility",
           "internal": false
         },
         {
-          "line": 21,
+          "line": 22,
           "raw": "vector",
           "resolved": "vector",
           "internal": false

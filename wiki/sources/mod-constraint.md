@@ -5,9 +5,9 @@ description: "Kapalı form (closed-form) 2B geometrik kısıt çözücü. (2 dos
 resource: "nscad/include/nscad/constraint.hpp"
 tags: [module, constraint, nscad]
 authored_by: "build_index.py"
-created: "2026-12-11"
-updated: "2026-12-11"
-source_commit: "c1d496b"
+created: "2026-12-12"
+updated: "2026-12-12"
+source_commit: "9106f00"
 human_approved: false
 ---
 
@@ -29,7 +29,7 @@ Kapalı form (closed-form) 2B geometrik kısıt çözücü.
 | Katman | Dosya | Satır | SHA-256 |
 |---|---|---|---|
 | `include` | `nscad/include/nscad/constraint.hpp` | 115 | `479c5b06d61f4666d1ca4668d540fb0ed498adca21d43df98a9a26f32a0c0e1a` |
-| `src` | `nscad/src/constraint/Constraint.cpp` | 566 | `e04545041d1fcddf991da96423d9195e67d5d3d53e8320a89e35425d7a267038` |
+| `src` | `nscad/src/constraint/Constraint.cpp` | 566 | `42c9a3a6c0dde7ac1207f9e57c04dc5d3c67452986a61a6e7a89c067818d3053` |
 
 ## Ana İddialar
 

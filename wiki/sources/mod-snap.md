@@ -5,9 +5,9 @@ description: "Nesne yakalama (`SnapEngine`), dik/polar/grid ve kesişim çift li
 resource: "nscad/include/nscad/snap_engine.hpp"
 tags: [module, snap, nscad]
 authored_by: "build_index.py"
-created: "2026-12-11"
-updated: "2026-12-11"
-source_commit: "c1d496b"
+created: "2026-12-12"
+updated: "2026-12-12"
+source_commit: "9106f00"
 human_approved: false
 ---
 

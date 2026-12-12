@@ -5,9 +5,9 @@ description: "nscad::kernel::SelectionSet (class): 4 çekirdek modülünde refer
 resource: "nscad/include/nscad/selection.hpp"
 tags: [entity, selection, selection-set, core-type]
 authored_by: "build_index.py"
-created: "2026-12-11"
-updated: "2026-12-11"
-source_commit: "c1d496b"
+created: "2026-12-12"
+updated: "2026-12-12"
+source_commit: "9106f00"
 human_approved: false
 ---
 

@@ -5,9 +5,9 @@ description: "`Polygon2D` ölçüm/doğrulama, tek/çoklu halka offset, kesme, `
 resource: "nscad/include/nscad/offset_rings.hpp"
 tags: [module, polygon, nscad]
 authored_by: "build_index.py"
-created: "2026-12-11"
-updated: "2026-12-11"
-source_commit: "c1d496b"
+created: "2026-12-12"
+updated: "2026-12-12"
+source_commit: "9106f00"
 human_approved: false
 ---
 
@@ -35,9 +35,9 @@ human_approved: false
 | `include` | `nscad/include/nscad/simplify.hpp` | 69 | `7c424662964b3d02fcae7f2866884324d5b248c1e89a975dd1d9f070bdb27f74` |
 | `src` | `nscad/src/polygon/OffsetRings.cpp` | 755 | `6089d482b8f8f64231d64ed5672339d2e1e80291e10f9aa3ade5a00bf329f46b` |
 | `src` | `nscad/src/polygon/OffsetRingsCheck.cpp` | 400 | `04b0dbdb9f0dc779d52ef10809fedc5219c84eb5de1ac53a4168d7887d56d904` |
-| `src` | `nscad/src/polygon/Polygon.cpp` | 182 | `7ab96a4be22ad4c07be086c86ab52fac9793097ee9f7a23464089b63a5f746dd` |
-| `src` | `nscad/src/polygon/PolygonOffset.cpp` | 1000 | `3be1a496f96a108747146388df7aed130da9ccee4aed5aed7d1c378580847687` |
-| `src` | `nscad/src/polygon/PolygonSlice.cpp` | 117 | `be87323ef5db9f9f2263d50530abe0348f7e0d373ec75453ab088b1c08ee05f2` |
+| `src` | `nscad/src/polygon/Polygon.cpp` | 182 | `22b0eea6b2b47d5bae146cd59f55311b9e63b6c3df9663b263e95e5f3f695901` |
+| `src` | `nscad/src/polygon/PolygonOffset.cpp` | 1000 | `111e35ca02e5440e51e8f38e333034c4a751442fe00c86b9c3f399b0b774abe9` |
+| `src` | `nscad/src/polygon/PolygonSlice.cpp` | 117 | `b3f584e48f251fab69ad12273b30d639c0e11a83ea97165d39392e00a7d17188` |
 | `src` | `nscad/src/polygon/PolygonValidate.cpp` | 254 | `9fc48e54c0ad5b412a55d07676a54f0a81fa8e4b08ff4d5b1fe2e40e612b9595` |
 | `src` | `nscad/src/polygon/Region.cpp` | 240 | `251d0cebaac80d02bb708b0e5e688270e75750999f1332dc7df7292be5991ba3` |
 | `src` | `nscad/src/polygon/Simplify.cpp` | 187 | `61db180208f42d027fd440ebf0cf6a09368c09da1d7ebf3d3392312ef687c8ba` |
@@ -60,9 +60,9 @@ human_approved: false
 - `nscad::kernel::Region::empty` API girişi (`nscad/include/nscad/region.hpp:30`) 0 doğrudan çağıran / 0 geçişli (doğrudan dahil) ve 0 doğrudan teste bağlıdır.
 - Modül `policy::ANGLE_EPS` sabitini 3 noktada kullanır (örn. `nscad/src/polygon/OffsetRings.cpp:78`).
 - Modül `policy::DENOM_EPS` sabitini 2 noktada kullanır (örn. `nscad/src/polygon/PolygonSlice.cpp:78`).
-- Modül `policy::GEOMETRIC_EPS` sabitini 33 noktada kullanır (örn. `nscad/include/nscad/region.hpp:42`).
+- Modül `policy::GEOMETRIC_EPS` sabitini 29 noktada kullanır (örn. `nscad/include/nscad/region.hpp:42`).
 - Modül `policy::MAX_COORDINATE` sabitini 2 noktada kullanır (örn. `nscad/src/polygon/PolygonOffset.cpp:917`).
-- Modül `policy::MIN_LEN_SQ` sabitini 4 noktada kullanır (örn. `nscad/src/polygon/PolygonOffset.cpp:523`).
+- Modül `policy::MIN_LEN_SQ` sabitini 9 noktada kullanır (örn. `nscad/src/polygon/Polygon.cpp:79`).
 - Modül `policy::PARALLEL_REL_TOL` sabitini 3 noktada kullanır (örn. `nscad/src/polygon/OffsetRings.cpp:523`).
 - Exact/açı yardımcısı `exact_range_ok` 2 noktada çağrılır (örn. `nscad/src/polygon/OffsetRingsCheck.cpp:342`).
 - Exact/açı yardımcısı `on_closed_segment` 7 noktada çağrılır (örn. `nscad/src/polygon/OffsetRingsCheck.cpp:120`).

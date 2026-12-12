@@ -5,9 +5,9 @@ description: "Düzlemsel düzenleme (planar arrangement) üzerinde `Union`, `Int
 resource: "nscad/include/nscad/polygon_boolean.hpp"
 tags: [module, boolean, nscad]
 authored_by: "build_index.py"
-created: "2026-12-11"
-updated: "2026-12-11"
-source_commit: "c1d496b"
+created: "2026-12-12"
+updated: "2026-12-12"
+source_commit: "9106f00"
 human_approved: false
 ---
 
