@@ -1,6 +1,9 @@
 // Tests for src/edit/EditTrim.cpp.
 #include "test_framework.h"
 #include "kernel.h"
+#include "internal/partial_bulge.hpp"
+#include <bit>
+#include <cstdint>
 #include <limits>
 #include <vector>
 
@@ -236,4 +239,28 @@ TEST_CASE(Edit_TheNearerFarCutterWinsAndAZeroChamferStays) {
     ASSERT_NEAR(db.get_entity(east)->end_pt().x, 10.0, 1e-9);
     ASSERT_NEAR(db.get_entity(north)->end_pt().y, 10.0, 1e-9);
     return true;
+}
+
+namespace {
+std::uint64_t bits_of(double v) {
+    return std::bit_cast<std::uint64_t>(v);
+}
+} // namespace
+
+TEST_CASE(PartialBulge_SweepAbove2To22IsNan) {
+  using nscad::kernel::detail::quarter_sweep_bulge;
+  const double at_boundary = 4194304.0;
+  const double finite = quarter_sweep_bulge(at_boundary, 0.0, 1.0);
+  ASSERT_TRUE(std::isfinite(finite));
+
+  const double over = std::nextafter(4194304.0, 1e300);
+  const double nan_pos = quarter_sweep_bulge(over, 0.0, 1.0);
+  ASSERT_TRUE(std::isnan(nan_pos));
+  const double nan_neg = quarter_sweep_bulge(-over, 0.0, 1.0);
+  ASSERT_TRUE(std::isnan(nan_neg));
+
+  const double wired = quarter_sweep_bulge(PI * 0.5, 0.0, 0.5);
+  const double direct = math::tan(PI / 16.0);
+  ASSERT_EQ(bits_of(wired), bits_of(direct));
+  return true;
 }

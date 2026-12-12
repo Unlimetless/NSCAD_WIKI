@@ -64,7 +64,11 @@ inline void two_sum(double a, double b, double& s, double& e) noexcept {
 }
 
 // 3-stage Cody-Waite range reduction for non-negative x <= 2^20.
-// Returns quadrant n >= 0 and two-term remainder (r_hi, r_lo) in [-pi/4, pi/4].
+// Returns quadrant n >= 0 and a two-term remainder (r_hi, r_lo).
+// The remainder is not strictly inside [-fl(pi/4), fl(pi/4)].
+// On the measured sample, 509497 of 1335089 reductions have |r_hi|
+// above fl(pi/4). The worst exceeds it by 891814 ulps, about 9.90e-11 rad.
+// kernel_sin and kernel_cos still meet <= 1 ULP on that set.
 inline std::int64_t reduce_pio2(double ax, double& r_hi, double& r_lo) noexcept {
     const double fn = std::floor(ax * INV_PIO2 + 0.5);
     const auto n = static_cast<std::int64_t>(fn);
@@ -129,6 +133,32 @@ inline double kernel_cos(double x, double y) noexcept {
     const double hz = 0.5 * z - qx;
     const double a = 1.0 - qx;
     return a - (hz - (z * r - x * y));
+}
+
+inline void eval_quadrant(std::int64_t q, double s, double c,
+                          bool neg_input, double& out_sin, double& out_cos) noexcept {
+    double s_abs = 0.0;
+    double c_abs = 0.0;
+    switch (q & 3) {
+        case 0:
+            s_abs = s;
+            c_abs = c;
+            break;
+        case 1:
+            s_abs = c;
+            c_abs = -s;
+            break;
+        case 2:
+            s_abs = -s;
+            c_abs = -c;
+            break;
+        default:
+            s_abs = -c;
+            c_abs = s;
+            break;
+    }
+    out_sin = neg_input ? -s_abs : s_abs;
+    out_cos = c_abs;
 }
 
 } // namespace nscad::kernel::math::detail

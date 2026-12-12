@@ -116,7 +116,7 @@ std::vector<CadEntity> MText::explode(const CadEntity& mtext) {
 
     double s = 0.0;
     double c = 0.0;
-    math::sincos(detail::reduce_large_angle(mtext.rotation_rad()), s, c);
+    detail::sincos_reduced(mtext.rotation_rad(), s, c);
     const Point2D u{c, s};
     const Point2D up{-s, c};
 

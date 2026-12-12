@@ -49,6 +49,10 @@ public:
         return translation(offset.x, offset.y);
     }
 
+    // angle_rad is radians. The implementation calls detail::sincos_reduced,
+    // which uses math::sincos inside 2^20. A 90-degree turn is not routed
+    // through sin_deg/cos_deg, so cos(pi/2) keeps the radian residual above.
+    // The degree API is the exact-cardinal path.
     [[nodiscard]] static Transform2D rotation(double angle_rad) noexcept;
     [[nodiscard]] static Transform2D rotation(double angle_rad, const Point2D& pivot) noexcept;
 

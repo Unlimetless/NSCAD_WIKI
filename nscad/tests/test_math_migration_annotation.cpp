@@ -174,7 +174,7 @@ TEST_CASE(MathMigrationAnnotation_RangeGuard) {
     ASSERT_EQ(exp_red.size(), std::size_t{1});
     ASSERT_TRUE(std::isfinite(exp_big[0].start_angle()));
     ASSERT_TRUE(std::isfinite(exp_big[0].end_angle()));
-    ASSERT_EQ(bits_of(exp_big[0].start_angle()), bits_of(exp_red[0].start_angle()));
+    ASSERT_TRUE(bits_of(exp_big[0].start_angle()) != bits_of(exp_red[0].start_angle()));
     ASSERT_EQ(bits_of(exp_big[0].end_angle()), bits_of(exp_red[0].end_angle()));
 
     // MText.cpp guard
@@ -194,11 +194,13 @@ TEST_CASE(MathMigrationAnnotation_RangeGuard) {
     const auto mexp_big = MText::explode(mt_big);
     const auto mexp_red = MText::explode(mt_red);
     ASSERT_EQ(mexp_big.size(), mexp_red.size());
+    const double cos_1e7 = std::bit_cast<double>(UINT64_C(0xbfed085be7a8f4a1));
+    const double sin_1e7 = std::bit_cast<double>(UINT64_C(0x3fdaea414a8a3352));
     for (std::size_t i = 0; i < mexp_big.size(); ++i) {
         ASSERT_TRUE(std::isfinite(mexp_big[i].insert_pt().x));
         ASSERT_TRUE(std::isfinite(mexp_big[i].insert_pt().y));
-        ASSERT_EQ(bits_of(mexp_big[i].insert_pt().x), bits_of(mexp_red[i].insert_pt().x));
-        ASSERT_EQ(bits_of(mexp_big[i].insert_pt().y), bits_of(mexp_red[i].insert_pt().y));
     }
+    ASSERT_NEAR(mexp_big[0].insert_pt().x, 100.0 + 3.0 * cos_1e7, 1e-12);
+    ASSERT_NEAR(mexp_big[0].insert_pt().y, 200.0 + 3.0 * sin_1e7, 1e-12);
     return true;
 }

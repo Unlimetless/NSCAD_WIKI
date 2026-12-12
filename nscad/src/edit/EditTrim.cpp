@@ -57,6 +57,7 @@
 #include "nscad/math.hpp"
 #include "nscad/policy.hpp"
 #include "internal/edit_guards.hpp"
+#include "internal/partial_bulge.hpp"
 #include "internal/edit_internal.hpp"
 #include "internal/tolerance.hpp"
 #include <algorithm>
@@ -630,7 +631,7 @@ double partial_bulge(const ChainEdge& e, double s0, double s1) noexcept {
     if (f0 * elen <= policy::GEOMETRIC_EPS && (1.0 - f1) * elen <= policy::GEOMETRIC_EPS) {
         return e.bulge;
     }
-    return math::tan((f1 - f0) * e.shape.sweep * 0.25);
+    return detail::quarter_sweep_bulge(e.shape.sweep, f0, f1);
 }
 
 CadEntity piece_from(const CadEntity& src, const Chain& chain, const std::vector<Sample>& samples) {

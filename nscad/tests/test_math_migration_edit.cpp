@@ -215,10 +215,18 @@ TEST_CASE(MathMigrationEdit_RangeGuard) {
     ASSERT_TRUE(std::isfinite(g_big[1].position.x) && std::isfinite(g_big[1].position.y));
     ASSERT_TRUE(std::isfinite(g_big[2].position.x) && std::isfinite(g_big[2].position.y));
     ASSERT_TRUE(std::isfinite(g_big[3].position.x) && std::isfinite(g_big[3].position.y));
-    ASSERT_EQ(bits_of(g_big[1].position.x), bits_of(g_red[1].position.x));
-    ASSERT_EQ(bits_of(g_big[1].position.y), bits_of(g_red[1].position.y));
-    ASSERT_EQ(bits_of(g_big[3].position.x), bits_of(g_red[3].position.x));
-    ASSERT_EQ(bits_of(g_big[3].position.y), bits_of(g_red[3].position.y));
+    const double cos_1e7 = std::bit_cast<double>(UINT64_C(0xbfed085be7a8f4a1));
+    const double sin_1e7 = std::bit_cast<double>(UINT64_C(0x3fdaea414a8a3352));
+    const double cos_1e7p1 = std::bit_cast<double>(UINT64_C(0xbfeb02b20ff99943));
+    const double sin_1e7p1 = std::bit_cast<double>(UINT64_C(0xbfe128b4404d1668));
+    const double cos_mid = std::bit_cast<double>(UINT64_C(0xbfefee30d67f71df));
+    const double sin_mid = std::bit_cast<double>(UINT64_C(0xbfb0df07f3299480));
+    ASSERT_NEAR(g_big[1].position.x, 100.0 + 10.0 * cos_1e7, 1e-12);
+    ASSERT_NEAR(g_big[1].position.y, 200.0 + 10.0 * sin_1e7, 1e-12);
+    ASSERT_NEAR(g_big[3].position.x, 100.0 + 10.0 * cos_1e7p1, 1e-12);
+    ASSERT_NEAR(g_big[3].position.y, 200.0 + 10.0 * sin_1e7p1, 1e-12);
+    ASSERT_NEAR(g_big[2].position.x, 100.0 + 10.0 * cos_mid, 1e-12);
+    ASSERT_NEAR(g_big[2].position.y, 200.0 + 10.0 * sin_mid, 1e-12);
 
     // SnapEngine.cpp guards: SNAP_ENDPOINT (start/end), SNAP_MIDPOINT (mid_ang), snap_tangent (point_on_circle)
     CadDatabase db_big;
@@ -232,15 +240,15 @@ TEST_CASE(MathMigrationEdit_RangeGuard) {
     const SnapResult s_red = eng_ep.snap(g_red[1].position, db_red);
     ASSERT_TRUE(s_big.snapped && s_red.snapped);
     ASSERT_TRUE(std::isfinite(s_big.point.x) && std::isfinite(s_big.point.y));
-    ASSERT_EQ(bits_of(s_big.point.x), bits_of(s_red.point.x));
-    ASSERT_EQ(bits_of(s_big.point.y), bits_of(s_red.point.y));
+    ASSERT_NEAR(s_big.point.x, 100.0 + 10.0 * cos_1e7, 1e-9);
+    ASSERT_NEAR(s_big.point.y, 200.0 + 10.0 * sin_1e7, 1e-9);
 
     const SnapResult e_big = eng_ep.snap(g_red[3].position, db_big);
     const SnapResult e_red = eng_ep.snap(g_red[3].position, db_red);
     ASSERT_TRUE(e_big.snapped && e_red.snapped);
     ASSERT_TRUE(std::isfinite(e_big.point.x) && std::isfinite(e_big.point.y));
-    ASSERT_EQ(bits_of(e_big.point.x), bits_of(e_red.point.x));
-    ASSERT_EQ(bits_of(e_big.point.y), bits_of(e_red.point.y));
+    ASSERT_NEAR(e_big.point.x, 100.0 + 10.0 * cos_1e7p1, 1e-9);
+    ASSERT_NEAR(e_big.point.y, 200.0 + 10.0 * sin_1e7p1, 1e-9);
 
     SnapEngine eng_mid(SNAP_MIDPOINT, 5.0);
     const SnapResult m_big = eng_mid.snap(g_red[2].position, db_big);

@@ -231,3 +231,60 @@ TEST_CASE(MathTrig_DegreeHelpers) {
     ASSERT_EQ(bits_of(nm::cos_deg(180.0)), UINT64_C(0xbff0000000000000));
     return true;
 }
+
+TEST_CASE(MathTrig_OracleSweepToMaxRad) {
+    constexpr std::uint64_t kSign = UINT64_C(0x8000000000000000);
+    struct Row {
+        double x;
+        std::uint64_t sin_b;
+        std::uint64_t cos_b;
+    };
+    static constexpr Row kRows[] = {
+        {1000.0, UINT64_C(0x3fea75cc150a206b), UINT64_C(0x3fe1ff026793f1bb)},
+        {10000.0, UINT64_C(0xbfd38f2fa75d9289), UINT64_C(0xbfee780e88ec4409)},
+        {65536.0, UINT64_C(0x3fe62566735b8513), UINT64_C(0xbfe719453109288b)},
+        {500000.0, UINT64_C(0x3fc6c32c3d5d59f3), UINT64_C(0xbfef7d6d81d1c85d)},
+        {524288.0, UINT64_C(0x3fc57481ec90fde3), UINT64_C(0x3fef8c1986ca67fa)},
+        {1000000.0, UINT64_C(0xbfd6664b2568d867), UINT64_C(0x3fedf9df9906d32c)},
+        {1048576.0, UINT64_C(0x3fd526ccb2fc8656), UINT64_C(0x3fee33ada92fe2ae)},
+    };
+    for (const auto& row : kRows) {
+        const double cos_ref = std::bit_cast<double>(row.cos_b);
+        const double sin_ref = std::bit_cast<double>(row.sin_b);
+        ASSERT_TRUE(ulp_distance(nm::sin(row.x), sin_ref) <= 1U);
+        ASSERT_TRUE(ulp_distance(nm::cos(row.x), cos_ref) <= 1U);
+        double sc_s = 0.0;
+        double sc_c = 0.0;
+        nm::sincos(row.x, sc_s, sc_c);
+        ASSERT_EQ(bits_of(sc_s), bits_of(nm::sin(row.x)));
+        ASSERT_EQ(bits_of(sc_c), bits_of(nm::cos(row.x)));
+
+        const double x_neg = -row.x;
+        const double sin_neg_ref = std::bit_cast<double>(row.sin_b ^ kSign);
+        ASSERT_TRUE(ulp_distance(nm::sin(x_neg), sin_neg_ref) <= 1U);
+        ASSERT_TRUE(ulp_distance(nm::cos(x_neg), cos_ref) <= 1U);
+    }
+    return true;
+}
+
+TEST_CASE(MathTrig_LibmSweepToMaxRad) {
+    constexpr int kSteps = 100001;
+    constexpr double kMax = 1048576.0;
+    std::uint64_t max_ulp = 0;
+    for (int i = 0; i < kSteps; ++i) {
+        const double t = static_cast<double>(i) / static_cast<double>(kSteps - 1);
+        const double x = -kMax + (2.0 * kMax * t);
+        const std::uint64_t us = ulp_distance(nm::sin(x), std::sin(x));
+        const std::uint64_t uc = ulp_distance(nm::cos(x), std::cos(x));
+        if (us > max_ulp) {
+            max_ulp = us;
+        }
+        if (uc > max_ulp) {
+            max_ulp = uc;
+        }
+    }
+    // Reference is the platform libm, which may itself be up to 1 ulp
+    // off on some platforms; measured max on macOS is 1 ulp.
+    ASSERT_TRUE(max_ulp <= 2U);
+    return true;
+}

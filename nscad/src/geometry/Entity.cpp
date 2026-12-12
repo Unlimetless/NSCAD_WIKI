@@ -69,16 +69,18 @@ Bounds2D CadEntity::bounds(const CadDatabase* db) const noexcept {
             // Arc start and end points
             double sin_s = 0.0;
             double cos_s = 0.0;
-            math::sincos(detail::reduce_large_angle(start_angle()), sin_s, cos_s);
+            detail::sincos_reduced(start_angle(), sin_s, cos_s);
             b.expand(Point2D{center_pt().x + radius() * cos_s,
                              center_pt().y + radius() * sin_s});
 
             double sin_e = 0.0;
             double cos_e = 0.0;
-            math::sincos(detail::reduce_large_angle(end_angle()), sin_e, cos_e);
+            detail::sincos_reduced(end_angle(), sin_e, cos_e);
             b.expand(Point2D{center_pt().x + radius() * cos_e,
                              center_pt().y + radius() * sin_e});
 
+            // Cardinals use radian sincos of 0, pi/2, pi, and 3*pi/2.
+            // cos(fl(pi/2)) is the residual 0x3c91a62633145c07, not exact 0.
             // Cardinal directions swept by the arc: 0, pi/2, pi, 3pi/2
             const double cardinals[4] = {0.0, PI * 0.5, PI, PI * 1.5};
             for (double c : cardinals) {
@@ -111,7 +113,7 @@ Bounds2D CadEntity::bounds(const CadDatabase* db) const noexcept {
             const double est_width = static_cast<double>(text_value().size()) * text_height() * policy::TEXT_WIDTH_FACTOR;
             double sin_r = 0.0;
             double cos_r = 0.0;
-            math::sincos(detail::reduce_large_angle(rotation_rad()), sin_r, cos_r);
+            detail::sincos_reduced(rotation_rad(), sin_r, cos_r);
             const Point2D u{cos_r, sin_r};   // baseline direction
             const Point2D n{-sin_r, cos_r};  // up direction
 
@@ -207,10 +209,10 @@ Bounds2D CadEntity::bounds(const CadDatabase* db) const noexcept {
             // Partial ellipse: start and end points always bound the arc
             double sin_s = 0.0;
             double cos_s = 0.0;
-            math::sincos(detail::reduce_large_angle(start_angle()), sin_s, cos_s);
+            detail::sincos_reduced(start_angle(), sin_s, cos_s);
             double sin_e = 0.0;
             double cos_e = 0.0;
-            math::sincos(detail::reduce_large_angle(end_angle()), sin_e, cos_e);
+            detail::sincos_reduced(end_angle(), sin_e, cos_e);
             const Point2D ps = center_pt() + major_axis() * cos_s + minor_vec * sin_s;
             const Point2D pe = center_pt() + major_axis() * cos_e + minor_vec * sin_e;
             b.expand(ps);

@@ -22,6 +22,12 @@ double cos(double x);
 // NaN behavior: sets both out_sin and out_cos to quiet NaN for |x| > 2^20, +/-Inf, or NaN.
 void sincos(double x, double& out_sin, double& out_cos);
 
+// Kernel rotations and cardinal bounds call this radian entry (or
+// detail::sincos_reduced, which delegates here for |x| <= 2^20).
+// They do not call sincos_deg. A right angle is sincos(fl(pi/2)), whose
+// cosine is the residual 0x3c91a62633145c07, not exact 0.
+// sin_deg(90) and cos_deg(90) are exact 1 and 0.
+
 // Deterministic sine of deg (degrees).
 // Accuracy: exact at multiples of 90 degrees; <= 1 ULP for |deg| <= 1.0e9.
 // Valid range: |deg| <= 1.0e9.

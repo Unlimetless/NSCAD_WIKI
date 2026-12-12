@@ -158,10 +158,10 @@ CadEntity transform_entity(const CadEntity& sub, const Transform2D& m) {
                 out.axis_ratio() = (sv.s1 > 0.0) ? sv.s2 / sv.s1 : 1.0;
                 double ss = 0.0;
                 double cs = 0.0;
-                math::sincos(detail::reduce_large_angle(sub.start_angle()), ss, cs);
+                detail::sincos_reduced(sub.start_angle(), ss, cs);
                 double se = 0.0;
                 double ce = 0.0;
-                math::sincos(detail::reduce_large_angle(sub.end_angle()), se, ce);
+                detail::sincos_reduced(sub.end_angle(), se, ce);
                 const Point2D rs = m.transform_vector(Point2D{sub.radius() * cs,
                                                              sub.radius() * ss});
                 const Point2D re = m.transform_vector(Point2D{sub.radius() * ce,
@@ -232,10 +232,10 @@ CadEntity transform_entity(const CadEntity& sub, const Transform2D& m) {
             out.axis_ratio() = (csv.s1 > 0.0) ? csv.s2 / csv.s1 : 1.0;
             double ss = 0.0;
             double cs = 0.0;
-            math::sincos(detail::reduce_large_angle(sub.start_angle()), ss, cs);
+            detail::sincos_reduced(sub.start_angle(), ss, cs);
             double se = 0.0;
             double ce = 0.0;
-            math::sincos(detail::reduce_large_angle(sub.end_angle()), se, ce);
+            detail::sincos_reduced(sub.end_angle(), se, ce);
             const Point2D rs = comp.transform_vector(Point2D{cs, ss});
             const Point2D re = comp.transform_vector(Point2D{ce, se});
             const double ts = ellipse_param(rs, csv.u1, csv.s1, csv.s2);

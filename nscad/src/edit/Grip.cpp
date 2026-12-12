@@ -65,11 +65,11 @@ std::vector<GripPoint> grip_points(const CadEntity& e) noexcept {
             grips.reserve(4);
             double s_sin = 0.0;
             double s_cos = 0.0;
-            math::sincos(detail::reduce_large_angle(e.start_angle()), s_sin, s_cos);
+            detail::sincos_reduced(e.start_angle(), s_sin, s_cos);
             const Point2D p_start = e.center_pt() + Point2D{s_cos, s_sin} * e.radius();
             double e_sin = 0.0;
             double e_cos = 0.0;
-            math::sincos(detail::reduce_large_angle(e.end_angle()), e_sin, e_cos);
+            detail::sincos_reduced(e.end_angle(), e_sin, e_cos);
             const Point2D p_end = e.center_pt() + Point2D{e_cos, e_sin} * e.radius();
 
             double span = Geometry::normalize_angle(e.end_angle()) - Geometry::normalize_angle(e.start_angle());
@@ -77,7 +77,7 @@ std::vector<GripPoint> grip_points(const CadEntity& e) noexcept {
             const double mid_ang = e.start_angle() + span * 0.5;
             double m_sin = 0.0;
             double m_cos = 0.0;
-            math::sincos(detail::reduce_large_angle(mid_ang), m_sin, m_cos);
+            detail::sincos_reduced(mid_ang, m_sin, m_cos);
             const Point2D p_mid = e.center_pt() + Point2D{m_cos, m_sin} * e.radius();
 
             grips.push_back({e.center_pt(), GripRole::Center, e.id, 0});

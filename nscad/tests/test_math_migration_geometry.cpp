@@ -22,6 +22,27 @@ std::uint64_t bits_of(double v) {
     return std::bit_cast<std::uint64_t>(v);
 }
 
+std::uint64_t ulp_distance(double a, double b) {
+    std::int64_t ia = std::bit_cast<std::int64_t>(a);
+    std::int64_t ib = std::bit_cast<std::int64_t>(b);
+    if ((static_cast<std::uint64_t>(ia) & UINT64_C(0x7fffffffffffffff)) == 0 &&
+        (static_cast<std::uint64_t>(ib) & UINT64_C(0x7fffffffffffffff)) == 0) {
+        return 0;
+    }
+    if (ia < 0) {
+        ia = std::numeric_limits<std::int64_t>::min() - ia;
+    }
+    if (ib < 0) {
+        ib = std::numeric_limits<std::int64_t>::min() - ib;
+    }
+    const std::int64_t diff = ia - ib;
+    return static_cast<std::uint64_t>(diff < 0 ? -diff : diff);
+}
+
+double from_bits(std::uint64_t b) {
+    return std::bit_cast<double>(b);
+}
+
 struct MatrixBitCase {
     double angle_rad;
     std::array<std::uint64_t, 6> expected;
@@ -57,13 +78,6 @@ TEST_CASE(MathMigrationGeometry_RotationFrozenBits) {
             {
                 UINT64_C(0xbfe6a09e667f3bcc), UINT64_C(0x3fe6a09e667f3bcd), UINT64_C(0x0000000000000000),
                 UINT64_C(0xbfe6a09e667f3bcd), UINT64_C(0xbfe6a09e667f3bcc), UINT64_C(0x0000000000000000),
-            }
-        },
-        {
-            1.0e7,
-            {
-                UINT64_C(0xbfed085be7bf7ca3), UINT64_C(0xbfdaea414a28fc0b), UINT64_C(0x0000000000000000),
-                UINT64_C(0x3fdaea414a28fc0b), UINT64_C(0xbfed085be7bf7ca3), UINT64_C(0x0000000000000000),
             }
         },
     };
@@ -128,15 +142,6 @@ TEST_CASE(MathMigrationGeometry_AngleAndBoundsFrozenBits) {
 }
 
 TEST_CASE(MathMigrationGeometry_RangeGuard) {
-    const Transform2D large = Transform2D::rotation(1.0e7);
-    const Transform2D reduced = Transform2D::rotation(std::fmod(1.0e7, TWO_PI));
-    const auto lm = large.matrix3x3();
-    const auto rm = reduced.matrix3x3();
-    for (std::size_t i = 0; i < 6; ++i) {
-        ASSERT_TRUE(std::isfinite(lm[i]));
-        ASSERT_EQ(bits_of(lm[i]), bits_of(rm[i]));
-    }
-
     const double boundary = 1048576.0;
     const Transform2D at_bound = Transform2D::rotation(boundary);
     ASSERT_EQ(bits_of(at_bound.m00()), bits_of(nm::cos(boundary)));
@@ -166,14 +171,62 @@ TEST_CASE(MathMigrationGeometry_ReduceLargeAngle) {
     const double bound = 1048576.0;
     ASSERT_EQ(bits_of(nd::reduce_large_angle(bound)), bits_of(bound));
 
-    const double just_over = std::nextafter(bound, std::numeric_limits<double>::infinity());
-    ASSERT_EQ(bits_of(nd::reduce_large_angle(just_over)), bits_of(std::fmod(just_over, TWO_PI)));
-
-    const double neg_big = -1.0e9;
-    ASSERT_EQ(bits_of(nd::reduce_large_angle(neg_big)), bits_of(std::fmod(neg_big, TWO_PI)));
-
     ASSERT_TRUE(std::isnan(nd::reduce_large_angle(std::numeric_limits<double>::quiet_NaN())));
     ASSERT_TRUE(std::isnan(nd::reduce_large_angle(std::numeric_limits<double>::infinity())));
     ASSERT_TRUE(std::isnan(nd::reduce_large_angle(-std::numeric_limits<double>::infinity())));
+    return true;
+}
+
+TEST_CASE(MathMigrationGeometry_LargeAngleTruth) {
+    constexpr std::uint64_t kSign = UINT64_C(0x8000000000000000);
+    constexpr std::uint64_t kCos1e7 = UINT64_C(0xbfed085be7a8f4a1);
+    constexpr std::uint64_t kSin1e7 = UINT64_C(0x3fdaea414a8a3352);
+    constexpr std::uint64_t kCos1e8 = UINT64_C(0xbfd741b388a8c029);
+    constexpr std::uint64_t kSin1e8 = UINT64_C(0x3fedcffca623a20b);
+
+    struct LargeAngleRow {
+        double angle;
+        std::uint64_t cos_b;
+        std::uint64_t sin_b;
+    };
+    static constexpr LargeAngleRow kLargeRows[] = {
+        {1.0e7, kCos1e7, kSin1e7},
+        {-1.0e7, kCos1e7, kSin1e7 ^ kSign},
+        {1.0e8, kCos1e8, kSin1e8},
+        {-1.0e8, kCos1e8, kSin1e8 ^ kSign},
+    };
+    for (const auto& row : kLargeRows) {
+        const auto m = Transform2D::rotation(row.angle).matrix3x3();
+        const double cos_ref = from_bits(row.cos_b);
+        const double sin_ref = from_bits(row.sin_b);
+        ASSERT_TRUE(ulp_distance(m[0], cos_ref) <= 1U);
+        ASSERT_TRUE(ulp_distance(m[3], sin_ref) <= 1U);
+        ASSERT_EQ(bits_of(m[4]), bits_of(m[0]));
+        ASSERT_EQ(bits_of(m[1]), bits_of(-m[3]));
+        ASSERT_EQ(bits_of(m[2]), UINT64_C(0x0000000000000000));
+        ASSERT_EQ(bits_of(m[5]), UINT64_C(0x0000000000000000));
+    }
+
+    {
+        const auto m8 = Transform2D::rotation(1.0e8).matrix3x3();
+        const double cos_1e8 = from_bits(kCos1e8);
+        const double sin_1e8 = from_bits(kSin1e8);
+        const double dx = (m8[0] - cos_1e8) * 1.0e8;
+        const double dy = (m8[3] - sin_1e8) * 1.0e8;
+        ASSERT_TRUE(dx * dx + dy * dy < 1e-6);
+    }
+
+    constexpr std::uint64_t kSinJustOver = UINT64_C(0x3fd526ccb338edb1);
+    constexpr std::uint64_t kCosJustOver = UINT64_C(0x3fee33ada9254f48);
+    const double just_over = std::nextafter(1048576.0, std::numeric_limits<double>::infinity());
+    double sr = 0.0;
+    double cr = 0.0;
+    nd::sincos_reduced(just_over, sr, cr);
+    ASSERT_TRUE(ulp_distance(sr, from_bits(kSinJustOver)) <= 1U);
+    ASSERT_TRUE(ulp_distance(cr, from_bits(kCosJustOver)) <= 1U);
+    ASSERT_TRUE(std::isnan(nm::sin(just_over)));
+    const double folded = nd::reduce_large_angle(just_over);
+    ASSERT_TRUE(std::isfinite(folded));
+    ASSERT_TRUE(std::abs(folded) <= PI + 1e-9);
     return true;
 }

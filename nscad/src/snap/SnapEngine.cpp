@@ -335,11 +335,11 @@ SnapResult SnapEngine::snap(
                 }
                 double s_sin = 0.0;
                 double s_cos = 0.0;
-                math::sincos(detail::reduce_large_angle(ent->start_angle()), s_sin, s_cos);
+                detail::sincos_reduced(ent->start_angle(), s_sin, s_cos);
                 const Point2D p_start = ent->center_pt() + Point2D{s_cos, s_sin} * ent->radius();
                 double e_sin = 0.0;
                 double e_cos = 0.0;
-                math::sincos(detail::reduce_large_angle(ent->end_angle()), e_sin, e_cos);
+                detail::sincos_reduced(ent->end_angle(), e_sin, e_cos);
                 const Point2D p_end = ent->center_pt() + Point2D{e_cos, e_sin} * ent->radius();
 
                 if (flags_ & SNAP_ENDPOINT) {
@@ -352,7 +352,7 @@ SnapResult SnapEngine::snap(
                     const double mid_ang = ent->start_angle() + span * 0.5;
                     double m_sin = 0.0;
                     double m_cos = 0.0;
-                    math::sincos(detail::reduce_large_angle(mid_ang), m_sin, m_cos);
+                    detail::sincos_reduced(mid_ang, m_sin, m_cos);
                     const Point2D p_mid = ent->center_pt() + Point2D{m_cos, m_sin} * ent->radius();
                     test_candidate_point(cursor, p_mid, SnapMode::Midpoint, ent->id, tolerance_, best);
                 }
@@ -594,7 +594,7 @@ bool angle_on_ccw_arc(double start, double end, double angle) noexcept {
 Point2D point_on_circle(const Point2D& center, double radius, double angle) noexcept {
     double s = 0.0;
     double c = 0.0;
-    math::sincos(detail::reduce_large_angle(angle), s, c);
+    detail::sincos_reduced(angle, s, c);
     return center + Point2D{c, s} * radius;
 }
 

@@ -12,7 +12,7 @@ namespace nscad::kernel {
 Transform2D Transform2D::from_block_insert(const CadEntity& ins, const CadBlock& blk) noexcept {
     double s = 0.0;
     double c = 0.0;
-    math::sincos(detail::reduce_large_angle(ins.rotation_rad()), s, c);
+    detail::sincos_reduced(ins.rotation_rad(), s, c);
     const double m00 = ins.scale().x * c;
     const double m10 = ins.scale().x * s;
     const double m01 = -ins.scale().y * s;
@@ -30,7 +30,7 @@ Transform2D Transform2D::translation(double dx, double dy) noexcept {
 Transform2D Transform2D::rotation(double angle_rad) noexcept {
     double s = 0.0;
     double c = 0.0;
-    math::sincos(detail::reduce_large_angle(angle_rad), s, c);
+    detail::sincos_reduced(angle_rad, s, c);
     return Transform2D(c, -s, 0.0,
                        s,  c, 0.0);
 }
@@ -38,7 +38,7 @@ Transform2D Transform2D::rotation(double angle_rad) noexcept {
 Transform2D Transform2D::rotation(double angle_rad, const Point2D& pivot) noexcept {
     double s = 0.0;
     double c = 0.0;
-    math::sincos(detail::reduce_large_angle(angle_rad), s, c);
+    detail::sincos_reduced(angle_rad, s, c);
     const double tx = pivot.x - (c * pivot.x - s * pivot.y);
     const double ty = pivot.y - (s * pivot.x + c * pivot.y);
     return Transform2D(c, -s, tx,
