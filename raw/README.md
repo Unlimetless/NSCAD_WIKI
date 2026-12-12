@@ -15,7 +15,7 @@ human_approved: false
 
 Üst dizin: [Ana İndeks](../index.md) | Genel Bakış: [overview.md](../overview.md)
 
-Bu klasör, `nscad/` kaynak kodunun yanındaki **değiştirilmez dış bilgi katmanıdır (Katman 1)**. LLM veya scriptler bu klasördeki kaynak dosyaları değiştirmez; yalnızca okuyarak özetlerini [wiki/sources/](../wiki/sources/) altına derler.
+Bu klasör, `nscad/` kaynak kodunun yanındaki **değiştirilmez dış bilgi katmanıdır (Katman 1)**. LLM veya scriptler bu klasördeki kaynak dosyaları değiştirmez; yalnızca okuyarak özetlerini `wiki/sources/` altına derler.
 
 ## Alt Klasörler
 

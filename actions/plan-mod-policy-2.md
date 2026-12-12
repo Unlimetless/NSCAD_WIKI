@@ -3,9 +3,9 @@
 - **Target Repo:** Local twin `NSCAD_WIKI/nscad/` (`Unlimetless/nscad` untouched)
 - **Audited Kernel Commit:** `8b747d5` (archive `audits/mod-policy/8b747d5-2/`)
 - **Planned Against:** `nscad/` HEAD `5de45e3` (`git log -1 -- nscad`); repo HEAD `495801b`
-- **Source Archives:** `audits/mod-policy/8b747d5-2/verdict.md`, `audits/mod-policy/8b747d5-2/verify.md`
-- **Backlog:** `actions/backlog.md:26` (`ACT-POLICY-008`)
-- **Module Card:** `wiki/sources/mod-policy.md:37` (`checked_stream_size`: 1 direct caller, 2 transitive, 1 direct test)
+- **Source Archives:** [verdict.md](../audits/mod-policy/8b747d5-2/verdict.md), [verify.md](../audits/mod-policy/8b747d5-2/verify.md)
+- **Backlog:** [backlog.md](backlog.md) (`ACT-POLICY-008`, line 26)
+- **Module Card:** [mod-policy.md](../wiki/sources/mod-policy.md) (`checked_stream_size`: 1 direct caller, 2 transitive, 1 direct test)
 - **Revision:** round 2, final approved version; incorporates Round 2 `plan-review.md` items 1-3 (`TMPDIR` isolation and fail-fast verification, transitive `tessellate_polyline` / `hatch_loops` / `MText::explode` / `CadEntity::bounds` links, and three tightened boundary wordings). Edit 1 is unchanged.
 - **Files Permitted to Edit in Phase 4:** `nscad/tests/persistence/hostile_characterization.cpp` (ONLY)
 - **Plan Status:** `COMPLETED (c1d496b)` (applied to local twin `NSCAD_WIKI/nscad/` by `nscad-uygulayici`, verified via `ctest` + i386 `-fsyntax-only` + `build_index.py` + `lint_wiki.py --strict`)
