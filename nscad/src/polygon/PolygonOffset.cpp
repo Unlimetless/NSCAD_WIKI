@@ -866,7 +866,7 @@ Polygon2D build_ring(const OffsetInput& in, bool inherit, double sep_limit, bool
     if (state.active.size() < 3) {
         return Polygon2D{};
     }
-    if (state.result.signed_area() <= policy::GEOMETRIC_EPS || !state.result.is_simple()) {
+    if (state.result.signed_area() <= policy::MIN_LEN_SQ || !state.result.is_simple()) {
         return Polygon2D{};
     }
     return state.result;

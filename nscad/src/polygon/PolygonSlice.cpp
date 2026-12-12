@@ -92,12 +92,12 @@ std::vector<Polygon2D> slice(const Polygon2D& polygon, const Point2D& p1, const 
                 cleaned.push_back(pt);
             }
         }
-        if (cleaned.size() > 1 && cleaned.front().distance_to_sq(cleaned.back()) < policy::MIN_LEN_SQ) {
+        if (cleaned.size() > 1 && cleaned.front().distance_to_sq(cleaned.back()) <= policy::MIN_LEN_SQ) {
             cleaned.pop_back();
         }
 
         Polygon2D poly(std::move(cleaned));
-        if (poly.size() >= 3 && poly.area() > policy::GEOMETRIC_EPS) {
+        if (poly.size() >= 3 && poly.area() > policy::MIN_LEN_SQ) {
             return poly;
         }
         return Polygon2D{};

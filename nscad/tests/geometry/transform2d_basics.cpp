@@ -2,6 +2,7 @@
 #include "test_framework.h"
 #include "kernel.h"
 #include <cmath>
+#include <limits>
 
 using namespace nscad::kernel;
 
@@ -298,5 +299,37 @@ TEST_CASE(Transform2D_AMoveEqualsTheSameMove) {
     const Point2D landed = right * Point2D{0.0, 0.0};
     ASSERT_NEAR(landed.x, 10.0, 0.0);
     ASSERT_NEAR(landed.y, 0.0, 0.0);
+    return true;
+}
+
+TEST_CASE(Transform2D_DetEpsBoundary) {
+    auto rejected = [](const Transform2D& t) {
+        ASSERT_FALSE(t.is_invertible());
+        ASSERT_EQ(t.validate(), KernelError::SingularTransform);
+        bool ok = true;
+        const Transform2D inv = t.inverse(&ok);
+        ASSERT_FALSE(ok);
+        ASSERT_TRUE(inv.is_identity());
+        return true;
+    };
+    ASSERT_TRUE(rejected(Transform2D(policy::DET_EPS, 0.0, 0.0, 0.0, 1.0, 0.0)));
+    ASSERT_TRUE(rejected(Transform2D(-policy::DET_EPS, 0.0, 0.0, 0.0, 1.0, 0.0)));
+    ASSERT_TRUE(rejected(Transform2D(std::nextafter(policy::DET_EPS, 0.0), 0.0, 0.0, 0.0, 1.0, 0.0)));
+
+    const Transform2D above(std::nextafter(policy::DET_EPS, 1.0), 0.0, 0.0, 0.0, 1.0, 0.0);
+    ASSERT_TRUE(above.is_invertible());
+    ASSERT_EQ(above.validate(), KernelError::None);
+    bool ok = false;
+    (void)above.inverse(&ok);
+    ASSERT_TRUE(ok);
+
+    const double nan = std::numeric_limits<double>::quiet_NaN();
+    const Transform2D broken(nan, 0.0, 0.0, 0.0, 1.0, 0.0);
+    ASSERT_FALSE(broken.is_invertible());
+    ASSERT_EQ(broken.validate(), KernelError::InvalidCoordinates);
+    bool nan_ok = true;
+    const Transform2D nan_inv = broken.inverse(&nan_ok);
+    ASSERT_FALSE(nan_ok);
+    ASSERT_TRUE(nan_inv.is_identity());
     return true;
 }

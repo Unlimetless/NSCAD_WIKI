@@ -519,8 +519,8 @@ public:
     /// A degenerate input (non-finite bulge or tolerance, tolerance <= 0,
     /// a segment that is not an arc (bulge_kind), overflow) returns the
     /// chord {p1, p2}.
-    /// The step count is clamped to [2, 256]; at the 256 cap max_chord_error is
-    /// not guaranteed.
+    /// The step count is clamped to [2, 256]. Below that cap, max_chord_error
+    /// is the sagitta bound. At the 256 cap, max_chord_error is not guaranteed.
     [[nodiscard]] static std::vector<Point2D> tessellate_bulge(const Point2D& p1, const Point2D& p2,
                                                               double bulge,
                                                               double max_chord_error = policy::TESSELLATION_CHORD_ERROR) noexcept;

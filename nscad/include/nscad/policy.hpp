@@ -39,7 +39,6 @@ inline constexpr double NORMALIZATION_EPS     = 1e-18;  // Vector normalization 
 inline constexpr double UNDERFLOW_EPS         = 1e-300; // Subnormal underflow guard for numerical algorithms
 // Named numerical contracts (previously unnamed literals):
 inline constexpr double INV_SQRT_2         = 0.70710678118654752440; // 1/sqrt(2): oblique dimension tick direction
-inline constexpr double MIN_ARC_STEP_RAD   = 0.01;  // Bulge tessellation minimum angular step guard
 // Default largest distance (metres) between a tessellated arc and
 // its chords, for callers that do not pass one.
 inline constexpr double TESSELLATION_CHORD_ERROR = 0.01;

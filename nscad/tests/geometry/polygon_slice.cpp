@@ -33,3 +33,15 @@ TEST_CASE(Polygon_ASliceRefusesABrokenCutter) {
     ASSERT_NEAR(square.area(), 100.0, 1e-9);
     return true;
 }
+
+TEST_CASE(PolygonSlice_ThinPieceBelowLinearEpsIsKept) {
+    Polygon2D rect{{0.0, 0.0}, {0.4, 0.0}, {0.4, 1e-3}, {0.0, 1e-3}};
+    ASSERT_EQ(rect.validate(), KernelError::None);
+    const auto pieces = slice(rect, Point2D{0.0, 2e-6}, Point2D{0.4, 2e-6});
+    ASSERT_EQ(pieces.size(), std::size_t{2});
+    const double a0 = pieces[0].area();
+    const double a1 = pieces[1].area();
+    const double small = a0 < a1 ? a0 : a1;
+    ASSERT_NEAR(small, 8e-7, 1e-12);
+    return true;
+}

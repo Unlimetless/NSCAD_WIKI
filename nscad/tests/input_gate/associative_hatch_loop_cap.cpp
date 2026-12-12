@@ -4,11 +4,12 @@
 // length 2*1000*sin(pi/n): about 1.53 at n=4096 and 1.26 at n=5000, both
 // far above GEOMETRIC_EPS, so every vertex counts. A closed polyline of
 // 17 vertices at radius 10000 with bulge 1 is 17 semicircles. The arc
-// radius is 10000*sin(pi/17), about 1837. The chord error 0.01 then asks
-// for a step below MIN_ARC_STEP_RAD (0.01), so the step is 0.01,
-// ceil(pi/0.01) is 315, and the tessellator clamps that to 256. A closed
-// ring keeps n*steps points: 17*256 = 4352, which is over 4096. The step
-// chord is about 22, far above MIN_LEN_SQ, so the cap sees all 4352.
+// radius is 10000*sin(pi/17), about 1837. The chord error 0.01 asks for
+// more than 256 steps on each semicircle (dtheta about 0.006598,
+// ceil(pi / 0.006598) = 477), and the tessellator clamps the step count
+// to 256. A closed ring keeps n*steps points: 17*256 = 4352, which is
+// over 4096. The step chord is about 22, far above MIN_LEN_SQ, so the
+// cap sees all 4352.
 #include "test_framework.h"
 #include "kernel.h"
 #include <cmath>

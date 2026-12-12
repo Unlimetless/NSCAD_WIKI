@@ -136,10 +136,8 @@ TEST_CASE(MTextWrapWidthAbove2Pow32IsUnboundedOnEveryPlatform) {
 }
 
 // Caller audit, Geometry::tessellate_bulge: the step count is
-// |sweep| / dtheta with |sweep| < 2*pi and dtheta >= MIN_ARC_STEP_RAD, so it
-// stays below 2*pi / 0.01 (about 629) and never reaches the conversion
-// limit. It is then clamped to [2, 256]. Extreme radii and tolerances must
-// stay inside that cap (at most 257 points).
+// ceil(|sweep| / dtheta), then clamped to [2, 256]. Extreme radii and
+// tolerances must stay inside that cap (at most 257 points).
 TEST_CASE(TessellateBulgeStepCountStaysCapped) {
     const double bulges[] = {1e-6, 0.5, 1.0, 1e3, 1e15, -1e15};
     const double chords[] = {1e-3, 1.0, 1e6, 1e7};

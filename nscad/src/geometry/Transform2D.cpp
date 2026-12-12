@@ -127,13 +127,13 @@ Transform2D Transform2D::operator*(const Transform2D& rhs) const noexcept {
 }
 
 Transform2D Transform2D::inverse(bool* ok) const noexcept {
-    const double det = determinant();
-    if (std::abs(det) < policy::DET_EPS) {
+    if (!is_invertible()) {
         if (ok) *ok = false;
         return identity();
     }
 
     if (ok) *ok = true;
+    const double det = determinant();
     const double inv_det = 1.0 / det;
 
     const double a = m_[0], b = m_[1], tx = m_[2];

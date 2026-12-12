@@ -580,6 +580,49 @@ TEST_CASE(Constraint_FixedDistance_SetsALineLengthAndACircleGap) {
     return true;
 }
 
+TEST_CASE(Constraint_FixedDistance_AtGeometricEpsKeepsLength) {
+    ConstraintSolver solver;
+    Constraint c;
+    c.kind = ConstraintKind::FixedDistance;
+    c.distance = 5.0;
+    c.anchor_a = {0.0, 0.0};
+    c.anchor_b = {policy::GEOMETRIC_EPS, 0.0};
+    ASSERT_TRUE(solver.add(c));
+    ASSERT_TRUE(solver.solve());
+    ASSERT_NEAR(solver.constraints()[0].anchor_a.x, 0.0, 1e-9);
+    ASSERT_NEAR(solver.constraints()[0].anchor_b.x, 5.0, 1e-9);
+    ASSERT_NEAR(solver.constraints()[0].anchor_b.y, 0.0, 1e-9);
+
+    solver.clear();
+    c.anchor_b = {std::nextafter(policy::GEOMETRIC_EPS, 1.0), 0.0};
+    ASSERT_TRUE(solver.add(c));
+    ASSERT_TRUE(solver.solve());
+    ASSERT_NEAR(solver.constraints()[0].anchor_b.x, 5.0, 1e-9);
+    ASSERT_NEAR(solver.constraints()[0].anchor_b.y, 0.0, 1e-9);
+    return true;
+}
+
+TEST_CASE(Constraint_FixedDistance_CircleGapAtGeometricEps) {
+    CadDatabase db;
+    const uint64_t a = db.add_circle({0.0, 0.0}, 1.0);
+    const uint64_t b = db.add_circle({policy::GEOMETRIC_EPS, 0.0}, 1.0);
+    ASSERT_TRUE(a > 0 && b > 0);
+
+    Constraint gap;
+    gap.kind = ConstraintKind::FixedDistance;
+    gap.entity_a = a;
+    gap.entity_b = b;
+    gap.distance = 5.0;
+    ASSERT_TRUE(db.add_constraint(gap));
+    ASSERT_TRUE(db.solve_constraints());
+
+    ASSERT_NEAR(db.get_entity(a)->center_pt().x, 0.0, 1e-9);
+    ASSERT_NEAR(db.get_entity(a)->center_pt().y, 0.0, 1e-9);
+    ASSERT_NEAR(db.get_entity(b)->center_pt().x, 5.0, 1e-9);
+    ASSERT_NEAR(db.get_entity(b)->center_pt().y, 0.0, 1e-9);
+    return true;
+}
+
 TEST_CASE(Constraint_SolveRefusesAMissingEntityAndALockedLayer) {
     CadDatabase db;
     const uint64_t line = db.add_line({0.0, 0.0}, {4.0, 3.0});

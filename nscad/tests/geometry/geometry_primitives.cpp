@@ -628,6 +628,19 @@ TEST_CASE(Point_AZeroVectorHasNoDirection) {
     return true;
 }
 
+TEST_CASE(Point_NormalizedAtGeometricEpsIsZero) {
+    const Point2D on{policy::GEOMETRIC_EPS, 0.0};
+    const Point2D unit = on.normalized();
+    ASSERT_NEAR(unit.x, 0.0, 0.0);
+    ASSERT_NEAR(unit.y, 0.0, 0.0);
+
+    const Point2D above{std::nextafter(policy::GEOMETRIC_EPS, 1.0), 0.0};
+    const Point2D dir = above.normalized();
+    ASSERT_NEAR(dir.x, 1.0, 1e-12);
+    ASSERT_NEAR(dir.y, 0.0, 1e-12);
+    return true;
+}
+
 // An empty box does not contain (0, 0). Expanding the box of the
 // line (0, 0)-(10, 0) by an empty box leaves a box 10 long and 0 tall.
 TEST_CASE(Bounds_AnEmptyBoxHoldsNothing) {

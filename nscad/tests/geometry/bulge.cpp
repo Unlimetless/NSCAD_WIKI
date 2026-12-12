@@ -46,9 +46,23 @@ TEST_CASE(Bulge_SagittaAboveDistIsArc) {
     ASSERT_NEAR(arc.midpoint.y, -2e-6, 1e-15);
     ASSERT_NEAR(Geometry::bulge_segment_length(p1, p2, 2e-6), 2.0 + 16.0 / 3.0 * 1e-12, 1e-15);
     ASSERT_NEAR(Geometry::bulge_segment_area(p1, p2, 2e-6), 8.0 / 3.0 * 1e-6 * (1.0 + 8e-13), 1e-19);
-    const std::vector<Point2D> pts = Geometry::tessellate_bulge(p1, p2, 2e-6, 1e-9);
-    ASSERT_EQ(pts.size(), std::size_t{3});
-    ASSERT_NEAR(pts[1].y, -2e-6, 1e-18);
+    const double chord_error = 1e-9;
+    const std::vector<Point2D> pts = Geometry::tessellate_bulge(p1, p2, 2e-6, chord_error);
+    ASSERT_TRUE(pts.size() >= 3);
+    ASSERT_TRUE(pts.size() <= 257);
+    double min_y = pts[0].y;
+    for (const Point2D& p : pts) {
+        if (p.y < min_y) {
+            min_y = p.y;
+        }
+    }
+    // Deepest sample, not pts[1]. With 45 steps the apex is between samples.
+    ASSERT_TRUE(min_y >= -2e-6 - 1e-18);
+    ASSERT_TRUE(min_y <= -2e-6 + chord_error);
+    const double steps = static_cast<double>(pts.size() - 1);
+    const double s = std::sin(std::abs(arc.sweep) / (4.0 * steps));
+    const double step_sagitta = 2.0 * arc.radius * s * s;
+    ASSERT_TRUE(step_sagitta <= chord_error);
     const Bounds2D b = Geometry::arc_segment_bounds(p1, p2, 2e-6);
     ASSERT_NEAR(b.min_pt.y, -2e-6, 1e-18);
     return true;
@@ -216,6 +230,63 @@ TEST_CASE(Bulge_TessellationDefaultIsPolicyChordError) {
     }
     const auto coarse = Geometry::tessellate_bulge(p1, p2, 0.5, 0.1);
     ASSERT_TRUE(coarse.size() < dflt.size());
+    return true;
+}
+
+// Below the 256-step cap, tessellation sagitta stays within the chord error.
+// At the cap (quarter circle, R = 1e8 m) the documented cap applies.
+// Sagitta uses 2*R*sin(delta/4)^2 so a large radius does not cancel.
+TEST_CASE(TessellateBulge_ChordErrorHoldsBelowStepCap) {
+    const double chord_error = policy::TESSELLATION_CHORD_ERROR;
+    auto sagitta = [](double radius, double sweep, std::size_t steps) {
+        const double s = std::sin(sweep / (4.0 * static_cast<double>(steps)));
+        return 2.0 * radius * s * s;
+    };
+
+    {
+        const double radius = 1000.0;
+        const double sweep = PI / 2.0;
+        const double half = radius / std::sqrt(2.0);
+        const Point2D p1{-half, 0.0};
+        const Point2D p2{half, 0.0};
+        const double bulge = std::tan(sweep / 4.0);
+        Point2D center;
+        double got_r = 0.0, a0 = 0.0, a1 = 0.0;
+        ASSERT_TRUE(Geometry::bulge_to_arc(p1, p2, bulge, center, got_r, a0, a1));
+        ASSERT_NEAR(got_r, radius, 1e-6);
+        const auto pts = Geometry::tessellate_bulge(p1, p2, bulge, chord_error);
+        ASSERT_TRUE(pts.size() >= 3);
+        ASSERT_TRUE(pts.size() <= 256);
+        ASSERT_TRUE(sagitta(got_r, sweep, pts.size() - 1) <= chord_error + 1e-9);
+    }
+
+    {
+        const double radius = 1e8;
+        const double sweep = 0.005;
+        const double half = radius * std::sin(sweep / 2.0);
+        const Point2D p1{-half, 0.0};
+        const Point2D p2{half, 0.0};
+        const double bulge = std::tan(sweep / 4.0);
+        Point2D center;
+        double got_r = 0.0, a0 = 0.0, a1 = 0.0;
+        ASSERT_TRUE(Geometry::bulge_to_arc(p1, p2, bulge, center, got_r, a0, a1));
+        ASSERT_NEAR(got_r, radius, 1.0);
+        const auto pts = Geometry::tessellate_bulge(p1, p2, bulge, chord_error);
+        ASSERT_TRUE(pts.size() >= 3);
+        ASSERT_TRUE(pts.size() <= 256);
+        ASSERT_TRUE(sagitta(got_r, sweep, pts.size() - 1) <= chord_error + 1e-9);
+    }
+
+    {
+        const double radius = 1e8;
+        const double sweep = PI / 2.0;
+        const double half = radius / std::sqrt(2.0);
+        const Point2D p1{-half, 0.0};
+        const Point2D p2{half, 0.0};
+        const double bulge = std::tan(sweep / 4.0);
+        const auto pts = Geometry::tessellate_bulge(p1, p2, bulge, chord_error);
+        ASSERT_EQ(pts.size(), std::size_t{257});
+    }
     return true;
 }
 

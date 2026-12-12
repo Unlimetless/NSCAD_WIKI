@@ -160,7 +160,7 @@ bool ConstraintSolver::solve() {
                     return false;
                 }
                 Point2D v = c.anchor_b - c.anchor_a;
-                Point2D u = (v.length_sq() < policy::MIN_LEN_SQ) ? Point2D{1.0, 0.0} : v.normalized();
+                Point2D u = (v.length_sq() <= policy::MIN_LEN_SQ) ? Point2D{1.0, 0.0} : v.normalized();
                 c.anchor_b = c.anchor_a + u * c.distance;
                 break;
             }
@@ -434,7 +434,7 @@ bool ConstraintSolver::solve(CadDatabase& db) {
 
                     if (ent_a->type() == EntityType::Line) {
                         const Point2D v = ent_a->end_pt() - ent_a->start_pt();
-                        const Point2D u = (v.length_sq() < policy::MIN_LEN_SQ) ? Point2D{1.0, 0.0} : v.normalized();
+                        const Point2D u = (v.length_sq() <= policy::MIN_LEN_SQ) ? Point2D{1.0, 0.0} : v.normalized();
                         ent_a->end_pt() = ent_a->start_pt() + u * c.distance;
                         written.insert(c.entity_a);
                         c.anchor_a = ent_a->start_pt();
@@ -446,7 +446,7 @@ bool ConstraintSolver::solve(CadDatabase& db) {
                             return false;
                         }
                         const Point2D v = ent_b->center_pt() - ent_a->center_pt();
-                        const Point2D u = (v.length_sq() < policy::MIN_LEN_SQ) ? Point2D{1.0, 0.0} : v.normalized();
+                        const Point2D u = (v.length_sq() <= policy::MIN_LEN_SQ) ? Point2D{1.0, 0.0} : v.normalized();
                         ent_b->center_pt() = ent_a->center_pt() + u * c.distance;
                         written.insert(c.entity_b);
                         c.anchor_a = ent_a->center_pt();
@@ -454,7 +454,7 @@ bool ConstraintSolver::solve(CadDatabase& db) {
                     }
                 } else {
                     const Point2D v = c.anchor_b - c.anchor_a;
-                    const Point2D u = (v.length_sq() < policy::MIN_LEN_SQ) ? Point2D{1.0, 0.0} : v.normalized();
+                    const Point2D u = (v.length_sq() <= policy::MIN_LEN_SQ) ? Point2D{1.0, 0.0} : v.normalized();
                     c.anchor_b = c.anchor_a + u * c.distance;
                 }
                 break;

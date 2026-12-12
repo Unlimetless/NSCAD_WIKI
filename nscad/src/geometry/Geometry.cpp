@@ -518,7 +518,6 @@ std::vector<Point2D> Geometry::tessellate_bulge(const Point2D& p1, const Point2D
             dtheta = 2.0 * math::acos(cos_half);
         }
     }
-    if (dtheta < policy::MIN_ARC_STEP_RAD) dtheta = policy::MIN_ARC_STEP_RAD;
 
     // Controlled float -> size conversion: a non-finite or
     // unrepresentable step count must not be cast blindly (UB). The maximum

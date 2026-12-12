@@ -3,9 +3,9 @@
 // Public entry points:
 //   Polygon2D::signed_area     - signed area via translation-invariant shoelace
 //   Polygon2D::area            - non-negative area
-//   Polygon2D::is_ccw          - true when signed area is positive
-//   Polygon2D::ensure_ccw      - reverses vertices if signed area is negative
-//   Polygon2D::centroid        - area-weighted centroid (or vertex average if zero-area)
+//   Polygon2D::is_ccw          - true when signed area is above MIN_LEN_SQ
+//   Polygon2D::ensure_ccw      - reverses vertices when signed area is below -MIN_LEN_SQ
+//   Polygon2D::centroid        - area-weighted centroid (or vertex average when abs(area) <= MIN_LEN_SQ)
 //   Polygon2D::perimeter       - closed boundary length
 //   Polygon2D::contains_point  - ray-casting and boundary containment test
 //   Polygon2D::bounds          - axis-aligned bounding box
@@ -76,11 +76,11 @@ double Polygon2D::area() const noexcept {
 }
 
 bool Polygon2D::is_ccw() const noexcept {
-    return signed_area() > policy::GEOMETRIC_EPS;
+    return signed_area() > policy::MIN_LEN_SQ;
 }
 
 void Polygon2D::ensure_ccw() noexcept {
-    if (signed_area() < -policy::GEOMETRIC_EPS) {
+    if (signed_area() < -policy::MIN_LEN_SQ) {
         std::reverse(vertices.begin(), vertices.end());
     }
 }
@@ -94,7 +94,7 @@ Point2D Polygon2D::centroid() const noexcept {
     }
 
     const double sa = signed_area();
-    if (policy::is_zero(sa)) {
+    if (policy::is_zero(sa, policy::MIN_LEN_SQ)) {
         // Degenerate polygon, return vertex average
         Point2D sum{0.0, 0.0};
         for (const auto& v : vertices) {

@@ -98,3 +98,32 @@ TEST_CASE(Polygon_AFlatRingAveragesItsVertices) {
     ASSERT_FALSE(square.contains_point({20.0, 5.0}));
     return true;
 }
+
+TEST_CASE(Polygon_ThinTrapezoidKeepsOrientationAndCentroid) {
+    const double h = 2e-6;
+    Polygon2D trap{{0.0, 0.0}, {0.5, 0.0}, {0.5, h}, {0.25, h}};
+    ASSERT_TRUE(trap.is_ccw());
+    ASSERT_NEAR(trap.signed_area(), 7.5e-7, 1e-18);
+    const Point2D c = trap.centroid();
+    ASSERT_NEAR(c.x, 11.0 / 36.0, 1e-12);
+    ASSERT_NEAR(c.y, 4.0 * h / 9.0, 1e-15);
+
+    trap.ensure_ccw();
+    ASSERT_NEAR(trap.vertices[0].x, 0.0, 0.0);
+    ASSERT_NEAR(trap.vertices[0].y, 0.0, 0.0);
+    ASSERT_NEAR(trap.vertices[1].x, 0.5, 0.0);
+
+    Polygon2D cw{{0.0, 0.0}, {0.25, h}, {0.5, h}, {0.5, 0.0}};
+    ASSERT_FALSE(cw.is_ccw());
+    const Point2D last = cw.vertices.back();
+    cw.ensure_ccw();
+    ASSERT_TRUE(cw.is_ccw());
+    ASSERT_NEAR(cw.vertices[0].x, last.x, 0.0);
+    ASSERT_NEAR(cw.vertices[0].y, last.y, 0.0);
+
+    Polygon2D flat{{0.0, 0.0}, {5.0, 0.0}, {10.0, 0.0}};
+    flat.ensure_ccw();
+    ASSERT_NEAR(flat.vertices[0].x, 0.0, 0.0);
+    ASSERT_NEAR(flat.vertices[2].x, 10.0, 0.0);
+    return true;
+}
