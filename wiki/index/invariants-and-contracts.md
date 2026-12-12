@@ -6,8 +6,8 @@ resource: "nscad/include/nscad/policy.hpp"
 tags: [invariants, contracts, math, tolerances, index]
 authored_by: "setup"
 created: "2026-12-07"
-updated: "2026-12-07"
-source_commit: "8b747d5"
+updated: "2026-12-12"
+source_commit: "9b40265"
 human_approved: false
 ---
 
@@ -21,7 +21,7 @@ Bu tablo, çekirdek üzerinde bir değişiklik yapıldığında sessizce bozulma
 |---|---|---|---|
 | **Koordinat Zarfı (`MAX_COORDINATE`)** | Tüm sonlu koordinatlar `\|x\| <= 1e8`, `\|y\| <= 1e8` aralığında kalır; $10^8$ büyüklüğünde 1 ULP $= 2^{-26} < \text{GEOMETRIC\_EPS}$ (`1e-6`). | `policy::MAX_COORDINATE` (`nscad/include/nscad/policy.hpp:17`) | `nscad/tests/geometry/concave_ortho_real_scale_boolean.cpp`, `nscad/tests/geometry/concave_ortho_real_scale_offset.cpp` |
 | **Asla Yanlış Sonuç Döndürmeme** | Kenar/tekil durumlarda kısmi veya hatalı geometri döndürülmez; boş poligon/liste veya `KernelError` döndürülür. | `polygon_boolean` (`nscad/include/nscad/polygon_boolean.hpp:82`), `offset_rings` (`nscad/include/nscad/offset_rings.hpp:70`) | `nscad/tests/geometry/boolean_regularized_contracts.cpp` |
-| **Deterministik Trigonometri (`<= 1 ULP`)** | Tüm aşkın fonksiyonlar dahili `fdlibm` çekirdeğini kullanır; `sin`/`cos`/`sincos`/`tan` için `\|x\| <= 2^20`, dışı quiet NaN. | `nscad::kernel::math` (`nscad/include/nscad/math.hpp:11-78`), `detail::reduce_large_angle` (`nscad/src/internal/angle_reduce.hpp:18`) | `nscad/tests/test_math_trig.cpp`, `nscad/tests/test_math_inverse.cpp`, `nscad/tests/test_determinism_audit.cpp` |
+| **Deterministik Trigonometri (`<= 1 ULP`)** | Tüm aşkın fonksiyonlar dahili `fdlibm` çekirdeğini kullanır; `sin`/`cos`/`sincos`/`tan` için `\|x\| <= 2^20`, dışı quiet NaN; saklanan büyük açılar `sincos_reduced` ile Payne-Hanek indirgemesinden geçer (`fmod` yok). | `nscad::kernel::math` (`nscad/include/nscad/math.hpp:11-84`), `detail::sincos_reduced` (`nscad/src/math/TrigSinCos.cpp:135`), `detail::reduce_large_angle` (`nscad/src/internal/angle_reduce.hpp:33`) | `nscad/tests/test_math_trig.cpp`, `nscad/tests/test_math_inverse.cpp`, `nscad/tests/test_determinism_audit.cpp` |
 | **FMA Daraltması Kapalı** | Platformlar arası bit-özdeşlik için `-ffp-contract=off` (`/fp:precise`) ve `STDC FP_CONTRACT OFF` uygulanır. | `CMakeLists.txt` (`nscad/CMakeLists.txt:1048`), `TrigSinCos.cpp` (`nscad/src/math/TrigSinCos.cpp:1-5`) | `nscad/tests/test_determinism_corpus.cpp` |
 | **Tam Yönelim & Kesişim (`exact_range_ok`)** | `orient_sign` ve `exact_proper_crossing` tüm sonlu koordinatların `<= MAX_COORDINATE` ve sıfır olmayanların `>= 2^-400` olduğu bölgede tamdır. | `detail::exact::orient_sign` (`nscad/src/internal/exact_orient.hpp:56`), `exact_range_ok` (`nscad/src/internal/exact_orient.hpp:100`) | `nscad/tests/tolerance/boolean_chain_distance.cpp` |
 | **Tek Çakışma Predikatı (`PolygonBoolean`)** | Düğüm birleştirme mesafesi girdi köşelerinden en fazla `GEOMETRIC_EPS` sapar; iki düğüm birbirine `GEOMETRIC_EPS` içinde olamaz. | `polygon_boolean` (`nscad/src/boolean/PolygonBoolean.cpp:87-90`, `nscad/src/boolean/PolygonBoolean.cpp:1835`) | `nscad/tests/boolean/coincidence_predicate_contract.cpp`, `nscad/tests/boolean/eps_boundary_contract.cpp` |

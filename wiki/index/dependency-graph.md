@@ -7,7 +7,7 @@ tags: [index, dependencies, dag]
 authored_by: "build_index.py"
 created: "2026-12-12"
 updated: "2026-12-12"
-source_commit: "9106f00"
+source_commit: "9b40265"
 human_approved: false
 ---
 
@@ -144,7 +144,7 @@ flowchart LR
 | `nscad/include/nscad/policy.hpp` | 41 | `include/kernel.h`, `include/nscad/geometry.hpp`, `include/nscad/transform2d.hpp`, `include/nscad/undo_stack.hpp`, `src/block/Attribute.cpp` *(+36)* |
 | `nscad/include/nscad/entities.hpp` | 32 | `include/kernel.h`, `include/nscad/database.hpp`, `include/nscad/dimensions.hpp`, `include/nscad/grip.hpp`, `include/nscad/leader.hpp` *(+27)* |
 | `nscad/include/nscad/database.hpp` | 24 | `include/kernel.h`, `include/nscad/persistence.hpp`, `src/block/BlockApi.cpp`, `src/block/BlockResolve.cpp`, `src/constraint/Constraint.cpp` *(+19)* |
-| `nscad/include/nscad/math.hpp` | 21 | `include/kernel.h`, `src/block/BlockMath.cpp`, `src/boolean/PolygonBoolean.cpp`, `src/dimension/Dimension.cpp`, `src/edit/EditFillet.cpp` *(+16)* |
+| `nscad/include/nscad/math.hpp` | 22 | `include/kernel.h`, `src/block/BlockMath.cpp`, `src/boolean/PolygonBoolean.cpp`, `src/dimension/Dimension.cpp`, `src/edit/EditFillet.cpp` *(+17)* |
 | `nscad/include/nscad/transaction.hpp` | 10 | `include/kernel.h`, `include/nscad/database.hpp`, `include/nscad/undo_stack.hpp`, `src/block/BlockApi.cpp`, `src/database/CadDatabase.cpp` *(+5)* |
 | `nscad/src/internal/ascii_utils.hpp` | 10 | `src/block/Attribute.cpp`, `src/block/BlockApi.cpp`, `src/database/CadDatabase.cpp`, `src/database/DatabaseLayers.cpp`, `src/database/DatabaseValidation.cpp` *(+5)* |
 | `nscad/src/internal/refint.hpp` | 10 | `src/block/BlockApi.cpp`, `src/constraint/Constraint.cpp`, `src/database/CadDatabase.cpp`, `src/database/DatabaseCrud.cpp`, `src/database/DatabaseValidation.cpp` *(+5)* |
@@ -190,5 +190,7 @@ flowchart LR
 | `nscad/src/internal/semantic_persistence.hpp` | 2 | `src/format/Persistence.cpp`, `src/format/PersistenceEntity.cpp` |
 | `nscad/src/internal/text_angle.hpp` | 2 | `src/dimension/Dimension.cpp`, `src/selection/Selection.cpp` |
 | `nscad/src/internal/tolerance.hpp` | 2 | `src/edit/EditFillet.cpp`, `src/edit/EditTrim.cpp` |
+| `nscad/src/math/TrigPayneHanek.hpp` | 2 | `src/internal/angle_reduce.hpp`, `src/math/TrigSinCos.cpp` |
 | `nscad/include/nscad/version.hpp (generated)` | 1 | `include/nscad/geometry.hpp` |
 | `nscad/src/internal/exact_crossing.hpp` | 1 | `src/boolean/PolygonBoolean.cpp` |
+| `nscad/src/internal/partial_bulge.hpp` | 1 | `src/edit/EditTrim.cpp` |

@@ -7,7 +7,7 @@ tags: [index, math, determinism, exact-predicates]
 authored_by: "build_index.py"
 created: "2026-12-12"
 updated: "2026-12-12"
-source_commit: "9106f00"
+source_commit: "9b40265"
 human_approved: false
 ---
 
@@ -29,16 +29,16 @@ human_approved: false
 - `nscad/src/edit/EditFillet.cpp:83` ([edit](../sources/mod-edit.md)) — `math::sin`: `out_center = corner + (sum / sum.length()) * (radius / math::sin(phi * 0.5));`
 - `nscad/src/edit/EditFillet.cpp:129` ([edit](../sources/mod-edit.md)) — `math::tan`: `const Point2D u = (pa - corner) / radius * math::tan(phi * 0.5);`
 - `nscad/src/edit/EditFillet.cpp:130` ([edit](../sources/mod-edit.md)) — `math::tan`: `const Point2D v = (pb - corner) / radius * math::tan(phi * 0.5);`
-- `nscad/src/edit/EditTrim.cpp:567` ([edit](../sources/mod-edit.md)) — `math::sincos`: `math::sincos(ang_c, sin_c, cos_c);`
-- `nscad/src/edit/EditTrim.cpp:633` ([edit](../sources/mod-edit.md)) — `math::tan`: `return math::tan((f1 - f0) * e.shape.sweep * 0.25);`
-- `nscad/src/geometry/Entity.cpp:92` ([geometry](../sources/mod-geometry.md)) — `math::sincos`: `math::sincos(c, sin_c, cos_c);`
-- `nscad/src/geometry/Entity.cpp:189` ([geometry](../sources/mod-geometry.md)) — `math::sincos`: `math::sincos(phi, ss, cc);`
-- `nscad/src/geometry/Entity.cpp:236` ([geometry](../sources/mod-geometry.md)) — `math::sincos`: `math::sincos(c, sin_c, cos_c);`
+- `nscad/src/edit/EditTrim.cpp:568` ([edit](../sources/mod-edit.md)) — `math::sincos`: `math::sincos(ang_c, sin_c, cos_c);`
+- `nscad/src/geometry/Entity.cpp:94` ([geometry](../sources/mod-geometry.md)) — `math::sincos`: `math::sincos(c, sin_c, cos_c);`
+- `nscad/src/geometry/Entity.cpp:191` ([geometry](../sources/mod-geometry.md)) — `math::sincos`: `math::sincos(phi, ss, cc);`
+- `nscad/src/geometry/Entity.cpp:238` ([geometry](../sources/mod-geometry.md)) — `math::sincos`: `math::sincos(c, sin_c, cos_c);`
 - `nscad/src/geometry/Geometry.cpp:42` ([geometry](../sources/mod-geometry.md)) — `math::sin`: `const double h = math::sin(0.5 * phi);`
 - `nscad/src/geometry/Geometry.cpp:43` ([geometry](../sources/mod-geometry.md)) — `math::sin`: `return mid + t * (r * math::sin(phi)) + n * (s - 2.0 * r * h * h);`
 - `nscad/src/geometry/Geometry.cpp:405` ([geometry](../sources/mod-geometry.md)) — `math::sin`: `double t_minus_sin = t - math::sin(t);`
 - `nscad/src/hatch/HatchEngine.cpp:225` ([hatch](../sources/mod-hatch.md)) — `math::sincos`: `math::sincos(-eff_angle, sin_neg, cos_neg);`
 - `nscad/src/hatch/HatchEngine.cpp:301` ([hatch](../sources/mod-hatch.md)) — `math::sincos`: `math::sincos(eff_angle, sin_back, cos_back);`
+- `nscad/src/internal/partial_bulge.hpp:18` ([internal](../sources/mod-internal.md)) — `math::tan`: `return math::tan((f1 - f0) * sweep * 0.25);`
 - `nscad/src/selection/Selection.cpp:428` ([selection](../sources/mod-selection.md)) — `math::sincos`: `math::sincos(theta, sin_theta, cos_theta);`
 - `nscad/src/snap/SnapEngine.cpp:624` ([snap](../sources/mod-snap.md)) — `math::sincos`: `math::sincos(snapped, s, c);`
 
@@ -107,10 +107,10 @@ human_approved: false
 - `nscad/src/math/Hypot.cpp:99` ([math](../sources/mod-math.md)): `const std::uint64_t exp_bits = static_cast<std::uint64_t>(1023 + k) << 52;`
 - `nscad/src/math/TrigInverse.cpp:173` ([math](../sources/mod-math.md)): `const int ey = static_cast<int>(uy >> 52);`
 - `nscad/src/math/TrigInverse.cpp:174` ([math](../sources/mod-math.md)): `const int ex = static_cast<int>(ux >> 52);`
-- `nscad/src/math/TrigReduce.hpp:70` ([math](../sources/mod-math.md)): `const auto n = static_cast<std::int64_t>(fn);`
-- `nscad/src/polygon/OffsetRings.cpp:378` ([polygon](../sources/mod-polygon.md)): `stats.fail_reason = 20 + static_cast<int>(res.error);`
-- `nscad/src/polygon/OffsetRings.cpp:414` ([polygon](../sources/mod-polygon.md)): `stats.fail_reason = 20 + static_cast<int>(res.error);`
-- *(+6 ek satır `codebase_index.json` içinde)*
+- `nscad/src/math/TrigPayneHanek.hpp:95` ([math](../sources/mod-math.md)): `std::uint64_t bits = (static_cast<std::uint64_t>(exp_unb + 1023) << 52) | frac;`
+- `nscad/src/math/TrigPayneHanek.hpp:134` ([math](../sources/mod-math.md)): `const int exp = static_cast<int>((bits >> 52) & UINT64_C(0x7ff)) - 1023;`
+- `nscad/src/math/TrigPayneHanek.hpp:226` ([math](../sources/mod-math.md)): `return static_cast<int>(q);`
+- *(+10 ek satır `codebase_index.json` içinde)*
 
 ## 5. Tüm Deterministik `math::*` Çağrıları
 
@@ -137,15 +137,15 @@ human_approved: false
 - `nscad/src/dimension/Dimension.cpp:331` ([dimension](../sources/mod-dimension.md)): `double a2 = math::atan2(v2.y, v2.x);`
 - `nscad/src/edit/EditFillet.cpp:132` ([edit](../sources/mod-edit.md)): `const double a1 = math::atan2(pa.y - center.y, pa.x - center.x);`
 - `nscad/src/edit/EditFillet.cpp:133` ([edit](../sources/mod-edit.md)): `const double a2 = math::atan2(pb.y - center.y, pb.x - center.x);`
-- `nscad/src/edit/EditTrim.cpp:200` ([edit](../sources/mod-edit.md)): `math::atan2(p.y - target.center.y, p.x - target.center.x),`
-- `nscad/src/edit/EditTrim.cpp:251` ([edit](../sources/mod-edit.md)): `const double ang = math::atan2(p.y - cutter.center_pt().y, p.x - cutter.center_pt().x);`
-- `nscad/src/edit/EditTrim.cpp:553` ([edit](../sources/mod-edit.md)): `const double ang = math::atan2(pick.y - e.shape.center.y, pick.x - e.shape.center.x);`
-- `nscad/src/edit/EditTrim.cpp:843` ([edit](../sources/mod-edit.md)): `math::atan2(from_center.y, from_center.x)) / TWO_PI;`
-- `nscad/src/edit/EditTrim.cpp:871` ([edit](../sources/mod-edit.md)): `math::atan2(pick.y - ent->center_pt().y, pick.x - ent->center_pt().x),`
+- `nscad/src/edit/EditTrim.cpp:201` ([edit](../sources/mod-edit.md)): `math::atan2(p.y - target.center.y, p.x - target.center.x),`
+- `nscad/src/edit/EditTrim.cpp:252` ([edit](../sources/mod-edit.md)): `const double ang = math::atan2(p.y - cutter.center_pt().y, p.x - cutter.center_pt().x);`
+- `nscad/src/edit/EditTrim.cpp:554` ([edit](../sources/mod-edit.md)): `const double ang = math::atan2(pick.y - e.shape.center.y, pick.x - e.shape.center.x);`
+- `nscad/src/edit/EditTrim.cpp:844` ([edit](../sources/mod-edit.md)): `math::atan2(from_center.y, from_center.x)) / TWO_PI;`
+- `nscad/src/edit/EditTrim.cpp:872` ([edit](../sources/mod-edit.md)): `math::atan2(pick.y - ent->center_pt().y, pick.x - ent->center_pt().x),`
 - `nscad/src/edit/Grip.cpp:379` ([edit](../sources/mod-edit.md)): `const double ang = math::atan2(new_pos.y - ent->center_pt().y, new_pos.x - ent->center_pt().x);`
-- `nscad/src/geometry/Entity.cpp:186` ([geometry](../sources/mod-geometry.md)): `const double phi = math::atan2(major_axis().y, major_axis().x);`
-- `nscad/src/geometry/Entity.cpp:222` ([geometry](../sources/mod-geometry.md)): `const double tx1 = math::atan2(minor_vec.x, major_axis().x);`
-- `nscad/src/geometry/Entity.cpp:224` ([geometry](../sources/mod-geometry.md)): `const double ty1 = math::atan2(minor_vec.y, major_axis().y);`
+- `nscad/src/geometry/Entity.cpp:188` ([geometry](../sources/mod-geometry.md)): `const double phi = math::atan2(major_axis().y, major_axis().x);`
+- `nscad/src/geometry/Entity.cpp:224` ([geometry](../sources/mod-geometry.md)): `const double tx1 = math::atan2(minor_vec.x, major_axis().x);`
+- `nscad/src/geometry/Entity.cpp:226` ([geometry](../sources/mod-geometry.md)): `const double ty1 = math::atan2(minor_vec.y, major_axis().y);`
 - `nscad/src/geometry/Geometry.cpp:197` ([geometry](../sources/mod-geometry.md)): `return math::atan2(to.y - from.y, to.x - from.x);`
 - `nscad/src/geometry/Geometry.cpp:350` ([geometry](../sources/mod-geometry.md)): `arc.start_angle = normalize_angle(math::atan2(p1.y - arc.center.y, p1.x - arc.center.x));`
 - `nscad/src/geometry/Geometry.cpp:477` ([geometry](../sources/mod-geometry.md)): `const double phi = math::atan2(d.dot(f.t), d.dot(f.n));`
@@ -185,46 +185,27 @@ human_approved: false
 - `nscad/src/geometry/Geometry.cpp:43` ([geometry](../sources/mod-geometry.md)): `return mid + t * (r * math::sin(phi)) + n * (s - 2.0 * r * h * h);`
 - `nscad/src/geometry/Geometry.cpp:405` ([geometry](../sources/mod-geometry.md)): `double t_minus_sin = t - math::sin(t);`
 
-### `math::sincos` (31 çağrı)
+### `math::sincos` (12 çağrı)
 
-- `nscad/src/block/BlockMath.cpp:161` ([block](../sources/mod-block.md)): `math::sincos(detail::reduce_large_angle(sub.start_angle()), ss, cs);`
-- `nscad/src/block/BlockMath.cpp:164` ([block](../sources/mod-block.md)): `math::sincos(detail::reduce_large_angle(sub.end_angle()), se, ce);`
-- `nscad/src/block/BlockMath.cpp:235` ([block](../sources/mod-block.md)): `math::sincos(detail::reduce_large_angle(sub.start_angle()), ss, cs);`
-- `nscad/src/block/BlockMath.cpp:238` ([block](../sources/mod-block.md)): `math::sincos(detail::reduce_large_angle(sub.end_angle()), se, ce);`
 - `nscad/src/dimension/Dimension.cpp:342` ([dimension](../sources/mod-dimension.md)): `math::sincos(a1, sin_a1, cos_a1);`
 - `nscad/src/dimension/Dimension.cpp:345` ([dimension](../sources/mod-dimension.md)): `math::sincos(a2, sin_a2, cos_a2);`
 - `nscad/src/dimension/Dimension.cpp:361` ([dimension](../sources/mod-dimension.md)): `math::sincos(mid_ang, sin_mid, cos_mid);`
-- `nscad/src/edit/EditTrim.cpp:567` ([edit](../sources/mod-edit.md)): `math::sincos(ang_c, sin_c, cos_c);`
-- `nscad/src/edit/Grip.cpp:68` ([edit](../sources/mod-edit.md)): `math::sincos(detail::reduce_large_angle(e.start_angle()), s_sin, s_cos);`
-- `nscad/src/edit/Grip.cpp:72` ([edit](../sources/mod-edit.md)): `math::sincos(detail::reduce_large_angle(e.end_angle()), e_sin, e_cos);`
-- `nscad/src/edit/Grip.cpp:80` ([edit](../sources/mod-edit.md)): `math::sincos(detail::reduce_large_angle(mid_ang), m_sin, m_cos);`
-- `nscad/src/geometry/Entity.cpp:72` ([geometry](../sources/mod-geometry.md)): `math::sincos(detail::reduce_large_angle(start_angle()), sin_s, cos_s);`
-- `nscad/src/geometry/Entity.cpp:78` ([geometry](../sources/mod-geometry.md)): `math::sincos(detail::reduce_large_angle(end_angle()), sin_e, cos_e);`
-- `nscad/src/geometry/Entity.cpp:92` ([geometry](../sources/mod-geometry.md)): `math::sincos(c, sin_c, cos_c);`
-- `nscad/src/geometry/Entity.cpp:114` ([geometry](../sources/mod-geometry.md)): `math::sincos(detail::reduce_large_angle(rotation_rad()), sin_r, cos_r);`
-- `nscad/src/geometry/Entity.cpp:189` ([geometry](../sources/mod-geometry.md)): `math::sincos(phi, ss, cc);`
-- `nscad/src/geometry/Entity.cpp:210` ([geometry](../sources/mod-geometry.md)): `math::sincos(detail::reduce_large_angle(start_angle()), sin_s, cos_s);`
-- `nscad/src/geometry/Entity.cpp:213` ([geometry](../sources/mod-geometry.md)): `math::sincos(detail::reduce_large_angle(end_angle()), sin_e, cos_e);`
-- `nscad/src/geometry/Entity.cpp:236` ([geometry](../sources/mod-geometry.md)): `math::sincos(c, sin_c, cos_c);`
-- `nscad/src/geometry/Transform2D.cpp:15` ([geometry](../sources/mod-geometry.md)): `math::sincos(detail::reduce_large_angle(ins.rotation_rad()), s, c);`
-- `nscad/src/geometry/Transform2D.cpp:33` ([geometry](../sources/mod-geometry.md)): `math::sincos(detail::reduce_large_angle(angle_rad), s, c);`
-- `nscad/src/geometry/Transform2D.cpp:41` ([geometry](../sources/mod-geometry.md)): `math::sincos(detail::reduce_large_angle(angle_rad), s, c);`
+- `nscad/src/edit/EditTrim.cpp:568` ([edit](../sources/mod-edit.md)): `math::sincos(ang_c, sin_c, cos_c);`
+- `nscad/src/geometry/Entity.cpp:94` ([geometry](../sources/mod-geometry.md)): `math::sincos(c, sin_c, cos_c);`
+- `nscad/src/geometry/Entity.cpp:191` ([geometry](../sources/mod-geometry.md)): `math::sincos(phi, ss, cc);`
+- `nscad/src/geometry/Entity.cpp:238` ([geometry](../sources/mod-geometry.md)): `math::sincos(c, sin_c, cos_c);`
 - `nscad/src/hatch/HatchEngine.cpp:225` ([hatch](../sources/mod-hatch.md)): `math::sincos(-eff_angle, sin_neg, cos_neg);`
 - `nscad/src/hatch/HatchEngine.cpp:301` ([hatch](../sources/mod-hatch.md)): `math::sincos(eff_angle, sin_back, cos_back);`
+- `nscad/src/math/TrigSinCos.cpp:139` ([math](../sources/mod-math.md)): `math::sincos(a, out_sin, out_cos);`
 - `nscad/src/selection/Selection.cpp:428` ([selection](../sources/mod-selection.md)): `math::sincos(theta, sin_theta, cos_theta);`
-- `nscad/src/snap/SnapEngine.cpp:338` ([snap](../sources/mod-snap.md)): `math::sincos(detail::reduce_large_angle(ent->start_angle()), s_sin, s_cos);`
-- `nscad/src/snap/SnapEngine.cpp:342` ([snap](../sources/mod-snap.md)): `math::sincos(detail::reduce_large_angle(ent->end_angle()), e_sin, e_cos);`
-- `nscad/src/snap/SnapEngine.cpp:355` ([snap](../sources/mod-snap.md)): `math::sincos(detail::reduce_large_angle(mid_ang), m_sin, m_cos);`
-- `nscad/src/snap/SnapEngine.cpp:597` ([snap](../sources/mod-snap.md)): `math::sincos(detail::reduce_large_angle(angle), s, c);`
 - `nscad/src/snap/SnapEngine.cpp:624` ([snap](../sources/mod-snap.md)): `math::sincos(snapped, s, c);`
-- `nscad/src/text/MText.cpp:119` ([text](../sources/mod-text.md)): `math::sincos(detail::reduce_large_angle(mtext.rotation_rad()), s, c);`
 
 ### `math::tan` (4 çağrı)
 
 - `nscad/src/edit/EditFillet.cpp:76` ([edit](../sources/mod-edit.md)): `const double tlen = radius / math::tan(phi * 0.5);`
 - `nscad/src/edit/EditFillet.cpp:129` ([edit](../sources/mod-edit.md)): `const Point2D u = (pa - corner) / radius * math::tan(phi * 0.5);`
 - `nscad/src/edit/EditFillet.cpp:130` ([edit](../sources/mod-edit.md)): `const Point2D v = (pb - corner) / radius * math::tan(phi * 0.5);`
-- `nscad/src/edit/EditTrim.cpp:633` ([edit](../sources/mod-edit.md)): `return math::tan((f1 - f0) * e.shape.sweep * 0.25);`
+- `nscad/src/internal/partial_bulge.hpp:18` ([internal](../sources/mod-internal.md)): `return math::tan((f1 - f0) * sweep * 0.25);`
 
 ## 6. `detail::exact::*` & `reduce_large_angle` Çağrıları
 
@@ -288,29 +269,6 @@ human_approved: false
 
 - `nscad/src/boolean/PolygonBoolean.cpp:684` ([boolean](../sources/mod-boolean.md)): `return proper_crossing(a1, a2, b1, b2, hit);`
 
-### `reduce_large_angle` (20 çağrı)
-
-- `nscad/src/block/BlockMath.cpp:161` ([block](../sources/mod-block.md)): `math::sincos(detail::reduce_large_angle(sub.start_angle()), ss, cs);`
-- `nscad/src/block/BlockMath.cpp:164` ([block](../sources/mod-block.md)): `math::sincos(detail::reduce_large_angle(sub.end_angle()), se, ce);`
-- `nscad/src/block/BlockMath.cpp:235` ([block](../sources/mod-block.md)): `math::sincos(detail::reduce_large_angle(sub.start_angle()), ss, cs);`
-- `nscad/src/block/BlockMath.cpp:238` ([block](../sources/mod-block.md)): `math::sincos(detail::reduce_large_angle(sub.end_angle()), se, ce);`
-- `nscad/src/edit/Grip.cpp:68` ([edit](../sources/mod-edit.md)): `math::sincos(detail::reduce_large_angle(e.start_angle()), s_sin, s_cos);`
-- `nscad/src/edit/Grip.cpp:72` ([edit](../sources/mod-edit.md)): `math::sincos(detail::reduce_large_angle(e.end_angle()), e_sin, e_cos);`
-- `nscad/src/edit/Grip.cpp:80` ([edit](../sources/mod-edit.md)): `math::sincos(detail::reduce_large_angle(mid_ang), m_sin, m_cos);`
-- `nscad/src/geometry/Entity.cpp:72` ([geometry](../sources/mod-geometry.md)): `math::sincos(detail::reduce_large_angle(start_angle()), sin_s, cos_s);`
-- `nscad/src/geometry/Entity.cpp:78` ([geometry](../sources/mod-geometry.md)): `math::sincos(detail::reduce_large_angle(end_angle()), sin_e, cos_e);`
-- `nscad/src/geometry/Entity.cpp:114` ([geometry](../sources/mod-geometry.md)): `math::sincos(detail::reduce_large_angle(rotation_rad()), sin_r, cos_r);`
-- `nscad/src/geometry/Entity.cpp:210` ([geometry](../sources/mod-geometry.md)): `math::sincos(detail::reduce_large_angle(start_angle()), sin_s, cos_s);`
-- `nscad/src/geometry/Entity.cpp:213` ([geometry](../sources/mod-geometry.md)): `math::sincos(detail::reduce_large_angle(end_angle()), sin_e, cos_e);`
-- `nscad/src/geometry/Transform2D.cpp:15` ([geometry](../sources/mod-geometry.md)): `math::sincos(detail::reduce_large_angle(ins.rotation_rad()), s, c);`
-- `nscad/src/geometry/Transform2D.cpp:33` ([geometry](../sources/mod-geometry.md)): `math::sincos(detail::reduce_large_angle(angle_rad), s, c);`
-- `nscad/src/geometry/Transform2D.cpp:41` ([geometry](../sources/mod-geometry.md)): `math::sincos(detail::reduce_large_angle(angle_rad), s, c);`
-- `nscad/src/snap/SnapEngine.cpp:338` ([snap](../sources/mod-snap.md)): `math::sincos(detail::reduce_large_angle(ent->start_angle()), s_sin, s_cos);`
-- `nscad/src/snap/SnapEngine.cpp:342` ([snap](../sources/mod-snap.md)): `math::sincos(detail::reduce_large_angle(ent->end_angle()), e_sin, e_cos);`
-- `nscad/src/snap/SnapEngine.cpp:355` ([snap](../sources/mod-snap.md)): `math::sincos(detail::reduce_large_angle(mid_ang), m_sin, m_cos);`
-- `nscad/src/snap/SnapEngine.cpp:597` ([snap](../sources/mod-snap.md)): `math::sincos(detail::reduce_large_angle(angle), s, c);`
-- `nscad/src/text/MText.cpp:119` ([text](../sources/mod-text.md)): `math::sincos(detail::reduce_large_angle(mtext.rotation_rad()), s, c);`
-
 ### `segments_meet` (3 çağrı)
 
 - `nscad/src/polygon/OffsetRingsCheck.cpp:94` ([polygon](../sources/mod-polygon.md)): `if (segments_meet(p, q, a, b)) {`
@@ -329,7 +287,7 @@ human_approved: false
 - `nscad/src/internal/exact_orient.hpp:71` ([internal](../sources/mod-internal.md)): `two_sum(b.y, -a.y, u[1][0], u[1][1]);`
 - `nscad/src/internal/exact_orient.hpp:72` ([internal](../sources/mod-internal.md)): `two_sum(c.x, -a.x, v[0][0], v[0][1]);`
 - `nscad/src/internal/exact_orient.hpp:73` ([internal](../sources/mod-internal.md)): `two_sum(c.y, -a.y, v[1][0], v[1][1]);`
-- `nscad/src/math/TrigReduce.hpp:83` ([math](../sources/mod-math.md)): `two_sum(t1, -(fn * PIO2_2), t2, e2);`
-- `nscad/src/math/TrigReduce.hpp:88` ([math](../sources/mod-math.md)): `two_sum(t2, -(fn * PIO2_3), t3, e3);`
-- `nscad/src/math/TrigReduce.hpp:92` ([math](../sources/mod-math.md)): `two_sum(t3, tail, r_hi, r_lo);`
+- `nscad/src/math/TrigReduce.hpp:87` ([math](../sources/mod-math.md)): `two_sum(t1, -(fn * PIO2_2), t2, e2);`
+- `nscad/src/math/TrigReduce.hpp:92` ([math](../sources/mod-math.md)): `two_sum(t2, -(fn * PIO2_3), t3, e3);`
+- `nscad/src/math/TrigReduce.hpp:96` ([math](../sources/mod-math.md)): `two_sum(t3, tail, r_hi, r_lo);`
 

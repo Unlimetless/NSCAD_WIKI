@@ -7,7 +7,7 @@ tags: [index, tolerance, policy, math]
 authored_by: "build_index.py"
 created: "2026-12-12"
 updated: "2026-12-12"
-source_commit: "9106f00"
+source_commit: "9b40265"
 human_approved: false
 ---
 
@@ -58,12 +58,12 @@ human_approved: false
 
 | Yardımcı Fonksiyon | Çağrı Sayısı | Örnek Çağrı Yerleri |
 |---|---|---|
-| `detail::param_inside` | 1 | `nscad/src/edit/EditTrim.cpp:900` |
-| `detail::param_before_start` | 1 | `nscad/src/edit/EditTrim.cpp:976` |
-| `detail::param_after_end` | 1 | `nscad/src/edit/EditTrim.cpp:977` |
-| `detail::param_on_segment` | 3 | `nscad/src/edit/EditTrim.cpp:118`, `nscad/src/edit/EditTrim.cpp:221`, `nscad/src/edit/EditTrim.cpp:457` |
-| `detail::same_param` | 2 | `nscad/src/edit/EditTrim.cpp:300`, `nscad/src/edit/EditTrim.cpp:734` |
-| `detail::arc_angle_tol` | 3 | `nscad/src/edit/EditTrim.cpp:138`, `nscad/src/edit/EditTrim.cpp:160`, `nscad/src/edit/EditTrim.cpp:863` |
+| `detail::param_inside` | 1 | `nscad/src/edit/EditTrim.cpp:901` |
+| `detail::param_before_start` | 1 | `nscad/src/edit/EditTrim.cpp:977` |
+| `detail::param_after_end` | 1 | `nscad/src/edit/EditTrim.cpp:978` |
+| `detail::param_on_segment` | 3 | `nscad/src/edit/EditTrim.cpp:119`, `nscad/src/edit/EditTrim.cpp:222`, `nscad/src/edit/EditTrim.cpp:458` |
+| `detail::same_param` | 2 | `nscad/src/edit/EditTrim.cpp:301`, `nscad/src/edit/EditTrim.cpp:735` |
+| `detail::arc_angle_tol` | 3 | `nscad/src/edit/EditTrim.cpp:139`, `nscad/src/edit/EditTrim.cpp:161`, `nscad/src/edit/EditTrim.cpp:864` |
 | `detail::length_reaches` | 2 | `nscad/src/edit/EditFillet.cpp:57`, `nscad/src/edit/EditFillet.cpp:57` |
 
 ## Katman 3 — `policy.hpp` Dışı Yerel Sayısal Eşikler & Hata Sınırları
@@ -71,7 +71,7 @@ human_approved: false
 - `nscad/src/boolean/PolygonBoolean.cpp:650` ([boolean](../sources/mod-boolean.md)): `if (detail::exact::exact_range_ok(a1) && detail::exact::exact_range_ok(a2) &&`
 - `nscad/src/boolean/PolygonBoolean.cpp:651` ([boolean](../sources/mod-boolean.md)): `detail::exact::exact_range_ok(b1) && detail::exact::exact_range_ok(b2)) {`
 - `nscad/src/edit/EditOffset.cpp:99` ([edit](../sources/mod-edit.md)): `64.0 * std::numeric_limits<double>::epsilon() * magnitude);`
-- `nscad/src/internal/angle_reduce.hpp:19` ([internal](../sources/mod-internal.md)): `if (!(std::abs(a) > 1048576.0)) {`
+- `nscad/src/internal/angle_reduce.hpp:34` ([internal](../sources/mod-internal.md)): `if (!(std::abs(a) > 1048576.0)) {`
 - `nscad/src/internal/exact_orient.hpp:57` ([internal](../sources/mod-internal.md)): `const double eps = std::numeric_limits<double>::epsilon() / 2.0;`
 - `nscad/src/internal/exact_orient.hpp:96` ([internal](../sources/mod-internal.md)): `[[nodiscard]] inline bool exact_range_ok(const Point2D& p) noexcept {`
 - `nscad/src/internal/loop_width.hpp:60` ([internal](../sources/mod-internal.md)): `return std::ldexp(std::numeric_limits<double>::epsilon(), std::ilogb(max_abs));`
@@ -170,43 +170,43 @@ human_approved: false
 - `nscad/src/edit/EditOffset.cpp:172` ([edit](../sources/mod-edit.md)) *(niteliksiz/yerel)*: `const bool over = convex && std::abs(distance) > policy::GEOMETRIC_EPS &&`
 - `nscad/src/edit/EditOffset.cpp:209` ([edit](../sources/mod-edit.md)) *(niteliksiz/yerel)*: `if (nrm.length_sq() < policy::GEOMETRIC_EPS) {`
 - `nscad/src/edit/EditOffset.cpp:342` ([edit](../sources/mod-edit.md)) *(niteliksiz/yerel)*: `if (n.length_sq() < policy::GEOMETRIC_EPS) {`
-- `nscad/src/edit/EditTrim.cpp:389` ([edit](../sources/mod-edit.md)) *(niteliksiz/yerel)*: `return s > policy::GEOMETRIC_EPS;`
-- `nscad/src/edit/EditTrim.cpp:407` ([edit](../sources/mod-edit.md)) *(niteliksiz/yerel)*: `if (h.t <= policy::GEOMETRIC_EPS ||`
-- `nscad/src/edit/EditTrim.cpp:408` ([edit](../sources/mod-edit.md)) *(niteliksiz/yerel)*: `(chain.closed && chain.total - h.t <= policy::GEOMETRIC_EPS)) {`
-- `nscad/src/edit/EditTrim.cpp:413` ([edit](../sources/mod-edit.md)) *(niteliksiz/yerel)*: `if (!chain.closed && chain.total - h.t <= policy::GEOMETRIC_EPS) {`
-- `nscad/src/edit/EditTrim.cpp:419` ([edit](../sources/mod-edit.md)) *(niteliksiz/yerel)*: `if (std::abs(h.t - e.s0) <= policy::GEOMETRIC_EPS) {`
-- `nscad/src/edit/EditTrim.cpp:424` ([edit](../sources/mod-edit.md)) *(niteliksiz/yerel)*: `if (std::abs(h.t - e.s1) <= policy::GEOMETRIC_EPS) {`
-- `nscad/src/edit/EditTrim.cpp:435` ([edit](../sources/mod-edit.md)) *(niteliksiz/yerel)*: `return std::abs(p.t - q.t) <= policy::GEOMETRIC_EPS;`
-- `nscad/src/edit/EditTrim.cpp:438` ([edit](../sources/mod-edit.md)) *(niteliksiz/yerel)*: `hits.front().t + total - hits.back().t <= policy::GEOMETRIC_EPS) {`
-- `nscad/src/edit/EditTrim.cpp:443` ([edit](../sources/mod-edit.md)) *(niteliksiz/yerel)*: `return h.t <= policy::GEOMETRIC_EPS || total - h.t <= policy::GEOMETRIC_EPS;`
-- `nscad/src/edit/EditTrim.cpp:453` ([edit](../sources/mod-edit.md)) *(niteliksiz/yerel)*: `if (!(elen > policy::GEOMETRIC_EPS)) continue;`
-- `nscad/src/edit/EditTrim.cpp:458` ([edit](../sources/mod-edit.md)) *(niteliksiz/yerel)*: `} else if (h.t * elen < -policy::GEOMETRIC_EPS ||`
-- `nscad/src/edit/EditTrim.cpp:459` ([edit](../sources/mod-edit.md)) *(niteliksiz/yerel)*: `(h.t - 1.0) * elen > policy::GEOMETRIC_EPS) {`
-- `nscad/src/edit/EditTrim.cpp:489` ([edit](../sources/mod-edit.md)) *(niteliksiz/yerel)*: `if (gap * scale <= policy::GEOMETRIC_EPS) return true;`
-- `nscad/src/edit/EditTrim.cpp:504` ([edit](../sources/mod-edit.md)) *(niteliksiz/yerel)*: `if (before > policy::GEOMETRIC_EPS) {`
-- `nscad/src/edit/EditTrim.cpp:506` ([edit](../sources/mod-edit.md)) *(niteliksiz/yerel)*: `} else if (after > policy::GEOMETRIC_EPS) {`
-- `nscad/src/edit/EditTrim.cpp:530` ([edit](../sources/mod-edit.md)) *(niteliksiz/yerel)*: `if (std::abs(before.t - after.t) * unit <= policy::GEOMETRIC_EPS) return false;`
-- `nscad/src/edit/EditTrim.cpp:533` ([edit](../sources/mod-edit.md)) *(niteliksiz/yerel)*: `if (removed * unit <= policy::GEOMETRIC_EPS) return false;`
-- `nscad/src/edit/EditTrim.cpp:534` ([edit](../sources/mod-edit.md)) *(niteliksiz/yerel)*: `if ((total - removed) * unit <= policy::GEOMETRIC_EPS) return false;`
-- `nscad/src/edit/EditTrim.cpp:590` ([edit](../sources/mod-edit.md)) *(niteliksiz/yerel)*: `if (s_hi - s_lo <= policy::GEOMETRIC_EPS) return local;`
-- `nscad/src/edit/EditTrim.cpp:593` ([edit](../sources/mod-edit.md)) *(niteliksiz/yerel)*: `if (e.s1 - s_lo <= policy::GEOMETRIC_EPS) continue;`
-- `nscad/src/edit/EditTrim.cpp:594` ([edit](../sources/mod-edit.md)) *(niteliksiz/yerel)*: `if (s_hi - e.s1 <= policy::GEOMETRIC_EPS) break;`
-- `nscad/src/edit/EditTrim.cpp:597` ([edit](../sources/mod-edit.md)) *(niteliksiz/yerel)*: `if (local.back().s + policy::GEOMETRIC_EPS < s_hi) local.push_back(Sample{s_hi, p_hi});`
-- `nscad/src/edit/EditTrim.cpp:606` ([edit](../sources/mod-edit.md)) *(niteliksiz/yerel)*: `if (tail.back().p.distance_to(head.front().p) <= policy::GEOMETRIC_EPS) i = 1;`
-- `nscad/src/edit/EditTrim.cpp:630` ([edit](../sources/mod-edit.md)) *(niteliksiz/yerel)*: `if (f0 * elen <= policy::GEOMETRIC_EPS && (1.0 - f1) * elen <= policy::GEOMETRIC_EPS) {`
-- `nscad/src/edit/EditTrim.cpp:648` ([edit](../sources/mod-edit.md)) *(niteliksiz/yerel)*: `if (s1 + policy::GEOMETRIC_EPS < s0) s0 = 0.0;`
-- `nscad/src/edit/EditTrim.cpp:697` ([edit](../sources/mod-edit.md)) *(niteliksiz/yerel)*: `if (s1 - s0 <= policy::GEOMETRIC_EPS) return out;`
-- `nscad/src/edit/EditTrim.cpp:698` ([edit](../sources/mod-edit.md)) *(niteliksiz/yerel)*: `const bool keep_left = s0 > policy::GEOMETRIC_EPS;`
-- `nscad/src/edit/EditTrim.cpp:699` ([edit](../sources/mod-edit.md)) *(niteliksiz/yerel)*: `const bool keep_right = chain.total - s1 > policy::GEOMETRIC_EPS;`
-- `nscad/src/edit/EditTrim.cpp:737` ([edit](../sources/mod-edit.md)) *(niteliksiz/yerel)*: `(hits.front().t + 1.0 - hits.back().t) * circ <= policy::GEOMETRIC_EPS) {`
-- `nscad/src/edit/EditTrim.cpp:758` ([edit](../sources/mod-edit.md)) *(niteliksiz/yerel)*: `if (!(len > policy::GEOMETRIC_EPS)) return cut;`
-- `nscad/src/edit/EditTrim.cpp:766` ([edit](../sources/mod-edit.md)) *(niteliksiz/yerel)*: `if ((cut.s1 - cut.s0) * len <= policy::GEOMETRIC_EPS) return cut;`
-- `nscad/src/edit/EditTrim.cpp:767` ([edit](../sources/mod-edit.md)) *(niteliksiz/yerel)*: `cut.keep_left = cut.s0 * len > policy::GEOMETRIC_EPS;`
-- `nscad/src/edit/EditTrim.cpp:768` ([edit](../sources/mod-edit.md)) *(niteliksiz/yerel)*: `cut.keep_right = (1.0 - cut.s1) * len > policy::GEOMETRIC_EPS;`
-- `nscad/src/edit/EditTrim.cpp:829` ([edit](../sources/mod-edit.md)) *(niteliksiz/yerel)*: `if (from_center.length_sq() <= policy::GEOMETRIC_EPS * policy::GEOMETRIC_EPS) {`
+- `nscad/src/edit/EditTrim.cpp:390` ([edit](../sources/mod-edit.md)) *(niteliksiz/yerel)*: `return s > policy::GEOMETRIC_EPS;`
+- `nscad/src/edit/EditTrim.cpp:408` ([edit](../sources/mod-edit.md)) *(niteliksiz/yerel)*: `if (h.t <= policy::GEOMETRIC_EPS ||`
+- `nscad/src/edit/EditTrim.cpp:409` ([edit](../sources/mod-edit.md)) *(niteliksiz/yerel)*: `(chain.closed && chain.total - h.t <= policy::GEOMETRIC_EPS)) {`
+- `nscad/src/edit/EditTrim.cpp:414` ([edit](../sources/mod-edit.md)) *(niteliksiz/yerel)*: `if (!chain.closed && chain.total - h.t <= policy::GEOMETRIC_EPS) {`
+- `nscad/src/edit/EditTrim.cpp:420` ([edit](../sources/mod-edit.md)) *(niteliksiz/yerel)*: `if (std::abs(h.t - e.s0) <= policy::GEOMETRIC_EPS) {`
+- `nscad/src/edit/EditTrim.cpp:425` ([edit](../sources/mod-edit.md)) *(niteliksiz/yerel)*: `if (std::abs(h.t - e.s1) <= policy::GEOMETRIC_EPS) {`
+- `nscad/src/edit/EditTrim.cpp:436` ([edit](../sources/mod-edit.md)) *(niteliksiz/yerel)*: `return std::abs(p.t - q.t) <= policy::GEOMETRIC_EPS;`
+- `nscad/src/edit/EditTrim.cpp:439` ([edit](../sources/mod-edit.md)) *(niteliksiz/yerel)*: `hits.front().t + total - hits.back().t <= policy::GEOMETRIC_EPS) {`
+- `nscad/src/edit/EditTrim.cpp:444` ([edit](../sources/mod-edit.md)) *(niteliksiz/yerel)*: `return h.t <= policy::GEOMETRIC_EPS || total - h.t <= policy::GEOMETRIC_EPS;`
+- `nscad/src/edit/EditTrim.cpp:454` ([edit](../sources/mod-edit.md)) *(niteliksiz/yerel)*: `if (!(elen > policy::GEOMETRIC_EPS)) continue;`
+- `nscad/src/edit/EditTrim.cpp:459` ([edit](../sources/mod-edit.md)) *(niteliksiz/yerel)*: `} else if (h.t * elen < -policy::GEOMETRIC_EPS ||`
+- `nscad/src/edit/EditTrim.cpp:460` ([edit](../sources/mod-edit.md)) *(niteliksiz/yerel)*: `(h.t - 1.0) * elen > policy::GEOMETRIC_EPS) {`
+- `nscad/src/edit/EditTrim.cpp:490` ([edit](../sources/mod-edit.md)) *(niteliksiz/yerel)*: `if (gap * scale <= policy::GEOMETRIC_EPS) return true;`
+- `nscad/src/edit/EditTrim.cpp:505` ([edit](../sources/mod-edit.md)) *(niteliksiz/yerel)*: `if (before > policy::GEOMETRIC_EPS) {`
+- `nscad/src/edit/EditTrim.cpp:507` ([edit](../sources/mod-edit.md)) *(niteliksiz/yerel)*: `} else if (after > policy::GEOMETRIC_EPS) {`
+- `nscad/src/edit/EditTrim.cpp:531` ([edit](../sources/mod-edit.md)) *(niteliksiz/yerel)*: `if (std::abs(before.t - after.t) * unit <= policy::GEOMETRIC_EPS) return false;`
+- `nscad/src/edit/EditTrim.cpp:534` ([edit](../sources/mod-edit.md)) *(niteliksiz/yerel)*: `if (removed * unit <= policy::GEOMETRIC_EPS) return false;`
+- `nscad/src/edit/EditTrim.cpp:535` ([edit](../sources/mod-edit.md)) *(niteliksiz/yerel)*: `if ((total - removed) * unit <= policy::GEOMETRIC_EPS) return false;`
+- `nscad/src/edit/EditTrim.cpp:591` ([edit](../sources/mod-edit.md)) *(niteliksiz/yerel)*: `if (s_hi - s_lo <= policy::GEOMETRIC_EPS) return local;`
+- `nscad/src/edit/EditTrim.cpp:594` ([edit](../sources/mod-edit.md)) *(niteliksiz/yerel)*: `if (e.s1 - s_lo <= policy::GEOMETRIC_EPS) continue;`
+- `nscad/src/edit/EditTrim.cpp:595` ([edit](../sources/mod-edit.md)) *(niteliksiz/yerel)*: `if (s_hi - e.s1 <= policy::GEOMETRIC_EPS) break;`
+- `nscad/src/edit/EditTrim.cpp:598` ([edit](../sources/mod-edit.md)) *(niteliksiz/yerel)*: `if (local.back().s + policy::GEOMETRIC_EPS < s_hi) local.push_back(Sample{s_hi, p_hi});`
+- `nscad/src/edit/EditTrim.cpp:607` ([edit](../sources/mod-edit.md)) *(niteliksiz/yerel)*: `if (tail.back().p.distance_to(head.front().p) <= policy::GEOMETRIC_EPS) i = 1;`
+- `nscad/src/edit/EditTrim.cpp:631` ([edit](../sources/mod-edit.md)) *(niteliksiz/yerel)*: `if (f0 * elen <= policy::GEOMETRIC_EPS && (1.0 - f1) * elen <= policy::GEOMETRIC_EPS) {`
+- `nscad/src/edit/EditTrim.cpp:649` ([edit](../sources/mod-edit.md)) *(niteliksiz/yerel)*: `if (s1 + policy::GEOMETRIC_EPS < s0) s0 = 0.0;`
+- `nscad/src/edit/EditTrim.cpp:698` ([edit](../sources/mod-edit.md)) *(niteliksiz/yerel)*: `if (s1 - s0 <= policy::GEOMETRIC_EPS) return out;`
+- `nscad/src/edit/EditTrim.cpp:699` ([edit](../sources/mod-edit.md)) *(niteliksiz/yerel)*: `const bool keep_left = s0 > policy::GEOMETRIC_EPS;`
+- `nscad/src/edit/EditTrim.cpp:700` ([edit](../sources/mod-edit.md)) *(niteliksiz/yerel)*: `const bool keep_right = chain.total - s1 > policy::GEOMETRIC_EPS;`
+- `nscad/src/edit/EditTrim.cpp:738` ([edit](../sources/mod-edit.md)) *(niteliksiz/yerel)*: `(hits.front().t + 1.0 - hits.back().t) * circ <= policy::GEOMETRIC_EPS) {`
+- `nscad/src/edit/EditTrim.cpp:759` ([edit](../sources/mod-edit.md)) *(niteliksiz/yerel)*: `if (!(len > policy::GEOMETRIC_EPS)) return cut;`
+- `nscad/src/edit/EditTrim.cpp:767` ([edit](../sources/mod-edit.md)) *(niteliksiz/yerel)*: `if ((cut.s1 - cut.s0) * len <= policy::GEOMETRIC_EPS) return cut;`
+- `nscad/src/edit/EditTrim.cpp:768` ([edit](../sources/mod-edit.md)) *(niteliksiz/yerel)*: `cut.keep_left = cut.s0 * len > policy::GEOMETRIC_EPS;`
+- `nscad/src/edit/EditTrim.cpp:769` ([edit](../sources/mod-edit.md)) *(niteliksiz/yerel)*: `cut.keep_right = (1.0 - cut.s1) * len > policy::GEOMETRIC_EPS;`
+- `nscad/src/edit/EditTrim.cpp:830` ([edit](../sources/mod-edit.md)) *(niteliksiz/yerel)*: `if (from_center.length_sq() <= policy::GEOMETRIC_EPS * policy::GEOMETRIC_EPS) {`
 - `nscad/src/edit/Grip.cpp:417` ([edit](../sources/mod-edit.md)) *(niteliksiz/yerel)*: `if (policy::is_zero(maj_len) || dist <= policy::GEOMETRIC_EPS) {`
 - `nscad/src/edit/Grip.cpp:420` ([edit](../sources/mod-edit.md)) *(niteliksiz/yerel)*: `ent->axis_ratio() = std::clamp(dist / maj_len, policy::GEOMETRIC_EPS, 1.0);`
-- `nscad/src/geometry/Entity.cpp:258` ([geometry](../sources/mod-geometry.md)) *(niteliksiz/yerel)*: `if (len <= policy::GEOMETRIC_EPS || arrow_size() <= policy::GEOMETRIC_EPS) return;`
+- `nscad/src/geometry/Entity.cpp:260` ([geometry](../sources/mod-geometry.md)) *(niteliksiz/yerel)*: `if (len <= policy::GEOMETRIC_EPS || arrow_size() <= policy::GEOMETRIC_EPS) return;`
 - `nscad/src/geometry/Geometry.cpp:133` ([geometry](../sources/mod-geometry.md)) *(niteliksiz/yerel)*: `if (t >= -policy::GEOMETRIC_EPS && t <= 1.0 + policy::GEOMETRIC_EPS &&`
 - `nscad/src/geometry/Geometry.cpp:134` ([geometry](../sources/mod-geometry.md)) *(niteliksiz/yerel)*: `u >= -policy::GEOMETRIC_EPS && u <= 1.0 + policy::GEOMETRIC_EPS) {`
 - `nscad/src/geometry/Geometry.cpp:309` ([geometry](../sources/mod-geometry.md)) *(niteliksiz/yerel)*: `if (sagitta <= policy::GEOMETRIC_EPS) {`
@@ -293,7 +293,7 @@ human_approved: false
 - `nscad/src/edit/EditFillet.cpp:73` ([edit](../sources/mod-edit.md)) *(niteliksiz/yerel)*: `if (phi < policy::ANGLE_EPS || phi > PI - policy::ANGLE_EPS) {`
 - `nscad/src/edit/EditOffset.cpp:98` ([edit](../sources/mod-edit.md)) *(niteliksiz/yerel)*: `const double slack = std::max(policy::ANGLE_EPS,`
 - `nscad/src/geometry/Entity.cpp:63` ([geometry](../sources/mod-geometry.md)) *(niteliksiz/yerel)*: `if (span < policy::ANGLE_EPS) {`
-- `nscad/src/geometry/Entity.cpp:201` ([geometry](../sources/mod-geometry.md)) *(niteliksiz/yerel)*: `if (span < policy::ANGLE_EPS || span >= TWO_PI - policy::ANGLE_EPS) {`
+- `nscad/src/geometry/Entity.cpp:203` ([geometry](../sources/mod-geometry.md)) *(niteliksiz/yerel)*: `if (span < policy::ANGLE_EPS || span >= TWO_PI - policy::ANGLE_EPS) {`
 - `nscad/src/geometry/Geometry.cpp:557` ([geometry](../sources/mod-geometry.md)) *(niteliksiz/yerel)*: `return cur <= span + policy::ANGLE_EPS || cur >= TWO_PI - policy::ANGLE_EPS;`
 - `nscad/src/internal/text_angle.hpp:33` ([internal](../sources/mod-internal.md)) *(niteliksiz/yerel)*: `if (theta > PI * 0.5 + policy::ANGLE_EPS) {`
 - `nscad/src/internal/text_angle.hpp:36` ([internal](../sources/mod-internal.md)) *(niteliksiz/yerel)*: `if (theta <= -PI * 0.5 + policy::ANGLE_EPS) {`
@@ -316,7 +316,7 @@ human_approved: false
 - `nscad/include/nscad/policy.hpp:33` ([policy](../sources/mod-policy.md)) *(niteliksiz/yerel)*: `inline constexpr double PARALLEL_REL_TOL     = 1e-7;   // Scale-aware parallelism relative tolerance`
 - `nscad/src/block/BlockMath.cpp:79` ([block](../sources/mod-block.md)) *(niteliksiz/yerel)*: `std::abs(s1 - s2) <= policy::PARALLEL_REL_TOL * s1;`
 - `nscad/src/block/BlockMath.cpp:99` ([block](../sources/mod-block.md)) *(niteliksiz/yerel)*: `return sv.s1 <= policy::GEOMETRIC_EPS || std::abs(sv.s1 - sv.s2) <= policy::PARALLEL_REL_TOL * sv.s1;`
-- `nscad/src/edit/EditTrim.cpp:111` ([edit](../sources/mod-edit.md)) *(niteliksiz/yerel)*: `if (std::abs(det) <= policy::PARALLEL_REL_TOL * d1.length() * d2.length()) {`
+- `nscad/src/edit/EditTrim.cpp:112` ([edit](../sources/mod-edit.md)) *(niteliksiz/yerel)*: `if (std::abs(det) <= policy::PARALLEL_REL_TOL * d1.length() * d2.length()) {`
 - `nscad/src/geometry/Geometry.cpp:23` ([geometry](../sources/mod-geometry.md)) *(niteliksiz/yerel)*: `inline constexpr double PARALLEL_REL_TOL = policy::PARALLEL_REL_TOL;`
 - `nscad/src/geometry/Geometry.cpp:99` ([geometry](../sources/mod-geometry.md)) *(niteliksiz/yerel)*: `if (std::abs(det) <= PARALLEL_REL_TOL * d1.length() * d2.length()) {`
 - `nscad/src/geometry/Geometry.cpp:125` ([geometry](../sources/mod-geometry.md)) *(niteliksiz/yerel)*: `if (std::abs(det) <= PARALLEL_REL_TOL * d1.length() * d2.length()) {`
@@ -342,8 +342,8 @@ human_approved: false
 - `nscad/src/database/DatabaseValidation.cpp:193` ([database](../sources/mod-database.md)) *(niteliksiz/yerel)*: `if ((p - pts.front()).length_sq() >= policy::MIN_LEN_SQ) {`
 - `nscad/src/edit/EditFillet.cpp:42` ([edit](../sources/mod-edit.md)) *(niteliksiz/yerel)*: `if (u.length_sq() < policy::MIN_LEN_SQ || v.length_sq() < policy::MIN_LEN_SQ) {`
 - `nscad/src/edit/EditOffset.cpp:256` ([edit](../sources/mod-edit.md)) *(niteliksiz/yerel)*: `if (dot <= 0.0 || off.length_sq() < policy::MIN_LEN_SQ) {`
-- `nscad/src/edit/EditTrim.cpp:97` ([edit](../sources/mod-edit.md)) *(niteliksiz/yerel)*: `if (len2 < policy::MIN_LEN_SQ) return 0.0;`
-- `nscad/src/edit/EditTrim.cpp:965` ([edit](../sources/mod-edit.md)) *(niteliksiz/yerel)*: `if ((b - a).length_sq() < policy::MIN_LEN_SQ) {`
+- `nscad/src/edit/EditTrim.cpp:98` ([edit](../sources/mod-edit.md)) *(niteliksiz/yerel)*: `if (len2 < policy::MIN_LEN_SQ) return 0.0;`
+- `nscad/src/edit/EditTrim.cpp:966` ([edit](../sources/mod-edit.md)) *(niteliksiz/yerel)*: `if ((b - a).length_sq() < policy::MIN_LEN_SQ) {`
 - `nscad/src/geometry/Geometry.cpp:570` ([geometry](../sources/mod-geometry.md)) *(niteliksiz/yerel)*: `if (a < policy::MIN_LEN_SQ) return false;`
 - `nscad/src/polygon/Polygon.cpp:79` ([polygon](../sources/mod-polygon.md)) *(niteliksiz/yerel)*: `return signed_area() > policy::MIN_LEN_SQ;`
 - `nscad/src/polygon/Polygon.cpp:83` ([polygon](../sources/mod-polygon.md)) *(niteliksiz/yerel)*: `if (signed_area() < -policy::MIN_LEN_SQ) {`
@@ -360,7 +360,7 @@ human_approved: false
 ### `DET_EPS` (`1e-12`) — 2 referans
 
 - `nscad/include/nscad/policy.hpp:35` ([policy](../sources/mod-policy.md)) *(niteliksiz/yerel)*: `inline constexpr double DET_EPS               = 1e-12;  // Transform determinant singularity threshold`
-- `nscad/include/nscad/transform2d.hpp:104` ([geometry](../sources/mod-geometry.md)) *(niteliksiz/yerel)*: `[[nodiscard]] bool is_invertible(double eps = policy::DET_EPS) const noexcept {`
+- `nscad/include/nscad/transform2d.hpp:108` ([geometry](../sources/mod-geometry.md)) *(niteliksiz/yerel)*: `[[nodiscard]] bool is_invertible(double eps = policy::DET_EPS) const noexcept {`
 
 ### `AREA_EPS` (`1e-5`) — 3 referans
 
@@ -401,8 +401,8 @@ human_approved: false
 
 - `nscad/include/nscad/policy.hpp:45` ([policy](../sources/mod-policy.md)) *(niteliksiz/yerel)*: `inline constexpr double TEXT_WIDTH_FACTOR  = 0.6;   // Monospace glyph width estimate (per height, per byte)`
 - `nscad/src/dimension/Dimension.cpp:887` ([dimension](../sources/mod-dimension.md)) *(niteliksiz/yerel)*: `const double estimated = static_cast<double>(label.size()) * height * policy::TEXT_WIDTH_FACTOR;`
-- `nscad/src/geometry/Entity.cpp:111` ([geometry](../sources/mod-geometry.md)) *(niteliksiz/yerel)*: `const double est_width = static_cast<double>(text_value().size()) * text_height() * policy::TEXT_WIDTH_FACTOR;`
-- `nscad/src/geometry/Entity.cpp:274` ([geometry](../sources/mod-geometry.md)) *(niteliksiz/yerel)*: `h * policy::TEXT_WIDTH_FACTOR;`
+- `nscad/src/geometry/Entity.cpp:113` ([geometry](../sources/mod-geometry.md)) *(niteliksiz/yerel)*: `const double est_width = static_cast<double>(text_value().size()) * text_height() * policy::TEXT_WIDTH_FACTOR;`
+- `nscad/src/geometry/Entity.cpp:276` ([geometry](../sources/mod-geometry.md)) *(niteliksiz/yerel)*: `h * policy::TEXT_WIDTH_FACTOR;`
 - `nscad/src/text/MText.cpp:68` ([text](../sources/mod-text.md)) *(niteliksiz/yerel)*: `const double char_w = height * policy::TEXT_WIDTH_FACTOR;`
 - `nscad/src/text/MText.cpp:125` ([text](../sources/mod-text.md)) *(niteliksiz/yerel)*: `const double line_w = static_cast<double>(lines[i].size()) * step * policy::TEXT_WIDTH_FACTOR;`
 

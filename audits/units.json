@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "source_commit": "9106f00",
+  "source_commit": "9b40265",
   "vertical_units": [
     {
       "id": "policy",
@@ -17,13 +17,14 @@
       "id": "math",
       "archive_dir": "audits/math",
       "card": "wiki/sources/mod-math.md",
-      "status": "PENDING",
+      "status": "AUDITED (9b40265)",
       "focus": "Deterministic <= 1 ULP fdlibm-derived trigonometry, inverse trigonometry, hypot, and large-angle reduction.",
       "files": [
         "nscad/include/nscad/math.hpp",
         "nscad/src/math/Hypot.cpp",
         "nscad/src/math/TrigArc.cpp",
         "nscad/src/math/TrigInverse.cpp",
+        "nscad/src/math/TrigPayneHanek.hpp",
         "nscad/src/math/TrigReduce.hpp",
         "nscad/src/math/TrigSinCos.cpp",
         "nscad/src/math/TrigTan.cpp",
@@ -158,7 +159,8 @@
       "files": [
         "nscad/src/edit/EditTrim.cpp",
         "nscad/src/internal/edit_guards.hpp",
-        "nscad/src/internal/edit_internal.hpp"
+        "nscad/src/internal/edit_internal.hpp",
+        "nscad/src/internal/partial_bulge.hpp"
       ]
     },
     {

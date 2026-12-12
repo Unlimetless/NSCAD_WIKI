@@ -7,7 +7,7 @@ tags: [index, call-graph, ast, blast-radius]
 authored_by: "build_index.py"
 created: "2026-12-12"
 updated: "2026-12-12"
-source_commit: "9106f00"
+source_commit: "9b40265"
 human_approved: false
 ---
 
@@ -32,8 +32,8 @@ human_approved: false
 | `nscad::kernel::detail::to_ascii_upper` | [internal](../sources/mod-internal.md) | `nscad/src/internal/ascii_utils.hpp:21` | 3 | 119 | 149 | hayır |
 | `nscad::kernel::detail::ascii_equals_ci` | [internal](../sources/mod-internal.md) | `nscad/src/internal/ascii_utils.hpp:29` | 27 | 110 | 149 | hayır |
 | `nscad::kernel::nearly_equals` | [geometry](../sources/mod-geometry.md) | `nscad/src/geometry/Point.cpp:11` | 11 | 108 | 185 | hayır |
+| `nscad::kernel::math::detail::quiet_nan` | [math](../sources/mod-math.md) | `nscad/src/math/TrigReduce.hpp:27` | 9 | 108 | 111 | hayır |
 | `nscad::kernel::CadEntity::points` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:275` | 19 | 107 | 151 | hayır |
-| `nscad::kernel::math::detail::quiet_nan` | [math](../sources/mod-math.md) | `nscad/src/math/TrigReduce.hpp:27` | 8 | 106 | 111 | hayır |
 | `nscad::kernel::CadEntity::hatch` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:422` | 16 | 103 | 151 | hayır |
 | `nscad::kernel::CadEntity::one` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:486` | 1 | 100 | 151 | hayır |
 | `nscad::kernel::CadEntity::bulges` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:281` | 10 | 99 | 151 | hayır |

@@ -7,7 +7,7 @@ tags: [module, block, nscad]
 authored_by: "build_index.py"
 created: "2026-12-12"
 updated: "2026-12-12"
-source_commit: "9106f00"
+source_commit: "9b40265"
 human_approved: false
 ---
 
@@ -31,7 +31,7 @@ Blok tanımları, hiyerarşik çözümleme (`BlockResolve`), dönüşüm ve özn
 | `include` | `nscad/include/nscad/attribute.hpp` | 75 | `491306ed9f1ccbdc6ad08eff723fc6331995afb687383bc8754d2fd89be6c2e0` |
 | `src` | `nscad/src/block/Attribute.cpp` | 240 | `fda6ea63160f303fd6219269bd378f97519f753664ce402e8fee72ed15ea3e28` |
 | `src` | `nscad/src/block/BlockApi.cpp` | 410 | `a1847b8e19447ab48f96df4b2d80977cffed7ef6f4af4713fe674cb66111b601` |
-| `src` | `nscad/src/block/BlockMath.cpp` | 306 | `f197eae8f761b4a7086a4efb39c45e0c6b34caef39c9efb341473ca7c1b8f9fb` |
+| `src` | `nscad/src/block/BlockMath.cpp` | 306 | `90a83d950c6fe8ae6209d30a2f41d6649d3ee8f4995de39d41db1a9120b676ba` |
 | `src` | `nscad/src/block/BlockResolve.cpp` | 215 | `62037d30bb98ba088031d0d72190066f5b2f6559fadb3f0bc4d24c98da057349` |
 
 ## Ana İddialar
@@ -46,8 +46,6 @@ Blok tanımları, hiyerarşik çözümleme (`BlockResolve`), dönüşüm ve özn
 - Modül `policy::UNDERFLOW_EPS` sabitini 1 noktada kullanır (örn. `nscad/src/block/BlockMath.cpp:53`).
 - Deterministik `math::atan2` 3 noktada çağrılır (örn. `nscad/src/block/BlockMath.cpp:106`).
 - Deterministik `math::hypot` 3 noktada çağrılır (örn. `nscad/src/block/BlockMath.cpp:64`).
-- Deterministik `math::sincos` 4 noktada çağrılır (örn. `nscad/src/block/BlockMath.cpp:161`).
-- Exact/açı yardımcısı `reduce_large_angle` 4 noktada çağrılır (örn. `nscad/src/block/BlockMath.cpp:161`).
 
 ## Doğrudan AST Test Kapsamı
 

@@ -7,7 +7,7 @@ tags: [entity, geometry, transform2d, core-type]
 authored_by: "build_index.py"
 created: "2026-12-12"
 updated: "2026-12-12"
-source_commit: "9106f00"
+source_commit: "9b40265"
 human_approved: false
 ---
 
@@ -29,16 +29,16 @@ human_approved: false
 - `nscad::kernel::Transform2D::identity` metodu (`nscad/include/nscad/transform2d.hpp:43`) `3` doğrudan çağırana ve `2` doğrudan AST testine sahiptir.
 - `nscad::kernel::Transform2D::translation` metodu (`nscad/include/nscad/transform2d.hpp:47`) `1` doğrudan çağırana ve `7` doğrudan AST testine sahiptir.
 - `nscad::kernel::Transform2D::translation` metodu (`nscad/include/nscad/transform2d.hpp:48`) `2` doğrudan çağırana ve `7` doğrudan AST testine sahiptir.
-- `nscad::kernel::Transform2D::rotation` metodu (`nscad/include/nscad/transform2d.hpp:52`) `1` doğrudan çağırana ve `7` doğrudan AST testine sahiptir.
-- `nscad::kernel::Transform2D::rotation` metodu (`nscad/include/nscad/transform2d.hpp:53`) `0` doğrudan çağırana ve `7` doğrudan AST testine sahiptir.
-- `nscad::kernel::Transform2D::scaling` metodu (`nscad/include/nscad/transform2d.hpp:55`) `0` doğrudan çağırana ve `3` doğrudan AST testine sahiptir.
-- `nscad::kernel::Transform2D::scaling` metodu (`nscad/include/nscad/transform2d.hpp:58`) `2` doğrudan çağırana ve `10` doğrudan AST testine sahiptir.
-- `nscad::kernel::Transform2D::scaling` metodu (`nscad/include/nscad/transform2d.hpp:59`) `0` doğrudan çağırana ve `2` doğrudan AST testine sahiptir.
-- `nscad::kernel::Transform2D::mirror_x` metodu (`nscad/include/nscad/transform2d.hpp:61`) `0` doğrudan çağırana ve `2` doğrudan AST testine sahiptir.
-- `nscad::kernel::Transform2D::mirror_y` metodu (`nscad/include/nscad/transform2d.hpp:62`) `0` doğrudan çağırana ve `1` doğrudan AST testine sahiptir.
-- `nscad::kernel::Transform2D::mirror` metodu (`nscad/include/nscad/transform2d.hpp:63`) `0` doğrudan çağırana ve `2` doğrudan AST testine sahiptir.
-- `nscad::kernel::Transform2D::from_block_insert` metodu (`nscad/include/nscad/transform2d.hpp:74`) `4` doğrudan çağırana ve `1` doğrudan AST testine sahiptir.
-- `nscad::kernel::Transform2D::shear` metodu (`nscad/include/nscad/transform2d.hpp:76`) `0` doğrudan çağırana ve `2` doğrudan AST testine sahiptir.
+- `nscad::kernel::Transform2D::rotation` metodu (`nscad/include/nscad/transform2d.hpp:56`) `1` doğrudan çağırana ve `7` doğrudan AST testine sahiptir.
+- `nscad::kernel::Transform2D::rotation` metodu (`nscad/include/nscad/transform2d.hpp:57`) `0` doğrudan çağırana ve `7` doğrudan AST testine sahiptir.
+- `nscad::kernel::Transform2D::scaling` metodu (`nscad/include/nscad/transform2d.hpp:59`) `0` doğrudan çağırana ve `3` doğrudan AST testine sahiptir.
+- `nscad::kernel::Transform2D::scaling` metodu (`nscad/include/nscad/transform2d.hpp:62`) `2` doğrudan çağırana ve `10` doğrudan AST testine sahiptir.
+- `nscad::kernel::Transform2D::scaling` metodu (`nscad/include/nscad/transform2d.hpp:63`) `0` doğrudan çağırana ve `2` doğrudan AST testine sahiptir.
+- `nscad::kernel::Transform2D::mirror_x` metodu (`nscad/include/nscad/transform2d.hpp:65`) `0` doğrudan çağırana ve `2` doğrudan AST testine sahiptir.
+- `nscad::kernel::Transform2D::mirror_y` metodu (`nscad/include/nscad/transform2d.hpp:66`) `0` doğrudan çağırana ve `1` doğrudan AST testine sahiptir.
+- `nscad::kernel::Transform2D::mirror` metodu (`nscad/include/nscad/transform2d.hpp:67`) `0` doğrudan çağırana ve `2` doğrudan AST testine sahiptir.
+- `nscad::kernel::Transform2D::from_block_insert` metodu (`nscad/include/nscad/transform2d.hpp:78`) `4` doğrudan çağırana ve `1` doğrudan AST testine sahiptir.
+- `nscad::kernel::Transform2D::shear` metodu (`nscad/include/nscad/transform2d.hpp:80`) `0` doğrudan çağırana ve `2` doğrudan AST testine sahiptir.
 
 *(+17 ek metod; tam liste [symbol-index.md](../index/symbol-index.md) içinde.)*
 
@@ -55,4 +55,5 @@ human_approved: false
 
 ## Sentez
 
-- `Transform2D::from_block_insert` ön koşul olarak `valid_entity` ve `add_block` ile doğrulanmış girdi bekler ve kendi içinde ek doğrulama yapmaz (`nscad/include/nscad/transform2d.hpp:71-74`).
+- `Transform2D::from_block_insert` ön koşul olarak `valid_entity` ve `add_block` ile doğrulanmış girdi bekler ve kendi içinde ek doğrulama yapmaz (`nscad/include/nscad/transform2d.hpp:75-78`).
+- `Transform2D::rotation(double angle_rad)` açıyı radyan alır ve `detail::sincos_reduced` çağırır; 90 derecelik dönme `sin_deg` / `cos_deg` yoluna yönlendirilmez, bu nedenle `cos(pi/2)` radyan artığını korur (`nscad/include/nscad/transform2d.hpp:52-56`).

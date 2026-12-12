@@ -7,7 +7,7 @@ tags: [module, snap, nscad]
 authored_by: "build_index.py"
 created: "2026-12-12"
 updated: "2026-12-12"
-source_commit: "9106f00"
+source_commit: "9b40265"
 human_approved: false
 ---
 
@@ -29,7 +29,7 @@ Nesne yakalama (`SnapEngine`), dik/polar/grid ve kesişim çift limiti.
 | Katman | Dosya | Satır | SHA-256 |
 |---|---|---|---|
 | `include` | `nscad/include/nscad/snap_engine.hpp` | 151 | `7122628247e4dd01ba10154b06fbbc7ada6ccd185ad454f29f8d906d35288216` |
-| `src` | `nscad/src/snap/SnapEngine.cpp` | 697 | `beca797f7e243d0eecf1b11cfc7efbaf45f99e654fd48d9540547d0eb15e1295` |
+| `src` | `nscad/src/snap/SnapEngine.cpp` | 697 | `d04e0b48015690279ebe1c12ee95ec1a1a75cc82ecc0ce744f447142e806026f` |
 
 ## Ana İddialar
 
@@ -51,8 +51,7 @@ Nesne yakalama (`SnapEngine`), dik/polar/grid ve kesişim çift limiti.
 - Modül `policy::MIN_LEN_SQ` sabitini 1 noktada kullanır (örn. `nscad/src/snap/SnapEngine.cpp:92`).
 - Deterministik `math::acos` 1 noktada çağrılır (örn. `nscad/src/snap/SnapEngine.cpp:668`).
 - Deterministik `math::atan2` 10 noktada çağrılır (örn. `nscad/src/snap/SnapEngine.cpp:366`).
-- Deterministik `math::sincos` 5 noktada çağrılır (örn. `nscad/src/snap/SnapEngine.cpp:338`).
-- Exact/açı yardımcısı `reduce_large_angle` 4 noktada çağrılır (örn. `nscad/src/snap/SnapEngine.cpp:338`).
+- Deterministik `math::sincos` 1 noktada çağrılır (örn. `nscad/src/snap/SnapEngine.cpp:624`).
 
 ## Doğrudan AST Test Kapsamı
 

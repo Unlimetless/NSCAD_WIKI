@@ -7,7 +7,7 @@ tags: [module, policy, nscad]
 authored_by: "build_index.py"
 created: "2026-12-12"
 updated: "2026-12-12"
-source_commit: "9106f00"
+source_commit: "9b40265"
 human_approved: false
 ---
 
@@ -44,7 +44,7 @@ Merkezi sayısal tolerans sözleşmesi (`policy.hpp`) ve `kernel.h` şemsiye ba�
 - Modül `policy::ANGLE_EPS` sabitini tanımlar (`nscad/include/nscad/policy.hpp:27`); çekirdek genelinde 18 doğrudan kullanım (örn. `nscad/src/block/BlockMath.cpp:193`) ve 1 takma ad (örn. `nscad/include/nscad/geometry.hpp:30`) vardır.
 - Modül `policy::AREA_EPS` sabitini tanımlar (`nscad/include/nscad/policy.hpp:36`); çekirdek genelinde 2 doğrudan kullanım (örn. `nscad/src/selection/SpatialIndex.cpp:141`) vardır.
 - Modül `policy::DENOM_EPS` sabitini tanımlar (`nscad/include/nscad/policy.hpp:37`); çekirdek genelinde 2 doğrudan kullanım (örn. `nscad/src/polygon/PolygonSlice.cpp:78`) vardır.
-- Modül `policy::DET_EPS` sabitini tanımlar (`nscad/include/nscad/policy.hpp:35`); çekirdek genelinde 1 doğrudan kullanım (örn. `nscad/include/nscad/transform2d.hpp:104`) vardır.
+- Modül `policy::DET_EPS` sabitini tanımlar (`nscad/include/nscad/policy.hpp:35`); çekirdek genelinde 1 doğrudan kullanım (örn. `nscad/include/nscad/transform2d.hpp:108`) vardır.
 - Modül `policy::DIM_CHAIN_MERGE_DIST` sabitini tanımlar (`nscad/include/nscad/policy.hpp:49`); çekirdek genelinde 1 doğrudan kullanım (örn. `nscad/src/dimension/Dimension.cpp:771`) vardır.
 - Modül `policy::GEOMETRIC_EPS` sabitini tanımlar (`nscad/include/nscad/policy.hpp:26`); çekirdek genelinde 158 doğrudan kullanım (örn. `nscad/include/nscad/hatch.hpp:160`) ve 1 takma ad (örn. `nscad/include/nscad/geometry.hpp:31`) vardır.
 - Modül `policy::INV_SQRT_2` sabitini tanımlar (`nscad/include/nscad/policy.hpp:41`); çekirdek genelinde 3 doğrudan kullanım (örn. `nscad/src/dimension/Dimension.cpp:159`) vardır.

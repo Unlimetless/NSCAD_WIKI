@@ -1,13 +1,13 @@
 ---
 type: source
 title: "Modül: internal (Internal Kernel Helpers & Exact Predicates)"
-description: "Shewchuk `exact_orient`/`exact_crossing`, ölçekli toleranslar, `angle_reduce` ve iç yardımcılar. (23 dosya, 3178 LOC)."
+description: "Shewchuk `exact_orient`/`exact_crossing`, ölçekli toleranslar, `angle_reduce` ve iç yardımcılar. (24 dosya, 3231 LOC)."
 resource: "nscad/src/internal/"
 tags: [module, internal, nscad]
 authored_by: "build_index.py"
 created: "2026-12-12"
 updated: "2026-12-12"
-source_commit: "9106f00"
+source_commit: "9b40265"
 human_approved: false
 ---
 
@@ -22,13 +22,13 @@ Shewchuk `exact_orient`/`exact_crossing`, ölçekli toleranslar, `angle_reduce` 
 
 ## Dosya & Sembol Envanteri
 
-- **Toplam Dosya**: 23 (`include/`: 0, `src/`: 23), toplam **3178** LOC (`nscad/src/internal/angle_reduce.hpp:1`).
+- **Toplam Dosya**: 24 (`include/`: 0, `src/`: 24), toplam **3231** LOC (`nscad/src/internal/angle_reduce.hpp:1`).
 - **Bağımlı Olduğu Modüller**: [block](mod-block.md), [database](mod-database.md), [geometry](mod-geometry.md), [math](mod-math.md), [policy](mod-policy.md)
 - **Bu Modülü Kullanan Modüller**: [block](mod-block.md), [boolean](mod-boolean.md), [constraint](mod-constraint.md), [database](mod-database.md), [dimension](mod-dimension.md), [edit](mod-edit.md), [format](mod-format.md), [geometry](mod-geometry.md), [hatch](mod-hatch.md), [polygon](mod-polygon.md), [selection](mod-selection.md), [snap](mod-snap.md), [tables](mod-tables.md), [text](mod-text.md), [undo](mod-undo.md)
 
 | Katman | Dosya | Satır | SHA-256 |
 |---|---|---|---|
-| `src` | `nscad/src/internal/angle_reduce.hpp` | 27 | `36c1e01f8ceda86ef19eaf85387169d1f1d07c733539e76ebdf1afea59862129` |
+| `src` | `nscad/src/internal/angle_reduce.hpp` | 57 | `c7a266fec84bd113766fe5e124d5dfd18ab9d77ba0e0915b5e37e3001173b67e` |
 | `src` | `nscad/src/internal/ascii_utils.hpp` | 52 | `c07c412caae48c189fba513120595b98ae93a0775fcead54d9f6cfd209cf7850` |
 | `src` | `nscad/src/internal/attribute_ids.hpp` | 37 | `7d8b4226ee467a07f0df741d90508bc2cf847713e0ec6db9edafd297080e127e` |
 | `src` | `nscad/src/internal/attribute_persistence.hpp` | 55 | `c85e1db1760f85e373e933015d25904fcbeb4acb99189edd8a7facb9fb4bfeaa` |
@@ -42,6 +42,7 @@ Shewchuk `exact_orient`/`exact_crossing`, ölçekli toleranslar, `angle_reduce` 
 | `src` | `nscad/src/internal/loop_width.hpp` | 69 | `b09e7bff77f44e0d9e83e9dcec6aa4265d7d009b840900596ce812d4f39a73aa` |
 | `src` | `nscad/src/internal/name_checks.hpp` | 68 | `6d01c45ea30d430be39aa7a816cb4f85df45bf2ba630f65e664a4c9de5b71eac` |
 | `src` | `nscad/src/internal/offset_construction.hpp` | 50 | `fcfeb0a67e4aa4a778b16109b11c7e3dd69ba0dcd1af1c132e5d806ac16eb317` |
+| `src` | `nscad/src/internal/partial_bulge.hpp` | 23 | `bdece1675b75fd63fd8a806745ec99bf5c798feaadefb0fbcbf134c7698db9d0` |
 | `src` | `nscad/src/internal/persistence_entities.hpp` | 19 | `872d589e7c3a86e7f41fe054c6143cd615e9904ba642334ff9a9055b154f1a2e` |
 | `src` | `nscad/src/internal/polygon_boolean_internal.hpp` | 251 | `7242e57c9c4b542f2f4928ccfa4425dc21d8e44e28e3c3b926ba9ce7b5d4d9c7` |
 | `src` | `nscad/src/internal/polygon_internal.hpp` | 31 | `b1e98078aa1ee559d312abe0b0bc60637338c9c041458a0338f356db5ab9cf46` |
@@ -81,6 +82,7 @@ Shewchuk `exact_orient`/`exact_crossing`, ölçekli toleranslar, `angle_reduce` 
 - Modül `policy::MAX_SEMANTIC_TEXT_BYTES` sabitini 1 noktada kullanır (örn. `nscad/src/internal/semantic_check.hpp:33`).
 - Modül `policy::MAX_SIMPLE_CHECK_VERTICES` sabitini 1 noktada kullanır (örn. `nscad/src/internal/refint.hpp:129`).
 - Deterministik `math::atan2` 1 noktada çağrılır (örn. `nscad/src/internal/polygon_boolean_internal.hpp:212`).
+- Deterministik `math::tan` 1 noktada çağrılır (örn. `nscad/src/internal/partial_bulge.hpp:18`).
 - Exact/açı yardımcısı `grow` 4 noktada çağrılır (örn. `nscad/src/internal/exact_orient.hpp:81`).
 - Exact/açı yardımcısı `on_closed_segment` 4 noktada çağrılır (örn. `nscad/src/internal/exact_orient.hpp:136`).
 - Exact/açı yardımcısı `orient_sign` 8 noktada çağrılır (örn. `nscad/src/internal/exact_crossing.hpp:302`).
@@ -91,6 +93,7 @@ Shewchuk `exact_orient`/`exact_crossing`, ölçekli toleranslar, `angle_reduce` 
 
 - `nscad/tests/atomicity/edit_guards_stretch_grip.cpp`
 - `nscad/tests/boolean/eps_boundary_contract.cpp`
+- `nscad/tests/edit/edit_trim.cpp`
 - `nscad/tests/geometry/boolean_holes.cpp`
 - `nscad/tests/geometry/boolean_regularized_contracts.cpp`
 - `nscad/tests/persistence/json_dom.cpp`

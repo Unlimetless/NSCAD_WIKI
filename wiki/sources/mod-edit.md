@@ -1,13 +1,13 @@
 ---
 type: source
 title: "Modül: edit (CAD Editing (Trim, Offset, Fillet, Grip))"
-description: "`Line`/`Polyline`/`Arc`/`Circle` üzerinde Trim, Extend, Offset, Fillet, Chamfer ve Grip. (5 dosya, 2258 LOC)."
+description: "`Line`/`Polyline`/`Arc`/`Circle` üzerinde Trim, Extend, Offset, Fillet, Chamfer ve Grip. (5 dosya, 2259 LOC)."
 resource: "nscad/include/nscad/grip.hpp"
 tags: [module, edit, nscad]
 authored_by: "build_index.py"
 created: "2026-12-12"
 updated: "2026-12-12"
-source_commit: "9106f00"
+source_commit: "9b40265"
 human_approved: false
 ---
 
@@ -22,7 +22,7 @@ human_approved: false
 
 ## Dosya & Sembol Envanteri
 
-- **Toplam Dosya**: 5 (`include/`: 1, `src/`: 4), toplam **2258** LOC (`nscad/include/nscad/grip.hpp:1`).
+- **Toplam Dosya**: 5 (`include/`: 1, `src/`: 4), toplam **2259** LOC (`nscad/include/nscad/grip.hpp:1`).
 - **Bağımlı Olduğu Modüller**: [database](mod-database.md), [dimension](mod-dimension.md), [geometry](mod-geometry.md), [internal](mod-internal.md), [math](mod-math.md), [policy](mod-policy.md), [polygon](mod-polygon.md), [undo](mod-undo.md)
 - **Bu Modülü Kullanan Modüller**: [database](mod-database.md), [selection](mod-selection.md), [snap](mod-snap.md)
 
@@ -31,21 +31,21 @@ human_approved: false
 | `include` | `nscad/include/nscad/grip.hpp` | 83 | `3ac8f4e22b62668907b90d7583003d4a05b9a47bc05004e8303c2b5244d62284` |
 | `src` | `nscad/src/edit/EditFillet.cpp` | 236 | `bab700b9bfb7f63df3d760adf346e8b98cfa962b2237e9e442534386cae7e5c2` |
 | `src` | `nscad/src/edit/EditOffset.cpp` | 396 | `dadf9e54c2fb79cc9b65f79b0985aff94bd6092fba876e4891b1767fcd84b25a` |
-| `src` | `nscad/src/edit/EditTrim.cpp` | 1002 | `8d84f23983513678a4c9660e9f8967b7d438b9d10ffe0376593f409cfc3a3dd3` |
-| `src` | `nscad/src/edit/Grip.cpp` | 541 | `26f53703299c8d259caa0f6f8e30fe4ed8409a1383d3728b7f45f6b6c1905c7f` |
+| `src` | `nscad/src/edit/EditTrim.cpp` | 1003 | `9e0a6e328cc6c5b63852778a4bdcc2276fdec3a803d60b1694527bf63a8ac4d7` |
+| `src` | `nscad/src/edit/Grip.cpp` | 541 | `770d8cef77e175c23f35d676a9805e8437f3d20ad887ef1e7c4d0e6540c92834` |
 
 ## Ana İddialar
 
-- `struct` `nscad::kernel::(anon)::Bracket` tipi bu modülde tanımlıdır (`nscad/src/edit/EditTrim.cpp:342`).
-- `struct` `nscad::kernel::(anon)::Chain` tipi bu modülde tanımlıdır (`nscad/src/edit/EditTrim.cpp:331`).
-- `struct` `nscad::kernel::(anon)::ChainEdge` tipi bu modülde tanımlıdır (`nscad/src/edit/EditTrim.cpp:321`).
-- `struct` `nscad::kernel::(anon)::Hit` tipi bu modülde tanımlıdır (`nscad/src/edit/EditTrim.cpp:88`).
-- `struct` `nscad::kernel::(anon)::OpenCut` tipi bu modülde tanımlıdır (`nscad/src/edit/EditTrim.cpp:746`).
+- `struct` `nscad::kernel::(anon)::Bracket` tipi bu modülde tanımlıdır (`nscad/src/edit/EditTrim.cpp:343`).
+- `struct` `nscad::kernel::(anon)::Chain` tipi bu modülde tanımlıdır (`nscad/src/edit/EditTrim.cpp:332`).
+- `struct` `nscad::kernel::(anon)::ChainEdge` tipi bu modülde tanımlıdır (`nscad/src/edit/EditTrim.cpp:322`).
+- `struct` `nscad::kernel::(anon)::Hit` tipi bu modülde tanımlıdır (`nscad/src/edit/EditTrim.cpp:89`).
+- `struct` `nscad::kernel::(anon)::OpenCut` tipi bu modülde tanımlıdır (`nscad/src/edit/EditTrim.cpp:747`).
 - `struct` `nscad::kernel::(anon)::OpenEdge` tipi bu modülde tanımlıdır (`nscad/src/edit/EditOffset.cpp:124`).
 - `struct` `nscad::kernel::(anon)::OpenJoin` tipi bu modülde tanımlıdır (`nscad/src/edit/EditOffset.cpp:134`).
-- `struct` `nscad::kernel::(anon)::Query` tipi bu modülde tanımlıdır (`nscad/src/edit/EditTrim.cpp:171`).
-- `struct` `nscad::kernel::(anon)::Sample` tipi bu modülde tanımlıdır (`nscad/src/edit/EditTrim.cpp:357`).
-- `struct` `nscad::kernel::(anon)::Written` tipi bu modülde tanımlıdır (`nscad/src/edit/EditTrim.cpp:349`).
+- `struct` `nscad::kernel::(anon)::Query` tipi bu modülde tanımlıdır (`nscad/src/edit/EditTrim.cpp:172`).
+- `struct` `nscad::kernel::(anon)::Sample` tipi bu modülde tanımlıdır (`nscad/src/edit/EditTrim.cpp:358`).
+- `struct` `nscad::kernel::(anon)::Written` tipi bu modülde tanımlıdır (`nscad/src/edit/EditTrim.cpp:350`).
 - `struct` `nscad::kernel::GripPoint` tipi bu modülde tanımlıdır (`nscad/include/nscad/grip.hpp:42`).
 - `enum` `nscad::kernel::GripRole` tipi bu modülde tanımlıdır (`nscad/include/nscad/grip.hpp:16`).
 - `enum` `nscad::kernel::StretchResult` tipi bu modülde tanımlıdır (`nscad/include/nscad/grip.hpp:50`).
@@ -55,13 +55,12 @@ human_approved: false
 - Modül `policy::GEOMETRIC_EPS` sabitini 40 noktada kullanır (örn. `nscad/src/edit/EditOffset.cpp:43`).
 - Modül `policy::MAX_COORDINATE` sabitini 1 noktada kullanır (örn. `nscad/src/edit/Grip.cpp:283`).
 - Modül `policy::MIN_LEN_SQ` sabitini 4 noktada kullanır (örn. `nscad/src/edit/EditFillet.cpp:42`).
-- Modül `policy::PARALLEL_REL_TOL` sabitini 1 noktada kullanır (örn. `nscad/src/edit/EditTrim.cpp:111`).
+- Modül `policy::PARALLEL_REL_TOL` sabitini 1 noktada kullanır (örn. `nscad/src/edit/EditTrim.cpp:112`).
 - Deterministik `math::acos` 1 noktada çağrılır (örn. `nscad/src/edit/EditFillet.cpp:71`).
 - Deterministik `math::atan2` 8 noktada çağrılır (örn. `nscad/src/edit/EditFillet.cpp:132`).
 - Deterministik `math::sin` 1 noktada çağrılır (örn. `nscad/src/edit/EditFillet.cpp:83`).
-- Deterministik `math::sincos` 4 noktada çağrılır (örn. `nscad/src/edit/EditTrim.cpp:567`).
-- Deterministik `math::tan` 4 noktada çağrılır (örn. `nscad/src/edit/EditFillet.cpp:76`).
-- Exact/açı yardımcısı `reduce_large_angle` 3 noktada çağrılır (örn. `nscad/src/edit/Grip.cpp:68`).
+- Deterministik `math::sincos` 1 noktada çağrılır (örn. `nscad/src/edit/EditTrim.cpp:568`).
+- Deterministik `math::tan` 3 noktada çağrılır (örn. `nscad/src/edit/EditFillet.cpp:76`).
 
 ## Doğrudan AST Test Kapsamı
 

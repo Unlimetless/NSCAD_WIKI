@@ -7,7 +7,7 @@ tags: [module, text, nscad]
 authored_by: "build_index.py"
 created: "2026-12-12"
 updated: "2026-12-12"
-source_commit: "9106f00"
+source_commit: "9b40265"
 human_approved: false
 ---
 
@@ -31,7 +31,7 @@ Ok/çizgi/not (`Leader`) ve çok satırlı metin sarmalama (`MText`).
 | `include` | `nscad/include/nscad/leader.hpp` | 22 | `5ff9686bc818e0c691dc103f5cad13cbc1d096887d244feec459bf7f8c92736a` |
 | `include` | `nscad/include/nscad/mtext.hpp` | 27 | `444ca212dea6137717248e4e445bf65c877b37facaa0901be440edbca1d52f3c` |
 | `src` | `nscad/src/text/Leader.cpp` | 88 | `144bfe821b30be7e2e5e1f01db65f4f367bcf8bd0775a75ec3cff9f2390b02c8` |
-| `src` | `nscad/src/text/MText.cpp` | 148 | `dbd5c52870923b098f1e902ca517988895500691fa504e64c72d2bf47a778eac` |
+| `src` | `nscad/src/text/MText.cpp` | 148 | `0a40396a7812640a0d178e9d40c6cccabffcf390c8cba8a21bb6f59e0054b6d7` |
 
 ## Ana İddialar
 
@@ -44,8 +44,6 @@ Ok/çizgi/not (`Leader`) ve çok satırlı metin sarmalama (`MText`).
 - Modül `policy::GEOMETRIC_EPS` sabitini 4 noktada kullanır (örn. `nscad/src/text/Leader.cpp:20`).
 - Modül `policy::TEXT_WIDTH_FACTOR` sabitini 2 noktada kullanır (örn. `nscad/src/text/MText.cpp:68`).
 - Deterministik `math::atan2` 1 noktada çağrılır (örn. `nscad/src/text/Leader.cpp:51`).
-- Deterministik `math::sincos` 1 noktada çağrılır (örn. `nscad/src/text/MText.cpp:119`).
-- Exact/açı yardımcısı `reduce_large_angle` 1 noktada çağrılır (örn. `nscad/src/text/MText.cpp:119`).
 
 ## Doğrudan AST Test Kapsamı
 

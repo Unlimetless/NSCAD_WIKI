@@ -7,7 +7,7 @@
 - **Backlog:** [backlog.md](backlog.md) rows `ACT-MATH-001` (`:46`), `ACT-MATH-002` (`:47`), `ACT-MATH-003` (`:48`), `ACT-MATH-004` (`:49`), `ACT-MATH-005` (`:50`), `ACT-MATH-006` (`:51`), `ACT-MATH-007` (`:52`), `ACT-MATH-008` (`:53`), `ACT-MATH-009` (`:54`). No `mod-math` row is deferred.
 - **Module Card:** [mod-math.md](../wiki/sources/mod-math.md) (`source_commit: 9106f00`)
 - **Index:** `python3 scripts/query_index.py` on `wiki/_generated/codebase_index.json` at `source_commit 9106f00`. Static AST is a lower bound. Out-of-line definitions often report `callers=[]` while the header declaration holds the callers.
-- **Plan Status:** `APPROVED` (owner approved 2026-12-12; Phase 4 not yet applied to `nscad/`)
+- **Plan Status:** `COMPLETED (9b40265)` (applied to local twin `NSCAD_WIKI/nscad/` by `uygulayici`, verified via `ctest` 10/10 + `kernel_tests` 1732/1732 + `build_index.py` + `lint_wiki.py --strict`)
 
 Approved scope is Option A for `ACT-MATH-001/002/003/006/007`: delete the `std::fmod` branch, reduce large finite angles with a source-bundled Payne-Hanek `pi/2` remainder (`<= 1 ULP` on the sine and cosine that callers consume), and point every `reduce_large_angle` + `sincos` call at that path. `ACT-MATH-004` revises one comment. `ACT-MATH-005` documents the existing radian-versus-degree split and does not retarget 90-degree rotations. `ACT-MATH-008` guards `partial_bulge`. `ACT-MATH-009` extends the trig sweep.
 
