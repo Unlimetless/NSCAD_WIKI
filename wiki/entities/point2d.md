@@ -7,7 +7,7 @@ tags: [entity, geometry, point2d, core-type]
 authored_by: "build_index.py"
 created: "2026-12-13"
 updated: "2026-12-13"
-source_commit: "3a57002"
+source_commit: "0730f1e"
 human_approved: false
 ---
 
@@ -29,16 +29,18 @@ human_approved: false
 - `nscad::kernel::Point2D::operator-` metodu (`nscad/include/nscad/geometry.hpp:299`) `3` doğrudan çağırana ve `1` doğrudan AST testine sahiptir.
 - `nscad::kernel::Point2D::operator*` metodu (`nscad/include/nscad/geometry.hpp:300`) `45` doğrudan çağırana ve `5` doğrudan AST testine sahiptir.
 - `nscad::kernel::Point2D::operator/` metodu (`nscad/include/nscad/geometry.hpp:302`) `18` doğrudan çağırana ve `3` doğrudan AST testine sahiptir.
-- `nscad::kernel::Point2D::operator+=` metodu (`nscad/include/nscad/geometry.hpp:310`) `3` doğrudan çağırana ve `0` doğrudan AST testine sahiptir.
-- `nscad::kernel::Point2D::operator-=` metodu (`nscad/include/nscad/geometry.hpp:311`) `0` doğrudan çağırana ve `0` doğrudan AST testine sahiptir.
-- `nscad::kernel::Point2D::operator*=` metodu (`nscad/include/nscad/geometry.hpp:312`) `0` doğrudan çağırana ve `0` doğrudan AST testine sahiptir.
-- `nscad::kernel::Point2D::operator/=` metodu (`nscad/include/nscad/geometry.hpp:313`) `0` doğrudan çağırana ve `0` doğrudan AST testine sahiptir.
-- `nscad::kernel::Point2D::dot` metodu (`nscad/include/nscad/geometry.hpp:322`) `30` doğrudan çağırana ve `4` doğrudan AST testine sahiptir.
-- `nscad::kernel::Point2D::cross` metodu (`nscad/include/nscad/geometry.hpp:323`) `21` doğrudan çağırana ve `7` doğrudan AST testine sahiptir.
-- `nscad::kernel::Point2D::length_sq` metodu (`nscad/include/nscad/geometry.hpp:324`) `19` doğrudan çağırana ve `1` doğrudan AST testine sahiptir.
-- `nscad::kernel::Point2D::length` metodu (`nscad/include/nscad/geometry.hpp:325`) `42` doğrudan çağırana ve `9` doğrudan AST testine sahiptir.
-- `nscad::kernel::Point2D::exact_equal` metodu (`nscad/include/nscad/geometry.hpp:331`) `7` doğrudan çağırana ve `18` doğrudan AST testine sahiptir.
-- `nscad::kernel::Point2D::perpendicular` metodu (`nscad/include/nscad/geometry.hpp:344`) `2` doğrudan çağırana ve `1` doğrudan AST testine sahiptir.
+- `nscad::kernel::Point2D::operator+=` metodu (`nscad/include/nscad/geometry.hpp:306`) `3` doğrudan çağırana ve `0` doğrudan AST testine sahiptir.
+- `nscad::kernel::Point2D::operator-=` metodu (`nscad/include/nscad/geometry.hpp:307`) `0` doğrudan çağırana ve `0` doğrudan AST testine sahiptir.
+- `nscad::kernel::Point2D::operator*=` metodu (`nscad/include/nscad/geometry.hpp:308`) `0` doğrudan çağırana ve `0` doğrudan AST testine sahiptir.
+- `nscad::kernel::Point2D::operator/=` metodu (`nscad/include/nscad/geometry.hpp:309`) `0` doğrudan çağırana ve `1` doğrudan AST testine sahiptir.
+- `nscad::kernel::Point2D::dot` metodu (`nscad/include/nscad/geometry.hpp:316`) `30` doğrudan çağırana ve `4` doğrudan AST testine sahiptir.
+- `nscad::kernel::Point2D::cross` metodu (`nscad/include/nscad/geometry.hpp:317`) `21` doğrudan çağırana ve `7` doğrudan AST testine sahiptir.
+- `nscad::kernel::Point2D::length_sq` metodu (`nscad/include/nscad/geometry.hpp:318`) `19` doğrudan çağırana ve `1` doğrudan AST testine sahiptir.
+- `nscad::kernel::Point2D::length` metodu (`nscad/include/nscad/geometry.hpp:319`) `42` doğrudan çağırana ve `9` doğrudan AST testine sahiptir.
+- `nscad::kernel::Point2D::exact_equal` metodu (`nscad/include/nscad/geometry.hpp:325`) `7` doğrudan çağırana ve `18` doğrudan AST testine sahiptir.
+- `nscad::kernel::Point2D::perpendicular` metodu (`nscad/include/nscad/geometry.hpp:339`) `2` doğrudan çağırana ve `1` doğrudan AST testine sahiptir.
+
+*(+1 ek metod; tam liste [symbol-index.md](../index/symbol-index.md) içinde.)*
 
 ## Kullanan Modüller
 
@@ -53,4 +55,8 @@ human_approved: false
 
 ## Sentez
 
-- `Point2D`, `operator==` yerine `-Wfloat-equal` uyarısını yerel olarak bastıran `exact_equal` ile toleranslı `nearly_equals` metodlarını ayırır (`nscad/include/nscad/geometry.hpp:327-342`); `-Wfloat-equal` derleme uyarısı etkinleştirilmiştir (`nscad/CMakeLists.txt:53`).
+- `Point2D` separates bit-exact `exact_equal` from tolerance `nearly_equals` instead of `operator==` under `-Wfloat-equal` (`nscad/include/nscad/geometry.hpp:325-336`, `nscad/CMakeLists.txt:53`).
+- `operator/` and `operator/=` share `constexpr is_zero_divisor` (`s <= 0.0 && s >= 0.0`) and return `{+0,+0}` only for `+0` and `-0` divisors; `NaN` and `+/-Inf` divisors use IEEE division on both (`nscad/include/nscad/geometry.hpp:301-314`, `nscad/include/nscad/geometry.hpp:347-349`).
+- `nearly_equals` rejects a non-finite tolerance or coordinate before the epsilon compare (`nscad/src/geometry/Point.cpp:12-20`).
+- `normalized()` returns `{NaN,NaN}` when `length()` is non-finite; `{+0,+0}` stays only for finite `policy::is_zero(length())` (`nscad/src/geometry/Point.cpp:23-32`, `nscad/include/nscad/geometry.hpp:337-338`).
+- Regression cases: `Point_DivideZeroSentinelAndIeeeSiblings`, `Point_NearlyEqualsRejectsNonFinite`, `Point_NormalizedNonFiniteLengthIsNaN` (`nscad/tests/geometry/geometry_primitives.cpp:704`, `:783`, `:807`).

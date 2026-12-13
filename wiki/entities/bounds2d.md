@@ -1,13 +1,13 @@
 ---
 type: entity
 title: "Varlık: Bounds2D"
-description: "nscad::kernel::Bounds2D (struct): 7 çekirdek modülünde referanslanan çapraz modül C++ tipi (nscad/include/nscad/geometry.hpp:363)."
+description: "nscad::kernel::Bounds2D (struct): 7 çekirdek modülünde referanslanan çapraz modül C++ tipi (nscad/include/nscad/geometry.hpp:366)."
 resource: "nscad/include/nscad/geometry.hpp"
 tags: [entity, geometry, bounds2d, core-type]
 authored_by: "build_index.py"
 created: "2026-12-13"
 updated: "2026-12-13"
-source_commit: "3a57002"
+source_commit: "0730f1e"
 human_approved: false
 ---
 
@@ -18,19 +18,19 @@ human_approved: false
 
 ## Özet
 
-`nscad::kernel::Bounds2D` (`struct`), `nscad/include/nscad/geometry.hpp:363` konumunda tanımlanan ve `7` çekirdek modülü tarafından referanslanan bir C++ varlığıdır.
+`nscad::kernel::Bounds2D` (`struct`), `nscad/include/nscad/geometry.hpp:366` konumunda tanımlanan ve `7` çekirdek modülü tarafından referanslanan bir C++ varlığıdır.
 
 ## Ana İddialar
 
-- `nscad::kernel::Bounds2D` (`struct`) tipi `nscad/include/nscad/geometry.hpp:363` konumunda tanımlıdır ve `7` çekirdek modülü tarafından referanslanır.
+- `nscad::kernel::Bounds2D` (`struct`) tipi `nscad/include/nscad/geometry.hpp:366` konumunda tanımlıdır ve `7` çekirdek modülü tarafından referanslanır.
 - Tanım başlığı `nscad/include/nscad/geometry.hpp:1` toplam `56` çekirdek dosyası tarafından `#include` edilir.
-- `nscad::kernel::Bounds2D::Bounds2D` metodu (`nscad/include/nscad/geometry.hpp:368`) `0` doğrudan çağırana ve `0` doğrudan AST testine sahiptir.
-- `nscad::kernel::Bounds2D::is_empty` metodu (`nscad/include/nscad/geometry.hpp:372`) `4` doğrudan çağırana ve `18` doğrudan AST testine sahiptir.
-- `nscad::kernel::Bounds2D::width` metodu (`nscad/include/nscad/geometry.hpp:373`) `0` doğrudan çağırana ve `5` doğrudan AST testine sahiptir.
-- `nscad::kernel::Bounds2D::height` metodu (`nscad/include/nscad/geometry.hpp:374`) `0` doğrudan çağırana ve `5` doğrudan AST testine sahiptir.
-- `nscad::kernel::Bounds2D::area` metodu (`nscad/include/nscad/geometry.hpp:375`) `0` doğrudan çağırana ve `1` doğrudan AST testine sahiptir.
-- `nscad::kernel::Bounds2D::center` metodu (`nscad/include/nscad/geometry.hpp:378`) `0` doğrudan çağırana ve `1` doğrudan AST testine sahiptir.
-- `nscad::kernel::Bounds2D::reset` metodu (`nscad/include/nscad/geometry.hpp:382`) `3` doğrudan çağırana ve `0` doğrudan AST testine sahiptir.
+- `nscad::kernel::Bounds2D::Bounds2D` metodu (`nscad/include/nscad/geometry.hpp:371`) `0` doğrudan çağırana ve `0` doğrudan AST testine sahiptir.
+- `nscad::kernel::Bounds2D::is_empty` metodu (`nscad/include/nscad/geometry.hpp:375`) `4` doğrudan çağırana ve `18` doğrudan AST testine sahiptir.
+- `nscad::kernel::Bounds2D::width` metodu (`nscad/include/nscad/geometry.hpp:376`) `0` doğrudan çağırana ve `5` doğrudan AST testine sahiptir.
+- `nscad::kernel::Bounds2D::height` metodu (`nscad/include/nscad/geometry.hpp:377`) `0` doğrudan çağırana ve `5` doğrudan AST testine sahiptir.
+- `nscad::kernel::Bounds2D::area` metodu (`nscad/include/nscad/geometry.hpp:378`) `0` doğrudan çağırana ve `1` doğrudan AST testine sahiptir.
+- `nscad::kernel::Bounds2D::center` metodu (`nscad/include/nscad/geometry.hpp:381`) `0` doğrudan çağırana ve `1` doğrudan AST testine sahiptir.
+- `nscad::kernel::Bounds2D::reset` metodu (`nscad/include/nscad/geometry.hpp:385`) `3` doğrudan çağırana ve `0` doğrudan AST testine sahiptir.
 
 ## Kullanan Modüller
 
@@ -45,4 +45,6 @@ human_approved: false
 
 ## Sentez
 
-- `Bounds2D::expand` sonlu olmayan (`NaN`/`Inf`) noktaları yok sayar ve kurucu bu durumda boş kutu üretir (`nscad/include/nscad/geometry.hpp:369-370`, `nscad/include/nscad/geometry.hpp:383-384`); `SpatialIndex::insert` ise boş kutuları reddeder (`nscad/include/nscad/spatial_index.hpp:32-36`).
+- The `Bounds2D` constructor and `expand(const Point2D&)` ignore non-finite coordinates or yield an empty box (`nscad/src/geometry/Bounds.cpp:20-30`, `nscad/src/geometry/Bounds.cpp:33-35`; header contract `nscad/include/nscad/geometry.hpp:372-373`, `nscad/include/nscad/geometry.hpp:383-384`).
+- `expand(const Bounds2D&)`, `intersects`, and both `contains` overloads fail closed when any corner is non-finite (`nscad/src/geometry/Bounds.cpp:48-51`, `nscad/src/geometry/Bounds.cpp:63-88`); `SpatialIndex::insert` rejects empty boxes (`nscad/include/nscad/spatial_index.hpp:32-36`).
+- Regression: `Bounds_ExpandNaNBoxIntersectsNothing` (`nscad/tests/input_gate/bounds_non_finite.cpp:71`).

@@ -7,7 +7,7 @@ tags: [index, tolerance, policy, math]
 authored_by: "build_index.py"
 created: "2026-12-13"
 updated: "2026-12-13"
-source_commit: "3a57002"
+source_commit: "0730f1e"
 human_approved: false
 ---
 
@@ -388,8 +388,8 @@ human_approved: false
 
 ### `TESSELLATION_CHORD_ERROR` (`0.01`) — 3 referans
 
-- `nscad/include/nscad/geometry.hpp:510` ([geometry](../sources/mod-geometry.md)) *(niteliksiz/yerel)*: `double max_chord_error = policy::TESSELLATION_CHORD_ERROR);`
-- `nscad/include/nscad/geometry.hpp:526` ([geometry](../sources/mod-geometry.md)) *(niteliksiz/yerel)*: `double max_chord_error = policy::TESSELLATION_CHORD_ERROR) noexcept;`
+- `nscad/include/nscad/geometry.hpp:513` ([geometry](../sources/mod-geometry.md)) *(niteliksiz/yerel)*: `double max_chord_error = policy::TESSELLATION_CHORD_ERROR);`
+- `nscad/include/nscad/geometry.hpp:529` ([geometry](../sources/mod-geometry.md)) *(niteliksiz/yerel)*: `double max_chord_error = policy::TESSELLATION_CHORD_ERROR) noexcept;`
 - `nscad/include/nscad/policy.hpp:48` ([policy](../sources/mod-policy.md)) *(niteliksiz/yerel)*: `inline constexpr double TESSELLATION_CHORD_ERROR = 0.01;`
 
 ### `TEXT_WIDTH_FACTOR` (`0.6`) — 6 referans

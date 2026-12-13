@@ -7,7 +7,7 @@ tags: [index, symbols, ast]
 authored_by: "build_index.py"
 created: "2026-12-13"
 updated: "2026-12-13"
-source_commit: "3a57002"
+source_commit: "0730f1e"
 human_approved: false
 ---
 
@@ -15,7 +15,7 @@ human_approved: false
 
 Üst dizin: [Ana İndeks](../../index.md) | İlgili: [Çağrı Grafiği](call-graph.md), [Envanter](codebase-inventory.md)
 
-> Derleyici: `Apple clang version 21.0.0 (clang-2100.1.1.101)` | Toplam AST tipi: **1975** | Toplam AST fonksiyon/metodu: **5406** (tam makine-okunur katalog: `wiki/_generated/codebase_index.json`).
+> Derleyici: `Apple clang version 21.0.0 (clang-2100.1.1.101)` | Toplam AST tipi: **1979** | Toplam AST fonksiyon/metodu: **5416** (tam makine-okunur katalog: `wiki/_generated/codebase_index.json`).
 
 ## Modül: `block` ([mod-block](../sources/mod-block.md))
 
@@ -447,19 +447,19 @@ human_approved: false
 ### Tipler
 
 - `struct` `nscad::kernel::(anon)::ChordFrame` (`nscad/src/geometry/Geometry.cpp:33`)
-- `struct` `nscad::kernel::Bounds2D` (`nscad/include/nscad/geometry.hpp:363`)
-- `struct` `nscad::kernel::BulgeArc` (`nscad/include/nscad/geometry.hpp:397`)
-- `enum` `nscad::kernel::BulgeKind` (`nscad/include/nscad/geometry.hpp:412`)
-- `struct` `nscad::kernel::Geometry::ClipLineResult` (`nscad/include/nscad/geometry.hpp:437`)
-- `class` `nscad::kernel::Geometry` (`nscad/include/nscad/geometry.hpp:416`)
+- `struct` `nscad::kernel::Bounds2D` (`nscad/include/nscad/geometry.hpp:366`)
+- `struct` `nscad::kernel::BulgeArc` (`nscad/include/nscad/geometry.hpp:400`)
+- `enum` `nscad::kernel::BulgeKind` (`nscad/include/nscad/geometry.hpp:415`)
+- `struct` `nscad::kernel::Geometry::ClipLineResult` (`nscad/include/nscad/geometry.hpp:440`)
+- `class` `nscad::kernel::Geometry` (`nscad/include/nscad/geometry.hpp:419`)
 - `enum` `nscad::kernel::KernelError` (`nscad/include/nscad/geometry.hpp:58`)
 - `struct` `nscad::kernel::Point2D` (`nscad/include/nscad/geometry.hpp:293`)
-- `class` `nscad::kernel::Polygon2D` (`nscad/include/nscad/geometry.hpp:539`)
+- `class` `nscad::kernel::Polygon2D` (`nscad/include/nscad/geometry.hpp:542`)
 - `struct` `nscad::kernel::ResolveBudget` (`nscad/include/nscad/geometry.hpp:44`)
 - `enum` `nscad::kernel::TextHAlign` (`nscad/include/nscad/geometry.hpp:278`)
 - `enum` `nscad::kernel::TextVAlign` (`nscad/include/nscad/geometry.hpp:284`)
 - `class` `nscad::kernel::Transform2D` (`nscad/include/nscad/transform2d.hpp:27`)
-- `struct` `nscad::kernel::Vertex2D` (`nscad/include/nscad/geometry.hpp:350`)
+- `struct` `nscad::kernel::Vertex2D` (`nscad/include/nscad/geometry.hpp:353`)
 
 ### Fonksiyonlar & Metodlar (İlk 60)
 
@@ -477,15 +477,15 @@ human_approved: false
 - `nscad::kernel::Transform2D::Transform2D` (`void () noexcept`) — tanım (`nscad/include/nscad/transform2d.hpp:30`)
 - `nscad::kernel::Transform2D::operator*=` (`Transform2D &(const Transform2D &) noexcept`) — tanım (`nscad/include/nscad/transform2d.hpp:148`)
 - `nscad::kernel::ResolveBudget::try_consume` (`bool (std::size_t) noexcept`) — tanım (`nscad/include/nscad/geometry.hpp:49`)
-- `nscad::kernel::Point2D::operator/=` (`Point2D &(double) noexcept`) — tanım (`nscad/include/nscad/geometry.hpp:313`)
-- `nscad::kernel::Point2D::operator-=` (`Point2D &(const Point2D &) noexcept`) — tanım (`nscad/include/nscad/geometry.hpp:311`)
-- `nscad::kernel::Point2D::operator*=` (`Point2D &(double) noexcept`) — tanım (`nscad/include/nscad/geometry.hpp:312`)
-- `nscad::kernel::Point2D::operator+=` (`Point2D &(const Point2D &) noexcept`) — tanım (`nscad/include/nscad/geometry.hpp:310`)
-- `nscad::kernel::Bounds2D::reset` (`void () noexcept`) — tanım (`nscad/include/nscad/geometry.hpp:382`)
-- `nscad::kernel::expand` (`void (const Point2D &) noexcept`) — tanım (`nscad/src/geometry/Bounds.cpp:24`)
-- `nscad::kernel::expand` (`void (const Bounds2D &) noexcept`) — tanım (`nscad/src/geometry/Bounds.cpp:39`)
-- `nscad::kernel::Bounds2D` (`void (const Point2D &, const Point2D &) noexcept`) — tanım (`nscad/src/geometry/Bounds.cpp:11`)
-- `nscad::kernel::Bounds2D::Bounds2D` (`void () noexcept`) — tanım (`nscad/include/nscad/geometry.hpp:368`)
+- `nscad::kernel::Point2D::operator/=` (`Point2D &(double) noexcept`) — tanım (`nscad/include/nscad/geometry.hpp:309`)
+- `nscad::kernel::Point2D::operator-=` (`Point2D &(const Point2D &) noexcept`) — tanım (`nscad/include/nscad/geometry.hpp:307`)
+- `nscad::kernel::Point2D::operator*=` (`Point2D &(double) noexcept`) — tanım (`nscad/include/nscad/geometry.hpp:308`)
+- `nscad::kernel::Point2D::operator+=` (`Point2D &(const Point2D &) noexcept`) — tanım (`nscad/include/nscad/geometry.hpp:306`)
+- `nscad::kernel::Bounds2D::reset` (`void () noexcept`) — tanım (`nscad/include/nscad/geometry.hpp:385`)
+- `nscad::kernel::expand` (`void (const Point2D &) noexcept`) — tanım (`nscad/src/geometry/Bounds.cpp:33`)
+- `nscad::kernel::expand` (`void (const Bounds2D &) noexcept`) — tanım (`nscad/src/geometry/Bounds.cpp:48`)
+- `nscad::kernel::Bounds2D` (`void (const Point2D &, const Point2D &) noexcept`) — tanım (`nscad/src/geometry/Bounds.cpp:20`)
+- `nscad::kernel::Bounds2D::Bounds2D` (`void () noexcept`) — tanım (`nscad/include/nscad/geometry.hpp:371`)
 - `nscad::kernel::bulge_kind` (`BulgeKind (const Point2D &, const Point2D &, double) noexcept`) — tanım (`nscad/src/geometry/Geometry.cpp:300`)
 - `nscad::kernel::signed_area` (`double (std::span<const Point2D>) noexcept`) — tanım (`nscad/src/geometry/Geometry.cpp:179`)
 - `nscad::kernel::bulge_to_arc` (`bool (const Point2D &, const Point2D &, double, Point2D &, double &, double &, double &) noexcept`) — tanım (`nscad/src/geometry/Geometry.cpp:361`)
@@ -513,17 +513,17 @@ human_approved: false
 - `nscad::kernel::angle` (`double (const Point2D &, const Point2D &) noexcept`) — tanım (`nscad/src/geometry/Geometry.cpp:196`)
 - `nscad::kernel::distance` (`double (const Point2D &, const Point2D &) noexcept`) — tanım (`nscad/src/geometry/Geometry.cpp:58`)
 - `nscad::kernel::bulge_arc` (`bool (const Point2D &, const Point2D &, double, BulgeArc &) noexcept`) — tanım (`nscad/src/geometry/Geometry.cpp:322`)
-- `nscad::kernel::Polygon2D::add_vertex` (`void (const Point2D &)`) — tanım (`nscad/include/nscad/geometry.hpp:553`)
-- `nscad::kernel::Polygon2D::Polygon2D` (`void (std::vector<Point2D>)`) — tanım (`nscad/include/nscad/geometry.hpp:545`)
-- `nscad::kernel::Polygon2D::Polygon2D` (`void (std::initializer_list<Point2D>)`) — tanım (`nscad/include/nscad/geometry.hpp:544`)
-- `nscad::kernel::Polygon2D::Polygon2D` (`void () noexcept`) — tanım (`nscad/include/nscad/geometry.hpp:543`)
-- `nscad::kernel::Polygon2D::operator[]` (`Point2D &(std::size_t) noexcept`) — tanım (`nscad/include/nscad/geometry.hpp:552`)
+- `nscad::kernel::Polygon2D::add_vertex` (`void (const Point2D &)`) — tanım (`nscad/include/nscad/geometry.hpp:556`)
+- `nscad::kernel::Polygon2D::Polygon2D` (`void (std::vector<Point2D>)`) — tanım (`nscad/include/nscad/geometry.hpp:548`)
+- `nscad::kernel::Polygon2D::Polygon2D` (`void (std::initializer_list<Point2D>)`) — tanım (`nscad/include/nscad/geometry.hpp:547`)
+- `nscad::kernel::Polygon2D::Polygon2D` (`void () noexcept`) — tanım (`nscad/include/nscad/geometry.hpp:546`)
+- `nscad::kernel::Polygon2D::operator[]` (`Point2D &(std::size_t) noexcept`) — tanım (`nscad/include/nscad/geometry.hpp:555`)
 - `nscad::kernel::to_string` (`const char *(KernelError) noexcept`) — tanım (`nscad/include/nscad/geometry.hpp:178`)
-- `nscad::kernel::operator*` (`Point2D (double, const Point2D &) noexcept`) — tanım (`nscad/include/nscad/geometry.hpp:357`)
+- `nscad::kernel::operator*` (`Point2D (double, const Point2D &) noexcept`) — tanım (`nscad/include/nscad/geometry.hpp:360`)
 - `nscad::kernel::Transform2D::determinant` (`double () const noexcept`) — tanım (`nscad/include/nscad/transform2d.hpp:107`)
 - `nscad::kernel::is_identity` (`bool (double) const noexcept`) — tanım (`nscad/src/geometry/Transform2D.cpp:167`)
 - `nscad::kernel::Transform2D::is_invertible` (`bool (double) const noexcept`) — tanım (`nscad/include/nscad/transform2d.hpp:114`)
-- *(+93 ek fonksiyon; sorgu için `python3 scripts/query_index.py --symbol ...`)*
+- *(+95 ek fonksiyon; sorgu için `python3 scripts/query_index.py --symbol ...`)*
 
 ## Modül: `hatch` ([mod-hatch](../sources/mod-hatch.md))
 

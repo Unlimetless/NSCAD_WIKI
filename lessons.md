@@ -7,7 +7,7 @@ tags: [lessons, audits, actions, training-corpus]
 authored_by: "phase5-executor"
 created: "2026-12-12"
 updated: "2026-12-13"
-source_commit: "e84897a"
+source_commit: "0730f1e"
 human_approved: false
 ---
 
@@ -24,7 +24,7 @@ Distilled, verified engineering lessons for NSCAD kernel audits and fixes. Two r
 - Only findings verified in `audits/` (verdict.md) and `actions/` (backlog.md, plan-*.md) are recorded. Nothing is inferred. Open items are marked OPEN and are not presented as rules beyond what the evidence supports.
 - IDs are immutable: `LES-<MODULE>-NNN`, never renumbered, never reused. A wrong record is corrected by a new record that names the old ID in its Anti-Pattern field.
 - This file is pure ASCII English (0 non-ASCII bytes), checked by `python3 scripts/lint_wiki.py --strict` (`[lessons-non-ascii]`).
-- Every Source Evidence link must resolve (`[broken-links]`), and every `nscad/<path>:<line>` reference must be in range in the working tree (`[invalid-source-ref]`). nscad line numbers below are those of `nscad/` commit `e84897a`. Historical lines of earlier commits are cited only through the linked audit or plan files.
+- Every Source Evidence link must resolve (`[broken-links]`), and every `nscad/<path>:<line>` reference must be in range in the working tree (`[invalid-source-ref]`). nscad line numbers below are those of `nscad/` commit `0730f1e`. Historical lines of earlier commits are cited only through the linked audit or plan files.
 - ACT-* IDs are backlog IDs from [backlog.md](actions/backlog.md). The numbering of the action table at the end of a verdict.md is local and differs (see LES-POLICY-013).
 - Record format: one H3 per record, `<ID> - <title>`, then fields Category, Anti-Pattern, Verified Rule, Source Evidence, Applies To. Applies To names unit IDs from [units.json](audits/units.json).
 - `## Kernel Design Tree` is a compact, living contract map of cross-unit invariants grounded in `LES-*` records below; Phase 5 updates or revises a branch only when a closed unit adds or supersedes a cross-unit kernel contract.
@@ -39,14 +39,14 @@ Living architectural contracts for the NSCAD CAD kernel. Each branch states an a
   - **1.3 Single Predicate & Boundary Convention:** Pick inclusive/exclusive boundary once and derive sibling predicates from one shared helper; never silently override a requested error bound with a hidden floor or cap (`LES-POLICY-004`, `LES-POLICY-006`).
   - **1.4 Deterministic Trig & Reduction:** Reduce large angles with high-precision `(hi, lo)` remainder pairs, never rounded `fmod(2*pi)`; list every surviving `libm` call as a determinism exception (`LES-MATH-001`, `LES-MATH-002`, `LES-MATH-009`).
 - **2. Failure, Invalid-Input & Non-Finite Channels (`exact-predicates`, `transform2d`)**
-  - **2.1 NaN / Inf Rejection First:** Public gates, ordered equality, matrix equality (`nearly_equals`), and `inverse` reject non-finite inputs (`NaN`, `Inf`) before any numeric comparison or division (`LES-MATH-004`, `LES-INTERNAL-001`, `LES-GEOMETRY-002`, `LES-GEOMETRY-003`).
-  - **2.2 Explicit Failure Signals (No Silent Fallback):** Misuse and degenerate-input paths return `quiet_NaN` (or empty `Bounds2D` when any mapped corner is non-finite) rather than arbitrary finite sentinels or silent mode flips (`LES-INTERNAL-002`, `LES-GEOMETRY-004`).
+  - **2.1 NaN / Inf Rejection First:** Public gates, ordered equality, matrix and point `nearly_equals`, bounds query ops, and `inverse` reject non-finite inputs (`NaN`, `Inf`) before any numeric comparison or division (`LES-MATH-004`, `LES-INTERNAL-001`, `LES-GEOMETRY-002`, `LES-GEOMETRY-003`, `LES-GEOMETRY-006`, `LES-GEOMETRY-007`).
+  - **2.2 Explicit Failure Signals (No Silent Fallback):** Misuse and degenerate-input paths return `quiet_NaN` or fail-closed booleans (or empty `Bounds2D` when any mapped corner is non-finite) rather than arbitrary finite sentinels such as `{+0,+0}` from a NaN divisor or overflow divide (`LES-INTERNAL-002`, `LES-GEOMETRY-004`, `LES-GEOMETRY-005`, `LES-GEOMETRY-008`).
   - **2.3 Preconditions & Checked Conversions:** Every caller of a checked conversion defines its failure behavior; document and debug-assert preconditions instead of widening narrow integer return codes (`LES-POLICY-009`, `LES-INTERNAL-003`).
 - **3. Sibling API Consistency & Zero-Debt Evolution (All Kernel Units)**
-  - **3.1 Sibling Agreement:** Sibling methods on the same type (`validate`, `is_invertible`, `inverse`, `nearly_equals`, `is_identity`) must agree on every valid, boundary, singular, and non-finite input (`LES-POLICY-004`, `LES-GEOMETRY-002`, `LES-GEOMETRY-003`).
+  - **3.1 Sibling Agreement:** Sibling methods on the same type (`validate`, `is_invertible`, `inverse`, `nearly_equals`, `is_identity`, `operator/` and `operator/=`) must agree on every valid, boundary, singular, and non-finite input (`LES-POLICY-004`, `LES-GEOMETRY-002`, `LES-GEOMETRY-003`, `LES-GEOMETRY-005`).
   - **3.2 Whole-Surface Sweeps:** When fixing a predicate or composition pattern, sweep every copy/callsite at once and rewrite tests that pin wrong behavior in the same step (`LES-POLICY-011`, `LES-POLICY-012`, `LES-MATH-003`).
 - **4. Upcoming Kernel Layers (populated as units `#5`..`#44` close)**
-  - **4.1 Primitive & Curve Geometry** (`#5`..`#7`: curves, arcs, polyline, bounds) -- pending
+  - **4.1 Primitive & Curve Geometry** (`#5`..`#7`): divide siblings share one zero-divisor predicate; point `nearly_equals` and bounds `intersects`/`contains` reject non-finite state before tolerance tests; overflow `normalized()` is quiet NaN, not `{+0,+0}` (`LES-GEOMETRY-005`..`008`); analytic curves pending
   - **4.2 Polygon, Offset & Boolean Topology** (`#8`..`#12`) -- pending
   - **4.3 Editing, Snap, Selection & Constraints** (`#13`..`#23`) -- pending
   - **4.4 Document, Annotations, Blocks, Spatial Index & Persistence** (`#24`..`#44`) -- pending
@@ -85,6 +85,10 @@ Living architectural contracts for the NSCAD CAD kernel. Each branch states an a
 | LES-GEOMETRY-002 | API_CONTRACT | Test isfinite(det) before cofactor divide in matrix inverse |
 | LES-GEOMETRY-003 | NUMERIC_POLICY | Matrix nearly_equals must reject non-finite entries before epsilon |
 | LES-GEOMETRY-004 | API_CONTRACT | transform_bounds returns empty when any corner maps non-finitely |
+| LES-GEOMETRY-005 | API_CONTRACT | Point2D divide siblings share is_zero_divisor; only +/-0 yield {+0,+0} |
+| LES-GEOMETRY-006 | NUMERIC_POLICY | Point2D nearly_equals rejects non-finite tolerance and coordinates first |
+| LES-GEOMETRY-007 | API_CONTRACT | Bounds2D query ops fail closed when any corner is non-finite |
+| LES-GEOMETRY-008 | API_CONTRACT | Point2D normalized returns {NaN,NaN} when length is non-finite |
 
 ---
 
@@ -439,4 +443,52 @@ Living architectural contracts for the NSCAD CAD kernel. Each branch states an a
   - [ACT-GEOMETRY-005](actions/backlog.md#L81), [ACT-GEOMETRY-011](actions/backlog.md#L87), FIXED (3a57002)
   - `nscad/src/geometry/Transform2D.cpp:176-191`, test `nscad/tests/geometry/transform2d_basics.cpp:402`
 - **Applies To**: `transform2d`, `entity-bounds`, `block-resolve-math`, `spatial-index`
+
+## Geometry lessons (`geometry-primitives`, closed at 0730f1e)
+
+### LES-GEOMETRY-005 - Point2D divide siblings share is_zero_divisor; only +/-0 yield {+0,+0}
+
+- **Category**: `API_CONTRACT`
+- **Anti-Pattern**: `operator/` returned `{+0,+0}` for NaN and `+/-Inf` divisors via `!(s < 0 || s > 0)`, while `operator/=` used IEEE division for those divisors. Callers could see bit-different quotients and a NaN divisor was collapsed to the origin instead of `{NaN,NaN}` (see LES-POLICY-004, LES-INTERNAL-002).
+- **Verified Rule**: Both operators call one `constexpr` helper `is_zero_divisor(s)` defined as `s <= 0.0 && s >= 0.0`, true only for `+0.0` and `-0.0`. Those divisors return `{+0,+0}` without dividing; every other divisor, including NaN and `+/-Inf`, uses IEEE `x/s` and `y/s` on both operators so results are bit-identical.
+- **Source Evidence**:
+  - [verdict.md item 2](audits/geometry-primitives/3a57002/verdict.md#L486) (GP-1)
+  - [ACT-GEOMETRY-012](actions/backlog.md#L93), [ACT-GEOMETRY-016](actions/backlog.md#L97), FIXED (0730f1e)
+  - [plan-geometry-primitives.md section 3](actions/plan-geometry-primitives.md#L67)
+  - `nscad/include/nscad/geometry.hpp:301-314`, `nscad/include/nscad/geometry.hpp:347-349`, test `nscad/tests/geometry/geometry_primitives.cpp:704`
+- **Applies To**: `geometry-primitives`, `edit-fillet-offset`, `polygon-offset`, `offset-rings`, `x-input-gates-envelope`
+
+### LES-GEOMETRY-006 - Point2D nearly_equals rejects non-finite tolerance and coordinates first
+
+- **Category**: `NUMERIC_POLICY`
+- **Anti-Pattern**: `Point2D::nearly_equals` compared `abs(dx) <= tolerance` with no finiteness guard, so a finite point pair at tolerance `+Inf` was true and a non-finite coordinate could run `Inf - Inf` before the compare (Transform2D already rejected bad `eps` and entries; see LES-GEOMETRY-003).
+- **Verified Rule**: Return false when `tolerance` is not finite or is negative, or when any coordinate of either point is non-finite, then keep the inclusive `abs(delta) <= tolerance` rule for finite inputs.
+- **Source Evidence**:
+  - [verdict.md item 5](audits/geometry-primitives/3a57002/verdict.md#L487) (GP-2)
+  - [ACT-GEOMETRY-013](actions/backlog.md#L94), [ACT-GEOMETRY-017](actions/backlog.md#L98), FIXED (0730f1e)
+  - `nscad/src/geometry/Point.cpp:12-20`, test `nscad/tests/geometry/geometry_primitives.cpp:783`
+- **Applies To**: `geometry-primitives`, `constraint-solver`, `polygon-core-slice`, `x-input-gates-envelope`
+
+### LES-GEOMETRY-007 - Bounds2D query ops fail closed when any corner is non-finite
+
+- **Category**: `API_CONTRACT`
+- **Anti-Pattern**: A box with all-NaN corners had `empty == false`, every separation test failed, and `intersects` returned true against every finite box; `expand(const Bounds2D&)` could copy that poison onto an empty receiver (constructor and `expand(Point)` already refused non-finite input; see LES-GEOMETRY-004 for mapped corners).
+- **Verified Rule**: `corners_finite` requires all four corner coordinates finite. `expand(const Bounds2D&)`, `intersects`, and both `contains` overloads return immediately (no merge, `intersects`/`contains` false) when either operand fails that test. Finite boxes keep the existing `GEOMETRIC_TOLERANCE` separation logic.
+- **Source Evidence**:
+  - [verdict.md item 13](audits/geometry-primitives/3a57002/verdict.md#L488) (GP-3)
+  - [ACT-GEOMETRY-014](actions/backlog.md#L95), [ACT-GEOMETRY-018](actions/backlog.md#L99), FIXED (0730f1e)
+  - `nscad/src/geometry/Bounds.cpp:13-16`, `nscad/src/geometry/Bounds.cpp:48-51`, `nscad/src/geometry/Bounds.cpp:63-88`, test `nscad/tests/input_gate/bounds_non_finite.cpp:71`
+- **Applies To**: `geometry-primitives`, `spatial-index`, `selection`, `entity-bounds`, `x-input-gates-envelope`
+
+### LES-GEOMETRY-008 - Point2D normalized returns {NaN,NaN} when length is non-finite
+
+- **Category**: `API_CONTRACT`
+- **Anti-Pattern**: When `length_sq` overflow made `length()` `+Inf`, `normalized()` divided by `Inf` and returned `{+0,+0}`, conflating component overflow with the `{+0,+0}` short-vector sentinel from `policy::is_zero` (see LES-POLICY-004).
+- **Verified Rule**: After `length()` is computed, if `!std::isfinite(len)` return `{quiet_NaN, quiet_NaN}` before `policy::is_zero(len)`. `{+0,+0}` remains only for finite length inside the `is_zero` branch. In-envelope vectors are unchanged because their length stays finite below overflow.
+- **Source Evidence**:
+  - [verdict.md item 8](audits/geometry-primitives/3a57002/verdict.md#L489) (GP-4, owner decision)
+  - [ACT-GEOMETRY-015](actions/backlog.md#L96), FIXED (0730f1e)
+  - [plan-geometry-primitives.md section 9](actions/plan-geometry-primitives.md#L619)
+  - `nscad/src/geometry/Point.cpp:23-32`, `nscad/include/nscad/geometry.hpp:337-338`, test `nscad/tests/geometry/geometry_primitives.cpp:807`
+- **Applies To**: `geometry-primitives`, `constraint-solver`, `polygon-offset`, `x-input-gates-envelope`
 

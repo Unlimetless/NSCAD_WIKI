@@ -7,7 +7,7 @@ tags: [module, policy, nscad]
 authored_by: "build_index.py"
 created: "2026-12-13"
 updated: "2026-12-13"
-source_commit: "3a57002"
+source_commit: "0730f1e"
 human_approved: false
 ---
 
@@ -70,7 +70,7 @@ Merkezi sayısal tolerans sözleşmesi (`policy.hpp`) ve `kernel.h` şemsiye ba�
 - Modül `policy::MAX_UNDO_BYTES` sabitini tanımlar (`nscad/include/nscad/policy.hpp:95`); çekirdek genelinde 1 doğrudan kullanım (örn. `nscad/include/nscad/undo_stack.hpp:36`) vardır.
 - Modül `policy::MIN_LEN_SQ` sabitini tanımlar (`nscad/include/nscad/policy.hpp:34`); çekirdek genelinde 27 doğrudan kullanım (örn. `nscad/src/constraint/Constraint.cpp:127`) vardır.
 - Modül `policy::PARALLEL_REL_TOL` sabitini tanımlar (`nscad/include/nscad/policy.hpp:33`); çekirdek genelinde 10 doğrudan kullanım (örn. `nscad/src/block/BlockMath.cpp:79`) ve 1 takma ad (örn. `nscad/src/geometry/Geometry.cpp:23`) vardır.
-- Modül `policy::TESSELLATION_CHORD_ERROR` sabitini tanımlar (`nscad/include/nscad/policy.hpp:48`); çekirdek genelinde 2 doğrudan kullanım (örn. `nscad/include/nscad/geometry.hpp:510`) vardır.
+- Modül `policy::TESSELLATION_CHORD_ERROR` sabitini tanımlar (`nscad/include/nscad/policy.hpp:48`); çekirdek genelinde 2 doğrudan kullanım (örn. `nscad/include/nscad/geometry.hpp:513`) vardır.
 - Modül `policy::TEXT_WIDTH_FACTOR` sabitini tanımlar (`nscad/include/nscad/policy.hpp:49`); çekirdek genelinde 5 doğrudan kullanım (örn. `nscad/src/dimension/Dimension.cpp:887`) vardır.
 - Modül `policy::UNDERFLOW_EPS` sabitini tanımlar (`nscad/include/nscad/policy.hpp:43`); çekirdek genelinde 1 doğrudan kullanım (örn. `nscad/src/block/BlockMath.cpp:53`) vardır.
 

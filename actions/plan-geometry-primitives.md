@@ -7,7 +7,7 @@
 - **Backlog:** [backlog.md](backlog.md) rows `ACT-GEOMETRY-012` (`:93`) through `ACT-GEOMETRY-018` (`:99`). All seven are in scope. None stay `OPEN`.
 - **Module Card:** [mod-geometry.md](../wiki/sources/mod-geometry.md)
 - **Index:** `python3 scripts/query_index.py` on `wiki/_generated/codebase_index.json` at `source_commit 3a57002`. Static AST is a lower bound. The tool reports a call on the enclosing function's definition line; call expressions below are the lines read in `nscad/`. Unqualified names also match other overloads; each section names the overload that is in scope.
-- **Plan Status:** `APPROVED` (approved by Ibrahim at the plan gate; nothing modified in `nscad/` yet)
+- **Plan Status:** `COMPLETED (0730f1e)` (applied to local twin `NSCAD_WIKI/nscad/` by owner push, verified via `ctest` 10/10 + `kernel_tests` 1753/1753 + `build_index.py` + `lint_wiki.py --strict`)
 
 Owner decision applied here (autonomous `ACT-GEOMETRY-015`): `Point2D::normalized()` returns `{NaN,NaN}` when `length()` is non-finite, including component overflow. `{+0,+0}` stays reserved for `policy::is_zero(length())` inside the coordinate envelope.
 

@@ -1,13 +1,13 @@
 ---
 type: entity
 title: "Varlık: Polygon2D"
-description: "nscad::kernel::Polygon2D (class): 10 çekirdek modülünde referanslanan çapraz modül C++ tipi (nscad/include/nscad/geometry.hpp:539)."
+description: "nscad::kernel::Polygon2D (class): 10 çekirdek modülünde referanslanan çapraz modül C++ tipi (nscad/include/nscad/geometry.hpp:542)."
 resource: "nscad/include/nscad/geometry.hpp"
 tags: [entity, geometry, polygon2d, core-type]
 authored_by: "build_index.py"
 created: "2026-12-13"
 updated: "2026-12-13"
-source_commit: "3a57002"
+source_commit: "0730f1e"
 human_approved: false
 ---
 
@@ -18,20 +18,20 @@ human_approved: false
 
 ## Özet
 
-`nscad::kernel::Polygon2D` (`class`), `nscad/include/nscad/geometry.hpp:539` konumunda tanımlanan ve `10` çekirdek modülü tarafından referanslanan bir C++ varlığıdır.
+`nscad::kernel::Polygon2D` (`class`), `nscad/include/nscad/geometry.hpp:542` konumunda tanımlanan ve `10` çekirdek modülü tarafından referanslanan bir C++ varlığıdır.
 
 ## Ana İddialar
 
-- `nscad::kernel::Polygon2D` (`class`) tipi `nscad/include/nscad/geometry.hpp:539` konumunda tanımlıdır ve `10` çekirdek modülü tarafından referanslanır.
+- `nscad::kernel::Polygon2D` (`class`) tipi `nscad/include/nscad/geometry.hpp:542` konumunda tanımlıdır ve `10` çekirdek modülü tarafından referanslanır.
 - Tanım başlığı `nscad/include/nscad/geometry.hpp:1` toplam `56` çekirdek dosyası tarafından `#include` edilir.
-- `nscad::kernel::Polygon2D::Polygon2D` metodu (`nscad/include/nscad/geometry.hpp:543`) `0` doğrudan çağırana ve `0` doğrudan AST testine sahiptir.
-- `nscad::kernel::Polygon2D::Polygon2D` metodu (`nscad/include/nscad/geometry.hpp:544`) `0` doğrudan çağırana ve `0` doğrudan AST testine sahiptir.
-- `nscad::kernel::Polygon2D::Polygon2D` metodu (`nscad/include/nscad/geometry.hpp:545`) `0` doğrudan çağırana ve `0` doğrudan AST testine sahiptir.
-- `nscad::kernel::Polygon2D::size` metodu (`nscad/include/nscad/geometry.hpp:547`) `12` doğrudan çağırana ve `15` doğrudan AST testine sahiptir.
-- `nscad::kernel::Polygon2D::empty` metodu (`nscad/include/nscad/geometry.hpp:548`) `5` doğrudan çağırana ve `10` doğrudan AST testine sahiptir.
-- `nscad::kernel::Polygon2D::operator[]` metodu (`nscad/include/nscad/geometry.hpp:551`) `10` doğrudan çağırana ve `10` doğrudan AST testine sahiptir.
-- `nscad::kernel::Polygon2D::operator[]` metodu (`nscad/include/nscad/geometry.hpp:552`) `3` doğrudan çağırana ve `1` doğrudan AST testine sahiptir.
-- `nscad::kernel::Polygon2D::add_vertex` metodu (`nscad/include/nscad/geometry.hpp:553`) `1` doğrudan çağırana ve `1` doğrudan AST testine sahiptir.
+- `nscad::kernel::Polygon2D::Polygon2D` metodu (`nscad/include/nscad/geometry.hpp:546`) `0` doğrudan çağırana ve `0` doğrudan AST testine sahiptir.
+- `nscad::kernel::Polygon2D::Polygon2D` metodu (`nscad/include/nscad/geometry.hpp:547`) `0` doğrudan çağırana ve `0` doğrudan AST testine sahiptir.
+- `nscad::kernel::Polygon2D::Polygon2D` metodu (`nscad/include/nscad/geometry.hpp:548`) `0` doğrudan çağırana ve `0` doğrudan AST testine sahiptir.
+- `nscad::kernel::Polygon2D::size` metodu (`nscad/include/nscad/geometry.hpp:550`) `12` doğrudan çağırana ve `15` doğrudan AST testine sahiptir.
+- `nscad::kernel::Polygon2D::empty` metodu (`nscad/include/nscad/geometry.hpp:551`) `5` doğrudan çağırana ve `10` doğrudan AST testine sahiptir.
+- `nscad::kernel::Polygon2D::operator[]` metodu (`nscad/include/nscad/geometry.hpp:554`) `10` doğrudan çağırana ve `10` doğrudan AST testine sahiptir.
+- `nscad::kernel::Polygon2D::operator[]` metodu (`nscad/include/nscad/geometry.hpp:555`) `3` doğrudan çağırana ve `1` doğrudan AST testine sahiptir.
+- `nscad::kernel::Polygon2D::add_vertex` metodu (`nscad/include/nscad/geometry.hpp:556`) `1` doğrudan çağırana ve `1` doğrudan AST testine sahiptir.
 
 ## Kullanan Modüller
 

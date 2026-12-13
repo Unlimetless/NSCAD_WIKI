@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "source_commit": "3a57002",
+  "source_commit": "0730f1e",
   "vertical_units": [
     {
       "id": "policy",
@@ -58,7 +58,7 @@
       "id": "geometry-primitives",
       "archive_dir": "audits/geometry-primitives",
       "card": "wiki/sources/mod-geometry.md",
-      "status": "PENDING",
+      "status": "AUDITED (0730f1e)",
       "focus": "Point2D, Bounds2D, geometry header types/structs, and primitive operations.",
       "files": [
         "nscad/include/nscad/geometry.hpp",

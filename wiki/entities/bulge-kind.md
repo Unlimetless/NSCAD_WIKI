@@ -1,13 +1,13 @@
 ---
 type: entity
 title: "Varlık: BulgeKind"
-description: "nscad::kernel::BulgeKind (enum): 2 çekirdek modülünde referanslanan çapraz modül C++ tipi (nscad/include/nscad/geometry.hpp:412)."
+description: "nscad::kernel::BulgeKind (enum): 2 çekirdek modülünde referanslanan çapraz modül C++ tipi (nscad/include/nscad/geometry.hpp:415)."
 resource: "nscad/include/nscad/geometry.hpp"
 tags: [entity, geometry, bulge-kind, core-type]
 authored_by: "build_index.py"
 created: "2026-12-13"
 updated: "2026-12-13"
-source_commit: "3a57002"
+source_commit: "0730f1e"
 human_approved: false
 ---
 
@@ -18,11 +18,11 @@ human_approved: false
 
 ## Özet
 
-`nscad::kernel::BulgeKind` (`enum`), `nscad/include/nscad/geometry.hpp:412` konumunda tanımlanan ve `2` çekirdek modülü tarafından referanslanan bir C++ varlığıdır.
+`nscad::kernel::BulgeKind` (`enum`), `nscad/include/nscad/geometry.hpp:415` konumunda tanımlanan ve `2` çekirdek modülü tarafından referanslanan bir C++ varlığıdır.
 
 ## Ana İddialar
 
-- `nscad::kernel::BulgeKind` (`enum`) tipi `nscad/include/nscad/geometry.hpp:412` konumunda tanımlıdır ve `2` çekirdek modülü tarafından referanslanır.
+- `nscad::kernel::BulgeKind` (`enum`) tipi `nscad/include/nscad/geometry.hpp:415` konumunda tanımlıdır ve `2` çekirdek modülü tarafından referanslanır.
 - Tanım başlığı `nscad/include/nscad/geometry.hpp:1` toplam `56` çekirdek dosyası tarafından `#include` edilir.
 
 ## Kullanan Modüller

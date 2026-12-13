@@ -1,13 +1,13 @@
 ---
 type: entity
 title: "Varlık: BulgeArc"
-description: "nscad::kernel::BulgeArc (struct): 3 çekirdek modülünde referanslanan çapraz modül C++ tipi (nscad/include/nscad/geometry.hpp:397)."
+description: "nscad::kernel::BulgeArc (struct): 3 çekirdek modülünde referanslanan çapraz modül C++ tipi (nscad/include/nscad/geometry.hpp:400)."
 resource: "nscad/include/nscad/geometry.hpp"
 tags: [entity, geometry, bulge-arc, core-type]
 authored_by: "build_index.py"
 created: "2026-12-13"
 updated: "2026-12-13"
-source_commit: "3a57002"
+source_commit: "0730f1e"
 human_approved: false
 ---
 
@@ -18,11 +18,11 @@ human_approved: false
 
 ## Özet
 
-`nscad::kernel::BulgeArc` (`struct`), `nscad/include/nscad/geometry.hpp:397` konumunda tanımlanan ve `3` çekirdek modülü tarafından referanslanan bir C++ varlığıdır.
+`nscad::kernel::BulgeArc` (`struct`), `nscad/include/nscad/geometry.hpp:400` konumunda tanımlanan ve `3` çekirdek modülü tarafından referanslanan bir C++ varlığıdır.
 
 ## Ana İddialar
 
-- `nscad::kernel::BulgeArc` (`struct`) tipi `nscad/include/nscad/geometry.hpp:397` konumunda tanımlıdır ve `3` çekirdek modülü tarafından referanslanır.
+- `nscad::kernel::BulgeArc` (`struct`) tipi `nscad/include/nscad/geometry.hpp:400` konumunda tanımlıdır ve `3` çekirdek modülü tarafından referanslanır.
 - Tanım başlığı `nscad/include/nscad/geometry.hpp:1` toplam `56` çekirdek dosyası tarafından `#include` edilir.
 
 ## Kullanan Modüller
