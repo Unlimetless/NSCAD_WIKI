@@ -64,7 +64,10 @@ public:
 
     [[nodiscard]] static Transform2D mirror_x() noexcept; // Reflect across X-axis (y' = -y)
     [[nodiscard]] static Transform2D mirror_y() noexcept; // Reflect across Y-axis (x' = -x)
-    [[nodiscard]] static Transform2D mirror(const Point2D& p1, const Point2D& p2) noexcept; // Reflect across line (p1, p2)
+    // Line reflection through p1 and p2. A zero-length axis, or a non-finite
+    // endpoint, returns a non-finite matrix. validate() reports
+    // InvalidCoordinates. There is no point-reflection fallback.
+    [[nodiscard]] static Transform2D mirror(const Point2D& p1, const Point2D& p2) noexcept;
     /// Builds the world transform of a block reference (INSERT).
     ///
     /// result = T(ins.insert_pt()) * R(ins.rotation_rad()) * S(ins.scale().x, ins.scale().y) * T(-blk.base_point)
@@ -105,14 +108,35 @@ public:
         return m_[0] * m_[4] - m_[1] * m_[3];
     }
 
+    // False when det is non-finite. Otherwise singular when abs(det) is not
+    // strictly greater than eps * scale * scale. scale is the largest absolute
+    // linear entry. Default eps is policy::DET_EPS (dimensionless).
     [[nodiscard]] bool is_invertible(double eps = policy::DET_EPS) const noexcept {
-        return std::abs(determinant()) > eps;
+        const double det = determinant();
+        if (!std::isfinite(det)) {
+            return false;
+        }
+        double scale = std::abs(m_[0]);
+        const double e1 = std::abs(m_[1]);
+        const double e3 = std::abs(m_[3]);
+        const double e4 = std::abs(m_[4]);
+        if (e1 > scale) {
+            scale = e1;
+        }
+        if (e3 > scale) {
+            scale = e3;
+        }
+        if (e4 > scale) {
+            scale = e4;
+        }
+        return std::abs(det) > eps * scale * scale;
     }
 
     // Validates the matrix without changing it.
     // Returns KernelError::InvalidCoordinates if any of the six matrix entries
     // is not finite (NaN or infinity), KernelError::SingularTransform if the
-    // matrix is not invertible, and KernelError::None when the matrix is usable.
+    // determinant is non-finite or is_invertible() is false, and
+    // KernelError::None when the matrix is usable.
     [[nodiscard]] KernelError validate() const noexcept;
 
     [[nodiscard]] Transform2D inverse(bool* ok = nullptr) const noexcept;
@@ -142,11 +166,16 @@ public:
                 m_[3] * vec.x + m_[4] * vec.y};
     }
 
+    // Empty input stays empty. A non-finite mapped corner returns an empty box.
+    // Finite corners are not used to fill a smaller box.
     [[nodiscard]] Bounds2D transform_bounds(const Bounds2D& box) const noexcept;
 
     [[nodiscard]] std::vector<Point2D> transform_points(const std::vector<Point2D>& pts) const;
 
     // Equality comparisons
+    // False when eps is non-finite or negative, or when any entry of either
+    // matrix is non-finite. Finite entries match when no absolute difference
+    // is strictly greater than eps. +0 and -0 match.
     [[nodiscard]] bool nearly_equals(const Transform2D& rhs, double eps = GEOMETRIC_TOLERANCE) const noexcept;
     [[nodiscard]] bool operator==(const Transform2D& rhs) const noexcept;
     [[nodiscard]] bool operator!=(const Transform2D& rhs) const noexcept { return !(*this == rhs); }

@@ -1,0 +1,11 @@
+--- /tmp/nscad-audit/transform2d/out_O2.txt	2026-12-13 11:15:02
++++ /tmp/nscad-audit/transform2d/out_O0.txt	2026-12-13 11:15:02
+@@ -66,7 +66,7 @@
+ inverse scale_1e200 det inf invertible 1 validate 0 ok 1 nans 0 inv_m00 0x0p+0 inv_m11 0x0p+0 inv_validate 27 flags_pred 4 flags_inv 4 round_dx -0x1.7d784p+26 round_dy 0x1.7d784p+26
+ inverse scale_1e154 det 0x1.1ccf385ebc8ap+1023 invertible 1 validate 0 ok 1 nans 0 inv_m00 0x1.573d68f903ea2p-512 inv_m11 0x1.573d68f903ea2p-512 inv_validate 27 flags_pred 0 flags_inv 0 round_dx 0x0p+0 round_dy 0x0p+0
+ inverse scale_1e153 det 0x1.6c8e5ca239029p+1016 invertible 1 validate 0 ok 1 nans 0 inv_m00 0x1.ad0cc33744e4bp-509 inv_m11 0x1.ad0cc33744e4bp-509 inv_validate 27 flags_pred 0 flags_inv 0 round_dx 0x1p-26 round_dy -0x1p-26
+-inverse rotlike_1e200 det inf invertible 1 validate 0 ok 1 nans 0 inv_m00 0x0p+0 inv_m11 0x0p+0 inv_validate 27 flags_pred 5 flags_inv 4 round_dx -0x1.7d784p+26 round_dy 0x1.7d784p+26
++inverse rotlike_1e200 det inf invertible 1 validate 0 ok 1 nans 0 inv_m00 0x0p+0 inv_m11 0x0p+0 inv_validate 27 flags_pred 4 flags_inv 4 round_dx -0x1.7d784p+26 round_dy 0x1.7d784p+26
+ inverse rotlike_1e8 det 0x1.1c37937e08p+54 invertible 1 validate 0 ok 1 nans 0 inv_m00 0x1.5798ee2308c3ap-28 inv_m11 0x1.5798ee2308c3ap-28 inv_validate 27 flags_pred 0 flags_inv 0 round_dx 0x0p+0 round_dy 0x0p+0
+ inverse col_1e308 det 0x1.1ccf385ebc8ap+1023 invertible 1 validate 0 ok 1 nans 0 inv_m00 0x1.cc359e067a348p-1024 inv_m11 0x1.fffffffffffffp-1 inv_validate 27 flags_pred 0 flags_inv 0 round_dx -0x1p-26 round_dy 0x1p-26
+ bounds_overflow empty 0 min 0x0p+0 0x0p+0 max 0x0p+0 0x1p+0 validate 0

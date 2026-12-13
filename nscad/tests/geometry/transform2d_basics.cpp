@@ -236,14 +236,21 @@ TEST_CASE(Transform2D_TransformPoints) {
     return true;
 }
 
-TEST_CASE(Transform2D_MirrorOfAPointAndASingularInverse) {
-    const Transform2D point = Transform2D::mirror({2.0, 3.0}, {2.0, 3.0});
-    const Point2D reflected = point * Point2D{0.0, 0.0};
-    ASSERT_NEAR(reflected.x, 4.0, 1e-12);
-    ASSERT_NEAR(reflected.y, 6.0, 1e-12);
-    const Point2D fixed = point * Point2D{2.0, 3.0};
-    ASSERT_NEAR(fixed.x, 2.0, 1e-12);
-    ASSERT_NEAR(fixed.y, 3.0, 1e-12);
+TEST_CASE(Transform2D_ZeroAxisMirrorAndSingularInverse) {
+    const Transform2D rejected = Transform2D::mirror({2.0, 3.0}, {2.0, 3.0});
+    ASSERT_EQ(rejected.validate(), KernelError::InvalidCoordinates);
+    ASSERT_FALSE(std::isfinite(rejected.determinant()));
+    const Point2D image = rejected * Point2D{0.0, 0.0};
+    ASSERT_FALSE(std::isfinite(image.x));
+    ASSERT_FALSE(std::isfinite(image.y));
+
+    volatile double dx = 1e-12;
+    const Transform2D short_axis = Transform2D::mirror({0.0, 0.0}, {dx, 0.0});
+    ASSERT_EQ(short_axis.validate(), KernelError::None);
+    ASSERT_TRUE(short_axis.determinant() < 0.0);
+    const Point2D flipped = short_axis * Point2D{1.0, 0.5};
+    ASSERT_NEAR(flipped.x, 1.0, 1e-6);
+    ASSERT_NEAR(flipped.y, -0.5, 1e-6);
 
     bool ok = true;
     const Transform2D inv = Transform2D::scaling(0.0, 1.0).inverse(&ok);
@@ -312,6 +319,7 @@ TEST_CASE(Transform2D_DetEpsBoundary) {
         ASSERT_TRUE(inv.is_identity());
         return true;
     };
+    // m11 is 1, so scale is 1 and the relative threshold equals DET_EPS.
     ASSERT_TRUE(rejected(Transform2D(policy::DET_EPS, 0.0, 0.0, 0.0, 1.0, 0.0)));
     ASSERT_TRUE(rejected(Transform2D(-policy::DET_EPS, 0.0, 0.0, 0.0, 1.0, 0.0)));
     ASSERT_TRUE(rejected(Transform2D(std::nextafter(policy::DET_EPS, 0.0), 0.0, 0.0, 0.0, 1.0, 0.0)));
@@ -331,5 +339,76 @@ TEST_CASE(Transform2D_DetEpsBoundary) {
     const Transform2D nan_inv = broken.inverse(&nan_ok);
     ASSERT_FALSE(nan_ok);
     ASSERT_TRUE(nan_inv.is_identity());
+    return true;
+}
+
+TEST_CASE(Transform2D_NearlyEqualsRejectsNonFinite) {
+    const Transform2D id = Transform2D::identity();
+    volatile double nan = std::numeric_limits<double>::quiet_NaN();
+    volatile double pos_inf = std::numeric_limits<double>::infinity();
+    ASSERT_FALSE(Transform2D::rotation(nan).nearly_equals(id));
+    ASSERT_FALSE(Transform2D::rotation(pos_inf).nearly_equals(id));
+    const Transform2D inf_shift = Transform2D::translation(pos_inf, 0.0);
+    ASSERT_FALSE(inf_shift.nearly_equals(inf_shift));
+    ASSERT_FALSE(id.nearly_equals(id, nan));
+    ASSERT_FALSE(id.nearly_equals(id, pos_inf));
+    ASSERT_FALSE(id.nearly_equals(id, -1.0));
+    ASSERT_TRUE(Transform2D::translation(1.0, 0.0).nearly_equals(Transform2D::translation(1.0, 0.0)));
+    return true;
+}
+
+TEST_CASE(Transform2D_UniformScaleInverseCloses) {
+    const double scales[2] = {1e6, 1e8};
+    const Point2D p{1e8, -4e7};
+    for (double s : scales) {
+        volatile double sv = s;
+        const Transform2D forward = Transform2D::scaling(sv);
+        ASSERT_TRUE(forward.is_invertible());
+        ASSERT_EQ(forward.validate(), KernelError::None);
+        bool ok1 = false;
+        const Transform2D inv = forward.inverse(&ok1);
+        ASSERT_TRUE(ok1);
+        ASSERT_TRUE(inv.is_invertible());
+        ASSERT_EQ(inv.validate(), KernelError::None);
+        bool ok2 = false;
+        const Transform2D back = inv.inverse(&ok2);
+        ASSERT_TRUE(ok2);
+        ASSERT_EQ(back.validate(), KernelError::None);
+        ASSERT_TRUE(back.nearly_equals(forward, policy::GEOMETRIC_EPS));
+        const Point2D round = forward * (inv * p);
+        ASSERT_NEAR(round.x, p.x, policy::GEOMETRIC_EPS);
+        ASSERT_NEAR(round.y, p.y, policy::GEOMETRIC_EPS);
+    }
+    return true;
+}
+
+TEST_CASE(Transform2D_OverflowDeterminantIsSingular) {
+    volatile double big = 1e200;
+    const Transform2D huge = Transform2D::scaling(big);
+    ASSERT_FALSE(std::isfinite(huge.determinant()));
+    ASSERT_FALSE(huge.is_invertible());
+    ASSERT_FALSE(huge.is_invertible(-1.0));
+    ASSERT_EQ(huge.validate(), KernelError::SingularTransform);
+    bool ok = true;
+    const Transform2D inv = huge.inverse(&ok);
+    ASSERT_FALSE(ok);
+    ASSERT_TRUE(inv.is_identity());
+    const Point2D kept = inv * Point2D{1e8, -1e8};
+    ASSERT_NEAR(kept.x, 1e8, 0.0);
+    ASSERT_NEAR(kept.y, -1e8, 0.0);
+    return true;
+}
+
+TEST_CASE(Transform2D_NonFiniteCornerIsEmpty) {
+    const Bounds2D box(Point2D{0.0, 0.0}, Point2D{2.0, 1.0});
+    volatile double big = 1e308;
+    const Bounds2D dropped = Transform2D::scaling(big, 1.0).transform_bounds(box);
+    ASSERT_TRUE(dropped.empty);
+
+    Bounds2D nan_box(Point2D{0.0, 0.0}, Point2D{1.0, 1.0});
+    nan_box.empty = false;
+    nan_box.max_pt.x = std::numeric_limits<double>::quiet_NaN();
+    const Bounds2D nan_out = Transform2D::identity().transform_bounds(nan_box);
+    ASSERT_TRUE(nan_out.empty);
     return true;
 }

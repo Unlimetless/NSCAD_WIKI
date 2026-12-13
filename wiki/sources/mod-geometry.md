@@ -121,3 +121,7 @@ human_approved: false
 ## Sentez
 
 *(Henüz elle sentez notu eklenmedi.)*
+
+## Onaylı Denetimler
+
+- `e84897a` (Faz 1 + Faz 2): [internal.md](../../audits/transform2d/e84897a/internal.md) | [research.md](../../audits/transform2d/e84897a/research.md) | [reproduce.md](../../audits/transform2d/e84897a/reproduce.md) | [verify.md](../../audits/transform2d/e84897a/verify.md) | [verdict.md](../../audits/transform2d/e84897a/verdict.md)

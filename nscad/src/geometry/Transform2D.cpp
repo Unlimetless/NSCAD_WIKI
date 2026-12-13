@@ -2,10 +2,10 @@
 #include "nscad/transform2d.hpp"
 #include "nscad/entities.hpp"
 #include "nscad/math.hpp"
-#include "nscad/policy.hpp"
 #include "internal/angle_reduce.hpp"
 #include <algorithm>
 #include <cmath>
+#include <limits>
 
 namespace nscad::kernel {
 
@@ -73,11 +73,11 @@ Transform2D Transform2D::mirror(const Point2D& p1, const Point2D& p2) noexcept {
     const double dx = p2.x - p1.x;
     const double dy = p2.y - p1.y;
     const double len_sq = dx * dx + dy * dy;
-
-    if (len_sq < policy::NORMALIZATION_EPS) {
-        // Degenerate axis: point reflection across p1
-        return Transform2D(-1.0,  0.0, 2.0 * p1.x,
-                            0.0, -1.0, 2.0 * p1.y);
+    if (!(len_sq > 0.0) || !std::isfinite(len_sq) ||
+        !std::isfinite(p1.x) || !std::isfinite(p1.y) ||
+        !std::isfinite(p2.x) || !std::isfinite(p2.y)) {
+        const double nan = std::numeric_limits<double>::quiet_NaN();
+        return Transform2D(nan, nan, nan, nan, nan, nan);
     }
 
     const double inv_len = 1.0 / std::sqrt(len_sq);
@@ -127,18 +127,19 @@ Transform2D Transform2D::operator*(const Transform2D& rhs) const noexcept {
 }
 
 Transform2D Transform2D::inverse(bool* ok) const noexcept {
-    if (!is_invertible()) {
+    const double det = determinant();
+    // isfinite(det) runs before the cofactor divide. is_invertible() repeats
+    // that check and applies the scale-relative test.
+    if (!std::isfinite(det) || !is_invertible()) {
         if (ok) *ok = false;
         return identity();
     }
 
-    if (ok) *ok = true;
-    const double det = determinant();
     const double inv_det = 1.0 / det;
-
     const double a = m_[0], b = m_[1], tx = m_[2];
     const double c = m_[3], d = m_[4], ty = m_[5];
 
+    if (ok) *ok = true;
     return Transform2D(
          d * inv_det,
         -b * inv_det,
@@ -157,7 +158,7 @@ KernelError Transform2D::validate() const noexcept {
             return KernelError::InvalidCoordinates;
         }
     }
-    if (!is_invertible()) {
+    if (!std::isfinite(determinant()) || !is_invertible()) {
         return KernelError::SingularTransform;
     }
     return KernelError::None;
@@ -183,6 +184,11 @@ Bounds2D Transform2D::transform_bounds(const Bounds2D& box) const noexcept {
         transform(Point2D{box.max_pt.x, box.max_pt.y}),
         transform(Point2D{box.min_pt.x, box.max_pt.y})
     };
+    for (const Point2D& corner : corners) {
+        if (!std::isfinite(corner.x) || !std::isfinite(corner.y)) {
+            return Bounds2D();
+        }
+    }
 
     Bounds2D result(corners[0], corners[0]);
     result.expand(corners[1]);
@@ -201,7 +207,13 @@ std::vector<Point2D> Transform2D::transform_points(const std::vector<Point2D>& p
 }
 
 bool Transform2D::nearly_equals(const Transform2D& rhs, double eps) const noexcept {
+    if (!std::isfinite(eps) || eps < 0.0) {
+        return false;
+    }
     for (std::size_t i = 0; i < 6; ++i) {
+        if (!std::isfinite(m_[i]) || !std::isfinite(rhs.m_[i])) {
+            return false;
+        }
         if (std::abs(m_[i] - rhs.m_[i]) > eps) {
             return false;
         }

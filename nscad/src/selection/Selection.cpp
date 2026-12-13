@@ -304,11 +304,6 @@ CadEntity transform_entity(const CadEntity& sub, const Transform2D& m);
 
 namespace {
 
-bool finite_matrix(const Transform2D& m) noexcept {
-    return std::isfinite(m.m00()) && std::isfinite(m.m01()) && std::isfinite(m.m02()) &&
-           std::isfinite(m.m10()) && std::isfinite(m.m11()) && std::isfinite(m.m12());
-}
-
 bool point_in_range(const Point2D& p) noexcept {
     return std::isfinite(p.x) && std::isfinite(p.y) &&
            std::abs(p.x) <= policy::MAX_COORDINATE &&
@@ -621,13 +616,12 @@ std::size_t CadDatabase::transform_selection(const Transform2D& xform) {
     if (selection_.empty()) {
         return 0;
     }
-    if (!finite_matrix(xform)) {
-        last_error_ = KernelError::InvalidCoordinates;
-        return 0;
-    }
-    // a singular matrix collapses geometry and cannot be undone
-    if (!xform.is_invertible()) {
-        last_error_ = KernelError::SingularTransform;
+    // validate() rejects a non-finite entry (InvalidCoordinates), a non-finite
+    // determinant, and a linear part that fails the scale-relative test
+    // (SingularTransform).
+    const KernelError gate = xform.validate();
+    if (gate != KernelError::None) {
+        last_error_ = gate;
         return 0;
     }
     for (uint64_t id : selection_.ids()) {

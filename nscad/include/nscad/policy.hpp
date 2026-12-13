@@ -32,10 +32,14 @@ inline constexpr double ANGLE_EPS            = 1e-9;   // ~5.73e-8 deg (~0.00000
 inline constexpr double ANGLE_ABS            = GEOMETRIC_EPS / MAX_COORDINATE;
 inline constexpr double PARALLEL_REL_TOL     = 1e-7;   // Scale-aware parallelism relative tolerance
 inline constexpr double MIN_LEN_SQ           = 1e-12;  // Degenerate collapsed edge squared length floor
-inline constexpr double DET_EPS               = 1e-12;  // Transform determinant singularity threshold
+// Dimensionless factor for Transform2D::is_invertible. The linear part is
+// singular when abs(det) is not strictly greater than DET_EPS * scale * scale,
+// where scale is the largest absolute value of m00, m01, m10, and m11.
+// It is not an absolute determinant floor. A uniform scale and its inverse
+// both pass while their determinants stay finite.
+inline constexpr double DET_EPS               = 1e-12;
 inline constexpr double AREA_EPS              = 1e-5;   // Minimal non-degenerate polygon area threshold
 inline constexpr double DENOM_EPS             = 1e-15;  // Denominator near-zero floor for clipping and serializing
-inline constexpr double NORMALIZATION_EPS     = 1e-18;  // Vector normalization and mirror axis squared length floor
 inline constexpr double UNDERFLOW_EPS         = 1e-300; // Subnormal underflow guard for numerical algorithms
 // Named numerical contracts (previously unnamed literals):
 inline constexpr double INV_SQRT_2         = 0.70710678118654752440; // 1/sqrt(2): oblique dimension tick direction

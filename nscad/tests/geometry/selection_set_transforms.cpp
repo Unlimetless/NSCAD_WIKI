@@ -726,8 +726,36 @@ TEST_CASE(Selection_AFlatScaleLeavesTheInsert) {
         Transform2D::rotation(PI * 0.25) *
         Transform2D::scaling(huge, huge);
     ASSERT_EQ(db.transform_selection(spun), std::size_t{0});
-    ASSERT_EQ(db.last_error(), KernelError::InsertShear);
+    ASSERT_EQ(db.last_error(), KernelError::SingularTransform);
     ASSERT_NEAR(db.get_entity(placed)->insert_pt().x, 2.0, 1e-9);
     ASSERT_NEAR(db.get_entity(placed)->insert_pt().y, 3.0, 1e-9);
+    return true;
+}
+
+TEST_CASE(Selection_UniformScale1e6Applies) {
+    CadDatabase db;
+    const uint64_t id = db.add_line({0.0, 0.0}, {1.0, 0.0});
+    ASSERT_TRUE(id > 0);
+    SelectionSet one;
+    one.add(id);
+    ASSERT_TRUE(db.set_selection(one));
+    ASSERT_EQ(db.transform_selection(Transform2D::scaling(1e6)), std::size_t{1});
+    ASSERT_EQ(db.last_error(), KernelError::None);
+    ASSERT_NEAR(db.get_entity(id)->end_pt().x, 1e6, 1e-6);
+    ASSERT_NEAR(db.get_entity(id)->end_pt().y, 0.0, 1e-6);
+    return true;
+}
+
+TEST_CASE(Selection_OverflowScaleIsSingular) {
+    CadDatabase db;
+    const uint64_t id = db.add_line({0.0, 0.0}, {1.0, 0.0});
+    ASSERT_TRUE(id > 0);
+    SelectionSet one;
+    one.add(id);
+    ASSERT_TRUE(db.set_selection(one));
+    volatile double big = 1e200;
+    ASSERT_EQ(db.transform_selection(Transform2D::scaling(big)), std::size_t{0});
+    ASSERT_EQ(db.last_error(), KernelError::SingularTransform);
+    ASSERT_NEAR(db.get_entity(id)->end_pt().x, 1.0, 1e-9);
     return true;
 }
