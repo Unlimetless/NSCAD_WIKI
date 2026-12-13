@@ -6,8 +6,8 @@ resource: "lessons.md"
 tags: [lessons, audits, actions, training-corpus]
 authored_by: "phase5-executor"
 created: "2026-12-12"
-updated: "2026-12-12"
-source_commit: "9b40265"
+updated: "2026-12-13"
+source_commit: "e84897a"
 human_approved: false
 ---
 
@@ -24,7 +24,7 @@ Distilled, verified engineering lessons for NSCAD kernel audits and fixes. Two r
 - Only findings verified in `audits/` (verdict.md) and `actions/` (backlog.md, plan-*.md) are recorded. Nothing is inferred. Open items are marked OPEN and are not presented as rules beyond what the evidence supports.
 - IDs are immutable: `LES-<MODULE>-NNN`, never renumbered, never reused. A wrong record is corrected by a new record that names the old ID in its Anti-Pattern field.
 - This file is pure ASCII English (0 non-ASCII bytes), checked by `python3 scripts/lint_wiki.py --strict` (`[lessons-non-ascii]`).
-- Every Source Evidence link must resolve (`[broken-links]`), and every `nscad/<path>:<line>` reference must be in range in the working tree (`[invalid-source-ref]`). nscad line numbers below are those of `nscad/` commit `9b40265`. Historical lines of earlier commits are cited only through the linked audit or plan files.
+- Every Source Evidence link must resolve (`[broken-links]`), and every `nscad/<path>:<line>` reference must be in range in the working tree (`[invalid-source-ref]`). nscad line numbers below are those of `nscad/` commit `e84897a`. Historical lines of earlier commits are cited only through the linked audit or plan files.
 - ACT-* IDs are backlog IDs from [backlog.md](actions/backlog.md). The numbering of the action table at the end of a verdict.md is local and differs (see LES-POLICY-013).
 - Record format: one H3 per record, `<ID> - <title>`, then fields Category, Anti-Pattern, Verified Rule, Source Evidence, Applies To. Applies To names unit IDs from [units.json](audits/units.json).
 
@@ -54,6 +54,10 @@ Distilled, verified engineering lessons for NSCAD kernel audits and fixes. Two r
 | LES-MATH-007 | TEST_HYGIENE | Use an independent oracle for accuracy tests; libm is a cross-check |
 | LES-MATH-008 | CPP_BOUNDARY | Move guards of file-local numeric helpers into a testable private header |
 | LES-MATH-009 | DETERMINISM | List every surviving libm call as a determinism exception |
+| LES-INTERNAL-001 | NUMERIC_POLICY | Ordered equality must reject NaN before using !(a<b)&&!(b<a) |
+| LES-INTERNAL-002 | API_CONTRACT | Misuse paths return quiet_NaN, not arbitrary finite sentinels |
+| LES-INTERNAL-003 | API_CONTRACT | Document and debug-assert preconditions instead of widening int returns |
+| LES-INTERNAL-004 | TEST_HYGIENE | Header-only exact predicates need direct production-symbol tests |
 
 ---
 
@@ -314,4 +318,51 @@ Distilled, verified engineering lessons for NSCAD kernel audits and fixes. Two r
   - [plan-math.md residuals](actions/plan-math.md#L1046)
   - `nscad/src/geometry/Geometry.cpp:201`, `nscad/src/math/TrigSinCos.cpp:64`, `nscad/src/edit/Grip.cpp:75`, `nscad/CMakeLists.txt:727`
 - **Applies To**: `x-determinism-math`, `geometry-analytic`, `edit-grip`, `snap-engine`, `math`
+
+### LES-INTERNAL-001 - Ordered equality must reject NaN before using !(a<b)&&!(b<a)
+
+- **Category**: `NUMERIC_POLICY`
+- **Anti-Pattern**: `return !(a < b) && !(b < a);` without a NaN guard treats NaN as equal to finite values (IEEE ordered compare: both comparisons are false). `operator==` is avoided for `-Wfloat-equal` but the ordered form still needs an explicit `isnan` check.
+- **Verified Rule**: `same_value` returns false when either operand is NaN; `same_point` delegates per coordinate. `+0` and `-0` remain equal via ordered compare on finite values.
+- **Source Evidence**:
+  - [verdict.md item 5](audits/exact-predicates/9b40265/verdict.md#L460) (DEFECT)
+  - [ACT-INTERNAL-001](actions/backlog.md#L63), [ACT-INTERNAL-008](actions/backlog.md#L70), FIXED (e84897a)
+  - [plan-exact-predicates.md section 3](actions/plan-exact-predicates.md#L130)
+  - `nscad/src/internal/exact_orient.hpp:112-120`
+- **Applies To**: `exact-predicates`, `json-dom`, `tables-styles` (same-class `!(a < b)` copies listed as residuals in plan)
+
+### LES-INTERNAL-002 - Misuse paths return quiet_NaN, not arbitrary finite sentinels
+
+- **Category**: `API_CONTRACT`
+- **Anti-Pattern**: Returning `4.0` on empty `BigInt` denominator or silently using `ANGLE_ABS` when `arc_angle_tol` receives a negative, NaN, or infinite radius hides caller bugs and poisons downstream geometry.
+- **Verified Rule**: `div_term_to_double` asserts `!den.mag.limbs.empty()` in debug and returns `quiet_NaN` on empty denominator in all builds. `arc_angle_tol` keeps signed zero as `+Inf` radius semantics but returns `quiet_NaN` when `r` is not a positive finite radius.
+- **Source Evidence**:
+  - [verdict.md items 12 and 18](audits/exact-predicates/9b40265/verdict.md#L467) and [L473](audits/exact-predicates/9b40265/verdict.md#L473)
+  - [ACT-INTERNAL-005](actions/backlog.md#L67), [ACT-INTERNAL-006](actions/backlog.md#L68), FIXED (e84897a)
+  - `nscad/src/internal/exact_crossing.hpp:238-246`, `nscad/src/internal/tolerance.hpp:48-55`
+- **Applies To**: `exact-predicates`, `edit-trim`, `edit-fillet-offset`, `dimension`
+
+### LES-INTERNAL-003 - Document and debug-assert preconditions instead of widening int returns
+
+- **Category**: `API_CONTRACT`
+- **Anti-Pattern**: Changing `orient_sign` to return `NaN` or a fourth sentinel for out-of-range inputs breaks every `int` multiply/sign test at boolean and offset check call sites.
+- **Verified Rule**: File-level and function comments state the `exact_range_ok` precondition; debug builds `assert` it at entry. Release builds do not check; callers must enforce range before calling. Return type stays `int` in `{-1, 0, +1}`.
+- **Source Evidence**:
+  - [verdict.md item 3](audits/exact-predicates/9b40265/verdict.md#L458) (DESIGN_DECISION)
+  - [ACT-INTERNAL-003](actions/backlog.md#L65), FIXED (e84897a)
+  - [plan-exact-predicates.md section 5](actions/plan-exact-predicates.md#L229)
+  - `nscad/src/internal/exact_orient.hpp:3-7`, `nscad/src/internal/exact_orient.hpp:68-72`
+- **Applies To**: `exact-predicates`, `polygon-boolean`, `offset-rings`, `polygon-core-slice`
+
+### LES-INTERNAL-004 - Header-only exact predicates need direct production-symbol tests
+
+- **Category**: `TEST_HYGIENE`
+- **Anti-Pattern**: Relying only on transitive boolean/tolerance characterization tests leaves `orient_sign`, `same_value`, `arc_angle_tol`, and crossing helpers at Direct (0) AST coverage with no oracle pins for NaN, parameter boundaries, or tie cases.
+- **Verified Rule**: Add `nscad/tests/internal/exact_predicates.cpp` calling production symbols in the three internal headers; register it in `kernel_tests` via `CMakeLists.txt`.
+- **Source Evidence**:
+  - [verdict.md item 22](audits/exact-predicates/9b40265/verdict.md#L477) (TEST_GAP)
+  - [ACT-INTERNAL-007](actions/backlog.md#L69), FIXED (e84897a)
+  - [plan-exact-predicates.md section 8](actions/plan-exact-predicates.md#L483)
+  - `nscad/tests/internal/exact_predicates.cpp:1`, `nscad/CMakeLists.txt:670`
+- **Applies To**: `exact-predicates`
 

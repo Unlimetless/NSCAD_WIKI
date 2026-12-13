@@ -1,37 +1,40 @@
 ---
 type: concept
-title: "Tam Geometrik Predikatlar (Shewchuk & Exact Crossing)"
-description: "Felaketli iptali önlemek için uyarlamalı kayan nokta genişletmesi (exact_orient) ve kesin rasyonel kesişim (exact_crossing)."
+title: "Exact Geometric Predicates (Shewchuk and Exact Crossing)"
+description: "Adaptive floating-point expansion (exact_orient) and exact rational crossing for catastrophic-cancellation-safe orientation and intersection."
 resource: "nscad/src/internal/exact_orient.hpp"
 tags: [concept, exact-predicates, shewchuk, fma]
 authored_by: "setup"
 created: "2026-12-07"
-updated: "2026-12-07"
-source_commit: "8b747d5"
+updated: "2026-12-13"
+source_commit: "e84897a"
 human_approved: false
 ---
 
-# Tam Geometrik Predikatlar (`detail::exact`)
+# Exact Geometric Predicates (`detail::exact`)
 
-Üst dizin: [Ana İndeks](../../index.md) | Modüller: [mod-internal](../sources/mod-internal.md), [mod-boolean](../sources/mod-boolean.md), [mod-polygon](../sources/mod-polygon.md)
+Up: [Main Index](../../index.md) | Modules: [mod-internal](../sources/mod-internal.md), [mod-boolean](../sources/mod-boolean.md), [mod-polygon](../sources/mod-polygon.md)
 
-## Özet
+## Summary
 
-Kayan nokta çıkarma işlemlerinde oluşabilecek iptali (catastrophic cancellation) engellemek için yönelim ve kesişim testleri `src/internal/exact_orient.hpp` ve `src/internal/exact_crossing.hpp` içinde kesin genişletme aritmetiğiyle yürütülür.
+Orientation and intersection tests in `src/internal/exact_orient.hpp` and `src/internal/exact_crossing.hpp` use exact expansion arithmetic to avoid catastrophic cancellation in floating-point subtraction.
 
-## Ana İddialar
+## Main Claims
 
-- `detail::exact::orient_sign(a, b, c)` önce Shewchuk'un `ccwerrboundA` tabanlı hızlı süzgecini dener; belirsiz durumda `two_sum` ve `std::fma` kullanan `two_prod` ile 16 terimi `grow()` genişletmesine toplar (`nscad/src/internal/exact_orient.hpp:31-75`).
-- `exact_range_ok` ön koşulu tüm koordinatların `<= policy::MAX_COORDINATE` ve sıfır olmayan koordinatların `>= 2^-400` olmasını zorunlu kılar (`nscad/src/internal/exact_orient.hpp:4-6`, `nscad/src/internal/exact_orient.hpp:100`).
-- `exact_crossing.hpp` dar açıyla kesişen uzun kenarlarda iptali önlemek için `BigInt` (32-bit `uint32_t` uzuvları) + `ExactTerm` genişletmesiyle kesişim noktasını tek seferde en yakın `double`'a (`<= 0.5 ulp`) yuvarlar (`nscad/src/internal/exact_crossing.hpp:3-7`, `nscad/src/internal/exact_crossing.hpp:20-32`).
-- `orient_sign` çıktısı AST çağrı grafiğinde `OffsetRingsCheck` (`ring_is_ccw`, `ring_simple_exact`, `interiors_disjoint`) ile `exact_proper_crossing` üzerinden `PolygonBoolean`'a bağlanır (`nscad/src/polygon/OffsetRingsCheck.cpp:139-158`, `nscad/src/internal/exact_crossing.hpp:293`).
+- `detail::exact::orient_sign(a, b, c)` first applies Shewchuk's `ccwerrboundA` filter; on ambiguity it accumulates sixteen `two_prod` terms into a `grow()` expansion via `two_sum` and `std::fma` (`nscad/src/internal/exact_orient.hpp:71-109`).
+- The `exact_range_ok` precondition requires every coordinate `<= policy::MAX_COORDINATE` and every nonzero coordinate `>= 2^-400`; `orient_sign` debug-asserts it and returns only `-1`, `0`, or `+1` (`nscad/src/internal/exact_orient.hpp:3-7`, `nscad/src/internal/exact_orient.hpp:59-72`).
+- `same_value` and `same_point` use ordered equality; NaN is not equal to any value, including another NaN (`nscad/src/internal/exact_orient.hpp:112-125`).
+- `exact_crossing.hpp` rounds the intersection once to the nearest `double` (`<= 0.5 ulp`) using `BigInt` limbs and `ExactTerm` expansion (`nscad/src/internal/exact_crossing.hpp:3-7`, `nscad/src/internal/exact_crossing.hpp:20-32`).
+- An empty denominator in `div_term_to_double` is misuse: debug `assert`, then every build returns `quiet_NaN` (not the former `4.0` sentinel) (`nscad/src/internal/exact_crossing.hpp:238-246`).
+- `orient_sign` feeds `OffsetRingsCheck` and `exact_proper_crossing`, which `PolygonBoolean` uses for proper crossings (`nscad/src/polygon/OffsetRingsCheck.cpp:139-158`, `nscad/src/internal/exact_crossing.hpp:301`).
 
-## İlişkili Modüller ve Varlıklar
+## Related Modules and Entities
 
-- Modüller: [mod-internal](../sources/mod-internal.md), [mod-boolean](../sources/mod-boolean.md), [mod-polygon](../sources/mod-polygon.md)
-- Varlıklar: [point2d.md](../entities/point2d.md)
-- Kavramlar: [polygon-boolean-csg.md](polygon-boolean-csg.md), [polygon-offset-and-rings.md](polygon-offset-and-rings.md)
+- Modules: [mod-internal](../sources/mod-internal.md), [mod-boolean](../sources/mod-boolean.md), [mod-polygon](../sources/mod-polygon.md)
+- Entities: [point2d.md](../entities/point2d.md)
+- Concepts: [polygon-boolean-csg.md](polygon-boolean-csg.md), [polygon-offset-and-rings.md](polygon-offset-and-rings.md)
 
-## Sentez
+## Synthesis
 
-- `orient_sign` önce kayan nokta hata sınırı (`bound`) ile karar vermeyi dener; karar veremezse `two_sum` ve `std::fma` tabanlı `two_prod` genişletmesine geçer (`nscad/src/internal/exact_orient.hpp:31-34`, `nscad/src/internal/exact_orient.hpp:56-94`); tam kesişim hesabında `BigInt` kullanılır (`nscad/src/internal/exact_crossing.hpp:20-32`).
+- `orient_sign` tries the floating filter (`bound`) first, then falls back to exact `two_prod` expansion (`nscad/src/internal/exact_orient.hpp:74-82`, `nscad/src/internal/exact_orient.hpp:84-109`); crossing uses `BigInt` (`nscad/src/internal/exact_crossing.hpp:20-32`).
+- Direct regression lives in `nscad/tests/internal/exact_predicates.cpp` (Phase 4 commit `e84897a`, [plan-exact-predicates.md](../../actions/plan-exact-predicates.md)).

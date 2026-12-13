@@ -5,9 +5,9 @@ description: "Clang AST ile çıkarılmış tipler, policy sabitleri ve fonksiyo
 resource: "nscad/include/"
 tags: [index, symbols, ast]
 authored_by: "build_index.py"
-created: "2026-12-12"
-updated: "2026-12-12"
-source_commit: "9b40265"
+created: "2026-12-13"
+updated: "2026-12-13"
+source_commit: "e84897a"
 human_approved: false
 ---
 
@@ -15,7 +15,7 @@ human_approved: false
 
 Üst dizin: [Ana İndeks](../../index.md) | İlgili: [Çağrı Grafiği](call-graph.md), [Envanter](codebase-inventory.md)
 
-> Derleyici: `Apple clang version 21.0.0 (clang-2100.1.1.101)` | Toplam AST tipi: **1958** | Toplam AST fonksiyon/metodu: **5371** (tam makine-okunur katalog: `wiki/_generated/codebase_index.json`).
+> Derleyici: `Apple clang version 21.0.0 (clang-2100.1.1.101)` | Toplam AST tipi: **1969** | Toplam AST fonksiyon/metodu: **5395** (tam makine-okunur katalog: `wiki/_generated/codebase_index.json`).
 
 ## Modül: `block` ([mod-block](../sources/mod-block.md))
 
@@ -572,8 +572,8 @@ human_approved: false
 - `struct` `nscad::kernel::detail::OffsetConstructionStats` (`nscad/src/internal/offset_construction.hpp:15`)
 - `struct` `nscad::kernel::detail::RebuildScope` (`nscad/src/internal/refint.hpp:86`)
 - `struct` `nscad::kernel::detail::UsersScope` (`nscad/src/internal/refint.hpp:104`)
-- `struct` `nscad::kernel::detail::exact::BigInt` (`nscad/src/internal/exact_crossing.hpp:20`)
-- `struct` `nscad::kernel::detail::exact::ExactTerm` (`nscad/src/internal/exact_crossing.hpp:157`)
+- `struct` `nscad::kernel::detail::exact::BigInt` (`nscad/src/internal/exact_crossing.hpp:22`)
+- `struct` `nscad::kernel::detail::exact::ExactTerm` (`nscad/src/internal/exact_crossing.hpp:159`)
 - `struct` `nscad::kernel::internal::Edge` (`nscad/src/internal/polygon_boolean_internal.hpp:18`)
 
 ### Fonksiyonlar & Metodlar (İlk 60)
@@ -601,7 +601,7 @@ human_approved: false
 - `nscad::kernel::detail::key_before` (`bool (std::string_view, std::string_view) noexcept`) — tanım (`nscad/src/internal/semantic_persistence.hpp:21`)
 - `nscad::kernel::detail::known_keys` (`bool (const JsonValue &, std::span<const std::string_view>, std::span<const std::string_view>, FieldError &) noexcept`) — tanım (`nscad/src/internal/json_dom.hpp:883`)
 - `nscad::kernel::detail::loop_width` (`double (const std::vector<Point2D> &) noexcept`) — tanım (`nscad/src/internal/loop_width.hpp:21`)
-- `nscad::kernel::detail::same_param` (`bool (double, double, double) noexcept`) — tanım (`nscad/src/internal/tolerance.hpp:37`)
+- `nscad::kernel::detail::same_param` (`bool (double, double, double) noexcept`) — tanım (`nscad/src/internal/tolerance.hpp:38`)
 - `nscad::kernel::detail::add_bounded` (`bool (std::size_t &, std::size_t) noexcept`) — tanım (`nscad/src/internal/semantic_persistence.hpp:115`)
 - `nscad::kernel::detail::append_utf8` (`void (JsonValue &, std::uint32_t)`) — tanım (`nscad/src/internal/json_dom.hpp:324`)
 - `nscad::kernel::detail::parse_point` (`bool (const JsonValue &, Point2D &) noexcept`) — tanım (`nscad/src/internal/json_dom.hpp:922`)
@@ -610,10 +610,10 @@ human_approved: false
 - `nscad::kernel::detail::RebuildScope::RebuildScope` (`void (const SelectionSet *&, const SelectionSet &) noexcept`) — tanım (`nscad/src/internal/refint.hpp:88`)
 - `nscad::kernel::detail::RebuildScope::~RebuildScope` (`void () noexcept`) — tanım (`nscad/src/internal/refint.hpp:89`)
 - `nscad::kernel::detail::RebuildScope::operator=` (`RebuildScope &(const RebuildScope &)`) — bildirim (`nscad/src/internal/refint.hpp:91`)
-- `nscad::kernel::detail::param_inside` (`bool (double, double) noexcept`) — tanım (`nscad/src/internal/tolerance.hpp:17`)
+- `nscad::kernel::detail::param_inside` (`bool (double, double) noexcept`) — tanım (`nscad/src/internal/tolerance.hpp:18`)
 - `nscad::kernel::detail::payload_name` (`bool (std::string_view, const char *&) noexcept`) — tanım (`nscad/src/internal/semantic_persistence.hpp:121`)
 - `nscad::kernel::detail::write_double` (`void (std::string &, double)`) — tanım (`nscad/src/internal/json_dom.hpp:772`)
-- `nscad::kernel::detail::arc_angle_tol` (`double (double) noexcept`) — tanım (`nscad/src/internal/tolerance.hpp:43`)
+- `nscad::kernel::detail::arc_angle_tol` (`double (double) noexcept`) — tanım (`nscad/src/internal/tolerance.hpp:48`)
 - `nscad::kernel::detail::placement_ulp` (`double (const std::vector<Point2D> &) noexcept`) — tanım (`nscad/src/internal/loop_width.hpp:51`)
 - `nscad::kernel::detail::reserve_extra` (`void (std::vector<nscad::kernel::Constraint> &, std::size_t)`) — tanım (`nscad/src/internal/reserve.hpp:32`)
 - `nscad::kernel::detail::reserve_extra` (`void (std::vector<nscad::kernel::CadLinetype> &, std::size_t)`) — tanım (`nscad/src/internal/reserve.hpp:32`)
@@ -625,15 +625,15 @@ human_approved: false
 - `nscad::kernel::detail::reserve_extra` (`void (std::vector<std::__basic_node_handle<std::__hash_node<std::__hash_value_type<unsigned long long, unsigned long>, void *>, std::allocator<std::pair<const unsigned long long, unsigned long>>, std::__map_node_handle_specifics>> &, std::size_t)`) — tanım (`nscad/src/internal/reserve.hpp:32`)
 - `nscad::kernel::detail::reserve_extra` (`void (std::vector<std::__basic_node_handle<std::__tree_node<std::__value_type<std::string, nscad::kernel::CadBlock>, void *>, std::allocator<std::pair<const std::string, nscad::kernel::CadBlock>>, std::__map_node_handle_specifics>> &, std::size_t)`) — tanım (`nscad/src/internal/reserve.hpp:32`)
 - `nscad::kernel::detail::inherit_nested` (`InheritedAttrs (const CadEntity &, const InheritedAttrs &) noexcept`) — tanım (`nscad/src/internal/block_resolve.hpp:49`)
-- `nscad::kernel::detail::length_reaches` (`bool (double, double) noexcept`) — tanım (`nscad/src/internal/tolerance.hpp:49`)
+- `nscad::kernel::detail::length_reaches` (`bool (double, double) noexcept`) — tanım (`nscad/src/internal/tolerance.hpp:60`)
 - `nscad::kernel::detail::to_ascii_upper` (`unsigned char (unsigned char) noexcept`) — tanım (`nscad/src/internal/ascii_utils.hpp:21`)
 - `nscad::kernel::detail::ascii_equals_ci` (`bool (std::string_view, std::string_view) noexcept`) — tanım (`nscad/src/internal/ascii_utils.hpp:29`)
 - `nscad::kernel::detail::is_control_char` (`bool (char) noexcept`) — tanım (`nscad/src/internal/name_checks.hpp:42`)
-- `nscad::kernel::detail::param_after_end` (`bool (double, double) noexcept`) — tanım (`nscad/src/internal/tolerance.hpp:27`)
+- `nscad::kernel::detail::param_after_end` (`bool (double, double) noexcept`) — tanım (`nscad/src/internal/tolerance.hpp:28`)
 - `nscad::kernel::detail::reserve_buckets` (`void (std::unordered_map<unsigned long long, unsigned long> &, std::size_t)`) — tanım (`nscad/src/internal/reserve.hpp:49`)
 - `nscad::kernel::detail::semantic_key_ok` (`bool (std::string_view) noexcept`) — tanım (`nscad/src/internal/semantic_check.hpp:17`)
 - `nscad::kernel::detail::edit_shape_error` (`KernelError (const CadEntity &) noexcept`) — tanım (`nscad/src/internal/edit_guards.hpp:27`)
-- `nscad::kernel::detail::param_on_segment` (`bool (double, double) noexcept`) — tanım (`nscad/src/internal/tolerance.hpp:32`)
+- `nscad::kernel::detail::param_on_segment` (`bool (double, double) noexcept`) — tanım (`nscad/src/internal/tolerance.hpp:33`)
 - `nscad::kernel::detail::semantic_text_ok` (`bool (std::string_view) noexcept`) — tanım (`nscad/src/internal/semantic_check.hpp:32`)
 - `nscad::kernel::detail::has_control_chars` (`bool (std::string_view) noexcept`) — tanım (`nscad/src/internal/name_checks.hpp:48`)
 - `nscad::kernel::detail::is_hatch_boundary` (`bool (const CadEntity &) noexcept`) — tanım (`nscad/src/internal/refint.hpp:34`)

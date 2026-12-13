@@ -5,9 +5,9 @@ description: "nscad::kernel::UndoStack (class): 2 çekirdek modülünde referans
 resource: "nscad/include/nscad/undo_stack.hpp"
 tags: [entity, undo, undo-stack, core-type]
 authored_by: "build_index.py"
-created: "2026-12-12"
-updated: "2026-12-12"
-source_commit: "9b40265"
+created: "2026-12-13"
+updated: "2026-12-13"
+source_commit: "e84897a"
 human_approved: false
 ---
 

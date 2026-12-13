@@ -5,9 +5,9 @@ description: "Merkezi sayısal tolerans sözleşmesi (`policy.hpp`) ve `kernel.h
 resource: "nscad/include/kernel.h"
 tags: [module, policy, nscad]
 authored_by: "build_index.py"
-created: "2026-12-12"
-updated: "2026-12-12"
-source_commit: "9b40265"
+created: "2026-12-13"
+updated: "2026-12-13"
+source_commit: "e84897a"
 human_approved: false
 ---
 
@@ -40,7 +40,7 @@ Merkezi sayısal tolerans sözleşmesi (`policy.hpp`) ve `kernel.h` şemsiye ba�
 - `nscad::kernel::policy::checked_floor_to_size` API girişi (`nscad/include/nscad/policy.hpp:185`) 1 doğrudan çağıran / 2 geçişli (doğrudan dahil) ve 2 doğrudan teste bağlıdır.
 - `nscad::kernel::policy::checked_floor_to_int64` API girişi (`nscad/include/nscad/policy.hpp:147`) 1 doğrudan çağıran / 1 geçişli (doğrudan dahil) ve 1 doğrudan teste bağlıdır.
 - `nscad::kernel::policy::is_zero` API girişi (`nscad/include/nscad/policy.hpp:122`) 14 doğrudan çağıran / 82 geçişli (doğrudan dahil) ve 1 doğrudan teste bağlıdır.
-- Modül `policy::ANGLE_ABS` sabitini tanımlar (`nscad/include/nscad/policy.hpp:32`); çekirdek genelinde 1 doğrudan kullanım (örn. `nscad/src/internal/tolerance.hpp:44`) vardır.
+- Modül `policy::ANGLE_ABS` sabitini tanımlar (`nscad/include/nscad/policy.hpp:32`); çekirdek genelinde 1 doğrudan kullanım (örn. `nscad/src/internal/tolerance.hpp:55`) vardır.
 - Modül `policy::ANGLE_EPS` sabitini tanımlar (`nscad/include/nscad/policy.hpp:27`); çekirdek genelinde 18 doğrudan kullanım (örn. `nscad/src/block/BlockMath.cpp:193`) ve 1 takma ad (örn. `nscad/include/nscad/geometry.hpp:30`) vardır.
 - Modül `policy::AREA_EPS` sabitini tanımlar (`nscad/include/nscad/policy.hpp:36`); çekirdek genelinde 2 doğrudan kullanım (örn. `nscad/src/selection/SpatialIndex.cpp:141`) vardır.
 - Modül `policy::DENOM_EPS` sabitini tanımlar (`nscad/include/nscad/policy.hpp:37`); çekirdek genelinde 2 doğrudan kullanım (örn. `nscad/src/polygon/PolygonSlice.cpp:78`) vardır.

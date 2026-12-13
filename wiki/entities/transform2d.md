@@ -5,9 +5,9 @@ description: "nscad::kernel::Transform2D (class): 3 çekirdek modülünde refera
 resource: "nscad/include/nscad/transform2d.hpp"
 tags: [entity, geometry, transform2d, core-type]
 authored_by: "build_index.py"
-created: "2026-12-12"
-updated: "2026-12-12"
-source_commit: "9b40265"
+created: "2026-12-13"
+updated: "2026-12-13"
+source_commit: "e84897a"
 human_approved: false
 ---
 

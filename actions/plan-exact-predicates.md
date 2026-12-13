@@ -7,7 +7,7 @@
 - **Backlog:** [backlog.md](backlog.md) rows `ACT-INTERNAL-001` (`:63`), `ACT-INTERNAL-002` (`:64`), `ACT-INTERNAL-003` (`:65`), `ACT-INTERNAL-005` (`:67`), `ACT-INTERNAL-006` (`:68`), `ACT-INTERNAL-007` (`:69`), `ACT-INTERNAL-008` (`:70`). Deferred: `ACT-INTERNAL-004` (`:66`) stays `OPEN`.
 - **Module Card:** [mod-internal.md](../wiki/sources/mod-internal.md) (`source_commit: 9b40265`)
 - **Index:** `python3 scripts/query_index.py` on `wiki/_generated/codebase_index.json` at `source_commit 9b40265`. Static AST is a lower bound. The tool reports a call on the enclosing function's definition line; call expressions below are the lines read in `nscad/`.
-- **Plan Status:** `APPROVED` (approved by Ibrahim 2026-12-13; Phase 4 not yet applied)
+- **Plan Status:** `COMPLETED (e84897a)` (applied to local twin `NSCAD_WIKI/nscad/` by owner push, verified via `ctest` 10/10 + `kernel_tests` 1743/1743 + `build_index.py` + `lint_wiki.py --strict`)
 
 Owner decisions applied here: fix `same_value` / `same_point` NaN semantics to IEEE equality without `operator==`; correct the bitwise comment; document the `exact_range_ok` precondition and debug-assert it inside `orient_sign` without changing the `int` return; keep `arc_angle_tol(0)` as `+Inf` and return quiet NaN for a negative, NaN, or infinite radius; on an empty `div_term_to_double` denominator, assert and return quiet NaN; add direct regression tests. `ACT-INTERNAL-004` (`PolygonBoolean.cpp` out-of-range fallback) is not edited.
 

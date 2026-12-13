@@ -1,13 +1,13 @@
 ---
 type: source
 title: "Modül: internal (Internal Kernel Helpers & Exact Predicates)"
-description: "Shewchuk `exact_orient`/`exact_crossing`, ölçekli toleranslar, `angle_reduce` ve iç yardımcılar. (24 dosya, 3231 LOC)."
+description: "Shewchuk `exact_orient`/`exact_crossing`, ölçekli toleranslar, `angle_reduce` ve iç yardımcılar. (24 dosya, 3263 LOC)."
 resource: "nscad/src/internal/"
 tags: [module, internal, nscad]
 authored_by: "build_index.py"
-created: "2026-12-12"
-updated: "2026-12-12"
-source_commit: "9b40265"
+created: "2026-12-13"
+updated: "2026-12-13"
+source_commit: "e84897a"
 human_approved: false
 ---
 
@@ -22,7 +22,7 @@ Shewchuk `exact_orient`/`exact_crossing`, ölçekli toleranslar, `angle_reduce` 
 
 ## Dosya & Sembol Envanteri
 
-- **Toplam Dosya**: 24 (`include/`: 0, `src/`: 24), toplam **3231** LOC (`nscad/src/internal/angle_reduce.hpp:1`).
+- **Toplam Dosya**: 24 (`include/`: 0, `src/`: 24), toplam **3263** LOC (`nscad/src/internal/angle_reduce.hpp:1`).
 - **Bağımlı Olduğu Modüller**: [block](mod-block.md), [database](mod-database.md), [geometry](mod-geometry.md), [math](mod-math.md), [policy](mod-policy.md)
 - **Bu Modülü Kullanan Modüller**: [block](mod-block.md), [boolean](mod-boolean.md), [constraint](mod-constraint.md), [database](mod-database.md), [dimension](mod-dimension.md), [edit](mod-edit.md), [format](mod-format.md), [geometry](mod-geometry.md), [hatch](mod-hatch.md), [polygon](mod-polygon.md), [selection](mod-selection.md), [snap](mod-snap.md), [tables](mod-tables.md), [text](mod-text.md), [undo](mod-undo.md)
 
@@ -35,8 +35,8 @@ Shewchuk `exact_orient`/`exact_crossing`, ölçekli toleranslar, `angle_reduce` 
 | `src` | `nscad/src/internal/block_resolve.hpp` | 68 | `adf7b6af2be1bb3173773d6a5ed78643662b597b2bf7805d60fb6c89877cf8f4` |
 | `src` | `nscad/src/internal/edit_guards.hpp` | 54 | `e8a151733d93cd733df52eaea5a1c28d7e94ff2a630f4ae98d4e232ef2cf34dd` |
 | `src` | `nscad/src/internal/edit_internal.hpp` | 18 | `4d6d2cd7f02159d1aed7a72449aaa3ee65f326ab48169a6166423e9d19ca1aca` |
-| `src` | `nscad/src/internal/exact_crossing.hpp` | 336 | `d8a1383fa4e1e3ee875ebc8975f86cf3880a822a29d2bd1b478c10470221170d` |
-| `src` | `nscad/src/internal/exact_orient.hpp` | 140 | `11d6cd47975de04820e1cc811bf8444386ef1986d3deedfa098a1fa4afb546bf` |
+| `src` | `nscad/src/internal/exact_crossing.hpp` | 344 | `adc49bcc45eea8f86015076e12954439ff681561916b09286f75da33d43c954d` |
+| `src` | `nscad/src/internal/exact_orient.hpp` | 153 | `1ae207832af432312433ad9fe4137b70c294ee9ca259193a4e709b8d9ecb1b0e` |
 | `src` | `nscad/src/internal/json_dom.hpp` | 974 | `48b12806ead709ba48348ba18c95baa6db2e69bf4f416dee1d26211f90ad3536` |
 | `src` | `nscad/src/internal/layer_rules.hpp` | 44 | `7290fad30fbf2d5f318e6c75bcb19c331015db674b72ade82cd4aeb835d8f9b5` |
 | `src` | `nscad/src/internal/loop_width.hpp` | 69 | `b09e7bff77f44e0d9e83e9dcec6aa4265d7d009b840900596ce812d4f39a73aa` |
@@ -51,7 +51,7 @@ Shewchuk `exact_orient`/`exact_crossing`, ölçekli toleranslar, `angle_reduce` 
 | `src` | `nscad/src/internal/semantic_check.hpp` | 158 | `8c2c15e2cf61a71351c11a4a7dd3fff3547691a233f0d3105f21f0a91d956d7d` |
 | `src` | `nscad/src/internal/semantic_persistence.hpp` | 282 | `b885079a6b5b7cb73ba60a523f0f4077109bbf5e41210a53e6768d908b0cb9db` |
 | `src` | `nscad/src/internal/text_angle.hpp` | 44 | `fb351da6c7eb251ef6aae72b23fa380be9f6cd6a757b9c5874cb3e71a0a46eb2` |
-| `src` | `nscad/src/internal/tolerance.hpp` | 53 | `b923adca0d12305ffddf1ef4eac225869ec5f55d8b1fcdea2bf40492ed56731c` |
+| `src` | `nscad/src/internal/tolerance.hpp` | 64 | `0c39208b12853407e8c5f78d118193c811d21bea1458510546bc268399e7ba4f` |
 
 ## Ana İddialar
 
@@ -64,13 +64,13 @@ Shewchuk `exact_orient`/`exact_crossing`, ölçekli toleranslar, `angle_reduce` 
 - `struct` `nscad::kernel::detail::OffsetConstructionStats` tipi bu modülde tanımlıdır (`nscad/src/internal/offset_construction.hpp:15`).
 - `struct` `nscad::kernel::detail::RebuildScope` tipi bu modülde tanımlıdır (`nscad/src/internal/refint.hpp:86`).
 - `struct` `nscad::kernel::detail::UsersScope` tipi bu modülde tanımlıdır (`nscad/src/internal/refint.hpp:104`).
-- `struct` `nscad::kernel::detail::exact::BigInt` tipi bu modülde tanımlıdır (`nscad/src/internal/exact_crossing.hpp:20`).
-- `struct` `nscad::kernel::detail::exact::ExactTerm` tipi bu modülde tanımlıdır (`nscad/src/internal/exact_crossing.hpp:157`).
+- `struct` `nscad::kernel::detail::exact::BigInt` tipi bu modülde tanımlıdır (`nscad/src/internal/exact_crossing.hpp:22`).
+- `struct` `nscad::kernel::detail::exact::ExactTerm` tipi bu modülde tanımlıdır (`nscad/src/internal/exact_crossing.hpp:159`).
 - `struct` `nscad::kernel::internal::Edge` tipi bu modülde tanımlıdır (`nscad/src/internal/polygon_boolean_internal.hpp:18`).
-- Modül `policy::ANGLE_ABS` sabitini 1 noktada kullanır (örn. `nscad/src/internal/tolerance.hpp:44`).
+- Modül `policy::ANGLE_ABS` sabitini 1 noktada kullanır (örn. `nscad/src/internal/tolerance.hpp:55`).
 - Modül `policy::ANGLE_EPS` sabitini 2 noktada kullanır (örn. `nscad/src/internal/text_angle.hpp:33`).
 - Modül `policy::GEOMETRIC_EPS` sabitini 12 noktada kullanır (örn. `nscad/src/internal/edit_guards.hpp:34`).
-- Modül `policy::MAX_COORDINATE` sabitini 1 noktada kullanır (örn. `nscad/src/internal/exact_orient.hpp:100`).
+- Modül `policy::MAX_COORDINATE` sabitini 1 noktada kullanır (örn. `nscad/src/internal/exact_orient.hpp:63`).
 - Modül `policy::MAX_ENTITY_ID` sabitini 1 noktada kullanır (örn. `nscad/src/internal/semantic_check.hpp:74`).
 - Modül `policy::MAX_JSON_DEPTH` sabitini 2 noktada kullanır (örn. `nscad/src/internal/json_dom.hpp:430`).
 - Modül `policy::MAX_JSON_VALUES` sabitini 1 noktada kullanır (örn. `nscad/src/internal/json_dom.hpp:338`).
@@ -83,11 +83,12 @@ Shewchuk `exact_orient`/`exact_crossing`, ölçekli toleranslar, `angle_reduce` 
 - Modül `policy::MAX_SIMPLE_CHECK_VERTICES` sabitini 1 noktada kullanır (örn. `nscad/src/internal/refint.hpp:129`).
 - Deterministik `math::atan2` 1 noktada çağrılır (örn. `nscad/src/internal/polygon_boolean_internal.hpp:212`).
 - Deterministik `math::tan` 1 noktada çağrılır (örn. `nscad/src/internal/partial_bulge.hpp:18`).
-- Exact/açı yardımcısı `grow` 4 noktada çağrılır (örn. `nscad/src/internal/exact_orient.hpp:81`).
-- Exact/açı yardımcısı `on_closed_segment` 4 noktada çağrılır (örn. `nscad/src/internal/exact_orient.hpp:136`).
-- Exact/açı yardımcısı `orient_sign` 8 noktada çağrılır (örn. `nscad/src/internal/exact_crossing.hpp:302`).
-- Exact/açı yardımcısı `two_prod` 2 noktada çağrılır (örn. `nscad/src/internal/exact_orient.hpp:80`).
-- Exact/açı yardımcısı `two_sum` 5 noktada çağrılır (örn. `nscad/src/internal/exact_orient.hpp:44`).
+- Exact/açı yardımcısı `exact_range_ok` 3 noktada çağrılır (örn. `nscad/src/internal/exact_orient.hpp:72`).
+- Exact/açı yardımcısı `grow` 4 noktada çağrılır (örn. `nscad/src/internal/exact_orient.hpp:97`).
+- Exact/açı yardımcısı `on_closed_segment` 4 noktada çağrılır (örn. `nscad/src/internal/exact_orient.hpp:149`).
+- Exact/açı yardımcısı `orient_sign` 8 noktada çağrılır (örn. `nscad/src/internal/exact_crossing.hpp:310`).
+- Exact/açı yardımcısı `two_prod` 2 noktada çağrılır (örn. `nscad/src/internal/exact_orient.hpp:96`).
+- Exact/açı yardımcısı `two_sum` 5 noktada çağrılır (örn. `nscad/src/internal/exact_orient.hpp:47`).
 
 ## Doğrudan AST Test Kapsamı
 
@@ -96,6 +97,7 @@ Shewchuk `exact_orient`/`exact_crossing`, ölçekli toleranslar, `angle_reduce` 
 - `nscad/tests/edit/edit_trim.cpp`
 - `nscad/tests/geometry/boolean_holes.cpp`
 - `nscad/tests/geometry/boolean_regularized_contracts.cpp`
+- `nscad/tests/internal/exact_predicates.cpp`
 - `nscad/tests/persistence/json_dom.cpp`
 - `nscad/tests/test_math_migration_boolean.cpp`
 - `nscad/tests/test_math_migration_geometry.cpp`
@@ -110,7 +112,13 @@ Shewchuk `exact_orient`/`exact_crossing`, ölçekli toleranslar, `angle_reduce` 
 
 ## Sentez
 
-*(Henüz elle sentez notu eklenmedi.)*
+Phase 4 at kernel `e84897a` ([plan-exact-predicates.md](../../actions/plan-exact-predicates.md), `ACT-INTERNAL-001` .. `008` except deferred `004`):
+
+- `same_value` / `same_point` reject NaN explicitly; ordered equality keeps `+0` equal to `-0` (`nscad/src/internal/exact_orient.hpp:112-125`).
+- `orient_sign` documents and debug-asserts `exact_range_ok`; return stays `int` in `{-1,0,+1}` only (`nscad/src/internal/exact_orient.hpp:68-72`).
+- `arc_angle_tol` keeps `r==0` as `+Inf`; negative, NaN, or infinite `r` yields `quiet_NaN` (`nscad/src/internal/tolerance.hpp:42-55`).
+- `div_term_to_double` on empty denominator: `assert` then `quiet_NaN`, not `4.0` (`nscad/src/internal/exact_crossing.hpp:238-246`).
+- Direct tests: `nscad/tests/internal/exact_predicates.cpp:1` (registered at `nscad/CMakeLists.txt:670`).
 
 ## Onaylı Denetimler
 

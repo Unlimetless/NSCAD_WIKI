@@ -5,9 +5,9 @@ description: "policy.hpp sabitleri, internal/tolerance.hpp ölçekli yardımcıl
 resource: "nscad/include/nscad/policy.hpp"
 tags: [index, tolerance, policy, math]
 authored_by: "build_index.py"
-created: "2026-12-12"
-updated: "2026-12-12"
-source_commit: "9b40265"
+created: "2026-12-13"
+updated: "2026-12-13"
+source_commit: "e84897a"
 human_approved: false
 ---
 
@@ -72,8 +72,9 @@ human_approved: false
 - `nscad/src/boolean/PolygonBoolean.cpp:651` ([boolean](../sources/mod-boolean.md)): `detail::exact::exact_range_ok(b1) && detail::exact::exact_range_ok(b2)) {`
 - `nscad/src/edit/EditOffset.cpp:99` ([edit](../sources/mod-edit.md)): `64.0 * std::numeric_limits<double>::epsilon() * magnitude);`
 - `nscad/src/internal/angle_reduce.hpp:34` ([internal](../sources/mod-internal.md)): `if (!(std::abs(a) > 1048576.0)) {`
-- `nscad/src/internal/exact_orient.hpp:57` ([internal](../sources/mod-internal.md)): `const double eps = std::numeric_limits<double>::epsilon() / 2.0;`
-- `nscad/src/internal/exact_orient.hpp:96` ([internal](../sources/mod-internal.md)): `[[nodiscard]] inline bool exact_range_ok(const Point2D& p) noexcept {`
+- `nscad/src/internal/exact_orient.hpp:59` ([internal](../sources/mod-internal.md)): `[[nodiscard]] inline bool exact_range_ok(const Point2D& p) noexcept {`
+- `nscad/src/internal/exact_orient.hpp:72` ([internal](../sources/mod-internal.md)): `assert(exact_range_ok(a) && exact_range_ok(b) && exact_range_ok(c));`
+- `nscad/src/internal/exact_orient.hpp:73` ([internal](../sources/mod-internal.md)): `const double eps = std::numeric_limits<double>::epsilon() / 2.0;`
 - `nscad/src/internal/loop_width.hpp:60` ([internal](../sources/mod-internal.md)): `return std::ldexp(std::numeric_limits<double>::epsilon(), std::ilogb(max_abs));`
 - `nscad/src/polygon/OffsetRings.cpp:79` ([polygon](../sources/mod-polygon.md)): `64.0 * std::numeric_limits<double>::epsilon() * magnitude);`
 - `nscad/src/polygon/OffsetRingsCheck.cpp:49` ([polygon](../sources/mod-polygon.md)): `constexpr double kUnit = std::numeric_limits<double>::epsilon() / 2.0;`
@@ -103,7 +104,7 @@ human_approved: false
 - `nscad/src/dimension/Dimension.cpp:38` ([dimension](../sources/mod-dimension.md)) *(niteliksiz/yerel)*: `return std::abs(p.x) <= policy::MAX_COORDINATE && std::abs(p.y) <= policy::MAX_COORDINATE;`
 - `nscad/src/dimension/Dimension.cpp:63` ([dimension](../sources/mod-dimension.md)) *(niteliksiz/yerel)*: `const auto length_ok = [](double v) noexcept { return v >= 0.0 && v <= policy::MAX_COORDINATE; };`
 - `nscad/src/edit/Grip.cpp:283` ([edit](../sources/mod-edit.md)) *(niteliksiz/yerel)*: `std::abs(new_pos.x) > policy::MAX_COORDINATE || std::abs(new_pos.y) > policy::MAX_COORDINATE) {`
-- `nscad/src/internal/exact_orient.hpp:100` ([internal](../sources/mod-internal.md)) *(niteliksiz/yerel)*: `return std::isfinite(v) && a <= policy::MAX_COORDINATE && (std::fpclassify(v) == FP_ZERO || a >= tiny);`
+- `nscad/src/internal/exact_orient.hpp:63` ([internal](../sources/mod-internal.md)) *(niteliksiz/yerel)*: `return std::isfinite(v) && a <= policy::MAX_COORDINATE && (std::fpclassify(v) == FP_ZERO || a >= tiny);`
 - `nscad/src/polygon/PolygonOffset.cpp:917` ([polygon](../sources/mod-polygon.md)) *(niteliksiz/yerel)*: `policy::MAX_COORDINATE;`
 - `nscad/src/polygon/PolygonValidate.cpp:202` ([polygon](../sources/mod-polygon.md)) *(niteliksiz/yerel)*: `if (std::abs(v.x) > policy::MAX_COORDINATE || std::abs(v.y) > policy::MAX_COORDINATE) {`
 - `nscad/src/selection/Selection.cpp:180` ([selection](../sources/mod-selection.md)) *(niteliksiz/yerel)*: `std::abs(shifted.x) <= policy::MAX_COORDINATE &&`
@@ -231,13 +232,13 @@ human_approved: false
 - `nscad/src/internal/polygon_boolean_internal.hpp:81` ([internal](../sources/mod-internal.md)) *(niteliksiz/yerel)*: `const double eps = policy::GEOMETRIC_EPS;`
 - `nscad/src/internal/polygon_boolean_internal.hpp:92` ([internal](../sources/mod-internal.md)) *(niteliksiz/yerel)*: `const double eps = policy::GEOMETRIC_EPS;`
 - `nscad/src/internal/polygon_boolean_internal.hpp:138` ([internal](../sources/mod-internal.md)) *(niteliksiz/yerel)*: `const double eps_sq = policy::GEOMETRIC_EPS * policy::GEOMETRIC_EPS;`
-- `nscad/src/internal/tolerance.hpp:18` ([internal](../sources/mod-internal.md)) *(niteliksiz/yerel)*: `return t * len > policy::GEOMETRIC_EPS && (1.0 - t) * len > policy::GEOMETRIC_EPS;`
-- `nscad/src/internal/tolerance.hpp:23` ([internal](../sources/mod-internal.md)) *(niteliksiz/yerel)*: `return -t * len > policy::GEOMETRIC_EPS;`
-- `nscad/src/internal/tolerance.hpp:28` ([internal](../sources/mod-internal.md)) *(niteliksiz/yerel)*: `return (t - 1.0) * len > policy::GEOMETRIC_EPS;`
-- `nscad/src/internal/tolerance.hpp:33` ([internal](../sources/mod-internal.md)) *(niteliksiz/yerel)*: `return -s * len <= policy::GEOMETRIC_EPS && (s - 1.0) * len <= policy::GEOMETRIC_EPS;`
-- `nscad/src/internal/tolerance.hpp:38` ([internal](../sources/mod-internal.md)) *(niteliksiz/yerel)*: `return std::abs(t1 - t2) * len <= policy::GEOMETRIC_EPS;`
-- `nscad/src/internal/tolerance.hpp:44` ([internal](../sources/mod-internal.md)) *(niteliksiz/yerel)*: `return std::max(policy::ANGLE_ABS, policy::GEOMETRIC_EPS / r);`
-- `nscad/src/internal/tolerance.hpp:50` ([internal](../sources/mod-internal.md)) *(niteliksiz/yerel)*: `return far >= need - policy::GEOMETRIC_EPS;`
+- `nscad/src/internal/tolerance.hpp:19` ([internal](../sources/mod-internal.md)) *(niteliksiz/yerel)*: `return t * len > policy::GEOMETRIC_EPS && (1.0 - t) * len > policy::GEOMETRIC_EPS;`
+- `nscad/src/internal/tolerance.hpp:24` ([internal](../sources/mod-internal.md)) *(niteliksiz/yerel)*: `return -t * len > policy::GEOMETRIC_EPS;`
+- `nscad/src/internal/tolerance.hpp:29` ([internal](../sources/mod-internal.md)) *(niteliksiz/yerel)*: `return (t - 1.0) * len > policy::GEOMETRIC_EPS;`
+- `nscad/src/internal/tolerance.hpp:34` ([internal](../sources/mod-internal.md)) *(niteliksiz/yerel)*: `return -s * len <= policy::GEOMETRIC_EPS && (s - 1.0) * len <= policy::GEOMETRIC_EPS;`
+- `nscad/src/internal/tolerance.hpp:39` ([internal](../sources/mod-internal.md)) *(niteliksiz/yerel)*: `return std::abs(t1 - t2) * len <= policy::GEOMETRIC_EPS;`
+- `nscad/src/internal/tolerance.hpp:55` ([internal](../sources/mod-internal.md)) *(niteliksiz/yerel)*: `return std::max(policy::ANGLE_ABS, policy::GEOMETRIC_EPS / r);`
+- `nscad/src/internal/tolerance.hpp:61` ([internal](../sources/mod-internal.md)) *(niteliksiz/yerel)*: `return far >= need - policy::GEOMETRIC_EPS;`
 - `nscad/src/polygon/OffsetRings.cpp:351` ([polygon](../sources/mod-polygon.md)) *(niteliksiz/yerel)*: `box.expand(Point2D{box.min_pt.x - policy::GEOMETRIC_EPS, box.min_pt.y - policy::GEOMETRIC_EPS});`
 - `nscad/src/polygon/OffsetRings.cpp:352` ([polygon](../sources/mod-polygon.md)) *(niteliksiz/yerel)*: `box.expand(Point2D{box.max_pt.x + policy::GEOMETRIC_EPS, box.max_pt.y + policy::GEOMETRIC_EPS});`
 - `nscad/src/polygon/OffsetRings.cpp:626` ([polygon](../sources/mod-polygon.md)) *(niteliksiz/yerel)*: `const double band = std::max(construction_slack(ring, ring_src), policy::GEOMETRIC_EPS);`
@@ -309,7 +310,7 @@ human_approved: false
 ### `ANGLE_ABS` (`GEOMETRIC_EPS / MAX_COORDINATE`) — 2 referans
 
 - `nscad/include/nscad/policy.hpp:32` ([policy](../sources/mod-policy.md)) *(niteliksiz/yerel)*: `inline constexpr double ANGLE_ABS            = GEOMETRIC_EPS / MAX_COORDINATE;`
-- `nscad/src/internal/tolerance.hpp:44` ([internal](../sources/mod-internal.md)) *(niteliksiz/yerel)*: `return std::max(policy::ANGLE_ABS, policy::GEOMETRIC_EPS / r);`
+- `nscad/src/internal/tolerance.hpp:55` ([internal](../sources/mod-internal.md)) *(niteliksiz/yerel)*: `return std::max(policy::ANGLE_ABS, policy::GEOMETRIC_EPS / r);`
 
 ### `PARALLEL_REL_TOL` (`1e-7`) — 12 referans
 

@@ -5,9 +5,9 @@ description: "Deterministik math::*, detail::exact::*, std:: sızıntıları ve 
 resource: "nscad/include/nscad/math.hpp"
 tags: [index, math, determinism, exact-predicates]
 authored_by: "build_index.py"
-created: "2026-12-12"
-updated: "2026-12-12"
-source_commit: "9b40265"
+created: "2026-12-13"
+updated: "2026-12-13"
+source_commit: "e84897a"
 human_approved: false
 ---
 
@@ -79,15 +79,15 @@ human_approved: false
 - `nscad/src/format/PersistenceEntity.cpp:245` ([format](../sources/mod-format.md)): `out.append(",\n").append(in2).append("\"ordinate_axis\": ").append(std::to_string(static_cast<int>(ent.ordinate_axis())));`
 - `nscad/src/format/PersistenceEntity.cpp:249` ([format](../sources/mod-format.md)): `out.append(",\n").append(in2).append("\"precision\": ").append(std::to_string(static_cast<int>(ent.dim_precision())));`
 - `nscad/src/format/PersistenceEntity.cpp:312` ([format](../sources/mod-format.md)): `out.append(",\n").append(in2).append("\"rule\": ").append(std::to_string(static_cast<int>(ent.hatch().rule)));`
-- `nscad/src/internal/exact_crossing.hpp:65` ([internal](../sources/mod-internal.md)): `carry += static_cast<std::uint64_t>(a.limbs[i]) + bv;`
-- `nscad/src/internal/exact_crossing.hpp:78` ([internal](../sources/mod-internal.md)): `const std::int64_t bv = i < b.limbs.size() ? static_cast<std::int64_t>(b.limbs[i]) : 0;`
-- `nscad/src/internal/exact_crossing.hpp:79` ([internal](../sources/mod-internal.md)): `std::int64_t v = static_cast<std::int64_t>(a.limbs[i]) - bv - borrow;`
-- `nscad/src/internal/exact_crossing.hpp:81` ([internal](../sources/mod-internal.md)): `v += static_cast<std::int64_t>(0x100000000LL);`
-- `nscad/src/internal/exact_crossing.hpp:118` ([internal](../sources/mod-internal.md)): `a.limbs.insert(a.limbs.begin(), static_cast<std::size_t>(words), 0u);`
-- `nscad/src/internal/exact_crossing.hpp:154` ([internal](../sources/mod-internal.md)): `return static_cast<int>(last) * 32 + b;`
-- `nscad/src/internal/exact_crossing.hpp:169` ([internal](../sources/mod-internal.md)): `const auto bits = static_cast<std::int64_t>(std::ldexp(frac, 53));`
-- `nscad/src/internal/exact_crossing.hpp:171` ([internal](../sources/mod-internal.md)): `bits < 0 ? static_cast<std::uint64_t>(-bits) : static_cast<std::uint64_t>(bits);`
-- `nscad/src/internal/exact_crossing.hpp:190` ([internal](../sources/mod-internal.md)): `static_cast<std::uint64_t>(a.mag.limbs[i]) * b.mag.limbs[j];`
+- `nscad/src/internal/exact_crossing.hpp:67` ([internal](../sources/mod-internal.md)): `carry += static_cast<std::uint64_t>(a.limbs[i]) + bv;`
+- `nscad/src/internal/exact_crossing.hpp:80` ([internal](../sources/mod-internal.md)): `const std::int64_t bv = i < b.limbs.size() ? static_cast<std::int64_t>(b.limbs[i]) : 0;`
+- `nscad/src/internal/exact_crossing.hpp:81` ([internal](../sources/mod-internal.md)): `std::int64_t v = static_cast<std::int64_t>(a.limbs[i]) - bv - borrow;`
+- `nscad/src/internal/exact_crossing.hpp:83` ([internal](../sources/mod-internal.md)): `v += static_cast<std::int64_t>(0x100000000LL);`
+- `nscad/src/internal/exact_crossing.hpp:120` ([internal](../sources/mod-internal.md)): `a.limbs.insert(a.limbs.begin(), static_cast<std::size_t>(words), 0u);`
+- `nscad/src/internal/exact_crossing.hpp:156` ([internal](../sources/mod-internal.md)): `return static_cast<int>(last) * 32 + b;`
+- `nscad/src/internal/exact_crossing.hpp:171` ([internal](../sources/mod-internal.md)): `const auto bits = static_cast<std::int64_t>(std::ldexp(frac, 53));`
+- `nscad/src/internal/exact_crossing.hpp:173` ([internal](../sources/mod-internal.md)): `bits < 0 ? static_cast<std::uint64_t>(-bits) : static_cast<std::uint64_t>(bits);`
+- `nscad/src/internal/exact_crossing.hpp:192` ([internal](../sources/mod-internal.md)): `static_cast<std::uint64_t>(a.mag.limbs[i]) * b.mag.limbs[j];`
 - `nscad/src/internal/json_dom.hpp:68` ([internal](../sources/mod-internal.md)): `const int64_t exact = static_cast<int64_t>(d);`
 - `nscad/src/internal/json_dom.hpp:138` ([internal](../sources/mod-internal.md)): `const int drop = static_cast<int>(-scale);`
 - `nscad/src/internal/json_dom.hpp:148` ([internal](../sources/mod-internal.md)): `const int extra = scale < 0 ? 0 : static_cast<int>(scale);`
@@ -213,28 +213,31 @@ human_approved: false
 
 - `nscad/src/boolean/PolygonBoolean.cpp:652` ([boolean](../sources/mod-boolean.md)): `if (!detail::exact::exact_proper_crossing(a1, a2, b1, b2, hit)) {`
 
-### `exact_range_ok` (6 çağrı)
+### `exact_range_ok` (9 çağrı)
 
 - `nscad/src/boolean/PolygonBoolean.cpp:650` ([boolean](../sources/mod-boolean.md)): `if (detail::exact::exact_range_ok(a1) && detail::exact::exact_range_ok(a2) &&`
 - `nscad/src/boolean/PolygonBoolean.cpp:650` ([boolean](../sources/mod-boolean.md)): `if (detail::exact::exact_range_ok(a1) && detail::exact::exact_range_ok(a2) &&`
 - `nscad/src/boolean/PolygonBoolean.cpp:651` ([boolean](../sources/mod-boolean.md)): `detail::exact::exact_range_ok(b1) && detail::exact::exact_range_ok(b2)) {`
 - `nscad/src/boolean/PolygonBoolean.cpp:651` ([boolean](../sources/mod-boolean.md)): `detail::exact::exact_range_ok(b1) && detail::exact::exact_range_ok(b2)) {`
+- `nscad/src/internal/exact_orient.hpp:72` ([internal](../sources/mod-internal.md)): `assert(exact_range_ok(a) && exact_range_ok(b) && exact_range_ok(c));`
+- `nscad/src/internal/exact_orient.hpp:72` ([internal](../sources/mod-internal.md)): `assert(exact_range_ok(a) && exact_range_ok(b) && exact_range_ok(c));`
+- `nscad/src/internal/exact_orient.hpp:72` ([internal](../sources/mod-internal.md)): `assert(exact_range_ok(a) && exact_range_ok(b) && exact_range_ok(c));`
 - `nscad/src/polygon/OffsetRingsCheck.cpp:342` ([polygon](../sources/mod-polygon.md)): `if (!exact::exact_range_ok(p)) {`
 - `nscad/src/polygon/OffsetRingsCheck.cpp:348` ([polygon](../sources/mod-polygon.md)): `if (!exact::exact_range_ok(p)) {`
 
 ### `grow` (4 çağrı)
 
-- `nscad/src/internal/exact_orient.hpp:81` ([internal](../sources/mod-internal.md)): `n = grow(e, n, lo);`
-- `nscad/src/internal/exact_orient.hpp:82` ([internal](../sources/mod-internal.md)): `n = grow(e, n, hi);`
-- `nscad/src/internal/exact_orient.hpp:84` ([internal](../sources/mod-internal.md)): `n = grow(e, n, -lo);`
-- `nscad/src/internal/exact_orient.hpp:85` ([internal](../sources/mod-internal.md)): `n = grow(e, n, -hi);`
+- `nscad/src/internal/exact_orient.hpp:97` ([internal](../sources/mod-internal.md)): `n = grow(e, n, lo);`
+- `nscad/src/internal/exact_orient.hpp:98` ([internal](../sources/mod-internal.md)): `n = grow(e, n, hi);`
+- `nscad/src/internal/exact_orient.hpp:100` ([internal](../sources/mod-internal.md)): `n = grow(e, n, -lo);`
+- `nscad/src/internal/exact_orient.hpp:101` ([internal](../sources/mod-internal.md)): `n = grow(e, n, -hi);`
 
 ### `on_closed_segment` (11 çağrı)
 
-- `nscad/src/internal/exact_orient.hpp:136` ([internal](../sources/mod-internal.md)): `return (o1 == 0 && on_closed_segment(a, b, c)) || (o2 == 0 && on_closed_segment(a, b, d)) ||`
-- `nscad/src/internal/exact_orient.hpp:136` ([internal](../sources/mod-internal.md)): `return (o1 == 0 && on_closed_segment(a, b, c)) || (o2 == 0 && on_closed_segment(a, b, d)) ||`
-- `nscad/src/internal/exact_orient.hpp:137` ([internal](../sources/mod-internal.md)): `(o3 == 0 && on_closed_segment(c, d, a)) || (o4 == 0 && on_closed_segment(c, d, b));`
-- `nscad/src/internal/exact_orient.hpp:137` ([internal](../sources/mod-internal.md)): `(o3 == 0 && on_closed_segment(c, d, a)) || (o4 == 0 && on_closed_segment(c, d, b));`
+- `nscad/src/internal/exact_orient.hpp:149` ([internal](../sources/mod-internal.md)): `return (o1 == 0 && on_closed_segment(a, b, c)) || (o2 == 0 && on_closed_segment(a, b, d)) ||`
+- `nscad/src/internal/exact_orient.hpp:149` ([internal](../sources/mod-internal.md)): `return (o1 == 0 && on_closed_segment(a, b, c)) || (o2 == 0 && on_closed_segment(a, b, d)) ||`
+- `nscad/src/internal/exact_orient.hpp:150` ([internal](../sources/mod-internal.md)): `(o3 == 0 && on_closed_segment(c, d, a)) || (o4 == 0 && on_closed_segment(c, d, b));`
+- `nscad/src/internal/exact_orient.hpp:150` ([internal](../sources/mod-internal.md)): `(o3 == 0 && on_closed_segment(c, d, a)) || (o4 == 0 && on_closed_segment(c, d, b));`
 - `nscad/src/polygon/OffsetRingsCheck.cpp:120` ([polygon](../sources/mod-polygon.md)): `if (o == 0 && on_closed_segment(a, b, x)) {`
 - `nscad/src/polygon/OffsetRingsCheck.cpp:245` ([polygon](../sources/mod-polygon.md)): `if (orient_sign(a, b, x) == 0 && on_closed_segment(a, b, x)) {`
 - `nscad/src/polygon/OffsetRingsCheck.cpp:285` ([polygon](../sources/mod-polygon.md)): `return on_closed_segment(s, e, p) && !same_point(p, s) && !same_point(p, e);`
@@ -245,14 +248,14 @@ human_approved: false
 
 ### `orient_sign` (19 çağrı)
 
-- `nscad/src/internal/exact_crossing.hpp:302` ([internal](../sources/mod-internal.md)): `const int o1 = orient_sign(a1, a2, b1);`
-- `nscad/src/internal/exact_crossing.hpp:303` ([internal](../sources/mod-internal.md)): `const int o2 = orient_sign(a1, a2, b2);`
-- `nscad/src/internal/exact_crossing.hpp:307` ([internal](../sources/mod-internal.md)): `const int o3 = orient_sign(b1, b2, a1);`
-- `nscad/src/internal/exact_crossing.hpp:308` ([internal](../sources/mod-internal.md)): `const int o4 = orient_sign(b1, b2, a2);`
-- `nscad/src/internal/exact_orient.hpp:129` ([internal](../sources/mod-internal.md)): `const int o1 = orient_sign(a, b, c);`
-- `nscad/src/internal/exact_orient.hpp:130` ([internal](../sources/mod-internal.md)): `const int o2 = orient_sign(a, b, d);`
-- `nscad/src/internal/exact_orient.hpp:131` ([internal](../sources/mod-internal.md)): `const int o3 = orient_sign(c, d, a);`
-- `nscad/src/internal/exact_orient.hpp:132` ([internal](../sources/mod-internal.md)): `const int o4 = orient_sign(c, d, b);`
+- `nscad/src/internal/exact_crossing.hpp:310` ([internal](../sources/mod-internal.md)): `const int o1 = orient_sign(a1, a2, b1);`
+- `nscad/src/internal/exact_crossing.hpp:311` ([internal](../sources/mod-internal.md)): `const int o2 = orient_sign(a1, a2, b2);`
+- `nscad/src/internal/exact_crossing.hpp:315` ([internal](../sources/mod-internal.md)): `const int o3 = orient_sign(b1, b2, a1);`
+- `nscad/src/internal/exact_crossing.hpp:316` ([internal](../sources/mod-internal.md)): `const int o4 = orient_sign(b1, b2, a2);`
+- `nscad/src/internal/exact_orient.hpp:142` ([internal](../sources/mod-internal.md)): `const int o1 = orient_sign(a, b, c);`
+- `nscad/src/internal/exact_orient.hpp:143` ([internal](../sources/mod-internal.md)): `const int o2 = orient_sign(a, b, d);`
+- `nscad/src/internal/exact_orient.hpp:144` ([internal](../sources/mod-internal.md)): `const int o3 = orient_sign(c, d, a);`
+- `nscad/src/internal/exact_orient.hpp:145` ([internal](../sources/mod-internal.md)): `const int o4 = orient_sign(c, d, b);`
 - `nscad/src/polygon/OffsetRingsCheck.cpp:119` ([polygon](../sources/mod-polygon.md)): `const int o = orient_sign(a, b, x);`
 - `nscad/src/polygon/OffsetRingsCheck.cpp:147` ([polygon](../sources/mod-polygon.md)): `return orient_sign(ring[(k + n - 1) % n], ring[k], ring[(k + 1) % n]) > 0;`
 - `nscad/src/polygon/OffsetRingsCheck.cpp:176` ([polygon](../sources/mod-polygon.md)): `if (orient_sign(a, b, c) == 0 && same_side_of(b, a, c)) {`
@@ -277,16 +280,16 @@ human_approved: false
 
 ### `two_prod` (2 çağrı)
 
-- `nscad/src/internal/exact_orient.hpp:80` ([internal](../sources/mod-internal.md)): `two_prod(u[0][i], v[1][j], hi, lo);`
-- `nscad/src/internal/exact_orient.hpp:83` ([internal](../sources/mod-internal.md)): `two_prod(u[1][i], v[0][j], hi, lo);`
+- `nscad/src/internal/exact_orient.hpp:96` ([internal](../sources/mod-internal.md)): `two_prod(u[0][i], v[1][j], hi, lo);`
+- `nscad/src/internal/exact_orient.hpp:99` ([internal](../sources/mod-internal.md)): `two_prod(u[1][i], v[0][j], hi, lo);`
 
 ### `two_sum` (8 çağrı)
 
-- `nscad/src/internal/exact_orient.hpp:44` ([internal](../sources/mod-internal.md)): `two_sum(q, e[i], sum, err);`
-- `nscad/src/internal/exact_orient.hpp:70` ([internal](../sources/mod-internal.md)): `two_sum(b.x, -a.x, u[0][0], u[0][1]);`
-- `nscad/src/internal/exact_orient.hpp:71` ([internal](../sources/mod-internal.md)): `two_sum(b.y, -a.y, u[1][0], u[1][1]);`
-- `nscad/src/internal/exact_orient.hpp:72` ([internal](../sources/mod-internal.md)): `two_sum(c.x, -a.x, v[0][0], v[0][1]);`
-- `nscad/src/internal/exact_orient.hpp:73` ([internal](../sources/mod-internal.md)): `two_sum(c.y, -a.y, v[1][0], v[1][1]);`
+- `nscad/src/internal/exact_orient.hpp:47` ([internal](../sources/mod-internal.md)): `two_sum(q, e[i], sum, err);`
+- `nscad/src/internal/exact_orient.hpp:86` ([internal](../sources/mod-internal.md)): `two_sum(b.x, -a.x, u[0][0], u[0][1]);`
+- `nscad/src/internal/exact_orient.hpp:87` ([internal](../sources/mod-internal.md)): `two_sum(b.y, -a.y, u[1][0], u[1][1]);`
+- `nscad/src/internal/exact_orient.hpp:88` ([internal](../sources/mod-internal.md)): `two_sum(c.x, -a.x, v[0][0], v[0][1]);`
+- `nscad/src/internal/exact_orient.hpp:89` ([internal](../sources/mod-internal.md)): `two_sum(c.y, -a.y, v[1][0], v[1][1]);`
 - `nscad/src/math/TrigReduce.hpp:87` ([math](../sources/mod-math.md)): `two_sum(t1, -(fn * PIO2_2), t2, e2);`
 - `nscad/src/math/TrigReduce.hpp:92` ([math](../sources/mod-math.md)): `two_sum(t2, -(fn * PIO2_3), t3, e3);`
 - `nscad/src/math/TrigReduce.hpp:96` ([math](../sources/mod-math.md)): `two_sum(t3, tail, r_hi, r_lo);`

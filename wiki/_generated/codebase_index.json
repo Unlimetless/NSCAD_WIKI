@@ -1,16 +1,16 @@
 {
   "schema_version": "1.0",
-  "source_commit": "9b40265",
-  "source_date": "2026-12-12",
+  "source_commit": "e84897a",
+  "source_date": "2026-12-13",
   "compiler_version": "Apple clang version 21.0.0 (clang-2100.1.1.101)",
   "static_analysis_note": "Call graph and blast radius are static AST lower bounds ('en az bunlar etkilenir'); virtual calls, function pointers, std::function/callbacks, and uninstantiated templates may add runtime callers.",
   "totals": {
-    "all_files": 365,
+    "all_files": 366,
     "by_extension": {
       "(no_ext)": 3,
       ".bat": 1,
       ".cmake": 3,
-      ".cpp": 279,
+      ".cpp": 280,
       ".h": 5,
       ".hpp": 56,
       ".in": 1,
@@ -23,16 +23,16 @@
     },
     "include_files": 28,
     "src_files": 74,
-    "test_files": 231,
+    "test_files": 232,
     "tool_files": 18,
-    "compiled_cpp": 270,
+    "compiled_cpp": 271,
     "disabled_by_option_cpp": 1,
     "uncompiled_cpp": 8,
-    "core_loc": 28485,
-    "test_loc": 52457,
-    "ast_functions": 5371,
+    "core_loc": 28517,
+    "test_loc": 52712,
+    "ast_functions": 5395,
     "core_ast_functions": 1148,
-    "ast_types": 1958
+    "ast_types": 1969
   },
   "modules": [
     {
@@ -1046,7 +1046,7 @@
         "constant": "ANGLE_ABS",
         "file": "src/internal/tolerance.hpp",
         "module": "internal",
-        "line": 44,
+        "line": 55,
         "qualified": false,
         "snippet": "return std::max(policy::ANGLE_ABS, policy::GEOMETRIC_EPS / r);"
       }
@@ -2178,7 +2178,7 @@
         "constant": "GEOMETRIC_EPS",
         "file": "src/internal/tolerance.hpp",
         "module": "internal",
-        "line": 18,
+        "line": 19,
         "qualified": false,
         "snippet": "return t * len > policy::GEOMETRIC_EPS && (1.0 - t) * len > policy::GEOMETRIC_EPS;"
       },
@@ -2186,7 +2186,7 @@
         "constant": "GEOMETRIC_EPS",
         "file": "src/internal/tolerance.hpp",
         "module": "internal",
-        "line": 23,
+        "line": 24,
         "qualified": false,
         "snippet": "return -t * len > policy::GEOMETRIC_EPS;"
       },
@@ -2194,7 +2194,7 @@
         "constant": "GEOMETRIC_EPS",
         "file": "src/internal/tolerance.hpp",
         "module": "internal",
-        "line": 28,
+        "line": 29,
         "qualified": false,
         "snippet": "return (t - 1.0) * len > policy::GEOMETRIC_EPS;"
       },
@@ -2202,7 +2202,7 @@
         "constant": "GEOMETRIC_EPS",
         "file": "src/internal/tolerance.hpp",
         "module": "internal",
-        "line": 33,
+        "line": 34,
         "qualified": false,
         "snippet": "return -s * len <= policy::GEOMETRIC_EPS && (s - 1.0) * len <= policy::GEOMETRIC_EPS;"
       },
@@ -2210,7 +2210,7 @@
         "constant": "GEOMETRIC_EPS",
         "file": "src/internal/tolerance.hpp",
         "module": "internal",
-        "line": 38,
+        "line": 39,
         "qualified": false,
         "snippet": "return std::abs(t1 - t2) * len <= policy::GEOMETRIC_EPS;"
       },
@@ -2218,7 +2218,7 @@
         "constant": "GEOMETRIC_EPS",
         "file": "src/internal/tolerance.hpp",
         "module": "internal",
-        "line": 44,
+        "line": 55,
         "qualified": false,
         "snippet": "return std::max(policy::ANGLE_ABS, policy::GEOMETRIC_EPS / r);"
       },
@@ -2226,7 +2226,7 @@
         "constant": "GEOMETRIC_EPS",
         "file": "src/internal/tolerance.hpp",
         "module": "internal",
-        "line": 50,
+        "line": 61,
         "qualified": false,
         "snippet": "return far >= need - policy::GEOMETRIC_EPS;"
       },
@@ -2728,7 +2728,7 @@
         "constant": "MAX_COORDINATE",
         "file": "src/internal/exact_orient.hpp",
         "module": "internal",
-        "line": 100,
+        "line": 63,
         "qualified": false,
         "snippet": "return std::isfinite(v) && a <= policy::MAX_COORDINATE && (std::fpclassify(v) == FP_ZERO || a >= tiny);"
       },
@@ -4005,14 +4005,20 @@
     {
       "file": "src/internal/exact_orient.hpp",
       "module": "internal",
-      "line": 57,
-      "snippet": "const double eps = std::numeric_limits<double>::epsilon() / 2.0;"
+      "line": 59,
+      "snippet": "[[nodiscard]] inline bool exact_range_ok(const Point2D& p) noexcept {"
     },
     {
       "file": "src/internal/exact_orient.hpp",
       "module": "internal",
-      "line": 96,
-      "snippet": "[[nodiscard]] inline bool exact_range_ok(const Point2D& p) noexcept {"
+      "line": 72,
+      "snippet": "assert(exact_range_ok(a) && exact_range_ok(b) && exact_range_ok(c));"
+    },
+    {
+      "file": "src/internal/exact_orient.hpp",
+      "module": "internal",
+      "line": 73,
+      "snippet": "const double eps = std::numeric_limits<double>::epsilon() / 2.0;"
     },
     {
       "file": "src/internal/loop_width.hpp",
@@ -5371,29 +5377,29 @@
       "func": "std::fma",
       "file": "src/internal/exact_orient.hpp",
       "module": "internal",
-      "line": 33,
+      "line": 36,
       "snippet": "y = std::fma(a, b, -x);"
     },
     {
       "func": "std::abs",
       "file": "src/internal/exact_orient.hpp",
       "module": "internal",
-      "line": 61,
-      "snippet": "const double bound = (3.0 + 16.0 * eps) * eps * (std::abs(det_left) + std::abs(det_right));"
-    },
-    {
-      "func": "std::abs",
-      "file": "src/internal/exact_orient.hpp",
-      "module": "internal",
-      "line": 61,
-      "snippet": "const double bound = (3.0 + 16.0 * eps) * eps * (std::abs(det_left) + std::abs(det_right));"
-    },
-    {
-      "func": "std::abs",
-      "file": "src/internal/exact_orient.hpp",
-      "module": "internal",
-      "line": 99,
+      "line": 62,
       "snippet": "const double a = std::abs(v);"
+    },
+    {
+      "func": "std::abs",
+      "file": "src/internal/exact_orient.hpp",
+      "module": "internal",
+      "line": 77,
+      "snippet": "const double bound = (3.0 + 16.0 * eps) * eps * (std::abs(det_left) + std::abs(det_right));"
+    },
+    {
+      "func": "std::abs",
+      "file": "src/internal/exact_orient.hpp",
+      "module": "internal",
+      "line": 77,
+      "snippet": "const double bound = (3.0 + 16.0 * eps) * eps * (std::abs(det_left) + std::abs(det_right));"
     },
     {
       "func": "std::abs",
@@ -5448,7 +5454,7 @@
       "func": "std::abs",
       "file": "src/internal/tolerance.hpp",
       "module": "internal",
-      "line": 38,
+      "line": 39,
       "snippet": "return std::abs(t1 - t2) * len <= policy::GEOMETRIC_EPS;"
     },
     {
@@ -6060,6 +6066,27 @@
       },
       {
         "func": "exact_range_ok",
+        "file": "src/internal/exact_orient.hpp",
+        "module": "internal",
+        "line": 72,
+        "snippet": "assert(exact_range_ok(a) && exact_range_ok(b) && exact_range_ok(c));"
+      },
+      {
+        "func": "exact_range_ok",
+        "file": "src/internal/exact_orient.hpp",
+        "module": "internal",
+        "line": 72,
+        "snippet": "assert(exact_range_ok(a) && exact_range_ok(b) && exact_range_ok(c));"
+      },
+      {
+        "func": "exact_range_ok",
+        "file": "src/internal/exact_orient.hpp",
+        "module": "internal",
+        "line": 72,
+        "snippet": "assert(exact_range_ok(a) && exact_range_ok(b) && exact_range_ok(c));"
+      },
+      {
+        "func": "exact_range_ok",
         "file": "src/polygon/OffsetRingsCheck.cpp",
         "module": "polygon",
         "line": 342,
@@ -6078,28 +6105,28 @@
         "func": "grow",
         "file": "src/internal/exact_orient.hpp",
         "module": "internal",
-        "line": 81,
+        "line": 97,
         "snippet": "n = grow(e, n, lo);"
       },
       {
         "func": "grow",
         "file": "src/internal/exact_orient.hpp",
         "module": "internal",
-        "line": 82,
+        "line": 98,
         "snippet": "n = grow(e, n, hi);"
       },
       {
         "func": "grow",
         "file": "src/internal/exact_orient.hpp",
         "module": "internal",
-        "line": 84,
+        "line": 100,
         "snippet": "n = grow(e, n, -lo);"
       },
       {
         "func": "grow",
         "file": "src/internal/exact_orient.hpp",
         "module": "internal",
-        "line": 85,
+        "line": 101,
         "snippet": "n = grow(e, n, -hi);"
       }
     ],
@@ -6108,28 +6135,28 @@
         "func": "on_closed_segment",
         "file": "src/internal/exact_orient.hpp",
         "module": "internal",
-        "line": 136,
+        "line": 149,
         "snippet": "return (o1 == 0 && on_closed_segment(a, b, c)) || (o2 == 0 && on_closed_segment(a, b, d)) ||"
       },
       {
         "func": "on_closed_segment",
         "file": "src/internal/exact_orient.hpp",
         "module": "internal",
-        "line": 136,
+        "line": 149,
         "snippet": "return (o1 == 0 && on_closed_segment(a, b, c)) || (o2 == 0 && on_closed_segment(a, b, d)) ||"
       },
       {
         "func": "on_closed_segment",
         "file": "src/internal/exact_orient.hpp",
         "module": "internal",
-        "line": 137,
+        "line": 150,
         "snippet": "(o3 == 0 && on_closed_segment(c, d, a)) || (o4 == 0 && on_closed_segment(c, d, b));"
       },
       {
         "func": "on_closed_segment",
         "file": "src/internal/exact_orient.hpp",
         "module": "internal",
-        "line": 137,
+        "line": 150,
         "snippet": "(o3 == 0 && on_closed_segment(c, d, a)) || (o4 == 0 && on_closed_segment(c, d, b));"
       },
       {
@@ -6187,56 +6214,56 @@
         "func": "orient_sign",
         "file": "src/internal/exact_crossing.hpp",
         "module": "internal",
-        "line": 302,
+        "line": 310,
         "snippet": "const int o1 = orient_sign(a1, a2, b1);"
       },
       {
         "func": "orient_sign",
         "file": "src/internal/exact_crossing.hpp",
         "module": "internal",
-        "line": 303,
+        "line": 311,
         "snippet": "const int o2 = orient_sign(a1, a2, b2);"
       },
       {
         "func": "orient_sign",
         "file": "src/internal/exact_crossing.hpp",
         "module": "internal",
-        "line": 307,
+        "line": 315,
         "snippet": "const int o3 = orient_sign(b1, b2, a1);"
       },
       {
         "func": "orient_sign",
         "file": "src/internal/exact_crossing.hpp",
         "module": "internal",
-        "line": 308,
+        "line": 316,
         "snippet": "const int o4 = orient_sign(b1, b2, a2);"
       },
       {
         "func": "orient_sign",
         "file": "src/internal/exact_orient.hpp",
         "module": "internal",
-        "line": 129,
+        "line": 142,
         "snippet": "const int o1 = orient_sign(a, b, c);"
       },
       {
         "func": "orient_sign",
         "file": "src/internal/exact_orient.hpp",
         "module": "internal",
-        "line": 130,
+        "line": 143,
         "snippet": "const int o2 = orient_sign(a, b, d);"
       },
       {
         "func": "orient_sign",
         "file": "src/internal/exact_orient.hpp",
         "module": "internal",
-        "line": 131,
+        "line": 144,
         "snippet": "const int o3 = orient_sign(c, d, a);"
       },
       {
         "func": "orient_sign",
         "file": "src/internal/exact_orient.hpp",
         "module": "internal",
-        "line": 132,
+        "line": 145,
         "snippet": "const int o4 = orient_sign(c, d, b);"
       },
       {
@@ -6354,14 +6381,14 @@
         "func": "two_prod",
         "file": "src/internal/exact_orient.hpp",
         "module": "internal",
-        "line": 80,
+        "line": 96,
         "snippet": "two_prod(u[0][i], v[1][j], hi, lo);"
       },
       {
         "func": "two_prod",
         "file": "src/internal/exact_orient.hpp",
         "module": "internal",
-        "line": 83,
+        "line": 99,
         "snippet": "two_prod(u[1][i], v[0][j], hi, lo);"
       }
     ],
@@ -6370,35 +6397,35 @@
         "func": "two_sum",
         "file": "src/internal/exact_orient.hpp",
         "module": "internal",
-        "line": 44,
+        "line": 47,
         "snippet": "two_sum(q, e[i], sum, err);"
       },
       {
         "func": "two_sum",
         "file": "src/internal/exact_orient.hpp",
         "module": "internal",
-        "line": 70,
+        "line": 86,
         "snippet": "two_sum(b.x, -a.x, u[0][0], u[0][1]);"
       },
       {
         "func": "two_sum",
         "file": "src/internal/exact_orient.hpp",
         "module": "internal",
-        "line": 71,
+        "line": 87,
         "snippet": "two_sum(b.y, -a.y, u[1][0], u[1][1]);"
       },
       {
         "func": "two_sum",
         "file": "src/internal/exact_orient.hpp",
         "module": "internal",
-        "line": 72,
+        "line": 88,
         "snippet": "two_sum(c.x, -a.x, v[0][0], v[0][1]);"
       },
       {
         "func": "two_sum",
         "file": "src/internal/exact_orient.hpp",
         "module": "internal",
-        "line": 73,
+        "line": 89,
         "snippet": "two_sum(c.y, -a.y, v[1][0], v[1][1]);"
       },
       {
@@ -6602,55 +6629,55 @@
     {
       "file": "src/internal/exact_crossing.hpp",
       "module": "internal",
-      "line": 65,
+      "line": 67,
       "snippet": "carry += static_cast<std::uint64_t>(a.limbs[i]) + bv;"
     },
     {
       "file": "src/internal/exact_crossing.hpp",
       "module": "internal",
-      "line": 78,
+      "line": 80,
       "snippet": "const std::int64_t bv = i < b.limbs.size() ? static_cast<std::int64_t>(b.limbs[i]) : 0;"
     },
     {
       "file": "src/internal/exact_crossing.hpp",
       "module": "internal",
-      "line": 79,
+      "line": 81,
       "snippet": "std::int64_t v = static_cast<std::int64_t>(a.limbs[i]) - bv - borrow;"
     },
     {
       "file": "src/internal/exact_crossing.hpp",
       "module": "internal",
-      "line": 81,
+      "line": 83,
       "snippet": "v += static_cast<std::int64_t>(0x100000000LL);"
     },
     {
       "file": "src/internal/exact_crossing.hpp",
       "module": "internal",
-      "line": 118,
+      "line": 120,
       "snippet": "a.limbs.insert(a.limbs.begin(), static_cast<std::size_t>(words), 0u);"
     },
     {
       "file": "src/internal/exact_crossing.hpp",
       "module": "internal",
-      "line": 154,
+      "line": 156,
       "snippet": "return static_cast<int>(last) * 32 + b;"
     },
     {
       "file": "src/internal/exact_crossing.hpp",
       "module": "internal",
-      "line": 169,
+      "line": 171,
       "snippet": "const auto bits = static_cast<std::int64_t>(std::ldexp(frac, 53));"
     },
     {
       "file": "src/internal/exact_crossing.hpp",
       "module": "internal",
-      "line": 171,
+      "line": 173,
       "snippet": "bits < 0 ? static_cast<std::uint64_t>(-bits) : static_cast<std::uint64_t>(bits);"
     },
     {
       "file": "src/internal/exact_crossing.hpp",
       "module": "internal",
-      "line": 190,
+      "line": 192,
       "snippet": "static_cast<std::uint64_t>(a.mag.limbs[i]) * b.mag.limbs[j];"
     },
     {
@@ -8604,6 +8631,14 @@
       "kind": "struct",
       "file": "tests/geometry/arc_ccw_angle_order.cpp",
       "line": 26,
+      "module": "tests"
+    },
+    {
+      "qualified_name": "(anon)::TestRegistrar_ArcAngleTol_ValidZeroAndInvalid",
+      "name": "TestRegistrar_ArcAngleTol_ValidZeroAndInvalid",
+      "kind": "struct",
+      "file": "tests/internal/exact_predicates.cpp",
+      "line": 188,
       "module": "tests"
     },
     {
@@ -13015,6 +13050,22 @@
       "module": "tests"
     },
     {
+      "qualified_name": "(anon)::TestRegistrar_DivTerm_EmptyDenominatorIsNan",
+      "name": "TestRegistrar_DivTerm_EmptyDenominatorIsNan",
+      "kind": "struct",
+      "file": "tests/internal/exact_predicates.cpp",
+      "line": 179,
+      "module": "tests"
+    },
+    {
+      "qualified_name": "(anon)::TestRegistrar_DivTerm_TiesAndEmptyNumerator",
+      "name": "TestRegistrar_DivTerm_TiesAndEmptyNumerator",
+      "kind": "struct",
+      "file": "tests/internal/exact_predicates.cpp",
+      "line": 156,
+      "module": "tests"
+    },
+    {
       "qualified_name": "(anon)::TestRegistrar_DocumentLimits_DepthOverflowIsTooLarge",
       "name": "TestRegistrar_DocumentLimits_DepthOverflowIsTooLarge",
       "kind": "struct",
@@ -13692,6 +13743,22 @@
       "kind": "struct",
       "file": "tests/atomicity/measure_style_conflict_refusal.cpp",
       "line": 88,
+      "module": "tests"
+    },
+    {
+      "qualified_name": "(anon)::TestRegistrar_ExactCrossing_RoundedHits",
+      "name": "TestRegistrar_ExactCrossing_RoundedHits",
+      "kind": "struct",
+      "file": "tests/internal/exact_predicates.cpp",
+      "line": 131,
+      "module": "tests"
+    },
+    {
+      "qualified_name": "(anon)::TestRegistrar_ExactRangeOk_Envelope",
+      "name": "TestRegistrar_ExactRangeOk_Envelope",
+      "kind": "struct",
+      "file": "tests/internal/exact_predicates.cpp",
+      "line": 79,
       "module": "tests"
     },
     {
@@ -15719,6 +15786,14 @@
       "module": "tests"
     },
     {
+      "qualified_name": "(anon)::TestRegistrar_LengthReaches_MaxCoordinate",
+      "name": "TestRegistrar_LengthReaches_MaxCoordinate",
+      "kind": "struct",
+      "file": "tests/internal/exact_predicates.cpp",
+      "line": 246,
+      "module": "tests"
+    },
+    {
       "qualified_name": "(anon)::TestRegistrar_Lengths_AboveEnvelope_Refused",
       "name": "TestRegistrar_Lengths_AboveEnvelope_Refused",
       "kind": "struct",
@@ -17623,11 +17698,27 @@
       "module": "tests"
     },
     {
+      "qualified_name": "(anon)::TestRegistrar_OrientSign_EnvelopeAndCollinear",
+      "name": "TestRegistrar_OrientSign_EnvelopeAndCollinear",
+      "kind": "struct",
+      "file": "tests/internal/exact_predicates.cpp",
+      "line": 99,
+      "module": "tests"
+    },
+    {
       "qualified_name": "(anon)::TestRegistrar_OutOfReach_Code",
       "name": "TestRegistrar_OutOfReach_Code",
       "kind": "struct",
       "file": "tests/tolerance/fillet_chamfer_reach.cpp",
       "line": 75,
+      "module": "tests"
+    },
+    {
+      "qualified_name": "(anon)::TestRegistrar_ParamBounds_StrictAndInclusive",
+      "name": "TestRegistrar_ParamBounds_StrictAndInclusive",
+      "kind": "struct",
+      "file": "tests/internal/exact_predicates.cpp",
+      "line": 216,
       "module": "tests"
     },
     {
@@ -18823,6 +18914,22 @@
       "module": "tests"
     },
     {
+      "qualified_name": "(anon)::TestRegistrar_SameValue_NanIsNotEqual",
+      "name": "TestRegistrar_SameValue_NanIsNotEqual",
+      "kind": "struct",
+      "file": "tests/internal/exact_predicates.cpp",
+      "line": 37,
+      "module": "tests"
+    },
+    {
+      "qualified_name": "(anon)::TestRegistrar_SameValue_SignedZeroAndInfinity",
+      "name": "TestRegistrar_SameValue_SignedZeroAndInfinity",
+      "kind": "struct",
+      "file": "tests/internal/exact_predicates.cpp",
+      "line": 58,
+      "module": "tests"
+    },
+    {
       "qualified_name": "(anon)::TestRegistrar_Save_MissingDirectoryIsPersistenceFailed",
       "name": "TestRegistrar_Save_MissingDirectoryIsPersistenceFailed",
       "kind": "struct",
@@ -18932,6 +19039,14 @@
       "kind": "struct",
       "file": "tests/atomicity/measure_refusal.cpp",
       "line": 80,
+      "module": "tests"
+    },
+    {
+      "qualified_name": "(anon)::TestRegistrar_SegmentsMeet_ProperAndSeparated",
+      "name": "TestRegistrar_SegmentsMeet_ProperAndSeparated",
+      "kind": "struct",
+      "file": "tests/internal/exact_predicates.cpp",
+      "line": 121,
       "module": "tests"
     },
     {
@@ -23059,7 +23174,7 @@
       "name": "BigInt",
       "kind": "struct",
       "file": "src/internal/exact_crossing.hpp",
-      "line": 20,
+      "line": 22,
       "module": "internal"
     },
     {
@@ -23067,7 +23182,7 @@
       "name": "ExactTerm",
       "kind": "struct",
       "file": "src/internal/exact_crossing.hpp",
-      "line": 157,
+      "line": 159,
       "module": "internal"
     },
     {
@@ -40077,7 +40192,7 @@
       "name": "same_param",
       "signature": "bool (double, double, double) noexcept",
       "file": "src/internal/tolerance.hpp",
-      "line": 37,
+      "line": 38,
       "is_definition": true,
       "layer": "src",
       "module": "internal",
@@ -40097,7 +40212,9 @@
       "affected_modules": [
         "edit"
       ],
-      "direct_tests": [],
+      "direct_tests": [
+        "tests/internal/exact_predicates.cpp"
+      ],
       "transitive_tests": [
         "tests/atomicity/edit_all_or_nothing.cpp",
         "tests/atomicity/edit_guards_stretch_grip.cpp",
@@ -40105,6 +40222,7 @@
         "tests/edit/edit_trim.cpp",
         "tests/geometry/concave_ortho_placement_locks.cpp",
         "tests/geometry/trim_span.cpp",
+        "tests/internal/exact_predicates.cpp",
         "tests/performance/allocation_failure_policy.cpp",
         "tests/test_math_migration_edit.cpp",
         "tests/tolerance/arc_trim_cut_distance.cpp",
@@ -40949,7 +41067,7 @@
       "name": "param_inside",
       "signature": "bool (double, double) noexcept",
       "file": "src/internal/tolerance.hpp",
-      "line": 17,
+      "line": 18,
       "is_definition": true,
       "layer": "src",
       "module": "internal",
@@ -40963,7 +41081,9 @@
       "affected_modules": [
         "edit"
       ],
-      "direct_tests": [],
+      "direct_tests": [
+        "tests/internal/exact_predicates.cpp"
+      ],
       "transitive_tests": [
         "tests/atomicity/edit_all_or_nothing.cpp",
         "tests/atomicity/edit_guards_stretch_grip.cpp",
@@ -40971,6 +41091,7 @@
         "tests/edit/edit_trim.cpp",
         "tests/geometry/concave_ortho_placement_locks.cpp",
         "tests/geometry/trim_span.cpp",
+        "tests/internal/exact_predicates.cpp",
         "tests/performance/allocation_failure_policy.cpp",
         "tests/test_math_migration_edit.cpp",
         "tests/tolerance/arc_trim_cut_distance.cpp",
@@ -41293,7 +41414,7 @@
       "name": "arc_angle_tol",
       "signature": "double (double) noexcept",
       "file": "src/internal/tolerance.hpp",
-      "line": 43,
+      "line": 48,
       "is_definition": true,
       "layer": "src",
       "module": "internal",
@@ -41321,7 +41442,9 @@
       "affected_modules": [
         "edit"
       ],
-      "direct_tests": [],
+      "direct_tests": [
+        "tests/internal/exact_predicates.cpp"
+      ],
       "transitive_tests": [
         "tests/atomicity/edit_all_or_nothing.cpp",
         "tests/atomicity/edit_guards_stretch_grip.cpp",
@@ -41329,6 +41452,7 @@
         "tests/edit/edit_trim.cpp",
         "tests/geometry/concave_ortho_placement_locks.cpp",
         "tests/geometry/trim_span.cpp",
+        "tests/internal/exact_predicates.cpp",
         "tests/performance/allocation_failure_policy.cpp",
         "tests/test_math_migration_edit.cpp",
         "tests/tolerance/arc_trim_cut_distance.cpp",
@@ -42859,7 +42983,7 @@
       "name": "length_reaches",
       "signature": "bool (double, double) noexcept",
       "file": "src/internal/tolerance.hpp",
-      "line": 49,
+      "line": 60,
       "is_definition": true,
       "layer": "src",
       "module": "internal",
@@ -42876,7 +43000,9 @@
       "affected_modules": [
         "edit"
       ],
-      "direct_tests": [],
+      "direct_tests": [
+        "tests/internal/exact_predicates.cpp"
+      ],
       "transitive_tests": [
         "tests/atomicity/edit_all_or_nothing.cpp",
         "tests/atomicity/edit_guards_stretch_grip.cpp",
@@ -42886,6 +43012,7 @@
         "tests/edit/edit_trim.cpp",
         "tests/input_gate/edit_api_errors.cpp",
         "tests/input_gate/semantic_field.cpp",
+        "tests/internal/exact_predicates.cpp",
         "tests/test_math_migration_edit.cpp",
         "tests/tolerance/fillet_chamfer_reach.cpp"
       ],
@@ -44081,7 +44208,7 @@
       "name": "param_after_end",
       "signature": "bool (double, double) noexcept",
       "file": "src/internal/tolerance.hpp",
-      "line": 27,
+      "line": 28,
       "is_definition": true,
       "layer": "src",
       "module": "internal",
@@ -44095,12 +44222,15 @@
       "affected_modules": [
         "edit"
       ],
-      "direct_tests": [],
+      "direct_tests": [
+        "tests/internal/exact_predicates.cpp"
+      ],
       "transitive_tests": [
         "tests/atomicity/edit_all_or_nothing.cpp",
         "tests/atomicity/edit_guards_stretch_grip.cpp",
         "tests/edit/edit_offset.cpp",
         "tests/edit/edit_trim.cpp",
+        "tests/internal/exact_predicates.cpp",
         "tests/tolerance/extend_reach.cpp"
       ],
       "has_indirect_calls": false
@@ -44534,7 +44664,7 @@
       "name": "param_on_segment",
       "signature": "bool (double, double) noexcept",
       "file": "src/internal/tolerance.hpp",
-      "line": 32,
+      "line": 33,
       "is_definition": true,
       "layer": "src",
       "module": "internal",
@@ -44557,7 +44687,9 @@
       "affected_modules": [
         "edit"
       ],
-      "direct_tests": [],
+      "direct_tests": [
+        "tests/internal/exact_predicates.cpp"
+      ],
       "transitive_tests": [
         "tests/atomicity/edit_all_or_nothing.cpp",
         "tests/atomicity/edit_guards_stretch_grip.cpp",
@@ -44565,6 +44697,7 @@
         "tests/edit/edit_trim.cpp",
         "tests/geometry/concave_ortho_placement_locks.cpp",
         "tests/geometry/trim_span.cpp",
+        "tests/internal/exact_predicates.cpp",
         "tests/performance/allocation_failure_policy.cpp",
         "tests/test_math_migration_edit.cpp",
         "tests/tolerance/arc_trim_cut_distance.cpp",
@@ -46502,7 +46635,7 @@
       "name": "param_before_start",
       "signature": "bool (double, double) noexcept",
       "file": "src/internal/tolerance.hpp",
-      "line": 22,
+      "line": 23,
       "is_definition": true,
       "layer": "src",
       "module": "internal",
@@ -46516,12 +46649,15 @@
       "affected_modules": [
         "edit"
       ],
-      "direct_tests": [],
+      "direct_tests": [
+        "tests/internal/exact_predicates.cpp"
+      ],
       "transitive_tests": [
         "tests/atomicity/edit_all_or_nothing.cpp",
         "tests/atomicity/edit_guards_stretch_grip.cpp",
         "tests/edit/edit_offset.cpp",
         "tests/edit/edit_trim.cpp",
+        "tests/internal/exact_predicates.cpp",
         "tests/tolerance/extend_reach.cpp"
       ],
       "has_indirect_calls": false
@@ -50816,7 +50952,7 @@
       "name": "add_signed",
       "signature": "BigInt (BigInt, const BigInt &)",
       "file": "src/internal/exact_crossing.hpp",
-      "line": 92,
+      "line": 94,
       "is_definition": true,
       "layer": "src",
       "module": "internal",
@@ -50888,6 +51024,7 @@
         "tests/input_gate/edit_api_errors.cpp",
         "tests/input_gate/operation_result_errors.cpp",
         "tests/input_gate/semantic_field.cpp",
+        "tests/internal/exact_predicates.cpp",
         "tests/performance/allocation_failure_policy.cpp",
         "tests/test_determinism_audit.cpp",
         "tests/test_includes.cpp",
@@ -50905,7 +51042,7 @@
       "name": "same_point",
       "signature": "bool (const Point2D &, const Point2D &) noexcept",
       "file": "src/internal/exact_orient.hpp",
-      "line": 110,
+      "line": 123,
       "is_definition": true,
       "layer": "src",
       "module": "internal",
@@ -50930,7 +51067,9 @@
         "edit",
         "polygon"
       ],
-      "direct_tests": [],
+      "direct_tests": [
+        "tests/internal/exact_predicates.cpp"
+      ],
       "transitive_tests": [
         "tests/atomicity/edit_all_or_nothing.cpp",
         "tests/atomicity/edit_guards_stretch_grip.cpp",
@@ -50943,6 +51082,7 @@
         "tests/geometry/polygon_offset.cpp",
         "tests/input_gate/edit_api_errors.cpp",
         "tests/input_gate/semantic_field.cpp",
+        "tests/internal/exact_predicates.cpp",
         "tests/test_determinism_audit.cpp",
         "tests/test_main.cpp"
       ],
@@ -50954,7 +51094,7 @@
       "name": "same_value",
       "signature": "bool (double, double) noexcept",
       "file": "src/internal/exact_orient.hpp",
-      "line": 106,
+      "line": 115,
       "is_definition": true,
       "layer": "src",
       "module": "internal",
@@ -51001,7 +51141,9 @@
         "internal",
         "polygon"
       ],
-      "direct_tests": [],
+      "direct_tests": [
+        "tests/internal/exact_predicates.cpp"
+      ],
       "transitive_tests": [
         "tests/atomicity/edit_all_or_nothing.cpp",
         "tests/atomicity/edit_guards_stretch_grip.cpp",
@@ -51036,6 +51178,7 @@
         "tests/input_gate/edit_api_errors.cpp",
         "tests/input_gate/operation_result_errors.cpp",
         "tests/input_gate/semantic_field.cpp",
+        "tests/internal/exact_predicates.cpp",
         "tests/performance/allocation_failure_policy.cpp",
         "tests/test_determinism_audit.cpp",
         "tests/test_includes.cpp",
@@ -51053,11 +51196,12 @@
       "name": "orient_sign",
       "signature": "int (const Point2D &, const Point2D &, const Point2D &) noexcept",
       "file": "src/internal/exact_orient.hpp",
-      "line": 56,
+      "line": 71,
       "is_definition": true,
       "layer": "src",
       "module": "internal",
       "callees": [
+        "__ZN5nscad6kernel6detail5exact14exact_range_okERKNS0_7Point2DE",
         "__ZN5nscad6kernel6detail5exact4growEPdmd",
         "__ZN5nscad6kernel6detail5exact7two_sumEddRdS3_",
         "__ZN5nscad6kernel6detail5exact8two_prodEddRdS3_"
@@ -51107,7 +51251,9 @@
         "internal",
         "polygon"
       ],
-      "direct_tests": [],
+      "direct_tests": [
+        "tests/internal/exact_predicates.cpp"
+      ],
       "transitive_tests": [
         "tests/atomicity/edit_all_or_nothing.cpp",
         "tests/atomicity/edit_guards_stretch_grip.cpp",
@@ -51142,6 +51288,7 @@
         "tests/input_gate/edit_api_errors.cpp",
         "tests/input_gate/operation_result_errors.cpp",
         "tests/input_gate/semantic_field.cpp",
+        "tests/internal/exact_predicates.cpp",
         "tests/performance/allocation_failure_policy.cpp",
         "tests/test_determinism_audit.cpp",
         "tests/test_includes.cpp",
@@ -51159,7 +51306,7 @@
       "name": "big_from_u64",
       "signature": "BigInt (std::uint64_t)",
       "file": "src/internal/exact_crossing.hpp",
-      "line": 34,
+      "line": 36,
       "is_definition": true,
       "layer": "src",
       "module": "internal",
@@ -51191,7 +51338,9 @@
         "internal",
         "polygon"
       ],
-      "direct_tests": [],
+      "direct_tests": [
+        "tests/internal/exact_predicates.cpp"
+      ],
       "transitive_tests": [
         "tests/atomicity/edit_all_or_nothing.cpp",
         "tests/atomicity/edit_guards_stretch_grip.cpp",
@@ -51226,6 +51375,7 @@
         "tests/input_gate/edit_api_errors.cpp",
         "tests/input_gate/operation_result_errors.cpp",
         "tests/input_gate/semantic_field.cpp",
+        "tests/internal/exact_predicates.cpp",
         "tests/performance/allocation_failure_policy.cpp",
         "tests/test_determinism_audit.cpp",
         "tests/test_includes.cpp",
@@ -51243,7 +51393,7 @@
       "name": "shr1_inplace",
       "signature": "void (BigInt &) noexcept",
       "file": "src/internal/exact_crossing.hpp",
-      "line": 134,
+      "line": 136,
       "is_definition": true,
       "layer": "src",
       "module": "internal",
@@ -51312,6 +51462,7 @@
         "tests/input_gate/edit_api_errors.cpp",
         "tests/input_gate/operation_result_errors.cpp",
         "tests/input_gate/semantic_field.cpp",
+        "tests/internal/exact_predicates.cpp",
         "tests/performance/allocation_failure_policy.cpp",
         "tests/test_determinism_audit.cpp",
         "tests/test_includes.cpp",
@@ -51329,7 +51480,7 @@
       "name": "segments_meet",
       "signature": "bool (const Point2D &, const Point2D &, const Point2D &, const Point2D &) noexcept",
       "file": "src/internal/exact_orient.hpp",
-      "line": 123,
+      "line": 136,
       "is_definition": true,
       "layer": "src",
       "module": "internal",
@@ -51355,7 +51506,9 @@
         "edit",
         "polygon"
       ],
-      "direct_tests": [],
+      "direct_tests": [
+        "tests/internal/exact_predicates.cpp"
+      ],
       "transitive_tests": [
         "tests/atomicity/edit_all_or_nothing.cpp",
         "tests/atomicity/edit_guards_stretch_grip.cpp",
@@ -51368,6 +51521,7 @@
         "tests/geometry/polygon_offset.cpp",
         "tests/input_gate/edit_api_errors.cpp",
         "tests/input_gate/semantic_field.cpp",
+        "tests/internal/exact_predicates.cpp",
         "tests/test_determinism_audit.cpp",
         "tests/test_main.cpp"
       ],
@@ -51379,13 +51533,14 @@
       "name": "exact_range_ok",
       "signature": "bool (const Point2D &) noexcept",
       "file": "src/internal/exact_orient.hpp",
-      "line": 96,
+      "line": 59,
       "is_definition": true,
       "layer": "src",
       "module": "internal",
       "callees": [],
       "callers": [
         "__ZN5nscad6kernel6detail18check_offset_ringsERKNS0_9Polygon2DEdRKNSt3__16vectorIS2_NS5_9allocatorIS2_EEEE",
+        "__ZN5nscad6kernel6detail5exact11orient_signERKNS0_7Point2DES5_S5_",
         "src/boolean/PolygonBoolean.cpp::__ZN5nscad6kernel12_GLOBAL__N_115proper_crossingERKNS0_7Point2DES4_S4_S4_RS2_|bool (const Point2D &, const Point2D &, const Point2D &, const Point2D &, Point2D &) noexcept"
       ],
       "transitive_callers": [
@@ -51400,17 +51555,32 @@
         "__ZN5nscad6kernel6detail14subtract_pieceERNSt3__16vectorINS0_9Polygon2DENS2_9allocatorIS4_EEEERKNS3_INS0_7Point2DENS5_IS9_EEEERNS1_23OffsetConstructionStatsE",
         "__ZN5nscad6kernel6detail18check_offset_ringsERKNS0_9Polygon2DEdRKNSt3__16vectorIS2_NS5_9allocatorIS2_EEEE",
         "__ZN5nscad6kernel6detail23offset_rings_by_booleanERKNS0_9Polygon2DEddPNS1_23OffsetConstructionStatsE",
+        "__ZN5nscad6kernel6detail5exact11orient_signERKNS0_7Point2DES5_S5_",
+        "__ZN5nscad6kernel6detail5exact13segments_meetERKNS0_7Point2DES5_S5_S5_",
+        "__ZN5nscad6kernel6detail5exact21exact_proper_crossingERKNS0_7Point2DES5_S5_S5_RS3_",
         "src/boolean/PolygonBoolean.cpp::__ZN5nscad6kernel12_GLOBAL__N_113add_crossingsERNS1_11ArrangementEbRNSt3__16vectorImNS4_9allocatorImEEEES9_|bool (Arrangement &, bool, std::vector<std::size_t> &, std::vector<std::size_t> &)",
         "src/boolean/PolygonBoolean.cpp::__ZN5nscad6kernel12_GLOBAL__N_115proper_crossingERKNS0_7Point2DES4_S4_S4_RS2_|bool (const Point2D &, const Point2D &, const Point2D &, const Point2D &, Point2D &) noexcept",
         "src/boolean/PolygonBoolean.cpp::__ZN5nscad6kernel12_GLOBAL__N_117build_arrangementERKNSt3__16vectorINS0_7Point2DENS2_9allocatorIS4_EEEES9_b|Arrangement (const std::vector<Point2D> &, const std::vector<Point2D> &, bool)",
-        "src/boolean/PolygonBoolean.cpp::__ZN5nscad6kernel12_GLOBAL__N_118canonical_crossingENS0_7Point2DES2_S2_S2_RS2_|bool (Point2D, Point2D, Point2D, Point2D, Point2D &) noexcept"
+        "src/boolean/PolygonBoolean.cpp::__ZN5nscad6kernel12_GLOBAL__N_118canonical_crossingENS0_7Point2DES2_S2_S2_RS2_|bool (Point2D, Point2D, Point2D, Point2D, Point2D &) noexcept",
+        "src/polygon/OffsetRingsCheck.cpp::__ZN5nscad6kernel6detail12_GLOBAL__N_110angle_lessERKNS0_7Point2DES5_S5_|bool (const Point2D &, const Point2D &, const Point2D &) noexcept",
+        "src/polygon/OffsetRingsCheck.cpp::__ZN5nscad6kernel6detail12_GLOBAL__N_111ring_is_ccwERKNSt3__16vectorINS0_7Point2DENS3_9allocatorIS5_EEEE|bool (const std::vector<Point2D> &) noexcept",
+        "src/polygon/OffsetRingsCheck.cpp::__ZN5nscad6kernel6detail12_GLOBAL__N_113point_in_ringERKNS0_7Point2DERKNSt3__16vectorIS3_NS6_9allocatorIS3_EEEE|int (const Point2D &, const std::vector<Point2D> &) noexcept",
+        "src/polygon/OffsetRingsCheck.cpp::__ZN5nscad6kernel6detail12_GLOBAL__N_114same_directionERKNS0_7Point2DES5_S5_|bool (const Point2D &, const Point2D &, const Point2D &) noexcept",
+        "src/polygon/OffsetRingsCheck.cpp::__ZN5nscad6kernel6detail12_GLOBAL__N_115interior_sectorERKNSt3__16vectorINS0_7Point2DENS3_9allocatorIS5_EEEEbRKS5_RS5_SD_|bool (const std::vector<Point2D> &, bool, const Point2D &, Point2D &, Point2D &) noexcept",
+        "src/polygon/OffsetRingsCheck.cpp::__ZN5nscad6kernel6detail12_GLOBAL__N_117ring_simple_exactERKNSt3__16vectorINS0_7Point2DENS3_9allocatorIS5_EEEE|bool (const std::vector<Point2D> &)",
+        "src/polygon/OffsetRingsCheck.cpp::__ZN5nscad6kernel6detail12_GLOBAL__N_118interiors_disjointERKNSt3__16vectorINS0_7Point2DENS3_9allocatorIS5_EEEESA_|bool (const std::vector<Point2D> &, const std::vector<Point2D> &)",
+        "src/polygon/OffsetRingsCheck.cpp::__ZN5nscad6kernel6detail12_GLOBAL__N_121segment_segment_lowerERKNS0_7Point2DES5_S5_S5_|double (const Point2D &, const Point2D &, const Point2D &, const Point2D &) noexcept",
+        "src/polygon/OffsetRingsCheck.cpp::__ZN5nscad6kernel6detail12_GLOBAL__N_18rel_lessERKNS0_7Point2DES5_S5_S5_|bool (const Point2D &, const Point2D &, const Point2D &, const Point2D &) noexcept"
       ],
       "affected_modules": [
         "boolean",
         "edit",
+        "internal",
         "polygon"
       ],
-      "direct_tests": [],
+      "direct_tests": [
+        "tests/internal/exact_predicates.cpp"
+      ],
       "transitive_tests": [
         "tests/atomicity/edit_all_or_nothing.cpp",
         "tests/atomicity/edit_guards_stretch_grip.cpp",
@@ -51445,6 +51615,7 @@
         "tests/input_gate/edit_api_errors.cpp",
         "tests/input_gate/operation_result_errors.cpp",
         "tests/input_gate/semantic_field.cpp",
+        "tests/internal/exact_predicates.cpp",
         "tests/performance/allocation_failure_policy.cpp",
         "tests/test_determinism_audit.cpp",
         "tests/test_includes.cpp",
@@ -51462,7 +51633,7 @@
       "name": "term_from_double",
       "signature": "ExactTerm (double)",
       "file": "src/internal/exact_crossing.hpp",
-      "line": 162,
+      "line": 164,
       "is_definition": true,
       "layer": "src",
       "module": "internal",
@@ -51530,6 +51701,7 @@
         "tests/input_gate/edit_api_errors.cpp",
         "tests/input_gate/operation_result_errors.cpp",
         "tests/input_gate/semantic_field.cpp",
+        "tests/internal/exact_predicates.cpp",
         "tests/performance/allocation_failure_policy.cpp",
         "tests/test_determinism_audit.cpp",
         "tests/test_includes.cpp",
@@ -51547,7 +51719,7 @@
       "name": "on_closed_segment",
       "signature": "bool (const Point2D &, const Point2D &, const Point2D &) noexcept",
       "file": "src/internal/exact_orient.hpp",
-      "line": 116,
+      "line": 129,
       "is_definition": true,
       "layer": "src",
       "module": "internal",
@@ -51575,7 +51747,9 @@
         "internal",
         "polygon"
       ],
-      "direct_tests": [],
+      "direct_tests": [
+        "tests/internal/exact_predicates.cpp"
+      ],
       "transitive_tests": [
         "tests/atomicity/edit_all_or_nothing.cpp",
         "tests/atomicity/edit_guards_stretch_grip.cpp",
@@ -51588,6 +51762,7 @@
         "tests/geometry/polygon_offset.cpp",
         "tests/input_gate/edit_api_errors.cpp",
         "tests/input_gate/semantic_field.cpp",
+        "tests/internal/exact_predicates.cpp",
         "tests/test_determinism_audit.cpp",
         "tests/test_main.cpp"
       ],
@@ -51599,7 +51774,7 @@
       "name": "div_term_to_double",
       "signature": "double (const ExactTerm &, const ExactTerm &)",
       "file": "src/internal/exact_crossing.hpp",
-      "line": 238,
+      "line": 242,
       "is_definition": true,
       "layer": "src",
       "module": "internal",
@@ -51636,7 +51811,9 @@
         "internal",
         "polygon"
       ],
-      "direct_tests": [],
+      "direct_tests": [
+        "tests/internal/exact_predicates.cpp"
+      ],
       "transitive_tests": [
         "tests/atomicity/edit_all_or_nothing.cpp",
         "tests/atomicity/edit_guards_stretch_grip.cpp",
@@ -51671,6 +51848,7 @@
         "tests/input_gate/edit_api_errors.cpp",
         "tests/input_gate/operation_result_errors.cpp",
         "tests/input_gate/semantic_field.cpp",
+        "tests/internal/exact_predicates.cpp",
         "tests/performance/allocation_failure_policy.cpp",
         "tests/test_determinism_audit.cpp",
         "tests/test_includes.cpp",
@@ -51688,7 +51866,7 @@
       "name": "exact_proper_crossing",
       "signature": "bool (const Point2D &, const Point2D &, const Point2D &, const Point2D &, Point2D &)",
       "file": "src/internal/exact_crossing.hpp",
-      "line": 293,
+      "line": 301,
       "is_definition": true,
       "layer": "src",
       "module": "internal",
@@ -51725,7 +51903,9 @@
         "edit",
         "polygon"
       ],
-      "direct_tests": [],
+      "direct_tests": [
+        "tests/internal/exact_predicates.cpp"
+      ],
       "transitive_tests": [
         "tests/atomicity/edit_all_or_nothing.cpp",
         "tests/atomicity/edit_guards_stretch_grip.cpp",
@@ -51760,6 +51940,7 @@
         "tests/input_gate/edit_api_errors.cpp",
         "tests/input_gate/operation_result_errors.cpp",
         "tests/input_gate/semantic_field.cpp",
+        "tests/internal/exact_predicates.cpp",
         "tests/performance/allocation_failure_policy.cpp",
         "tests/test_determinism_audit.cpp",
         "tests/test_includes.cpp",
@@ -51777,7 +51958,7 @@
       "name": "grow",
       "signature": "std::size_t (double *, std::size_t, double) noexcept",
       "file": "src/internal/exact_orient.hpp",
-      "line": 38,
+      "line": 41,
       "is_definition": true,
       "layer": "src",
       "module": "internal",
@@ -51857,6 +52038,7 @@
         "tests/input_gate/edit_api_errors.cpp",
         "tests/input_gate/operation_result_errors.cpp",
         "tests/input_gate/semantic_field.cpp",
+        "tests/internal/exact_predicates.cpp",
         "tests/performance/allocation_failure_policy.cpp",
         "tests/test_determinism_audit.cpp",
         "tests/test_includes.cpp",
@@ -51874,7 +52056,7 @@
       "name": "trim",
       "signature": "void () noexcept",
       "file": "src/internal/exact_crossing.hpp",
-      "line": 24,
+      "line": 26,
       "is_definition": true,
       "layer": "src",
       "module": "internal",
@@ -51949,6 +52131,7 @@
         "tests/input_gate/edit_api_errors.cpp",
         "tests/input_gate/operation_result_errors.cpp",
         "tests/input_gate/semantic_field.cpp",
+        "tests/internal/exact_predicates.cpp",
         "tests/performance/allocation_failure_policy.cpp",
         "tests/test_determinism_audit.cpp",
         "tests/test_includes.cpp",
@@ -51966,7 +52149,7 @@
       "name": "add_abs",
       "signature": "BigInt (BigInt, const BigInt &)",
       "file": "src/internal/exact_crossing.hpp",
-      "line": 59,
+      "line": 61,
       "is_definition": true,
       "layer": "src",
       "module": "internal",
@@ -52035,6 +52218,7 @@
         "tests/input_gate/edit_api_errors.cpp",
         "tests/input_gate/operation_result_errors.cpp",
         "tests/input_gate/semantic_field.cpp",
+        "tests/internal/exact_predicates.cpp",
         "tests/performance/allocation_failure_policy.cpp",
         "tests/test_determinism_audit.cpp",
         "tests/test_includes.cpp",
@@ -52052,7 +52236,7 @@
       "name": "cmp_abs",
       "signature": "int (const BigInt &, const BigInt &) noexcept",
       "file": "src/internal/exact_crossing.hpp",
-      "line": 47,
+      "line": 49,
       "is_definition": true,
       "layer": "src",
       "module": "internal",
@@ -52123,6 +52307,7 @@
         "tests/input_gate/edit_api_errors.cpp",
         "tests/input_gate/operation_result_errors.cpp",
         "tests/input_gate/semantic_field.cpp",
+        "tests/internal/exact_predicates.cpp",
         "tests/performance/allocation_failure_policy.cpp",
         "tests/test_determinism_audit.cpp",
         "tests/test_includes.cpp",
@@ -52140,7 +52325,7 @@
       "name": "sub_abs",
       "signature": "BigInt (BigInt, const BigInt &)",
       "file": "src/internal/exact_crossing.hpp",
-      "line": 75,
+      "line": 77,
       "is_definition": true,
       "layer": "src",
       "module": "internal",
@@ -52213,6 +52398,7 @@
         "tests/input_gate/edit_api_errors.cpp",
         "tests/input_gate/operation_result_errors.cpp",
         "tests/input_gate/semantic_field.cpp",
+        "tests/internal/exact_predicates.cpp",
         "tests/performance/allocation_failure_policy.cpp",
         "tests/test_determinism_audit.cpp",
         "tests/test_includes.cpp",
@@ -52230,7 +52416,7 @@
       "name": "top_bit",
       "signature": "int (const BigInt &) noexcept",
       "file": "src/internal/exact_crossing.hpp",
-      "line": 144,
+      "line": 146,
       "is_definition": true,
       "layer": "src",
       "module": "internal",
@@ -52297,6 +52483,7 @@
         "tests/input_gate/edit_api_errors.cpp",
         "tests/input_gate/operation_result_errors.cpp",
         "tests/input_gate/semantic_field.cpp",
+        "tests/internal/exact_predicates.cpp",
         "tests/performance/allocation_failure_policy.cpp",
         "tests/test_determinism_audit.cpp",
         "tests/test_includes.cpp",
@@ -52314,7 +52501,7 @@
       "name": "two_sum",
       "signature": "void (double, double, double &, double &) noexcept",
       "file": "src/internal/exact_orient.hpp",
-      "line": 24,
+      "line": 27,
       "is_definition": true,
       "layer": "src",
       "module": "internal",
@@ -52394,6 +52581,7 @@
         "tests/input_gate/edit_api_errors.cpp",
         "tests/input_gate/operation_result_errors.cpp",
         "tests/input_gate/semantic_field.cpp",
+        "tests/internal/exact_predicates.cpp",
         "tests/performance/allocation_failure_policy.cpp",
         "tests/test_determinism_audit.cpp",
         "tests/test_includes.cpp",
@@ -52411,7 +52599,7 @@
       "name": "add_term",
       "signature": "ExactTerm (ExactTerm, ExactTerm)",
       "file": "src/internal/exact_crossing.hpp",
-      "line": 213,
+      "line": 215,
       "is_definition": true,
       "layer": "src",
       "module": "internal",
@@ -52482,6 +52670,7 @@
         "tests/input_gate/edit_api_errors.cpp",
         "tests/input_gate/operation_result_errors.cpp",
         "tests/input_gate/semantic_field.cpp",
+        "tests/internal/exact_predicates.cpp",
         "tests/performance/allocation_failure_policy.cpp",
         "tests/test_determinism_audit.cpp",
         "tests/test_includes.cpp",
@@ -52499,7 +52688,7 @@
       "name": "mul_term",
       "signature": "ExactTerm (const ExactTerm &, const ExactTerm &)",
       "file": "src/internal/exact_crossing.hpp",
-      "line": 178,
+      "line": 180,
       "is_definition": true,
       "layer": "src",
       "module": "internal",
@@ -52567,6 +52756,7 @@
         "tests/input_gate/edit_api_errors.cpp",
         "tests/input_gate/operation_result_errors.cpp",
         "tests/input_gate/semantic_field.cpp",
+        "tests/internal/exact_predicates.cpp",
         "tests/performance/allocation_failure_policy.cpp",
         "tests/test_determinism_audit.cpp",
         "tests/test_includes.cpp",
@@ -52584,7 +52774,7 @@
       "name": "shl_bits",
       "signature": "BigInt (BigInt, int)",
       "file": "src/internal/exact_crossing.hpp",
-      "line": 111,
+      "line": 113,
       "is_definition": true,
       "layer": "src",
       "module": "internal",
@@ -52654,6 +52844,7 @@
         "tests/input_gate/edit_api_errors.cpp",
         "tests/input_gate/operation_result_errors.cpp",
         "tests/input_gate/semantic_field.cpp",
+        "tests/internal/exact_predicates.cpp",
         "tests/performance/allocation_failure_policy.cpp",
         "tests/test_determinism_audit.cpp",
         "tests/test_includes.cpp",
@@ -52671,7 +52862,7 @@
       "name": "sub_term",
       "signature": "ExactTerm (ExactTerm, ExactTerm)",
       "file": "src/internal/exact_crossing.hpp",
-      "line": 229,
+      "line": 231,
       "is_definition": true,
       "layer": "src",
       "module": "internal",
@@ -52739,6 +52930,7 @@
         "tests/input_gate/edit_api_errors.cpp",
         "tests/input_gate/operation_result_errors.cpp",
         "tests/input_gate/semantic_field.cpp",
+        "tests/internal/exact_predicates.cpp",
         "tests/performance/allocation_failure_policy.cpp",
         "tests/test_determinism_audit.cpp",
         "tests/test_includes.cpp",
@@ -52756,7 +52948,7 @@
       "name": "two_prod",
       "signature": "void (double, double, double &, double &) noexcept",
       "file": "src/internal/exact_orient.hpp",
-      "line": 31,
+      "line": 34,
       "is_definition": true,
       "layer": "src",
       "module": "internal",
@@ -52834,6 +53026,7 @@
         "tests/input_gate/edit_api_errors.cpp",
         "tests/input_gate/operation_result_errors.cpp",
         "tests/input_gate/semantic_field.cpp",
+        "tests/internal/exact_predicates.cpp",
         "tests/performance/allocation_failure_policy.cpp",
         "tests/test_determinism_audit.cpp",
         "tests/test_includes.cpp",
@@ -168658,6 +168851,326 @@
       "callees": []
     },
     {
+      "key": "tests/internal/exact_predicates.cpp::__ZL31test_func_ExactRangeOk_Envelopev|bool ()",
+      "qualified_name": "test_func_ExactRangeOk_Envelope",
+      "name": "test_func_ExactRangeOk_Envelope",
+      "signature": "bool ()",
+      "file": "tests/internal/exact_predicates.cpp",
+      "line": 79,
+      "is_definition": true,
+      "layer": "tests",
+      "module": "tests",
+      "callees": [
+        "__ZN5nscad6kernel6detail5exact14exact_range_okERKNS0_7Point2DE"
+      ]
+    },
+    {
+      "key": "tests/internal/exact_predicates.cpp::__ZL33test_func_SameValue_NanIsNotEqualv|bool ()",
+      "qualified_name": "test_func_SameValue_NanIsNotEqual",
+      "name": "test_func_SameValue_NanIsNotEqual",
+      "signature": "bool ()",
+      "file": "tests/internal/exact_predicates.cpp",
+      "line": 37,
+      "is_definition": true,
+      "layer": "tests",
+      "module": "tests",
+      "callees": [
+        "__ZN5nscad6kernel6detail5exact10same_pointERKNS0_7Point2DES5_",
+        "__ZN5nscad6kernel6detail5exact10same_valueEdd"
+      ]
+    },
+    {
+      "key": "tests/internal/exact_predicates.cpp::__ZL35test_func_ExactCrossing_RoundedHitsv|bool ()",
+      "qualified_name": "test_func_ExactCrossing_RoundedHits",
+      "name": "test_func_ExactCrossing_RoundedHits",
+      "signature": "bool ()",
+      "file": "tests/internal/exact_predicates.cpp",
+      "line": 131,
+      "is_definition": true,
+      "layer": "tests",
+      "module": "tests",
+      "callees": [
+        "__ZN5nscad6kernel6detail5exact21exact_proper_crossingERKNS0_7Point2DES5_S5_S5_RS3_"
+      ]
+    },
+    {
+      "key": "tests/internal/exact_predicates.cpp::__ZL37test_func_LengthReaches_MaxCoordinatev|bool ()",
+      "qualified_name": "test_func_LengthReaches_MaxCoordinate",
+      "name": "test_func_LengthReaches_MaxCoordinate",
+      "signature": "bool ()",
+      "file": "tests/internal/exact_predicates.cpp",
+      "line": 246,
+      "is_definition": true,
+      "layer": "tests",
+      "module": "tests",
+      "callees": [
+        "__ZN5nscad6kernel6detail14length_reachesEdd"
+      ]
+    },
+    {
+      "key": "tests/internal/exact_predicates.cpp::__ZL39test_func_DivTerm_EmptyDenominatorIsNanv|bool ()",
+      "qualified_name": "test_func_DivTerm_EmptyDenominatorIsNan",
+      "name": "test_func_DivTerm_EmptyDenominatorIsNan",
+      "signature": "bool ()",
+      "file": "tests/internal/exact_predicates.cpp",
+      "line": 179,
+      "is_definition": true,
+      "layer": "tests",
+      "module": "tests",
+      "callees": [
+        "__ZN5nscad6kernel6detail5exact18div_term_to_doubleERKNS2_9ExactTermES5_"
+      ]
+    },
+    {
+      "key": "tests/internal/exact_predicates.cpp::__ZL39test_func_DivTerm_TiesAndEmptyNumeratorv|bool ()",
+      "qualified_name": "test_func_DivTerm_TiesAndEmptyNumerator",
+      "name": "test_func_DivTerm_TiesAndEmptyNumerator",
+      "signature": "bool ()",
+      "file": "tests/internal/exact_predicates.cpp",
+      "line": 156,
+      "is_definition": true,
+      "layer": "tests",
+      "module": "tests",
+      "callees": [
+        "__ZN5nscad6kernel6detail5exact18div_term_to_doubleERKNS2_9ExactTermES5_"
+      ]
+    },
+    {
+      "key": "tests/internal/exact_predicates.cpp::__ZL40test_func_ParamBounds_StrictAndInclusivev|bool ()",
+      "qualified_name": "test_func_ParamBounds_StrictAndInclusive",
+      "name": "test_func_ParamBounds_StrictAndInclusive",
+      "signature": "bool ()",
+      "file": "tests/internal/exact_predicates.cpp",
+      "line": 216,
+      "is_definition": true,
+      "layer": "tests",
+      "module": "tests",
+      "callees": [
+        "__ZN5nscad6kernel6detail10same_paramEddd",
+        "__ZN5nscad6kernel6detail12param_insideEdd",
+        "__ZN5nscad6kernel6detail15param_after_endEdd",
+        "__ZN5nscad6kernel6detail16param_on_segmentEdd",
+        "__ZN5nscad6kernel6detail18param_before_startEdd"
+      ]
+    },
+    {
+      "key": "tests/internal/exact_predicates.cpp::__ZL41test_func_ArcAngleTol_ValidZeroAndInvalidv|bool ()",
+      "qualified_name": "test_func_ArcAngleTol_ValidZeroAndInvalid",
+      "name": "test_func_ArcAngleTol_ValidZeroAndInvalid",
+      "signature": "bool ()",
+      "file": "tests/internal/exact_predicates.cpp",
+      "line": 188,
+      "is_definition": true,
+      "layer": "tests",
+      "module": "tests",
+      "callees": [
+        "__ZN5nscad6kernel6detail13arc_angle_tolEd"
+      ]
+    },
+    {
+      "key": "tests/internal/exact_predicates.cpp::__ZL41test_func_OrientSign_EnvelopeAndCollinearv|bool ()",
+      "qualified_name": "test_func_OrientSign_EnvelopeAndCollinear",
+      "name": "test_func_OrientSign_EnvelopeAndCollinear",
+      "signature": "bool ()",
+      "file": "tests/internal/exact_predicates.cpp",
+      "line": 99,
+      "is_definition": true,
+      "layer": "tests",
+      "module": "tests",
+      "callees": [
+        "__ZN5nscad6kernel6detail5exact11orient_signERKNS0_7Point2DES5_S5_",
+        "__ZN5nscad6kernel6detail5exact14exact_range_okERKNS0_7Point2DE"
+      ]
+    },
+    {
+      "key": "tests/internal/exact_predicates.cpp::__ZL41test_func_SameValue_SignedZeroAndInfinityv|bool ()",
+      "qualified_name": "test_func_SameValue_SignedZeroAndInfinity",
+      "name": "test_func_SameValue_SignedZeroAndInfinity",
+      "signature": "bool ()",
+      "file": "tests/internal/exact_predicates.cpp",
+      "line": 58,
+      "is_definition": true,
+      "layer": "tests",
+      "module": "tests",
+      "callees": [
+        "__ZN5nscad6kernel6detail5exact10same_pointERKNS0_7Point2DES5_",
+        "__ZN5nscad6kernel6detail5exact10same_valueEdd"
+      ]
+    },
+    {
+      "key": "tests/internal/exact_predicates.cpp::__ZL41test_func_SegmentsMeet_ProperAndSeparatedv|bool ()",
+      "qualified_name": "test_func_SegmentsMeet_ProperAndSeparated",
+      "name": "test_func_SegmentsMeet_ProperAndSeparated",
+      "signature": "bool ()",
+      "file": "tests/internal/exact_predicates.cpp",
+      "line": 121,
+      "is_definition": true,
+      "layer": "tests",
+      "module": "tests",
+      "callees": [
+        "__ZN5nscad6kernel6detail5exact13segments_meetERKNS0_7Point2DES5_S5_S5_",
+        "__ZN5nscad6kernel6detail5exact17on_closed_segmentERKNS0_7Point2DES5_S5_"
+      ]
+    },
+    {
+      "key": "tests/internal/exact_predicates.cpp::__ZN12_GLOBAL__N_113term_from_u64Eyb|exact::ExactTerm (std::uint64_t, bool)",
+      "qualified_name": "(anon)::term_from_u64",
+      "name": "term_from_u64",
+      "signature": "exact::ExactTerm (std::uint64_t, bool)",
+      "file": "tests/internal/exact_predicates.cpp",
+      "line": 27,
+      "is_definition": true,
+      "layer": "tests",
+      "module": "tests",
+      "callees": [
+        "__ZN5nscad6kernel6detail5exact12big_from_u64Ey"
+      ]
+    },
+    {
+      "key": "tests/internal/exact_predicates.cpp::__ZN12_GLOBAL__N_135TestRegistrar_ExactRangeOk_EnvelopeC1Ev|void ()",
+      "qualified_name": "(anon)::TestRegistrar_ExactRangeOk_Envelope::TestRegistrar_ExactRangeOk_Envelope",
+      "name": "TestRegistrar_ExactRangeOk_Envelope",
+      "signature": "void ()",
+      "file": "tests/internal/exact_predicates.cpp",
+      "line": 79,
+      "is_definition": true,
+      "layer": "tests",
+      "module": "tests",
+      "callees": []
+    },
+    {
+      "key": "tests/internal/exact_predicates.cpp::__ZN12_GLOBAL__N_137TestRegistrar_SameValue_NanIsNotEqualC1Ev|void ()",
+      "qualified_name": "(anon)::TestRegistrar_SameValue_NanIsNotEqual::TestRegistrar_SameValue_NanIsNotEqual",
+      "name": "TestRegistrar_SameValue_NanIsNotEqual",
+      "signature": "void ()",
+      "file": "tests/internal/exact_predicates.cpp",
+      "line": 37,
+      "is_definition": true,
+      "layer": "tests",
+      "module": "tests",
+      "callees": []
+    },
+    {
+      "key": "tests/internal/exact_predicates.cpp::__ZN12_GLOBAL__N_139TestRegistrar_ExactCrossing_RoundedHitsC1Ev|void ()",
+      "qualified_name": "(anon)::TestRegistrar_ExactCrossing_RoundedHits::TestRegistrar_ExactCrossing_RoundedHits",
+      "name": "TestRegistrar_ExactCrossing_RoundedHits",
+      "signature": "void ()",
+      "file": "tests/internal/exact_predicates.cpp",
+      "line": 131,
+      "is_definition": true,
+      "layer": "tests",
+      "module": "tests",
+      "callees": []
+    },
+    {
+      "key": "tests/internal/exact_predicates.cpp::__ZN12_GLOBAL__N_141TestRegistrar_LengthReaches_MaxCoordinateC1Ev|void ()",
+      "qualified_name": "(anon)::TestRegistrar_LengthReaches_MaxCoordinate::TestRegistrar_LengthReaches_MaxCoordinate",
+      "name": "TestRegistrar_LengthReaches_MaxCoordinate",
+      "signature": "void ()",
+      "file": "tests/internal/exact_predicates.cpp",
+      "line": 246,
+      "is_definition": true,
+      "layer": "tests",
+      "module": "tests",
+      "callees": []
+    },
+    {
+      "key": "tests/internal/exact_predicates.cpp::__ZN12_GLOBAL__N_143TestRegistrar_DivTerm_EmptyDenominatorIsNanC1Ev|void ()",
+      "qualified_name": "(anon)::TestRegistrar_DivTerm_EmptyDenominatorIsNan::TestRegistrar_DivTerm_EmptyDenominatorIsNan",
+      "name": "TestRegistrar_DivTerm_EmptyDenominatorIsNan",
+      "signature": "void ()",
+      "file": "tests/internal/exact_predicates.cpp",
+      "line": 179,
+      "is_definition": true,
+      "layer": "tests",
+      "module": "tests",
+      "callees": []
+    },
+    {
+      "key": "tests/internal/exact_predicates.cpp::__ZN12_GLOBAL__N_143TestRegistrar_DivTerm_TiesAndEmptyNumeratorC1Ev|void ()",
+      "qualified_name": "(anon)::TestRegistrar_DivTerm_TiesAndEmptyNumerator::TestRegistrar_DivTerm_TiesAndEmptyNumerator",
+      "name": "TestRegistrar_DivTerm_TiesAndEmptyNumerator",
+      "signature": "void ()",
+      "file": "tests/internal/exact_predicates.cpp",
+      "line": 156,
+      "is_definition": true,
+      "layer": "tests",
+      "module": "tests",
+      "callees": []
+    },
+    {
+      "key": "tests/internal/exact_predicates.cpp::__ZN12_GLOBAL__N_144TestRegistrar_ParamBounds_StrictAndInclusiveC1Ev|void ()",
+      "qualified_name": "(anon)::TestRegistrar_ParamBounds_StrictAndInclusive::TestRegistrar_ParamBounds_StrictAndInclusive",
+      "name": "TestRegistrar_ParamBounds_StrictAndInclusive",
+      "signature": "void ()",
+      "file": "tests/internal/exact_predicates.cpp",
+      "line": 216,
+      "is_definition": true,
+      "layer": "tests",
+      "module": "tests",
+      "callees": []
+    },
+    {
+      "key": "tests/internal/exact_predicates.cpp::__ZN12_GLOBAL__N_145TestRegistrar_ArcAngleTol_ValidZeroAndInvalidC1Ev|void ()",
+      "qualified_name": "(anon)::TestRegistrar_ArcAngleTol_ValidZeroAndInvalid::TestRegistrar_ArcAngleTol_ValidZeroAndInvalid",
+      "name": "TestRegistrar_ArcAngleTol_ValidZeroAndInvalid",
+      "signature": "void ()",
+      "file": "tests/internal/exact_predicates.cpp",
+      "line": 188,
+      "is_definition": true,
+      "layer": "tests",
+      "module": "tests",
+      "callees": []
+    },
+    {
+      "key": "tests/internal/exact_predicates.cpp::__ZN12_GLOBAL__N_145TestRegistrar_OrientSign_EnvelopeAndCollinearC1Ev|void ()",
+      "qualified_name": "(anon)::TestRegistrar_OrientSign_EnvelopeAndCollinear::TestRegistrar_OrientSign_EnvelopeAndCollinear",
+      "name": "TestRegistrar_OrientSign_EnvelopeAndCollinear",
+      "signature": "void ()",
+      "file": "tests/internal/exact_predicates.cpp",
+      "line": 99,
+      "is_definition": true,
+      "layer": "tests",
+      "module": "tests",
+      "callees": []
+    },
+    {
+      "key": "tests/internal/exact_predicates.cpp::__ZN12_GLOBAL__N_145TestRegistrar_SameValue_SignedZeroAndInfinityC1Ev|void ()",
+      "qualified_name": "(anon)::TestRegistrar_SameValue_SignedZeroAndInfinity::TestRegistrar_SameValue_SignedZeroAndInfinity",
+      "name": "TestRegistrar_SameValue_SignedZeroAndInfinity",
+      "signature": "void ()",
+      "file": "tests/internal/exact_predicates.cpp",
+      "line": 58,
+      "is_definition": true,
+      "layer": "tests",
+      "module": "tests",
+      "callees": []
+    },
+    {
+      "key": "tests/internal/exact_predicates.cpp::__ZN12_GLOBAL__N_145TestRegistrar_SegmentsMeet_ProperAndSeparatedC1Ev|void ()",
+      "qualified_name": "(anon)::TestRegistrar_SegmentsMeet_ProperAndSeparated::TestRegistrar_SegmentsMeet_ProperAndSeparated",
+      "name": "TestRegistrar_SegmentsMeet_ProperAndSeparated",
+      "signature": "void ()",
+      "file": "tests/internal/exact_predicates.cpp",
+      "line": 121,
+      "is_definition": true,
+      "layer": "tests",
+      "module": "tests",
+      "callees": []
+    },
+    {
+      "key": "tests/internal/exact_predicates.cpp::__ZN12_GLOBAL__N_17bits_ofEd|std::uint64_t (double)",
+      "qualified_name": "(anon)::bits_of",
+      "name": "bits_of",
+      "signature": "std::uint64_t (double)",
+      "file": "tests/internal/exact_predicates.cpp",
+      "line": 23,
+      "is_definition": true,
+      "layer": "tests",
+      "module": "tests",
+      "callees": []
+    },
+    {
       "key": "tests/performance/allocation_failure_policy.cpp::__ZL56test_func_AllocationFailure_TestHookRefusesOnlyWhenArmedv|bool ()",
       "qualified_name": "test_func_AllocationFailure_TestHookRefusesOnlyWhenArmed",
       "name": "test_func_AllocationFailure_TestHookRefusesOnlyWhenArmed",
@@ -187460,9 +187973,9 @@
       "path": "CMakeLists.txt",
       "layer": "root",
       "module": "build",
-      "lines": 1193,
-      "bytes": 51077,
-      "sha256": "3ad40db0116e85497cd2fc6497291ccb37b8ce2a5c28f3d518e0a592142f7fa2",
+      "lines": 1194,
+      "bytes": 51121,
+      "sha256": "960b01bb99b90501c55070e474ec27fd53ec934ebf0b36ce82463c6602e74646",
       "compile_status": "n/a"
     },
     {
@@ -191174,9 +191687,9 @@
       "path": "src/internal/exact_crossing.hpp",
       "layer": "src",
       "module": "internal",
-      "lines": 336,
-      "bytes": 10559,
-      "sha256": "d8a1383fa4e1e3ee875ebc8975f86cf3880a822a29d2bd1b478c10470221170d",
+      "lines": 344,
+      "bytes": 10889,
+      "sha256": "adc49bcc45eea8f86015076e12954439ff681561916b09286f75da33d43c954d",
       "compile_status": "n/a",
       "includes": [
         {
@@ -191199,24 +191712,36 @@
         },
         {
           "line": 13,
+          "raw": "cassert",
+          "resolved": "cassert",
+          "internal": false
+        },
+        {
+          "line": 14,
           "raw": "cmath",
           "resolved": "cmath",
           "internal": false
         },
         {
-          "line": 14,
+          "line": 15,
           "raw": "cstddef",
           "resolved": "cstddef",
           "internal": false
         },
         {
-          "line": 15,
+          "line": 16,
           "raw": "cstdint",
           "resolved": "cstdint",
           "internal": false
         },
         {
-          "line": 16,
+          "line": 17,
+          "raw": "limits",
+          "resolved": "limits",
+          "internal": false
+        },
+        {
+          "line": 18,
           "raw": "vector",
           "resolved": "vector",
           "internal": false
@@ -191227,37 +191752,43 @@
       "path": "src/internal/exact_orient.hpp",
       "layer": "src",
       "module": "internal",
-      "lines": 140,
-      "bytes": 5185,
-      "sha256": "11d6cd47975de04820e1cc811bf8444386ef1986d3deedfa098a1fa4afb546bf",
+      "lines": 153,
+      "bytes": 5826,
+      "sha256": "1ae207832af432312433ad9fe4137b70c294ee9ca259193a4e709b8d9ecb1b0e",
       "compile_status": "n/a",
       "includes": [
         {
-          "line": 15,
+          "line": 17,
           "raw": "nscad/geometry.hpp",
           "resolved": "include/nscad/geometry.hpp",
           "internal": true
         },
         {
-          "line": 17,
+          "line": 19,
           "raw": "nscad/policy.hpp",
           "resolved": "include/nscad/policy.hpp",
           "internal": true
         },
         {
-          "line": 18,
+          "line": 20,
+          "raw": "cassert",
+          "resolved": "cassert",
+          "internal": false
+        },
+        {
+          "line": 21,
           "raw": "cmath",
           "resolved": "cmath",
           "internal": false
         },
         {
-          "line": 19,
+          "line": 22,
           "raw": "cstddef",
           "resolved": "cstddef",
           "internal": false
         },
         {
-          "line": 20,
+          "line": 23,
           "raw": "limits",
           "resolved": "limits",
           "internal": false
@@ -191890,9 +192421,9 @@
       "path": "src/internal/tolerance.hpp",
       "layer": "src",
       "module": "internal",
-      "lines": 53,
-      "bytes": 2152,
-      "sha256": "b923adca0d12305ffddf1ef4eac225869ec5f55d8b1fcdea2bf40492ed56731c",
+      "lines": 64,
+      "bytes": 2642,
+      "sha256": "0c39208b12853407e8c5f78d118193c811d21bea1458510546bc268399e7ba4f",
       "compile_status": "n/a",
       "includes": [
         {
@@ -191911,6 +192442,12 @@
           "line": 12,
           "raw": "cmath",
           "resolved": "cmath",
+          "internal": false
+        },
+        {
+          "line": 13,
+          "raw": "limits",
+          "resolved": "limits",
           "internal": false
         }
       ]
@@ -200664,6 +201201,71 @@
           "line": 11,
           "raw": "vector",
           "resolved": "vector",
+          "internal": false
+        }
+      ]
+    },
+    {
+      "path": "tests/internal/exact_predicates.cpp",
+      "layer": "tests",
+      "module": "tests",
+      "lines": 255,
+      "bytes": 11363,
+      "sha256": "87cee1608e93a9f8ed0fc4fe0e0ab887340388914bbbca589cf5837c697a7822",
+      "compile_status": "compiled",
+      "includes": [
+        {
+          "line": 1,
+          "raw": "test_framework.h",
+          "resolved": "test_framework.h",
+          "internal": false
+        },
+        {
+          "line": 4,
+          "raw": "internal/exact_orient.hpp",
+          "resolved": "src/internal/exact_orient.hpp",
+          "internal": true
+        },
+        {
+          "line": 5,
+          "raw": "internal/exact_crossing.hpp",
+          "resolved": "src/internal/exact_crossing.hpp",
+          "internal": true
+        },
+        {
+          "line": 6,
+          "raw": "internal/tolerance.hpp",
+          "resolved": "src/internal/tolerance.hpp",
+          "internal": true
+        },
+        {
+          "line": 7,
+          "raw": "nscad/policy.hpp",
+          "resolved": "include/nscad/policy.hpp",
+          "internal": true
+        },
+        {
+          "line": 8,
+          "raw": "bit",
+          "resolved": "bit",
+          "internal": false
+        },
+        {
+          "line": 10,
+          "raw": "cmath",
+          "resolved": "cmath",
+          "internal": false
+        },
+        {
+          "line": 11,
+          "raw": "cstdint",
+          "resolved": "cstdint",
+          "internal": false
+        },
+        {
+          "line": 12,
+          "raw": "limits",
+          "resolved": "limits",
           "internal": false
         }
       ]

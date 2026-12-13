@@ -5,28 +5,28 @@ description: "nscad/ dosya envanteri, satır sayıları, SHA-256 özetleri ve de
 resource: "nscad/"
 tags: [index, inventory, nscad]
 authored_by: "build_index.py"
-created: "2026-12-12"
-updated: "2026-12-12"
-source_commit: "9b40265"
+created: "2026-12-13"
+updated: "2026-12-13"
+source_commit: "e84897a"
 human_approved: false
 ---
 
 # Kod Tabanı Envanteri (`nscad/`)
 
-Üst dizin: [Ana İndeks](../../index.md) | Genel Bakış: [overview.md](../../overview.md) | Commit: `9b40265` (`2026-12-12`)
+Üst dizin: [Ana İndeks](../../index.md) | Genel Bakış: [overview.md](../../overview.md) | Commit: `e84897a` (`2026-12-13`)
 
 ## Özet Metrikler
 
 | Ölçüm | Değer |
 |---|---|
-| Toplam dosya (`nscad/`) | 365 |
+| Toplam dosya (`nscad/`) | 366 |
 | `include/` (Public Headers) | 28 |
 | `src/` (Implementation) | 74 |
-| `tests/` | 231 |
+| `tests/` | 232 |
 | `tools/` | 18 |
-| Çekirdek Satır Sayısı (`include` + `src`) | 28485 |
-| Test Satır Sayısı (`tests/`) | 52457 |
-| Derlenen `.cpp` (`compiled`) | 270 |
+| Çekirdek Satır Sayısı (`include` + `src`) | 28517 |
+| Test Satır Sayısı (`tests/`) | 52712 |
+| Derlenen `.cpp` (`compiled`) | 271 |
 | Yapılandırma dışı `.cpp` (`disabled_by_option`) | 1 |
 | Derleme dışı `.cpp` (`uncompiled`) | 8 |
 
@@ -43,7 +43,7 @@ human_approved: false
 | `format` | [mod-format](../sources/mod-format.md) | 1 | 3 | 2112 | Akışlı `.nscad` JSON kaydetme/yükleme ve şema doğrulama. |
 | `geometry` | [mod-geometry](../sources/mod-geometry.md) | 2 | 5 | 2077 | `Point2D`, `Bounds2D`, analitik geometri yardımcıları, `KernelError` ve `Transform2D`. |
 | `hatch` | [mod-hatch](../sources/mod-hatch.md) | 1 | 2 | 719 | Tarama sınır döngüleri ve tarama çizgisi (scanline) dolgu üretimi. |
-| `internal` | [mod-internal](../sources/mod-internal.md) | 0 | 24 | 3231 | Shewchuk `exact_orient`/`exact_crossing`, ölçekli toleranslar, `angle_reduce` ve iç yardımcılar. |
+| `internal` | [mod-internal](../sources/mod-internal.md) | 0 | 24 | 3263 | Shewchuk `exact_orient`/`exact_crossing`, ölçekli toleranslar, `angle_reduce` ve iç yardımcılar. |
 | `math` | [mod-math](../sources/mod-math.md) | 1 | 7 | 1188 | Platformdan bağımsız, `<= 1 ULP` deterministik trigonometri ve `hypot` motoru. |
 | `policy` | [mod-policy](../sources/mod-policy.md) | 2 | 0 | 292 | Merkezi sayısal tolerans sözleşmesi (`policy.hpp`) ve `kernel.h` şemsiye başlığı. |
 | `polygon` | [mod-polygon](../sources/mod-polygon.md) | 5 | 8 | 3441 | `Polygon2D` ölçüm/doğrulama, tek/çoklu halka offset, kesme, `Region` ve `Simplify`. |
@@ -133,8 +133,8 @@ human_approved: false
 | [internal](../sources/mod-internal.md) | `nscad/src/internal/block_resolve.hpp` | `n/a` | 68 | `adf7b6af2be1bb3173773d6a5ed78643662b597b2bf7805d60fb6c89877cf8f4` |
 | [internal](../sources/mod-internal.md) | `nscad/src/internal/edit_guards.hpp` | `n/a` | 54 | `e8a151733d93cd733df52eaea5a1c28d7e94ff2a630f4ae98d4e232ef2cf34dd` |
 | [internal](../sources/mod-internal.md) | `nscad/src/internal/edit_internal.hpp` | `n/a` | 18 | `4d6d2cd7f02159d1aed7a72449aaa3ee65f326ab48169a6166423e9d19ca1aca` |
-| [internal](../sources/mod-internal.md) | `nscad/src/internal/exact_crossing.hpp` | `n/a` | 336 | `d8a1383fa4e1e3ee875ebc8975f86cf3880a822a29d2bd1b478c10470221170d` |
-| [internal](../sources/mod-internal.md) | `nscad/src/internal/exact_orient.hpp` | `n/a` | 140 | `11d6cd47975de04820e1cc811bf8444386ef1986d3deedfa098a1fa4afb546bf` |
+| [internal](../sources/mod-internal.md) | `nscad/src/internal/exact_crossing.hpp` | `n/a` | 344 | `adc49bcc45eea8f86015076e12954439ff681561916b09286f75da33d43c954d` |
+| [internal](../sources/mod-internal.md) | `nscad/src/internal/exact_orient.hpp` | `n/a` | 153 | `1ae207832af432312433ad9fe4137b70c294ee9ca259193a4e709b8d9ecb1b0e` |
 | [internal](../sources/mod-internal.md) | `nscad/src/internal/json_dom.hpp` | `n/a` | 974 | `48b12806ead709ba48348ba18c95baa6db2e69bf4f416dee1d26211f90ad3536` |
 | [internal](../sources/mod-internal.md) | `nscad/src/internal/layer_rules.hpp` | `n/a` | 44 | `7290fad30fbf2d5f318e6c75bcb19c331015db674b72ade82cd4aeb835d8f9b5` |
 | [internal](../sources/mod-internal.md) | `nscad/src/internal/loop_width.hpp` | `n/a` | 69 | `b09e7bff77f44e0d9e83e9dcec6aa4265d7d009b840900596ce812d4f39a73aa` |
@@ -149,7 +149,7 @@ human_approved: false
 | [internal](../sources/mod-internal.md) | `nscad/src/internal/semantic_check.hpp` | `n/a` | 158 | `8c2c15e2cf61a71351c11a4a7dd3fff3547691a233f0d3105f21f0a91d956d7d` |
 | [internal](../sources/mod-internal.md) | `nscad/src/internal/semantic_persistence.hpp` | `n/a` | 282 | `b885079a6b5b7cb73ba60a523f0f4077109bbf5e41210a53e6768d908b0cb9db` |
 | [internal](../sources/mod-internal.md) | `nscad/src/internal/text_angle.hpp` | `n/a` | 44 | `fb351da6c7eb251ef6aae72b23fa380be9f6cd6a757b9c5874cb3e71a0a46eb2` |
-| [internal](../sources/mod-internal.md) | `nscad/src/internal/tolerance.hpp` | `n/a` | 53 | `b923adca0d12305ffddf1ef4eac225869ec5f55d8b1fcdea2bf40492ed56731c` |
+| [internal](../sources/mod-internal.md) | `nscad/src/internal/tolerance.hpp` | `n/a` | 64 | `0c39208b12853407e8c5f78d118193c811d21bea1458510546bc268399e7ba4f` |
 | [math](../sources/mod-math.md) | `nscad/src/math/Hypot.cpp` | `compiled` | 105 | `1f49405e5696de4547e3542ec3047351863149d224c804e2f2dddae9c2a1dbb4` |
 | [math](../sources/mod-math.md) | `nscad/src/math/TrigArc.cpp` | `compiled` | 122 | `65d25ef99a05653fdac3cf825f2adac943406a0c7b49c046b3ac970c8bbc30a9` |
 | [math](../sources/mod-math.md) | `nscad/src/math/TrigInverse.cpp` | `compiled` | 198 | `b8465d9da218a644a916a79a0ee5153bd3ac8a1f18382b84141c31dd1dfd5ad4` |

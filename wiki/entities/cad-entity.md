@@ -5,9 +5,9 @@ description: "nscad::kernel::CadEntity (struct): 13 çekirdek modülünde refera
 resource: "nscad/include/nscad/entities.hpp"
 tags: [entity, database, cad-entity, core-type]
 authored_by: "build_index.py"
-created: "2026-12-12"
-updated: "2026-12-12"
-source_commit: "9b40265"
+created: "2026-12-13"
+updated: "2026-12-13"
+source_commit: "e84897a"
 human_approved: false
 ---
 

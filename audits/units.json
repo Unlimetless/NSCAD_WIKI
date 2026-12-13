@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "source_commit": "9b40265",
+  "source_commit": "e84897a",
   "vertical_units": [
     {
       "id": "policy",
@@ -35,7 +35,7 @@
       "id": "exact-predicates",
       "archive_dir": "audits/exact-predicates",
       "card": "wiki/sources/mod-internal.md",
-      "status": "PENDING",
+      "status": "AUDITED (e84897a)",
       "focus": "Adaptive Shewchuk exact_orient, BigInt exact_crossing, and internal scaled tolerance helpers.",
       "files": [
         "nscad/src/internal/exact_orient.hpp",

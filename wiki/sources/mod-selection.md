@@ -5,9 +5,9 @@ description: "Seçim kümeleri, toplu dönüşümler ve Guttman kuadratik R-Tree
 resource: "nscad/include/nscad/selection.hpp"
 tags: [module, selection, nscad]
 authored_by: "build_index.py"
-created: "2026-12-12"
-updated: "2026-12-12"
-source_commit: "9b40265"
+created: "2026-12-13"
+updated: "2026-12-13"
+source_commit: "e84897a"
 human_approved: false
 ---
 
