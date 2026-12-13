@@ -5,15 +5,27 @@
 #include "nscad/geometry.hpp"
 #include "nscad/policy.hpp"
 #include <cmath>
+#include <limits>
 
 namespace nscad::kernel {
 
 bool Point2D::nearly_equals(const Point2D& rhs, double tolerance) const noexcept {
+    if (!std::isfinite(tolerance) || tolerance < 0.0) {
+        return false;
+    }
+    if (!std::isfinite(x) || !std::isfinite(y) ||
+        !std::isfinite(rhs.x) || !std::isfinite(rhs.y)) {
+        return false;
+    }
     return std::abs(x - rhs.x) <= tolerance && std::abs(y - rhs.y) <= tolerance;
 }
 
 Point2D Point2D::normalized() const noexcept {
     const double len = length();
+    if (!std::isfinite(len)) {
+        const double nan = std::numeric_limits<double>::quiet_NaN();
+        return {nan, nan};
+    }
     if (policy::is_zero(len)) {
         return {0.0, 0.0};
     }

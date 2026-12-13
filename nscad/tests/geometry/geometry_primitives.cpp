@@ -1,5 +1,7 @@
 #include "test_framework.h"
 #include "kernel.h"
+#include <bit>
+#include <cmath>
 #include <cstdint>
 #include <limits>
 
@@ -659,5 +661,177 @@ TEST_CASE(Bounds_AnEmptyBoxHoldsNothing) {
     ASSERT_NEAR(line_box.width(), 10.0, 0.0);
     ASSERT_NEAR(line_box.height(), 0.0, 0.0);
     ASSERT_FALSE(line_box.contains(empty));
+    return true;
+}
+
+static std::uint64_t double_bits(double v) {
+    return std::bit_cast<std::uint64_t>(v);
+}
+
+static bool same_point_bits(const Point2D& a, const Point2D& b) {
+    return double_bits(a.x) == double_bits(b.x) && double_bits(a.y) == double_bits(b.y);
+}
+
+static double load_volatile(double s) {
+    volatile double sink = s;
+    return sink;
+}
+
+static bool positive_zero_point(const Point2D& p) {
+    return std::fpclassify(p.x) == FP_ZERO && !std::signbit(p.x) &&
+           std::fpclassify(p.y) == FP_ZERO && !std::signbit(p.y);
+}
+
+static bool zero_divisor_is_positive_zero(const Point2D& p, double s) {
+    const double div = load_volatile(s);
+    const Point2D quot = p / div;
+    Point2D acc = p;
+    acc /= div;
+    return positive_zero_point(quot) && positive_zero_point(acc) && same_point_bits(quot, acc);
+}
+
+static bool siblings_match_ieee(const Point2D& p, double s) {
+    const double div = load_volatile(s);
+    const Point2D raw{p.x / div, p.y / div};
+    const Point2D quot = p / div;
+    Point2D acc = p;
+    acc /= div;
+    return same_point_bits(quot, acc) && same_point_bits(quot, raw);
+}
+
+// ACT-GEOMETRY-016. Zero divisors are {+0,+0}. NaN and Inf follow IEEE.
+// exact_equal treats -0 as +0 and NaN as unequal, so bits are compared.
+TEST_CASE(Point_DivideZeroSentinelAndIeeeSiblings) {
+    const Point2D src{-3.0, 4.0};
+    const Point2D zero{0.0, 0.0};
+    volatile double pos_zero = 0.0;
+    volatile double neg_zero = -0.0;
+    volatile double qnan = std::numeric_limits<double>::quiet_NaN();
+    volatile double snan = std::numeric_limits<double>::signaling_NaN();
+    volatile double pos_inf = std::numeric_limits<double>::infinity();
+    volatile double neg_inf = -std::numeric_limits<double>::infinity();
+
+    ASSERT_TRUE(zero_divisor_is_positive_zero(src, pos_zero));
+    ASSERT_TRUE(zero_divisor_is_positive_zero(src, neg_zero));
+    ASSERT_TRUE(zero_divisor_is_positive_zero(zero, pos_zero));
+    ASSERT_TRUE(zero_divisor_is_positive_zero(zero, neg_zero));
+
+    ASSERT_TRUE(siblings_match_ieee(src, qnan));
+    ASSERT_TRUE(siblings_match_ieee(src, snan));
+    {
+        const double div = load_volatile(qnan);
+        const Point2D quot = src / div;
+        ASSERT_TRUE(std::isnan(quot.x) && std::isnan(quot.y));
+    }
+    {
+        const double div = load_volatile(snan);
+        const Point2D quot = src / div;
+        ASSERT_TRUE(std::isnan(quot.x) && std::isnan(quot.y));
+    }
+
+    ASSERT_TRUE(siblings_match_ieee(src, pos_inf));
+    {
+        const double div = load_volatile(pos_inf);
+        const Point2D quot = src / div;
+        ASSERT_TRUE(std::fpclassify(quot.x) == FP_ZERO && std::signbit(quot.x));
+        ASSERT_TRUE(std::fpclassify(quot.y) == FP_ZERO && !std::signbit(quot.y));
+    }
+    ASSERT_TRUE(siblings_match_ieee(src, neg_inf));
+    {
+        const double div = load_volatile(neg_inf);
+        const Point2D quot = src / div;
+        ASSERT_TRUE(std::fpclassify(quot.x) == FP_ZERO && !std::signbit(quot.x));
+        ASSERT_TRUE(std::fpclassify(quot.y) == FP_ZERO && std::signbit(quot.y));
+    }
+
+    volatile double inf_x = pos_inf;
+    const Point2D inf_src{inf_x, -4.0};
+    ASSERT_TRUE(siblings_match_ieee(inf_src, pos_inf));
+    {
+        const double div = load_volatile(pos_inf);
+        const Point2D quot = inf_src / div;
+        ASSERT_TRUE(std::isnan(quot.x));
+        ASSERT_TRUE(std::fpclassify(quot.y) == FP_ZERO && std::signbit(quot.y));
+    }
+    ASSERT_TRUE(siblings_match_ieee(inf_src, qnan));
+    {
+        const double div = load_volatile(qnan);
+        const Point2D quot = inf_src / div;
+        ASSERT_TRUE(std::isnan(quot.x) && std::isnan(quot.y));
+    }
+
+    const Point2D half_quot = src / 2.0;
+    Point2D half = src;
+    half /= 2.0;
+    ASSERT_TRUE(same_point_bits(half_quot, half));
+    ASSERT_NEAR(half_quot.x, -1.5, 0.0);
+    ASSERT_NEAR(half_quot.y, 2.0, 0.0);
+
+    volatile double big = std::numeric_limits<double>::max();
+    ASSERT_TRUE(siblings_match_ieee(src, big));
+    {
+        const double div = load_volatile(big);
+        const Point2D at_max = src / div;
+        ASSERT_TRUE(std::isfinite(at_max.x) && std::isfinite(at_max.y));
+        ASSERT_TRUE(at_max.x < 0.0);
+        ASSERT_TRUE(at_max.y > 0.0);
+    }
+    return true;
+}
+
+// ACT-GEOMETRY-017. +Inf tolerance on finite points is the guard probe.
+TEST_CASE(Point_NearlyEqualsRejectsNonFinite) {
+    const Point2D origin{0.0, 0.0};
+    const Point2D far{1e8, -1e8};
+    volatile double nan = std::numeric_limits<double>::quiet_NaN();
+    volatile double pos_inf = std::numeric_limits<double>::infinity();
+    volatile double neg_inf = -std::numeric_limits<double>::infinity();
+    ASSERT_FALSE(origin.nearly_equals(far, pos_inf));
+    ASSERT_FALSE(origin.nearly_equals(far, neg_inf));
+    ASSERT_FALSE(origin.nearly_equals(far, nan));
+    ASSERT_FALSE(origin.nearly_equals(origin, nan));
+    ASSERT_FALSE(origin.nearly_equals(origin, -1.0));
+
+    const Point2D inf_pt{pos_inf, -4.0};
+    ASSERT_FALSE(inf_pt.nearly_equals(inf_pt));
+    ASSERT_FALSE(inf_pt.nearly_equals(inf_pt, pos_inf));
+    ASSERT_FALSE(inf_pt.nearly_equals(origin));
+
+    ASSERT_TRUE(origin.nearly_equals(Point2D{1e-6, -1e-6}, 1e-6));
+    const double past = std::nextafter(1e-6, 2.0);
+    ASSERT_FALSE(origin.nearly_equals(Point2D{past, 0.0}, 1e-6));
+    return true;
+}
+
+// ACT-GEOMETRY-015. 2^512 collapses; the last finite binade must not.
+TEST_CASE(Point_NormalizedNonFiniteLengthIsNaN) {
+    volatile double overflow = 0x1p+512;
+    volatile double neg_overflow = -0x1p+512;
+    volatile double finite_huge = 0x1.fffffffffffffp+511;
+    const Point2D axis{overflow, 0.0};
+    const Point2D axis_u = axis.normalized();
+    ASSERT_TRUE(std::isnan(axis_u.x) && std::isnan(axis_u.y));
+    const Point2D neg_axis{neg_overflow, 0.0};
+    const Point2D neg_u = neg_axis.normalized();
+    ASSERT_TRUE(std::isnan(neg_u.x) && std::isnan(neg_u.y));
+    const Point2D both{overflow, neg_overflow};
+    const Point2D both_u = both.normalized();
+    ASSERT_TRUE(std::isnan(both_u.x) && std::isnan(both_u.y));
+
+    volatile double pos_inf = std::numeric_limits<double>::infinity();
+    const Point2D inf_axis{pos_inf, 0.0};
+    const Point2D inf_u = inf_axis.normalized();
+    ASSERT_TRUE(std::isnan(inf_u.x) && std::isnan(inf_u.y));
+
+    const Point2D still{finite_huge, 0.0};
+    const Point2D still_u = still.normalized();
+    ASSERT_TRUE(std::isfinite(still_u.x) && std::isfinite(still_u.y));
+    ASSERT_TRUE(still_u.x > 0.5);
+    ASSERT_TRUE(std::fpclassify(still_u.y) == FP_ZERO);
+
+    const Point2D env{MAX_COORDINATE, -MAX_COORDINATE};
+    const Point2D env_u = env.normalized();
+    ASSERT_TRUE(std::isfinite(env_u.x) && std::isfinite(env_u.y));
+    ASSERT_NEAR(env_u.length(), 1.0, 1e-9);
     return true;
 }

@@ -66,3 +66,58 @@ TEST_CASE(Query_Finite_Unchanged) {
 
     return true;
 }
+
+// ACT-GEOMETRY-018. Public-field NaN is the state expand(Bounds) must not copy.
+TEST_CASE(Bounds_ExpandNaNBoxIntersectsNothing) {
+    const Bounds2D unit({0.0, 0.0}, {1.0, 1.0});
+    const Bounds2D far({1e8, 1e8}, {1e8, 1e8});
+
+    Bounds2D poison;
+    poison.empty = false;
+    poison.min_pt = {NaN, NaN};
+    poison.max_pt = {NaN, NaN};
+    ASSERT_FALSE(poison.intersects(unit));
+    ASSERT_FALSE(unit.intersects(poison));
+    ASSERT_FALSE(poison.intersects(far));
+    ASSERT_FALSE(far.intersects(poison));
+    ASSERT_FALSE(poison.contains(poison));
+
+    Bounds2D acc;
+    acc.expand(poison);
+    ASSERT_TRUE(acc.is_empty());
+
+    Bounds2D kept({0.0, 0.0}, {2.0, 3.0});
+    kept.expand(poison);
+    ASSERT_FALSE(kept.is_empty());
+    ASSERT_NEAR(kept.min_pt.x, 0.0, 0.0);
+    ASSERT_NEAR(kept.min_pt.y, 0.0, 0.0);
+    ASSERT_NEAR(kept.max_pt.x, 2.0, 0.0);
+    ASSERT_NEAR(kept.max_pt.y, 3.0, 0.0);
+
+    Bounds2D one_nan;
+    one_nan.empty = false;
+    one_nan.min_pt = {0.0, 0.0};
+    one_nan.max_pt = {NaN, 1.0};
+    ASSERT_FALSE(one_nan.intersects(unit));
+    ASSERT_FALSE(one_nan.contains(one_nan));
+    Bounds2D one_acc;
+    one_acc.expand(one_nan);
+    ASSERT_TRUE(one_acc.is_empty());
+
+    Bounds2D wide;
+    wide.empty = false;
+    wide.min_pt = {-Inf, -Inf};
+    wide.max_pt = {Inf, Inf};
+    ASSERT_FALSE(wide.intersects(unit));
+    ASSERT_FALSE(wide.contains(wide));
+
+    Bounds2D box({0.0, 0.0}, {1.0, 1.0});
+    box.expand(Bounds2D({2.0, -1.0}, {4.0, 3.0}));
+    ASSERT_NEAR(box.min_pt.x, 0.0, 0.0);
+    ASSERT_NEAR(box.min_pt.y, -1.0, 0.0);
+    ASSERT_NEAR(box.max_pt.x, 4.0, 0.0);
+    ASSERT_NEAR(box.max_pt.y, 3.0, 0.0);
+    ASSERT_TRUE(box.intersects(unit));
+    ASSERT_TRUE(box.contains(unit));
+    return true;
+}

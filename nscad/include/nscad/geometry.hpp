@@ -298,25 +298,19 @@ struct Point2D {
     constexpr Point2D operator-(const Point2D& o) const noexcept { return {x - o.x, y - o.y}; }
     constexpr Point2D operator-()                const noexcept { return {-x, -y}; }
     constexpr Point2D operator*(double s)       const noexcept { return {x * s, y * s}; }
-    // Zero-division guard: returns {0,0} instead of inf/NaN.
+    // +0 and -0 return {+0,+0}. NaN and +/-Inf use IEEE division.
     constexpr Point2D operator/(double s) const noexcept {
-        // Comparison-only test so the function stays constexpr on MSVC, where
-        // std::fpclassify / std::isfinite are not constexpr before C++23.
-        // Same result: +0.0, -0.0, NaN (all comparisons false) and +/-inf.
-        if (!(s < 0.0 || s > 0.0) || s > std::numeric_limits<double>::max() ||
-            s < -std::numeric_limits<double>::max()) { return {0.0, 0.0}; }
+        if (is_zero_divisor(s)) { return {0.0, 0.0}; }
         return {x / s, y / s};
     }
     Point2D& operator+=(const Point2D& o) noexcept { x += o.x; y += o.y; return *this; }
     Point2D& operator-=(const Point2D& o) noexcept { x -= o.x; y -= o.y; return *this; }
     Point2D& operator*=(double s) noexcept { x *= s; y *= s; return *this; }
     Point2D& operator/=(double s) noexcept {
-        // fpclassify zero check: gcc -Wfloat-equal-compliant
-        // replacement for `s == 0.0` with bit-identical behavior (matches
-        // +0.0 and -0.0 only; non-finite values still fall through to the
-        // division, exactly as before).
-        if (std::fpclassify(s) == FP_ZERO) { x = 0.0; y = 0.0; return *this; }
-        x /= s; y /= s; return *this;
+        if (is_zero_divisor(s)) { x = 0.0; y = 0.0; return *this; }
+        x /= s;
+        y /= s;
+        return *this;
     }
 
     constexpr double dot(const Point2D& o)   const noexcept { return x * o.x + y * o.y; }
@@ -340,10 +334,19 @@ struct Point2D {
     }
 
     [[nodiscard]] bool nearly_equals(const Point2D& rhs, double tolerance = GEOMETRIC_TOLERANCE) const noexcept;
+    // {+0,+0} only for policy::is_zero(length()). A non-finite length returns {NaN,NaN}.
     [[nodiscard]] Point2D normalized()        const noexcept;
     [[nodiscard]] Point2D perpendicular()     const noexcept { return {-y, x}; }
     [[nodiscard]] double distance_to(const Point2D& other) const noexcept;
     [[nodiscard]] double distance_to_sq(const Point2D& other) const noexcept;
+
+private:
+    // True only for +0.0 and -0.0. False for NaN and +/-Inf.
+    // Ordered compares: NaN fails both sides, so it is not treated as zero.
+    // constexpr, and no == on a double (-Wfloat-equal).
+    [[nodiscard]] static constexpr bool is_zero_divisor(double s) noexcept {
+        return s <= 0.0 && s >= 0.0;
+    }
 };
 
 /// A 2D vertex with DXF group 42 arc bulge support.

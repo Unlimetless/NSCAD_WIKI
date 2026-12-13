@@ -8,6 +8,15 @@
 
 namespace nscad::kernel {
 
+namespace {
+
+[[nodiscard]] bool corners_finite(const Bounds2D& box) noexcept {
+    return std::isfinite(box.min_pt.x) && std::isfinite(box.min_pt.y) &&
+           std::isfinite(box.max_pt.x) && std::isfinite(box.max_pt.y);
+}
+
+} // namespace
+
 Bounds2D::Bounds2D(const Point2D& p1, const Point2D& p2) noexcept
     : min_pt{std::min(p1.x, p2.x), std::min(p1.y, p2.y)},
       max_pt{std::max(p1.x, p2.x), std::max(p1.y, p2.y)},
@@ -37,7 +46,8 @@ void Bounds2D::expand(const Point2D& pt) noexcept {
 }
 
 void Bounds2D::expand(const Bounds2D& other) noexcept {
-    if (other.empty) {
+    // Match the constructor: a non-finite corner is not a box and is not merged.
+    if (other.empty || !corners_finite(other)) {
         return;
     }
     if (empty) {
@@ -51,7 +61,7 @@ void Bounds2D::expand(const Bounds2D& other) noexcept {
 // Containment/intersection tests use GEOMETRIC_TOLERANCE (1 um coordinate envelope contract)
 // safely above the double-precision floating-point noise floor across the entire coordinate grid.
 bool Bounds2D::contains(const Point2D& pt) const noexcept {
-    if (empty) {
+    if (empty || !corners_finite(*this)) {
         return false;
     }
     return pt.x >= min_pt.x - GEOMETRIC_TOLERANCE && pt.x <= max_pt.x + GEOMETRIC_TOLERANCE &&
@@ -59,7 +69,7 @@ bool Bounds2D::contains(const Point2D& pt) const noexcept {
 }
 
 bool Bounds2D::contains(const Bounds2D& other) const noexcept {
-    if (empty || other.empty) {
+    if (empty || other.empty || !corners_finite(*this) || !corners_finite(other)) {
         return false;
     }
     return other.min_pt.x >= min_pt.x - GEOMETRIC_TOLERANCE && other.max_pt.x <= max_pt.x + GEOMETRIC_TOLERANCE &&
@@ -67,7 +77,7 @@ bool Bounds2D::contains(const Bounds2D& other) const noexcept {
 }
 
 bool Bounds2D::intersects(const Bounds2D& other) const noexcept {
-    if (empty || other.empty) {
+    if (empty || other.empty || !corners_finite(*this) || !corners_finite(other)) {
         return false;
     }
     if (max_pt.x < other.min_pt.x - GEOMETRIC_TOLERANCE || min_pt.x > other.max_pt.x + GEOMETRIC_TOLERANCE) {
