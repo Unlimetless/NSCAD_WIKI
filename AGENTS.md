@@ -6,7 +6,7 @@ resource: "AGENTS.md"
 tags: [schema, okf, llm-wiki, governance]
 authored_by: "setup"
 created: "2026-12-07"
-updated: "2026-12-12"
+updated: "2026-12-13"
 source_commit: "8b747d5"
 human_approved: false
 ---
@@ -41,6 +41,7 @@ Bu belge, bu depo kökündeki (`NSCAD_WIKI`) **Karpathy LLM Wiki + Google OKF (O
    - `scripts/build_index.py`: İzole `/tmp/nscad-index-build` üzerinde CMake + `clang++` AST çalıştırarak `wiki/_generated/codebase_index.json`, `wiki/index/*.md` ve `wiki/sources/mod-*.md` dosyalarını üretir.
    - `scripts/query_index.py`: `codebase_index.json` üzerinden 0 token ile çağrı zinciri, etki yarıçapı (`--impact`), tolerans (`--tolerance`) ve test kapsamı (`--tests`) sorgular.
    - `scripts/lint_wiki.py`: OKF şemasını, bağlantıları, yetim sayfaları, kaynak satır atıflarını ve kod tabanı sapmasını (`drift`) denetler. **Hiçbir sayfayı otomatik düzeltmez, yalnızca raporlar.**
+   - `scripts/unit_backlog.py`, `scripts/archive_audit.py`, `scripts/close_audit_meta.py` (with the shared helper `scripts/nscad_wiki_lib.py`): deterministic audit-pipeline steps, 0 tokens. `unit_backlog.py --unit <slug>` lists the `OPEN` backlog items that target the unit's files (read-only); `archive_audit.py --mode p12|plan` archives the Phase 1+2 reports and the Phase 3 plan (Sections 6 and 7); `close_audit_meta.py` does the Phase 4b backlog, plan and `audits/units.json` updates. The pipeline builds the index with `python3 scripts/build_index.py --workers 6`.
 
 ---
 
@@ -96,7 +97,7 @@ human_approved: false
 - Repo kökündeki `audits/` dizini, 1. Bölüm'deki üç wiki katmanından (`nscad/`+`raw/`, `wiki/`, `scripts/`) bağımsızdır; `lint_wiki.py` tarafından taranmaz ve `build_index.py` tarafından değiştirilmez.
 - Dizin yapısı `audits/<konu>/<source_commit>/` biçimindedir (ör. `audits/mod-policy/8b747d5/`). Var olan bir klasörün üzerine asla yazılmaz; aynı `source_commit` üzerinde yeniden denetim yapılırsa ardışık sonek kullanılır (`8b747d5-2`, `8b747d5-3`, ...).
 - Çapraz sorgu aşamasının onaylı çıktıları (`verify.md`, `verdict.md`), ait oldukları mevcut `audits/<konu>/<source_commit>/` klasörüne var olan dosyaların üzerine yazılmadan eklenir (aynı arşiv üzerinde çapraz sorgu tekrarlanırsa mevcut dosyaların üzerine yazılmaz, `verify-2.md` / `verdict-2.md` soneki kullanılır).
-- Denetim ve çapraz sorgu ajanları çalışma sırasında repoya yazmaz; geçici çıktıları `/tmp/nscad-audit/<konu>/` altına üretir. Sahibin açık onayından sonra kalıcı arşive taşıma (rapor `.md` dosyaları ve kanıt kaynak dosyaları; derlenmiş ikililer hariç) ve rapor içindeki `/tmp` yollarının yeni konuma güncellenmesi uygulayıcı veya sahip tarafından, 5. Bölüm kurallarına uygun biçimde (editör veya `scripts/` altındaki gerçek bir script ile; `sed -i` veya yasak komutlar olmadan) yapılır.
+- Denetim ve çapraz sorgu ajanları çalışma sırasında repoya yazmaz; geçici çıktıları `/tmp/nscad-audit/<konu>/` altına üretir. Once `gate_phase.py post-p2` passes, moving the outputs into the permanent archive (report `.md` files and evidence source files; compiled binaries excluded) and rewriting the `/tmp` paths inside the reports are done without a human gate by the deterministic script `python3 scripts/archive_audit.py --mode p12` (a real script under `scripts/`, per Section 5).
 - Onaylı her denetim arşivi (`audits/<konu>/<source_commit>/`), ilgili `wiki/sources/mod-<konu>.md` kartında `<!-- AUTO-GENERATED:END -->` işaretçisinin altındaki manuel `## Onaylı Denetimler` bölümüne göreli Markdown bağlantılarıyla (`internal.md`, `research.md`, `reproduce.md` ve tamamlandıkça `verify.md`, `verdict.md`) bağlanır (Faz 1 arşivleme adımının ayrılmaz parçası olarak hemen aynı adımda eklenir, Faz 2 beklenmez). Bu bölüm `build_index.py` tarafından korunur ve `lint_wiki.py` bozuk bağlantı denetiminden geçer. Yeniden denetimlerde tarafsızlığı korumak için iç denetçi ajanları `audits/` altındaki hiçbir dosyayı açmaz.
 
 ---
@@ -106,7 +107,7 @@ human_approved: false
 - Repo kökündeki `actions/` dizini (`actions/backlog.md`), 1. Bölüm'deki üç wiki katmanından ve 6. Bölüm'deki değişmez `audits/` kanıt arşivinden bağımsızdır; `lint_wiki.py` tarafından taranmaz ve `build_index.py` tarafından değiştirilmez.
 - `actions/backlog.md`, tüm modüllerden süzülen tek merkezi yapılacaklar listesidir. Her onaylı çapraz sorgu sonrasında (`verdict.md` arşivlendikten sonra), ilgili modülden çıkan `DEFECT`, karar gerektiren `DESIGN_DECISION` ve `TEST_GAP` maddeleri kararlı kimliklerle (`ACT-<MODUL>-001`, ...) buraya eklenir; her satır hedef `nscad/<yol>:<satır>` konumuna, kaynak `verdict.md` dosyasına ve ilgili `wiki/sources/mod-<konu>.md` kartına göreli Markdown bağlantısı verir.
 - Durum yaşam döngüsü: `OPEN` → `APPROVED` → `FIXED (<commit>)` veya `WONTFIX`.
-- Denetim ve çapraz sorgu ajanları `actions/` altındaki hiçbir dosyaya yazmaz. `actions/backlog.md` yalnızca sahibin açık onayıyla uygulayıcı veya sahip tarafından, 5. Bölüm kurallarına uygun biçimde güncellenir.
+- Denetim ve çapraz sorgu ajanları `actions/` altındaki hiçbir dosyaya yazmaz. `actions/backlog.md` is changed only by the deterministic scripts `scripts/archive_audit.py` (adds rows from `verdict.md` with autonomous statuses: in-unit `DEFECT`/`TEST_GAP` -> `APPROVED`, out-of-unit -> `OPEN`, in-unit `DESIGN_DECISION` from the orchestrator's decisions file; `--mode plan` sets the planned rows to `APPROVED`) and `scripts/close_audit_meta.py` (sets fixed rows to `FIXED (<commit>)`, completes the plan, marks the unit `AUDITED` in `audits/units.json`); the owner's explicit approval of the Phase 3 plan is required before any `nscad/` edit.
 - Faz 4 (Uygulama) düzeltmeleri asıl `Unlimetless/nscad` deposuna değil, bu depodaki ikiz `NSCAD_WIKI/nscad/` kopyasına uygulanır ve derleme/test doğrulamaları repo dışındaki `/tmp/` altında yürütülür (`nscad/` içine `build/` bırakılmaz). Denetim, çapraz sorgu ve indeksleme ajanları için `nscad/` salt-okunur kalmaya devam eder; `nscad/` yalnızca sahibin açık onayıyla Faz 4 uygulamasında düzenlenir.
 
 ---

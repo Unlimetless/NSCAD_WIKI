@@ -1,0 +1,528 @@
+#!/usr/bin/env python3
+"""
+Deterministic archivist for the NSCAD_WIKI audit pipeline (0 tokens). It replaces the
+former nscad-arsivci LLM role. It never touches nscad/, never commits, and writes only
+audits/<unit archive_dir>/<sha>/, the unit's wiki module card, actions/backlog.md and
+actions/plan-<unit>.md.
+
+Mode p12 (after Phase 2, post-p2 gate passed; no human gate):
+  1. Reads /tmp/nscad-audit/<unit>/ (override: --tmp-dir). internal.md, research.md,
+     reproduce.md, verify.md and verdict.md must exist and be non-empty. Any compiled
+     binary (ELF, Mach-O, archive, NUL bytes, invalid UTF-8) or symlink aborts the run
+     before anything is copied or deleted. Every .md file must be pure ASCII.
+  2. Copies every file to audits/<archive_dir>/<sha>/ (never overwrites: if the folder
+     exists with different content it uses <sha>-2, <sha>-3, ...; identical content is
+     reused, so a re-run is a no-op). In .md files /tmp/nscad-audit/<unit> is rewritten
+     to the repo-relative archive path; remaining /tmp/nscad-audit hits are listed.
+  3. Appends the archive link line under "Onayli Denetimler" of the unit card (once).
+  4. Appends the verdict Action Items to actions/backlog.md (new section + Summary row,
+     skipping ids that already exist; a clashing id with another kind or target aborts):
+       - DEFECT / TEST_GAP whose source targets are all unit files -> APPROVED
+       - any target outside the unit (mixed or foreign only)       -> OPEN, deferred to
+         its owning unit (named in the summary when one exists)
+       - in-unit DESIGN_DECISION -> status/decision from --decisions-file; without an
+         entry the run aborts unless --auto-decide, which records it as OPEN with the
+         note "no autonomous decision recorded" (the script never invents a decision)
+       - test-only or path-less targets count as in-unit only when the target or summary
+         names a unit file; otherwise they are OPEN and reported as UNCLASSIFIED
+     --decisions-file is JSON: {"ACT-X-001": {"status": "APPROVED", "decision": "text"}}
+     (status OPEN, APPROVED or WONTFIX; a bare string value is a decision, status APPROVED).
+  5. Deletes /tmp/nscad-audit/<unit>/ only after every written file was read back and
+     compared (skipped with --keep-tmp).
+
+Mode plan (after the plan gate, before pre-p4):
+  Verifies /tmp/nscad-plan/<unit>/plan.md (pure ASCII, Files Permitted section, ACT ids
+  in backlog, relative links resolve from actions/), writes actions/plan-<unit>.md with
+  its Plan Status set to APPROVED, sets the included ACT rows OPEN -> APPROVED
+  (included = scope-table rows with Included? Yes, or --included ids), and deletes
+  /tmp/nscad-plan/<unit>/ (plan-review.md is not archived, as before).
+
+Common: --dry-run prints what would change and writes nothing; --root DIR points at
+another repository root (for sandbox tests). Exit codes: 0 done, 1 refused (nothing
+changed), 2 usage or catalog error.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import shutil
+import sys
+from pathlib import Path
+from typing import Any
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import nscad_wiki_lib as lib  # noqa: E402
+
+BT = lib.BT
+REQUIRED = ("internal.md", "research.md", "reproduce.md", "verify.md", "verdict.md")
+CARD_PARTS = ("internal.md", "research.md", "reproduce.md", "verify.md", "verdict.md")
+BINARY_MAGICS = (b"\x7fELF", b"\xcf\xfa\xed\xfe", b"\xfe\xed\xfa\xcf", b"\xce\xfa\xed\xfe",
+                 b"\xfe\xed\xfa\xce", b"\xca\xfe\xba\xbe", b"!<arch>\n")
+
+
+class Refused(Exception):
+    pass
+
+
+def is_binary(path: Path) -> bool:
+    raw = path.read_bytes()
+    head = raw[:8192]
+    if any(head.startswith(m) for m in BINARY_MAGICS) or b"\0" in head:
+        return True
+    try:
+        raw.decode("utf-8")
+    except UnicodeDecodeError:
+        return True
+    return False
+
+
+def collect_sources(tmp_dir: Path) -> dict[str, bytes]:
+    files: dict[str, bytes] = {}
+    bad: list[str] = []
+    for p in sorted(tmp_dir.rglob("*")):
+        rel = p.relative_to(tmp_dir).as_posix()
+        if p.name == ".DS_Store" or (p.is_dir() and not p.is_symlink()):
+            continue
+        if p.is_symlink():
+            bad.append(rel + " (symlink)")
+        elif not p.is_file():
+            bad.append(rel + " (not a regular file)")
+        elif is_binary(p):
+            bad.append(rel + " (binary or non-UTF-8)")
+        else:
+            files[rel] = p.read_bytes()
+    if bad:
+        raise Refused("refusing to archive; nothing copied or deleted. Not plain text: " + lib.summarize(bad))
+    return files
+
+
+def rewrite(text: str, prefixes: list[str], replacement: str) -> str:
+    for pre in sorted(set(prefixes), key=len, reverse=True):
+        text = re.sub(re.escape(pre) + r"(?![A-Za-z0-9_-])", lambda m: replacement, text)
+    return text
+
+
+def tmp_hits(files: dict[str, bytes], needle: str) -> list[str]:
+    hits: list[str] = []
+    for rel, data in sorted(files.items()):
+        for n, line in enumerate(data.decode("utf-8").split("\n"), start=1):
+            if needle in line:
+                hits.append(f"{rel}:{n}")
+    return hits
+
+
+def dir_files(path: Path) -> dict[str, bytes]:
+    return {p.relative_to(path).as_posix(): p.read_bytes() for p in sorted(path.rglob("*")) if p.is_file()}
+
+
+def safe_remove_tree(path: Path, root: Path) -> None:
+    rp, rr = path.resolve(), root.resolve()
+    if rp == Path("/") or rp == Path.home().resolve() or rp == rr or rp in rr.parents or rr in rp.parents:
+        raise Refused(f"refusing to delete {path}")
+    shutil.rmtree(path)
+
+
+def load_decisions(path: str | None) -> dict[str, dict[str, str]]:
+    if not path:
+        return {}
+    data = json.loads(lib.read_text(Path(path)))
+    if not isinstance(data, dict):
+        raise Refused("decisions file must be a JSON object keyed by ACT id")
+    out: dict[str, dict[str, str]] = {}
+    for key, val in data.items():
+        if not lib.ACT_ID_RE.fullmatch(key):
+            raise Refused(f"decisions file: bad ACT id {key!r}")
+        entry = {"decision": val} if isinstance(val, str) else dict(val)
+        extra = set(entry) - {"status", "decision"}
+        if extra:
+            raise Refused(f"decisions file: {key} has unknown field(s) {sorted(extra)}")
+        if "status" in entry and entry["status"] not in ("OPEN", "APPROVED", "WONTFIX"):
+            raise Refused(f"decisions file: {key} status must be OPEN, APPROVED or WONTFIX")
+        if "decision" in entry:
+            if lib.ascii_problems(entry["decision"].encode("utf-8"), key) or "\n" in entry["decision"]:
+                raise Refused(f"decisions file: {key} decision must be one line of pure ASCII")
+            entry.setdefault("status", "APPROVED")
+        out[key] = entry
+    return out
+
+
+# ---------------------------------------------------------------------------
+# Backlog rows
+# ---------------------------------------------------------------------------
+
+def fmt_target(target: str) -> str:
+    t = target.strip()
+    if BT in t:
+        return t
+    parts = [p.strip() for p in t.split(",")]
+    if all(p and " " not in p for p in parts):
+        return ", ".join(BT + p + BT for p in parts)
+    return BT + t + BT
+
+
+def fmt_source(source: str, rel_archive: str, verdict_line: int) -> str:
+    base = "../" + rel_archive
+    refs: dict[str, str] = {}
+    desc: list[str] = []
+    for tok in [t.strip() for t in source.split(",") if t.strip()]:
+        m = re.fullmatch(r"(internal|verify|research|verdict)\.md:(\d+)(?:-(\d+))?", tok)
+        if m:
+            frag = f"L{m.group(2)}" + (f"-L{m.group(3)}" if m.group(3) else "")
+            refs.setdefault(m.group(1), frag)
+        else:
+            desc.append(tok)
+    text = ", ".join(desc)
+    if text.startswith("Item"):
+        text = "item" + text[4:]
+    parts = [f"[verdict.md]({base}/verdict.md#L{verdict_line})" + (f" ({text})" if text else "")]
+    for name in ("internal", "verify"):
+        if name in refs:
+            parts.append(f"[{name}.md]({base}/{name}.md#{refs[name]})")
+    return ", ".join(parts)
+
+
+def classify(items: list[dict[str, Any]], unit: dict[str, Any], units: dict[str, Any],
+             decisions: dict[str, dict[str, str]], auto_decide: bool) -> tuple[list[dict[str, Any]], list[str]]:
+    files = list(unit["files"])
+    basenames = [f.rsplit("/", 1)[-1] for f in files]
+    others = [u for u in lib.all_units(units) if u.get("id") != unit.get("id")]
+    out: list[dict[str, Any]] = []
+    missing: list[str] = []
+    for it in items:
+        refs = lib.file_refs(it["target"])
+        src_refs = [r for r in refs if not lib.is_test_ref(r)]
+        if src_refs:
+            inn = [r for r in src_refs if lib.matched_unit_files([r], files)]
+            scope = "in" if len(inn) == len(src_refs) else ("mixed" if inn else "out")
+        else:
+            blob = it["target"] + " " + it["summary"]
+            scope = "in" if any(b in blob for b in basenames) else "unknown"
+        owners = [str(u.get("id")) for u in others
+                  if lib.matched_unit_files(src_refs or refs, list(u.get("files", [])))]
+        ov = decisions.get(it["id"], {})
+        reason = ""
+        status = "OPEN"
+        if ov.get("status"):
+            status, reason = ov["status"], "decisions file"
+        elif scope == "in" and it["kind"] in ("DEFECT", "TEST_GAP"):
+            status, reason = "APPROVED", "in-unit " + it["kind"]
+        elif scope == "in":
+            if auto_decide:
+                status, reason = "OPEN", "in-unit DESIGN_DECISION, no decision recorded (--auto-decide)"
+            else:
+                missing.append(it["id"])
+                reason = "needs decision"
+        elif scope == "unknown":
+            reason = "UNCLASSIFIED target (no unit file named); kept OPEN"
+        else:
+            reason = ("mixed target (also outside unit)" if scope == "mixed" else "out-of-unit target") + "; deferred" + (" to " + ", ".join(owners) if owners else "")
+        summary = lib.escape_pipes(it["summary"].strip())
+        notes: list[str] = []
+        if ov.get("decision"):
+            notes.append("Decision: " + lib.escape_pipes(ov["decision"].strip()))
+        elif reason.startswith("in-unit DESIGN_DECISION, no decision"):
+            notes.append("(no autonomous decision recorded)")
+        if status == "OPEN" and scope in ("out", "mixed") and owners:
+            notes.append("(deferred to " + ", ".join(BT + o + BT for o in owners) + " audit unit; out of scope here)")
+        if notes:
+            if summary and summary[-1] not in ".!?)":
+                summary += "."
+            summary += " " + " ".join(notes)
+        out.append({**it, "scope": scope, "status": status, "reason": reason, "summary_out": summary})
+    return out, missing
+
+
+# ---------------------------------------------------------------------------
+# Mode p12
+# ---------------------------------------------------------------------------
+
+def card_text(text: str, rel_archive: str, name: str) -> tuple[str, bool]:
+    if f"(../../{rel_archive}/internal.md)" in text:
+        return text, False
+    line = f"- {BT}{name}{BT} (Faz 1 + Faz 2): " + " | ".join(f"[{p}](../../{rel_archive}/{p})" for p in CARD_PARTS)
+    lines = text.split("\n")
+    idx = next((i for i, ln in enumerate(lines) if ln.strip() == lib.CARD_HEADING), None)
+    if idx is None:
+        return text.rstrip("\n") + "\n\n" + lib.CARD_HEADING + "\n\n" + line + "\n", True
+    at = idx + 1
+    while at < len(lines) and lines[at].strip() == "":
+        at += 1
+    lines.insert(at, line)
+    if at + 1 < len(lines) and lines[at + 1].strip() and not lines[at + 1].startswith("- "):
+        lines.insert(at + 1, "")
+    return "\n".join(lines), True
+
+
+def run_p12(root: Path, a: argparse.Namespace) -> int:
+    units = lib.load_units(root)
+    unit = lib.find_unit(units, a.unit)
+    if unit is None:
+        raise ValueError(f"unit {a.unit!r} not found in audits/units.json")
+    for key in ("archive_dir", "card", "files"):
+        if not unit.get(key):
+            raise ValueError(f"unit {a.unit!r} has no {key!r} in audits/units.json")
+    if not a.sha or not lib.SHA_RE.match(a.sha):
+        raise ValueError("--sha <source commit short hash> is required for --mode p12")
+    if (root / ".git").exists() and lib.is_git_root(root) and not a.skip_git_check:
+        head = lib.nscad_head(root)
+        if not lib.same_commit(head, a.sha):
+            raise Refused(f"--sha {a.sha} does not match nscad HEAD {head} (use --skip-git-check to override)")
+    tmp_dir = Path(a.tmp_dir) if a.tmp_dir else Path("/tmp/nscad-audit") / a.unit
+    if not tmp_dir.is_dir():
+        raise Refused(f"input folder {tmp_dir} does not exist")
+    missing = [n for n in REQUIRED if not (tmp_dir / n).is_file() or not (tmp_dir / n).read_bytes().strip()]
+    if missing:
+        raise Refused("missing or empty: " + ", ".join(missing))
+    sources = collect_sources(tmp_dir)
+    probs: list[str] = []
+    for rel, data in sources.items():
+        if rel.endswith(".md"):
+            probs.extend(lib.ascii_problems(data, rel))
+    if probs:
+        raise Refused("non-ASCII in archived reports: " + lib.summarize(probs))
+    decisions = load_decisions(a.decisions_file)
+
+    archive_dir = str(unit["archive_dir"]).rstrip("/")
+    prefixes = [f"/tmp/nscad-audit/{a.unit}", str(tmp_dir)]
+    chosen = ""
+    expected: dict[str, bytes] = {}
+    reuse = False
+    for n in range(1, 30):
+        name = a.sha if n == 1 else f"{a.sha}-{n}"
+        rel_archive = f"{archive_dir}/{name}"
+        cand = {rel: (rewrite(data.decode("utf-8"), prefixes, rel_archive).encode("utf-8") if rel.endswith(".md") else data)
+                for rel, data in sources.items()}
+        dest = root / rel_archive
+        if not dest.exists():
+            chosen, expected = name, cand
+            break
+        if dir_files(dest) == cand:
+            chosen, expected, reuse = name, cand, True
+            break
+    if not chosen:
+        raise Refused("no free archive folder name up to -29")
+    rel_archive = f"{archive_dir}/{chosen}"
+
+    verdict_text = expected["verdict.md"].decode("utf-8")
+    items, aprobs = lib.parse_action_items(verdict_text)
+    if aprobs:
+        raise Refused("verdict.md Action Items: " + lib.summarize(aprobs))
+    classified, undecided = classify(items, unit, units, decisions, a.auto_decide)
+    unknown_keys = [k for k in decisions if k not in {i["id"] for i in items}]
+    if unknown_keys:
+        raise Refused("decisions file names ids not in verdict.md: " + ", ".join(unknown_keys))
+    bl = lib.Backlog(lib.read_text(root / "actions" / "backlog.md"))
+    undecided = [i for i in undecided if bl.find(i) is None]
+    if undecided:
+        raise Refused("in-unit DESIGN_DECISION without a decision (write a decisions file or pass --auto-decide): "
+                      + ", ".join(undecided))
+
+    backlog_path = root / "actions" / "backlog.md"
+    module = Path(str(unit["card"])).stem
+    new_rows: list[dict[str, Any]] = []
+    existing_ids: list[str] = []
+    for c in classified:
+        ex = bl.find(c["id"])
+        if ex is None:
+            new_rows.append(c)
+        elif ex.kind == c["kind"] and lib.file_refs(ex.target) == lib.file_refs(c["target"]):
+            existing_ids.append(c["id"])
+            c["status"], c["reason"] = ex.status, "already in backlog"
+        else:
+            raise Refused(f"{c['id']} already exists in backlog.md with a different kind or target; "
+                          "ask the comparator to renumber (see unit_backlog.py 'Next free ACT id')")
+    if new_rows:
+        row_lines = [lib.join_cells([
+            BT + c["id"] + BT, BT + c["kind"] + BT, fmt_target(c["target"]), c["summary_out"],
+            fmt_source(c["source"], rel_archive, c["line"]), BT + c["status"] + BT]) for c in new_rows]
+        header = f"### {BT}{module}{BT} ({BT}{chosen}{BT})"
+        bl.add_section(module, header, row_lines)
+        rows = bl.summary_rows()
+        verdict_link = f"[verdict.md](../{rel_archive}/verdict.md)"
+        if module in rows:
+            cells = lib.split_cells(bl.lines[rows[module]])
+            if len(cells) != 7:
+                raise Refused("backlog.md Summary row has an unexpected cell count")
+            m = re.search(BT + r"([^" + BT + r"]+)" + BT, cells[1])
+            old = m.group(1) if m else ""
+            if old != chosen:
+                cells[1] = f"{BT}{chosen}{BT} (prev {BT}{old}{BT})"
+                relabeled = re.sub(r"\[verdict\.md\]\((\.\./[^)]*/([^/)]+)/verdict\.md)\)", r"[\2](\1)", cells[6])
+                cells[6] = verdict_link + ", " + relabeled
+                bl.lines[rows[module]] = lib.join_cells(cells)
+        else:
+            bl.add_summary_row([BT + module + BT, BT + chosen + BT, "0", "0", "0",
+                                f"[{module}.md](../{unit['card']})", verdict_link])
+        bl.recompute_summary(module)
+    new_backlog = bl.text()
+    check_items = lib.Backlog(new_backlog).items()
+    if len({i.act_id for i in check_items}) != len(check_items):
+        raise Refused("internal error: duplicate ACT ids after edit")
+
+    card_path = root / str(unit["card"])
+    if not card_path.is_file():
+        raise Refused(f"module card {unit['card']} not found")
+    new_card, card_changed = card_text(lib.read_text(card_path), rel_archive, chosen)
+
+    print(f"archive_audit p12: unit {a.unit}, archive {rel_archive}/ ({'reused identical' if reuse else 'new'}), "
+          f"{len(sources)} file(s)")
+    for c in classified:
+        tag = "exists" if c["id"] in existing_ids else "add"
+        print(f"  {tag:6} {c['id']:20} {c['kind']:16} -> {c['status']:8} ({c['reason']})")
+    if not classified:
+        print("  verdict.md Action Items: NONE (no backlog rows)")
+    hits = tmp_hits(expected, "/tmp/nscad-audit")
+    print(f"  remaining /tmp/nscad-audit mentions: {len(hits)}" + (" -> " + lib.summarize(hits, 6) if hits else ""))
+    print(f"  card {unit['card']}: " + ("link line added" if card_changed else "link already present"))
+
+    if a.dry_run:
+        print("DRY RUN: nothing written, nothing deleted.")
+        return 0
+
+    dest = root / rel_archive
+    if not reuse:
+        for rel, data in expected.items():
+            target = dest / rel
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(data)
+    if card_changed:
+        lib.write_text(card_path, new_card)
+    if new_rows:
+        lib.write_text(backlog_path, new_backlog)
+
+    bad = [rel for rel, data in expected.items() if not (dest / rel).is_file() or (dest / rel).read_bytes() != data]
+    if bad:
+        raise Refused("read-back mismatch, temp folder kept: " + lib.summarize(bad))
+    if f"(../../{rel_archive}/verdict.md)" not in lib.read_text(card_path):
+        raise Refused("card link missing after write, temp folder kept")
+    after = lib.Backlog(lib.read_text(backlog_path))
+    lost = [c["id"] for c in classified if after.find(c["id"]) is None]
+    if lost:
+        raise Refused("backlog rows missing after write, temp folder kept: " + ", ".join(lost))
+    if a.keep_tmp:
+        print(f"  kept {tmp_dir} (--keep-tmp)")
+    else:
+        safe_remove_tree(tmp_dir, root)
+        print(f"  removed {tmp_dir}")
+    print(f"DONE: archive {rel_archive}/, {len(new_rows)} backlog row(s) added, {len(existing_ids)} already present.")
+    return 0
+
+
+# ---------------------------------------------------------------------------
+# Mode plan
+# ---------------------------------------------------------------------------
+
+def run_plan(root: Path, a: argparse.Namespace) -> int:
+    units = lib.load_units(root)
+    if lib.find_unit(units, a.unit) is None:
+        raise ValueError(f"unit {a.unit!r} not found in audits/units.json")
+    tmp_dir = Path(a.tmp_dir) if a.tmp_dir else Path("/tmp/nscad-plan") / a.unit
+    src = tmp_dir / "plan.md"
+    if not src.is_file() or not src.read_bytes().strip():
+        raise Refused(f"{src} is missing or empty")
+    raw = src.read_bytes()
+    probs = lib.ascii_problems(raw, "plan.md")
+    if probs:
+        raise Refused("plan.md is not pure ASCII: " + lib.summarize(probs))
+    text = raw.decode("utf-8")
+    prefixes = [f"/tmp/nscad-plan/{a.unit}/plan.md", str(src)]
+    text = rewrite(text, prefixes, f"plan-{a.unit}.md")
+    status = lib.plan_status(text)
+    if status is None:
+        raise Refused("plan.md has no 'Plan Status:' line with DRAFT, APPROVED or COMPLETED")
+    if status == "COMPLETED":
+        raise Refused("plan.md is already COMPLETED")
+    if status == "DRAFT":
+        approved = ("- **Plan Status:** " + BT + "APPROVED" + BT +
+                    " (approved by Ibrahim at the plan gate; nothing modified in " + BT + "nscad/" + BT + " yet)")
+        lines_hit = lib.PLAN_STATUS_LINE_RE.findall(text)
+        if len(lines_hit) != 1:
+            raise Refused("expected exactly one '- **Plan Status:**' line in plan.md")
+        text = lib.PLAN_STATUS_LINE_RE.sub(lambda m: approved, text, count=1)
+    permitted = lib.plan_permitted_files(text)
+    if not permitted:
+        raise Refused("plan.md has no '## Files Permitted to Edit' section with backticked nscad/ bullets")
+    link_probs, nlinks = lib.md_link_problems(text, root / "actions")
+    if link_probs:
+        raise Refused("plan.md links do not resolve from actions/: " + lib.summarize(link_probs))
+    included = a.included if a.included else lib.plan_included_ids(text)
+    if not included:
+        raise Refused("no included ACT ids: the scope table has no 'Included?' Yes rows; pass --included")
+    backlog_path = root / "actions" / "backlog.md"
+    bl = lib.Backlog(lib.read_text(backlog_path))
+    changed: list[str] = []
+    for act in included:
+        it = bl.find(act)
+        if it is None:
+            raise Refused(f"{act} is not in actions/backlog.md")
+        if it.status == "OPEN":
+            bl.set_status(act, "APPROVED")
+            changed.append(act)
+        elif it.status != "APPROVED":
+            raise Refused(f"{act} has status {it.status}; only OPEN or APPROVED items can be planned")
+    dest = root / "actions" / f"plan-{a.unit}.md"
+    same = dest.is_file() and lib.read_text(dest) == text
+    if dest.exists() and not same:
+        raise Refused(f"{dest.relative_to(root)} already exists with different content")
+    hits = tmp_hits({"plan.md": text.encode("utf-8")}, "/tmp/nscad-plan")
+    print(f"archive_audit plan: unit {a.unit}, plan -> actions/plan-{a.unit}.md ({'already present' if same else 'new'})")
+    print(f"  status {status} -> APPROVED; {len(permitted)} permitted file(s); {nlinks} relative link(s) ok")
+    print(f"  included ids ({len(included)}): " + ", ".join(included))
+    print(f"  backlog OPEN -> APPROVED: " + (", ".join(changed) if changed else "none (already APPROVED)"))
+    print(f"  remaining /tmp/nscad-plan mentions: {len(hits)}" + (" -> " + lib.summarize(hits) if hits else ""))
+    if a.dry_run:
+        print("DRY RUN: nothing written, nothing deleted.")
+        return 0
+    if not same:
+        lib.write_text(dest, text)
+    if changed:
+        lib.write_text(backlog_path, bl.text())
+    if lib.read_text(dest) != text:
+        raise Refused("plan read-back mismatch, temp folder kept")
+    after = lib.Backlog(lib.read_text(backlog_path))
+    if any(after.find(i) is None or after.find(i).status not in ("APPROVED",) for i in included):
+        raise Refused("backlog status check failed after write, temp folder kept")
+    if a.keep_tmp:
+        print(f"  kept {tmp_dir} (--keep-tmp)")
+    else:
+        safe_remove_tree(tmp_dir, root)
+        print(f"  removed {tmp_dir}")
+    print("DONE.")
+    return 0
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description="Deterministic Phase 1+2 and Phase 3 archivist (replaces nscad-arsivci).")
+    ap.add_argument("--mode", required=True, choices=("p12", "plan"))
+    ap.add_argument("--unit", required=True, help="Audit unit id from audits/units.json")
+    ap.add_argument("--sha", help="p12: nscad source commit short hash (archive folder name)")
+    ap.add_argument("--decisions-file", metavar="FILE", help="p12: JSON decisions for in-unit DESIGN_DECISION items")
+    ap.add_argument("--auto-decide", action="store_true",
+                    help="p12: record in-unit DESIGN_DECISION items without a decision as OPEN instead of aborting")
+    ap.add_argument("--included", nargs="+", metavar="ACT-ID", help="plan: included ACT ids (default: scope table)")
+    ap.add_argument("--tmp-dir", metavar="DIR", help="Input folder (default /tmp/nscad-audit/<unit> or /tmp/nscad-plan/<unit>)")
+    ap.add_argument("--keep-tmp", action="store_true", help="Do not delete the input folder")
+    ap.add_argument("--dry-run", action="store_true", help="Print the plan, write and delete nothing")
+    ap.add_argument("--skip-git-check", action="store_true", help="p12: skip the --sha == nscad HEAD check")
+    ap.add_argument("--root", metavar="DIR", help="Repository root (default: parent of scripts/)")
+    a = ap.parse_args()
+    if not lib.UNIT_ID_RE.match(a.unit):
+        print(f"Error: invalid unit id {a.unit!r}", file=sys.stderr)
+        return 2
+    root = Path(a.root).resolve() if a.root else lib.DEFAULT_ROOT
+    try:
+        return run_p12(root, a) if a.mode == "p12" else run_plan(root, a)
+    except Refused as exc:
+        print(f"REFUSED: {exc}", file=sys.stderr)
+        return 1
+    except (ValueError, OSError, json.JSONDecodeError) as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+
