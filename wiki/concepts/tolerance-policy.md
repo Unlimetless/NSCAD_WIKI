@@ -7,7 +7,7 @@ tags: [concept, tolerance, floating-point, policy]
 authored_by: "setup"
 created: "2026-12-07"
 updated: "2026-12-13"
-source_commit: "e84897a"
+source_commit: "3a57002"
 human_approved: false
 ---
 
@@ -23,7 +23,7 @@ NSCAD çekirdeği sihirli sayısal eşikleri yasaklar; tüm sabit toleranslar `p
 
 - Koordinat zarfı `policy::MAX_COORDINATE = 1e8` olarak tanımlıdır; $10^8 \in [2^{26}, 2^{27})$ aralığında 1 ULP $= 2^{-26} \approx 1.49 \times 10^{-8}$ olup `policy::GEOMETRIC_EPS` ($10^{-6}$) altındadır (`nscad/include/nscad/policy.hpp:17`, `nscad/include/nscad/policy.hpp:26`).
 - Açısal çözünürlük `ANGLE_EPS = 1e-9` iken büyük yarıçaplı yaylarda alt sınır `ANGLE_ABS = GEOMETRIC_EPS / MAX_COORDINATE` ($10^{-14}$) olarak türetilir (`nscad/include/nscad/policy.hpp:27-32`).
-- Paralellik `PARALLEL_REL_TOL = 1e-7`, çökmüş kenar karesi `MIN_LEN_SQ = 1e-12`, matris tekilliği `DET_EPS = 1e-12`, poligon alanı `AREA_EPS = 1e-5`, kırpma paydası `DENOM_EPS = 1e-15` ve alt taşma `UNDERFLOW_EPS = 1e-300` ile belirlenir (`nscad/include/nscad/policy.hpp:33-39`).
+- Paralellik `PARALLEL_REL_TOL = 1e-7`, cokmus kenar karesi `MIN_LEN_SQ = 1e-12`, boyutsuz matris tekillik carpani `DET_EPS = 1e-12` (`Transform2D::is_invertible` icin `abs(det) > DET_EPS * scale * scale`, mutlak determinant tabani degil), poligon alani `AREA_EPS = 1e-5`, kirpma paydasi `DENOM_EPS = 1e-15` ve alt tasima `UNDERFLOW_EPS = 1e-300` ile belirlenir (`nscad/include/nscad/policy.hpp:33-43`).
 - `src/internal/tolerance.hpp` segment parametresi $t \in [0, 1]$ için sabit `1e-6` yerine fiziksel mesafe $t \cdot L$ kuralını (`param_inside`, `param_on_segment`, `same_param`) ve yaylarda `arc_angle_tol(r)` formülünü uygular; gecersiz yaricap `quiet_NaN` doner (`nscad/src/internal/tolerance.hpp:18-55`).
 - `MAX_SAFE_INTEGRAL = 2^53` (`9007199254740992.0`) ve `MAX_SIZE_FROM_DOUBLE` sınırları `checked_floor_to_int64` ve `checked_floor_to_size` ile `double -> int` tanımsız davranışını önler (`nscad/include/nscad/policy.hpp:143-192`).
 

@@ -7,7 +7,7 @@ tags: [index, math, determinism, exact-predicates]
 authored_by: "build_index.py"
 created: "2026-12-13"
 updated: "2026-12-13"
-source_commit: "e84897a"
+source_commit: "3a57002"
 human_approved: false
 ---
 
@@ -39,7 +39,7 @@ human_approved: false
 - `nscad/src/hatch/HatchEngine.cpp:225` ([hatch](../sources/mod-hatch.md)) — `math::sincos`: `math::sincos(-eff_angle, sin_neg, cos_neg);`
 - `nscad/src/hatch/HatchEngine.cpp:301` ([hatch](../sources/mod-hatch.md)) — `math::sincos`: `math::sincos(eff_angle, sin_back, cos_back);`
 - `nscad/src/internal/partial_bulge.hpp:18` ([internal](../sources/mod-internal.md)) — `math::tan`: `return math::tan((f1 - f0) * sweep * 0.25);`
-- `nscad/src/selection/Selection.cpp:428` ([selection](../sources/mod-selection.md)) — `math::sincos`: `math::sincos(theta, sin_theta, cos_theta);`
+- `nscad/src/selection/Selection.cpp:423` ([selection](../sources/mod-selection.md)) — `math::sincos`: `math::sincos(theta, sin_theta, cos_theta);`
 - `nscad/src/snap/SnapEngine.cpp:624` ([snap](../sources/mod-snap.md)) — `math::sincos`: `math::sincos(snapped, s, c);`
 
 ## 3. `[-1, 1]` Tanım Kümesine Duyarlı `math::acos` / `math::asin` Çağrıları
@@ -152,9 +152,9 @@ human_approved: false
 - `nscad/src/geometry/Geometry.cpp:668` ([geometry](../sources/mod-geometry.md)): `const double a1 = math::atan2(c1.y - center.y, c1.x - center.x);`
 - `nscad/src/geometry/Geometry.cpp:674` ([geometry](../sources/mod-geometry.md)): `const double a2 = math::atan2(c2.y - center.y, c2.x - center.x);`
 - `nscad/src/internal/polygon_boolean_internal.hpp:212` ([internal](../sources/mod-internal.md)): `double ang = math::atan2(reversed.cross(out), reversed.dot(out));`
-- `nscad/src/selection/Selection.cpp:425` ([selection](../sources/mod-selection.md)): `const double theta = math::atan2(neg_x ? -b : b, neg_x ? -a : a);`
-- `nscad/src/selection/Selection.cpp:473` ([selection](../sources/mod-selection.md)): `out.rotation_rad() = detail::readable_text_angle(math::atan2(dy, dx));`
-- `nscad/src/selection/Selection.cpp:671` ([selection](../sources/mod-selection.md)): `const double rot = math::atan2(xform.m10(), xform.m00());`
+- `nscad/src/selection/Selection.cpp:420` ([selection](../sources/mod-selection.md)): `const double theta = math::atan2(neg_x ? -b : b, neg_x ? -a : a);`
+- `nscad/src/selection/Selection.cpp:468` ([selection](../sources/mod-selection.md)): `out.rotation_rad() = detail::readable_text_angle(math::atan2(dy, dx));`
+- `nscad/src/selection/Selection.cpp:665` ([selection](../sources/mod-selection.md)): `const double rot = math::atan2(xform.m10(), xform.m00());`
 - `nscad/src/snap/SnapEngine.cpp:366` ([snap](../sources/mod-snap.md)): `const double ang = math::atan2(delta.y, delta.x);`
 - `nscad/src/snap/SnapEngine.cpp:507` ([snap](../sources/mod-snap.md)): `if (c >= 1 && Geometry::is_angle_on_arc(math::atan2(i1.y - e2->center_pt().y, i1.x - e2->center_pt().x), e2->start_angle(), e2->end_angle())`
 - `nscad/src/snap/SnapEngine.cpp:508` ([snap](../sources/mod-snap.md)): `if (c >= 2 && Geometry::is_angle_on_arc(math::atan2(i2.y - e2->center_pt().y, i2.x - e2->center_pt().x), e2->start_angle(), e2->end_angle())`
@@ -174,9 +174,9 @@ human_approved: false
 - `nscad/src/block/BlockMath.cpp:89` ([block](../sources/mod-block.md)): `const double lv_len = math::hypot(lv.x, lv.y);`
 - `nscad/src/dimension/Dimension.cpp:741` ([dimension](../sources/mod-dimension.md)): `dist = math::hypot(wx, wy);`
 - `nscad/src/dimension/Dimension.cpp:743` ([dimension](../sources/mod-dimension.md)): `dist = math::hypot(pt.x - end.x, pt.y - end.y);`
-- `nscad/src/selection/Selection.cpp:413` ([selection](../sources/mod-selection.md)): `const double len0 = math::hypot(a, b);`
-- `nscad/src/selection/Selection.cpp:414` ([selection](../sources/mod-selection.md)): `const double len1 = math::hypot(c, d);`
-- `nscad/src/selection/Selection.cpp:672` ([selection](../sources/mod-selection.md)): `const double linear = math::hypot(xform.m00(), xform.m10());`
+- `nscad/src/selection/Selection.cpp:408` ([selection](../sources/mod-selection.md)): `const double len0 = math::hypot(a, b);`
+- `nscad/src/selection/Selection.cpp:409` ([selection](../sources/mod-selection.md)): `const double len1 = math::hypot(c, d);`
+- `nscad/src/selection/Selection.cpp:666` ([selection](../sources/mod-selection.md)): `const double linear = math::hypot(xform.m00(), xform.m10());`
 
 ### `math::sin` (4 çağrı)
 
@@ -197,7 +197,7 @@ human_approved: false
 - `nscad/src/hatch/HatchEngine.cpp:225` ([hatch](../sources/mod-hatch.md)): `math::sincos(-eff_angle, sin_neg, cos_neg);`
 - `nscad/src/hatch/HatchEngine.cpp:301` ([hatch](../sources/mod-hatch.md)): `math::sincos(eff_angle, sin_back, cos_back);`
 - `nscad/src/math/TrigSinCos.cpp:139` ([math](../sources/mod-math.md)): `math::sincos(a, out_sin, out_cos);`
-- `nscad/src/selection/Selection.cpp:428` ([selection](../sources/mod-selection.md)): `math::sincos(theta, sin_theta, cos_theta);`
+- `nscad/src/selection/Selection.cpp:423` ([selection](../sources/mod-selection.md)): `math::sincos(theta, sin_theta, cos_theta);`
 - `nscad/src/snap/SnapEngine.cpp:624` ([snap](../sources/mod-snap.md)): `math::sincos(snapped, s, c);`
 
 ### `math::tan` (4 çağrı)

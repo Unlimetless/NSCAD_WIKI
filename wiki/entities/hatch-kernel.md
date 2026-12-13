@@ -7,7 +7,7 @@ tags: [entity, hatch, hatch-kernel, core-type]
 authored_by: "build_index.py"
 created: "2026-12-13"
 updated: "2026-12-13"
-source_commit: "e84897a"
+source_commit: "3a57002"
 human_approved: false
 ---
 

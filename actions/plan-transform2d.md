@@ -7,7 +7,7 @@
 - **Backlog:** [backlog.md](backlog.md) rows `ACT-GEOMETRY-001` (`:77`) through `ACT-GEOMETRY-011` (`:87`). All eleven are in scope. None stay `OPEN`.
 - **Module Card:** [mod-geometry.md](../wiki/sources/mod-geometry.md)
 - **Index:** `python3 scripts/query_index.py` on `wiki/_generated/codebase_index.json` at `source_commit e84897a`. Static AST is a lower bound. The tool reports a call on the enclosing function's definition line; call expressions below are the lines read in `nscad/`. Unqualified names also match other overloads; only the `Transform2D` overload is in scope.
-- **Plan Status:** `APPROVED` (approved by Ibrahim at the plan gate; nothing modified in `nscad/` yet)
+- **Plan Status:** `COMPLETED (3a57002)` (applied to local twin `NSCAD_WIKI/nscad/` by owner push, verified via `ctest` 10/10 + `kernel_tests` 1749/1749 + `build_index.py` + `lint_wiki.py --strict`)
 
 This revision replaces the rejected draft that deferred `ACT-GEOMETRY-002`, `006`, `009`, `010`, and `011` and kept coincident-endpoint point reflection. Owner mandate for this file: zero `ACT-GEOMETRY` debt after Phase 4. Every row `001` through `011` is closable as `FIXED`.
 

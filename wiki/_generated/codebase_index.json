@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "source_commit": "e84897a",
+  "source_commit": "3a57002",
   "source_date": "2026-12-13",
   "compiler_version": "Apple clang version 21.0.0 (clang-2100.1.1.101)",
   "static_analysis_note": "Call graph and blast radius are static AST lower bounds ('en az bunlar etkilenir'); virtual calls, function pointers, std::function/callbacks, and uninstantiated templates may add runtime callers.",
@@ -28,11 +28,11 @@
     "compiled_cpp": 271,
     "disabled_by_option_cpp": 1,
     "uncompiled_cpp": 8,
-    "core_loc": 28517,
-    "test_loc": 52712,
-    "ast_functions": 5395,
-    "core_ast_functions": 1148,
-    "ast_types": 1969
+    "core_loc": 28556,
+    "test_loc": 52819,
+    "ast_functions": 5406,
+    "core_ast_functions": 1147,
+    "ast_types": 1975
   },
   "modules": [
     {
@@ -819,15 +819,15 @@
       "name": "DET_EPS",
       "type": "double",
       "value": "1e-12",
-      "line": 35,
+      "line": 40,
       "defined_in": "include/nscad/policy.hpp",
-      "doc": ""
+      "doc": "Dimensionless factor for Transform2D::is_invertible. The linear part is singular when abs(det) is not strictly greater than DET_EPS * scale * scale, where scale is the largest absolute value of m00..."
     },
     {
       "name": "AREA_EPS",
       "type": "double",
       "value": "1e-5",
-      "line": 36,
+      "line": 41,
       "defined_in": "include/nscad/policy.hpp",
       "doc": ""
     },
@@ -835,15 +835,7 @@
       "name": "DENOM_EPS",
       "type": "double",
       "value": "1e-15",
-      "line": 37,
-      "defined_in": "include/nscad/policy.hpp",
-      "doc": ""
-    },
-    {
-      "name": "NORMALIZATION_EPS",
-      "type": "double",
-      "value": "1e-18",
-      "line": 38,
+      "line": 42,
       "defined_in": "include/nscad/policy.hpp",
       "doc": ""
     },
@@ -851,7 +843,7 @@
       "name": "UNDERFLOW_EPS",
       "type": "double",
       "value": "1e-300",
-      "line": 39,
+      "line": 43,
       "defined_in": "include/nscad/policy.hpp",
       "doc": ""
     },
@@ -859,7 +851,7 @@
       "name": "INV_SQRT_2",
       "type": "double",
       "value": "0.70710678118654752440",
-      "line": 41,
+      "line": 45,
       "defined_in": "include/nscad/policy.hpp",
       "doc": "Named numerical contracts (previously unnamed literals):"
     },
@@ -867,7 +859,7 @@
       "name": "TESSELLATION_CHORD_ERROR",
       "type": "double",
       "value": "0.01",
-      "line": 44,
+      "line": 48,
       "defined_in": "include/nscad/policy.hpp",
       "doc": "Default largest distance (metres) between a tessellated arc and its chords, for callers that do not pass one."
     },
@@ -875,7 +867,7 @@
       "name": "TEXT_WIDTH_FACTOR",
       "type": "double",
       "value": "0.6",
-      "line": 45,
+      "line": 49,
       "defined_in": "include/nscad/policy.hpp",
       "doc": ""
     },
@@ -883,7 +875,7 @@
       "name": "DIM_CHAIN_MERGE_DIST",
       "type": "double",
       "value": "1e-3",
-      "line": 49,
+      "line": 53,
       "defined_in": "include/nscad/policy.hpp",
       "doc": "Stacked tiers: chain points this close (metres, along the line) are one vertex. A distance, not a fraction of the segment: 0.01 of a 10 m segment merged two gaps 9 cm apart (D8)."
     },
@@ -891,7 +883,7 @@
       "name": "MAX_HATCH_SCANLINES_PER_PATTERN_LINE",
       "type": "std::int64_t",
       "value": "10000",
-      "line": 58,
+      "line": 62,
       "defined_in": "include/nscad/policy.hpp",
       "doc": "Maximum number of scanlines generated for a single hatch pattern line. This is the denial-of-service guard for minute pattern scales (a hatch pattern with a very small spacing would otherwise ask f..."
     },
@@ -899,7 +891,7 @@
       "name": "MAX_HATCH_SEGMENTS",
       "type": "std::size_t",
       "value": "1000000",
-      "line": 70,
+      "line": 74,
       "defined_in": "include/nscad/policy.hpp",
       "doc": "Whole-hatch output and work caps. The per-pattern-line scanline cap above does not bound the total: every scanline tests every boundary edge and emits one segment per inside interval, so a comb sha..."
     },
@@ -907,7 +899,7 @@
       "name": "MAX_HATCH_EDGE_TESTS",
       "type": "std::size_t",
       "value": "100000000",
-      "line": 71,
+      "line": 75,
       "defined_in": "include/nscad/policy.hpp",
       "doc": ""
     },
@@ -915,7 +907,7 @@
       "name": "MAX_SNAP_PAIR_TESTS",
       "type": "std::size_t",
       "value": "1000000",
-      "line": 83,
+      "line": 87,
       "defined_in": "include/nscad/policy.hpp",
       "doc": "Intersection snap work cap. SnapEngine::snap tests each unordered pair of candidates whose conservative box contains the cursor. That is C(n_near, 2) tests, about 5-12 ns each (1000 crossing lines ..."
     },
@@ -923,7 +915,7 @@
       "name": "MAX_UNDO_BYTES",
       "type": "std::size_t",
       "value": "std::size_t{256} * 1024u * 1024u",
-      "line": 91,
+      "line": 95,
       "defined_in": "include/nscad/policy.hpp",
       "doc": "Undo/redo history byte budget (estimated journal size, see estimate_bytes(CadTransaction)). The 100 step depth alone did not bound memory: one step that removes 1M entities kept ~2 GB. The oldest s..."
     },
@@ -931,7 +923,7 @@
       "name": "MAX_ENTITIES",
       "type": "std::size_t",
       "value": "1000000",
-      "line": 100,
+      "line": 104,
       "defined_in": "include/nscad/policy.hpp",
       "doc": "Maximum number of entities in one document. Without it an array copy or explode could grow the entity table until the process runs out of memory. Adds beyond the limit are refused with KernelError:..."
     },
@@ -939,7 +931,7 @@
       "name": "MAX_CONSTRAINTS",
       "type": "std::size_t",
       "value": "MAX_ENTITIES",
-      "line": 103,
+      "line": 107,
       "defined_in": "include/nscad/policy.hpp",
       "doc": "add_constraint refuses a constraint beyond it (InvalidConstraint), so save never writes a table load refuses."
     },
@@ -947,7 +939,7 @@
       "name": "MAX_SIMPLE_CHECK_VERTICES",
       "type": "std::size_t",
       "value": "4096",
-      "line": 115,
+      "line": 119,
       "defined_in": "include/nscad/policy.hpp",
       "doc": "Most vertices in one hatch boundary loop (outer loop or hole). Every loop is checked to be simple on add, edit, undo and load, and Polygon2D::is_simple_ignoring_zero_length_edges compares every pai..."
     },
@@ -955,7 +947,7 @@
       "name": "MAX_SAFE_INTEGRAL",
       "type": "double",
       "value": "9007199254740992.0",
-      "line": 142,
+      "line": 146,
       "defined_in": "include/nscad/policy.hpp",
       "doc": "Largest magnitude that a double can represent as an integer exactly (2^53). Beyond this, doubles can no longer represent consecutive integers, so an integral conversion would silently lose informat..."
     },
@@ -963,7 +955,7 @@
       "name": "MAX_JSON_DEPTH",
       "type": "std::size_t",
       "value": "128",
-      "line": 206,
+      "line": 210,
       "defined_in": "include/nscad/policy.hpp",
       "doc": "Maximum nesting depth of objects/arrays accepted by the JSON reader. Real .nscad files nest a few levels; this stays far below the wasm stack limit."
     },
@@ -971,7 +963,7 @@
       "name": "MAX_DOCUMENT_BYTES",
       "type": "std::uint64_t",
       "value": "256ull * 1024ull * 1024ull",
-      "line": 209,
+      "line": 213,
       "defined_in": "include/nscad/policy.hpp",
       "doc": "Maximum size in bytes of a .nscad document accepted by load/deserialize."
     },
@@ -979,7 +971,7 @@
       "name": "MAX_JSON_VALUES",
       "type": "std::size_t",
       "value": "std::size_t{4} * 1024u * 1024u",
-      "line": 214,
+      "line": 218,
       "defined_in": "include/nscad/policy.hpp",
       "doc": "Maximum number of JSON values (scalars + containers) in one document. Measured: 50k entities = 650k values; 4M allows ~300k entities and caps parser memory near 500 MB."
     },
@@ -987,7 +979,7 @@
       "name": "MAX_ENTITY_ID",
       "type": "std::uint64_t",
       "value": "(std::uint64_t{1} << 53) - 1",
-      "line": 223,
+      "line": 227,
       "defined_in": "include/nscad/policy.hpp",
       "doc": "Largest valid entity id: 2^53 - 1. A .nscad file stores ids as JSON numbers, which the reader (and every JavaScript consumer of the wasm build) holds as doubles; a double holds every integer up to ..."
     },
@@ -995,7 +987,7 @@
       "name": "MAX_SEMANTIC_KEY_BYTES",
       "type": "std::size_t",
       "value": "64",
-      "line": 227,
+      "line": 231,
       "defined_in": "include/nscad/policy.hpp",
       "doc": "Opaque field records. The byte cap is an upper bound on a later extended-data payload, not a count of heap bytes."
     },
@@ -1003,7 +995,7 @@
       "name": "MAX_SEMANTIC_TEXT_BYTES",
       "type": "std::size_t",
       "value": "4096",
-      "line": 228,
+      "line": 232,
       "defined_in": "include/nscad/policy.hpp",
       "doc": ""
     },
@@ -1011,7 +1003,7 @@
       "name": "MAX_SEMANTIC_LIST_ITEMS",
       "type": "std::size_t",
       "value": "256",
-      "line": 229,
+      "line": 233,
       "defined_in": "include/nscad/policy.hpp",
       "doc": ""
     },
@@ -1019,7 +1011,7 @@
       "name": "MAX_SEMANTIC_FIELDS",
       "type": "std::size_t",
       "value": "64",
-      "line": 230,
+      "line": 234,
       "defined_in": "include/nscad/policy.hpp",
       "doc": ""
     },
@@ -1027,7 +1019,7 @@
       "name": "MAX_SEMANTIC_BYTES",
       "type": "std::size_t",
       "value": "8192",
-      "line": 231,
+      "line": 235,
       "defined_in": "include/nscad/policy.hpp",
       "doc": ""
     }
@@ -1218,7 +1210,7 @@
         "constant": "AREA_EPS",
         "file": "include/nscad/policy.hpp",
         "module": "policy",
-        "line": 36,
+        "line": 41,
         "qualified": false,
         "snippet": "inline constexpr double AREA_EPS              = 1e-5;   // Minimal non-degenerate polygon area threshold"
       },
@@ -1244,7 +1236,7 @@
         "constant": "DENOM_EPS",
         "file": "include/nscad/policy.hpp",
         "module": "policy",
-        "line": 37,
+        "line": 42,
         "qualified": false,
         "snippet": "inline constexpr double DENOM_EPS             = 1e-15;  // Denominator near-zero floor for clipping and serializing"
       },
@@ -1270,15 +1262,15 @@
         "constant": "DET_EPS",
         "file": "include/nscad/policy.hpp",
         "module": "policy",
-        "line": 35,
+        "line": 40,
         "qualified": false,
-        "snippet": "inline constexpr double DET_EPS               = 1e-12;  // Transform determinant singularity threshold"
+        "snippet": "inline constexpr double DET_EPS               = 1e-12;"
       },
       {
         "constant": "DET_EPS",
         "file": "include/nscad/transform2d.hpp",
         "module": "geometry",
-        "line": 108,
+        "line": 114,
         "qualified": false,
         "snippet": "[[nodiscard]] bool is_invertible(double eps = policy::DET_EPS) const noexcept {"
       }
@@ -1288,7 +1280,7 @@
         "constant": "DIM_CHAIN_MERGE_DIST",
         "file": "include/nscad/policy.hpp",
         "module": "policy",
-        "line": 49,
+        "line": 53,
         "qualified": false,
         "snippet": "inline constexpr double DIM_CHAIN_MERGE_DIST = 1e-3;"
       },
@@ -1338,7 +1330,7 @@
         "constant": "GEOMETRIC_EPS",
         "file": "include/nscad/policy.hpp",
         "module": "policy",
-        "line": 118,
+        "line": 122,
         "qualified": false,
         "snippet": "[[nodiscard]] inline bool nearly_equal(double a, double b, double eps = GEOMETRIC_EPS) noexcept {"
       },
@@ -1346,7 +1338,7 @@
         "constant": "GEOMETRIC_EPS",
         "file": "include/nscad/policy.hpp",
         "module": "policy",
-        "line": 122,
+        "line": 126,
         "qualified": false,
         "snippet": "[[nodiscard]] inline bool is_zero(double a, double eps = GEOMETRIC_EPS) noexcept {"
       },
@@ -2458,7 +2450,7 @@
         "constant": "GEOMETRIC_EPS",
         "file": "src/selection/Selection.cpp",
         "module": "selection",
-        "line": 693,
+        "line": 687,
         "qualified": false,
         "snippet": "if (linear > policy::GEOMETRIC_EPS) {"
       },
@@ -2588,7 +2580,7 @@
         "constant": "INV_SQRT_2",
         "file": "include/nscad/policy.hpp",
         "module": "policy",
-        "line": 41,
+        "line": 45,
         "qualified": false,
         "snippet": "inline constexpr double INV_SQRT_2         = 0.70710678118654752440; // 1/sqrt(2): oblique dimension tick direction"
       },
@@ -2622,7 +2614,7 @@
         "constant": "MAX_CONSTRAINTS",
         "file": "include/nscad/policy.hpp",
         "module": "policy",
-        "line": 103,
+        "line": 107,
         "qualified": false,
         "snippet": "inline constexpr std::size_t MAX_CONSTRAINTS = MAX_ENTITIES;"
       },
@@ -2768,7 +2760,7 @@
         "constant": "MAX_COORDINATE",
         "file": "src/selection/Selection.cpp",
         "module": "selection",
-        "line": 314,
+        "line": 309,
         "qualified": false,
         "snippet": "std::abs(p.x) <= policy::MAX_COORDINATE &&"
       },
@@ -2776,7 +2768,7 @@
         "constant": "MAX_COORDINATE",
         "file": "src/selection/Selection.cpp",
         "module": "selection",
-        "line": 315,
+        "line": 310,
         "qualified": false,
         "snippet": "std::abs(p.y) <= policy::MAX_COORDINATE;"
       },
@@ -2784,7 +2776,7 @@
         "constant": "MAX_COORDINATE",
         "file": "src/selection/Selection.cpp",
         "module": "selection",
-        "line": 333,
+        "line": 328,
         "qualified": false,
         "snippet": "std::abs(ent.major_axis().x) <= policy::MAX_COORDINATE &&"
       },
@@ -2792,7 +2784,7 @@
         "constant": "MAX_COORDINATE",
         "file": "src/selection/Selection.cpp",
         "module": "selection",
-        "line": 334,
+        "line": 329,
         "qualified": false,
         "snippet": "std::abs(ent.major_axis().y) <= policy::MAX_COORDINATE;"
       }
@@ -2836,7 +2828,7 @@
         "constant": "MAX_DOCUMENT_BYTES",
         "file": "include/nscad/policy.hpp",
         "module": "policy",
-        "line": 209,
+        "line": 213,
         "qualified": false,
         "snippet": "inline constexpr std::uint64_t MAX_DOCUMENT_BYTES = 256ull * 1024ull * 1024ull;"
       },
@@ -2878,7 +2870,7 @@
         "constant": "MAX_ENTITIES",
         "file": "include/nscad/policy.hpp",
         "module": "policy",
-        "line": 100,
+        "line": 104,
         "qualified": false,
         "snippet": "inline constexpr std::size_t MAX_ENTITIES = 1000000;"
       },
@@ -2886,7 +2878,7 @@
         "constant": "MAX_ENTITIES",
         "file": "include/nscad/policy.hpp",
         "module": "policy",
-        "line": 103,
+        "line": 107,
         "qualified": false,
         "snippet": "inline constexpr std::size_t MAX_CONSTRAINTS = MAX_ENTITIES;"
       }
@@ -2896,7 +2888,7 @@
         "constant": "MAX_ENTITY_ID",
         "file": "include/nscad/policy.hpp",
         "module": "policy",
-        "line": 223,
+        "line": 227,
         "qualified": false,
         "snippet": "inline constexpr std::uint64_t MAX_ENTITY_ID = (std::uint64_t{1} << 53) - 1;"
       },
@@ -3026,7 +3018,7 @@
         "constant": "MAX_HATCH_EDGE_TESTS",
         "file": "include/nscad/policy.hpp",
         "module": "policy",
-        "line": 71,
+        "line": 75,
         "qualified": false,
         "snippet": "inline constexpr std::size_t MAX_HATCH_EDGE_TESTS = 100000000;"
       },
@@ -3044,7 +3036,7 @@
         "constant": "MAX_HATCH_SCANLINES_PER_PATTERN_LINE",
         "file": "include/nscad/policy.hpp",
         "module": "policy",
-        "line": 58,
+        "line": 62,
         "qualified": false,
         "snippet": "inline constexpr std::int64_t MAX_HATCH_SCANLINES_PER_PATTERN_LINE = 10000;"
       },
@@ -3070,7 +3062,7 @@
         "constant": "MAX_HATCH_SEGMENTS",
         "file": "include/nscad/policy.hpp",
         "module": "policy",
-        "line": 70,
+        "line": 74,
         "qualified": false,
         "snippet": "inline constexpr std::size_t MAX_HATCH_SEGMENTS   = 1000000;"
       },
@@ -3088,7 +3080,7 @@
         "constant": "MAX_JSON_DEPTH",
         "file": "include/nscad/policy.hpp",
         "module": "policy",
-        "line": 206,
+        "line": 210,
         "qualified": false,
         "snippet": "inline constexpr std::size_t MAX_JSON_DEPTH = 128;"
       },
@@ -3114,7 +3106,7 @@
         "constant": "MAX_JSON_VALUES",
         "file": "include/nscad/policy.hpp",
         "module": "policy",
-        "line": 214,
+        "line": 218,
         "qualified": false,
         "snippet": "inline constexpr std::size_t MAX_JSON_VALUES = std::size_t{4} * 1024u * 1024u;"
       },
@@ -3140,7 +3132,7 @@
         "constant": "MAX_SAFE_INTEGRAL",
         "file": "include/nscad/policy.hpp",
         "module": "policy",
-        "line": 142,
+        "line": 146,
         "qualified": false,
         "snippet": "inline constexpr double MAX_SAFE_INTEGRAL = 9007199254740992.0;"
       },
@@ -3148,7 +3140,7 @@
         "constant": "MAX_SAFE_INTEGRAL",
         "file": "include/nscad/policy.hpp",
         "module": "policy",
-        "line": 150,
+        "line": 154,
         "qualified": false,
         "snippet": "if (!(r >= -MAX_SAFE_INTEGRAL && r <= MAX_SAFE_INTEGRAL)) return false;"
       },
@@ -3156,7 +3148,7 @@
         "constant": "MAX_SAFE_INTEGRAL",
         "file": "include/nscad/policy.hpp",
         "module": "policy",
-        "line": 161,
+        "line": 165,
         "qualified": false,
         "snippet": "if (!(r >= -MAX_SAFE_INTEGRAL && r <= MAX_SAFE_INTEGRAL)) return false;"
       },
@@ -3164,7 +3156,7 @@
         "constant": "MAX_SAFE_INTEGRAL",
         "file": "include/nscad/policy.hpp",
         "module": "policy",
-        "line": 174,
+        "line": 178,
         "qualified": false,
         "snippet": "(static_cast<double>(SIZE_MAX) < MAX_SAFE_INTEGRAL) ? static_cast<double>(SIZE_MAX)"
       },
@@ -3172,7 +3164,7 @@
         "constant": "MAX_SAFE_INTEGRAL",
         "file": "include/nscad/policy.hpp",
         "module": "policy",
-        "line": 175,
+        "line": 179,
         "qualified": false,
         "snippet": ": MAX_SAFE_INTEGRAL;"
       },
@@ -3180,7 +3172,7 @@
         "constant": "MAX_SAFE_INTEGRAL",
         "file": "include/nscad/policy.hpp",
         "module": "policy",
-        "line": 177,
+        "line": 181,
         "qualified": false,
         "snippet": "static_assert(MAX_SIZE_FROM_DOUBLE >= 0.0 && MAX_SIZE_FROM_DOUBLE <= MAX_SAFE_INTEGRAL,"
       },
@@ -3222,7 +3214,7 @@
         "constant": "MAX_SEMANTIC_BYTES",
         "file": "include/nscad/policy.hpp",
         "module": "policy",
-        "line": 231,
+        "line": 235,
         "qualified": false,
         "snippet": "inline constexpr std::size_t MAX_SEMANTIC_BYTES = 8192;"
       },
@@ -3296,7 +3288,7 @@
         "constant": "MAX_SEMANTIC_FIELDS",
         "file": "include/nscad/policy.hpp",
         "module": "policy",
-        "line": 230,
+        "line": 234,
         "qualified": false,
         "snippet": "inline constexpr std::size_t MAX_SEMANTIC_FIELDS = 64;"
       },
@@ -3322,7 +3314,7 @@
         "constant": "MAX_SEMANTIC_KEY_BYTES",
         "file": "include/nscad/policy.hpp",
         "module": "policy",
-        "line": 227,
+        "line": 231,
         "qualified": false,
         "snippet": "inline constexpr std::size_t MAX_SEMANTIC_KEY_BYTES = 64;"
       },
@@ -3340,7 +3332,7 @@
         "constant": "MAX_SEMANTIC_LIST_ITEMS",
         "file": "include/nscad/policy.hpp",
         "module": "policy",
-        "line": 229,
+        "line": 233,
         "qualified": false,
         "snippet": "inline constexpr std::size_t MAX_SEMANTIC_LIST_ITEMS = 256;"
       },
@@ -3366,7 +3358,7 @@
         "constant": "MAX_SEMANTIC_TEXT_BYTES",
         "file": "include/nscad/policy.hpp",
         "module": "policy",
-        "line": 228,
+        "line": 232,
         "qualified": false,
         "snippet": "inline constexpr std::size_t MAX_SEMANTIC_TEXT_BYTES = 4096;"
       },
@@ -3384,7 +3376,7 @@
         "constant": "MAX_SIMPLE_CHECK_VERTICES",
         "file": "include/nscad/policy.hpp",
         "module": "policy",
-        "line": 115,
+        "line": 119,
         "qualified": false,
         "snippet": "inline constexpr std::size_t MAX_SIMPLE_CHECK_VERTICES = 4096;"
       },
@@ -3402,7 +3394,7 @@
         "constant": "MAX_SNAP_PAIR_TESTS",
         "file": "include/nscad/policy.hpp",
         "module": "policy",
-        "line": 83,
+        "line": 87,
         "qualified": false,
         "snippet": "inline constexpr std::size_t MAX_SNAP_PAIR_TESTS = 1000000;"
       },
@@ -3420,7 +3412,7 @@
         "constant": "MAX_UNDO_BYTES",
         "file": "include/nscad/policy.hpp",
         "module": "policy",
-        "line": 91,
+        "line": 95,
         "qualified": false,
         "snippet": "inline constexpr std::size_t MAX_UNDO_BYTES = std::size_t{256} * 1024u * 1024u;"
       },
@@ -3646,7 +3638,7 @@
         "constant": "MIN_LEN_SQ",
         "file": "src/selection/Selection.cpp",
         "module": "selection",
-        "line": 470,
+        "line": 465,
         "qualified": false,
         "snippet": "if (dx * dx + dy * dy > policy::MIN_LEN_SQ) {"
       },
@@ -3657,24 +3649,6 @@
         "line": 92,
         "qualified": false,
         "snippet": "if (len_sq < policy::MIN_LEN_SQ) {"
-      }
-    ],
-    "NORMALIZATION_EPS": [
-      {
-        "constant": "NORMALIZATION_EPS",
-        "file": "include/nscad/policy.hpp",
-        "module": "policy",
-        "line": 38,
-        "qualified": false,
-        "snippet": "inline constexpr double NORMALIZATION_EPS     = 1e-18;  // Vector normalization and mirror axis squared length floor"
-      },
-      {
-        "constant": "NORMALIZATION_EPS",
-        "file": "src/geometry/Transform2D.cpp",
-        "module": "geometry",
-        "line": 77,
-        "qualified": false,
-        "snippet": "if (len_sq < policy::NORMALIZATION_EPS) {"
       }
     ],
     "PARALLEL_REL_TOL": [
@@ -3770,7 +3744,7 @@
         "constant": "PARALLEL_REL_TOL",
         "file": "src/selection/Selection.cpp",
         "module": "selection",
-        "line": 420,
+        "line": 415,
         "qualified": false,
         "snippet": "if (!std::isfinite(rel) || rel > policy::PARALLEL_REL_TOL) {"
       }
@@ -3796,7 +3770,7 @@
         "constant": "TESSELLATION_CHORD_ERROR",
         "file": "include/nscad/policy.hpp",
         "module": "policy",
-        "line": 44,
+        "line": 48,
         "qualified": false,
         "snippet": "inline constexpr double TESSELLATION_CHORD_ERROR = 0.01;"
       }
@@ -3806,7 +3780,7 @@
         "constant": "TEXT_WIDTH_FACTOR",
         "file": "include/nscad/policy.hpp",
         "module": "policy",
-        "line": 45,
+        "line": 49,
         "qualified": false,
         "snippet": "inline constexpr double TEXT_WIDTH_FACTOR  = 0.6;   // Monospace glyph width estimate (per height, per byte)"
       },
@@ -3856,7 +3830,7 @@
         "constant": "UNDERFLOW_EPS",
         "file": "include/nscad/policy.hpp",
         "module": "policy",
-        "line": 39,
+        "line": 43,
         "qualified": false,
         "snippet": "inline constexpr double UNDERFLOW_EPS         = 1e-300; // Subnormal underflow guard for numerical algorithms"
       },
@@ -4325,21 +4299,21 @@
         "func": "math::atan2",
         "file": "src/selection/Selection.cpp",
         "module": "selection",
-        "line": 425,
+        "line": 420,
         "snippet": "const double theta = math::atan2(neg_x ? -b : b, neg_x ? -a : a);"
       },
       {
         "func": "math::atan2",
         "file": "src/selection/Selection.cpp",
         "module": "selection",
-        "line": 473,
+        "line": 468,
         "snippet": "out.rotation_rad() = detail::readable_text_angle(math::atan2(dy, dx));"
       },
       {
         "func": "math::atan2",
         "file": "src/selection/Selection.cpp",
         "module": "selection",
-        "line": 671,
+        "line": 665,
         "snippet": "const double rot = math::atan2(xform.m10(), xform.m00());"
       },
       {
@@ -4460,21 +4434,21 @@
         "func": "math::hypot",
         "file": "src/selection/Selection.cpp",
         "module": "selection",
-        "line": 413,
+        "line": 408,
         "snippet": "const double len0 = math::hypot(a, b);"
       },
       {
         "func": "math::hypot",
         "file": "src/selection/Selection.cpp",
         "module": "selection",
-        "line": 414,
+        "line": 409,
         "snippet": "const double len1 = math::hypot(c, d);"
       },
       {
         "func": "math::hypot",
         "file": "src/selection/Selection.cpp",
         "module": "selection",
-        "line": 672,
+        "line": 666,
         "snippet": "const double linear = math::hypot(xform.m00(), xform.m10());"
       }
     ],
@@ -4583,7 +4557,7 @@
         "func": "math::sincos",
         "file": "src/selection/Selection.cpp",
         "module": "selection",
-        "line": 428,
+        "line": 423,
         "snippet": "math::sincos(theta, sin_theta, cos_theta);"
       },
       {
@@ -4749,7 +4723,7 @@
       "func": "math::sincos",
       "file": "src/selection/Selection.cpp",
       "module": "selection",
-      "line": 428,
+      "line": 423,
       "snippet": "math::sincos(theta, sin_theta, cos_theta);"
     },
     {
@@ -4796,50 +4770,78 @@
       "func": "std::abs",
       "file": "include/nscad/policy.hpp",
       "module": "policy",
-      "line": 119,
+      "line": 123,
       "snippet": "return std::abs(a - b) <= eps;"
     },
     {
       "func": "std::abs",
       "file": "include/nscad/policy.hpp",
       "module": "policy",
-      "line": 123,
+      "line": 127,
       "snippet": "return std::abs(a) <= eps;"
     },
     {
       "func": "std::floor",
       "file": "include/nscad/policy.hpp",
       "module": "policy",
-      "line": 149,
+      "line": 153,
       "snippet": "const double r = std::floor(v);"
     },
     {
       "func": "std::ceil",
       "file": "include/nscad/policy.hpp",
       "module": "policy",
-      "line": 160,
+      "line": 164,
       "snippet": "const double r = std::ceil(v);"
     },
     {
       "func": "std::floor",
       "file": "include/nscad/policy.hpp",
       "module": "policy",
-      "line": 187,
+      "line": 191,
       "snippet": "const double r = std::floor(v);"
     },
     {
       "func": "std::ceil",
       "file": "include/nscad/policy.hpp",
       "module": "policy",
-      "line": 198,
+      "line": 202,
       "snippet": "const double r = std::ceil(v);"
     },
     {
       "func": "std::abs",
       "file": "include/nscad/transform2d.hpp",
       "module": "geometry",
-      "line": 109,
-      "snippet": "return std::abs(determinant()) > eps;"
+      "line": 119,
+      "snippet": "double scale = std::abs(m_[0]);"
+    },
+    {
+      "func": "std::abs",
+      "file": "include/nscad/transform2d.hpp",
+      "module": "geometry",
+      "line": 120,
+      "snippet": "const double e1 = std::abs(m_[1]);"
+    },
+    {
+      "func": "std::abs",
+      "file": "include/nscad/transform2d.hpp",
+      "module": "geometry",
+      "line": 121,
+      "snippet": "const double e3 = std::abs(m_[3]);"
+    },
+    {
+      "func": "std::abs",
+      "file": "include/nscad/transform2d.hpp",
+      "module": "geometry",
+      "line": 122,
+      "snippet": "const double e4 = std::abs(m_[4]);"
+    },
+    {
+      "func": "std::abs",
+      "file": "include/nscad/transform2d.hpp",
+      "module": "geometry",
+      "line": 132,
+      "snippet": "return std::abs(det) > eps * scale * scale;"
     },
     {
       "func": "std::sqrt",
@@ -5321,49 +5323,49 @@
       "func": "std::abs",
       "file": "src/geometry/Transform2D.cpp",
       "module": "geometry",
-      "line": 167,
+      "line": 168,
       "snippet": "return std::abs(m_[0] - 1.0) <= eps &&"
     },
     {
       "func": "std::abs",
       "file": "src/geometry/Transform2D.cpp",
       "module": "geometry",
-      "line": 168,
+      "line": 169,
       "snippet": "std::abs(m_[1])       <= eps &&"
     },
     {
       "func": "std::abs",
       "file": "src/geometry/Transform2D.cpp",
       "module": "geometry",
-      "line": 169,
+      "line": 170,
       "snippet": "std::abs(m_[2])       <= eps &&"
     },
     {
       "func": "std::abs",
       "file": "src/geometry/Transform2D.cpp",
       "module": "geometry",
-      "line": 170,
+      "line": 171,
       "snippet": "std::abs(m_[3])       <= eps &&"
     },
     {
       "func": "std::abs",
       "file": "src/geometry/Transform2D.cpp",
       "module": "geometry",
-      "line": 171,
+      "line": 172,
       "snippet": "std::abs(m_[4] - 1.0) <= eps &&"
     },
     {
       "func": "std::abs",
       "file": "src/geometry/Transform2D.cpp",
       "module": "geometry",
-      "line": 172,
+      "line": 173,
       "snippet": "std::abs(m_[5])       <= eps;"
     },
     {
       "func": "std::abs",
       "file": "src/geometry/Transform2D.cpp",
       "module": "geometry",
-      "line": 205,
+      "line": 217,
       "snippet": "if (std::abs(m_[i] - rhs.m_[i]) > eps) {"
     },
     {
@@ -5916,42 +5918,42 @@
       "func": "std::abs",
       "file": "src/selection/Selection.cpp",
       "module": "selection",
-      "line": 314,
+      "line": 309,
       "snippet": "std::abs(p.x) <= policy::MAX_COORDINATE &&"
     },
     {
       "func": "std::abs",
       "file": "src/selection/Selection.cpp",
       "module": "selection",
-      "line": 315,
+      "line": 310,
       "snippet": "std::abs(p.y) <= policy::MAX_COORDINATE;"
     },
     {
       "func": "std::abs",
       "file": "src/selection/Selection.cpp",
       "module": "selection",
-      "line": 333,
+      "line": 328,
       "snippet": "std::abs(ent.major_axis().x) <= policy::MAX_COORDINATE &&"
     },
     {
       "func": "std::abs",
       "file": "src/selection/Selection.cpp",
       "module": "selection",
-      "line": 334,
+      "line": 329,
       "snippet": "std::abs(ent.major_axis().y) <= policy::MAX_COORDINATE;"
     },
     {
       "func": "std::abs",
       "file": "src/selection/Selection.cpp",
       "module": "selection",
-      "line": 419,
+      "line": 414,
       "snippet": "const double rel = std::abs(dot) / (len0 * len1);"
     },
     {
       "func": "std::abs",
       "file": "src/selection/Selection.cpp",
       "module": "selection",
-      "line": 430,
+      "line": 425,
       "snippet": "if (!std::isfinite(theta) || !std::isfinite(sy) || !(std::abs(sy) > 0.0)) {"
     },
     {
@@ -7223,7 +7225,6 @@
       "src/geometry/Entity.cpp",
       "src/geometry/Geometry.cpp",
       "src/geometry/Point.cpp",
-      "src/geometry/Transform2D.cpp",
       "src/hatch/HatchEngine.cpp",
       "src/hatch/HatchLoops.cpp",
       "src/internal/block_resolve.hpp",
@@ -19250,6 +19251,14 @@
       "module": "tests"
     },
     {
+      "qualified_name": "(anon)::TestRegistrar_Selection_OverflowScaleIsSingular",
+      "name": "TestRegistrar_Selection_OverflowScaleIsSingular",
+      "kind": "struct",
+      "file": "tests/geometry/selection_set_transforms.cpp",
+      "line": 749,
+      "module": "tests"
+    },
+    {
       "qualified_name": "(anon)::TestRegistrar_Selection_RemoveEntityDropsId",
       "name": "TestRegistrar_Selection_RemoveEntityDropsId",
       "kind": "struct",
@@ -19319,6 +19328,14 @@
       "kind": "struct",
       "file": "tests/refint/selection.cpp",
       "line": 81,
+      "module": "tests"
+    },
+    {
+      "qualified_name": "(anon)::TestRegistrar_Selection_UniformScale1e6Applies",
+      "name": "TestRegistrar_Selection_UniformScale1e6Applies",
+      "kind": "struct",
+      "file": "tests/geometry/selection_set_transforms.cpp",
+      "line": 735,
       "module": "tests"
     },
     {
@@ -21030,7 +21047,7 @@
       "name": "TestRegistrar_Transform2D_AChangeOnEachTermMovesAPoint",
       "kind": "struct",
       "file": "tests/geometry/transform2d_basics.cpp",
-      "line": 262,
+      "line": 269,
       "module": "tests"
     },
     {
@@ -21038,7 +21055,7 @@
       "name": "TestRegistrar_Transform2D_AMoveEqualsTheSameMove",
       "kind": "struct",
       "file": "tests/geometry/transform2d_basics.cpp",
-      "line": 293,
+      "line": 300,
       "module": "tests"
     },
     {
@@ -21062,7 +21079,7 @@
       "name": "TestRegistrar_Transform2D_DetEpsBoundary",
       "kind": "struct",
       "file": "tests/geometry/transform2d_basics.cpp",
-      "line": 305,
+      "line": 312,
       "module": "tests"
     },
     {
@@ -21090,11 +21107,27 @@
       "module": "tests"
     },
     {
-      "qualified_name": "(anon)::TestRegistrar_Transform2D_MirrorOfAPointAndASingularInverse",
-      "name": "TestRegistrar_Transform2D_MirrorOfAPointAndASingularInverse",
+      "qualified_name": "(anon)::TestRegistrar_Transform2D_NearlyEqualsRejectsNonFinite",
+      "name": "TestRegistrar_Transform2D_NearlyEqualsRejectsNonFinite",
       "kind": "struct",
       "file": "tests/geometry/transform2d_basics.cpp",
-      "line": 239,
+      "line": 345,
+      "module": "tests"
+    },
+    {
+      "qualified_name": "(anon)::TestRegistrar_Transform2D_NonFiniteCornerIsEmpty",
+      "name": "TestRegistrar_Transform2D_NonFiniteCornerIsEmpty",
+      "kind": "struct",
+      "file": "tests/geometry/transform2d_basics.cpp",
+      "line": 402,
+      "module": "tests"
+    },
+    {
+      "qualified_name": "(anon)::TestRegistrar_Transform2D_OverflowDeterminantIsSingular",
+      "name": "TestRegistrar_Transform2D_OverflowDeterminantIsSingular",
+      "kind": "struct",
+      "file": "tests/geometry/transform2d_basics.cpp",
+      "line": 385,
       "module": "tests"
     },
     {
@@ -21127,6 +21160,22 @@
       "kind": "struct",
       "file": "tests/geometry/transform2d_basics.cpp",
       "line": 28,
+      "module": "tests"
+    },
+    {
+      "qualified_name": "(anon)::TestRegistrar_Transform2D_UniformScaleInverseCloses",
+      "name": "TestRegistrar_Transform2D_UniformScaleInverseCloses",
+      "kind": "struct",
+      "file": "tests/geometry/transform2d_basics.cpp",
+      "line": 360,
+      "module": "tests"
+    },
+    {
+      "qualified_name": "(anon)::TestRegistrar_Transform2D_ZeroAxisMirrorAndSingularInverse",
+      "name": "TestRegistrar_Transform2D_ZeroAxisMirrorAndSingularInverse",
+      "kind": "struct",
+      "file": "tests/geometry/transform2d_basics.cpp",
+      "line": 239,
       "module": "tests"
     },
     {
@@ -26579,7 +26628,7 @@
       "name": "set_selection",
       "signature": "bool (SelectionSet) noexcept",
       "file": "src/selection/Selection.cpp",
-      "line": 751,
+      "line": 745,
       "is_definition": true,
       "layer": "src",
       "module": "selection",
@@ -26932,7 +26981,7 @@
       "name": "copy_selection",
       "signature": "std::size_t (const Point2D &)",
       "file": "src/selection/Selection.cpp",
-      "line": 505,
+      "line": 500,
       "is_definition": true,
       "layer": "src",
       "module": "selection",
@@ -27999,7 +28048,7 @@
       "name": "remove_selection",
       "signature": "std::size_t ()",
       "file": "src/selection/Selection.cpp",
-      "line": 763,
+      "line": 757,
       "is_definition": true,
       "layer": "src",
       "module": "selection",
@@ -29389,7 +29438,7 @@
       "name": "transform_selection",
       "signature": "std::size_t (const Transform2D &)",
       "file": "src/selection/Selection.cpp",
-      "line": 619,
+      "line": 614,
       "is_definition": true,
       "layer": "src",
       "module": "selection",
@@ -29405,15 +29454,14 @@
         "__ZNK5nscad6kernel11CadDatabase10get_entityEy",
         "__ZNK5nscad6kernel11CadDatabase12check_updateERKNS0_9CadEntityE",
         "__ZNK5nscad6kernel11CadDatabase9get_layerERKNSt3__112basic_stringIcNS2_11char_traitsIcEENS2_9allocatorIcEEEE",
-        "__ZNK5nscad6kernel11Transform2D13is_invertibleEd",
         "__ZNK5nscad6kernel11Transform2D3m00Ev",
         "__ZNK5nscad6kernel11Transform2D3m10Ev",
+        "__ZNK5nscad6kernel11Transform2D8validateEv",
         "__ZNK5nscad6kernel12SelectionSet3idsEv",
         "__ZNK5nscad6kernel12SelectionSet5emptyEv",
         "__ZNK5nscad6kernel9CadEntity4typeEv",
         "__ZNK5nscad6kernel9CadEntity5hatchEv",
         "include/nscad/geometry.hpp::__ZN5nscad6kernel8Geometry15normalize_angleEd|double (double) noexcept",
-        "src/selection/Selection.cpp::__ZN5nscad6kernel12_GLOBAL__N_113finite_matrixERKNS0_11Transform2DE|bool (const Transform2D &) noexcept",
         "src/selection/Selection.cpp::__ZN5nscad6kernel12_GLOBAL__N_117geometry_in_rangeERKNS0_9CadEntityE|bool (const CadEntity &) noexcept",
         "src/selection/Selection.cpp::__ZN5nscad6kernel12_GLOBAL__N_122apply_record_transformERKNS0_9CadEntityERKNS0_11Transform2DERS2_|KernelError (const CadEntity &, const Transform2D &, CadEntity &)"
       ],
@@ -31412,7 +31460,7 @@
       "name": "operator*=",
       "signature": "Transform2D &(const Transform2D &) noexcept",
       "file": "include/nscad/transform2d.hpp",
-      "line": 124,
+      "line": 148,
       "is_definition": true,
       "layer": "include",
       "module": "geometry",
@@ -48277,7 +48325,7 @@
       "name": "loops_from_boundaries",
       "signature": "KernelError (const CadDatabase &, const CadEntity &, const Point2D &, std::vector<PolygonWithHoles> &)",
       "file": "src/selection/Selection.cpp",
-      "line": 487,
+      "line": 482,
       "is_definition": true,
       "layer": "src",
       "module": "selection",
@@ -53820,7 +53868,7 @@
       "name": "nearly_equal",
       "signature": "bool (double, double, double) noexcept",
       "file": "include/nscad/policy.hpp",
-      "line": 118,
+      "line": 122,
       "is_definition": true,
       "layer": "include",
       "module": "policy",
@@ -53875,7 +53923,7 @@
       "name": "checked_stream_size",
       "signature": "bool (long long, std::uint64_t, std::size_t &) noexcept",
       "file": "include/nscad/policy.hpp",
-      "line": 235,
+      "line": 239,
       "is_definition": true,
       "layer": "include",
       "module": "policy",
@@ -53910,7 +53958,7 @@
       "name": "checked_ceil_to_size",
       "signature": "bool (double, std::size_t &) noexcept",
       "file": "include/nscad/policy.hpp",
-      "line": 196,
+      "line": 200,
       "is_definition": true,
       "layer": "include",
       "module": "policy",
@@ -53940,7 +53988,7 @@
       "name": "checked_ceil_to_int64",
       "signature": "bool (double, std::int64_t &) noexcept",
       "file": "include/nscad/policy.hpp",
-      "line": 158,
+      "line": 162,
       "is_definition": true,
       "layer": "include",
       "module": "policy",
@@ -53981,7 +54029,7 @@
       "name": "checked_floor_to_size",
       "signature": "bool (double, std::size_t &) noexcept",
       "file": "include/nscad/policy.hpp",
-      "line": 185,
+      "line": 189,
       "is_definition": true,
       "layer": "include",
       "module": "policy",
@@ -54012,7 +54060,7 @@
       "name": "checked_floor_to_int64",
       "signature": "bool (double, std::int64_t &) noexcept",
       "file": "include/nscad/policy.hpp",
-      "line": 147,
+      "line": 151,
       "is_definition": true,
       "layer": "include",
       "module": "policy",
@@ -54053,7 +54101,7 @@
       "name": "is_zero",
       "signature": "bool (double, double) noexcept",
       "file": "include/nscad/policy.hpp",
-      "line": 122,
+      "line": 126,
       "is_definition": true,
       "layer": "include",
       "module": "policy",
@@ -72138,7 +72186,7 @@
       "name": "selection_grips",
       "signature": "std::vector<GripPoint> () const",
       "file": "src/selection/Selection.cpp",
-      "line": 799,
+      "line": 793,
       "is_definition": true,
       "layer": "src",
       "module": "selection",
@@ -74893,7 +74941,7 @@
       "name": "determinant",
       "signature": "double () const noexcept",
       "file": "include/nscad/transform2d.hpp",
-      "line": 104,
+      "line": 107,
       "is_definition": true,
       "layer": "include",
       "module": "geometry",
@@ -74901,7 +74949,8 @@
       "callers": [
         "__ZN5nscad6kernel6detail16transform_entityERKNS0_9CadEntityERKNS0_11Transform2DE",
         "__ZNK5nscad6kernel11Transform2D13is_invertibleEd",
-        "__ZNK5nscad6kernel11Transform2D7inverseEPb"
+        "__ZNK5nscad6kernel11Transform2D7inverseEPb",
+        "__ZNK5nscad6kernel11Transform2D8validateEv"
       ],
       "transitive_callers": [
         "__ZN5nscad6kernel11CadDatabase14copy_selectionERKNS0_7Point2DE",
@@ -74973,7 +75022,7 @@
       "name": "is_identity",
       "signature": "bool (double) const noexcept",
       "file": "src/geometry/Transform2D.cpp",
-      "line": 166,
+      "line": 167,
       "is_definition": true,
       "layer": "src",
       "module": "geometry",
@@ -74995,7 +75044,7 @@
       "name": "is_invertible",
       "signature": "bool (double) const noexcept",
       "file": "include/nscad/transform2d.hpp",
-      "line": 108,
+      "line": 114,
       "is_definition": true,
       "layer": "include",
       "module": "geometry",
@@ -75003,7 +75052,6 @@
         "__ZNK5nscad6kernel11Transform2D11determinantEv"
       ],
       "callers": [
-        "__ZN5nscad6kernel11CadDatabase19transform_selectionERKNS0_11Transform2DE",
         "__ZNK5nscad6kernel11Transform2D7inverseEPb",
         "__ZNK5nscad6kernel11Transform2D8validateEv"
       ],
@@ -75046,7 +75094,7 @@
       "name": "nearly_equals",
       "signature": "bool (const Transform2D &, double) const noexcept",
       "file": "src/geometry/Transform2D.cpp",
-      "line": 203,
+      "line": 209,
       "is_definition": true,
       "layer": "src",
       "module": "geometry",
@@ -75068,7 +75116,7 @@
       "name": "transform_bounds",
       "signature": "Bounds2D (const Bounds2D &) const noexcept",
       "file": "src/geometry/Transform2D.cpp",
-      "line": 175,
+      "line": 176,
       "is_definition": true,
       "layer": "src",
       "module": "geometry",
@@ -75151,7 +75199,7 @@
       "name": "transform_points",
       "signature": "std::vector<Point2D> (const std::vector<Point2D> &) const",
       "file": "src/geometry/Transform2D.cpp",
-      "line": 194,
+      "line": 200,
       "is_definition": true,
       "layer": "src",
       "module": "geometry",
@@ -75175,7 +75223,7 @@
       "name": "transform_vector",
       "signature": "Point2D (const Point2D &) const noexcept",
       "file": "include/nscad/transform2d.hpp",
-      "line": 140,
+      "line": 164,
       "is_definition": true,
       "layer": "include",
       "module": "geometry",
@@ -75249,7 +75297,7 @@
       "name": "translation_vector",
       "signature": "Point2D () const noexcept",
       "file": "include/nscad/transform2d.hpp",
-      "line": 93,
+      "line": 96,
       "is_definition": true,
       "layer": "include",
       "module": "geometry",
@@ -75267,7 +75315,7 @@
       "name": "tx",
       "signature": "double () const noexcept",
       "file": "include/nscad/transform2d.hpp",
-      "line": 91,
+      "line": 94,
       "is_definition": true,
       "layer": "include",
       "module": "geometry",
@@ -75289,7 +75337,7 @@
       "name": "ty",
       "signature": "double () const noexcept",
       "file": "include/nscad/transform2d.hpp",
-      "line": 92,
+      "line": 95,
       "is_definition": true,
       "layer": "include",
       "module": "geometry",
@@ -75311,7 +75359,7 @@
       "name": "m00",
       "signature": "double () const noexcept",
       "file": "include/nscad/transform2d.hpp",
-      "line": 83,
+      "line": 86,
       "is_definition": true,
       "layer": "include",
       "module": "geometry",
@@ -75320,7 +75368,6 @@
         "__ZN5nscad6kernel11CadDatabase19transform_selectionERKNS0_11Transform2DE",
         "__ZN5nscad6kernel6detail10svd_linearERKNS0_11Transform2DE",
         "__ZN5nscad6kernel6detail16transform_entityERKNS0_9CadEntityERKNS0_11Transform2DE",
-        "src/selection/Selection.cpp::__ZN5nscad6kernel12_GLOBAL__N_113finite_matrixERKNS0_11Transform2DE|bool (const Transform2D &) noexcept",
         "src/selection/Selection.cpp::__ZN5nscad6kernel12_GLOBAL__N_120decompose_insert_trsERKNS0_11Transform2DEdRNS0_7Point2DERdS6_|bool (const Transform2D &, double, Point2D &, double &, Point2D &)"
       ],
       "transitive_callers": [
@@ -75334,7 +75381,6 @@
         "__ZNK5nscad6kernel11CadDatabase14explode_insertERKNS0_9CadEntityEmPb",
         "__ZNK5nscad6kernel11CadDatabase18explode_insert_allERKNS0_9CadEntityEm",
         "src/block/BlockResolve.cpp::__ZN5nscad6kernel12_GLOBAL__N_112resolve_walkERKNS0_11CadDatabaseERKNS0_9CadEntityERKNS0_6detail14InheritedAttrsERKNS0_11Transform2DEmmRNS0_13ResolveBudgetERKNSt3__18functionIFvS7_EEE|void (const CadDatabase &, const CadEntity &, const detail::InheritedAttrs &, const Transform2D &, std::size_t, std::size_t, ResolveBudget &, const CadDatabase::EntityVisitor &)",
-        "src/selection/Selection.cpp::__ZN5nscad6kernel12_GLOBAL__N_113finite_matrixERKNS0_11Transform2DE|bool (const Transform2D &) noexcept",
         "src/selection/Selection.cpp::__ZN5nscad6kernel12_GLOBAL__N_120decompose_insert_trsERKNS0_11Transform2DEdRNS0_7Point2DERdS6_|bool (const Transform2D &, double, Point2D &, double &, Point2D &)",
         "src/selection/Selection.cpp::__ZN5nscad6kernel12_GLOBAL__N_122apply_record_transformERKNS0_9CadEntityERKNS0_11Transform2DERS2_|KernelError (const CadEntity &, const Transform2D &, CadEntity &)"
       ],
@@ -75390,14 +75436,13 @@
       "name": "m01",
       "signature": "double () const noexcept",
       "file": "include/nscad/transform2d.hpp",
-      "line": 84,
+      "line": 87,
       "is_definition": true,
       "layer": "include",
       "module": "geometry",
       "callees": [],
       "callers": [
         "__ZN5nscad6kernel6detail10svd_linearERKNS0_11Transform2DE",
-        "src/selection/Selection.cpp::__ZN5nscad6kernel12_GLOBAL__N_113finite_matrixERKNS0_11Transform2DE|bool (const Transform2D &) noexcept",
         "src/selection/Selection.cpp::__ZN5nscad6kernel12_GLOBAL__N_120decompose_insert_trsERKNS0_11Transform2DEdRNS0_7Point2DERdS6_|bool (const Transform2D &, double, Point2D &, double &, Point2D &)"
       ],
       "transitive_callers": [
@@ -75411,7 +75456,6 @@
         "__ZNK5nscad6kernel11CadDatabase14explode_insertERKNS0_9CadEntityEmPb",
         "__ZNK5nscad6kernel11CadDatabase18explode_insert_allERKNS0_9CadEntityEm",
         "src/block/BlockResolve.cpp::__ZN5nscad6kernel12_GLOBAL__N_112resolve_walkERKNS0_11CadDatabaseERKNS0_9CadEntityERKNS0_6detail14InheritedAttrsERKNS0_11Transform2DEmmRNS0_13ResolveBudgetERKNSt3__18functionIFvS7_EEE|void (const CadDatabase &, const CadEntity &, const detail::InheritedAttrs &, const Transform2D &, std::size_t, std::size_t, ResolveBudget &, const CadDatabase::EntityVisitor &)",
-        "src/selection/Selection.cpp::__ZN5nscad6kernel12_GLOBAL__N_113finite_matrixERKNS0_11Transform2DE|bool (const Transform2D &) noexcept",
         "src/selection/Selection.cpp::__ZN5nscad6kernel12_GLOBAL__N_120decompose_insert_trsERKNS0_11Transform2DEdRNS0_7Point2DERdS6_|bool (const Transform2D &, double, Point2D &, double &, Point2D &)",
         "src/selection/Selection.cpp::__ZN5nscad6kernel12_GLOBAL__N_122apply_record_transformERKNS0_9CadEntityERKNS0_11Transform2DERS2_|KernelError (const CadEntity &, const Transform2D &, CadEntity &)"
       ],
@@ -75467,19 +75511,17 @@
       "name": "m02",
       "signature": "double () const noexcept",
       "file": "include/nscad/transform2d.hpp",
-      "line": 85,
+      "line": 88,
       "is_definition": true,
       "layer": "include",
       "module": "geometry",
       "callees": [],
       "callers": [
-        "src/selection/Selection.cpp::__ZN5nscad6kernel12_GLOBAL__N_113finite_matrixERKNS0_11Transform2DE|bool (const Transform2D &) noexcept",
         "src/selection/Selection.cpp::__ZN5nscad6kernel12_GLOBAL__N_120decompose_insert_trsERKNS0_11Transform2DEdRNS0_7Point2DERdS6_|bool (const Transform2D &, double, Point2D &, double &, Point2D &)"
       ],
       "transitive_callers": [
         "__ZN5nscad6kernel11CadDatabase14copy_selectionERKNS0_7Point2DE",
         "__ZN5nscad6kernel11CadDatabase19transform_selectionERKNS0_11Transform2DE",
-        "src/selection/Selection.cpp::__ZN5nscad6kernel12_GLOBAL__N_113finite_matrixERKNS0_11Transform2DE|bool (const Transform2D &) noexcept",
         "src/selection/Selection.cpp::__ZN5nscad6kernel12_GLOBAL__N_120decompose_insert_trsERKNS0_11Transform2DEdRNS0_7Point2DERdS6_|bool (const Transform2D &, double, Point2D &, double &, Point2D &)",
         "src/selection/Selection.cpp::__ZN5nscad6kernel12_GLOBAL__N_122apply_record_transformERKNS0_9CadEntityERKNS0_11Transform2DERS2_|KernelError (const CadEntity &, const Transform2D &, CadEntity &)"
       ],
@@ -75520,7 +75562,7 @@
       "name": "m10",
       "signature": "double () const noexcept",
       "file": "include/nscad/transform2d.hpp",
-      "line": 86,
+      "line": 89,
       "is_definition": true,
       "layer": "include",
       "module": "geometry",
@@ -75529,7 +75571,6 @@
         "__ZN5nscad6kernel11CadDatabase19transform_selectionERKNS0_11Transform2DE",
         "__ZN5nscad6kernel6detail10svd_linearERKNS0_11Transform2DE",
         "__ZN5nscad6kernel6detail16transform_entityERKNS0_9CadEntityERKNS0_11Transform2DE",
-        "src/selection/Selection.cpp::__ZN5nscad6kernel12_GLOBAL__N_113finite_matrixERKNS0_11Transform2DE|bool (const Transform2D &) noexcept",
         "src/selection/Selection.cpp::__ZN5nscad6kernel12_GLOBAL__N_120decompose_insert_trsERKNS0_11Transform2DEdRNS0_7Point2DERdS6_|bool (const Transform2D &, double, Point2D &, double &, Point2D &)"
       ],
       "transitive_callers": [
@@ -75543,7 +75584,6 @@
         "__ZNK5nscad6kernel11CadDatabase14explode_insertERKNS0_9CadEntityEmPb",
         "__ZNK5nscad6kernel11CadDatabase18explode_insert_allERKNS0_9CadEntityEm",
         "src/block/BlockResolve.cpp::__ZN5nscad6kernel12_GLOBAL__N_112resolve_walkERKNS0_11CadDatabaseERKNS0_9CadEntityERKNS0_6detail14InheritedAttrsERKNS0_11Transform2DEmmRNS0_13ResolveBudgetERKNSt3__18functionIFvS7_EEE|void (const CadDatabase &, const CadEntity &, const detail::InheritedAttrs &, const Transform2D &, std::size_t, std::size_t, ResolveBudget &, const CadDatabase::EntityVisitor &)",
-        "src/selection/Selection.cpp::__ZN5nscad6kernel12_GLOBAL__N_113finite_matrixERKNS0_11Transform2DE|bool (const Transform2D &) noexcept",
         "src/selection/Selection.cpp::__ZN5nscad6kernel12_GLOBAL__N_120decompose_insert_trsERKNS0_11Transform2DEdRNS0_7Point2DERdS6_|bool (const Transform2D &, double, Point2D &, double &, Point2D &)",
         "src/selection/Selection.cpp::__ZN5nscad6kernel12_GLOBAL__N_122apply_record_transformERKNS0_9CadEntityERKNS0_11Transform2DERS2_|KernelError (const CadEntity &, const Transform2D &, CadEntity &)"
       ],
@@ -75599,14 +75639,13 @@
       "name": "m11",
       "signature": "double () const noexcept",
       "file": "include/nscad/transform2d.hpp",
-      "line": 87,
+      "line": 90,
       "is_definition": true,
       "layer": "include",
       "module": "geometry",
       "callees": [],
       "callers": [
         "__ZN5nscad6kernel6detail10svd_linearERKNS0_11Transform2DE",
-        "src/selection/Selection.cpp::__ZN5nscad6kernel12_GLOBAL__N_113finite_matrixERKNS0_11Transform2DE|bool (const Transform2D &) noexcept",
         "src/selection/Selection.cpp::__ZN5nscad6kernel12_GLOBAL__N_120decompose_insert_trsERKNS0_11Transform2DEdRNS0_7Point2DERdS6_|bool (const Transform2D &, double, Point2D &, double &, Point2D &)"
       ],
       "transitive_callers": [
@@ -75620,7 +75659,6 @@
         "__ZNK5nscad6kernel11CadDatabase14explode_insertERKNS0_9CadEntityEmPb",
         "__ZNK5nscad6kernel11CadDatabase18explode_insert_allERKNS0_9CadEntityEm",
         "src/block/BlockResolve.cpp::__ZN5nscad6kernel12_GLOBAL__N_112resolve_walkERKNS0_11CadDatabaseERKNS0_9CadEntityERKNS0_6detail14InheritedAttrsERKNS0_11Transform2DEmmRNS0_13ResolveBudgetERKNSt3__18functionIFvS7_EEE|void (const CadDatabase &, const CadEntity &, const detail::InheritedAttrs &, const Transform2D &, std::size_t, std::size_t, ResolveBudget &, const CadDatabase::EntityVisitor &)",
-        "src/selection/Selection.cpp::__ZN5nscad6kernel12_GLOBAL__N_113finite_matrixERKNS0_11Transform2DE|bool (const Transform2D &) noexcept",
         "src/selection/Selection.cpp::__ZN5nscad6kernel12_GLOBAL__N_120decompose_insert_trsERKNS0_11Transform2DEdRNS0_7Point2DERdS6_|bool (const Transform2D &, double, Point2D &, double &, Point2D &)",
         "src/selection/Selection.cpp::__ZN5nscad6kernel12_GLOBAL__N_122apply_record_transformERKNS0_9CadEntityERKNS0_11Transform2DERS2_|KernelError (const CadEntity &, const Transform2D &, CadEntity &)"
       ],
@@ -75676,19 +75714,17 @@
       "name": "m12",
       "signature": "double () const noexcept",
       "file": "include/nscad/transform2d.hpp",
-      "line": 88,
+      "line": 91,
       "is_definition": true,
       "layer": "include",
       "module": "geometry",
       "callees": [],
       "callers": [
-        "src/selection/Selection.cpp::__ZN5nscad6kernel12_GLOBAL__N_113finite_matrixERKNS0_11Transform2DE|bool (const Transform2D &) noexcept",
         "src/selection/Selection.cpp::__ZN5nscad6kernel12_GLOBAL__N_120decompose_insert_trsERKNS0_11Transform2DEdRNS0_7Point2DERdS6_|bool (const Transform2D &, double, Point2D &, double &, Point2D &)"
       ],
       "transitive_callers": [
         "__ZN5nscad6kernel11CadDatabase14copy_selectionERKNS0_7Point2DE",
         "__ZN5nscad6kernel11CadDatabase19transform_selectionERKNS0_11Transform2DE",
-        "src/selection/Selection.cpp::__ZN5nscad6kernel12_GLOBAL__N_113finite_matrixERKNS0_11Transform2DE|bool (const Transform2D &) noexcept",
         "src/selection/Selection.cpp::__ZN5nscad6kernel12_GLOBAL__N_120decompose_insert_trsERKNS0_11Transform2DEdRNS0_7Point2DERdS6_|bool (const Transform2D &, double, Point2D &, double &, Point2D &)",
         "src/selection/Selection.cpp::__ZN5nscad6kernel12_GLOBAL__N_122apply_record_transformERKNS0_9CadEntityERKNS0_11Transform2DERS2_|KernelError (const CadEntity &, const Transform2D &, CadEntity &)"
       ],
@@ -75755,23 +75791,45 @@
       "name": "validate",
       "signature": "KernelError () const noexcept",
       "file": "src/geometry/Transform2D.cpp",
-      "line": 154,
+      "line": 155,
       "is_definition": true,
       "layer": "src",
       "module": "geometry",
       "callees": [
+        "__ZNK5nscad6kernel11Transform2D11determinantEv",
         "__ZNK5nscad6kernel11Transform2D13is_invertibleEd"
       ],
-      "callers": [],
-      "transitive_callers": [],
-      "affected_modules": [],
+      "callers": [
+        "__ZN5nscad6kernel11CadDatabase19transform_selectionERKNS0_11Transform2DE"
+      ],
+      "transitive_callers": [
+        "__ZN5nscad6kernel11CadDatabase19transform_selectionERKNS0_11Transform2DE"
+      ],
+      "affected_modules": [
+        "selection"
+      ],
       "direct_tests": [
         "tests/geometry/transform2d_basics.cpp",
         "tests/input_gate/transform_snap_errors.cpp"
       ],
       "transitive_tests": [
+        "tests/atomicity/edit_all_or_nothing.cpp",
+        "tests/atomicity/operation_scope.cpp",
+        "tests/atomicity/selection_edit_step.cpp",
+        "tests/geometry/bulge_arc_math.cpp",
+        "tests/geometry/dimension_text_angle.cpp",
+        "tests/geometry/hatch.cpp",
+        "tests/geometry/selection_insert_contract.cpp",
+        "tests/geometry/selection_set_transforms.cpp",
         "tests/geometry/transform2d_basics.cpp",
-        "tests/input_gate/transform_snap_errors.cpp"
+        "tests/input_gate/edit_api_errors.cpp",
+        "tests/input_gate/hatch_loop_simplicity.cpp",
+        "tests/input_gate/polyline_bulge_rule.cpp",
+        "tests/input_gate/transform_snap_errors.cpp",
+        "tests/refint/copy_selection_hatch_ids.cpp",
+        "tests/refint/edit.cpp",
+        "tests/test_error_contract.cpp",
+        "tests/test_math_migration_edit.cpp"
       ],
       "has_indirect_calls": false
     },
@@ -75781,7 +75839,7 @@
       "name": "matrix3x3",
       "signature": "std::array<double, 9> () const noexcept",
       "file": "include/nscad/transform2d.hpp",
-      "line": 97,
+      "line": 100,
       "is_definition": true,
       "layer": "include",
       "module": "geometry",
@@ -75803,7 +75861,7 @@
       "name": "transform",
       "signature": "Point2D (const Point2D &) const noexcept",
       "file": "include/nscad/transform2d.hpp",
-      "line": 130,
+      "line": 154,
       "is_definition": true,
       "layer": "include",
       "module": "geometry",
@@ -75922,7 +75980,7 @@
       "name": "operator==",
       "signature": "bool (const Transform2D &) const noexcept",
       "file": "src/geometry/Transform2D.cpp",
-      "line": 212,
+      "line": 224,
       "is_definition": true,
       "layer": "src",
       "module": "geometry",
@@ -75950,7 +76008,7 @@
       "name": "operator*",
       "signature": "Point2D (const Point2D &) const noexcept",
       "file": "include/nscad/transform2d.hpp",
-      "line": 135,
+      "line": 159,
       "is_definition": true,
       "layer": "include",
       "module": "geometry",
@@ -76092,7 +76150,7 @@
       "name": "operator!=",
       "signature": "bool (const Transform2D &) const noexcept",
       "file": "include/nscad/transform2d.hpp",
-      "line": 152,
+      "line": 181,
       "is_definition": true,
       "layer": "include",
       "module": "geometry",
@@ -107572,7 +107630,7 @@
       "name": "from_block_insert",
       "signature": "Transform2D (const CadEntity &, const CadBlock &) noexcept",
       "file": "include/nscad/transform2d.hpp",
-      "line": 78,
+      "line": 81,
       "is_definition": false,
       "layer": "include",
       "module": "geometry",
@@ -107664,7 +107722,7 @@
       "name": "shear",
       "signature": "Transform2D (double, double) noexcept",
       "file": "include/nscad/transform2d.hpp",
-      "line": 80,
+      "line": 83,
       "is_definition": false,
       "layer": "include",
       "module": "geometry",
@@ -107688,7 +107746,7 @@
       "name": "mirror",
       "signature": "Transform2D (const Point2D &, const Point2D &) noexcept",
       "file": "include/nscad/transform2d.hpp",
-      "line": 67,
+      "line": 70,
       "is_definition": false,
       "layer": "include",
       "module": "geometry",
@@ -107812,11 +107870,13 @@
       "affected_modules": [],
       "direct_tests": [
         "tests/geometry/selection_set_transforms.cpp",
+        "tests/geometry/transform2d_basics.cpp",
         "tests/input_gate/polyline_bulge_rule.cpp",
         "tests/refint/edit.cpp"
       ],
       "transitive_tests": [
         "tests/geometry/selection_set_transforms.cpp",
+        "tests/geometry/transform2d_basics.cpp",
         "tests/input_gate/polyline_bulge_rule.cpp",
         "tests/refint/edit.cpp"
       ],
@@ -124710,59 +124770,12 @@
       "has_indirect_calls": false
     },
     {
-      "key": "src/selection/Selection.cpp::__ZN5nscad6kernel12_GLOBAL__N_113finite_matrixERKNS0_11Transform2DE|bool (const Transform2D &) noexcept",
-      "qualified_name": "nscad::kernel::(anon)::finite_matrix",
-      "name": "finite_matrix",
-      "signature": "bool (const Transform2D &) noexcept",
-      "file": "src/selection/Selection.cpp",
-      "line": 307,
-      "is_definition": true,
-      "layer": "src",
-      "module": "selection",
-      "callees": [
-        "__ZNK5nscad6kernel11Transform2D3m00Ev",
-        "__ZNK5nscad6kernel11Transform2D3m01Ev",
-        "__ZNK5nscad6kernel11Transform2D3m02Ev",
-        "__ZNK5nscad6kernel11Transform2D3m10Ev",
-        "__ZNK5nscad6kernel11Transform2D3m11Ev",
-        "__ZNK5nscad6kernel11Transform2D3m12Ev"
-      ],
-      "callers": [
-        "__ZN5nscad6kernel11CadDatabase19transform_selectionERKNS0_11Transform2DE"
-      ],
-      "transitive_callers": [
-        "__ZN5nscad6kernel11CadDatabase19transform_selectionERKNS0_11Transform2DE"
-      ],
-      "affected_modules": [
-        "selection"
-      ],
-      "direct_tests": [],
-      "transitive_tests": [
-        "tests/atomicity/edit_all_or_nothing.cpp",
-        "tests/atomicity/operation_scope.cpp",
-        "tests/atomicity/selection_edit_step.cpp",
-        "tests/geometry/bulge_arc_math.cpp",
-        "tests/geometry/dimension_text_angle.cpp",
-        "tests/geometry/hatch.cpp",
-        "tests/geometry/selection_insert_contract.cpp",
-        "tests/geometry/selection_set_transforms.cpp",
-        "tests/input_gate/edit_api_errors.cpp",
-        "tests/input_gate/hatch_loop_simplicity.cpp",
-        "tests/input_gate/polyline_bulge_rule.cpp",
-        "tests/refint/copy_selection_hatch_ids.cpp",
-        "tests/refint/edit.cpp",
-        "tests/test_error_contract.cpp",
-        "tests/test_math_migration_edit.cpp"
-      ],
-      "has_indirect_calls": false
-    },
-    {
       "key": "src/selection/Selection.cpp::__ZN5nscad6kernel12_GLOBAL__N_113value_has_refERKNS0_13SemanticValueE|bool (const SemanticValue &) noexcept",
       "qualified_name": "nscad::kernel::(anon)::value_has_ref",
       "name": "value_has_ref",
       "signature": "bool (const SemanticValue &) noexcept",
       "file": "src/selection/Selection.cpp",
-      "line": 371,
+      "line": 366,
       "is_definition": true,
       "layer": "src",
       "module": "selection",
@@ -124802,7 +124815,7 @@
       "name": "point_in_range",
       "signature": "bool (const Point2D &) noexcept",
       "file": "src/selection/Selection.cpp",
-      "line": 312,
+      "line": 307,
       "is_definition": true,
       "layer": "src",
       "module": "selection",
@@ -124849,7 +124862,7 @@
       "name": "fields_have_ref",
       "signature": "bool (const std::vector<SemanticField> &) noexcept",
       "file": "src/selection/Selection.cpp",
-      "line": 380,
+      "line": 375,
       "is_definition": true,
       "layer": "src",
       "module": "selection",
@@ -124890,7 +124903,7 @@
       "name": "remap_copied_ref",
       "signature": "void (SemanticValue &, const std::unordered_map<uint64_t, uint64_t> &) noexcept",
       "file": "src/selection/Selection.cpp",
-      "line": 389,
+      "line": 384,
       "is_definition": true,
       "layer": "src",
       "module": "selection",
@@ -124929,7 +124942,7 @@
       "name": "geometry_in_range",
       "signature": "bool (const CadEntity &) noexcept",
       "file": "src/selection/Selection.cpp",
-      "line": 318,
+      "line": 313,
       "is_definition": true,
       "layer": "src",
       "module": "selection",
@@ -124992,7 +125005,7 @@
       "name": "decompose_insert_trs",
       "signature": "bool (const Transform2D &, double, Point2D &, double &, Point2D &)",
       "file": "src/selection/Selection.cpp",
-      "line": 407,
+      "line": 402,
       "is_definition": true,
       "layer": "src",
       "module": "selection",
@@ -125049,7 +125062,7 @@
       "name": "apply_record_transform",
       "signature": "KernelError (const CadEntity &, const Transform2D &, CadEntity &)",
       "file": "src/selection/Selection.cpp",
-      "line": 443,
+      "line": 438,
       "is_definition": true,
       "layer": "src",
       "module": "selection",
@@ -156757,6 +156770,48 @@
       ]
     },
     {
+      "key": "tests/geometry/selection_set_transforms.cpp::__ZL42test_func_Selection_UniformScale1e6Appliesv|bool ()",
+      "qualified_name": "test_func_Selection_UniformScale1e6Applies",
+      "name": "test_func_Selection_UniformScale1e6Applies",
+      "signature": "bool ()",
+      "file": "tests/geometry/selection_set_transforms.cpp",
+      "line": 735,
+      "is_definition": true,
+      "layer": "tests",
+      "module": "tests",
+      "callees": [
+        "__ZN5nscad6kernel11CadDatabase13set_selectionENS0_12SelectionSetE",
+        "__ZN5nscad6kernel11CadDatabase19transform_selectionERKNS0_11Transform2DE",
+        "__ZN5nscad6kernel11CadDatabase8add_lineERKNS0_7Point2DES4_RKNSt3__112basic_stringIcNS5_11char_traitsIcEENS5_9allocatorIcEEEEj",
+        "__ZN5nscad6kernel12SelectionSet3addEy",
+        "__ZNK5nscad6kernel11CadDatabase10get_entityEy",
+        "__ZNK5nscad6kernel11CadDatabase10last_errorEv",
+        "__ZNK5nscad6kernel9CadEntity6end_ptEv",
+        "include/nscad/transform2d.hpp::__ZN5nscad6kernel11Transform2D7scalingEd|Transform2D (double) noexcept"
+      ]
+    },
+    {
+      "key": "tests/geometry/selection_set_transforms.cpp::__ZL43test_func_Selection_OverflowScaleIsSingularv|bool ()",
+      "qualified_name": "test_func_Selection_OverflowScaleIsSingular",
+      "name": "test_func_Selection_OverflowScaleIsSingular",
+      "signature": "bool ()",
+      "file": "tests/geometry/selection_set_transforms.cpp",
+      "line": 749,
+      "is_definition": true,
+      "layer": "tests",
+      "module": "tests",
+      "callees": [
+        "__ZN5nscad6kernel11CadDatabase13set_selectionENS0_12SelectionSetE",
+        "__ZN5nscad6kernel11CadDatabase19transform_selectionERKNS0_11Transform2DE",
+        "__ZN5nscad6kernel11CadDatabase8add_lineERKNS0_7Point2DES4_RKNSt3__112basic_stringIcNS5_11char_traitsIcEENS5_9allocatorIcEEEEj",
+        "__ZN5nscad6kernel12SelectionSet3addEy",
+        "__ZNK5nscad6kernel11CadDatabase10get_entityEy",
+        "__ZNK5nscad6kernel11CadDatabase10last_errorEv",
+        "__ZNK5nscad6kernel9CadEntity6end_ptEv",
+        "include/nscad/transform2d.hpp::__ZN5nscad6kernel11Transform2D7scalingEd|Transform2D (double) noexcept"
+      ]
+    },
+    {
       "key": "tests/geometry/selection_set_transforms.cpp::__ZL45test_func_Selection_AFlatScaleLeavesTheInsertv|bool ()",
       "qualified_name": "test_func_Selection_AFlatScaleLeavesTheInsert",
       "name": "test_func_Selection_AFlatScaleLeavesTheInsert",
@@ -157237,6 +157292,30 @@
       "signature": "void ()",
       "file": "tests/geometry/selection_set_transforms.cpp",
       "line": 93,
+      "is_definition": true,
+      "layer": "tests",
+      "module": "tests",
+      "callees": []
+    },
+    {
+      "key": "tests/geometry/selection_set_transforms.cpp::__ZN12_GLOBAL__N_146TestRegistrar_Selection_UniformScale1e6AppliesC1Ev|void ()",
+      "qualified_name": "(anon)::TestRegistrar_Selection_UniformScale1e6Applies::TestRegistrar_Selection_UniformScale1e6Applies",
+      "name": "TestRegistrar_Selection_UniformScale1e6Applies",
+      "signature": "void ()",
+      "file": "tests/geometry/selection_set_transforms.cpp",
+      "line": 735,
+      "is_definition": true,
+      "layer": "tests",
+      "module": "tests",
+      "callees": []
+    },
+    {
+      "key": "tests/geometry/selection_set_transforms.cpp::__ZN12_GLOBAL__N_147TestRegistrar_Selection_OverflowScaleIsSingularC1Ev|void ()",
+      "qualified_name": "(anon)::TestRegistrar_Selection_OverflowScaleIsSingular::TestRegistrar_Selection_OverflowScaleIsSingular",
+      "name": "TestRegistrar_Selection_OverflowScaleIsSingular",
+      "signature": "void ()",
+      "file": "tests/geometry/selection_set_transforms.cpp",
+      "line": 749,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -159511,7 +159590,7 @@
       "name": "test_func_Transform2D_DetEpsBoundary",
       "signature": "bool ()",
       "file": "tests/geometry/transform2d_basics.cpp",
-      "line": 305,
+      "line": 312,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -159580,7 +159659,7 @@
       "name": "test_func_Transform2D_AMoveEqualsTheSameMove",
       "signature": "bool ()",
       "file": "tests/geometry/transform2d_basics.cpp",
-      "line": 293,
+      "line": 300,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -159591,12 +159670,47 @@
       ]
     },
     {
+      "key": "tests/geometry/transform2d_basics.cpp::__ZL44test_func_Transform2D_NonFiniteCornerIsEmptyv|bool ()",
+      "qualified_name": "test_func_Transform2D_NonFiniteCornerIsEmpty",
+      "name": "test_func_Transform2D_NonFiniteCornerIsEmpty",
+      "signature": "bool ()",
+      "file": "tests/geometry/transform2d_basics.cpp",
+      "line": 402,
+      "is_definition": true,
+      "layer": "tests",
+      "module": "tests",
+      "callees": [
+        "__ZNK5nscad6kernel11Transform2D16transform_boundsERKNS0_8Bounds2DE",
+        "include/nscad/transform2d.hpp::__ZN5nscad6kernel11Transform2D7scalingEdd|Transform2D (double, double) noexcept",
+        "include/nscad/transform2d.hpp::__ZN5nscad6kernel11Transform2D8identityEv|Transform2D () noexcept"
+      ]
+    },
+    {
+      "key": "tests/geometry/transform2d_basics.cpp::__ZL47test_func_Transform2D_UniformScaleInverseClosesv|bool ()",
+      "qualified_name": "test_func_Transform2D_UniformScaleInverseCloses",
+      "name": "test_func_Transform2D_UniformScaleInverseCloses",
+      "signature": "bool ()",
+      "file": "tests/geometry/transform2d_basics.cpp",
+      "line": 360,
+      "is_definition": true,
+      "layer": "tests",
+      "module": "tests",
+      "callees": [
+        "__ZNK5nscad6kernel11Transform2D13is_invertibleEd",
+        "__ZNK5nscad6kernel11Transform2D13nearly_equalsERKS1_d",
+        "__ZNK5nscad6kernel11Transform2D7inverseEPb",
+        "__ZNK5nscad6kernel11Transform2D8validateEv",
+        "__ZNK5nscad6kernel11Transform2DmlERKNS0_7Point2DE",
+        "include/nscad/transform2d.hpp::__ZN5nscad6kernel11Transform2D7scalingEd|Transform2D (double) noexcept"
+      ]
+    },
+    {
       "key": "tests/geometry/transform2d_basics.cpp::__ZL50test_func_Transform2D_AChangeOnEachTermMovesAPointv|bool ()",
       "qualified_name": "test_func_Transform2D_AChangeOnEachTermMovesAPoint",
       "name": "test_func_Transform2D_AChangeOnEachTermMovesAPoint",
       "signature": "bool ()",
       "file": "tests/geometry/transform2d_basics.cpp",
-      "line": 262,
+      "line": 269,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -159609,9 +159723,46 @@
       ]
     },
     {
-      "key": "tests/geometry/transform2d_basics.cpp::__ZL55test_func_Transform2D_MirrorOfAPointAndASingularInversev|bool ()",
-      "qualified_name": "test_func_Transform2D_MirrorOfAPointAndASingularInverse",
-      "name": "test_func_Transform2D_MirrorOfAPointAndASingularInverse",
+      "key": "tests/geometry/transform2d_basics.cpp::__ZL50test_func_Transform2D_NearlyEqualsRejectsNonFinitev|bool ()",
+      "qualified_name": "test_func_Transform2D_NearlyEqualsRejectsNonFinite",
+      "name": "test_func_Transform2D_NearlyEqualsRejectsNonFinite",
+      "signature": "bool ()",
+      "file": "tests/geometry/transform2d_basics.cpp",
+      "line": 345,
+      "is_definition": true,
+      "layer": "tests",
+      "module": "tests",
+      "callees": [
+        "__ZNK5nscad6kernel11Transform2D13nearly_equalsERKS1_d",
+        "include/nscad/transform2d.hpp::__ZN5nscad6kernel11Transform2D11translationEdd|Transform2D (double, double) noexcept",
+        "include/nscad/transform2d.hpp::__ZN5nscad6kernel11Transform2D8identityEv|Transform2D () noexcept",
+        "include/nscad/transform2d.hpp::__ZN5nscad6kernel11Transform2D8rotationEd|Transform2D (double) noexcept"
+      ]
+    },
+    {
+      "key": "tests/geometry/transform2d_basics.cpp::__ZL51test_func_Transform2D_OverflowDeterminantIsSingularv|bool ()",
+      "qualified_name": "test_func_Transform2D_OverflowDeterminantIsSingular",
+      "name": "test_func_Transform2D_OverflowDeterminantIsSingular",
+      "signature": "bool ()",
+      "file": "tests/geometry/transform2d_basics.cpp",
+      "line": 385,
+      "is_definition": true,
+      "layer": "tests",
+      "module": "tests",
+      "callees": [
+        "__ZNK5nscad6kernel11Transform2D11determinantEv",
+        "__ZNK5nscad6kernel11Transform2D11is_identityEd",
+        "__ZNK5nscad6kernel11Transform2D13is_invertibleEd",
+        "__ZNK5nscad6kernel11Transform2D7inverseEPb",
+        "__ZNK5nscad6kernel11Transform2D8validateEv",
+        "__ZNK5nscad6kernel11Transform2DmlERKNS0_7Point2DE",
+        "include/nscad/transform2d.hpp::__ZN5nscad6kernel11Transform2D7scalingEd|Transform2D (double) noexcept"
+      ]
+    },
+    {
+      "key": "tests/geometry/transform2d_basics.cpp::__ZL54test_func_Transform2D_ZeroAxisMirrorAndSingularInversev|bool ()",
+      "qualified_name": "test_func_Transform2D_ZeroAxisMirrorAndSingularInverse",
+      "name": "test_func_Transform2D_ZeroAxisMirrorAndSingularInverse",
       "signature": "bool ()",
       "file": "tests/geometry/transform2d_basics.cpp",
       "line": 239,
@@ -159619,9 +159770,11 @@
       "layer": "tests",
       "module": "tests",
       "callees": [
+        "__ZNK5nscad6kernel11Transform2D11determinantEv",
         "__ZNK5nscad6kernel11Transform2D11is_identityEd",
         "__ZNK5nscad6kernel11Transform2D13nearly_equalsERKS1_d",
         "__ZNK5nscad6kernel11Transform2D7inverseEPb",
+        "__ZNK5nscad6kernel11Transform2D8validateEv",
         "__ZNK5nscad6kernel11Transform2DmlERKNS0_7Point2DE",
         "include/nscad/transform2d.hpp::__ZN5nscad6kernel11Transform2D11translationEdd|Transform2D (double, double) noexcept",
         "include/nscad/transform2d.hpp::__ZN5nscad6kernel11Transform2D6mirrorERKNS0_7Point2DES4_|Transform2D (const Point2D &, const Point2D &) noexcept",
@@ -159706,7 +159859,7 @@
       "name": "TestRegistrar_Transform2D_DetEpsBoundary",
       "signature": "void ()",
       "file": "tests/geometry/transform2d_basics.cpp",
-      "line": 305,
+      "line": 312,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -159754,7 +159907,31 @@
       "name": "TestRegistrar_Transform2D_AMoveEqualsTheSameMove",
       "signature": "void ()",
       "file": "tests/geometry/transform2d_basics.cpp",
-      "line": 293,
+      "line": 300,
+      "is_definition": true,
+      "layer": "tests",
+      "module": "tests",
+      "callees": []
+    },
+    {
+      "key": "tests/geometry/transform2d_basics.cpp::__ZN12_GLOBAL__N_148TestRegistrar_Transform2D_NonFiniteCornerIsEmptyC1Ev|void ()",
+      "qualified_name": "(anon)::TestRegistrar_Transform2D_NonFiniteCornerIsEmpty::TestRegistrar_Transform2D_NonFiniteCornerIsEmpty",
+      "name": "TestRegistrar_Transform2D_NonFiniteCornerIsEmpty",
+      "signature": "void ()",
+      "file": "tests/geometry/transform2d_basics.cpp",
+      "line": 402,
+      "is_definition": true,
+      "layer": "tests",
+      "module": "tests",
+      "callees": []
+    },
+    {
+      "key": "tests/geometry/transform2d_basics.cpp::__ZN12_GLOBAL__N_151TestRegistrar_Transform2D_UniformScaleInverseClosesC1Ev|void ()",
+      "qualified_name": "(anon)::TestRegistrar_Transform2D_UniformScaleInverseCloses::TestRegistrar_Transform2D_UniformScaleInverseCloses",
+      "name": "TestRegistrar_Transform2D_UniformScaleInverseCloses",
+      "signature": "void ()",
+      "file": "tests/geometry/transform2d_basics.cpp",
+      "line": 360,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -159766,16 +159943,40 @@
       "name": "TestRegistrar_Transform2D_AChangeOnEachTermMovesAPoint",
       "signature": "void ()",
       "file": "tests/geometry/transform2d_basics.cpp",
-      "line": 262,
+      "line": 269,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
       "callees": []
     },
     {
-      "key": "tests/geometry/transform2d_basics.cpp::__ZN12_GLOBAL__N_159TestRegistrar_Transform2D_MirrorOfAPointAndASingularInverseC1Ev|void ()",
-      "qualified_name": "(anon)::TestRegistrar_Transform2D_MirrorOfAPointAndASingularInverse::TestRegistrar_Transform2D_MirrorOfAPointAndASingularInverse",
-      "name": "TestRegistrar_Transform2D_MirrorOfAPointAndASingularInverse",
+      "key": "tests/geometry/transform2d_basics.cpp::__ZN12_GLOBAL__N_154TestRegistrar_Transform2D_NearlyEqualsRejectsNonFiniteC1Ev|void ()",
+      "qualified_name": "(anon)::TestRegistrar_Transform2D_NearlyEqualsRejectsNonFinite::TestRegistrar_Transform2D_NearlyEqualsRejectsNonFinite",
+      "name": "TestRegistrar_Transform2D_NearlyEqualsRejectsNonFinite",
+      "signature": "void ()",
+      "file": "tests/geometry/transform2d_basics.cpp",
+      "line": 345,
+      "is_definition": true,
+      "layer": "tests",
+      "module": "tests",
+      "callees": []
+    },
+    {
+      "key": "tests/geometry/transform2d_basics.cpp::__ZN12_GLOBAL__N_155TestRegistrar_Transform2D_OverflowDeterminantIsSingularC1Ev|void ()",
+      "qualified_name": "(anon)::TestRegistrar_Transform2D_OverflowDeterminantIsSingular::TestRegistrar_Transform2D_OverflowDeterminantIsSingular",
+      "name": "TestRegistrar_Transform2D_OverflowDeterminantIsSingular",
+      "signature": "void ()",
+      "file": "tests/geometry/transform2d_basics.cpp",
+      "line": 385,
+      "is_definition": true,
+      "layer": "tests",
+      "module": "tests",
+      "callees": []
+    },
+    {
+      "key": "tests/geometry/transform2d_basics.cpp::__ZN12_GLOBAL__N_158TestRegistrar_Transform2D_ZeroAxisMirrorAndSingularInverseC1Ev|void ()",
+      "qualified_name": "(anon)::TestRegistrar_Transform2D_ZeroAxisMirrorAndSingularInverse::TestRegistrar_Transform2D_ZeroAxisMirrorAndSingularInverse",
+      "name": "TestRegistrar_Transform2D_ZeroAxisMirrorAndSingularInverse",
       "signature": "void ()",
       "file": "tests/geometry/transform2d_basics.cpp",
       "line": 239,
@@ -188873,9 +189074,9 @@
       "path": "include/nscad/policy.hpp",
       "layer": "include",
       "module": "policy",
-      "lines": 246,
-      "bytes": 13451,
-      "sha256": "2555f96606c23bf49237686d79bb64bd8d70e8d5132edfe21f871cbd25249683",
+      "lines": 250,
+      "bytes": 13640,
+      "sha256": "19be26ba9f9828f81f01e4efb18afbda892f3b22320ea69b8f352b696077c7a9",
       "compile_status": "n/a",
       "includes": [
         {
@@ -189305,9 +189506,9 @@
       "path": "include/nscad/transform2d.hpp",
       "layer": "include",
       "module": "geometry",
-      "lines": 160,
-      "bytes": 6817,
-      "sha256": "3d79dd107aadc9643a086ef3d99ff933f7e7817e3218817f9670303a6aef39e9",
+      "lines": 189,
+      "bytes": 8072,
+      "sha256": "5c5371aea2f1e279625942e0ff8debbac3f9691669830aed5ac6840c3e890eb3",
       "compile_status": "n/a",
       "includes": [
         {
@@ -191307,9 +191508,9 @@
       "path": "src/geometry/Transform2D.cpp",
       "layer": "src",
       "module": "geometry",
-      "lines": 216,
-      "bytes": 6646,
-      "sha256": "1985bb2ec14a275dcc5c3b72582229b1a51a6f96dff53eb49655576ff8d7304d",
+      "lines": 228,
+      "bytes": 7244,
+      "sha256": "7be1b6718c42bbae859871a2ca5f823753d978daf9c72048e9218939f97858aa",
       "compile_status": "compiled",
       "includes": [
         {
@@ -191332,26 +191533,26 @@
         },
         {
           "line": 5,
-          "raw": "nscad/policy.hpp",
-          "resolved": "include/nscad/policy.hpp",
-          "internal": true
-        },
-        {
-          "line": 6,
           "raw": "internal/angle_reduce.hpp",
           "resolved": "src/internal/angle_reduce.hpp",
           "internal": true
         },
         {
-          "line": 7,
+          "line": 6,
           "raw": "algorithm",
           "resolved": "algorithm",
           "internal": false
         },
         {
-          "line": 8,
+          "line": 7,
           "raw": "cmath",
           "resolved": "cmath",
+          "internal": false
+        },
+        {
+          "line": 8,
+          "raw": "limits",
+          "resolved": "limits",
           "internal": false
         }
       ]
@@ -193215,9 +193416,9 @@
       "path": "src/selection/Selection.cpp",
       "layer": "src",
       "module": "selection",
-      "lines": 808,
-      "bytes": 30463,
-      "sha256": "26313e5d314ab05b9ebd61f202ca6d01b00467f0735f50a45f42181efec5ed88",
+      "lines": 802,
+      "bytes": 30260,
+      "sha256": "793a04b92cf58e9ecb18d871e757cc98ccbb5ceae362b65c9b28c50844b4107f",
       "compile_status": "compiled",
       "includes": [
         {
@@ -199497,9 +199698,9 @@
       "path": "tests/geometry/selection_set_transforms.cpp",
       "layer": "tests",
       "module": "tests",
-      "lines": 733,
-      "bytes": 27600,
-      "sha256": "90f527e3751e62bdeb4131d580c8eea0cf8974718c8d87997b01b730d35a304c",
+      "lines": 761,
+      "bytes": 28598,
+      "sha256": "2cbf9048aa0df7d56ca7ad4ddd1833b0225d91c95e2621d535cbbf5b996092cc",
       "compile_status": "compiled",
       "includes": [
         {
@@ -199696,9 +199897,9 @@
       "path": "tests/geometry/transform2d_basics.cpp",
       "layer": "tests",
       "module": "tests",
-      "lines": 335,
-      "bytes": 11396,
-      "sha256": "18600f833f7bf0f9792d00468d8ebcabcc89a9dcd2e20bbdb61ed63d801bea3a",
+      "lines": 414,
+      "bytes": 14728,
+      "sha256": "7ae4c8e09c7df22c29e856fb250bbeb60d6bfbc2b8676e47445a2505b1e10770",
       "compile_status": "compiled",
       "includes": [
         {

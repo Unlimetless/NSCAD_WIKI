@@ -58,6 +58,10 @@ Distilled, verified engineering lessons for NSCAD kernel audits and fixes. Two r
 | LES-INTERNAL-002 | API_CONTRACT | Misuse paths return quiet_NaN, not arbitrary finite sentinels |
 | LES-INTERNAL-003 | API_CONTRACT | Document and debug-assert preconditions instead of widening int returns |
 | LES-INTERNAL-004 | TEST_HYGIENE | Header-only exact predicates need direct production-symbol tests |
+| LES-GEOMETRY-001 | NUMERIC_POLICY | Dimensionless DET_EPS scales with linear scale squared |
+| LES-GEOMETRY-002 | API_CONTRACT | Test isfinite(det) before cofactor divide in matrix inverse |
+| LES-GEOMETRY-003 | NUMERIC_POLICY | Matrix nearly_equals must reject non-finite entries before epsilon |
+| LES-GEOMETRY-004 | API_CONTRACT | transform_bounds returns empty when any corner maps non-finitely |
 
 ---
 
@@ -365,4 +369,51 @@ Distilled, verified engineering lessons for NSCAD kernel audits and fixes. Two r
   - [plan-exact-predicates.md section 8](actions/plan-exact-predicates.md#L483)
   - `nscad/tests/internal/exact_predicates.cpp:1`, `nscad/CMakeLists.txt:670`
 - **Applies To**: `exact-predicates`
+
+## Geometry lessons (`transform2d`, closed at 3a57002)
+
+### LES-GEOMETRY-001 - Dimensionless DET_EPS scales with linear scale squared
+
+- **Category**: `NUMERIC_POLICY`
+- **Anti-Pattern**: `Transform2D::is_invertible` compared `abs(det)` to an absolute `DET_EPS` floor. Uniform `scaling(1e6)` inside the coordinate envelope had `det = 1e12` and passed, but its inverse had `det = 1e-12`, failed the same absolute test, and broke edit round-trip through `transform_selection` even though both maps were well conditioned (see LES-POLICY-004, LES-POLICY-005, LES-POLICY-010).
+- **Verified Rule**: Treat `DET_EPS` as a dimensionless factor on the linear part: singular when `abs(det)` is not strictly greater than `eps * scale * scale`, where `scale` is the largest absolute value among `m00`, `m01`, `m10`, `m11`. Document in `policy.hpp` that it is not an absolute determinant floor. Pin closure with uniform scale `1e6` and `1e8` forward-inverse round-trip tests inside the envelope.
+- **Source Evidence**:
+  - [verdict.md item 8](audits/transform2d/e84897a/verdict.md#L524) and [item 18](audits/transform2d/e84897a/verdict.md#L533)
+  - [ACT-GEOMETRY-002](actions/backlog.md#L78), [ACT-GEOMETRY-006](actions/backlog.md#L82), [ACT-GEOMETRY-010](actions/backlog.md#L86), FIXED (3a57002)
+  - [plan-transform2d.md owner decision 2](actions/plan-transform2d.md#L17)
+  - `nscad/include/nscad/policy.hpp:36-40`, `nscad/include/nscad/transform2d.hpp:111-132`, test `nscad/tests/geometry/transform2d_basics.cpp:360`
+- **Applies To**: `transform2d`, `selection`, `policy`, `x-tolerance-consistency`, `l3-transform-roundtrip`
+
+### LES-GEOMETRY-002 - Test isfinite(det) before cofactor divide in matrix inverse
+
+- **Category**: `API_CONTRACT`
+- **Anti-Pattern**: `scaling(1e200)` produced a non-finite determinant after overflow, but `inverse` still divided cofactors by that value and returned `ok=true` with a zero matrix, letting callers multiply geometry by a broken map (see LES-POLICY-004 for the shared-predicate rule).
+- **Verified Rule**: `inverse` checks `std::isfinite(det)` before any cofactor multiply or divide, then calls `is_invertible()`. On failure it returns identity with `ok=false`; `validate` and selection gates must agree. Test overflow scales that make `det` non-finite, not only exact zero determinants.
+- **Source Evidence**:
+  - [verdict.md item 10](audits/transform2d/e84897a/verdict.md#L525)
+  - [ACT-GEOMETRY-003](actions/backlog.md#L79), [ACT-GEOMETRY-011](actions/backlog.md#L87), FIXED (3a57002)
+  - `nscad/src/geometry/Transform2D.cpp:129-136`, test `nscad/tests/geometry/transform2d_basics.cpp:385`
+- **Applies To**: `transform2d`, `selection`, `l3-transform-roundtrip`, `x-input-gates-envelope`
+
+### LES-GEOMETRY-003 - Matrix nearly_equals must reject non-finite entries before epsilon
+
+- **Category**: `NUMERIC_POLICY`
+- **Anti-Pattern**: `nearly_equals` compared only absolute entry differences to `eps` and returned true for `rotation(NaN)` against identity under default `GEOMETRIC_TOLERANCE`, contradicting `is_identity` and `validate`, which already reject non-finite maps (see LES-INTERNAL-001).
+- **Verified Rule**: `nearly_equals` returns false when `eps` is non-finite or negative, or when any entry of either matrix is non-finite, before any difference test. Finite entries still match across `+0` and `-0` when within `eps`.
+- **Source Evidence**:
+  - [verdict.md item 9](audits/transform2d/e84897a/verdict.md#L523)
+  - [ACT-GEOMETRY-001](actions/backlog.md#L77), [ACT-GEOMETRY-009](actions/backlog.md#L85), FIXED (3a57002)
+  - `nscad/src/geometry/Transform2D.cpp:209-221`, test `nscad/tests/geometry/transform2d_basics.cpp:345`
+- **Applies To**: `transform2d`, `x-input-gates-envelope`
+
+### LES-GEOMETRY-004 - transform_bounds returns empty when any corner maps non-finitely
+
+- **Category**: `API_CONTRACT`
+- **Anti-Pattern**: When a corner mapped to `Inf` or `NaN`, `transform_bounds` still built a finite axis-aligned box from the remaining corners, collapsing bounds width and hiding overflow in downstream spatial queries.
+- **Verified Rule**: After mapping all four corners, return an empty `Bounds2D` if any mapped coordinate is not finite; do not shrink to a smaller finite hull. Empty input stays empty.
+- **Source Evidence**:
+  - [verdict.md item 12](audits/transform2d/e84897a/verdict.md#L527)
+  - [ACT-GEOMETRY-005](actions/backlog.md#L81), [ACT-GEOMETRY-011](actions/backlog.md#L87), FIXED (3a57002)
+  - `nscad/src/geometry/Transform2D.cpp:176-191`, test `nscad/tests/geometry/transform2d_basics.cpp:402`
+- **Applies To**: `transform2d`, `entity-bounds`, `block-resolve-math`, `spatial-index`
 

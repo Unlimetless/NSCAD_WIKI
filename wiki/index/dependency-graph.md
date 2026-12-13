@@ -7,7 +7,7 @@ tags: [index, dependencies, dag]
 authored_by: "build_index.py"
 created: "2026-12-13"
 updated: "2026-12-13"
-source_commit: "e84897a"
+source_commit: "3a57002"
 human_approved: false
 ---
 
@@ -141,7 +141,7 @@ flowchart LR
 | Başlık Dosyası | Fan-In | Örnek Dahil Edenler |
 |---|---|---|
 | `nscad/include/nscad/geometry.hpp` | 56 | `include/kernel.h`, `include/nscad/attribute.hpp`, `include/nscad/constraint.hpp`, `include/nscad/database.hpp`, `include/nscad/entities.hpp` *(+51)* |
-| `nscad/include/nscad/policy.hpp` | 41 | `include/kernel.h`, `include/nscad/geometry.hpp`, `include/nscad/transform2d.hpp`, `include/nscad/undo_stack.hpp`, `src/block/Attribute.cpp` *(+36)* |
+| `nscad/include/nscad/policy.hpp` | 40 | `include/kernel.h`, `include/nscad/geometry.hpp`, `include/nscad/transform2d.hpp`, `include/nscad/undo_stack.hpp`, `src/block/Attribute.cpp` *(+35)* |
 | `nscad/include/nscad/entities.hpp` | 32 | `include/kernel.h`, `include/nscad/database.hpp`, `include/nscad/dimensions.hpp`, `include/nscad/grip.hpp`, `include/nscad/leader.hpp` *(+27)* |
 | `nscad/include/nscad/database.hpp` | 24 | `include/kernel.h`, `include/nscad/persistence.hpp`, `src/block/BlockApi.cpp`, `src/block/BlockResolve.cpp`, `src/constraint/Constraint.cpp` *(+19)* |
 | `nscad/include/nscad/math.hpp` | 22 | `include/kernel.h`, `src/block/BlockMath.cpp`, `src/boolean/PolygonBoolean.cpp`, `src/dimension/Dimension.cpp`, `src/edit/EditFillet.cpp` *(+17)* |

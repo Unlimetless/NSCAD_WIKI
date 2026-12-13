@@ -1,13 +1,13 @@
 ---
 type: source
 title: "Modül: selection (SelectionSet & SpatialIndex (R-Tree))"
-description: "Seçim kümeleri, toplu dönüşümler ve Guttman kuadratik R-Tree indeksi. (4 dosya, 1558 LOC)."
+description: "Seçim kümeleri, toplu dönüşümler ve Guttman kuadratik R-Tree indeksi. (4 dosya, 1552 LOC)."
 resource: "nscad/include/nscad/selection.hpp"
 tags: [module, selection, nscad]
 authored_by: "build_index.py"
 created: "2026-12-13"
 updated: "2026-12-13"
-source_commit: "e84897a"
+source_commit: "3a57002"
 human_approved: false
 ---
 
@@ -22,7 +22,7 @@ Seçim kümeleri, toplu dönüşümler ve Guttman kuadratik R-Tree indeksi.
 
 ## Dosya & Sembol Envanteri
 
-- **Toplam Dosya**: 4 (`include/`: 2, `src/`: 2), toplam **1558** LOC (`nscad/include/nscad/selection.hpp:1`).
+- **Toplam Dosya**: 4 (`include/`: 2, `src/`: 2), toplam **1552** LOC (`nscad/include/nscad/selection.hpp:1`).
 - **Bağımlı Olduğu Modüller**: [database](mod-database.md), [edit](mod-edit.md), [geometry](mod-geometry.md), [internal](mod-internal.md), [math](mod-math.md), [policy](mod-policy.md)
 - **Bu Modülü Kullanan Modüller**: [database](mod-database.md)
 
@@ -30,7 +30,7 @@ Seçim kümeleri, toplu dönüşümler ve Guttman kuadratik R-Tree indeksi.
 |---|---|---|---|
 | `include` | `nscad/include/nscad/selection.hpp` | 81 | `ef209960baae7e0b2c503a3d0bcf68dd24feb0da1e32983de878a473bc03a293` |
 | `include` | `nscad/include/nscad/spatial_index.hpp` | 83 | `ba8216e1da0648e749084ac9b8a64ccac2c3544533e35730bc8bd31464fc3bb2` |
-| `src` | `nscad/src/selection/Selection.cpp` | 808 | `26313e5d314ab05b9ebd61f202ca6d01b00467f0735f50a45f42181efec5ed88` |
+| `src` | `nscad/src/selection/Selection.cpp` | 802 | `793a04b92cf58e9ecb18d871e757cc98ccbb5ceae362b65c9b28c50844b4107f` |
 | `src` | `nscad/src/selection/SpatialIndex.cpp` | 586 | `a34b0c65f5318a779ebc2b2d56f53fd6be4163d41e539b46493e599efe11179b` |
 
 ## Ana İddialar
@@ -49,13 +49,13 @@ Seçim kümeleri, toplu dönüşümler ve Guttman kuadratik R-Tree indeksi.
 - `nscad::kernel::SpatialIndex::size` API girişi (`nscad/include/nscad/spatial_index.hpp:50`) 0 doğrudan çağıran / 0 geçişli (doğrudan dahil) ve 2 doğrudan teste bağlıdır.
 - `nscad::kernel::SpatialIndex::empty` API girişi (`nscad/include/nscad/spatial_index.hpp:53`) 0 doğrudan çağıran / 0 geçişli (doğrudan dahil) ve 2 doğrudan teste bağlıdır.
 - Modül `policy::AREA_EPS` sabitini 2 noktada kullanır (örn. `nscad/src/selection/SpatialIndex.cpp:141`).
-- Modül `policy::GEOMETRIC_EPS` sabitini 1 noktada kullanır (örn. `nscad/src/selection/Selection.cpp:693`).
+- Modül `policy::GEOMETRIC_EPS` sabitini 1 noktada kullanır (örn. `nscad/src/selection/Selection.cpp:687`).
 - Modül `policy::MAX_COORDINATE` sabitini 6 noktada kullanır (örn. `nscad/src/selection/Selection.cpp:180`).
-- Modül `policy::MIN_LEN_SQ` sabitini 1 noktada kullanır (örn. `nscad/src/selection/Selection.cpp:470`).
-- Modül `policy::PARALLEL_REL_TOL` sabitini 1 noktada kullanır (örn. `nscad/src/selection/Selection.cpp:420`).
-- Deterministik `math::atan2` 3 noktada çağrılır (örn. `nscad/src/selection/Selection.cpp:425`).
-- Deterministik `math::hypot` 3 noktada çağrılır (örn. `nscad/src/selection/Selection.cpp:413`).
-- Deterministik `math::sincos` 1 noktada çağrılır (örn. `nscad/src/selection/Selection.cpp:428`).
+- Modül `policy::MIN_LEN_SQ` sabitini 1 noktada kullanır (örn. `nscad/src/selection/Selection.cpp:465`).
+- Modül `policy::PARALLEL_REL_TOL` sabitini 1 noktada kullanır (örn. `nscad/src/selection/Selection.cpp:415`).
+- Deterministik `math::atan2` 3 noktada çağrılır (örn. `nscad/src/selection/Selection.cpp:420`).
+- Deterministik `math::hypot` 3 noktada çağrılır (örn. `nscad/src/selection/Selection.cpp:408`).
+- Deterministik `math::sincos` 1 noktada çağrılır (örn. `nscad/src/selection/Selection.cpp:423`).
 
 ## Doğrudan AST Test Kapsamı
 

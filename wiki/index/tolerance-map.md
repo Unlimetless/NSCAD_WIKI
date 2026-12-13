@@ -7,7 +7,7 @@ tags: [index, tolerance, policy, math]
 authored_by: "build_index.py"
 created: "2026-12-13"
 updated: "2026-12-13"
-source_commit: "e84897a"
+source_commit: "3a57002"
 human_approved: false
 ---
 
@@ -26,33 +26,32 @@ human_approved: false
 | `ANGLE_ABS` | `double` | `GEOMETRIC_EPS / MAX_COORDINATE` | `nscad/include/nscad/policy.hpp:32` | 2 | Floor of the angle tolerance on an arc: GEOMETRIC_EPS over the largest radius the envelope holds (MAX_COORDINATE), so DIST / r never goes below it for an arc inside the envelope. The quotient is 1e... |
 | `PARALLEL_REL_TOL` | `double` | `1e-7` | `nscad/include/nscad/policy.hpp:33` | 12 |  |
 | `MIN_LEN_SQ` | `double` | `1e-12` | `nscad/include/nscad/policy.hpp:34` | 28 |  |
-| `DET_EPS` | `double` | `1e-12` | `nscad/include/nscad/policy.hpp:35` | 2 |  |
-| `AREA_EPS` | `double` | `1e-5` | `nscad/include/nscad/policy.hpp:36` | 3 |  |
-| `DENOM_EPS` | `double` | `1e-15` | `nscad/include/nscad/policy.hpp:37` | 3 |  |
-| `NORMALIZATION_EPS` | `double` | `1e-18` | `nscad/include/nscad/policy.hpp:38` | 2 |  |
-| `UNDERFLOW_EPS` | `double` | `1e-300` | `nscad/include/nscad/policy.hpp:39` | 2 |  |
-| `INV_SQRT_2` | `double` | `0.70710678118654752440` | `nscad/include/nscad/policy.hpp:41` | 4 | Named numerical contracts (previously unnamed literals): |
-| `TESSELLATION_CHORD_ERROR` | `double` | `0.01` | `nscad/include/nscad/policy.hpp:44` | 3 | Default largest distance (metres) between a tessellated arc and its chords, for callers that do not pass one. |
-| `TEXT_WIDTH_FACTOR` | `double` | `0.6` | `nscad/include/nscad/policy.hpp:45` | 6 |  |
-| `DIM_CHAIN_MERGE_DIST` | `double` | `1e-3` | `nscad/include/nscad/policy.hpp:49` | 2 | Stacked tiers: chain points this close (metres, along the line) are one vertex. A distance, not a fraction of the segment: 0.01 of a 10 m segment merged two gaps 9 cm apart (D8). |
-| `MAX_HATCH_SCANLINES_PER_PATTERN_LINE` | `std::int64_t` | `10000` | `nscad/include/nscad/policy.hpp:58` | 3 | Maximum number of scanlines generated for a single hatch pattern line. This is the denial-of-service guard for minute pattern scales (a hatch pattern with a very small spacing would otherwise ask f... |
-| `MAX_HATCH_SEGMENTS` | `std::size_t` | `1000000` | `nscad/include/nscad/policy.hpp:70` | 2 | Whole-hatch output and work caps. The per-pattern-line scanline cap above does not bound the total: every scanline tests every boundary edge and emits one segment per inside interval, so a comb sha... |
-| `MAX_HATCH_EDGE_TESTS` | `std::size_t` | `100000000` | `nscad/include/nscad/policy.hpp:71` | 2 |  |
-| `MAX_SNAP_PAIR_TESTS` | `std::size_t` | `1000000` | `nscad/include/nscad/policy.hpp:83` | 2 | Intersection snap work cap. SnapEngine::snap tests each unordered pair of candidates whose conservative box contains the cursor. That is C(n_near, 2) tests, about 5-12 ns each (1000 crossing lines ... |
-| `MAX_UNDO_BYTES` | `std::size_t` | `std::size_t{256} * 1024u * 1024u` | `nscad/include/nscad/policy.hpp:91` | 2 | Undo/redo history byte budget (estimated journal size, see estimate_bytes(CadTransaction)). The 100 step depth alone did not bound memory: one step that removes 1M entities kept ~2 GB. The oldest s... |
-| `MAX_ENTITIES` | `std::size_t` | `1000000` | `nscad/include/nscad/policy.hpp:100` | 3 | Maximum number of entities in one document. Without it an array copy or explode could grow the entity table until the process runs out of memory. Adds beyond the limit are refused with KernelError:... |
-| `MAX_CONSTRAINTS` | `std::size_t` | `MAX_ENTITIES` | `nscad/include/nscad/policy.hpp:103` | 3 | add_constraint refuses a constraint beyond it (InvalidConstraint), so save never writes a table load refuses. |
-| `MAX_SIMPLE_CHECK_VERTICES` | `std::size_t` | `4096` | `nscad/include/nscad/policy.hpp:115` | 2 | Most vertices in one hatch boundary loop (outer loop or hole). Every loop is checked to be simple on add, edit, undo and load, and Polygon2D::is_simple_ignoring_zero_length_edges compares every pai... |
-| `MAX_SAFE_INTEGRAL` | `double` | `9007199254740992.0` | `nscad/include/nscad/policy.hpp:142` | 10 | Largest magnitude that a double can represent as an integer exactly (2^53). Beyond this, doubles can no longer represent consecutive integers, so an integral conversion would silently lose informat... |
-| `MAX_JSON_DEPTH` | `std::size_t` | `128` | `nscad/include/nscad/policy.hpp:206` | 3 | Maximum nesting depth of objects/arrays accepted by the JSON reader. Real .nscad files nest a few levels; this stays far below the wasm stack limit. |
-| `MAX_DOCUMENT_BYTES` | `std::uint64_t` | `256ull * 1024ull * 1024ull` | `nscad/include/nscad/policy.hpp:209` | 4 | Maximum size in bytes of a .nscad document accepted by load/deserialize. |
-| `MAX_JSON_VALUES` | `std::size_t` | `std::size_t{4} * 1024u * 1024u` | `nscad/include/nscad/policy.hpp:214` | 3 | Maximum number of JSON values (scalars + containers) in one document. Measured: 50k entities = 650k values; 4M allows ~300k entities and caps parser memory near 500 MB. |
-| `MAX_ENTITY_ID` | `std::uint64_t` | `(std::uint64_t{1} << 53) - 1` | `nscad/include/nscad/policy.hpp:223` | 16 | Largest valid entity id: 2^53 - 1. A .nscad file stores ids as JSON numbers, which the reader (and every JavaScript consumer of the wasm build) holds as doubles; a double holds every integer up to ... |
-| `MAX_SEMANTIC_KEY_BYTES` | `std::size_t` | `64` | `nscad/include/nscad/policy.hpp:227` | 2 | Opaque field records. The byte cap is an upper bound on a later extended-data payload, not a count of heap bytes. |
-| `MAX_SEMANTIC_TEXT_BYTES` | `std::size_t` | `4096` | `nscad/include/nscad/policy.hpp:228` | 2 |  |
-| `MAX_SEMANTIC_LIST_ITEMS` | `std::size_t` | `256` | `nscad/include/nscad/policy.hpp:229` | 3 |  |
-| `MAX_SEMANTIC_FIELDS` | `std::size_t` | `64` | `nscad/include/nscad/policy.hpp:230` | 3 |  |
-| `MAX_SEMANTIC_BYTES` | `std::size_t` | `8192` | `nscad/include/nscad/policy.hpp:231` | 9 |  |
+| `DET_EPS` | `double` | `1e-12` | `nscad/include/nscad/policy.hpp:40` | 2 | Dimensionless factor for Transform2D::is_invertible. The linear part is singular when abs(det) is not strictly greater than DET_EPS * scale * scale, where scale is the largest absolute value of m00... |
+| `AREA_EPS` | `double` | `1e-5` | `nscad/include/nscad/policy.hpp:41` | 3 |  |
+| `DENOM_EPS` | `double` | `1e-15` | `nscad/include/nscad/policy.hpp:42` | 3 |  |
+| `UNDERFLOW_EPS` | `double` | `1e-300` | `nscad/include/nscad/policy.hpp:43` | 2 |  |
+| `INV_SQRT_2` | `double` | `0.70710678118654752440` | `nscad/include/nscad/policy.hpp:45` | 4 | Named numerical contracts (previously unnamed literals): |
+| `TESSELLATION_CHORD_ERROR` | `double` | `0.01` | `nscad/include/nscad/policy.hpp:48` | 3 | Default largest distance (metres) between a tessellated arc and its chords, for callers that do not pass one. |
+| `TEXT_WIDTH_FACTOR` | `double` | `0.6` | `nscad/include/nscad/policy.hpp:49` | 6 |  |
+| `DIM_CHAIN_MERGE_DIST` | `double` | `1e-3` | `nscad/include/nscad/policy.hpp:53` | 2 | Stacked tiers: chain points this close (metres, along the line) are one vertex. A distance, not a fraction of the segment: 0.01 of a 10 m segment merged two gaps 9 cm apart (D8). |
+| `MAX_HATCH_SCANLINES_PER_PATTERN_LINE` | `std::int64_t` | `10000` | `nscad/include/nscad/policy.hpp:62` | 3 | Maximum number of scanlines generated for a single hatch pattern line. This is the denial-of-service guard for minute pattern scales (a hatch pattern with a very small spacing would otherwise ask f... |
+| `MAX_HATCH_SEGMENTS` | `std::size_t` | `1000000` | `nscad/include/nscad/policy.hpp:74` | 2 | Whole-hatch output and work caps. The per-pattern-line scanline cap above does not bound the total: every scanline tests every boundary edge and emits one segment per inside interval, so a comb sha... |
+| `MAX_HATCH_EDGE_TESTS` | `std::size_t` | `100000000` | `nscad/include/nscad/policy.hpp:75` | 2 |  |
+| `MAX_SNAP_PAIR_TESTS` | `std::size_t` | `1000000` | `nscad/include/nscad/policy.hpp:87` | 2 | Intersection snap work cap. SnapEngine::snap tests each unordered pair of candidates whose conservative box contains the cursor. That is C(n_near, 2) tests, about 5-12 ns each (1000 crossing lines ... |
+| `MAX_UNDO_BYTES` | `std::size_t` | `std::size_t{256} * 1024u * 1024u` | `nscad/include/nscad/policy.hpp:95` | 2 | Undo/redo history byte budget (estimated journal size, see estimate_bytes(CadTransaction)). The 100 step depth alone did not bound memory: one step that removes 1M entities kept ~2 GB. The oldest s... |
+| `MAX_ENTITIES` | `std::size_t` | `1000000` | `nscad/include/nscad/policy.hpp:104` | 3 | Maximum number of entities in one document. Without it an array copy or explode could grow the entity table until the process runs out of memory. Adds beyond the limit are refused with KernelError:... |
+| `MAX_CONSTRAINTS` | `std::size_t` | `MAX_ENTITIES` | `nscad/include/nscad/policy.hpp:107` | 3 | add_constraint refuses a constraint beyond it (InvalidConstraint), so save never writes a table load refuses. |
+| `MAX_SIMPLE_CHECK_VERTICES` | `std::size_t` | `4096` | `nscad/include/nscad/policy.hpp:119` | 2 | Most vertices in one hatch boundary loop (outer loop or hole). Every loop is checked to be simple on add, edit, undo and load, and Polygon2D::is_simple_ignoring_zero_length_edges compares every pai... |
+| `MAX_SAFE_INTEGRAL` | `double` | `9007199254740992.0` | `nscad/include/nscad/policy.hpp:146` | 10 | Largest magnitude that a double can represent as an integer exactly (2^53). Beyond this, doubles can no longer represent consecutive integers, so an integral conversion would silently lose informat... |
+| `MAX_JSON_DEPTH` | `std::size_t` | `128` | `nscad/include/nscad/policy.hpp:210` | 3 | Maximum nesting depth of objects/arrays accepted by the JSON reader. Real .nscad files nest a few levels; this stays far below the wasm stack limit. |
+| `MAX_DOCUMENT_BYTES` | `std::uint64_t` | `256ull * 1024ull * 1024ull` | `nscad/include/nscad/policy.hpp:213` | 4 | Maximum size in bytes of a .nscad document accepted by load/deserialize. |
+| `MAX_JSON_VALUES` | `std::size_t` | `std::size_t{4} * 1024u * 1024u` | `nscad/include/nscad/policy.hpp:218` | 3 | Maximum number of JSON values (scalars + containers) in one document. Measured: 50k entities = 650k values; 4M allows ~300k entities and caps parser memory near 500 MB. |
+| `MAX_ENTITY_ID` | `std::uint64_t` | `(std::uint64_t{1} << 53) - 1` | `nscad/include/nscad/policy.hpp:227` | 16 | Largest valid entity id: 2^53 - 1. A .nscad file stores ids as JSON numbers, which the reader (and every JavaScript consumer of the wasm build) holds as doubles; a double holds every integer up to ... |
+| `MAX_SEMANTIC_KEY_BYTES` | `std::size_t` | `64` | `nscad/include/nscad/policy.hpp:231` | 2 | Opaque field records. The byte cap is an upper bound on a later extended-data payload, not a count of heap bytes. |
+| `MAX_SEMANTIC_TEXT_BYTES` | `std::size_t` | `4096` | `nscad/include/nscad/policy.hpp:232` | 2 |  |
+| `MAX_SEMANTIC_LIST_ITEMS` | `std::size_t` | `256` | `nscad/include/nscad/policy.hpp:233` | 3 |  |
+| `MAX_SEMANTIC_FIELDS` | `std::size_t` | `64` | `nscad/include/nscad/policy.hpp:234` | 3 |  |
+| `MAX_SEMANTIC_BYTES` | `std::size_t` | `8192` | `nscad/include/nscad/policy.hpp:235` | 9 |  |
 
 ## Katman 2 — Ölçek-Duyarlı Tolerans Yardımcıları (`src/internal/tolerance.hpp`)
 
@@ -109,10 +108,10 @@ human_approved: false
 - `nscad/src/polygon/PolygonValidate.cpp:202` ([polygon](../sources/mod-polygon.md)) *(niteliksiz/yerel)*: `if (std::abs(v.x) > policy::MAX_COORDINATE || std::abs(v.y) > policy::MAX_COORDINATE) {`
 - `nscad/src/selection/Selection.cpp:180` ([selection](../sources/mod-selection.md)) *(niteliksiz/yerel)*: `std::abs(shifted.x) <= policy::MAX_COORDINATE &&`
 - `nscad/src/selection/Selection.cpp:181` ([selection](../sources/mod-selection.md)) *(niteliksiz/yerel)*: `std::abs(shifted.y) <= policy::MAX_COORDINATE;`
-- `nscad/src/selection/Selection.cpp:314` ([selection](../sources/mod-selection.md)) *(niteliksiz/yerel)*: `std::abs(p.x) <= policy::MAX_COORDINATE &&`
-- `nscad/src/selection/Selection.cpp:315` ([selection](../sources/mod-selection.md)) *(niteliksiz/yerel)*: `std::abs(p.y) <= policy::MAX_COORDINATE;`
-- `nscad/src/selection/Selection.cpp:333` ([selection](../sources/mod-selection.md)) *(niteliksiz/yerel)*: `std::abs(ent.major_axis().x) <= policy::MAX_COORDINATE &&`
-- `nscad/src/selection/Selection.cpp:334` ([selection](../sources/mod-selection.md)) *(niteliksiz/yerel)*: `std::abs(ent.major_axis().y) <= policy::MAX_COORDINATE;`
+- `nscad/src/selection/Selection.cpp:309` ([selection](../sources/mod-selection.md)) *(niteliksiz/yerel)*: `std::abs(p.x) <= policy::MAX_COORDINATE &&`
+- `nscad/src/selection/Selection.cpp:310` ([selection](../sources/mod-selection.md)) *(niteliksiz/yerel)*: `std::abs(p.y) <= policy::MAX_COORDINATE;`
+- `nscad/src/selection/Selection.cpp:328` ([selection](../sources/mod-selection.md)) *(niteliksiz/yerel)*: `std::abs(ent.major_axis().x) <= policy::MAX_COORDINATE &&`
+- `nscad/src/selection/Selection.cpp:329` ([selection](../sources/mod-selection.md)) *(niteliksiz/yerel)*: `std::abs(ent.major_axis().y) <= policy::MAX_COORDINATE;`
 
 ### `MAX_DIM_PRECISION` (`6`) — 4 referans
 
@@ -127,8 +126,8 @@ human_approved: false
 - `nscad/include/nscad/hatch.hpp:160` ([hatch](../sources/mod-hatch.md)) *(niteliksiz/yerel)*: `double tolerance = policy::GEOMETRIC_EPS) noexcept;`
 - `nscad/include/nscad/policy.hpp:26` ([policy](../sources/mod-policy.md)) *(niteliksiz/yerel)*: `inline constexpr double GEOMETRIC_EPS        = 1e-6;   // 1 um coordinate comparison`
 - `nscad/include/nscad/policy.hpp:32` ([policy](../sources/mod-policy.md)) *(niteliksiz/yerel)*: `inline constexpr double ANGLE_ABS            = GEOMETRIC_EPS / MAX_COORDINATE;`
-- `nscad/include/nscad/policy.hpp:118` ([policy](../sources/mod-policy.md)) *(niteliksiz/yerel)*: `[[nodiscard]] inline bool nearly_equal(double a, double b, double eps = GEOMETRIC_EPS) noexcept {`
-- `nscad/include/nscad/policy.hpp:122` ([policy](../sources/mod-policy.md)) *(niteliksiz/yerel)*: `[[nodiscard]] inline bool is_zero(double a, double eps = GEOMETRIC_EPS) noexcept {`
+- `nscad/include/nscad/policy.hpp:122` ([policy](../sources/mod-policy.md)) *(niteliksiz/yerel)*: `[[nodiscard]] inline bool nearly_equal(double a, double b, double eps = GEOMETRIC_EPS) noexcept {`
+- `nscad/include/nscad/policy.hpp:126` ([policy](../sources/mod-policy.md)) *(niteliksiz/yerel)*: `[[nodiscard]] inline bool is_zero(double a, double eps = GEOMETRIC_EPS) noexcept {`
 - `nscad/include/nscad/region.hpp:42` ([polygon](../sources/mod-polygon.md)) *(niteliksiz/yerel)*: `double tol = policy::GEOMETRIC_EPS) noexcept;`
 - `nscad/src/block/BlockMath.cpp:59` ([block](../sources/mod-block.md)) *(niteliksiz/yerel)*: `if (alen > policy::GEOMETRIC_EPS) {`
 - `nscad/src/block/BlockMath.cpp:78` ([block](../sources/mod-block.md)) *(niteliksiz/yerel)*: `const bool isotropic = s1 <= policy::GEOMETRIC_EPS ||`
@@ -267,7 +266,7 @@ human_approved: false
 - `nscad/src/polygon/PolygonValidate.cpp:73` ([polygon](../sources/mod-polygon.md)) *(niteliksiz/yerel)*: `const double eps = policy::GEOMETRIC_EPS;`
 - `nscad/src/polygon/PolygonValidate.cpp:218` ([polygon](../sources/mod-polygon.md)) *(niteliksiz/yerel)*: `if (!last_kept->nearly_equals(v, policy::GEOMETRIC_EPS)) {`
 - `nscad/src/polygon/PolygonValidate.cpp:225` ([polygon](../sources/mod-polygon.md)) *(niteliksiz/yerel)*: `vertices.front().nearly_equals(*last_kept, policy::GEOMETRIC_EPS)) {`
-- `nscad/src/selection/Selection.cpp:693` ([selection](../sources/mod-selection.md)) *(niteliksiz/yerel)*: `if (linear > policy::GEOMETRIC_EPS) {`
+- `nscad/src/selection/Selection.cpp:687` ([selection](../sources/mod-selection.md)) *(niteliksiz/yerel)*: `if (linear > policy::GEOMETRIC_EPS) {`
 - `nscad/src/snap/SnapEngine.cpp:74` ([snap](../sources/mod-snap.md)) *(niteliksiz/yerel)*: `if (dist < best.distance - policy::GEOMETRIC_EPS) {`
 - `nscad/src/snap/SnapEngine.cpp:79` ([snap](../sources/mod-snap.md)) *(niteliksiz/yerel)*: `} else if (std::abs(dist - best.distance) <= policy::GEOMETRIC_EPS) {`
 - `nscad/src/snap/SnapEngine.cpp:108` ([snap](../sources/mod-snap.md)) *(niteliksiz/yerel)*: `bool point_on_segment(const Point2D& p, const Point2D& a, const Point2D& b, double eps = policy::GEOMETRIC_EPS) noexcept {`
@@ -325,7 +324,7 @@ human_approved: false
 - `nscad/src/polygon/OffsetRings.cpp:523` ([polygon](../sources/mod-polygon.md)) *(niteliksiz/yerel)*: `if (!(u.dot(su) > 0.0) || std::abs(u.cross(su)) > policy::PARALLEL_REL_TOL) {`
 - `nscad/src/polygon/PolygonOffset.cpp:63` ([polygon](../sources/mod-polygon.md)) *(niteliksiz/yerel)*: `return std::abs(a.cross(b)) <= policy::PARALLEL_REL_TOL * scale;`
 - `nscad/src/polygon/PolygonOffset.cpp:69` ([polygon](../sources/mod-polygon.md)) *(niteliksiz/yerel)*: `return policy::GEOMETRIC_EPS * (1.0 + policy::PARALLEL_REL_TOL);`
-- `nscad/src/selection/Selection.cpp:420` ([selection](../sources/mod-selection.md)) *(niteliksiz/yerel)*: `if (!std::isfinite(rel) || rel > policy::PARALLEL_REL_TOL) {`
+- `nscad/src/selection/Selection.cpp:415` ([selection](../sources/mod-selection.md)) *(niteliksiz/yerel)*: `if (!std::isfinite(rel) || rel > policy::PARALLEL_REL_TOL) {`
 
 ### `MIN_LEN_SQ` (`1e-12`) — 28 referans
 
@@ -355,39 +354,34 @@ human_approved: false
 - `nscad/src/polygon/PolygonSlice.cpp:95` ([polygon](../sources/mod-polygon.md)) *(niteliksiz/yerel)*: `if (cleaned.size() > 1 && cleaned.front().distance_to_sq(cleaned.back()) <= policy::MIN_LEN_SQ) {`
 - `nscad/src/polygon/PolygonSlice.cpp:100` ([polygon](../sources/mod-polygon.md)) *(niteliksiz/yerel)*: `if (poly.size() >= 3 && poly.area() > policy::MIN_LEN_SQ) {`
 - `nscad/src/polygon/PolygonValidate.cpp:83` ([polygon](../sources/mod-polygon.md)) *(niteliksiz/yerel)*: `return (next - pts[i]).length_sq() < policy::MIN_LEN_SQ;`
-- `nscad/src/selection/Selection.cpp:470` ([selection](../sources/mod-selection.md)) *(niteliksiz/yerel)*: `if (dx * dx + dy * dy > policy::MIN_LEN_SQ) {`
+- `nscad/src/selection/Selection.cpp:465` ([selection](../sources/mod-selection.md)) *(niteliksiz/yerel)*: `if (dx * dx + dy * dy > policy::MIN_LEN_SQ) {`
 - `nscad/src/snap/SnapEngine.cpp:92` ([snap](../sources/mod-snap.md)) *(niteliksiz/yerel)*: `if (len_sq < policy::MIN_LEN_SQ) {`
 
 ### `DET_EPS` (`1e-12`) — 2 referans
 
-- `nscad/include/nscad/policy.hpp:35` ([policy](../sources/mod-policy.md)) *(niteliksiz/yerel)*: `inline constexpr double DET_EPS               = 1e-12;  // Transform determinant singularity threshold`
-- `nscad/include/nscad/transform2d.hpp:108` ([geometry](../sources/mod-geometry.md)) *(niteliksiz/yerel)*: `[[nodiscard]] bool is_invertible(double eps = policy::DET_EPS) const noexcept {`
+- `nscad/include/nscad/policy.hpp:40` ([policy](../sources/mod-policy.md)) *(niteliksiz/yerel)*: `inline constexpr double DET_EPS               = 1e-12;`
+- `nscad/include/nscad/transform2d.hpp:114` ([geometry](../sources/mod-geometry.md)) *(niteliksiz/yerel)*: `[[nodiscard]] bool is_invertible(double eps = policy::DET_EPS) const noexcept {`
 
 ### `AREA_EPS` (`1e-5`) — 3 referans
 
-- `nscad/include/nscad/policy.hpp:36` ([policy](../sources/mod-policy.md)) *(niteliksiz/yerel)*: `inline constexpr double AREA_EPS              = 1e-5;   // Minimal non-degenerate polygon area threshold`
+- `nscad/include/nscad/policy.hpp:41` ([policy](../sources/mod-policy.md)) *(niteliksiz/yerel)*: `inline constexpr double AREA_EPS              = 1e-5;   // Minimal non-degenerate polygon area threshold`
 - `nscad/src/selection/SpatialIndex.cpp:141` ([selection](../sources/mod-selection.md)) *(niteliksiz/yerel)*: `prefer_old = (d1 < d2) || (policy::nearly_equal(d1, d2, policy::AREA_EPS) && calc_area(old_node->bounds) < calc_area(new_sibling->bounds));`
 - `nscad/src/selection/SpatialIndex.cpp:176` ([selection](../sources/mod-selection.md)) *(niteliksiz/yerel)*: `if (enlarge < min_enlarge || (policy::nearly_equal(enlarge, min_enlarge, policy::AREA_EPS) && area < min_area)) {`
 
 ### `DENOM_EPS` (`1e-15`) — 3 referans
 
-- `nscad/include/nscad/policy.hpp:37` ([policy](../sources/mod-policy.md)) *(niteliksiz/yerel)*: `inline constexpr double DENOM_EPS             = 1e-15;  // Denominator near-zero floor for clipping and serializing`
+- `nscad/include/nscad/policy.hpp:42` ([policy](../sources/mod-policy.md)) *(niteliksiz/yerel)*: `inline constexpr double DENOM_EPS             = 1e-15;  // Denominator near-zero floor for clipping and serializing`
 - `nscad/src/polygon/PolygonSlice.cpp:78` ([polygon](../sources/mod-polygon.md)) *(niteliksiz/yerel)*: `const double t = (std::abs(denom) > policy::DENOM_EPS) ? (dc / denom) : 0.5;`
 - `nscad/src/polygon/PolygonSlice.cpp:82` ([polygon](../sources/mod-polygon.md)) *(niteliksiz/yerel)*: `const double t = (std::abs(denom) > policy::DENOM_EPS) ? (dc / denom) : 0.5;`
 
-### `NORMALIZATION_EPS` (`1e-18`) — 2 referans
-
-- `nscad/include/nscad/policy.hpp:38` ([policy](../sources/mod-policy.md)) *(niteliksiz/yerel)*: `inline constexpr double NORMALIZATION_EPS     = 1e-18;  // Vector normalization and mirror axis squared length floor`
-- `nscad/src/geometry/Transform2D.cpp:77` ([geometry](../sources/mod-geometry.md)) *(niteliksiz/yerel)*: `if (len_sq < policy::NORMALIZATION_EPS) {`
-
 ### `UNDERFLOW_EPS` (`1e-300`) — 2 referans
 
-- `nscad/include/nscad/policy.hpp:39` ([policy](../sources/mod-policy.md)) *(niteliksiz/yerel)*: `inline constexpr double UNDERFLOW_EPS         = 1e-300; // Subnormal underflow guard for numerical algorithms`
+- `nscad/include/nscad/policy.hpp:43` ([policy](../sources/mod-policy.md)) *(niteliksiz/yerel)*: `inline constexpr double UNDERFLOW_EPS         = 1e-300; // Subnormal underflow guard for numerical algorithms`
 - `nscad/src/block/BlockMath.cpp:53` ([block](../sources/mod-block.md)) *(niteliksiz/yerel)*: `if (!(std::abs(e12) > policy::UNDERFLOW_EPS)) {`
 
 ### `INV_SQRT_2` (`0.70710678118654752440`) — 4 referans
 
-- `nscad/include/nscad/policy.hpp:41` ([policy](../sources/mod-policy.md)) *(niteliksiz/yerel)*: `inline constexpr double INV_SQRT_2         = 0.70710678118654752440; // 1/sqrt(2): oblique dimension tick direction`
+- `nscad/include/nscad/policy.hpp:45` ([policy](../sources/mod-policy.md)) *(niteliksiz/yerel)*: `inline constexpr double INV_SQRT_2         = 0.70710678118654752440; // 1/sqrt(2): oblique dimension tick direction`
 - `nscad/src/dimension/Dimension.cpp:159` ([dimension](../sources/mod-dimension.md)) *(niteliksiz/yerel)*: `const Point2D tick_vec = (u + n) * (style.tick_size * policy::INV_SQRT_2);`
 - `nscad/src/dimension/Dimension.cpp:240` ([dimension](../sources/mod-dimension.md)) *(niteliksiz/yerel)*: `const Point2D tick_vec = (u + n) * (style.tick_size * policy::INV_SQRT_2);`
 - `nscad/src/dimension/Dimension.cpp:286` ([dimension](../sources/mod-dimension.md)) *(niteliksiz/yerel)*: `const Point2D tick_vec = (u + n) * (style.tick_size * policy::INV_SQRT_2);`
@@ -396,11 +390,11 @@ human_approved: false
 
 - `nscad/include/nscad/geometry.hpp:510` ([geometry](../sources/mod-geometry.md)) *(niteliksiz/yerel)*: `double max_chord_error = policy::TESSELLATION_CHORD_ERROR);`
 - `nscad/include/nscad/geometry.hpp:526` ([geometry](../sources/mod-geometry.md)) *(niteliksiz/yerel)*: `double max_chord_error = policy::TESSELLATION_CHORD_ERROR) noexcept;`
-- `nscad/include/nscad/policy.hpp:44` ([policy](../sources/mod-policy.md)) *(niteliksiz/yerel)*: `inline constexpr double TESSELLATION_CHORD_ERROR = 0.01;`
+- `nscad/include/nscad/policy.hpp:48` ([policy](../sources/mod-policy.md)) *(niteliksiz/yerel)*: `inline constexpr double TESSELLATION_CHORD_ERROR = 0.01;`
 
 ### `TEXT_WIDTH_FACTOR` (`0.6`) — 6 referans
 
-- `nscad/include/nscad/policy.hpp:45` ([policy](../sources/mod-policy.md)) *(niteliksiz/yerel)*: `inline constexpr double TEXT_WIDTH_FACTOR  = 0.6;   // Monospace glyph width estimate (per height, per byte)`
+- `nscad/include/nscad/policy.hpp:49` ([policy](../sources/mod-policy.md)) *(niteliksiz/yerel)*: `inline constexpr double TEXT_WIDTH_FACTOR  = 0.6;   // Monospace glyph width estimate (per height, per byte)`
 - `nscad/src/dimension/Dimension.cpp:887` ([dimension](../sources/mod-dimension.md)) *(niteliksiz/yerel)*: `const double estimated = static_cast<double>(label.size()) * height * policy::TEXT_WIDTH_FACTOR;`
 - `nscad/src/geometry/Entity.cpp:113` ([geometry](../sources/mod-geometry.md)) *(niteliksiz/yerel)*: `const double est_width = static_cast<double>(text_value().size()) * text_height() * policy::TEXT_WIDTH_FACTOR;`
 - `nscad/src/geometry/Entity.cpp:276` ([geometry](../sources/mod-geometry.md)) *(niteliksiz/yerel)*: `h * policy::TEXT_WIDTH_FACTOR;`
@@ -409,60 +403,60 @@ human_approved: false
 
 ### `DIM_CHAIN_MERGE_DIST` (`1e-3`) — 2 referans
 
-- `nscad/include/nscad/policy.hpp:49` ([policy](../sources/mod-policy.md)) *(niteliksiz/yerel)*: `inline constexpr double DIM_CHAIN_MERGE_DIST = 1e-3;`
+- `nscad/include/nscad/policy.hpp:53` ([policy](../sources/mod-policy.md)) *(niteliksiz/yerel)*: `inline constexpr double DIM_CHAIN_MERGE_DIST = 1e-3;`
 - `nscad/src/dimension/Dimension.cpp:771` ([dimension](../sources/mod-dimension.md)) *(niteliksiz/yerel)*: `const double merge = policy::DIM_CHAIN_MERGE_DIST;`
 
 ### `MAX_HATCH_SCANLINES_PER_PATTERN_LINE` (`10000`) — 3 referans
 
-- `nscad/include/nscad/policy.hpp:58` ([policy](../sources/mod-policy.md)) *(niteliksiz/yerel)*: `inline constexpr std::int64_t MAX_HATCH_SCANLINES_PER_PATTERN_LINE = 10000;`
+- `nscad/include/nscad/policy.hpp:62` ([policy](../sources/mod-policy.md)) *(niteliksiz/yerel)*: `inline constexpr std::int64_t MAX_HATCH_SCANLINES_PER_PATTERN_LINE = 10000;`
 - `nscad/src/hatch/HatchEngine.cpp:292` ([hatch](../sources/mod-hatch.md)) *(niteliksiz/yerel)*: `if (k_end - k_start >= policy::MAX_HATCH_SCANLINES_PER_PATTERN_LINE) {`
 - `nscad/src/hatch/HatchEngine.cpp:293` ([hatch](../sources/mod-hatch.md)) *(niteliksiz/yerel)*: `k_end = k_start + policy::MAX_HATCH_SCANLINES_PER_PATTERN_LINE - 1;`
 
 ### `MAX_HATCH_SEGMENTS` (`1000000`) — 2 referans
 
-- `nscad/include/nscad/policy.hpp:70` ([policy](../sources/mod-policy.md)) *(niteliksiz/yerel)*: `inline constexpr std::size_t MAX_HATCH_SEGMENTS   = 1000000;`
+- `nscad/include/nscad/policy.hpp:74` ([policy](../sources/mod-policy.md)) *(niteliksiz/yerel)*: `inline constexpr std::size_t MAX_HATCH_SEGMENTS   = 1000000;`
 - `nscad/src/hatch/HatchEngine.cpp:359` ([hatch](../sources/mod-hatch.md)) *(niteliksiz/yerel)*: `if (res.segments.size() >= policy::MAX_HATCH_SEGMENTS) {`
 
 ### `MAX_HATCH_EDGE_TESTS` (`100000000`) — 2 referans
 
-- `nscad/include/nscad/policy.hpp:71` ([policy](../sources/mod-policy.md)) *(niteliksiz/yerel)*: `inline constexpr std::size_t MAX_HATCH_EDGE_TESTS = 100000000;`
+- `nscad/include/nscad/policy.hpp:75` ([policy](../sources/mod-policy.md)) *(niteliksiz/yerel)*: `inline constexpr std::size_t MAX_HATCH_EDGE_TESTS = 100000000;`
 - `nscad/src/hatch/HatchEngine.cpp:313` ([hatch](../sources/mod-hatch.md)) *(niteliksiz/yerel)*: `if (edges_per_scanline > policy::MAX_HATCH_EDGE_TESTS - edge_tests) {`
 
 ### `MAX_SNAP_PAIR_TESTS` (`1000000`) — 2 referans
 
-- `nscad/include/nscad/policy.hpp:83` ([policy](../sources/mod-policy.md)) *(niteliksiz/yerel)*: `inline constexpr std::size_t MAX_SNAP_PAIR_TESTS = 1000000;`
+- `nscad/include/nscad/policy.hpp:87` ([policy](../sources/mod-policy.md)) *(niteliksiz/yerel)*: `inline constexpr std::size_t MAX_SNAP_PAIR_TESTS = 1000000;`
 - `nscad/src/snap/SnapEngine.cpp:440` ([snap](../sources/mod-snap.md)) *(niteliksiz/yerel)*: `if (pair_tests >= policy::MAX_SNAP_PAIR_TESTS) {`
 
 ### `MAX_UNDO_BYTES` (`std::size_t{256} * 1024u * 1024u`) — 2 referans
 
-- `nscad/include/nscad/policy.hpp:91` ([policy](../sources/mod-policy.md)) *(niteliksiz/yerel)*: `inline constexpr std::size_t MAX_UNDO_BYTES = std::size_t{256} * 1024u * 1024u;`
+- `nscad/include/nscad/policy.hpp:95` ([policy](../sources/mod-policy.md)) *(niteliksiz/yerel)*: `inline constexpr std::size_t MAX_UNDO_BYTES = std::size_t{256} * 1024u * 1024u;`
 - `nscad/include/nscad/undo_stack.hpp:36` ([undo](../sources/mod-undo.md)) *(niteliksiz/yerel)*: `explicit UndoStack(std::size_t max_bytes = policy::MAX_UNDO_BYTES) noexcept`
 
 ### `MAX_ENTITIES` (`1000000`) — 3 referans
 
 - `nscad/include/nscad/database.hpp:896` ([database](../sources/mod-database.md)) *(niteliksiz/yerel)*: `std::size_t max_entities_{policy::MAX_ENTITIES};`
-- `nscad/include/nscad/policy.hpp:100` ([policy](../sources/mod-policy.md)) *(niteliksiz/yerel)*: `inline constexpr std::size_t MAX_ENTITIES = 1000000;`
-- `nscad/include/nscad/policy.hpp:103` ([policy](../sources/mod-policy.md)) *(niteliksiz/yerel)*: `inline constexpr std::size_t MAX_CONSTRAINTS = MAX_ENTITIES;`
+- `nscad/include/nscad/policy.hpp:104` ([policy](../sources/mod-policy.md)) *(niteliksiz/yerel)*: `inline constexpr std::size_t MAX_ENTITIES = 1000000;`
+- `nscad/include/nscad/policy.hpp:107` ([policy](../sources/mod-policy.md)) *(niteliksiz/yerel)*: `inline constexpr std::size_t MAX_CONSTRAINTS = MAX_ENTITIES;`
 
 ### `MAX_CONSTRAINTS` (`MAX_ENTITIES`) — 3 referans
 
-- `nscad/include/nscad/policy.hpp:103` ([policy](../sources/mod-policy.md)) *(niteliksiz/yerel)*: `inline constexpr std::size_t MAX_CONSTRAINTS = MAX_ENTITIES;`
+- `nscad/include/nscad/policy.hpp:107` ([policy](../sources/mod-policy.md)) *(niteliksiz/yerel)*: `inline constexpr std::size_t MAX_CONSTRAINTS = MAX_ENTITIES;`
 - `nscad/src/constraint/Constraint.cpp:529` ([constraint](../sources/mod-constraint.md)) *(niteliksiz/yerel)*: `if (constraints_.size() >= policy::MAX_CONSTRAINTS) {`
 - `nscad/src/format/Persistence.cpp:935` ([format](../sources/mod-format.md)) *(niteliksiz/yerel)*: `if (cons_val.arr_value().size() > policy::MAX_CONSTRAINTS) {`
 
 ### `MAX_SIMPLE_CHECK_VERTICES` (`4096`) — 2 referans
 
-- `nscad/include/nscad/policy.hpp:115` ([policy](../sources/mod-policy.md)) *(niteliksiz/yerel)*: `inline constexpr std::size_t MAX_SIMPLE_CHECK_VERTICES = 4096;`
+- `nscad/include/nscad/policy.hpp:119` ([policy](../sources/mod-policy.md)) *(niteliksiz/yerel)*: `inline constexpr std::size_t MAX_SIMPLE_CHECK_VERTICES = 4096;`
 - `nscad/src/internal/refint.hpp:129` ([internal](../sources/mod-internal.md)) *(niteliksiz/yerel)*: `if (loop.vertex_count_without_zero_length_edges() > policy::MAX_SIMPLE_CHECK_VERTICES) {`
 
 ### `MAX_SAFE_INTEGRAL` (`9007199254740992.0`) — 10 referans
 
-- `nscad/include/nscad/policy.hpp:142` ([policy](../sources/mod-policy.md)) *(niteliksiz/yerel)*: `inline constexpr double MAX_SAFE_INTEGRAL = 9007199254740992.0;`
-- `nscad/include/nscad/policy.hpp:150` ([policy](../sources/mod-policy.md)) *(niteliksiz/yerel)*: `if (!(r >= -MAX_SAFE_INTEGRAL && r <= MAX_SAFE_INTEGRAL)) return false;`
-- `nscad/include/nscad/policy.hpp:161` ([policy](../sources/mod-policy.md)) *(niteliksiz/yerel)*: `if (!(r >= -MAX_SAFE_INTEGRAL && r <= MAX_SAFE_INTEGRAL)) return false;`
-- `nscad/include/nscad/policy.hpp:174` ([policy](../sources/mod-policy.md)) *(niteliksiz/yerel)*: `(static_cast<double>(SIZE_MAX) < MAX_SAFE_INTEGRAL) ? static_cast<double>(SIZE_MAX)`
-- `nscad/include/nscad/policy.hpp:175` ([policy](../sources/mod-policy.md)) *(niteliksiz/yerel)*: `: MAX_SAFE_INTEGRAL;`
-- `nscad/include/nscad/policy.hpp:177` ([policy](../sources/mod-policy.md)) *(niteliksiz/yerel)*: `static_assert(MAX_SIZE_FROM_DOUBLE >= 0.0 && MAX_SIZE_FROM_DOUBLE <= MAX_SAFE_INTEGRAL,`
+- `nscad/include/nscad/policy.hpp:146` ([policy](../sources/mod-policy.md)) *(niteliksiz/yerel)*: `inline constexpr double MAX_SAFE_INTEGRAL = 9007199254740992.0;`
+- `nscad/include/nscad/policy.hpp:154` ([policy](../sources/mod-policy.md)) *(niteliksiz/yerel)*: `if (!(r >= -MAX_SAFE_INTEGRAL && r <= MAX_SAFE_INTEGRAL)) return false;`
+- `nscad/include/nscad/policy.hpp:165` ([policy](../sources/mod-policy.md)) *(niteliksiz/yerel)*: `if (!(r >= -MAX_SAFE_INTEGRAL && r <= MAX_SAFE_INTEGRAL)) return false;`
+- `nscad/include/nscad/policy.hpp:178` ([policy](../sources/mod-policy.md)) *(niteliksiz/yerel)*: `(static_cast<double>(SIZE_MAX) < MAX_SAFE_INTEGRAL) ? static_cast<double>(SIZE_MAX)`
+- `nscad/include/nscad/policy.hpp:179` ([policy](../sources/mod-policy.md)) *(niteliksiz/yerel)*: `: MAX_SAFE_INTEGRAL;`
+- `nscad/include/nscad/policy.hpp:181` ([policy](../sources/mod-policy.md)) *(niteliksiz/yerel)*: `static_assert(MAX_SIZE_FROM_DOUBLE >= 0.0 && MAX_SIZE_FROM_DOUBLE <= MAX_SAFE_INTEGRAL,`
 - `nscad/src/internal/json_dom.hpp:66` ([internal](../sources/mod-internal.md)) *(niteliksiz/yerel)*: `if (d < -policy::MAX_SAFE_INTEGRAL || d > policy::MAX_SAFE_INTEGRAL) return false;`
 - `nscad/src/internal/json_dom.hpp:175` ([internal](../sources/mod-internal.md)) *(niteliksiz/yerel)*: `if (d < -policy::MAX_SAFE_INTEGRAL || d > policy::MAX_SAFE_INTEGRAL) return false;`
 - `nscad/src/internal/json_dom.hpp:184` ([internal](../sources/mod-internal.md)) *(niteliksiz/yerel)*: `if (d > policy::MAX_SAFE_INTEGRAL) return false;         // above 2^53`
@@ -470,26 +464,26 @@ human_approved: false
 
 ### `MAX_JSON_DEPTH` (`128`) — 3 referans
 
-- `nscad/include/nscad/policy.hpp:206` ([policy](../sources/mod-policy.md)) *(niteliksiz/yerel)*: `inline constexpr std::size_t MAX_JSON_DEPTH = 128;`
+- `nscad/include/nscad/policy.hpp:210` ([policy](../sources/mod-policy.md)) *(niteliksiz/yerel)*: `inline constexpr std::size_t MAX_JSON_DEPTH = 128;`
 - `nscad/src/internal/json_dom.hpp:430` ([internal](../sources/mod-internal.md)) *(niteliksiz/yerel)*: `if (depth_ >= policy::MAX_JSON_DEPTH) {`
 - `nscad/src/internal/json_dom.hpp:443` ([internal](../sources/mod-internal.md)) *(niteliksiz/yerel)*: `if (depth_ >= policy::MAX_JSON_DEPTH) {`
 
 ### `MAX_DOCUMENT_BYTES` (`256ull * 1024ull * 1024ull`) — 4 referans
 
-- `nscad/include/nscad/policy.hpp:209` ([policy](../sources/mod-policy.md)) *(niteliksiz/yerel)*: `inline constexpr std::uint64_t MAX_DOCUMENT_BYTES = 256ull * 1024ull * 1024ull;`
+- `nscad/include/nscad/policy.hpp:213` ([policy](../sources/mod-policy.md)) *(niteliksiz/yerel)*: `inline constexpr std::uint64_t MAX_DOCUMENT_BYTES = 256ull * 1024ull * 1024ull;`
 - `nscad/src/format/Persistence.cpp:381` ([format](../sources/mod-format.md)) *(niteliksiz/yerel)*: `if (static_cast<std::uint64_t>(json.size()) > policy::MAX_DOCUMENT_BYTES) {`
 - `nscad/src/format/Persistence.cpp:1009` ([format](../sources/mod-format.md)) *(niteliksiz/yerel)*: `policy::MAX_DOCUMENT_BYTES, policy::MAX_JSON_VALUES);`
 - `nscad/src/format/Persistence.cpp:1073` ([format](../sources/mod-format.md)) *(niteliksiz/yerel)*: `if (!policy::checked_stream_size(static_cast<long long>(end_pos), policy::MAX_DOCUMENT_BYTES, size)) {`
 
 ### `MAX_JSON_VALUES` (`std::size_t{4} * 1024u * 1024u`) — 3 referans
 
-- `nscad/include/nscad/policy.hpp:214` ([policy](../sources/mod-policy.md)) *(niteliksiz/yerel)*: `inline constexpr std::size_t MAX_JSON_VALUES = std::size_t{4} * 1024u * 1024u;`
+- `nscad/include/nscad/policy.hpp:218` ([policy](../sources/mod-policy.md)) *(niteliksiz/yerel)*: `inline constexpr std::size_t MAX_JSON_VALUES = std::size_t{4} * 1024u * 1024u;`
 - `nscad/src/format/Persistence.cpp:1009` ([format](../sources/mod-format.md)) *(niteliksiz/yerel)*: `policy::MAX_DOCUMENT_BYTES, policy::MAX_JSON_VALUES);`
 - `nscad/src/internal/json_dom.hpp:338` ([internal](../sources/mod-internal.md)) *(niteliksiz/yerel)*: `explicit JsonParser(std::string_view input, std::size_t max_values = policy::MAX_JSON_VALUES)`
 
 ### `MAX_ENTITY_ID` (`(std::uint64_t{1} << 53) - 1`) — 16 referans
 
-- `nscad/include/nscad/policy.hpp:223` ([policy](../sources/mod-policy.md)) *(niteliksiz/yerel)*: `inline constexpr std::uint64_t MAX_ENTITY_ID = (std::uint64_t{1} << 53) - 1;`
+- `nscad/include/nscad/policy.hpp:227` ([policy](../sources/mod-policy.md)) *(niteliksiz/yerel)*: `inline constexpr std::uint64_t MAX_ENTITY_ID = (std::uint64_t{1} << 53) - 1;`
 - `nscad/src/block/Attribute.cpp:30` ([block](../sources/mod-block.md)) *(niteliksiz/yerel)*: `next = (def.id < policy::MAX_ENTITY_ID) ? def.id + 1 : policy::MAX_ENTITY_ID + 1;`
 - `nscad/src/block/Attribute.cpp:37` ([block](../sources/mod-block.md)) *(niteliksiz/yerel)*: `if (next > next_attr_def_id_ && next <= policy::MAX_ENTITY_ID + 1) {`
 - `nscad/src/block/Attribute.cpp:57` ([block](../sources/mod-block.md)) *(niteliksiz/yerel)*: `if (id > policy::MAX_ENTITY_ID) {`
@@ -508,29 +502,29 @@ human_approved: false
 
 ### `MAX_SEMANTIC_KEY_BYTES` (`64`) — 2 referans
 
-- `nscad/include/nscad/policy.hpp:227` ([policy](../sources/mod-policy.md)) *(niteliksiz/yerel)*: `inline constexpr std::size_t MAX_SEMANTIC_KEY_BYTES = 64;`
+- `nscad/include/nscad/policy.hpp:231` ([policy](../sources/mod-policy.md)) *(niteliksiz/yerel)*: `inline constexpr std::size_t MAX_SEMANTIC_KEY_BYTES = 64;`
 - `nscad/src/internal/semantic_check.hpp:18` ([internal](../sources/mod-internal.md)) *(niteliksiz/yerel)*: `if (key.empty() || key.size() > policy::MAX_SEMANTIC_KEY_BYTES) return false;`
 
 ### `MAX_SEMANTIC_TEXT_BYTES` (`4096`) — 2 referans
 
-- `nscad/include/nscad/policy.hpp:228` ([policy](../sources/mod-policy.md)) *(niteliksiz/yerel)*: `inline constexpr std::size_t MAX_SEMANTIC_TEXT_BYTES = 4096;`
+- `nscad/include/nscad/policy.hpp:232` ([policy](../sources/mod-policy.md)) *(niteliksiz/yerel)*: `inline constexpr std::size_t MAX_SEMANTIC_TEXT_BYTES = 4096;`
 - `nscad/src/internal/semantic_check.hpp:33` ([internal](../sources/mod-internal.md)) *(niteliksiz/yerel)*: `if (text.size() > policy::MAX_SEMANTIC_TEXT_BYTES) return false;`
 
 ### `MAX_SEMANTIC_LIST_ITEMS` (`256`) — 3 referans
 
-- `nscad/include/nscad/policy.hpp:229` ([policy](../sources/mod-policy.md)) *(niteliksiz/yerel)*: `inline constexpr std::size_t MAX_SEMANTIC_LIST_ITEMS = 256;`
+- `nscad/include/nscad/policy.hpp:233` ([policy](../sources/mod-policy.md)) *(niteliksiz/yerel)*: `inline constexpr std::size_t MAX_SEMANTIC_LIST_ITEMS = 256;`
 - `nscad/src/internal/semantic_check.hpp:112` ([internal](../sources/mod-internal.md)) *(niteliksiz/yerel)*: `if (field.value.items.size() > policy::MAX_SEMANTIC_LIST_ITEMS) {`
 - `nscad/src/internal/semantic_persistence.hpp:175` ([internal](../sources/mod-internal.md)) *(niteliksiz/yerel)*: `if (raw.arr_value().size() > policy::MAX_SEMANTIC_LIST_ITEMS) {`
 
 ### `MAX_SEMANTIC_FIELDS` (`64`) — 3 referans
 
-- `nscad/include/nscad/policy.hpp:230` ([policy](../sources/mod-policy.md)) *(niteliksiz/yerel)*: `inline constexpr std::size_t MAX_SEMANTIC_FIELDS = 64;`
+- `nscad/include/nscad/policy.hpp:234` ([policy](../sources/mod-policy.md)) *(niteliksiz/yerel)*: `inline constexpr std::size_t MAX_SEMANTIC_FIELDS = 64;`
 - `nscad/src/internal/semantic_check.hpp:108` ([internal](../sources/mod-internal.md)) *(niteliksiz/yerel)*: `if (fields.size() > policy::MAX_SEMANTIC_FIELDS) return KernelError::InvalidSemanticField;`
 - `nscad/src/internal/semantic_persistence.hpp:231` ([internal](../sources/mod-internal.md)) *(niteliksiz/yerel)*: `if (items.size() > policy::MAX_SEMANTIC_FIELDS) return fail_field(err, "fields", "at most 64 fields");`
 
 ### `MAX_SEMANTIC_BYTES` (`8192`) — 9 referans
 
-- `nscad/include/nscad/policy.hpp:231` ([policy](../sources/mod-policy.md)) *(niteliksiz/yerel)*: `inline constexpr std::size_t MAX_SEMANTIC_BYTES = 8192;`
+- `nscad/include/nscad/policy.hpp:235` ([policy](../sources/mod-policy.md)) *(niteliksiz/yerel)*: `inline constexpr std::size_t MAX_SEMANTIC_BYTES = 8192;`
 - `nscad/src/internal/semantic_check.hpp:131` ([internal](../sources/mod-internal.md)) *(niteliksiz/yerel)*: `if (key_cost > policy::MAX_SEMANTIC_BYTES || cost > policy::MAX_SEMANTIC_BYTES - key_cost) {`
 - `nscad/src/internal/semantic_check.hpp:136` ([internal](../sources/mod-internal.md)) *(niteliksiz/yerel)*: `if (cost > policy::MAX_SEMANTIC_BYTES - 8) return KernelError::InvalidSemanticField;`
 - `nscad/src/internal/semantic_check.hpp:140` ([internal](../sources/mod-internal.md)) *(niteliksiz/yerel)*: `if (item_cost > policy::MAX_SEMANTIC_BYTES || cost > policy::MAX_SEMANTIC_BYTES - item_cost) {`

@@ -7,7 +7,7 @@ tags: [index, call-graph, ast, blast-radius]
 authored_by: "build_index.py"
 created: "2026-12-13"
 updated: "2026-12-13"
-source_commit: "e84897a"
+source_commit: "3a57002"
 human_approved: false
 ---
 
@@ -58,7 +58,7 @@ human_approved: false
 | `nscad::kernel::CadEntity::one` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:486` | 5 | 85 | 150 | hayır |
 | `nscad::kernel::distance_to_sq` | [geometry](../sources/mod-geometry.md) | `nscad/src/geometry/Point.cpp:27` | 5 | 85 | 155 | hayır |
 | `nscad::kernel::CadEntity::insert_pt` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:330` | 15 | 82 | 150 | hayır |
-| `nscad::kernel::policy::is_zero` | [policy](../sources/mod-policy.md) | `nscad/include/nscad/policy.hpp:122` | 14 | 82 | 154 | hayır |
+| `nscad::kernel::policy::is_zero` | [policy](../sources/mod-policy.md) | `nscad/include/nscad/policy.hpp:126` | 14 | 82 | 154 | hayır |
 | `nscad::kernel::CadEntity::text_value` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:342` | 6 | 82 | 150 | hayır |
 | `nscad::kernel::validate` | [polygon](../sources/mod-polygon.md) | `nscad/src/polygon/PolygonValidate.cpp:195` | 14 | 81 | 183 | hayır |
 | `nscad::kernel::CadEntity::one` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:486` | 1 | 81 | 149 | hayır |

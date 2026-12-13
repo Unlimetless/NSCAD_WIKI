@@ -7,7 +7,7 @@ tags: [index, symbols, ast]
 authored_by: "build_index.py"
 created: "2026-12-13"
 updated: "2026-12-13"
-source_commit: "e84897a"
+source_commit: "3a57002"
 human_approved: false
 ---
 
@@ -15,7 +15,7 @@ human_approved: false
 
 Üst dizin: [Ana İndeks](../../index.md) | İlgili: [Çağrı Grafiği](call-graph.md), [Envanter](codebase-inventory.md)
 
-> Derleyici: `Apple clang version 21.0.0 (clang-2100.1.1.101)` | Toplam AST tipi: **1969** | Toplam AST fonksiyon/metodu: **5395** (tam makine-okunur katalog: `wiki/_generated/codebase_index.json`).
+> Derleyici: `Apple clang version 21.0.0 (clang-2100.1.1.101)` | Toplam AST tipi: **1975** | Toplam AST fonksiyon/metodu: **5406** (tam makine-okunur katalog: `wiki/_generated/codebase_index.json`).
 
 ## Modül: `block` ([mod-block](../sources/mod-block.md))
 
@@ -475,7 +475,7 @@ human_approved: false
 - `nscad::kernel::rotation` (`Transform2D (double, const Point2D &) noexcept`) — tanım (`nscad/src/geometry/Transform2D.cpp:38`)
 - `nscad::kernel::Transform2D::Transform2D` (`void (double, double, double, double, double, double) noexcept`) — tanım (`nscad/include/nscad/transform2d.hpp:37`)
 - `nscad::kernel::Transform2D::Transform2D` (`void () noexcept`) — tanım (`nscad/include/nscad/transform2d.hpp:30`)
-- `nscad::kernel::Transform2D::operator*=` (`Transform2D &(const Transform2D &) noexcept`) — tanım (`nscad/include/nscad/transform2d.hpp:124`)
+- `nscad::kernel::Transform2D::operator*=` (`Transform2D &(const Transform2D &) noexcept`) — tanım (`nscad/include/nscad/transform2d.hpp:148`)
 - `nscad::kernel::ResolveBudget::try_consume` (`bool (std::size_t) noexcept`) — tanım (`nscad/include/nscad/geometry.hpp:49`)
 - `nscad::kernel::Point2D::operator/=` (`Point2D &(double) noexcept`) — tanım (`nscad/include/nscad/geometry.hpp:313`)
 - `nscad::kernel::Point2D::operator-=` (`Point2D &(const Point2D &) noexcept`) — tanım (`nscad/include/nscad/geometry.hpp:311`)
@@ -520,9 +520,9 @@ human_approved: false
 - `nscad::kernel::Polygon2D::operator[]` (`Point2D &(std::size_t) noexcept`) — tanım (`nscad/include/nscad/geometry.hpp:552`)
 - `nscad::kernel::to_string` (`const char *(KernelError) noexcept`) — tanım (`nscad/include/nscad/geometry.hpp:178`)
 - `nscad::kernel::operator*` (`Point2D (double, const Point2D &) noexcept`) — tanım (`nscad/include/nscad/geometry.hpp:357`)
-- `nscad::kernel::Transform2D::determinant` (`double () const noexcept`) — tanım (`nscad/include/nscad/transform2d.hpp:104`)
-- `nscad::kernel::is_identity` (`bool (double) const noexcept`) — tanım (`nscad/src/geometry/Transform2D.cpp:166`)
-- `nscad::kernel::Transform2D::is_invertible` (`bool (double) const noexcept`) — tanım (`nscad/include/nscad/transform2d.hpp:108`)
+- `nscad::kernel::Transform2D::determinant` (`double () const noexcept`) — tanım (`nscad/include/nscad/transform2d.hpp:107`)
+- `nscad::kernel::is_identity` (`bool (double) const noexcept`) — tanım (`nscad/src/geometry/Transform2D.cpp:167`)
+- `nscad::kernel::Transform2D::is_invertible` (`bool (double) const noexcept`) — tanım (`nscad/include/nscad/transform2d.hpp:114`)
 - *(+93 ek fonksiyon; sorgu için `python3 scripts/query_index.py --symbol ...`)*
 
 ## Modül: `hatch` ([mod-hatch](../sources/mod-hatch.md))
@@ -679,13 +679,13 @@ human_approved: false
 
 ### Fonksiyonlar & Metodlar (İlk 60)
 
-- `nscad::kernel::policy::nearly_equal` (`bool (double, double, double) noexcept`) — tanım (`nscad/include/nscad/policy.hpp:118`)
-- `nscad::kernel::policy::checked_stream_size` (`bool (long long, std::uint64_t, std::size_t &) noexcept`) — tanım (`nscad/include/nscad/policy.hpp:235`)
-- `nscad::kernel::policy::checked_ceil_to_size` (`bool (double, std::size_t &) noexcept`) — tanım (`nscad/include/nscad/policy.hpp:196`)
-- `nscad::kernel::policy::checked_ceil_to_int64` (`bool (double, std::int64_t &) noexcept`) — tanım (`nscad/include/nscad/policy.hpp:158`)
-- `nscad::kernel::policy::checked_floor_to_size` (`bool (double, std::size_t &) noexcept`) — tanım (`nscad/include/nscad/policy.hpp:185`)
-- `nscad::kernel::policy::checked_floor_to_int64` (`bool (double, std::int64_t &) noexcept`) — tanım (`nscad/include/nscad/policy.hpp:147`)
-- `nscad::kernel::policy::is_zero` (`bool (double, double) noexcept`) — tanım (`nscad/include/nscad/policy.hpp:122`)
+- `nscad::kernel::policy::nearly_equal` (`bool (double, double, double) noexcept`) — tanım (`nscad/include/nscad/policy.hpp:122`)
+- `nscad::kernel::policy::checked_stream_size` (`bool (long long, std::uint64_t, std::size_t &) noexcept`) — tanım (`nscad/include/nscad/policy.hpp:239`)
+- `nscad::kernel::policy::checked_ceil_to_size` (`bool (double, std::size_t &) noexcept`) — tanım (`nscad/include/nscad/policy.hpp:200`)
+- `nscad::kernel::policy::checked_ceil_to_int64` (`bool (double, std::int64_t &) noexcept`) — tanım (`nscad/include/nscad/policy.hpp:162`)
+- `nscad::kernel::policy::checked_floor_to_size` (`bool (double, std::size_t &) noexcept`) — tanım (`nscad/include/nscad/policy.hpp:189`)
+- `nscad::kernel::policy::checked_floor_to_int64` (`bool (double, std::int64_t &) noexcept`) — tanım (`nscad/include/nscad/policy.hpp:151`)
+- `nscad::kernel::policy::is_zero` (`bool (double, double) noexcept`) — tanım (`nscad/include/nscad/policy.hpp:126`)
 
 ## Modül: `polygon` ([mod-polygon](../sources/mod-polygon.md))
 
@@ -780,11 +780,11 @@ human_approved: false
 
 ### Fonksiyonlar & Metodlar (İlk 60)
 
-- `nscad::kernel::set_selection` (`bool (SelectionSet) noexcept`) — tanım (`nscad/src/selection/Selection.cpp:751`)
-- `nscad::kernel::copy_selection` (`std::size_t (const Point2D &)`) — tanım (`nscad/src/selection/Selection.cpp:505`)
+- `nscad::kernel::set_selection` (`bool (SelectionSet) noexcept`) — tanım (`nscad/src/selection/Selection.cpp:745`)
+- `nscad::kernel::copy_selection` (`std::size_t (const Point2D &)`) — tanım (`nscad/src/selection/Selection.cpp:500`)
 - `nscad::kernel::move_selection` (`std::size_t (const Point2D &)`) — tanım (`nscad/src/selection/Selection.cpp:153`)
-- `nscad::kernel::remove_selection` (`std::size_t ()`) — tanım (`nscad/src/selection/Selection.cpp:763`)
-- `nscad::kernel::transform_selection` (`std::size_t (const Transform2D &)`) — tanım (`nscad/src/selection/Selection.cpp:619`)
+- `nscad::kernel::remove_selection` (`std::size_t ()`) — tanım (`nscad/src/selection/Selection.cpp:757`)
+- `nscad::kernel::transform_selection` (`std::size_t (const Transform2D &)`) — tanım (`nscad/src/selection/Selection.cpp:614`)
 - `nscad::kernel::select_all` (`void (const CadDatabase &, bool)`) — tanım (`nscad/src/selection/Selection.cpp:74`)
 - `nscad::kernel::select_window` (`void (const CadDatabase &, const Bounds2D &, bool)`) — tanım (`nscad/src/selection/Selection.cpp:88`)
 - `nscad::kernel::select_by_layer` (`void (const CadDatabase &, const std::string &, bool)`) — tanım (`nscad/src/selection/Selection.cpp:124`)
@@ -804,8 +804,8 @@ human_approved: false
 - `nscad::kernel::~SpatialIndex` (`void () noexcept`) — tanım (`nscad/src/selection/SpatialIndex.cpp:53`)
 - `nscad::kernel::operator=` (`SpatialIndex &(SpatialIndex &&) noexcept`) — tanım (`nscad/src/selection/SpatialIndex.cpp:56`)
 - `nscad::kernel::SpatialIndex::operator=` (`SpatialIndex &(const SpatialIndex &)`) — bildirim (`nscad/include/nscad/spatial_index.hpp:28`)
-- `nscad::kernel::loops_from_boundaries` (`KernelError (const CadDatabase &, const CadEntity &, const Point2D &, std::vector<PolygonWithHoles> &)`) — tanım (`nscad/src/selection/Selection.cpp:487`)
-- `nscad::kernel::selection_grips` (`std::vector<GripPoint> () const`) — tanım (`nscad/src/selection/Selection.cpp:799`)
+- `nscad::kernel::loops_from_boundaries` (`KernelError (const CadDatabase &, const CadEntity &, const Point2D &, std::vector<PolygonWithHoles> &)`) — tanım (`nscad/src/selection/Selection.cpp:482`)
+- `nscad::kernel::selection_grips` (`std::vector<GripPoint> () const`) — tanım (`nscad/src/selection/Selection.cpp:793`)
 - `nscad::kernel::ids` (`const std::vector<uint64_t> &() const`) — tanım (`nscad/src/selection/Selection.cpp:67`)
 - `nscad::kernel::SelectionSet::size` (`std::size_t () const noexcept`) — tanım (`nscad/include/nscad/selection.hpp:44`)
 - `nscad::kernel::SelectionSet::empty` (`bool () const noexcept`) — tanım (`nscad/include/nscad/selection.hpp:47`)
@@ -819,14 +819,13 @@ human_approved: false
 - `nscad::kernel::SpatialIndex::size` (`std::size_t () const noexcept`) — tanım (`nscad/include/nscad/spatial_index.hpp:50`)
 - `nscad::kernel::SpatialIndex::empty` (`bool () const noexcept`) — tanım (`nscad/include/nscad/spatial_index.hpp:53`)
 - `nscad::kernel::bounds` (`Bounds2D () const noexcept`) — tanım (`nscad/src/selection/SpatialIndex.cpp:64`)
-- `nscad::kernel::(anon)::finite_matrix` (`bool (const Transform2D &) noexcept`) — tanım (`nscad/src/selection/Selection.cpp:307`)
-- `nscad::kernel::(anon)::value_has_ref` (`bool (const SemanticValue &) noexcept`) — tanım (`nscad/src/selection/Selection.cpp:371`)
-- `nscad::kernel::(anon)::point_in_range` (`bool (const Point2D &) noexcept`) — tanım (`nscad/src/selection/Selection.cpp:312`)
-- `nscad::kernel::(anon)::fields_have_ref` (`bool (const std::vector<SemanticField> &) noexcept`) — tanım (`nscad/src/selection/Selection.cpp:380`)
-- `nscad::kernel::(anon)::remap_copied_ref` (`void (SemanticValue &, const std::unordered_map<uint64_t, uint64_t> &) noexcept`) — tanım (`nscad/src/selection/Selection.cpp:389`)
-- `nscad::kernel::(anon)::geometry_in_range` (`bool (const CadEntity &) noexcept`) — tanım (`nscad/src/selection/Selection.cpp:318`)
-- `nscad::kernel::(anon)::decompose_insert_trs` (`bool (const Transform2D &, double, Point2D &, double &, Point2D &)`) — tanım (`nscad/src/selection/Selection.cpp:407`)
-- `nscad::kernel::(anon)::apply_record_transform` (`KernelError (const CadEntity &, const Transform2D &, CadEntity &)`) — tanım (`nscad/src/selection/Selection.cpp:443`)
+- `nscad::kernel::(anon)::value_has_ref` (`bool (const SemanticValue &) noexcept`) — tanım (`nscad/src/selection/Selection.cpp:366`)
+- `nscad::kernel::(anon)::point_in_range` (`bool (const Point2D &) noexcept`) — tanım (`nscad/src/selection/Selection.cpp:307`)
+- `nscad::kernel::(anon)::fields_have_ref` (`bool (const std::vector<SemanticField> &) noexcept`) — tanım (`nscad/src/selection/Selection.cpp:375`)
+- `nscad::kernel::(anon)::remap_copied_ref` (`void (SemanticValue &, const std::unordered_map<uint64_t, uint64_t> &) noexcept`) — tanım (`nscad/src/selection/Selection.cpp:384`)
+- `nscad::kernel::(anon)::geometry_in_range` (`bool (const CadEntity &) noexcept`) — tanım (`nscad/src/selection/Selection.cpp:313`)
+- `nscad::kernel::(anon)::decompose_insert_trs` (`bool (const Transform2D &, double, Point2D &, double &, Point2D &)`) — tanım (`nscad/src/selection/Selection.cpp:402`)
+- `nscad::kernel::(anon)::apply_record_transform` (`KernelError (const CadEntity &, const Transform2D &, CadEntity &)`) — tanım (`nscad/src/selection/Selection.cpp:438`)
 - `nscad::kernel::(anon)::check_node` (`InvariantResult (const SpatialIndex::Node *, bool, std::size_t, std::unordered_set<uint64_t> &, const std::unordered_map<uint64_t, Bounds2D> &, std::size_t &)`) — tanım (`nscad/src/selection/SpatialIndex.cpp:460`)
 - `nscad::kernel::(anon)::split_node` (`std::unique_ptr<SpatialIndex::Node> (SpatialIndex::Node *)`) — tanım (`nscad/src/selection/SpatialIndex.cpp:71`)
 - `nscad::kernel::(anon)::bounds_equal` (`bool (const Bounds2D &, const Bounds2D &) noexcept`) — tanım (`nscad/src/selection/SpatialIndex.cpp:438`)

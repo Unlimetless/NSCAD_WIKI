@@ -7,13 +7,13 @@ tags: [index, inventory, nscad]
 authored_by: "build_index.py"
 created: "2026-12-13"
 updated: "2026-12-13"
-source_commit: "e84897a"
+source_commit: "3a57002"
 human_approved: false
 ---
 
 # Kod Tabanı Envanteri (`nscad/`)
 
-Üst dizin: [Ana İndeks](../../index.md) | Genel Bakış: [overview.md](../../overview.md) | Commit: `e84897a` (`2026-12-13`)
+Üst dizin: [Ana İndeks](../../index.md) | Genel Bakış: [overview.md](../../overview.md) | Commit: `3a57002` (`2026-12-13`)
 
 ## Özet Metrikler
 
@@ -24,8 +24,8 @@ human_approved: false
 | `src/` (Implementation) | 74 |
 | `tests/` | 232 |
 | `tools/` | 18 |
-| Çekirdek Satır Sayısı (`include` + `src`) | 28517 |
-| Test Satır Sayısı (`tests/`) | 52712 |
+| Çekirdek Satır Sayısı (`include` + `src`) | 28556 |
+| Test Satır Sayısı (`tests/`) | 52819 |
 | Derlenen `.cpp` (`compiled`) | 271 |
 | Yapılandırma dışı `.cpp` (`disabled_by_option`) | 1 |
 | Derleme dışı `.cpp` (`uncompiled`) | 8 |
@@ -41,13 +41,13 @@ human_approved: false
 | `dimension` | [mod-dimension](../sources/mod-dimension.md) | 1 | 1 | 1189 | Hizalı, yarıçap, çap, açısal ve ordinat ölçülendirme geometrisi. |
 | `edit` | [mod-edit](../sources/mod-edit.md) | 1 | 4 | 2259 | `Line`/`Polyline`/`Arc`/`Circle` üzerinde Trim, Extend, Offset, Fillet, Chamfer ve Grip. |
 | `format` | [mod-format](../sources/mod-format.md) | 1 | 3 | 2112 | Akışlı `.nscad` JSON kaydetme/yükleme ve şema doğrulama. |
-| `geometry` | [mod-geometry](../sources/mod-geometry.md) | 2 | 5 | 2077 | `Point2D`, `Bounds2D`, analitik geometri yardımcıları, `KernelError` ve `Transform2D`. |
+| `geometry` | [mod-geometry](../sources/mod-geometry.md) | 2 | 5 | 2118 | `Point2D`, `Bounds2D`, analitik geometri yardımcıları, `KernelError` ve `Transform2D`. |
 | `hatch` | [mod-hatch](../sources/mod-hatch.md) | 1 | 2 | 719 | Tarama sınır döngüleri ve tarama çizgisi (scanline) dolgu üretimi. |
 | `internal` | [mod-internal](../sources/mod-internal.md) | 0 | 24 | 3263 | Shewchuk `exact_orient`/`exact_crossing`, ölçekli toleranslar, `angle_reduce` ve iç yardımcılar. |
 | `math` | [mod-math](../sources/mod-math.md) | 1 | 7 | 1188 | Platformdan bağımsız, `<= 1 ULP` deterministik trigonometri ve `hypot` motoru. |
-| `policy` | [mod-policy](../sources/mod-policy.md) | 2 | 0 | 292 | Merkezi sayısal tolerans sözleşmesi (`policy.hpp`) ve `kernel.h` şemsiye başlığı. |
+| `policy` | [mod-policy](../sources/mod-policy.md) | 2 | 0 | 296 | Merkezi sayısal tolerans sözleşmesi (`policy.hpp`) ve `kernel.h` şemsiye başlığı. |
 | `polygon` | [mod-polygon](../sources/mod-polygon.md) | 5 | 8 | 3441 | `Polygon2D` ölçüm/doğrulama, tek/çoklu halka offset, kesme, `Region` ve `Simplify`. |
-| `selection` | [mod-selection](../sources/mod-selection.md) | 2 | 2 | 1558 | Seçim kümeleri, toplu dönüşümler ve Guttman kuadratik R-Tree indeksi. |
+| `selection` | [mod-selection](../sources/mod-selection.md) | 2 | 2 | 1552 | Seçim kümeleri, toplu dönüşümler ve Guttman kuadratik R-Tree indeksi. |
 | `snap` | [mod-snap](../sources/mod-snap.md) | 1 | 1 | 848 | Nesne yakalama (`SnapEngine`), dik/polar/grid ve kesişim çift limiti. |
 | `tables` | [mod-tables](../sources/mod-tables.md) | 1 | 1 | 302 | Çizgi tipleri, metin stilleri ve ölçülendirme stilleri sembol tabloları. |
 | `text` | [mod-text](../sources/mod-text.md) | 2 | 2 | 285 | Ok/çizgi/not (`Leader`) ve çok satırlı metin sarmalama (`MText`). |
@@ -85,7 +85,7 @@ human_approved: false
 | [text](../sources/mod-text.md) | `nscad/include/nscad/mtext.hpp` | `n/a` | 27 | `444ca212dea6137717248e4e445bf65c877b37facaa0901be440edbca1d52f3c` |
 | [polygon](../sources/mod-polygon.md) | `nscad/include/nscad/offset_rings.hpp` | `n/a` | 74 | `bbafe8bb84411d962418a63d229be2e25ba49f1060cd58b974b4463a7d1deca2` |
 | [format](../sources/mod-format.md) | `nscad/include/nscad/persistence.hpp` | `n/a` | 151 | `dd291e56ef95f4ea712fe02bfc8559730053da665f558824cf60624bf6df4a11` |
-| [policy](../sources/mod-policy.md) | `nscad/include/nscad/policy.hpp` | `n/a` | 246 | `2555f96606c23bf49237686d79bb64bd8d70e8d5132edfe21f871cbd25249683` |
+| [policy](../sources/mod-policy.md) | `nscad/include/nscad/policy.hpp` | `n/a` | 250 | `19be26ba9f9828f81f01e4efb18afbda892f3b22320ea69b8f352b696077c7a9` |
 | [boolean](../sources/mod-boolean.md) | `nscad/include/nscad/polygon_boolean.hpp` | `n/a` | 89 | `1a7bb1d99c8ef45f7bf6696b1bcf945b1b082522523f7c11726deb61ec6adc4c` |
 | [polygon](../sources/mod-polygon.md) | `nscad/include/nscad/polygon_offset.hpp` | `n/a` | 63 | `d4748e921be5dac406c654bc8438d5e9708ba01bd2aa8bcebf1d2732a991836b` |
 | [polygon](../sources/mod-polygon.md) | `nscad/include/nscad/polygon_slice.hpp` | `n/a` | 15 | `c43eacdbc07e5ba7a258c63a86afeb9cd1601203b86b379609fa1b678354cd2d` |
@@ -97,7 +97,7 @@ human_approved: false
 | [selection](../sources/mod-selection.md) | `nscad/include/nscad/spatial_index.hpp` | `n/a` | 83 | `ba8216e1da0648e749084ac9b8a64ccac2c3544533e35730bc8bd31464fc3bb2` |
 | [tables](../sources/mod-tables.md) | `nscad/include/nscad/styles.hpp` | `n/a` | 35 | `6d2e6fd7d0bd205180c45e3a1e746caeaf4c51187cec7e5155858b6f92db114b` |
 | [undo](../sources/mod-undo.md) | `nscad/include/nscad/transaction.hpp` | `n/a` | 125 | `40f5de80a5427bfca1a3e7456df6a41f8345869a98f9ca7c5285c94f8f941672` |
-| [geometry](../sources/mod-geometry.md) | `nscad/include/nscad/transform2d.hpp` | `n/a` | 160 | `3d79dd107aadc9643a086ef3d99ff933f7e7817e3218817f9670303a6aef39e9` |
+| [geometry](../sources/mod-geometry.md) | `nscad/include/nscad/transform2d.hpp` | `n/a` | 189 | `5c5371aea2f1e279625942e0ff8debbac3f9691669830aed5ac6840c3e890eb3` |
 | [undo](../sources/mod-undo.md) | `nscad/include/nscad/undo_stack.hpp` | `n/a` | 227 | `0d8ad5d815b7ebf7f575a06b0094ae718df3ccbe1c48c4af44477cdc73d378a4` |
 | [block](../sources/mod-block.md) | `nscad/src/block/Attribute.cpp` | `compiled` | 240 | `fda6ea63160f303fd6219269bd378f97519f753664ce402e8fee72ed15ea3e28` |
 | [block](../sources/mod-block.md) | `nscad/src/block/BlockApi.cpp` | `compiled` | 410 | `a1847b8e19447ab48f96df4b2d80977cffed7ef6f4af4713fe674cb66111b601` |
@@ -123,7 +123,7 @@ human_approved: false
 | [geometry](../sources/mod-geometry.md) | `nscad/src/geometry/Entity.cpp` | `compiled` | 310 | `7c12509a737d774e168ae4a2540bd1f08156c2fa7be8e99db6176e00cc500295` |
 | [geometry](../sources/mod-geometry.md) | `nscad/src/geometry/Geometry.cpp` | `compiled` | 686 | `31bf7ee2f0223d6516123c2c31a9009afea28945ea6c4d78b73853903bbfb6a0` |
 | [geometry](../sources/mod-geometry.md) | `nscad/src/geometry/Point.cpp` | `compiled` | 33 | `1c8359cd8fb7f07bff3c8d4de12e882ade9a4d731f0373b1b0fdac6f0d646845` |
-| [geometry](../sources/mod-geometry.md) | `nscad/src/geometry/Transform2D.cpp` | `compiled` | 216 | `1985bb2ec14a275dcc5c3b72582229b1a51a6f96dff53eb49655576ff8d7304d` |
+| [geometry](../sources/mod-geometry.md) | `nscad/src/geometry/Transform2D.cpp` | `compiled` | 228 | `7be1b6718c42bbae859871a2ca5f823753d978daf9c72048e9218939f97858aa` |
 | [hatch](../sources/mod-hatch.md) | `nscad/src/hatch/HatchEngine.cpp` | `compiled` | 411 | `b529a2e3e3dd46de5b353ca04061f106de872f4db75e47f8aad4840dbe8a1894` |
 | [hatch](../sources/mod-hatch.md) | `nscad/src/hatch/HatchLoops.cpp` | `compiled` | 144 | `94dbd81b56684662cd01669317f767b0263a606a00953623de44b55d5c2b69a3` |
 | [internal](../sources/mod-internal.md) | `nscad/src/internal/angle_reduce.hpp` | `n/a` | 57 | `c7a266fec84bd113766fe5e124d5dfd18ab9d77ba0e0915b5e37e3001173b67e` |
@@ -165,7 +165,7 @@ human_approved: false
 | [polygon](../sources/mod-polygon.md) | `nscad/src/polygon/PolygonValidate.cpp` | `compiled` | 254 | `9fc48e54c0ad5b412a55d07676a54f0a81fa8e4b08ff4d5b1fe2e40e612b9595` |
 | [polygon](../sources/mod-polygon.md) | `nscad/src/polygon/Region.cpp` | `compiled` | 240 | `251d0cebaac80d02bb708b0e5e688270e75750999f1332dc7df7292be5991ba3` |
 | [polygon](../sources/mod-polygon.md) | `nscad/src/polygon/Simplify.cpp` | `compiled` | 187 | `61db180208f42d027fd440ebf0cf6a09368c09da1d7ebf3d3392312ef687c8ba` |
-| [selection](../sources/mod-selection.md) | `nscad/src/selection/Selection.cpp` | `compiled` | 808 | `26313e5d314ab05b9ebd61f202ca6d01b00467f0735f50a45f42181efec5ed88` |
+| [selection](../sources/mod-selection.md) | `nscad/src/selection/Selection.cpp` | `compiled` | 802 | `793a04b92cf58e9ecb18d871e757cc98ccbb5ceae362b65c9b28c50844b4107f` |
 | [selection](../sources/mod-selection.md) | `nscad/src/selection/SpatialIndex.cpp` | `compiled` | 586 | `a34b0c65f5318a779ebc2b2d56f53fd6be4163d41e539b46493e599efe11179b` |
 | [snap](../sources/mod-snap.md) | `nscad/src/snap/SnapEngine.cpp` | `compiled` | 697 | `d04e0b48015690279ebe1c12ee95ec1a1a75cc82ecc0ce744f447142e806026f` |
 | [tables](../sources/mod-tables.md) | `nscad/src/tables/StyleTables.cpp` | `compiled` | 267 | `fc0a1942652c81a40444d451991d03ad04510c50cdcf2e50626b1a6c4bdd9859` |

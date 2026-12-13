@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "source_commit": "e84897a",
+  "source_commit": "3a57002",
   "vertical_units": [
     {
       "id": "policy",
@@ -47,7 +47,7 @@
       "id": "transform2d",
       "archive_dir": "audits/transform2d",
       "card": "wiki/sources/mod-geometry.md",
-      "status": "PENDING",
+      "status": "AUDITED (3a57002)",
       "focus": "2D affine Transform2D matrix operations, determinant/invertibility, composition, and inverse.",
       "files": [
         "nscad/include/nscad/transform2d.hpp",
