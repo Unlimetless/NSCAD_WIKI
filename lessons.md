@@ -27,6 +27,29 @@ Distilled, verified engineering lessons for NSCAD kernel audits and fixes. Two r
 - Every Source Evidence link must resolve (`[broken-links]`), and every `nscad/<path>:<line>` reference must be in range in the working tree (`[invalid-source-ref]`). nscad line numbers below are those of `nscad/` commit `e84897a`. Historical lines of earlier commits are cited only through the linked audit or plan files.
 - ACT-* IDs are backlog IDs from [backlog.md](actions/backlog.md). The numbering of the action table at the end of a verdict.md is local and differs (see LES-POLICY-013).
 - Record format: one H3 per record, `<ID> - <title>`, then fields Category, Anti-Pattern, Verified Rule, Source Evidence, Applies To. Applies To names unit IDs from [units.json](audits/units.json).
+- `## Kernel Design Tree` is a compact, living contract map of cross-unit invariants grounded in `LES-*` records below; Phase 5 updates or revises a branch only when a closed unit adds or supersedes a cross-unit kernel contract.
+
+## Kernel Design Tree
+
+Living architectural contracts for the NSCAD CAD kernel. Each branch states an active cross-unit invariant grounded in verified `LES-*` records below; a later unit may revise a branch when proven by a newer `LES-*` record.
+
+- **1. Numeric & Tolerance Foundation (`policy`, `math`)**
+  - **1.1 Dimensioned Tolerances:** Every tolerance carries an explicit physical dimension (`m`, `m^2`, `rad`, or dimensionless); never compare area or length-squared against a linear epsilon (`LES-POLICY-005`).
+  - **1.2 Scale-Relative Singularity & Envelope Proof:** Dimensionless singularity thresholds scale with linear magnitude squared (e.g. `abs(det) > DET_EPS * scale * scale`); absolute epsilons must be proved at `MAX_COORDINATE` with non-degenerate inputs (`LES-POLICY-010`, `LES-GEOMETRY-001`).
+  - **1.3 Single Predicate & Boundary Convention:** Pick inclusive/exclusive boundary once and derive sibling predicates from one shared helper; never silently override a requested error bound with a hidden floor or cap (`LES-POLICY-004`, `LES-POLICY-006`).
+  - **1.4 Deterministic Trig & Reduction:** Reduce large angles with high-precision `(hi, lo)` remainder pairs, never rounded `fmod(2*pi)`; list every surviving `libm` call as a determinism exception (`LES-MATH-001`, `LES-MATH-002`, `LES-MATH-009`).
+- **2. Failure, Invalid-Input & Non-Finite Channels (`exact-predicates`, `transform2d`)**
+  - **2.1 NaN / Inf Rejection First:** Public gates, ordered equality, matrix equality (`nearly_equals`), and `inverse` reject non-finite inputs (`NaN`, `Inf`) before any numeric comparison or division (`LES-MATH-004`, `LES-INTERNAL-001`, `LES-GEOMETRY-002`, `LES-GEOMETRY-003`).
+  - **2.2 Explicit Failure Signals (No Silent Fallback):** Misuse and degenerate-input paths return `quiet_NaN` (or empty `Bounds2D` when any mapped corner is non-finite) rather than arbitrary finite sentinels or silent mode flips (`LES-INTERNAL-002`, `LES-GEOMETRY-004`).
+  - **2.3 Preconditions & Checked Conversions:** Every caller of a checked conversion defines its failure behavior; document and debug-assert preconditions instead of widening narrow integer return codes (`LES-POLICY-009`, `LES-INTERNAL-003`).
+- **3. Sibling API Consistency & Zero-Debt Evolution (All Kernel Units)**
+  - **3.1 Sibling Agreement:** Sibling methods on the same type (`validate`, `is_invertible`, `inverse`, `nearly_equals`, `is_identity`) must agree on every valid, boundary, singular, and non-finite input (`LES-POLICY-004`, `LES-GEOMETRY-002`, `LES-GEOMETRY-003`).
+  - **3.2 Whole-Surface Sweeps:** When fixing a predicate or composition pattern, sweep every copy/callsite at once and rewrite tests that pin wrong behavior in the same step (`LES-POLICY-011`, `LES-POLICY-012`, `LES-MATH-003`).
+- **4. Upcoming Kernel Layers (populated as units `#5`..`#44` close)**
+  - **4.1 Primitive & Curve Geometry** (`#5`..`#7`: curves, arcs, polyline, bounds) -- pending
+  - **4.2 Polygon, Offset & Boolean Topology** (`#8`..`#12`) -- pending
+  - **4.3 Editing, Snap, Selection & Constraints** (`#13`..`#23`) -- pending
+  - **4.4 Document, Annotations, Blocks, Spatial Index & Persistence** (`#24`..`#44`) -- pending
 
 ## Summary
 
