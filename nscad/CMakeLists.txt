@@ -667,6 +667,7 @@ if(NSCAD_BUILD_TESTS)
         tests/test_math_migration_edit.cpp
         tests/test_math_migration_boolean.cpp
         tests/test_determinism_audit.cpp
+        tests/internal/exact_predicates.cpp
     )
 
     add_executable(kernel_tests

@@ -10,9 +10,11 @@
 #include "exact_orient.hpp"
 #include "nscad/geometry.hpp"
 #include <algorithm>
+#include <cassert>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <limits>
 #include <vector>
 
 namespace nscad::kernel::detail::exact {
@@ -234,8 +236,14 @@ inline ExactTerm sub_term(ExactTerm a, ExactTerm b) {
 }
 
 // Computes num / den rounded once to nearest-even IEEE-754 double.
-// Caller guarantees !den.mag.limbs.empty().
+// Precondition: !den.mag.limbs.empty(). An empty denominator is misuse:
+// debug builds assert, then every build returns quiet_NaN (not 4.0).
+// An empty numerator with a non-empty denominator returns +0.
 inline double div_term_to_double(const ExactTerm& num, const ExactTerm& den) {
+    assert(!den.mag.limbs.empty());
+    if (den.mag.limbs.empty()) {
+        return std::numeric_limits<double>::quiet_NaN();
+    }
     if (num.mag.limbs.empty()) {
         return 0.0;
     }

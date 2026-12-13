@@ -111,3 +111,7 @@ Shewchuk `exact_orient`/`exact_crossing`, ölçekli toleranslar, `angle_reduce` 
 ## Sentez
 
 *(Henüz elle sentez notu eklenmedi.)*
+
+## Onaylı Denetimler
+
+- `9b40265` (Faz 1 + Faz 2): [internal.md](../../audits/exact-predicates/9b40265/internal.md) | [research.md](../../audits/exact-predicates/9b40265/research.md) | [reproduce.md](../../audits/exact-predicates/9b40265/reproduce.md) | [verify.md](../../audits/exact-predicates/9b40265/verify.md) | [verdict.md](../../audits/exact-predicates/9b40265/verdict.md)

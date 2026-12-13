@@ -3,7 +3,9 @@
 // orient_sign(a, b, c) is the exact sign of (b - a) x (c - a) for finite
 // doubles whose partial products neither overflow nor underflow: every
 // coordinate within MAX_COORDINATE and every nonzero coordinate at least
-// 2^-400 in magnitude (exact_range_ok; callers check it first). A floating filter with Shewchuk's ccwerrboundA decides
+// 2^-400 in magnitude. Precondition: exact_range_ok on a, b, and c.
+// Debug builds assert that. The return is only -1, 0, or +1.
+// A floating filter with Shewchuk's ccwerrboundA decides
 // most calls; otherwise the differences are split exactly (two_diff),
 // every partial product is split exactly (fma), and the sixteen terms are
 // summed into a nonoverlapping expansion whose largest component carries
@@ -15,6 +17,7 @@
 
 #include "nscad/geometry.hpp"
 #include "nscad/policy.hpp"
+#include <cassert>
 #include <cmath>
 #include <cstddef>
 #include <limits>
@@ -53,7 +56,20 @@ inline std::size_t grow(double* e, std::size_t n, double b) noexcept {
     return m;
 }
 
+[[nodiscard]] inline bool exact_range_ok(const Point2D& p) noexcept {
+    const double tiny = std::ldexp(1.0, -400);
+    const auto ok = [tiny](double v) {
+        const double a = std::abs(v);
+        return std::isfinite(v) && a <= policy::MAX_COORDINATE && (std::fpclassify(v) == FP_ZERO || a >= tiny);
+    };
+    return ok(p.x) && ok(p.y);
+}
+
+// Precondition: exact_range_ok(a), exact_range_ok(b), and exact_range_ok(c).
+// Debug builds assert it. There is no non-finite sentinel; the return is
+// only -1, 0, or +1. A release build (NDEBUG) does not check.
 [[nodiscard]] inline int orient_sign(const Point2D& a, const Point2D& b, const Point2D& c) noexcept {
+    assert(exact_range_ok(a) && exact_range_ok(b) && exact_range_ok(c));
     const double eps = std::numeric_limits<double>::epsilon() / 2.0;
     const double det_left = (b.x - a.x) * (c.y - a.y);
     const double det_right = (b.y - a.y) * (c.x - a.x);
@@ -93,20 +109,17 @@ inline std::size_t grow(double* e, std::size_t n, double b) noexcept {
     return 0;
 }
 
-[[nodiscard]] inline bool exact_range_ok(const Point2D& p) noexcept {
-    const double tiny = std::ldexp(1.0, -400);
-    const auto ok = [tiny](double v) {
-        const double a = std::abs(v);
-        return std::isfinite(v) && a <= policy::MAX_COORDINATE && (std::fpclassify(v) == FP_ZERO || a >= tiny);
-    };
-    return ok(p.x) && ok(p.y);
-}
-
-// Bitwise-value equality of two doubles without -Wfloat-equal.
+// Ordered equality, not a bitwise compare. +0 equals -0. +Inf equals +Inf
+// and -Inf equals -Inf. NaN is equal to no value, including another NaN.
+// operator== is not used, so -Wfloat-equal stays quiet.
 [[nodiscard]] inline bool same_value(double a, double b) noexcept {
+    if (std::isnan(a) || std::isnan(b)) {
+        return false;
+    }
     return !(a < b) && !(b < a);
 }
 
+// A NaN in either coordinate is not the same point.
 [[nodiscard]] inline bool same_point(const Point2D& a, const Point2D& b) noexcept {
     return same_value(a.x, b.x) && same_value(a.y, b.y);
 }

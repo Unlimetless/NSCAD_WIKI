@@ -10,6 +10,7 @@
 #include "nscad/policy.hpp"
 #include <algorithm>
 #include <cmath>
+#include <limits>
 
 namespace nscad::kernel::detail {
 
@@ -40,7 +41,17 @@ namespace nscad::kernel::detail {
 
 // On an arc of radius r an angle is a distance once multiplied by
 // r: two directions closer than this name the same point on the arc.
+// Both signed zeros are a point and return +Inf. A negative, NaN, or
+// infinite r is not a radius and returns quiet_NaN, not ANGLE_ABS.
+// Any positive finite r, including a denormal and a value above
+// MAX_COORDINATE, keeps max(ANGLE_ABS, GEOMETRIC_EPS / r).
 [[nodiscard]] inline double arc_angle_tol(double r) noexcept {
+    if (std::fpclassify(r) == FP_ZERO) {
+        return std::numeric_limits<double>::infinity();
+    }
+    if (!(r > 0.0) || !std::isfinite(r)) {
+        return std::numeric_limits<double>::quiet_NaN();
+    }
     return std::max(policy::ANGLE_ABS, policy::GEOMETRIC_EPS / r);
 }
 
