@@ -13,9 +13,16 @@ Usage:
 
 Phases:
   pre-p1   unit exists, verify_audit_units passes, clean git tree, index fresh, lessons.md ASCII
-  post-p1  audit dir has internal.md/research.md/reproduce.md, ASCII, valid nscad refs, no binaries
-  post-p2  audit dir has verify.md/verdict.md, verdict tokens, Action Items table, valid nscad refs
-  post-p3  plan.md + plan-review.md (VERDICT: PASS), permitted files, ACT ids in backlog, links
+  post-p1  audit dir has internal.md/research.md/reproduce.md, ASCII, valid nscad refs, no binaries,
+           evidence/ sets complete, internal.md claim blocks tagged (AGENTS.md Section 9),
+           reproduce.md lists every evidence set, probe re-run reproduces every output body
+  post-p2  audit dir has verify.md/verdict.md, verdict tokens, Action Items table, valid nscad refs,
+           verify.md/verdict.md evidence tags, action items not from INSUFFICIENT_EVIDENCE items,
+           verifier drivers differ from the internal auditor's, probe re-run reproduces every body
+  post-p3  plan-vN.md + plan-review-vN.md (N <= 2, last review VERDICT: PASS, PLAN-SHA256 binding),
+           permitted files, ACT ids in backlog, PROPOSED:ACT- placement, links, plan and review
+           evidence tags, new tests RED on base with Q5 code equal to the red-run overlay
+           (--plan-file without --plan-dir: archived plan, structure checks only)
   pre-p4   approved plan exists and nscad/ is clean
   post-p4  changed files within the plan, ASCII, diff --check, optional fresh Release build + ctest
   post-p5  lint_wiki --strict, verify_audit_units, commits aligned, unit AUDITED, lessons ASCII
@@ -34,6 +41,11 @@ import sys
 from pathlib import Path
 from typing import Any
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import evidence_check as evc  # noqa: E402
+import nscad_wiki_lib as lib  # noqa: E402
+
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 NSCAD_DIR = ROOT_DIR / "nscad"
@@ -50,7 +62,7 @@ PHASES = ("pre-p1", "post-p1", "post-p2", "post-p3", "pre-p4", "post-p4", "post-
 NSCAD_REF_RE = re.compile(
     r"(?<![A-Za-z0-9_./-])nscad/([A-Za-z0-9_./-]+\.(?:hpp|h|cpp|c|cc|txt|md|cmake|sh)):(\d+)(?:-(\d+))?\b"
 )
-ACT_ID_RE = re.compile(r"ACT-[A-Z0-9-]+-\d+")
+ACT_ID_RE = lib.ACT_ID_RE
 PLAN_STATUS_RE = re.compile(r"Plan Status:\W*(DRAFT|APPROVED|COMPLETED)\b")
 VERDICT_TOKEN_RE = re.compile(r"\b(VERIFIED|CONTRADICTED|INSUFFICIENT_EVIDENCE)\b")
 PERMITTED_BULLET_RE = re.compile(r"^\s*(?:[-*]|\d+\.)\s+" + BT + r"(nscad/[^" + BT + r"\s]+)" + BT)
@@ -383,6 +395,39 @@ def gate_post_p1(rep: Report, a: argparse.Namespace) -> None:
                 found.append(f"{f.relative_to(adir).as_posix()} ({BINARY_MAGICS[magic]})")
     rep.add("no compiled binaries in audit dir", not found, summarize(found) if found else "none")
 
+    ctx = audit_ctx(adir, a.unit_id)
+    sets = check_evidence_sets(rep, ctx)
+    probs = evc.manifest_problems(ctx, sets, adir / "reproduce.md")
+    rep.add("reproduce.md lists every evidence set", not probs,
+            summarize(probs, 40) if probs else f"{len(sets)} set(s) listed")
+    if (adir / "internal.md").is_file():
+        _, probs, claims = evc.check_internal(ctx, read_text(adir / "internal.md"))
+        rep.add("internal.md claim blocks carry valid evidence tags", not probs,
+                summarize(probs, 40) if probs else f"{claims} claim block(s) ok")
+    check_rerun(rep, ctx, sets)
+
+
+def audit_ctx(adir: Path, unit_id: str) -> evc.Ctx:
+    return evc.Ctx(ROOT_DIR, adir, base_commit=head_nscad_commit(),
+                   prefixes=(str(adir), f"/tmp/nscad-audit/{unit_id}"))
+
+
+def check_evidence_sets(rep: Report, ctx: evc.Ctx) -> list[evc.EvSet]:
+    ev = ctx.report_dir / "evidence"
+    if not rep.add("evidence/ folder exists", ev.is_dir(), str(ev)):
+        return []
+    sets, probs = evc.evidence_sets(ctx)
+    rep.add("evidence sets complete, headers name nscad HEAD, sources match sha256", not probs,
+            summarize(probs, 40) if probs else f"{len(sets)} set(s) ok")
+    return sets
+
+
+def check_rerun(rep: Report, ctx: evc.Ctx, sets: list[evc.EvSet]) -> None:
+    probes = [s for s in sets if s.kind == "probe"]
+    probs = evc.rerun_probe_problems(ctx, probes)
+    rep.add("run_probe.py re-run reproduces every evidence output body", not probs,
+            summarize(probs, 40) if probs else f"{len(probes)} probe(s) byte-identical")
+
 
 def gate_post_p2(rep: Report, a: argparse.Namespace) -> None:
     adir = resolve_arg_path(a.audit_dir) if a.audit_dir else Path("/tmp/nscad-audit") / a.unit_id
@@ -409,32 +454,46 @@ def gate_post_p2(rep: Report, a: argparse.Namespace) -> None:
         rep.add("verdict.md Action Items table", False, "verdict.md missing")
     check_refs(rep, "nscad refs in verify.md and verdict.md resolve", [verify, verdict])
 
+    ctx = audit_ctx(adir, a.unit_id)
+    sets = check_evidence_sets(rep, ctx)
+    reports: dict[str, list[evc.Tag]] = {}
+    for name, fn in (("internal.md", evc.check_internal), ("verify.md", evc.check_verify),
+                     ("verdict.md", evc.check_verdict)):
+        f = adir / name
+        if not f.is_file():
+            continue
+        tags, probs, claims = fn(ctx, read_text(f))
+        reports[name] = tags
+        if name != "internal.md":
+            rep.add(f"{name} claims carry valid evidence tags", not probs,
+                    summarize(probs, 40) if probs else f"{claims} claim(s) ok")
+    if "internal.md" in reports and "verify.md" in reports:
+        probs = evc.independence_problems(ctx, reports["internal.md"], reports["verify.md"])
+        rep.add("verifier probe drivers differ from the internal auditor's", not probs,
+                summarize(probs, 40) if probs else "no shared driver sha256")
+    check_rerun(rep, ctx, sets)
+
 
 def gate_post_p3(rep: Report, a: argparse.Namespace) -> None:
     plan_dir = resolve_arg_path(a.plan_dir) if a.plan_dir else Path("/tmp/nscad-plan") / a.unit_id
-    if a.plan_file:
+    archived = bool(a.plan_file and not a.plan_dir)
+    review: Path | None = None
+    versions: list[tuple[int, Path, Path]] = []
+    if archived:
         plan = resolve_arg_path(a.plan_file)
+        rep.add("plan file exists and is non-empty", is_nonempty(plan), str(plan))
+        check_ascii_files(rep, "plan file is pure ASCII", [plan] if plan.is_file() else [])
+        rep.add("plan versions and review binding", True, "skipped (--plan-file without --plan-dir, archived plan)")
     else:
-        plan = plan_dir / "plan.md"
-    need_review = not (a.plan_file and not a.plan_dir)
-    review = plan_dir / "plan-review.md"
-
-    rep.add("plan file exists and is non-empty", is_nonempty(plan), str(plan))
-    if need_review:
-        rep.add("plan-review.md exists and is non-empty", is_nonempty(review), str(review))
-    to_check = [p for p in ([plan] + ([review] if need_review else [])) if p.is_file()]
-    check_ascii_files(rep, "plan files are pure ASCII", to_check)
-
-    if need_review and review.is_file():
-        first = ""
-        for ln in read_text(review).splitlines():
-            if ln.strip():
-                first = ln.strip()
-                break
-        rep.add("plan-review.md starts with VERDICT: PASS", first.startswith("VERDICT: PASS"),
-                f"first line: {first[:80]!r}")
-    elif not need_review:
-        rep.add("plan-review.md check", True, "skipped (--plan-file without --plan-dir, archived plan)")
+        versions, vprobs = evc.plan_versions(plan_dir)
+        rep.add("plan-vN.md / plan-review-vN.md versions, verdicts and PLAN-SHA256 binding", not vprobs,
+                summarize(vprobs) if vprobs else f"{len(versions)} version(s), plan-v{len(versions)}.md PASS")
+        if not versions:
+            return
+        _, plan, review = versions[-1]
+        rep.add("latest plan and review are non-empty", is_nonempty(plan) and is_nonempty(review),
+                f"{plan.name}, {review.name}")
+        check_ascii_files(rep, "plan and review files are pure ASCII", [p for v in versions for p in v[1:]])
 
     if not plan.is_file():
         return
@@ -454,9 +513,26 @@ def gate_post_p3(rep: Report, a: argparse.Namespace) -> None:
     rep.add("ACT ids exist in actions/backlog.md", bool(ids) and not missing,
             f"{len(ids)} id(s) all in backlog" if ids and not missing
             else ("no ACT id found in plan" if not ids else "not in backlog: " + summarize(missing)))
+    probs = evc.proposed_problems(text, plan.name)
+    rep.add("PROPOSED:ACT- ids only in Included? = No rows or Proposed Backlog Additions", not probs,
+            summarize(probs) if probs else f"{len(lib.PROPOSED_ACT_RE.findall(text))} proposed id(s) ok")
     probs, n = link_problems(text, plan.name)
     rep.add("relative links resolve from actions/", not probs,
             summarize(probs) if probs else f"{n} link(s) ok")
+    if archived or review is None:
+        return
+
+    check_refs(rep, "nscad refs in plan and review resolve", [plan, review])
+    ctx = evc.Ctx(ROOT_DIR, plan_dir, base_commit=head_nscad_commit(),
+                  prefixes=(str(plan_dir), f"/tmp/nscad-plan/{a.unit_id}"))
+    sets = check_evidence_sets(rep, ctx)
+    _, probs, claims = evc.check_plan(ctx, text, plan.name)
+    rep.add(f"{plan.name} Q1-Q3 evidence tags, new tests RED on base, Q5 code equals red-run overlay", not probs,
+            summarize(probs, 40) if probs else f"{claims} claim block(s) ok, {len(evc.new_test_names(text))} new test(s) ok")
+    _, probs, claims = evc.check_review(ctx, read_text(review), review.name)
+    rep.add(f"{review.name} findings carry valid evidence tags", not probs,
+            summarize(probs, 40) if probs else f"{claims} finding block(s) ok")
+    check_rerun(rep, ctx, sets)
 
 
 def resolve_plan_file(a: argparse.Namespace) -> Path:
@@ -586,7 +662,9 @@ def main() -> int:
     parser.add_argument("unit_id", help="Audit unit id from audits/units.json")
     parser.add_argument("--audit-dir", metavar="DIR", help="Audit directory (default /tmp/nscad-audit/<unit_id>)")
     parser.add_argument("--plan-dir", metavar="DIR", help="Plan directory (default /tmp/nscad-plan/<unit_id>)")
-    parser.add_argument("--plan-file", metavar="FILE", help="Plan file (default actions/plan-<unit_id>.md or <plan-dir>/plan.md)")
+    parser.add_argument("--plan-file", metavar="FILE",
+                        help="Archived plan file (default actions/plan-<unit_id>.md); post-p3 with --plan-file and "
+                             "no --plan-dir checks an archived plan, otherwise the latest <plan-dir>/plan-vN.md")
     parser.add_argument("--skip-build", action="store_true", help="post-p4: skip the fresh Release build and ctest")
     parser.add_argument("--json", action="store_true", help="Print JSON output")
     args = parser.parse_args()

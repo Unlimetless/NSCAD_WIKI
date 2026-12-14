@@ -1,7 +1,7 @@
 ---
 type: entity
-title: "Varlık: Constraint"
-description: "nscad::kernel::Constraint (struct): 7 çekirdek modülünde referanslanan çapraz modül C++ tipi (nscad/include/nscad/constraint.hpp:46)."
+title: "Entity: Constraint"
+description: "nscad::kernel::Constraint (struct): referenced by 7 core modules, cross-module C++ type (nscad/include/nscad/constraint.hpp:46)."
 resource: "nscad/include/nscad/constraint.hpp"
 tags: [entity, constraint, core-type]
 authored_by: "build_index.py"
@@ -12,30 +12,30 @@ human_approved: false
 ---
 
 <!-- AUTO-GENERATED:START -->
-# Varlık: `Constraint`
+# Entity: `Constraint`
 
-Üst dizin: [Ana İndeks](../../index.md) | Kaynak Modül: [mod-constraint](../sources/mod-constraint.md) | Sembol İndeksi: [symbol-index.md](../index/symbol-index.md)
+Parent: [Main Index](../../index.md) | Source Module: [mod-constraint](../sources/mod-constraint.md) | Symbol Index: [symbol-index.md](../index/symbol-index.md)
 
-## Özet
+## Summary
 
-`nscad::kernel::Constraint` (`struct`), `nscad/include/nscad/constraint.hpp:46` konumunda tanımlanan ve `7` çekirdek modülü tarafından referanslanan bir C++ varlığıdır.
+`nscad::kernel::Constraint` (`struct`) is a C++ entity defined at `nscad/include/nscad/constraint.hpp:46` and referenced by `7` core modules.
 
-## Ana İddialar
+## Main Claims
 
-- `nscad::kernel::Constraint` (`struct`) tipi `nscad/include/nscad/constraint.hpp:46` konumunda tanımlıdır ve `7` çekirdek modülü tarafından referanslanır.
-- Tanım başlığı `nscad/include/nscad/constraint.hpp:1` toplam `5` çekirdek dosyası tarafından `#include` edilir.
+- `nscad::kernel::Constraint` (`struct`) type is defined at `nscad/include/nscad/constraint.hpp:46` and is referenced by `7` core modules.
+- The defining header `nscad/include/nscad/constraint.hpp:1` is `#include`d by `5` core files in total.
 
-## Kullanan Modüller
+## Used By Modules
 
 [mod-block](../sources/mod-block.md), [mod-constraint](../sources/mod-constraint.md), [mod-database](../sources/mod-database.md), [mod-edit](../sources/mod-edit.md), [mod-format](../sources/mod-format.md), [mod-tables](../sources/mod-tables.md), [mod-undo](../sources/mod-undo.md)
 
-## İlişkili Kavramlar ve Varlıklar
+## Related Concepts and Entities
 
-- **Kavramlar**: [constraint-solver](../concepts/constraint-solver.md), [tolerance-policy](../concepts/tolerance-policy.md)
-- **Aynı Başlıktaki Varlıklar**: [ConstraintKind](constraint-kind.md), [ConstraintSolver](constraint-solver.md)
+- **Concepts**: [constraint-solver](../concepts/constraint-solver.md), [tolerance-policy](../concepts/tolerance-policy.md)
+- **Entities in the Same Header**: [ConstraintKind](constraint-kind.md), [ConstraintSolver](constraint-solver.md)
 
 <!-- AUTO-GENERATED:END -->
 
-## Sentez
+## Synthesis
 
-*(Henüz elle sentez notu eklenmedi.)*
+*(No manual synthesis note yet.)*

@@ -1,7 +1,7 @@
 ---
 type: entity
-title: "Varlık: SpatialIndex"
-description: "nscad::kernel::SpatialIndex (class): 2 çekirdek modülünde referanslanan çapraz modül C++ tipi (nscad/include/nscad/spatial_index.hpp:16)."
+title: "Entity: SpatialIndex"
+description: "nscad::kernel::SpatialIndex (class): referenced by 2 core modules, cross-module C++ type (nscad/include/nscad/spatial_index.hpp:16)."
 resource: "nscad/include/nscad/spatial_index.hpp"
 tags: [entity, selection, spatial-index, core-type]
 authored_by: "build_index.py"
@@ -12,34 +12,34 @@ human_approved: false
 ---
 
 <!-- AUTO-GENERATED:START -->
-# Varlık: `SpatialIndex`
+# Entity: `SpatialIndex`
 
-Üst dizin: [Ana İndeks](../../index.md) | Kaynak Modül: [mod-selection](../sources/mod-selection.md) | Sembol İndeksi: [symbol-index.md](../index/symbol-index.md)
+Parent: [Main Index](../../index.md) | Source Module: [mod-selection](../sources/mod-selection.md) | Symbol Index: [symbol-index.md](../index/symbol-index.md)
 
-## Özet
+## Summary
 
-`nscad::kernel::SpatialIndex` (`class`), `nscad/include/nscad/spatial_index.hpp:16` konumunda tanımlanan ve `2` çekirdek modülü tarafından referanslanan bir C++ varlığıdır.
+`nscad::kernel::SpatialIndex` (`class`) is a C++ entity defined at `nscad/include/nscad/spatial_index.hpp:16` and referenced by `2` core modules.
 
-## Ana İddialar
+## Main Claims
 
-- `nscad::kernel::SpatialIndex` (`class`) tipi `nscad/include/nscad/spatial_index.hpp:16` konumunda tanımlıdır ve `2` çekirdek modülü tarafından referanslanır.
-- Tanım başlığı `nscad/include/nscad/spatial_index.hpp:1` toplam `3` çekirdek dosyası tarafından `#include` edilir.
-- `nscad::kernel::SpatialIndex::SpatialIndex` metodu (`nscad/include/nscad/spatial_index.hpp:27`) `0` doğrudan çağırana ve `0` doğrudan AST testine sahiptir.
-- `nscad::kernel::SpatialIndex::operator=` metodu (`nscad/include/nscad/spatial_index.hpp:28`) `0` doğrudan çağırana ve `0` doğrudan AST testine sahiptir.
-- `nscad::kernel::SpatialIndex::size` metodu (`nscad/include/nscad/spatial_index.hpp:50`) `0` doğrudan çağırana ve `2` doğrudan AST testine sahiptir.
-- `nscad::kernel::SpatialIndex::empty` metodu (`nscad/include/nscad/spatial_index.hpp:53`) `0` doğrudan çağırana ve `2` doğrudan AST testine sahiptir.
+- `nscad::kernel::SpatialIndex` (`class`) type is defined at `nscad/include/nscad/spatial_index.hpp:16` and is referenced by `2` core modules.
+- The defining header `nscad/include/nscad/spatial_index.hpp:1` is `#include`d by `3` core files in total.
+- `nscad::kernel::SpatialIndex::SpatialIndex` method (`nscad/include/nscad/spatial_index.hpp:27`) has `0` direct callers and `0` direct AST tests.
+- `nscad::kernel::SpatialIndex::operator=` method (`nscad/include/nscad/spatial_index.hpp:28`) has `0` direct callers and `0` direct AST tests.
+- `nscad::kernel::SpatialIndex::size` method (`nscad/include/nscad/spatial_index.hpp:50`) has `0` direct callers and `2` direct AST tests.
+- `nscad::kernel::SpatialIndex::empty` method (`nscad/include/nscad/spatial_index.hpp:53`) has `0` direct callers and `2` direct AST tests.
 
-## Kullanan Modüller
+## Used By Modules
 
 [mod-database](../sources/mod-database.md), [mod-selection](../sources/mod-selection.md)
 
-## İlişkili Kavramlar ve Varlıklar
+## Related Concepts and Entities
 
-- **Kavramlar**: [architecture-overview](../concepts/architecture-overview.md), [cad-editing-and-spatial](../concepts/cad-editing-and-spatial.md)
-- **Aynı Başlıktaki Varlıklar**: *(yok)*
+- **Concepts**: [architecture-overview](../concepts/architecture-overview.md), [cad-editing-and-spatial](../concepts/cad-editing-and-spatial.md)
+- **Entities in the Same Header**: *(none)*
 
 <!-- AUTO-GENERATED:END -->
 
-## Sentez
+## Synthesis
 
-- `SpatialIndex` kopyalama kurucusu ve atama operatörünü siler (`= delete`) ve düğüm tanımını `SpatialIndex.cpp` içinde tutulan opak `struct Node` ile `std::unique_ptr<Node> root_` üzerinden gizler (`nscad/include/nscad/spatial_index.hpp:27-28`, `nscad/include/nscad/spatial_index.hpp:72-75`).
+- `SpatialIndex` deletes (`= delete`) the copy constructor and assignment operator and hides the node definition behind an opaque `struct Node` kept in `SpatialIndex.cpp` via `std::unique_ptr<Node> root_` (`nscad/include/nscad/spatial_index.hpp:27-28`, `nscad/include/nscad/spatial_index.hpp:72-75`).

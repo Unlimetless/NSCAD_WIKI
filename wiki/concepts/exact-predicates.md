@@ -13,7 +13,7 @@ human_approved: false
 
 # Exact Geometric Predicates (`detail::exact`)
 
-Up: [Main Index](../../index.md) | Modules: [mod-internal](../sources/mod-internal.md), [mod-boolean](../sources/mod-boolean.md), [mod-polygon](../sources/mod-polygon.md)
+Parent: [Main Index](../../index.md) | Modules: [mod-internal](../sources/mod-internal.md), [mod-boolean](../sources/mod-boolean.md), [mod-polygon](../sources/mod-polygon.md)
 
 ## Summary
 
@@ -37,4 +37,4 @@ Orientation and intersection tests in `src/internal/exact_orient.hpp` and `src/i
 ## Synthesis
 
 - `orient_sign` tries the floating filter (`bound`) first, then falls back to exact `two_prod` expansion (`nscad/src/internal/exact_orient.hpp:74-82`, `nscad/src/internal/exact_orient.hpp:84-109`); crossing uses `BigInt` (`nscad/src/internal/exact_crossing.hpp:20-32`).
-- Direct regression lives in `nscad/tests/internal/exact_predicates.cpp` (Phase 4 commit `e84897a`, [plan-exact-predicates.md](../../actions/plan-exact-predicates.md)).
+- Direct regression lives in `nscad/tests/internal/exact_predicates.cpp` (`nscad/tests/internal/exact_predicates.cpp:1-2`, Phase 4 commit `e84897a`, [plan-exact-predicates.md](../../actions/plan-exact-predicates.md)).

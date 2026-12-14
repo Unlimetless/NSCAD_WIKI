@@ -1,61 +1,62 @@
 ---
 type: index
-title: "AGENTS.md — NSCAD LLM Wiki Şeması ve OKF Kuralları"
-description: "Üç katmanlı LLM Wiki mimarisi, Google OKF sayfa kimlik kartı ve Ingest/Query/Lint bakım kuralları."
+title: "AGENTS.md - NSCAD LLM Wiki Schema and OKF Rules"
+description: "Three-layer LLM Wiki architecture, Google OKF page identity card and Ingest/Query/Lint maintenance rules."
 resource: "AGENTS.md"
 tags: [schema, okf, llm-wiki, governance]
 authored_by: "setup"
 created: "2026-12-07"
-updated: "2026-12-13"
+updated: "2026-12-14"
 source_commit: "8b747d5"
 human_approved: false
 ---
 
-# AGENTS.md — NSCAD LLM Wiki Şeması ve OKF Kuralları
+# AGENTS.md - NSCAD LLM Wiki Schema and OKF Rules
 
-Üst dizin: [Ana İndeks](index.md) | Genel Bakış: [Genel Bakış](overview.md) | Günlük: [log.md](log.md) | Açık Sorular: [open-questions.md](open-questions.md)
+Parent: [Main Index](index.md) | Overview: [Overview](overview.md) | Log: [log.md](log.md) | Open Questions: [open-questions.md](open-questions.md)
 
-Bu belge, bu depo kökündeki (`NSCAD_WIKI`) **Karpathy LLM Wiki + Google OKF (Open Knowledge Format) + C++ AST Kod İndeksi** yapısının tek kural dosyasıdır.
-
----
-
-## 1. Üç Katmanlı Mimari
-
-1. **Katman 1 — Değiştirilmez Gerçek Kaynağı (`nscad/`, `raw/`)**
-   - `nscad/`: C++20 2B CAD geometrik çekirdek kaynak kodu (`include/`, `src/`, `tests/`, `tools/`, `cmake/`).
-   - `raw/`: Dış makaleler (`papers/`), ham notlar (`notes/`) ve görsel ekler (`assets/`).
-   - **Kural**: `raw/` dosyaları üzerine yazılmaz. Wiki kurulumu ve indeksleme işlemlerinde `nscad/` salt-okunurdur.
-
-2. **Katman 2 — OKF Uyumlu Derlenmiş Bilgi Grafiği (`wiki/` ve kök dosyalar)**
-   - `index.md`: Kök katalog (`okf_version: "0.3"`). Tüm sayfaları tek satırlık `description` ile listeler (*progressive disclosure*).
-   - `overview.md`: Wiki'nin amacı, çekirdek özeti ve haritası.
-   - `log.md`: Frontmatter **taşımaz**; kayıtlar silinmez (`no-delete`), en yeni kayıt en üstte olacak şekilde yalnızca `## YYYY-MM-DD` (ISO 8601) başlıkları altında tutulur.
-   - `open-questions.md`: Cevabı bulunamayan sorular ve `scripts/lint_wiki.py --sync-open-questions` çıktısının yazıldığı yer.
-   - `wiki/index/`: Script tarafından üretilen deterministik kod indeksleri (`codebase-inventory`, `symbol-index`, `dependency-graph`, `call-graph`, `tolerance-map`, `math-callsites`, `test-coverage-map`) ve değişmezler matrisi (`invariants-and-contracts`).
-   - `wiki/sources/`: Modül kaynak kartları (`mod-*.md`) ve ileride `raw/` kaynaklarından derlenecek özet sayfalar.
-   - `wiki/entities/`: AST/sembol grafiğinde **2 veya daha fazla modülden** referanslanan somut C++ varlıkları.
-   - `wiki/concepts/`: **2 veya daha fazla modülü** ilgilendiren çekirdek kavramlar.
-   - `wiki/notes/`: Çoklu sayfa sorgu oturumlarından üretilen kalıcı sentezler.
-
-3. **Katman 3 — Deterministik Otomasyon (`scripts/`)**
-   - `scripts/build_index.py`: İzole `/tmp/nscad-index-build` üzerinde CMake + `clang++` AST çalıştırarak `wiki/_generated/codebase_index.json`, `wiki/index/*.md` ve `wiki/sources/mod-*.md` dosyalarını üretir.
-   - `scripts/query_index.py`: `codebase_index.json` üzerinden 0 token ile çağrı zinciri, etki yarıçapı (`--impact`), tolerans (`--tolerance`) ve test kapsamı (`--tests`) sorgular.
-   - `scripts/lint_wiki.py`: OKF şemasını, bağlantıları, yetim sayfaları, kaynak satır atıflarını ve kod tabanı sapmasını (`drift`) denetler. **Hiçbir sayfayı otomatik düzeltmez, yalnızca raporlar.**
-   - `scripts/unit_backlog.py`, `scripts/archive_audit.py`, `scripts/close_audit_meta.py` (with the shared helper `scripts/nscad_wiki_lib.py`): deterministic audit-pipeline steps, 0 tokens. `unit_backlog.py --unit <slug>` lists the `OPEN` backlog items that target the unit's files (read-only); `archive_audit.py --mode p12|plan` archives the Phase 1+2 reports and the Phase 3 plan (Sections 6 and 7); `close_audit_meta.py` does the Phase 4b backlog, plan and `audits/units.json` updates. The pipeline builds the index with `python3 scripts/build_index.py --workers 6`.
+This document is the single rules file for the **Karpathy LLM Wiki + Google OKF (Open Knowledge Format) + C++ AST Code Index** structure at the root of this repository (`NSCAD_WIKI`).
 
 ---
 
-## 2. Google OKF Sayfa Kimlik Kartı Sözleşmesi
+## 1. Three-Layer Architecture
 
-Ayrılmış dosyalar (`index.md` altındaki alt dizin indeksleri ve `log.md`) hariç tüm `wiki/` ve belge sayfaları geçerli YAML frontmatter ile başlar:
+1. **Layer 1 - Immutable Source of Truth (`nscad/`, `raw/`)**
+   - `nscad/`: C++20 2D CAD geometric kernel source code (`include/`, `src/`, `tests/`, `tools/`, `cmake/`).
+   - `raw/`: External articles (`papers/`), raw notes (`notes/`) and image attachments (`assets/`).
+   - **Rule**: Files under `raw/` are never overwritten. `nscad/` is read-only during wiki setup and indexing.
+
+2. **Layer 2 - OKF-Compliant Compiled Knowledge Graph (`wiki/` and root files)**
+   - `index.md`: Root catalog (`okf_version: "0.3"`). Lists all pages with a one-line `description` (*progressive disclosure*).
+   - `overview.md`: The wiki's purpose, core summary and map.
+   - `log.md`: Carries **no** frontmatter; entries are never deleted (`no-delete`) and are kept only under `## YYYY-MM-DD` (ISO 8601) headings, newest entry at the top.
+   - `open-questions.md`: Questions that could not be answered, and where the output of `scripts/lint_wiki.py --sync-open-questions` is written.
+   - `wiki/index/`: Deterministic code indexes generated by scripts (`codebase-inventory`, `symbol-index`, `dependency-graph`, `call-graph`, `tolerance-map`, `math-callsites`, `test-coverage-map`) and the invariants matrix (`invariants-and-contracts`).
+   - `wiki/sources/`: Module source cards (`mod-*.md`) and summary pages to be compiled later from `raw/` sources.
+   - `wiki/entities/`: Concrete C++ entities referenced from **2 or more modules** in the AST/symbol graph.
+   - `wiki/concepts/`: Core concepts that concern **2 or more modules**.
+   - `wiki/notes/`: Permanent syntheses produced from multi-page query sessions.
+
+3. **Layer 3 - Deterministic Automation (`scripts/`)**
+   - `scripts/build_index.py`: Runs CMake + `clang++` AST on the isolated `/tmp/nscad-index-build` and generates `wiki/_generated/codebase_index.json`, `wiki/index/*.md` and `wiki/sources/mod-*.md`.
+   - `scripts/query_index.py`: Queries call chains, blast radius (`--impact`), tolerance (`--tolerance`) and test coverage (`--tests`) from `codebase_index.json` with 0 tokens.
+   - `scripts/lint_wiki.py`: Checks the OKF schema, links, orphan pages, source line citations and codebase drift (`drift`). **It never auto-fixes any page, it only reports.**
+   - `scripts/unit_backlog.py`, `scripts/archive_audit.py`, `scripts/close_audit_meta.py` (with the shared helper `scripts/nscad_wiki_lib.py`): deterministic audit-pipeline steps, 0 tokens. `unit_backlog.py --unit <slug>` lists the `OPEN` backlog items that target the unit's files (read-only); `archive_audit.py --mode p12|plan` archives the Phase 1+2 reports (with their `evidence/` folder) and the versioned Phase 3 plan folder (the latest `plan-vN.md` becomes `actions/plan-<unit>.md`; the whole folder, all plan versions, all reviews and `evidence/`, is copied unchanged to `actions/plan-<unit>-history/` and linked from the plan) (Sections 6 and 7); `close_audit_meta.py` does the Phase 4b backlog, plan and `audits/units.json` updates. The pipeline builds the index with `python3 scripts/build_index.py --workers 6`.
+   - `scripts/run_probe.py`, `scripts/run_red_test.py` (with the shared helper `scripts/evidence_lib.py`): Section 9 evidence tools, 0 tokens; they never edit the repository and keep every binary under `/tmp/nscad-evidence/<sha>/` (cached `git archive` copy of `nscad/` and kernel builds at `-O0` and `-O2`). `run_probe.py --driver <file.cpp> --evidence-dir <dir>` builds and runs one probe driver at both levels and writes `<name>-O0.txt`, `<name>-O2.txt`, `<name>.compare.txt`, `<name>.commands.txt` and `src/<name>.cpp`; `run_red_test.py --overlay nscad/tests/<path>[=<file>] --evidence-dir <dir> [--fixed <sha>]` overlays test files only under `nscad/tests/` in the base copy, runs them at both levels and classifies each test `RED`, `GREEN`, `CRASH`, `ABSENT` or `COMPILE_ERROR`. Both default to the base commit `git log -1 --format=%h -- nscad`, write pure ASCII text with a deterministic header (commit, compiler, flags, input sha256) and never overwrite evidence (`<name>-2`, `<name>-3`). `scripts/evidence_check.py` (read-only; imports `scripts/nscad_wiki_lib.py`) holds every Section 9 check: tag syntax and line ranges, claim blocks, evidence-set completeness, verifier independence, plan versions with the `PLAN-SHA256` binding, `PROPOSED:ACT-` placement, new-test RED rows with the Q5 comparison, and the frozen `LEGACY_ARCHIVES` / `LEGACY_LESSONS` exemption lists (never extend them). `gate_phase.py` post-p1, post-p2 and post-p3 call it and additionally re-run `run_probe.py` on every `evidence/src/<name>.cpp` and compare the output bodies (from the `run:` line on) byte for byte; `lint_wiki.py` runs the static checks only. By hand: `python3 scripts/evidence_check.py --kind internal|verify|verdict|plan|review FILE`, `--archive audits/<dir>/<sha>` or `--lessons`.
+
+---
+
+## 2. Google OKF Page Identity Card Contract
+
+Reserved files (the subdirectory indexes under `index.md`, and `log.md`) excepted, all `wiki/` and document pages start with valid YAML frontmatter:
 
 ```yaml
 ---
 type: source | entity | concept | index | note
-title: "Okunabilir Başlık"
-description: "Progressive disclosure için tek cümlelik özet."
+title: "Readable Title"
+description: "One-sentence summary for progressive disclosure."
 resource: "nscad/..."
-tags: [etiket-1, etiket-2]
+tags: [tag-1, tag-2]
 authored_by: "build_index.py"
 created: "YYYY-MM-DD"
 updated: "YYYY-MM-DD"
@@ -64,56 +65,79 @@ human_approved: false
 ---
 ```
 
-- **İnsan Onayı Kuralı (`human_approved`)**: Scriptler ve ajanlar yeni/otomatik sayfalarda her zaman `human_approved: false` yazar; yalnızca insan onaylayıp `human_approved: true` yapabilir. Bir sayfanın frontmatter'ında `human_approved: true` varsa script veya ajan o sayfanın üzerine yazmaz.
-- **Deterministik Tarih Kuralı**: Otomatik üretilen sayfalarda `updated` ve `source_commit` değerleri sistem saatinden değil `git log -1 -- nscad` çıktısından alınır; böylece aynı makine ve toolchain'de art arda çalıştırmalar **0 byte fark** verir.
-- **Otomatik Blok Koruması**: `wiki/sources/mod-*.md` dosyalarındaki `<!-- AUTO-GENERATED:START -->` ve `<!-- AUTO-GENERATED:END -->` işaretçileri arasındaki içerik `build_index.py` tarafından güncellenir; işaretçilerin altındaki `## Sentez` notları korunur.
+- **Human Approval Rule (`human_approved`)**: Scripts and agents always write `human_approved: false` in new/automatic pages; only a human can approve and set `human_approved: true`. If a page's frontmatter has `human_approved: true`, no script or agent overwrites that page.
+- **Deterministic Date Rule**: In automatically generated pages the `updated` and `source_commit` values are taken from the output of `git log -1 -- nscad`, not from the system clock; so consecutive runs on the same machine and toolchain give a **0-byte diff**.
+- **Automatic Block Protection**: The content between the `<!-- AUTO-GENERATED:START -->` and `<!-- AUTO-GENERATED:END -->` markers in `wiki/sources/mod-*.md` files is updated by `build_index.py`; the `## Synthesis` notes below the markers are preserved.
 
 ---
 
-## 3. Zorunlu Kaynak Atıfları ve Link Biçimi
+## 3. Mandatory Source Citations and Link Format
 
-- `wiki/sources/`, `wiki/entities/` ve `wiki/concepts/` altındaki **Ana İddialar** maddelerinde her iddia `sembol + nscad/<yol>:<satır>` biçiminde doğrulanabilir kaynak referansı taşır. Kaynağı olmayan iddia cümlesi eklenmez.
-- Tüm iç bağlantılar standart göreli Markdown linki (`[Başlık](yol/dosya.md)`) olarak yazılır; Obsidian, Git ve OKF araçlarıyla %100 taşınabilirdir.
-
----
-
-## 4. Temel Wiki İşlemleri (`Ingest`, `Query`, `Lint`)
-
-1. **`Ingest`**: `raw/` içine yeni bir kaynak eklendiğinde kaynak okunur (değiştirilmez), `wiki/sources/` altına özet sayfası eklenir, 2+ kaynakta geçen varlık/kavramlar `wiki/entities/` ve `wiki/concepts/` altında güncellenir, [index.md](index.md) ve [log.md](log.md) işlenir.
-2. **`Query` (Progressive Disclosure)**: C++ dosyalarını taramadan önce [index.md](index.md) okunur; etki analizi veya çağrı zinciri için önce `python3 scripts/query_index.py` çalıştırılır, ardından yalnızca gereken `nscad/` satır aralığı okunur. Cevabı bulunamayan sorular [open-questions.md](open-questions.md) dosyasına eklenir.
-3. **`Lint`**: `python3 scripts/lint_wiki.py --strict` çalıştırılır. Linter sayfaları sessizce düzenlemez; bulguları raporlar ve `--sync-open-questions` ile [open-questions.md](open-questions.md) içine işler.
+- In the **Main Claims** items under `wiki/sources/`, `wiki/entities/` and `wiki/concepts/`, every claim carries a verifiable source reference in the form `symbol + nscad/<path>:<line>`. No claim sentence without a source is added.
+- All internal links are written as standard relative Markdown links (`[Title](path/file.md)`); they are 100% portable across Obsidian, Git and OKF tools.
 
 ---
 
-## 5. Yasak Komutlar ve Dosya Değişikliği Kuralı
+## 4. Core Wiki Operations (`Ingest`, `Query`, `Lint`)
 
-- Bu repoda şu komutların çalıştırılması kesinlikle yasaktır: `python3 -c`, `python3 -` (stdin), Python'a verilen heredoc (`<<`) veya here-string (`<<<`), `node -e`, `sed -i`, `perl -i` ve `--no-verify`.
-- Dosya değişikliği yalnızca editör (dosya düzenleme aracı) ile veya `scripts/` altındaki gerçek bir script dosyası çalıştırılarak yapılır.
-
----
-
-## 6. Denetim Çıktıları (`audits/`)
-
-- Repo kökündeki `audits/` dizini, 1. Bölüm'deki üç wiki katmanından (`nscad/`+`raw/`, `wiki/`, `scripts/`) bağımsızdır; `lint_wiki.py` tarafından taranmaz ve `build_index.py` tarafından değiştirilmez.
-- Dizin yapısı `audits/<konu>/<source_commit>/` biçimindedir (ör. `audits/mod-policy/8b747d5/`). Var olan bir klasörün üzerine asla yazılmaz; aynı `source_commit` üzerinde yeniden denetim yapılırsa ardışık sonek kullanılır (`8b747d5-2`, `8b747d5-3`, ...).
-- Çapraz sorgu aşamasının onaylı çıktıları (`verify.md`, `verdict.md`), ait oldukları mevcut `audits/<konu>/<source_commit>/` klasörüne var olan dosyaların üzerine yazılmadan eklenir (aynı arşiv üzerinde çapraz sorgu tekrarlanırsa mevcut dosyaların üzerine yazılmaz, `verify-2.md` / `verdict-2.md` soneki kullanılır).
-- Denetim ve çapraz sorgu ajanları çalışma sırasında repoya yazmaz; geçici çıktıları `/tmp/nscad-audit/<konu>/` altına üretir. Once `gate_phase.py post-p2` passes, moving the outputs into the permanent archive (report `.md` files and evidence source files; compiled binaries excluded) and rewriting the `/tmp` paths inside the reports are done without a human gate by the deterministic script `python3 scripts/archive_audit.py --mode p12` (a real script under `scripts/`, per Section 5).
-- Onaylı her denetim arşivi (`audits/<konu>/<source_commit>/`), ilgili `wiki/sources/mod-<konu>.md` kartında `<!-- AUTO-GENERATED:END -->` işaretçisinin altındaki manuel `## Onaylı Denetimler` bölümüne göreli Markdown bağlantılarıyla (`internal.md`, `research.md`, `reproduce.md` ve tamamlandıkça `verify.md`, `verdict.md`) bağlanır (Faz 1 arşivleme adımının ayrılmaz parçası olarak hemen aynı adımda eklenir, Faz 2 beklenmez). Bu bölüm `build_index.py` tarafından korunur ve `lint_wiki.py` bozuk bağlantı denetiminden geçer. Yeniden denetimlerde tarafsızlığı korumak için iç denetçi ajanları `audits/` altındaki hiçbir dosyayı açmaz.
+1. **`Ingest`**: When a new source is added under `raw/`, the source is read (not modified), a summary page is added under `wiki/sources/`, entities/concepts that appear in 2+ sources are updated under `wiki/entities/` and `wiki/concepts/`, and [index.md](index.md) and [log.md](log.md) are updated.
+2. **`Query` (Progressive Disclosure)**: Before scanning C++ files, [index.md](index.md) is read; for impact analysis or a call chain, `python3 scripts/query_index.py` is run first, then only the needed `nscad/` line range is read. Questions that cannot be answered are added to [open-questions.md](open-questions.md).
+3. **`Lint`**: `python3 scripts/lint_wiki.py --strict` is run. The linter does not silently edit pages; it reports findings and writes them into [open-questions.md](open-questions.md) with `--sync-open-questions`.
 
 ---
 
-## 7. Aksiyon Takibi (`actions/`)
+## 5. Forbidden Commands and File Change Rule
 
-- Repo kökündeki `actions/` dizini (`actions/backlog.md`), 1. Bölüm'deki üç wiki katmanından ve 6. Bölüm'deki değişmez `audits/` kanıt arşivinden bağımsızdır; `lint_wiki.py` tarafından taranmaz ve `build_index.py` tarafından değiştirilmez.
-- `actions/backlog.md`, tüm modüllerden süzülen tek merkezi yapılacaklar listesidir. Her onaylı çapraz sorgu sonrasında (`verdict.md` arşivlendikten sonra), ilgili modülden çıkan `DEFECT`, karar gerektiren `DESIGN_DECISION` ve `TEST_GAP` maddeleri kararlı kimliklerle (`ACT-<MODUL>-001`, ...) buraya eklenir; her satır hedef `nscad/<yol>:<satır>` konumuna, kaynak `verdict.md` dosyasına ve ilgili `wiki/sources/mod-<konu>.md` kartına göreli Markdown bağlantısı verir.
-- Durum yaşam döngüsü: `OPEN` → `APPROVED` → `FIXED (<commit>)` veya `WONTFIX`.
-- Denetim ve çapraz sorgu ajanları `actions/` altındaki hiçbir dosyaya yazmaz. `actions/backlog.md` is changed only by the deterministic scripts `scripts/archive_audit.py` (adds rows from `verdict.md` with autonomous statuses: in-unit `DEFECT`/`TEST_GAP` -> `APPROVED`, out-of-unit -> `OPEN`, in-unit `DESIGN_DECISION` from the orchestrator's decisions file; `--mode plan` sets the planned rows to `APPROVED`) and `scripts/close_audit_meta.py` (sets fixed rows to `FIXED (<commit>)`, completes the plan, marks the unit `AUDITED` in `audits/units.json`); the owner's explicit approval of the Phase 3 plan is required before any `nscad/` edit.
-- Faz 4 (Uygulama) düzeltmeleri asıl `Unlimetless/nscad` deposuna değil, bu depodaki ikiz `NSCAD_WIKI/nscad/` kopyasına uygulanır ve derleme/test doğrulamaları repo dışındaki `/tmp/` altında yürütülür (`nscad/` içine `build/` bırakılmaz). Denetim, çapraz sorgu ve indeksleme ajanları için `nscad/` salt-okunur kalmaya devam eder; `nscad/` yalnızca sahibin açık onayıyla Faz 4 uygulamasında düzenlenir.
+- Running the following commands in this repo is strictly forbidden: `python3 -c`, `python3 -` (stdin), a heredoc (`<<`) or here-string (`<<<`) fed to Python, `node -e`, `sed -i`, `perl -i` and `--no-verify`.
+- File changes are made only with an editor (a file editing tool) or by running a real script file under `scripts/`.
 
 ---
 
-## 8. Yapay Zeka Eğitim Kaynağı Disiplini
+## 6. Audit Outputs (`audits/`)
 
-- `NSCAD_WIKI` içindeki doğrulanmış `audits/` ve `actions/` çıktıları (ve Faz 5 ile depo köküne eklenen, aktif [lessons.md](lessons.md)), `nscad`, `format` ve web sistemi kesinleştikten sonra yapay zeka eğitimi (fine-tuning, LoRA, MoE uzmanlaştırma) için hammadde kaynak olarak kullanılacaktır.
-- Bu nedenle tüm arşiv raporları (`internal.md`, `research.md`, `verify.md`, `verdict.md`), düzeltme planları (`actions/plan-*.md`), aksiyon kayıtları (`actions/backlog.md`) ve ders kayıtları ([lessons.md](lessons.md)) saf ASCII İngilizce, doğrulanabilir kaynak/satır atıflı, biçim açısından tutarlı, tekrarlanabilir ve gürültüsüz (dolgu metin, kanıtsız yorum veya gereksiz çıktı olmadan) tutulmak zorundadır.
-- [lessons.md](lessons.md), `audits/` ve `actions/` içindeki doğrulanmış bulguları değişmez kimlikli (`LES-<MODUL>-NNN`) derslere damıtır; denetim ve plan ajanları yeni bir birime başlamadan önce okur. `python3 scripts/lint_wiki.py --strict`, dosyanın [index.md](index.md) üzerinden Obsidian grafiğine bağlı olduğunu (`[artifact-orphan]`), saf ASCII olduğunu (`[lessons-non-ascii]`) ve bağlantılarının kırık olmadığını (`[broken-links]`) mekanik olarak doğrular.
+- The `audits/` directory at the repo root is independent of the three wiki layers in Section 1 (`nscad/`+`raw/`, `wiki/`, `scripts/`) and is not modified by `build_index.py`. `lint_wiki.py` checks the `.md` files under `audits/` for graph connectivity (`[artifact-orphan]`) and, for every archive folder not in the frozen `LEGACY_ARCHIVES` list of `scripts/evidence_check.py`, the Section 9 evidence rule (`[evidence-archive]`, static checks only; the probe re-run is done by `gate_phase.py`).
+- The directory structure is `audits/<topic>/<source_commit>/` (e.g. `audits/mod-policy/8b747d5/`). An existing folder is never overwritten; if a re-audit is done on the same `source_commit`, a sequential suffix is used (`8b747d5-2`, `8b747d5-3`, ...).
+- The approved outputs of the cross-query stage (`verify.md`, `verdict.md`) are added to the existing `audits/<topic>/<source_commit>/` folder they belong to, without overwriting existing files (if the cross-query is repeated on the same archive, existing files are not overwritten and the suffix `verify-2.md` / `verdict-2.md` is used).
+- Audit and cross-query agents do not write to the repo while working; they produce their temporary outputs under `/tmp/nscad-audit/<topic>/`. Once `gate_phase.py post-p2` passes, moving the outputs into the permanent archive (report `.md` files and the whole `evidence/` folder, output texts and source copies; compiled binaries excluded) and rewriting the `/tmp` paths inside the reports are done without a human gate by the deterministic script `python3 scripts/archive_audit.py --mode p12` (a real script under `scripts/`, per Section 5).
+- Every approved audit archive (`audits/<topic>/<source_commit>/`) is linked, with relative Markdown links (`internal.md`, `research.md`, `reproduce.md` and, as they are completed, `verify.md`, `verdict.md`), in the manual `## Approved Audits` section below the `<!-- AUTO-GENERATED:END -->` marker of the corresponding `wiki/sources/mod-<topic>.md` card (added in the same step as an inseparable part of the Phase 1 archiving step, without waiting for Phase 2). This section is preserved by `build_index.py` and goes through the broken-link check of `lint_wiki.py`. To preserve impartiality in re-audits, internal auditor agents do not open any file under `audits/`.
+
+---
+
+## 7. Action Tracking (`actions/`)
+
+- The `actions/` directory at the repo root (`actions/backlog.md`) is independent of the three wiki layers in Section 1 and the immutable `audits/` evidence archive in Section 6, and is not modified by `build_index.py`. `lint_wiki.py` checks the `.md` files under `actions/` for graph connectivity (`[artifact-orphan]`, including `plan-<unit>-history/`) and each `actions/plan-<unit>-history/` folder for the Section 9 evidence rule (`[evidence-plan-history]`: plan versions, `PLAN-SHA256` binding, tags, RED rows, Q5 code, `PROPOSED:ACT-` placement; static checks only).
+- `actions/backlog.md` is the single central to-do list filtered from all modules. After every approved cross-query (after `verdict.md` is archived), the `DEFECT`, decision-requiring `DESIGN_DECISION` and `TEST_GAP` items arising from the module are added here with stable ids (`ACT-<MOD>-001`, ...); each row links with relative Markdown links to the target `nscad/<path>:<line>` location, the source `verdict.md` file and the corresponding `wiki/sources/mod-<topic>.md` card.
+- Status lifecycle: `OPEN` -> `APPROVED` -> `FIXED (<commit>)` or `WONTFIX`.
+- Audit and cross-query agents do not write to any file under `actions/`. `actions/backlog.md` is changed only by the deterministic scripts `scripts/archive_audit.py` (adds rows from `verdict.md` with autonomous statuses: in-unit `DEFECT`/`TEST_GAP` -> `APPROVED`, out-of-unit -> `OPEN`, in-unit `DESIGN_DECISION` from the orchestrator's decisions file; `--mode plan` sets the planned rows to `APPROVED` and writes `actions/plan-<unit>.md` plus the unchanged copy `actions/plan-<unit>-history/` of the plan folder) and `scripts/close_audit_meta.py` (sets fixed rows to `FIXED (<commit>)`, completes the plan, marks the unit `AUDITED` in `audits/units.json`); the owner's explicit approval of the Phase 3 plan is required before any `nscad/` edit.
+- Phase 4 (Implementation) fixes are applied not to the original `Unlimetless/nscad` repository but to the twin `NSCAD_WIKI/nscad/` copy in this repository, and build/test verifications are run outside the repo under `/tmp/` (no `build/` is left inside `nscad/`). For audit, cross-query and indexing agents `nscad/` stays read-only; `nscad/` is edited only in the Phase 4 implementation, with the owner's explicit approval.
+
+---
+
+## 8. AI Training Source Discipline
+
+- The verified `audits/` and `actions/` outputs in `NSCAD_WIKI` (and the active [lessons.md](lessons.md), added to the repo root with Phase 5) will be used as raw source material for AI training (fine-tuning, LoRA, MoE specialization) once `nscad`, `format` and the web system are finalized.
+- Therefore all archive reports (`internal.md`, `research.md`, `verify.md`, `verdict.md`), correction plans (`actions/plan-*.md`), action records (`actions/backlog.md`) and lesson records ([lessons.md](lessons.md)) must be kept in pure ASCII English, with verifiable source/line citations, consistent in format, reproducible and noise-free (without filler text, unsupported commentary or unnecessary output).
+- [lessons.md](lessons.md) distills the verified findings in `audits/` and `actions/` into immutable-id (`LES-<MOD>-NNN`) lessons; audit and plan agents read it before starting a new unit. `python3 scripts/lint_wiki.py --strict` mechanically verifies that the file is linked to the Obsidian graph via [index.md](index.md) (`[artifact-orphan]`), that it is pure ASCII (`[lessons-non-ascii]`) and that its links are not broken (`[broken-links]`). Entries outside the frozen `LEGACY_LESSONS` list of `scripts/evidence_check.py` also need a valid Section 9 tag in their `Source Evidence` field (`[evidence-lessons]`).
+
+---
+
+## 9. Evidence Rule (all pipeline stages)
+
+- Scope: every agent that writes `research.md`, `internal.md`, `reproduce.md`, `verify.md`, `verdict.md`, `plan-vN.md`, `plan-review-vN.md`, `actions/plan-<topic>.md`, a `lessons.md` entry, or a Gate summary. `research.md` is exempt from evidence tags.
+- A claim is any statement about what kernel code does, returns, or costs at runtime (behavior, numeric value, error size, test outcome), or about why it is so (intent).
+- Every claim carries at least one evidence tag in this exact form, with no anchor and no other text between kind and path: `EV:<KIND> evidence/<file>:<line>[-<end>]` for `MEASURED`, `REFERENCE` and `PROPERTY` (the path is relative to the report folder; in `lessons.md` it is `audits/<dir>/<sha>/evidence/<file>:<line>`), and `EV:SOURCE nscad/<path>:<line>[-<end>]`, `EV:SOURCE LES-<AREA>-<NNN>` or `EV:SOURCE Tree-<n>[.<n>]` for `SOURCE`. Allowed kinds:
+  1. `EV:MEASURED`: output of a probe or test built from a named commit at both `-O0` and `-O2`; the cited file is the saved output and the report names the command that produced it. The cited file must be a `run_probe.py` `-O0`/`-O2` output file or a `run_red_test.py` `.result.txt` table row; only output-body lines count (the `status:` line and the stdout and stderr lines, never the header or a `---` marker line), and the file header must name the audited commit. When a probe prints different output at the two levels, the same claim block cites both levels.
+  2. `EV:REFERENCE`: comparison against an exact or higher-precision computation (exact rational or multiprecision float), with the absolute and relative difference. On the arm64 Mac `long double` equals `double` and is never a valid reference.
+  3. `EV:PROPERTY`: output of an executed property check (argument swap f(a,b) vs f(b,a), invariant, round trip, monotonicity). `EV:REFERENCE` and `EV:PROPERTY` currently get only a file-exists and line-range check (an oracle script is a later step).
+  4. `EV:SOURCE`: for intent or contract claims only: `nscad/<path>:<line>` of a header or doc comment, a `LES-*` ID, or a Kernel Design Tree branch number. Reading code is SOURCE evidence for what the code says, never for what it returns at runtime.
+- Evidence output files are saved under the stage's working directory (`/tmp/nscad-audit/<topic>/evidence/` or `/tmp/nscad-plan/<topic>/evidence/`) and archived with the report (plan evidence: `actions/plan-<topic>-history/evidence/`).
+- A measurement covers only the input it measured. A general claim (for example "a NaN endpoint returns false") needs one measured line per argument and per input class.
+- Every new or rewritten test in a plan cites an `EV:MEASURED` run against the base commit that shows the test failing there; after the fix it must pass. The new tests are the `TEST_CASE(...)` names in the `### Q4.` sections and the `REWRITE-TEST: <name>` markers; each needs a `run_red_test.py` row that is `RED` on the base commit at both levels, the plan cites that row as `EV:MEASURED evidence/<name>.result.txt:<line>`, and the fenced `TEST_CASE` code in Q5 must equal the red-run overlay file (whitespace-normalised).
+- A claim without a valid tag is `INSUFFICIENT_EVIDENCE` and may not support a verdict, a `DESIGN_DECISION`, a plan step, or a review `PASS`.
+- Reviewers (verifier, comparer, plan reviewer) re-measure; a runtime claim confirmed only by reading code is not `VERIFIED`.
+- Claim blocks (each needs at least one valid tag; fenced code is skipped): in `internal.md` every bullet, table data row and paragraph under the H2 sections `Lessons checked`, `Contracts`, `Measurements`, `Findings`, `Not defects`, `Tests inspected`, `Direct callee` and `Libm` (`Scope`, `Reproduce`, `Method`, `Commands` and sections titled "... not executed" are exempt; any other H2 is an error); in `verify.md` every table row whose verdict is `VERIFIED` or `CONTRADICTED` (`INSUFFICIENT_EVIDENCE` rows are exempt); in `verdict.md` every `## Item N` whose `**Verdict:**` is `CORRECT`, `DEFECT` or `DESIGN_DECISION` (any other verdict word except `INSUFFICIENT_EVIDENCE` is an error); in a plan every bullet, row and paragraph under a `### Q1.`, `### Q2.` or `### Q3.` heading; in a plan review every block that cites `plan-vN.md:<line>` or `nscad/<path>:<line>`; in `lessons.md` the `Source Evidence` field of each entry.
+- SRC: rule: in `verify.md` a `VERIFIED` row needs `EV:MEASURED`, `EV:REFERENCE` or `EV:PROPERTY`; only a row whose claim cell starts with `SRC:` may be `VERIFIED` by `EV:SOURCE` alone. A `CONTRADICTED` row needs any tag. In `verdict.md` a `DEFECT` or `DESIGN_DECISION` item needs a non-`SOURCE` tag, and every Action Items `Source` cell must name an existing `Item N` that is not `INSUFFICIENT_EVIDENCE`.
+- Verifier independence and authenticity: the verifier writes its own probe drivers; `verify.md` may not cite probe output whose driver sha256 (header line `input: driver ...`) equals one cited in `internal.md`. `reproduce.md` lists the stem of every evidence set; the gate re-runs `run_probe.py` on each `evidence/src/<name>.cpp` at the commit named in the headers and compares the output bodies byte for byte, so a hand-edited evidence file fails.
+- Plan versions: a plan is written as `plan-v1.md` with at most one revision `plan-v2.md`; each version has `plan-review-vN.md` whose first three non-empty lines are `VERDICT: PASS` or `VERDICT: REVISE`, `PLAN-FILE: plan-vN.md` and `PLAN-SHA256: <sha256 of plan-vN.md>`. Earlier versions must be `REVISE` and the last `PASS`. The binding is by hash only (no timestamps): any edit to a plan after its review fails the gate. The old names `plan.md` and `plan-review.md` are rejected. A `PASS` review needs at least one `EV:MEASURED` tag.
+- `PROPOSED:ACT-...` ids (not yet in the backlog) are allowed only in a plan scope row whose `Included?` is `No` or under a `## Proposed Backlog Additions` heading; they never count as included or as backlog ids.
+- The seven audit folders and 34 `LES-*` entries that existed before this rule are exempt through the frozen `LEGACY_ARCHIVES` and `LEGACY_LESSONS` lists in `scripts/evidence_check.py`; those lists are never extended. Everything newer, including archived plan histories, is checked by `lint_wiki.py --strict`.

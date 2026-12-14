@@ -1,7 +1,7 @@
 ---
 type: entity
-title: "Varlık: PatternTable"
-description: "nscad::kernel::PatternTable (class): 2 çekirdek modülünde referanslanan çapraz modül C++ tipi (nscad/include/nscad/hatch.hpp:93)."
+title: "Entity: PatternTable"
+description: "nscad::kernel::PatternTable (class): referenced by 2 core modules, cross-module C++ type (nscad/include/nscad/hatch.hpp:93)."
 resource: "nscad/include/nscad/hatch.hpp"
 tags: [entity, hatch, pattern-table, core-type]
 authored_by: "build_index.py"
@@ -12,31 +12,31 @@ human_approved: false
 ---
 
 <!-- AUTO-GENERATED:START -->
-# Varlık: `PatternTable`
+# Entity: `PatternTable`
 
-Üst dizin: [Ana İndeks](../../index.md) | Kaynak Modül: [mod-hatch](../sources/mod-hatch.md) | Sembol İndeksi: [symbol-index.md](../index/symbol-index.md)
+Parent: [Main Index](../../index.md) | Source Module: [mod-hatch](../sources/mod-hatch.md) | Symbol Index: [symbol-index.md](../index/symbol-index.md)
 
-## Özet
+## Summary
 
-`nscad::kernel::PatternTable` (`class`), `nscad/include/nscad/hatch.hpp:93` konumunda tanımlanan ve `2` çekirdek modülü tarafından referanslanan bir C++ varlığıdır.
+`nscad::kernel::PatternTable` (`class`) is a C++ entity defined at `nscad/include/nscad/hatch.hpp:93` and referenced by `2` core modules.
 
-## Ana İddialar
+## Main Claims
 
-- `nscad::kernel::PatternTable` (`class`) tipi `nscad/include/nscad/hatch.hpp:93` konumunda tanımlıdır ve `2` çekirdek modülü tarafından referanslanır.
-- Tanım başlığı `nscad/include/nscad/hatch.hpp:1` toplam `6` çekirdek dosyası tarafından `#include` edilir.
-- `nscad::kernel::PatternTable::instance` metodu (`nscad/include/nscad/hatch.hpp:95`) `1` doğrudan çağırana ve `1` doğrudan AST testine sahiptir.
+- `nscad::kernel::PatternTable` (`class`) type is defined at `nscad/include/nscad/hatch.hpp:93` and is referenced by `2` core modules.
+- The defining header `nscad/include/nscad/hatch.hpp:1` is `#include`d by `6` core files in total.
+- `nscad::kernel::PatternTable::instance` method (`nscad/include/nscad/hatch.hpp:95`) has `1` direct callers and `1` direct AST tests.
 
-## Kullanan Modüller
+## Used By Modules
 
 [mod-database](../sources/mod-database.md), [mod-hatch](../sources/mod-hatch.md)
 
-## İlişkili Kavramlar ve Varlıklar
+## Related Concepts and Entities
 
-- **Kavramlar**: [cad-editing-and-spatial](../concepts/cad-editing-and-spatial.md), [polygon-boolean-csg](../concepts/polygon-boolean-csg.md), [tolerance-policy](../concepts/tolerance-policy.md)
-- **Aynı Başlıktaki Varlıklar**: [HatchKernel](hatch-kernel.md), [HatchRule](hatch-rule.md)
+- **Concepts**: [cad-editing-and-spatial](../concepts/cad-editing-and-spatial.md), [polygon-boolean-csg](../concepts/polygon-boolean-csg.md), [tolerance-policy](../concepts/tolerance-policy.md)
+- **Entities in the Same Header**: [HatchKernel](hatch-kernel.md), [HatchRule](hatch-rule.md)
 
 <!-- AUTO-GENERATED:END -->
 
-## Sentez
+## Synthesis
 
-*(Henüz elle sentez notu eklenmedi.)*
+*(No manual synthesis note yet.)*

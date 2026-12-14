@@ -1,7 +1,7 @@
 ---
 type: source
-title: "Modül: boolean (Polygon Boolean (2D CSG))"
-description: "Düzlemsel düzenleme (planar arrangement) üzerinde `Union`, `Intersection`, `Difference` ve `Xor`. (2 dosya, 1974 LOC)."
+title: "Module: boolean (Polygon Boolean (2D CSG))"
+description: "On a planar arrangement of `Union`, `Intersection`, `Difference` and `Xor`. (2 files, 1974 LOC)."
 resource: "nscad/include/nscad/polygon_boolean.hpp"
 tags: [module, boolean, nscad]
 authored_by: "build_index.py"
@@ -12,49 +12,49 @@ human_approved: false
 ---
 
 <!-- AUTO-GENERATED:START -->
-# Modül Kaynak Kartı: `boolean` — Polygon Boolean (2D CSG)
+# Module Source Card: `boolean` - Polygon Boolean (2D CSG)
 
-Üst dizin: [Ana İndeks](../../index.md) | Envanter: [codebase-inventory.md](../index/codebase-inventory.md) | Çağrı Grafiği: [call-graph.md](../index/call-graph.md)
+Parent: [Main Index](../../index.md) | Inventory: [codebase-inventory.md](../index/codebase-inventory.md) | Call Graph: [call-graph.md](../index/call-graph.md)
 
-## Özet
+## Summary
 
-Düzlemsel düzenleme (planar arrangement) üzerinde `Union`, `Intersection`, `Difference` ve `Xor`.
+On a planar arrangement of `Union`, `Intersection`, `Difference` and `Xor`.
 
-## Dosya & Sembol Envanteri
+## File & Symbol Inventory
 
-- **Toplam Dosya**: 2 (`include/`: 1, `src/`: 1), toplam **1974** LOC (`nscad/include/nscad/polygon_boolean.hpp:1`).
-- **Bağımlı Olduğu Modüller**: [geometry](mod-geometry.md), [internal](mod-internal.md), [math](mod-math.md), [policy](mod-policy.md), [polygon](mod-polygon.md)
-- **Bu Modülü Kullanan Modüller**: [hatch](mod-hatch.md), [polygon](mod-polygon.md)
+- **Total Files**: 2 (`include/`: 1, `src/`: 1), total **1974** LOC (`nscad/include/nscad/polygon_boolean.hpp:1`).
+- **Depends On Modules**: [geometry](mod-geometry.md), [internal](mod-internal.md), [math](mod-math.md), [policy](mod-policy.md), [polygon](mod-polygon.md)
+- **Used By Modules**: [hatch](mod-hatch.md), [polygon](mod-polygon.md)
 
-| Katman | Dosya | Satır | SHA-256 |
+| Layer | File | Lines | SHA-256 |
 |---|---|---|---|
 | `include` | `nscad/include/nscad/polygon_boolean.hpp` | 89 | `1a7bb1d99c8ef45f7bf6696b1bcf945b1b082522523f7c11726deb61ec6adc4c` |
 | `src` | `nscad/src/boolean/PolygonBoolean.cpp` | 1885 | `db23e8e647dc4a398dcc95b46502cad9f6d82b2b86a5cdb3af419bffce41bb0d` |
 
-## Ana İddialar
+## Main Claims
 
-- `struct` `nscad::kernel::(anon)::Arrangement` tipi bu modülde tanımlıdır (`nscad/src/boolean/PolygonBoolean.cpp:338`).
-- `struct` `nscad::kernel::(anon)::BoundaryEdge` tipi bu modülde tanımlıdır (`nscad/src/boolean/PolygonBoolean.cpp:1229`).
-- `struct` `nscad::kernel::(anon)::Piece` tipi bu modülde tanımlıdır (`nscad/src/boolean/PolygonBoolean.cpp:1031`).
-- `class` `nscad::kernel::(anon)::RayIndex` tipi bu modülde tanımlıdır (`nscad/src/boolean/PolygonBoolean.cpp:1117`).
-- `struct` `nscad::kernel::(anon)::RingEdges` tipi bu modülde tanımlıdır (`nscad/src/boolean/PolygonBoolean.cpp:360`).
-- `struct` `nscad::kernel::(anon)::Segment` tipi bu modülde tanımlıdır (`nscad/src/boolean/PolygonBoolean.cpp:1053`).
-- `struct` `nscad::kernel::(anon)::Sides` tipi bu modülde tanımlıdır (`nscad/src/boolean/PolygonBoolean.cpp:1192`).
-- `struct` `nscad::kernel::(anon)::Step` tipi bu modülde tanımlıdır (`nscad/src/boolean/PolygonBoolean.cpp:1330`).
-- `struct` `nscad::kernel::PolyBoolResult` tipi bu modülde tanımlıdır (`nscad/include/nscad/polygon_boolean.hpp:26`).
-- `enum` `nscad::kernel::PolygonBoolOp` tipi bu modülde tanımlıdır (`nscad/include/nscad/polygon_boolean.hpp:13`).
-- `using` `nscad::kernel::PolygonWithHoles` tipi bu modülde tanımlıdır (`nscad/include/nscad/polygon_boolean.hpp:24`).
-- `nscad::kernel::PolyBoolResult::piece_count` API girişi (`nscad/include/nscad/polygon_boolean.hpp:55`) 0 doğrudan çağıran / 0 geçişli (doğrudan dahil) ve 4 doğrudan teste bağlıdır.
-- `nscad::kernel::PolyBoolResult::total_shape_area` API girişi (`nscad/include/nscad/polygon_boolean.hpp:62`) 0 doğrudan çağıran / 0 geçişli (doğrudan dahil) ve 15 doğrudan teste bağlıdır.
-- `nscad::kernel::PolyBoolResult::empty` API girişi (`nscad/include/nscad/polygon_boolean.hpp:54`) 0 doğrudan çağıran / 0 geçişli (doğrudan dahil) ve 7 doğrudan teste bağlıdır.
-- `nscad::kernel::PolyBoolResult::has_holes` API girişi (`nscad/include/nscad/polygon_boolean.hpp:56`) 2 doğrudan çağıran / 8 geçişli (doğrudan dahil) ve 1 doğrudan teste bağlıdır.
-- Modül `policy::GEOMETRIC_EPS` sabitini 12 noktada kullanır (örn. `nscad/src/boolean/PolygonBoolean.cpp:316`).
-- Deterministik `math::atan2` 1 noktada çağrılır (örn. `nscad/src/boolean/PolygonBoolean.cpp:1271`).
-- Exact/açı yardımcısı `exact_proper_crossing` 1 noktada çağrılır (örn. `nscad/src/boolean/PolygonBoolean.cpp:652`).
-- Exact/açı yardımcısı `exact_range_ok` 4 noktada çağrılır (örn. `nscad/src/boolean/PolygonBoolean.cpp:650`).
-- Exact/açı yardımcısı `proper_crossing` 1 noktada çağrılır (örn. `nscad/src/boolean/PolygonBoolean.cpp:684`).
+- `struct` `nscad::kernel::(anon)::Arrangement` type is defined in this module (`nscad/src/boolean/PolygonBoolean.cpp:338`).
+- `struct` `nscad::kernel::(anon)::BoundaryEdge` type is defined in this module (`nscad/src/boolean/PolygonBoolean.cpp:1229`).
+- `struct` `nscad::kernel::(anon)::Piece` type is defined in this module (`nscad/src/boolean/PolygonBoolean.cpp:1031`).
+- `class` `nscad::kernel::(anon)::RayIndex` type is defined in this module (`nscad/src/boolean/PolygonBoolean.cpp:1117`).
+- `struct` `nscad::kernel::(anon)::RingEdges` type is defined in this module (`nscad/src/boolean/PolygonBoolean.cpp:360`).
+- `struct` `nscad::kernel::(anon)::Segment` type is defined in this module (`nscad/src/boolean/PolygonBoolean.cpp:1053`).
+- `struct` `nscad::kernel::(anon)::Sides` type is defined in this module (`nscad/src/boolean/PolygonBoolean.cpp:1192`).
+- `struct` `nscad::kernel::(anon)::Step` type is defined in this module (`nscad/src/boolean/PolygonBoolean.cpp:1330`).
+- `struct` `nscad::kernel::PolyBoolResult` type is defined in this module (`nscad/include/nscad/polygon_boolean.hpp:26`).
+- `enum` `nscad::kernel::PolygonBoolOp` type is defined in this module (`nscad/include/nscad/polygon_boolean.hpp:13`).
+- `using` `nscad::kernel::PolygonWithHoles` type is defined in this module (`nscad/include/nscad/polygon_boolean.hpp:24`).
+- `nscad::kernel::PolyBoolResult::piece_count` API entry (`nscad/include/nscad/polygon_boolean.hpp:55`) 0 direct callers / 0 transitive (including direct) and 4 direct tests.
+- `nscad::kernel::PolyBoolResult::total_shape_area` API entry (`nscad/include/nscad/polygon_boolean.hpp:62`) 0 direct callers / 0 transitive (including direct) and 15 direct tests.
+- `nscad::kernel::PolyBoolResult::empty` API entry (`nscad/include/nscad/polygon_boolean.hpp:54`) 0 direct callers / 0 transitive (including direct) and 7 direct tests.
+- `nscad::kernel::PolyBoolResult::has_holes` API entry (`nscad/include/nscad/polygon_boolean.hpp:56`) 2 direct callers / 8 transitive (including direct) and 1 direct tests.
+- The module uses the `policy::GEOMETRIC_EPS` constant at 12 points (e.g. `nscad/src/boolean/PolygonBoolean.cpp:316`).
+- Deterministic `math::atan2` is called at 1 points (e.g. `nscad/src/boolean/PolygonBoolean.cpp:1271`).
+- Exact/angle helper `exact_proper_crossing` is called at 1 points (e.g. `nscad/src/boolean/PolygonBoolean.cpp:652`).
+- Exact/angle helper `exact_range_ok` is called at 4 points (e.g. `nscad/src/boolean/PolygonBoolean.cpp:650`).
+- Exact/angle helper `proper_crossing` is called at 1 points (e.g. `nscad/src/boolean/PolygonBoolean.cpp:684`).
 
-## Doğrudan AST Test Kapsamı
+## Direct AST Test Coverage
 
 - `nscad/tests/boolean/coincidence_predicate_contract.cpp`
 - `nscad/tests/boolean/eps_boundary_contract.cpp`
@@ -76,15 +76,15 @@ Düzlemsel düzenleme (planar arrangement) üzerinde `Union`, `Intersection`, `D
 - `nscad/tests/test_includes.cpp`
 - `nscad/tests/test_main.cpp`
 - `nscad/tests/test_math_migration_boolean.cpp`
-- *(+3 ek test; tam liste [test-coverage-map.md](../index/test-coverage-map.md) içinde)*
+- *(+3 more tests; full list in [test-coverage-map.md](../index/test-coverage-map.md))*
 
-## İlişkili Varlıklar ve Kavramlar
+## Related Entities and Concepts
 
-- **Kavramlar**: [polygon-boolean-csg](../concepts/polygon-boolean-csg.md), [exact-predicates](../concepts/exact-predicates.md), [tolerance-policy](../concepts/tolerance-policy.md)
-- **Varlıklar**: [KernelError](../entities/kernel-error.md), [Point2D](../entities/point2d.md), [PolyBoolResult](../entities/poly-bool-result.md), [Polygon2D](../entities/polygon2d.md), [PolygonBoolOp](../entities/polygon-bool-op.md), [Region](../entities/region.md)
+- **Concepts**: [polygon-boolean-csg](../concepts/polygon-boolean-csg.md), [exact-predicates](../concepts/exact-predicates.md), [tolerance-policy](../concepts/tolerance-policy.md)
+- **Entities**: [KernelError](../entities/kernel-error.md), [Point2D](../entities/point2d.md), [PolyBoolResult](../entities/poly-bool-result.md), [Polygon2D](../entities/polygon2d.md), [PolygonBoolOp](../entities/polygon-bool-op.md), [Region](../entities/region.md)
 
 <!-- AUTO-GENERATED:END -->
 
-## Sentez
+## Synthesis
 
-*(Henüz elle sentez notu eklenmedi.)*
+*(No manual synthesis note yet.)*

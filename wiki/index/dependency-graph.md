@@ -1,7 +1,7 @@
 ---
 type: index
-title: "Include & Modül Bağımlılık Grafiği"
-description: "Modüller arası #include bağımlılıkları, fan-out tablosu ve başlık fan-in sıralaması."
+title: "Include & Module Dependency Graph"
+description: "Inter-module #include dependencies, fan-out table and header fan-in ranking."
 resource: "nscad/include/kernel.h"
 tags: [index, dependencies, dag]
 authored_by: "build_index.py"
@@ -11,11 +11,11 @@ source_commit: "0730f1e"
 human_approved: false
 ---
 
-# Bağımlılık Grafiği (`include/` & `src/`)
+# Dependency Graph (`include/` & `src/`)
 
-Üst dizin: [Ana İndeks](../../index.md) | Mimari: [architecture-overview](../concepts/architecture-overview.md)
+Parent: [Main Index](../../index.md) | Architecture: [architecture-overview](../concepts/architecture-overview.md)
 
-## Modüller Arası Bağımlılık Diyagramı
+## Inter-Module Dependency Diagram
 
 ```mermaid
 flowchart LR
@@ -113,9 +113,9 @@ flowchart LR
     undo --> tables
 ```
 
-## Modül Fan-Out Tablosu
+## Module Fan-Out Table
 
-| Modül | Bağımlı Olduğu Modüller |
+| Module | Depends On Modules |
 |---|---|
 | [block](../sources/mod-block.md) | [database](../sources/mod-database.md), [dimension](../sources/mod-dimension.md), [geometry](../sources/mod-geometry.md), [internal](../sources/mod-internal.md), [math](../sources/mod-math.md), [policy](../sources/mod-policy.md), [undo](../sources/mod-undo.md) |
 | [boolean](../sources/mod-boolean.md) | [geometry](../sources/mod-geometry.md), [internal](../sources/mod-internal.md), [math](../sources/mod-math.md), [policy](../sources/mod-policy.md), [polygon](../sources/mod-polygon.md) |
@@ -127,8 +127,8 @@ flowchart LR
 | [geometry](../sources/mod-geometry.md) | [database](../sources/mod-database.md), [dimension](../sources/mod-dimension.md), [internal](../sources/mod-internal.md), [math](../sources/mod-math.md), [policy](../sources/mod-policy.md), [polygon](../sources/mod-polygon.md), [text](../sources/mod-text.md) |
 | [hatch](../sources/mod-hatch.md) | [boolean](../sources/mod-boolean.md), [database](../sources/mod-database.md), [geometry](../sources/mod-geometry.md), [internal](../sources/mod-internal.md), [math](../sources/mod-math.md), [policy](../sources/mod-policy.md) |
 | [internal](../sources/mod-internal.md) | [block](../sources/mod-block.md), [database](../sources/mod-database.md), [geometry](../sources/mod-geometry.md), [math](../sources/mod-math.md), [policy](../sources/mod-policy.md) |
-| [math](../sources/mod-math.md) | *(yok — yaprak modül)* |
-| [policy](../sources/mod-policy.md) | *(yok — yaprak modül)* |
+| [math](../sources/mod-math.md) | *(none - leaf module)* |
+| [policy](../sources/mod-policy.md) | *(none - leaf module)* |
 | [polygon](../sources/mod-polygon.md) | [boolean](../sources/mod-boolean.md), [geometry](../sources/mod-geometry.md), [internal](../sources/mod-internal.md), [policy](../sources/mod-policy.md) |
 | [selection](../sources/mod-selection.md) | [database](../sources/mod-database.md), [edit](../sources/mod-edit.md), [geometry](../sources/mod-geometry.md), [internal](../sources/mod-internal.md), [math](../sources/mod-math.md), [policy](../sources/mod-policy.md) |
 | [snap](../sources/mod-snap.md) | [database](../sources/mod-database.md), [edit](../sources/mod-edit.md), [geometry](../sources/mod-geometry.md), [internal](../sources/mod-internal.md), [math](../sources/mod-math.md), [policy](../sources/mod-policy.md) |
@@ -136,9 +136,9 @@ flowchart LR
 | [text](../sources/mod-text.md) | [database](../sources/mod-database.md), [geometry](../sources/mod-geometry.md), [internal](../sources/mod-internal.md), [math](../sources/mod-math.md), [policy](../sources/mod-policy.md) |
 | [undo](../sources/mod-undo.md) | [constraint](../sources/mod-constraint.md), [database](../sources/mod-database.md), [dimension](../sources/mod-dimension.md), [internal](../sources/mod-internal.md), [policy](../sources/mod-policy.md), [tables](../sources/mod-tables.md) |
 
-## Başlık Fan-In Sıralaması
+## Header Fan-In Ranking
 
-| Başlık Dosyası | Fan-In | Örnek Dahil Edenler |
+| Header File | Fan-In | Sample Includers |
 |---|---|---|
 | `nscad/include/nscad/geometry.hpp` | 56 | `include/kernel.h`, `include/nscad/attribute.hpp`, `include/nscad/constraint.hpp`, `include/nscad/database.hpp`, `include/nscad/entities.hpp` *(+51)* |
 | `nscad/include/nscad/policy.hpp` | 40 | `include/kernel.h`, `include/nscad/geometry.hpp`, `include/nscad/transform2d.hpp`, `include/nscad/undo_stack.hpp`, `src/block/Attribute.cpp` *(+35)* |

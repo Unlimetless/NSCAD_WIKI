@@ -80,24 +80,24 @@ HEADER_TO_MODULE: dict[str, str] = {
 }
 
 MODULE_DESCRIPTIONS: dict[str, tuple[str, str]] = {
-    "policy": ("Policy & Kernel Umbrella", "Merkezi sayısal tolerans sözleşmesi (`policy.hpp`) ve `kernel.h` şemsiye başlığı."),
-    "math": ("Deterministic Math (fdlibm)", "Platformdan bağımsız, `<= 1 ULP` deterministik trigonometri ve `hypot` motoru."),
-    "geometry": ("Geometry Primitives & Transform2D", "`Point2D`, `Bounds2D`, analitik geometri yardımcıları, `KernelError` ve `Transform2D`."),
-    "polygon": ("Polygon2D, Region, Offset & Simplify", "`Polygon2D` ölçüm/doğrulama, tek/çoklu halka offset, kesme, `Region` ve `Simplify`."),
-    "boolean": ("Polygon Boolean (2D CSG)", "Düzlemsel düzenleme (planar arrangement) üzerinde `Union`, `Intersection`, `Difference` ve `Xor`."),
-    "edit": ("CAD Editing (Trim, Offset, Fillet, Grip)", "`Line`/`Polyline`/`Arc`/`Circle` üzerinde Trim, Extend, Offset, Fillet, Chamfer ve Grip."),
-    "constraint": ("Closed-Form Geometric Constraint Solver", "Kapalı form (closed-form) 2B geometrik kısıt çözücü."),
-    "hatch": ("Hatch Boundary & Pattern Engine", "Tarama sınır döngüleri ve tarama çizgisi (scanline) dolgu üretimi."),
-    "snap": ("Object Snap Engine", "Nesne yakalama (`SnapEngine`), dik/polar/grid ve kesişim çift limiti."),
-    "selection": ("SelectionSet & SpatialIndex (R-Tree)", "Seçim kümeleri, toplu dönüşümler ve Guttman kuadratik R-Tree indeksi."),
-    "dimension": ("Dimensioning Engine", "Hizalı, yarıçap, çap, açısal ve ordinat ölçülendirme geometrisi."),
-    "block": ("Blocks, Insert & Attributes", "Blok tanımları, hiyerarşik çözümleme (`BlockResolve`), dönüşüm ve öznitelikler."),
-    "text": ("Leader & MText Layout", "Ok/çizgi/not (`Leader`) ve çok satırlı metin sarmalama (`MText`)."),
-    "database": ("CadDatabase, Entities & Layers", "Ana veritabanı CRUD, katman kuralları, çizim sırası, doğrulama ve semantik alanlar."),
-    "tables": ("Style Tables", "Çizgi tipleri, metin stilleri ve ölçülendirme stilleri sembol tabloları."),
-    "undo": ("Transactions & Undo/Redo Stack", "Ters-delta işlem günlüğü ve sınırlı geri alma yığını (`UndoStack`)."),
-    "format": ("Native .nscad JSON Persistence", "Akışlı `.nscad` JSON kaydetme/yükleme ve şema doğrulama."),
-    "internal": ("Internal Kernel Helpers & Exact Predicates", "Shewchuk `exact_orient`/`exact_crossing`, ölçekli toleranslar, `angle_reduce` ve iç yardımcılar."),
+    "policy": ("Policy & Kernel Umbrella", "Central numeric tolerance contract (`policy.hpp`) and `kernel.h` umbrella header."),
+    "math": ("Deterministic Math (fdlibm)", "Platform-independent, `<= 1 ULP` deterministic trigonometry and `hypot` engine."),
+    "geometry": ("Geometry Primitives & Transform2D", "`Point2D`, `Bounds2D`, analytic geometry helpers, `KernelError` and `Transform2D`."),
+    "polygon": ("Polygon2D, Region, Offset & Simplify", "`Polygon2D` measurement/validation, single/multi-ring offset, slicing, `Region` and `Simplify`."),
+    "boolean": ("Polygon Boolean (2D CSG)", "On a planar arrangement of `Union`, `Intersection`, `Difference` and `Xor`."),
+    "edit": ("CAD Editing (Trim, Offset, Fillet, Grip)", "`Line`/`Polyline`/`Arc`/`Circle` on Trim, Extend, Offset, Fillet, Chamfer and Grip."),
+    "constraint": ("Closed-Form Geometric Constraint Solver", "Closed-form 2D geometric constraint solver."),
+    "hatch": ("Hatch Boundary & Pattern Engine", "Hatch boundary loops and scanline fill generation."),
+    "snap": ("Object Snap Engine", "Object snap (`SnapEngine`), orthogonal/polar/grid and intersection pair limit."),
+    "selection": ("SelectionSet & SpatialIndex (R-Tree)", "Selection sets, batch transformations and Guttman quadratic R-Tree index."),
+    "dimension": ("Dimensioning Engine", "Aligned, radius, diameter, angular and ordinate dimension geometry."),
+    "block": ("Blocks, Insert & Attributes", "Block definitions, hierarchical resolution (`BlockResolve`), transformation and attributes."),
+    "text": ("Leader & MText Layout", "Arrow/line/note (`Leader`) and multi-line text wrapping (`MText`)."),
+    "database": ("CadDatabase, Entities & Layers", "Main database CRUD, layer rules, draw order, validation and semantic fields."),
+    "tables": ("Style Tables", "Linetype, text style and dimension style symbol tables."),
+    "undo": ("Transactions & Undo/Redo Stack", "Inverse-delta transaction journal and bounded undo stack (`UndoStack`)."),
+    "format": ("Native .nscad JSON Persistence", "Streaming `.nscad` JSON save/load and schema validation."),
+    "internal": ("Internal Kernel Helpers & Exact Predicates", "Shewchuk `exact_orient`/`exact_crossing`, scaled tolerances, `angle_reduce` and internal helpers."),
 }
 
 MODULE_CONCEPT_LINKS: dict[str, list[str]] = {
@@ -1097,7 +1097,7 @@ def build_all(max_workers: int = 2) -> dict[str, Any]:
     discovered_mods = sorted({r["module"] for r in file_records if r["layer"] in ("include", "src")})
     modules_meta = []
     for mid in discovered_mods:
-        title, desc = MODULE_DESCRIPTIONS.get(mid, (mid.capitalize(), f"`nscad/src/{mid}/` modülü."))
+        title, desc = MODULE_DESCRIPTIONS.get(mid, (mid.capitalize(), f"`nscad/src/{mid}/` module."))
         modules_meta.append({"id": mid, "title": title, "desc": desc})
 
     # Attach call graph & test coverage onto normalized function list
@@ -1127,7 +1127,7 @@ def build_all(max_workers: int = 2) -> dict[str, Any]:
         "source_commit": commit,
         "source_date": source_date,
         "compiler_version": clang_ver,
-        "static_analysis_note": "Call graph and blast radius are static AST lower bounds ('en az bunlar etkilenir'); virtual calls, function pointers, std::function/callbacks, and uninstantiated templates may add runtime callers.",
+        "static_analysis_note": "Call graph and blast radius are static AST lower bounds ('at least these are affected'); virtual calls, function pointers, std::function/callbacks, and uninstantiated templates may add runtime callers.",
         "totals": {
             "all_files": len(file_records),
             "by_extension": dict(sorted(ext_counts.items())),
@@ -1201,28 +1201,28 @@ def write_inventory_md(data: dict[str, Any]) -> None:
         make_okf_frontmatter(
             "index",
             "Codebase Inventory (nscad/)",
-            "nscad/ dosya envanteri, satır sayıları, SHA-256 özetleri ve derlenme durumları.",
+            "nscad/ file inventory, line counts, SHA-256 digests and compile statuses.",
             "nscad/",
             ["index", "inventory", "nscad"],
             d, c,
         ),
-        "# Kod Tabanı Envanteri (`nscad/`)\n",
-        f"Üst dizin: [Ana İndeks](../../index.md) | Genel Bakış: [overview.md](../../overview.md) | Commit: `{c}` (`{d}`)\n",
-        "## Özet Metrikler\n",
-        "| Ölçüm | Değer |",
+        "# Codebase Inventory (`nscad/`)\n",
+        f"Parent: [Main Index](../../index.md) | Overview: [overview.md](../../overview.md) | Commit: `{c}` (`{d}`)\n",
+        "## Summary Metrics\n",
+        "| Metric | Value |",
         "|---|---|",
-        f"| Toplam dosya (`nscad/`) | {t['all_files']} |",
+        f"| Total files (`nscad/`) | {t['all_files']} |",
         f"| `include/` (Public Headers) | {t['include_files']} |",
         f"| `src/` (Implementation) | {t['src_files']} |",
         f"| `tests/` | {t['test_files']} |",
         f"| `tools/` | {t['tool_files']} |",
-        f"| Çekirdek Satır Sayısı (`include` + `src`) | {t['core_loc']} |",
-        f"| Test Satır Sayısı (`tests/`) | {t['test_loc']} |",
-        f"| Derlenen `.cpp` (`compiled`) | {t['compiled_cpp']} |",
-        f"| Yapılandırma dışı `.cpp` (`disabled_by_option`) | {t['disabled_by_option_cpp']} |",
-        f"| Derleme dışı `.cpp` (`uncompiled`) | {t['uncompiled_cpp']} |\n",
-        "## Modül Özeti\n",
-        "| Modül | Kaynak Kartı | Header | Impl | Çekirdek LOC | Açıklama |",
+        f"| Core Line Count (`include` + `src`) | {t['core_loc']} |",
+        f"| Test Line Count (`tests/`) | {t['test_loc']} |",
+        f"| Compiled `.cpp` (`compiled`) | {t['compiled_cpp']} |",
+        f"| Build-disabled `.cpp` (`disabled_by_option`) | {t['disabled_by_option_cpp']} |",
+        f"| Uncompiled `.cpp` (`uncompiled`) | {t['uncompiled_cpp']} |\n",
+        "## Module Summary\n",
+        "| Module | Source Card | Header | Impl | Core LOC | Description |",
         "|---|---|---|---|---|---|",
     ]
     for mod in data["modules"]:
@@ -1232,16 +1232,16 @@ def write_inventory_md(data: dict[str, Any]) -> None:
         loc = sum(r["lines"] for r in inc_f + src_f)
         lines.append(f"| `{mid}` | [mod-{mid}](../sources/mod-{mid}.md) | {len(inc_f)} | {len(src_f)} | {loc} | {mod['desc']} |")
 
-    lines.append("\n## Derlenmeyen veya Yapılandırma Dışı `.cpp` Dosyaları\n")
-    lines.append("| Durum | Dosya | Açıklama |")
+    lines.append("\n## Uncompiled or Build-Disabled `.cpp` Files\n")
+    lines.append("| Status | File | Description |")
     lines.append("|---|---|---|")
     for r in data["files"]:
         if r["compile_status"] in ("disabled_by_option", "uncompiled"):
-            reason = r.get("disabled_reason", "Ana CMake hedeflerine dahil değil (fixture / install consumer)")
+            reason = r.get("disabled_reason", "Not included in the main CMake targets (fixture / install consumer)")
             lines.append(f"| `{r['compile_status']}` | `nscad/{r['path']}` | {reason} |")
 
-    lines.append("\n## Tüm Çekirdek Dosyaları (`include/` ve `src/`)\n")
-    lines.append("| Modül | Dosya Yolu | Durum | Satır | SHA-256 |")
+    lines.append("\n## All Core Files (`include/` and `src/`)\n")
+    lines.append("| Module | File Path | Status | Lines | SHA-256 |")
     lines.append("|---|---|---|---|---|")
     for r in data["files"]:
         if r["layer"] in ("include", "src"):
@@ -1255,15 +1255,15 @@ def write_symbol_index_md(data: dict[str, Any]) -> None:
     lines = [
         make_okf_frontmatter(
             "index",
-            "AST C++ Sembol İndeksi",
-            "Clang AST ile çıkarılmış tipler, policy sabitleri ve fonksiyon/metod bildirimleri.",
+            "AST C++ Symbol Index",
+            "Types, policy constants and function/method declarations extracted with Clang AST.",
             "nscad/include/",
             ["index", "symbols", "ast"],
             d, c,
         ),
-        "# AST C++ Sembol İndeksi (`nscad/`)\n",
-        "Üst dizin: [Ana İndeks](../../index.md) | İlgili: [Çağrı Grafiği](call-graph.md), [Envanter](codebase-inventory.md)\n",
-        f"> Derleyici: `{data['compiler_version']}` | Toplam AST tipi: **{data['totals']['ast_types']}** | Toplam AST fonksiyon/metodu: **{data['totals']['ast_functions']}** (tam makine-okunur katalog: `wiki/_generated/codebase_index.json`).\n",
+        "# AST C++ Symbol Index (`nscad/`)\n",
+        "Parent: [Main Index](../../index.md) | Related: [Call Graph](call-graph.md), [Inventory](codebase-inventory.md)\n",
+        f"> Compiler: `{data['compiler_version']}` | Total AST types: **{data['totals']['ast_types']}** | Total AST functions/methods: **{data['totals']['ast_functions']}** (full machine-readable catalog: `wiki/_generated/codebase_index.json`).\n",
     ]
 
     for mod in data["modules"]:
@@ -1272,21 +1272,21 @@ def write_symbol_index_md(data: dict[str, Any]) -> None:
         m_funcs = [f for f in data["functions"] if f["module"] == mid and f["layer"] in ("include", "src")]
         if not (m_types or m_funcs):
             continue
-        lines.append(f"## Modül: `{mid}` ([mod-{mid}](../sources/mod-{mid}.md))\n")
+        lines.append(f"## Module: `{mid}` ([mod-{mid}](../sources/mod-{mid}.md))\n")
         if m_types:
-            lines.append("### Tipler\n")
+            lines.append("### Types\n")
             for t in m_types[:60]:
                 lines.append(f"- `{t['kind']}` `{t['qualified_name']}` (`nscad/{t['file']}:{t['line']}`)")
             if len(m_types) > 60:
-                lines.append(f"- *(+{len(m_types) - 60} ek tip; tam liste `codebase_index.json` içinde)*")
+                lines.append(f"- *(+{len(m_types) - 60} more types; full list in `codebase_index.json`)*")
             lines.append("")
         if m_funcs:
-            lines.append("### Fonksiyonlar & Metodlar (İlk 60)\n")
+            lines.append("### Functions & Methods (First 60)\n")
             for f in m_funcs[:60]:
-                tag = "tanım" if f["is_definition"] else "bildirim"
-                lines.append(f"- `{f['qualified_name']}` (`{f['signature']}`) — {tag} (`nscad/{f['file']}:{f['line']}`)")
+                tag = "definition" if f["is_definition"] else "declaration"
+                lines.append(f"- `{f['qualified_name']}` (`{f['signature']}`) - {tag} (`nscad/{f['file']}:{f['line']}`)")
             if len(m_funcs) > 60:
-                lines.append(f"- *(+{len(m_funcs) - 60} ek fonksiyon; sorgu için `python3 scripts/query_index.py --symbol ...`)*")
+                lines.append(f"- *(+{len(m_funcs) - 60} more functions; to query `python3 scripts/query_index.py --symbol ...`)*")
             lines.append("")
 
     write_if_unlocked(INDEX_DIR / "symbol-index.md", "\n".join(lines) + "\n")
@@ -1297,15 +1297,15 @@ def write_dependency_graph_md(data: dict[str, Any]) -> None:
     lines = [
         make_okf_frontmatter(
             "index",
-            "Include & Modül Bağımlılık Grafiği",
-            "Modüller arası #include bağımlılıkları, fan-out tablosu ve başlık fan-in sıralaması.",
+            "Include & Module Dependency Graph",
+            "Inter-module #include dependencies, fan-out table and header fan-in ranking.",
             "nscad/include/kernel.h",
             ["index", "dependencies", "dag"],
             d, c,
         ),
-        "# Bağımlılık Grafiği (`include/` & `src/`)\n",
-        "Üst dizin: [Ana İndeks](../../index.md) | Mimari: [architecture-overview](../concepts/architecture-overview.md)\n",
-        "## Modüller Arası Bağımlılık Diyagramı\n",
+        "# Dependency Graph (`include/` & `src/`)\n",
+        "Parent: [Main Index](../../index.md) | Architecture: [architecture-overview](../concepts/architecture-overview.md)\n",
+        "## Inter-Module Dependency Diagram\n",
         "```mermaid",
         "flowchart LR",
     ]
@@ -1315,17 +1315,17 @@ def write_dependency_graph_md(data: dict[str, Any]) -> None:
             lines.append(f"    {src_mod} --> {dst_mod}")
     lines.append("```\n")
 
-    lines.append("## Modül Fan-Out Tablosu\n")
-    lines.append("| Modül | Bağımlı Olduğu Modüller |")
+    lines.append("## Module Fan-Out Table\n")
+    lines.append("| Module | Depends On Modules |")
     lines.append("|---|---|")
     for mod in data["modules"]:
         mid = mod["id"]
         deps = mod_deps.get(mid, [])
-        dep_links = ", ".join(f"[{d_m}](../sources/mod-{d_m}.md)" for d_m in deps) if deps else "*(yok — yaprak modül)*"
+        dep_links = ", ".join(f"[{d_m}](../sources/mod-{d_m}.md)" for d_m in deps) if deps else "*(none - leaf module)*"
         lines.append(f"| [{mid}](../sources/mod-{mid}.md) | {dep_links} |")
 
-    lines.append("\n## Başlık Fan-In Sıralaması\n")
-    lines.append("| Başlık Dosyası | Fan-In | Örnek Dahil Edenler |")
+    lines.append("\n## Header Fan-In Ranking\n")
+    lines.append("| Header File | Fan-In | Sample Includers |")
     lines.append("|---|---|---|")
     for hdr, callers in sorted(data["header_fan_in"].items(), key=lambda x: (-len(x[1]), x[0])):
         sample = ", ".join(f"`{x}`" for x in callers[:5])
@@ -1348,31 +1348,31 @@ def write_call_graph_md(data: dict[str, Any]) -> None:
     lines = [
         make_okf_frontmatter(
             "index",
-            "AST Fonksiyon Çağrı Grafiği ve Etki Yarıçapı",
-            "Clang AST tabanlı çağrı grafiği özeti ve fonksiyon değişikliği etki yarıçapı (blast radius).",
+            "AST Function Call Graph and Blast Radius",
+            "Clang AST based call graph summary and function change blast radius.",
             "nscad/src/",
             ["index", "call-graph", "ast", "blast-radius"],
             d, c,
         ),
-        "# AST Fonksiyon Çağrı Grafiği & Etki Yarıçapı\n",
-        "Üst dizin: [Ana İndeks](../../index.md) | Sembol İndeksi: [symbol-index.md](symbol-index.md)\n",
-        f"> [!important] Statik Analiz Sınırı (Alt Sınır Kuralı)\n> {data['static_analysis_note']} Ayrıntılı etki sorguları için `python3 scripts/query_index.py --impact <sembol>` kullanın.\n",
-        "## En Yüksek Etki Yarıçapına Sahip Çekirdek Fonksiyonlar (İlk 50)\n",
-        "| Fonksiyon | Modül | Konum | Doğrudan Çağıran | Toplam Etki (N-Hop) | Kapsayan Test | Dolaylı Çağrı |",
+        "# AST Function Call Graph & Blast Radius\n",
+        "Parent: [Main Index](../../index.md) | Symbol Index: [symbol-index.md](symbol-index.md)\n",
+        f"> [!important] Static Analysis Limit (Lower Bound Rule)\n> {data['static_analysis_note']} For detailed impact queries use `python3 scripts/query_index.py --impact <symbol>`.\n",
+        "## Core Functions With the Largest Blast Radius (Top 50)\n",
+        "| Function | Module | Location | Direct Callers | Total Impact (N-Hop) | Covering Tests | Indirect Calls |",
         "|---|---|---|---|---|---|---|",
     ]
     for f in top_blast:
-        ind = "evet" if f.get("has_indirect_calls") else "hayır"
+        ind = "yes" if f.get("has_indirect_calls") else "no"
         lines.append(
             f"| `{f['qualified_name']}` | [{f['module']}](../sources/mod-{f['module']}.md) | `nscad/{f['file']}:{f['line']}` | "
             f"{len(f.get('callers', []))} | {len(f.get('transitive_callers', []))} | {len(f.get('transitive_tests', []))} | {ind} |"
         )
 
-    lines.append(f"\n## Dolaylı Çağrı İçeren Çekirdek Fonksiyonlar (`has_indirect_calls: true` — {len(indirect)} adet)\n")
+    lines.append(f"\n## Core Functions Containing Indirect Calls (`has_indirect_calls: true` - {len(indirect)} items)\n")
     for f in indirect[:40]:
         lines.append(f"- `{f['qualified_name']}` (`nscad/{f['file']}:{f['line']}`)")
     if len(indirect) > 40:
-        lines.append(f"- *(+{len(indirect) - 40} ek fonksiyon; tam liste `codebase_index.json` içinde)*")
+        lines.append(f"- *(+{len(indirect) - 40} more functions; full list in `codebase_index.json`)*")
 
     write_if_unlocked(INDEX_DIR / "call-graph.md", "\n".join(lines) + "\n")
 
@@ -1382,16 +1382,16 @@ def write_tolerance_map_md(data: dict[str, Any]) -> None:
     lines = [
         make_okf_frontmatter(
             "index",
-            "3 Katmanlı Tolerans ve Sayısal Politika Haritası",
-            "policy.hpp sabitleri, internal/tolerance.hpp ölçekli yardımcıları ve yerel sayısal eşiklerin haritası.",
+            "3-Layer Tolerance and Numeric Policy Map",
+            "Map of policy.hpp constants, internal/tolerance.hpp scaled helpers and local numeric thresholds.",
             "nscad/include/nscad/policy.hpp",
             ["index", "tolerance", "policy", "math"],
             d, c,
         ),
-        "# 3 Katmanlı Tolerans ve Sayısal Politika Haritası\n",
-        "Üst dizin: [Ana İndeks](../../index.md) | Kavram: [tolerance-policy](../concepts/tolerance-policy.md) | Modül: [mod-policy](../sources/mod-policy.md)\n",
-        "## Katman 1 — Merkezi `policy.hpp` & `internal/tolerance.hpp` Sabitleri\n",
-        "| Sabit | Tip | Değer | Tanım Yeri | Kullanım | Açıklama |",
+        "# 3-Layer Tolerance and Numeric Policy Map\n",
+        "Parent: [Main Index](../../index.md) | Concept: [tolerance-policy](../concepts/tolerance-policy.md) | Module: [mod-policy](../sources/mod-policy.md)\n",
+        "## Layer 1 - Central `policy.hpp` & `internal/tolerance.hpp` Constants\n",
+        "| Constant | Type | Value | Defined At | Usage | Description |",
         "|---|---|---|---|---|---|",
     ]
     usage = data["tolerance_usage"]
@@ -1402,30 +1402,30 @@ def write_tolerance_map_md(data: dict[str, Any]) -> None:
         doc = pc["doc"].replace("|", "\\|")
         lines.append(f"| `{name}` | `{pc['type']}` | `{val}` | `nscad/{pc['defined_in']}:{pc['line']}` | {ucnt} | {doc} |")
 
-    lines.append("\n## Katman 2 — Ölçek-Duyarlı Tolerans Yardımcıları (`src/internal/tolerance.hpp`)\n")
+    lines.append("\n## Layer 2 - Scale-Sensitive Tolerance Helpers (`src/internal/tolerance.hpp`)\n")
     husage = data["tolerance_helper_usage"]
-    lines.append("| Yardımcı Fonksiyon | Çağrı Sayısı | Örnek Çağrı Yerleri |")
+    lines.append("| Helper Function | Call Count | Sample Call Sites |")
     lines.append("|---|---|---|")
     for hname in TOLERANCE_HELPERS:
         refs = husage.get(hname, [])
         sample = ", ".join(f"`nscad/{r['file']}:{r['line']}`" for r in refs[:4])
         if len(refs) > 4:
             sample += f" *(+{len(refs) - 4})*"
-        lines.append(f"| `detail::{hname}` | {len(refs)} | {sample or '*(yok)*'} |")
+        lines.append(f"| `detail::{hname}` | {len(refs)} | {sample or '*(none)*'} |")
 
-    lines.append("\n## Katman 3 — `policy.hpp` Dışı Yerel Sayısal Eşikler & Hata Sınırları\n")
+    lines.append("\n## Layer 3 - Local Numeric Thresholds & Error Bounds Outside `policy.hpp`\n")
     for lt in data["local_thresholds"][:60]:
         lines.append(f"- `nscad/{lt['file']}:{lt['line']}` ([{lt['module']}](../sources/mod-{lt['module']}.md)): `{lt['snippet']}`")
     if len(data["local_thresholds"]) > 60:
-        lines.append(f"- *(+{len(data['local_thresholds']) - 60} ek satır `codebase_index.json` içinde)*")
+        lines.append(f"- *(+{len(data['local_thresholds']) - 60} more rows in `codebase_index.json`)*")
 
-    lines.append("\n## Sabit Bazlı Tüm Referanslar\n")
+    lines.append("\n## All References by Constant\n")
     for pc in data["policy_constants"]:
         name = pc["name"]
         refs = usage.get(name, [])
-        lines.append(f"### `{name}` (`{pc['value']}`) — {len(refs)} referans\n")
+        lines.append(f"### `{name}` (`{pc['value']}`) - {len(refs)} references\n")
         for ref in refs:
-            qual = "" if ref["qualified"] else " *(niteliksiz/yerel)*"
+            qual = "" if ref["qualified"] else " *(unqualified/local)*"
             lines.append(f"- `nscad/{ref['file']}:{ref['line']}` ([{ref['module']}](../sources/mod-{ref['module']}.md)){qual}: `{ref['snippet']}`")
         lines.append("")
 
@@ -1438,49 +1438,49 @@ def write_math_callsites_md(data: dict[str, Any]) -> None:
     lines = [
         make_okf_frontmatter(
             "index",
-            "Matematik, Exact Predicate ve Kayan Nokta Risk Haritası",
-            "Deterministik math::*, detail::exact::*, std:: sızıntıları ve float->int dönüşüm risk noktaları.",
+            "Math, Exact Predicate and Floating-Point Risk Map",
+            "Deterministic math::*, detail::exact::*, std:: leaks and float->int conversion risk points.",
             "nscad/include/nscad/math.hpp",
             ["index", "math", "determinism", "exact-predicates"],
             d, c,
         ),
-        "# Matematik, Exact Predicate ve Kayan Nokta Risk Haritası\n",
-        "Üst dizin: [Ana İndeks](../../index.md) | Kavramlar: [deterministic-math](../concepts/deterministic-math.md), [exact-predicates](../concepts/exact-predicates.md)\n",
-        "## 1. `src/math/` Dışındaki `std::` Trigonometrik / `hypot` Çağrıları\n",
+        "# Math, Exact Predicate and Floating-Point Risk Map\n",
+        "Parent: [Main Index](../../index.md) | Concepts: [deterministic-math](../concepts/deterministic-math.md), [exact-predicates](../concepts/exact-predicates.md)\n",
+        "## 1. `std::` Trigonometric / `hypot` Calls Outside `src/math/`\n",
     ]
     if alerts:
-        lines.append(f"> [!warning] `src/math/` dışında **{len(alerts)}** adet doğrudan `std::` trig/`hypot` çağrısı bulundu.\n")
+        lines.append(f"> [!warning] **{len(alerts)}** direct `std::` trig/`hypot` call(s) found outside `src/math/`.\n")
         for a in alerts:
-            lines.append(f"- `nscad/{a['file']}:{a['line']}` ([{a['module']}](../sources/mod-{a['module']}.md)) — `{a['func']}`: `{a['snippet']}`")
+            lines.append(f"- `nscad/{a['file']}:{a['line']}` ([{a['module']}](../sources/mod-{a['module']}.md)) - `{a['func']}`: `{a['snippet']}`")
     else:
-        lines.append("> [!tip] Temiz: `src/math/` dışında doğrudan `std::sin/cos/tan/atan/atan2/asin/acos/hypot` çağrısı yok.\n")
+        lines.append("> [!tip] Clean: no direct `std::sin/cos/tan/atan/atan2/asin/acos/hypot` calls outside `src/math/`.\n")
 
-    lines.append("\n## 2. `reduce_large_angle` İle Korunmayan `math::sin/cos/sincos/tan` Çağrıları\n")
+    lines.append("\n## 2. `math::sin/cos/sincos/tan` Calls Not Guarded by `reduce_large_angle`\n")
     for u in data["unreduced_trig"]:
-        lines.append(f"- `nscad/{u['file']}:{u['line']}` ([{u['module']}](../sources/mod-{u['module']}.md)) — `{u['func']}`: `{u['snippet']}`")
+        lines.append(f"- `nscad/{u['file']}:{u['line']}` ([{u['module']}](../sources/mod-{u['module']}.md)) - `{u['func']}`: `{u['snippet']}`")
     if not data["unreduced_trig"]:
-        lines.append("*(Yok)*")
+        lines.append("*(None)*")
 
-    lines.append("\n## 3. `[-1, 1]` Tanım Kümesine Duyarlı `math::acos` / `math::asin` Çağrıları\n")
+    lines.append("\n## 3. `math::acos` / `math::asin` Calls Sensitive to the `[-1, 1]` Domain\n")
     for da in data["domain_acos_asin"]:
-        lines.append(f"- `nscad/{da['file']}:{da['line']}` ([{da['module']}](../sources/mod-{da['module']}.md)) — `{da['func']}`: `{da['snippet']}`")
+        lines.append(f"- `nscad/{da['file']}:{da['line']}` ([{da['module']}](../sources/mod-{da['module']}.md)) - `{da['func']}`: `{da['snippet']}`")
 
-    lines.append("\n## 4. `policy::checked_*` Dışı Ham Tam Sayı `static_cast` Noktaları\n")
+    lines.append("\n## 4. Raw Integer `static_cast` Points Outside `policy::checked_*`\n")
     for rc in data["raw_float_to_int_casts"][:60]:
         lines.append(f"- `nscad/{rc['file']}:{rc['line']}` ([{rc['module']}](../sources/mod-{rc['module']}.md)): `{rc['snippet']}`")
     if len(data["raw_float_to_int_casts"]) > 60:
-        lines.append(f"- *(+{len(data['raw_float_to_int_casts']) - 60} ek satır `codebase_index.json` içinde)*")
+        lines.append(f"- *(+{len(data['raw_float_to_int_casts']) - 60} more rows in `codebase_index.json`)*")
 
-    lines.append("\n## 5. Tüm Deterministik `math::*` Çağrıları\n")
+    lines.append("\n## 5. All Deterministic `math::*` Calls\n")
     for fn, items in data["math_callsites"].items():
-        lines.append(f"### `{fn}` ({len(items)} çağrı)\n")
+        lines.append(f"### `{fn}` ({len(items)} calls)\n")
         for it in items:
             lines.append(f"- `nscad/{it['file']}:{it['line']}` ([{it['module']}](../sources/mod-{it['module']}.md)): `{it['snippet']}`")
         lines.append("")
 
-    lines.append("## 6. `detail::exact::*` & `reduce_large_angle` Çağrıları\n")
+    lines.append("## 6. `detail::exact::*` & `reduce_large_angle` Calls\n")
     for fn, items in data["exact_predicate_calls"].items():
-        lines.append(f"### `{fn}` ({len(items)} çağrı)\n")
+        lines.append(f"### `{fn}` ({len(items)} calls)\n")
         for it in items:
             lines.append(f"- `nscad/{it['file']}:{it['line']}` ([{it['module']}](../sources/mod-{it['module']}.md)): `{it['snippet']}`")
         lines.append("")
@@ -1499,17 +1499,17 @@ def write_test_coverage_map_md(data: dict[str, Any]) -> None:
     lines = [
         make_okf_frontmatter(
             "index",
-            "AST Tabanlı Test ve Fuzz Kapsam Haritası",
-            "Public/çekirdek C++ sembollerinin AST çağrı grafiği üzerinden doğrudan ve dolaylı test eşlemesi.",
+            "AST-Based Test and Fuzz Coverage Map",
+            "Direct and indirect test mapping of public/core C++ symbols through the AST call graph.",
             "nscad/tests/",
             ["index", "tests", "fuzz", "ast"],
             d, c,
         ),
-        "# AST Tabanlı Test, Fuzz ve Benchmark Kapsam Haritası\n",
-        "Üst dizin: [Ana İndeks](../../index.md) | Envanter: [codebase-inventory.md](codebase-inventory.md)\n",
-        "> Bu harita dosya adına göre değil, `clang++` AST çağrı grafiğinde test ve fuzz dosyalarının gerçekten çağırdığı çekirdek sembollere göre üretilmiştir (`python3 scripts/query_index.py --tests <sembol>`).\n",
-        "## En Çok Test Edilen Çekirdek Sembolleri (Doğrudan AST Çağrısı — İlk 60)\n",
-        "| Sembol | Modül | Doğrudan Test | Toplam Test (Dolaylı Dahil) | Örnek Testler |",
+        "# AST-Based Test, Fuzz and Benchmark Coverage Map\n",
+        "Parent: [Main Index](../../index.md) | Inventory: [codebase-inventory.md](codebase-inventory.md)\n",
+        "> This map is not based on file names; it is generated from the core symbols that test and fuzz files actually call in the `clang++` AST call graph (`python3 scripts/query_index.py --tests <symbol>`).\n",
+        "## Most-Tested Core Symbols (Direct AST Calls - Top 60)\n",
+        "| Symbol | Module | Direct Tests | Total Tests (Including Indirect) | Sample Tests |",
         "|---|---|---|---|---|",
     ]
     for f in public_funcs[:60]:
@@ -1519,14 +1519,14 @@ def write_test_coverage_map_md(data: dict[str, Any]) -> None:
         if len(dt) > 3:
             sample += f" *(+{len(dt) - 3})*"
         lines.append(
-            f"| `{f['qualified_name']}` | [{f['module']}](../sources/mod-{f['module']}.md) | {len(dt)} | {len(tt)} | {sample or '*(yalnızca dolaylı)*'} |"
+            f"| `{f['qualified_name']}` | [{f['module']}](../sources/mod-{f['module']}.md) | {len(dt)} | {len(tt)} | {sample or '*(indirect only)*'} |"
         )
 
-    lines.append("\n## Yapılandırma Dışı veya Derlenmeyen Test/Fuzz/Fixture Dosyaları\n")
+    lines.append("\n## Build-Disabled or Uncompiled Test/Fuzz/Fixture Files\n")
     for r in data["files"]:
         if r["compile_status"] in ("disabled_by_option", "uncompiled"):
-            reason = r.get("disabled_reason", "Ana CMake derlemesi dışında")
-            lines.append(f"- `{r['compile_status']}`: `nscad/{r['path']}` — {reason}")
+            reason = r.get("disabled_reason", "Outside the main CMake build")
+            lines.append(f"- `{r['compile_status']}`: `nscad/{r['path']}` - {reason}")
 
     write_if_unlocked(INDEX_DIR / "test-coverage-map.md", "\n".join(lines) + "\n")
 
@@ -1559,7 +1559,7 @@ def write_module_cards_md(data: dict[str, Any]) -> None:
 
         manual_tail = preserve_manual_tail(card_path)
         if manual_tail is None:
-            manual_tail = "## Sentez\n\n*(Henüz elle sentez notu eklenmedi.)*"
+            manual_tail = "## Synthesis\n\n*(No manual synthesis note yet.)*"
 
         mod_files = [r for r in data["files"] if r["module"] == mid and r["layer"] in ("include", "src")]
         inc_files = [r for r in mod_files if r["layer"] == "include"]
@@ -1611,8 +1611,8 @@ def write_module_cards_md(data: dict[str, Any]) -> None:
         resource_path = f"nscad/{inc_files[0]['path']}" if inc_files else f"nscad/src/{mid}/"
         fm = make_okf_frontmatter(
             "source",
-            f"Modül: {mid} ({mod['title']})",
-            f"{mod['desc']} ({len(mod_files)} dosya, {total_loc} LOC).",
+            f"Module: {mid} ({mod['title']})",
+            f"{mod['desc']} ({len(mod_files)} files, {total_loc} LOC).",
             resource_path,
             ["module", mid, "nscad"],
             d, c,
@@ -1621,29 +1621,29 @@ def write_module_cards_md(data: dict[str, Any]) -> None:
         body = [
             fm,
             AUTO_START,
-            f"# Modül Kaynak Kartı: `{mid}` — {mod['title']}\n",
-            f"Üst dizin: [Ana İndeks](../../index.md) | Envanter: [codebase-inventory.md](../index/codebase-inventory.md) | Çağrı Grafiği: [call-graph.md](../index/call-graph.md)\n",
-            "## Özet\n",
+            f"# Module Source Card: `{mid}` - {mod['title']}\n",
+            f"Parent: [Main Index](../../index.md) | Inventory: [codebase-inventory.md](../index/codebase-inventory.md) | Call Graph: [call-graph.md](../index/call-graph.md)\n",
+            "## Summary\n",
             f"{mod['desc']}\n",
-            "## Dosya & Sembol Envanteri\n",
-            f"- **Toplam Dosya**: {len(mod_files)} (`include/`: {len(inc_files)}, `src/`: {len(src_files)}), toplam **{total_loc}** LOC (`nscad/{inc_files[0]['path'] if inc_files else mod_files[0]['path']}:1`).",
-            f"- **Bağımlı Olduğu Modüller**: {', '.join(deps) if deps else '*(yok — yaprak modül)*'}",
-            f"- **Bu Modülü Kullanan Modüller**: {', '.join(rev_deps) if rev_deps else '*(yok)*'}\n",
-            "| Katman | Dosya | Satır | SHA-256 |",
+            "## File & Symbol Inventory\n",
+            f"- **Total Files**: {len(mod_files)} (`include/`: {len(inc_files)}, `src/`: {len(src_files)}), total **{total_loc}** LOC (`nscad/{inc_files[0]['path'] if inc_files else mod_files[0]['path']}:1`).",
+            f"- **Depends On Modules**: {', '.join(deps) if deps else '*(none - leaf module)*'}",
+            f"- **Used By Modules**: {', '.join(rev_deps) if rev_deps else '*(none)*'}\n",
+            "| Layer | File | Lines | SHA-256 |",
             "|---|---|---|---|",
         ]
         for r in mod_files:
             body.append(f"| `{r['layer']}` | `nscad/{r['path']}` | {r['lines']} | `{r['sha256']}` |")
 
-        body.append("\n## Ana İddialar\n")
+        body.append("\n## Main Claims\n")
         for t in mod_types[:15]:
-            body.append(f"- `{t['kind']}` `{t['qualified_name']}` tipi bu modülde tanımlıdır (`nscad/{t['file']}:{t['line']}`).")
+            body.append(f"- `{t['kind']}` `{t['qualified_name']}` type is defined in this module (`nscad/{t['file']}:{t['line']}`).")
         for f in [x for x in mod_funcs if x["file"].startswith("include/")][:20]:
             direct_cnt = len(f.get("callers", []))
             trans_cnt = len(f.get("transitive_callers", []))
             body.append(
-                f"- `{f['qualified_name']}` API girişi (`nscad/{f['file']}:{f['line']}`) "
-                f"{direct_cnt} doğrudan çağıran / {trans_cnt} geçişli (doğrudan dahil) ve {len(f.get('direct_tests', []))} doğrudan teste bağlıdır."
+                f"- `{f['qualified_name']}` API entry (`nscad/{f['file']}:{f['line']}`) "
+                f"{direct_cnt} direct callers / {trans_cnt} transitive (including direct) and {len(f.get('direct_tests', []))} direct tests."
             )
         if mid == "policy":
             for cname, (def_file, def_line) in sorted(policy_defs.items()):
@@ -1656,26 +1656,26 @@ def write_module_cards_md(data: dict[str, Any]) -> None:
                 if direct_refs and alias_refs:
                     u0, a0 = direct_refs[0], alias_refs[0]
                     body.append(
-                        f"- Modül `policy::{cname}` sabitini tanımlar (`nscad/{def_file}:{def_line}`); "
-                        f"çekirdek genelinde {len(direct_refs)} doğrudan kullanım (örn. `nscad/{u0['file']}:{u0['line']}`) "
-                        f"ve {len(alias_refs)} takma ad (örn. `nscad/{a0['file']}:{a0['line']}`) vardır."
+                        f"- The module defines the `policy::{cname}` constant (`nscad/{def_file}:{def_line}`); "
+                        f"with {len(direct_refs)} direct uses across the kernel (e.g. `nscad/{u0['file']}:{u0['line']}`) "
+                        f"and {len(alias_refs)} aliases (e.g. `nscad/{a0['file']}:{a0['line']}`)."
                     )
                 elif direct_refs:
                     u0 = direct_refs[0]
                     body.append(
-                        f"- Modül `policy::{cname}` sabitini tanımlar (`nscad/{def_file}:{def_line}`); "
-                        f"çekirdek genelinde {len(direct_refs)} doğrudan kullanım (örn. `nscad/{u0['file']}:{u0['line']}`) vardır."
+                        f"- The module defines the `policy::{cname}` constant (`nscad/{def_file}:{def_line}`); "
+                        f"with {len(direct_refs)} direct uses across the kernel (e.g. `nscad/{u0['file']}:{u0['line']}`)."
                     )
                 elif alias_refs:
                     a0 = alias_refs[0]
                     body.append(
-                        f"- Modül `policy::{cname}` sabitini tanımlar (`nscad/{def_file}:{def_line}`); "
-                        f"çekirdek genelinde 0 doğrudan kullanım ve {len(alias_refs)} takma ad (örn. `nscad/{a0['file']}:{a0['line']}`) vardır."
+                        f"- The module defines the `policy::{cname}` constant (`nscad/{def_file}:{def_line}`); "
+                        f"with 0 direct uses across the kernel and {len(alias_refs)} aliases (e.g. `nscad/{a0['file']}:{a0['line']}`)."
                     )
                 else:
                     body.append(
-                        f"- Modül `policy::{cname}` sabitini tanımlar (`nscad/{def_file}:{def_line}`); "
-                        f"çekirdek genelinde 0 doğrudan kullanım vardır."
+                        f"- The module defines the `policy::{cname}` constant (`nscad/{def_file}:{def_line}`); "
+                        f"with 0 direct uses across the kernel."
                     )
         else:
             for cname, refs in sorted(mod_tols.items()):
@@ -1684,37 +1684,37 @@ def write_module_cards_md(data: dict[str, Any]) -> None:
                 if direct_refs and alias_refs:
                     u0, a0 = direct_refs[0], alias_refs[0]
                     body.append(
-                        f"- Modül `policy::{cname}` sabitini {len(direct_refs)} noktada doğrudan kullanır (örn. `nscad/{u0['file']}:{u0['line']}`) "
-                        f"ve {len(alias_refs)} takma ad tanımlar (örn. `nscad/{a0['file']}:{a0['line']}`)."
+                        f"- The module uses the `policy::{cname}` constant directly at {len(direct_refs)} points (e.g. `nscad/{u0['file']}:{u0['line']}`) "
+                        f"and defines {len(alias_refs)} aliases (e.g. `nscad/{a0['file']}:{a0['line']}`)."
                     )
                 elif direct_refs:
                     u0 = direct_refs[0]
-                    body.append(f"- Modül `policy::{cname}` sabitini {len(direct_refs)} noktada kullanır (örn. `nscad/{u0['file']}:{u0['line']}`).")
+                    body.append(f"- The module uses the `policy::{cname}` constant at {len(direct_refs)} points (e.g. `nscad/{u0['file']}:{u0['line']}`).")
                 elif alias_refs:
                     a0 = alias_refs[0]
-                    body.append(f"- Modül `policy::{cname}` sabiti için {len(alias_refs)} takma ad tanımlar (örn. `nscad/{a0['file']}:{a0['line']}`).")
+                    body.append(f"- For the `policy::{cname}` constant, the module defines {len(alias_refs)} aliases (e.g. `nscad/{a0['file']}:{a0['line']}`).")
         for fn, refs in sorted(mod_math.items()):
             r0 = refs[0]
-            body.append(f"- Deterministik `{fn}` {len(refs)} noktada çağrılır (örn. `nscad/{r0['file']}:{r0['line']}`).")
+            body.append(f"- Deterministic `{fn}` is called at {len(refs)} points (e.g. `nscad/{r0['file']}:{r0['line']}`).")
         for fn, refs in sorted(mod_exact.items()):
             r0 = refs[0]
-            body.append(f"- Exact/açı yardımcısı `{fn}` {len(refs)} noktada çağrılır (örn. `nscad/{r0['file']}:{r0['line']}`).")
+            body.append(f"- Exact/angle helper `{fn}` is called at {len(refs)} points (e.g. `nscad/{r0['file']}:{r0['line']}`).")
         if mod_files and len(mod_types) == 0 and len(mod_funcs) == 0:
             r0 = mod_files[0]
-            body.append(f"- Modül dosyası `nscad/{r0['path']}:1` üzerinden derlenir.")
+            body.append(f"- The module file `nscad/{r0['path']}:1` is compiled.")
 
-        body.append("\n## Doğrudan AST Test Kapsamı\n")
+        body.append("\n## Direct AST Test Coverage\n")
         if mod_tests:
             for tf in mod_tests[:20]:
                 body.append(f"- `nscad/{tf}`")
             if len(mod_tests) > 20:
-                body.append(f"- *(+{len(mod_tests) - 20} ek test; tam liste [test-coverage-map.md](../index/test-coverage-map.md) içinde)*")
+                body.append(f"- *(+{len(mod_tests) - 20} more tests; full list in [test-coverage-map.md](../index/test-coverage-map.md))*")
         else:
-            body.append("*(Bu modüle doğrudan AST test çağrısı eşleşmedi; bkz. [test-coverage-map.md](../index/test-coverage-map.md).)*")
+            body.append("*(No direct AST test call matched this module; see [test-coverage-map.md](../index/test-coverage-map.md).)*")
 
-        body.append("\n## İlişkili Varlıklar ve Kavramlar\n")
-        body.append(f"- **Kavramlar**: {', '.join(concept_links) if concept_links else '*(kavram sayfaları eklendikçe bağlanır)*'}")
-        body.append(f"- **Varlıklar**: {', '.join(entity_links) if entity_links else '*(varlık sayfaları eklendikçe bağlanır)*'}")
+        body.append("\n## Related Entities and Concepts\n")
+        body.append(f"- **Concepts**: {', '.join(concept_links) if concept_links else '*(linked as concept pages are added)*'}")
+        body.append(f"- **Entities**: {', '.join(entity_links) if entity_links else '*(linked as entity pages are added)*'}")
 
         body.append("\n" + AUTO_END + "\n")
         body.append(manual_tail.rstrip() + "\n")
@@ -1741,7 +1741,7 @@ def write_entity_cards_md(data: dict[str, Any]) -> None:
 
         manual_tail = preserve_manual_tail(entity_path)
         if manual_tail is None:
-            manual_tail = "## Sentez\n\n*(Henüz elle sentez notu eklenmedi.)*"
+            manual_tail = "## Synthesis\n\n*(No manual synthesis note yet.)*"
 
         src_mod = classify_file(rel_file)[1]
         mods = sorted(cmt["referenced_by_modules"])
@@ -1749,8 +1749,8 @@ def write_entity_cards_md(data: dict[str, Any]) -> None:
 
         fm = make_okf_frontmatter(
             "entity",
-            f"Varlık: {name}",
-            f"{qname} ({kind}): {len(mods)} çekirdek modülünde referanslanan çapraz modül C++ tipi (nscad/{rel_file}:{line_no}).",
+            f"Entity: {name}",
+            f"{qname} ({kind}): referenced by {len(mods)} core modules, cross-module C++ type (nscad/{rel_file}:{line_no}).",
             f"nscad/{rel_file}",
             tags,
             d, c,
@@ -1777,28 +1777,28 @@ def write_entity_cards_md(data: dict[str, Any]) -> None:
         body = [
             fm,
             AUTO_START,
-            f"# Varlık: `{name}`\n",
-            f"Üst dizin: [Ana İndeks](../../index.md) | Kaynak Modül: [mod-{src_mod}](../sources/mod-{src_mod}.md) | Sembol İndeksi: [symbol-index.md](../index/symbol-index.md)\n",
-            "## Özet\n",
-            f"`{qname}` (`{kind}`), `nscad/{rel_file}:{line_no}` konumunda tanımlanan ve `{len(mods)}` çekirdek modülü tarafından referanslanan bir C++ varlığıdır.\n",
-            "## Ana İddialar\n",
-            f"- `{qname}` (`{kind}`) tipi `nscad/{rel_file}:{line_no}` konumunda tanımlıdır ve `{len(mods)}` çekirdek modülü tarafından referanslanır.",
-            f"- Tanım başlığı `nscad/{rel_file}:1` toplam `{fan_in}` çekirdek dosyası tarafından `#include` edilir.",
+            f"# Entity: `{name}`\n",
+            f"Parent: [Main Index](../../index.md) | Source Module: [mod-{src_mod}](../sources/mod-{src_mod}.md) | Symbol Index: [symbol-index.md](../index/symbol-index.md)\n",
+            "## Summary\n",
+            f"`{qname}` (`{kind}`) is a C++ entity defined at `nscad/{rel_file}:{line_no}` and referenced by `{len(mods)}` core modules.\n",
+            "## Main Claims\n",
+            f"- `{qname}` (`{kind}`) type is defined at `nscad/{rel_file}:{line_no}` and is referenced by `{len(mods)}` core modules.",
+            f"- The defining header `nscad/{rel_file}:1` is `#include`d by `{fan_in}` core files in total.",
         ]
         for mf in methods[:15]:
             body.append(
-                f"- `{mf['qualified_name']}` metodu (`nscad/{mf['file']}:{mf['line']}`) "
-                f"`{len(mf.get('callers', []))}` doğrudan çağırana ve `{len(mf.get('direct_tests', []))}` doğrudan AST testine sahiptir."
+                f"- `{mf['qualified_name']}` method (`nscad/{mf['file']}:{mf['line']}`) "
+                f"has `{len(mf.get('callers', []))}` direct callers and `{len(mf.get('direct_tests', []))}` direct AST tests."
             )
         if len(methods) > 15:
-            body.append(f"\n*(+{len(methods) - 15} ek metod; tam liste [symbol-index.md](../index/symbol-index.md) içinde.)*")
+            body.append(f"\n*(+{len(methods) - 15} more methods; full list in [symbol-index.md](../index/symbol-index.md).)*")
 
-        body.append("\n## Kullanan Modüller\n")
-        body.append(", ".join(mod_links) if mod_links else "*(yok)*")
+        body.append("\n## Used By Modules\n")
+        body.append(", ".join(mod_links) if mod_links else "*(none)*")
 
-        body.append("\n## İlişkili Kavramlar ve Varlıklar\n")
-        body.append(f"- **Kavramlar**: {', '.join(concept_links) if concept_links else '*(kavram sayfaları eklendikçe bağlanır)*'}")
-        body.append(f"- **Aynı Başlıktaki Varlıklar**: {', '.join(same_header_links) if same_header_links else '*(yok)*'}")
+        body.append("\n## Related Concepts and Entities\n")
+        body.append(f"- **Concepts**: {', '.join(concept_links) if concept_links else '*(linked as concept pages are added)*'}")
+        body.append(f"- **Entities in the Same Header**: {', '.join(same_header_links) if same_header_links else '*(none)*'}")
 
         body.append("\n" + AUTO_END + "\n")
         body.append(manual_tail.rstrip() + "\n")
@@ -1825,8 +1825,8 @@ def update_index_entities_section(data: dict[str, Any]) -> None:
         slug = entity_slug(cmt["name"])
         n_mods = len(cmt["referenced_by_modules"])
         lines.append(
-            f"- [{slug}.md](wiki/entities/{slug}.md) — `{cmt['name']}` (`{cmt['kind']}`): "
-            f"{n_mods} modülde referanslanır (`nscad/{cmt['file']}:{cmt['line']}`)."
+            f"- [{slug}.md](wiki/entities/{slug}.md) - `{cmt['name']}` (`{cmt['kind']}`): "
+            f"referenced in {n_mods} modules (`nscad/{cmt['file']}:{cmt['line']}`)."
         )
     lines.append(AUTO_ENTITIES_END)
 

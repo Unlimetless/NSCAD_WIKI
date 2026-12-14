@@ -136,7 +136,7 @@ def cmd_callers_callees(data: dict[str, Any], query: str, mode: str, as_json: bo
         print(json.dumps(out, indent=2, ensure_ascii=False))
         return 0
     for row in out:
-        print(f"{row['symbol']} @ {row['location']} — {mode} ({len(row[mode])}):")
+        print(f"{row['symbol']} @ {row['location']} - {mode} ({len(row[mode])}):")
         for x in row[mode]:
             print(f"  - {x['qualified_name']} @ {x['location']} [{x['module']}]")
         print()
@@ -201,7 +201,7 @@ def cmd_tests(data: dict[str, Any], query: str, as_json: bool) -> int:
         if as_json:
             print(json.dumps(res, indent=2, ensure_ascii=False))
             return 0
-        print(f"Module {q_low} — Direct AST tests ({len(direct)}):")
+        print(f"Module {q_low} - Direct AST tests ({len(direct)}):")
         for t in direct:
             print(f"  - nscad/{t}")
         print(f"Transitive AST tests ({len(trans)}):")

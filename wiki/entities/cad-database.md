@@ -1,7 +1,7 @@
 ---
 type: entity
-title: "Varlık: CadDatabase"
-description: "nscad::kernel::CadDatabase (class): 10 çekirdek modülünde referanslanan çapraz modül C++ tipi (nscad/include/nscad/database.hpp:77)."
+title: "Entity: CadDatabase"
+description: "nscad::kernel::CadDatabase (class): referenced by 10 core modules, cross-module C++ type (nscad/include/nscad/database.hpp:77)."
 resource: "nscad/include/nscad/database.hpp"
 tags: [entity, database, cad-database, core-type]
 authored_by: "build_index.py"
@@ -12,47 +12,47 @@ human_approved: false
 ---
 
 <!-- AUTO-GENERATED:START -->
-# Varlık: `CadDatabase`
+# Entity: `CadDatabase`
 
-Üst dizin: [Ana İndeks](../../index.md) | Kaynak Modül: [mod-database](../sources/mod-database.md) | Sembol İndeksi: [symbol-index.md](../index/symbol-index.md)
+Parent: [Main Index](../../index.md) | Source Module: [mod-database](../sources/mod-database.md) | Symbol Index: [symbol-index.md](../index/symbol-index.md)
 
-## Özet
+## Summary
 
-`nscad::kernel::CadDatabase` (`class`), `nscad/include/nscad/database.hpp:77` konumunda tanımlanan ve `10` çekirdek modülü tarafından referanslanan bir C++ varlığıdır.
+`nscad::kernel::CadDatabase` (`class`) is a C++ entity defined at `nscad/include/nscad/database.hpp:77` and referenced by `10` core modules.
 
-## Ana İddialar
+## Main Claims
 
-- `nscad::kernel::CadDatabase` (`class`) tipi `nscad/include/nscad/database.hpp:77` konumunda tanımlıdır ve `10` çekirdek modülü tarafından referanslanır.
-- Tanım başlığı `nscad/include/nscad/database.hpp:1` toplam `24` çekirdek dosyası tarafından `#include` edilir.
-- `nscad::kernel::CadDatabase::layers` metodu (`nscad/include/nscad/database.hpp:110`) `0` doğrudan çağırana ve `8` doğrudan AST testine sahiptir.
-- `nscad::kernel::CadDatabase::linetypes` metodu (`nscad/include/nscad/database.hpp:147`) `0` doğrudan çağırana ve `4` doğrudan AST testine sahiptir.
-- `nscad::kernel::CadDatabase::text_styles` metodu (`nscad/include/nscad/database.hpp:154`) `0` doğrudan çağırana ve `5` doğrudan AST testine sahiptir.
-- `nscad::kernel::CadDatabase::dim_styles` metodu (`nscad/include/nscad/database.hpp:161`) `0` doğrudan çağırana ve `6` doğrudan AST testine sahiptir.
-- `nscad::kernel::CadDatabase::selection` metodu (`nscad/include/nscad/database.hpp:443`) `0` doğrudan çağırana ve `9` doğrudan AST testine sahiptir.
-- `nscad::kernel::CadDatabase::clear_selection` metodu (`nscad/include/nscad/database.hpp:450`) `0` doğrudan çağırana ve `4` doğrudan AST testine sahiptir.
-- `nscad::kernel::CadDatabase::in_transaction` metodu (`nscad/include/nscad/database.hpp:543`) `2` doğrudan çağırana ve `10` doğrudan AST testine sahiptir.
-- `nscad::kernel::CadDatabase::transaction_delta_count` metodu (`nscad/include/nscad/database.hpp:544`) `0` doğrudan çağırana ve `33` doğrudan AST testine sahiptir.
-- `nscad::kernel::CadDatabase::can_undo` metodu (`nscad/include/nscad/database.hpp:583`) `0` doğrudan çağırana ve `14` doğrudan AST testine sahiptir.
-- `nscad::kernel::CadDatabase::can_redo` metodu (`nscad/include/nscad/database.hpp:584`) `0` doğrudan çağırana ve `19` doğrudan AST testine sahiptir.
-- `nscad::kernel::CadDatabase::undo_depth` metodu (`nscad/include/nscad/database.hpp:585`) `0` doğrudan çağırana ve `32` doğrudan AST testine sahiptir.
-- `nscad::kernel::CadDatabase::history_dropped` metodu (`nscad/include/nscad/database.hpp:593`) `0` doğrudan çağırana ve `4` doğrudan AST testine sahiptir.
-- `nscad::kernel::CadDatabase::undo_bytes` metodu (`nscad/include/nscad/database.hpp:596`) `0` doğrudan çağırana ve `6` doğrudan AST testine sahiptir.
-- `nscad::kernel::CadDatabase::set_undo_byte_budget` metodu (`nscad/include/nscad/database.hpp:600`) `0` doğrudan çağırana ve `4` doğrudan AST testine sahiptir.
-- `nscad::kernel::CadDatabase::set_entity_limit` metodu (`nscad/include/nscad/database.hpp:607`) `0` doğrudan çağırana ve `9` doğrudan AST testine sahiptir.
+- `nscad::kernel::CadDatabase` (`class`) type is defined at `nscad/include/nscad/database.hpp:77` and is referenced by `10` core modules.
+- The defining header `nscad/include/nscad/database.hpp:1` is `#include`d by `24` core files in total.
+- `nscad::kernel::CadDatabase::layers` method (`nscad/include/nscad/database.hpp:110`) has `0` direct callers and `8` direct AST tests.
+- `nscad::kernel::CadDatabase::linetypes` method (`nscad/include/nscad/database.hpp:147`) has `0` direct callers and `4` direct AST tests.
+- `nscad::kernel::CadDatabase::text_styles` method (`nscad/include/nscad/database.hpp:154`) has `0` direct callers and `5` direct AST tests.
+- `nscad::kernel::CadDatabase::dim_styles` method (`nscad/include/nscad/database.hpp:161`) has `0` direct callers and `6` direct AST tests.
+- `nscad::kernel::CadDatabase::selection` method (`nscad/include/nscad/database.hpp:443`) has `0` direct callers and `9` direct AST tests.
+- `nscad::kernel::CadDatabase::clear_selection` method (`nscad/include/nscad/database.hpp:450`) has `0` direct callers and `4` direct AST tests.
+- `nscad::kernel::CadDatabase::in_transaction` method (`nscad/include/nscad/database.hpp:543`) has `2` direct callers and `10` direct AST tests.
+- `nscad::kernel::CadDatabase::transaction_delta_count` method (`nscad/include/nscad/database.hpp:544`) has `0` direct callers and `33` direct AST tests.
+- `nscad::kernel::CadDatabase::can_undo` method (`nscad/include/nscad/database.hpp:583`) has `0` direct callers and `14` direct AST tests.
+- `nscad::kernel::CadDatabase::can_redo` method (`nscad/include/nscad/database.hpp:584`) has `0` direct callers and `19` direct AST tests.
+- `nscad::kernel::CadDatabase::undo_depth` method (`nscad/include/nscad/database.hpp:585`) has `0` direct callers and `32` direct AST tests.
+- `nscad::kernel::CadDatabase::history_dropped` method (`nscad/include/nscad/database.hpp:593`) has `0` direct callers and `4` direct AST tests.
+- `nscad::kernel::CadDatabase::undo_bytes` method (`nscad/include/nscad/database.hpp:596`) has `0` direct callers and `6` direct AST tests.
+- `nscad::kernel::CadDatabase::set_undo_byte_budget` method (`nscad/include/nscad/database.hpp:600`) has `0` direct callers and `4` direct AST tests.
+- `nscad::kernel::CadDatabase::set_entity_limit` method (`nscad/include/nscad/database.hpp:607`) has `0` direct callers and `9` direct AST tests.
 
-*(+13 ek metod; tam liste [symbol-index.md](../index/symbol-index.md) içinde.)*
+*(+13 more methods; full list in [symbol-index.md](../index/symbol-index.md).)*
 
-## Kullanan Modüller
+## Used By Modules
 
 [mod-block](../sources/mod-block.md), [mod-constraint](../sources/mod-constraint.md), [mod-database](../sources/mod-database.md), [mod-dimension](../sources/mod-dimension.md), [mod-edit](../sources/mod-edit.md), [mod-format](../sources/mod-format.md), [mod-selection](../sources/mod-selection.md), [mod-snap](../sources/mod-snap.md), [mod-tables](../sources/mod-tables.md), [mod-undo](../sources/mod-undo.md)
 
-## İlişkili Kavramlar ve Varlıklar
+## Related Concepts and Entities
 
-- **Kavramlar**: [architecture-overview](../concepts/architecture-overview.md), [cad-editing-and-spatial](../concepts/cad-editing-and-spatial.md), [tolerance-policy](../concepts/tolerance-policy.md)
-- **Aynı Başlıktaki Varlıklar**: *(yok)*
+- **Concepts**: [architecture-overview](../concepts/architecture-overview.md), [cad-editing-and-spatial](../concepts/cad-editing-and-spatial.md), [tolerance-policy](../concepts/tolerance-policy.md)
+- **Entities in the Same Header**: *(none)*
 
 <!-- AUTO-GENERATED:END -->
 
-## Sentez
+## Synthesis
 
-- `CadDatabase` sözleşmesi, bellek ayırma hatası dışındaki başarısız mutasyonlarda veritabanı durumunun (varlıklar, katmanlar, bloklar, indeksler ve işlem günlüğü) değişmeden kalmasını öngörür (`nscad/include/nscad/database.hpp:39-46`).
+- The `CadDatabase` contract requires that, on failed mutations other than allocation failure, the database state (entities, layers, blocks, indexes and the transaction log) stays unchanged (`nscad/include/nscad/database.hpp:39-46`).

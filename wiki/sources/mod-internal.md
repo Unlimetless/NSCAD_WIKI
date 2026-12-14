@@ -1,7 +1,7 @@
 ---
 type: source
-title: "Modül: internal (Internal Kernel Helpers & Exact Predicates)"
-description: "Shewchuk `exact_orient`/`exact_crossing`, ölçekli toleranslar, `angle_reduce` ve iç yardımcılar. (24 dosya, 3263 LOC)."
+title: "Module: internal (Internal Kernel Helpers & Exact Predicates)"
+description: "Shewchuk `exact_orient`/`exact_crossing`, scaled tolerances, `angle_reduce` and internal helpers. (24 files, 3263 LOC)."
 resource: "nscad/src/internal/"
 tags: [module, internal, nscad]
 authored_by: "build_index.py"
@@ -12,21 +12,21 @@ human_approved: false
 ---
 
 <!-- AUTO-GENERATED:START -->
-# Modül Kaynak Kartı: `internal` — Internal Kernel Helpers & Exact Predicates
+# Module Source Card: `internal` - Internal Kernel Helpers & Exact Predicates
 
-Üst dizin: [Ana İndeks](../../index.md) | Envanter: [codebase-inventory.md](../index/codebase-inventory.md) | Çağrı Grafiği: [call-graph.md](../index/call-graph.md)
+Parent: [Main Index](../../index.md) | Inventory: [codebase-inventory.md](../index/codebase-inventory.md) | Call Graph: [call-graph.md](../index/call-graph.md)
 
-## Özet
+## Summary
 
-Shewchuk `exact_orient`/`exact_crossing`, ölçekli toleranslar, `angle_reduce` ve iç yardımcılar.
+Shewchuk `exact_orient`/`exact_crossing`, scaled tolerances, `angle_reduce` and internal helpers.
 
-## Dosya & Sembol Envanteri
+## File & Symbol Inventory
 
-- **Toplam Dosya**: 24 (`include/`: 0, `src/`: 24), toplam **3263** LOC (`nscad/src/internal/angle_reduce.hpp:1`).
-- **Bağımlı Olduğu Modüller**: [block](mod-block.md), [database](mod-database.md), [geometry](mod-geometry.md), [math](mod-math.md), [policy](mod-policy.md)
-- **Bu Modülü Kullanan Modüller**: [block](mod-block.md), [boolean](mod-boolean.md), [constraint](mod-constraint.md), [database](mod-database.md), [dimension](mod-dimension.md), [edit](mod-edit.md), [format](mod-format.md), [geometry](mod-geometry.md), [hatch](mod-hatch.md), [polygon](mod-polygon.md), [selection](mod-selection.md), [snap](mod-snap.md), [tables](mod-tables.md), [text](mod-text.md), [undo](mod-undo.md)
+- **Total Files**: 24 (`include/`: 0, `src/`: 24), total **3263** LOC (`nscad/src/internal/angle_reduce.hpp:1`).
+- **Depends On Modules**: [block](mod-block.md), [database](mod-database.md), [geometry](mod-geometry.md), [math](mod-math.md), [policy](mod-policy.md)
+- **Used By Modules**: [block](mod-block.md), [boolean](mod-boolean.md), [constraint](mod-constraint.md), [database](mod-database.md), [dimension](mod-dimension.md), [edit](mod-edit.md), [format](mod-format.md), [geometry](mod-geometry.md), [hatch](mod-hatch.md), [polygon](mod-polygon.md), [selection](mod-selection.md), [snap](mod-snap.md), [tables](mod-tables.md), [text](mod-text.md), [undo](mod-undo.md)
 
-| Katman | Dosya | Satır | SHA-256 |
+| Layer | File | Lines | SHA-256 |
 |---|---|---|---|
 | `src` | `nscad/src/internal/angle_reduce.hpp` | 57 | `c7a266fec84bd113766fe5e124d5dfd18ab9d77ba0e0915b5e37e3001173b67e` |
 | `src` | `nscad/src/internal/ascii_utils.hpp` | 52 | `c07c412caae48c189fba513120595b98ae93a0775fcead54d9f6cfd209cf7850` |
@@ -53,44 +53,44 @@ Shewchuk `exact_orient`/`exact_crossing`, ölçekli toleranslar, `angle_reduce` 
 | `src` | `nscad/src/internal/text_angle.hpp` | 44 | `fb351da6c7eb251ef6aae72b23fa380be9f6cd6a757b9c5874cb3e71a0a46eb2` |
 | `src` | `nscad/src/internal/tolerance.hpp` | 64 | `0c39208b12853407e8c5f78d118193c811d21bea1458510546bc268399e7ba4f` |
 
-## Ana İddialar
+## Main Claims
 
-- `struct` `nscad::kernel::detail::FieldError` tipi bu modülde tanımlıdır (`nscad/src/internal/json_dom.hpp:831`).
-- `struct` `nscad::kernel::detail::InheritedAttrs` tipi bu modülde tanımlıdır (`nscad/src/internal/block_resolve.hpp:31`).
-- `class` `nscad::kernel::detail::JsonParser` tipi bu modülde tanımlıdır (`nscad/src/internal/json_dom.hpp:336`).
-- `enum` `nscad::kernel::detail::JsonType` tipi bu modülde tanımlıdır (`nscad/src/internal/json_dom.hpp:31`).
-- `struct` `nscad::kernel::detail::JsonValue` tipi bu modülde tanımlıdır (`nscad/src/internal/json_dom.hpp:212`).
-- `enum` `nscad::kernel::detail::NameFault` tipi bu modülde tanımlıdır (`nscad/src/internal/name_checks.hpp:39`).
-- `struct` `nscad::kernel::detail::OffsetConstructionStats` tipi bu modülde tanımlıdır (`nscad/src/internal/offset_construction.hpp:15`).
-- `struct` `nscad::kernel::detail::RebuildScope` tipi bu modülde tanımlıdır (`nscad/src/internal/refint.hpp:86`).
-- `struct` `nscad::kernel::detail::UsersScope` tipi bu modülde tanımlıdır (`nscad/src/internal/refint.hpp:104`).
-- `struct` `nscad::kernel::detail::exact::BigInt` tipi bu modülde tanımlıdır (`nscad/src/internal/exact_crossing.hpp:22`).
-- `struct` `nscad::kernel::detail::exact::ExactTerm` tipi bu modülde tanımlıdır (`nscad/src/internal/exact_crossing.hpp:159`).
-- `struct` `nscad::kernel::internal::Edge` tipi bu modülde tanımlıdır (`nscad/src/internal/polygon_boolean_internal.hpp:18`).
-- Modül `policy::ANGLE_ABS` sabitini 1 noktada kullanır (örn. `nscad/src/internal/tolerance.hpp:55`).
-- Modül `policy::ANGLE_EPS` sabitini 2 noktada kullanır (örn. `nscad/src/internal/text_angle.hpp:33`).
-- Modül `policy::GEOMETRIC_EPS` sabitini 12 noktada kullanır (örn. `nscad/src/internal/edit_guards.hpp:34`).
-- Modül `policy::MAX_COORDINATE` sabitini 1 noktada kullanır (örn. `nscad/src/internal/exact_orient.hpp:63`).
-- Modül `policy::MAX_ENTITY_ID` sabitini 1 noktada kullanır (örn. `nscad/src/internal/semantic_check.hpp:74`).
-- Modül `policy::MAX_JSON_DEPTH` sabitini 2 noktada kullanır (örn. `nscad/src/internal/json_dom.hpp:430`).
-- Modül `policy::MAX_JSON_VALUES` sabitini 1 noktada kullanır (örn. `nscad/src/internal/json_dom.hpp:338`).
-- Modül `policy::MAX_SAFE_INTEGRAL` sabitini 4 noktada kullanır (örn. `nscad/src/internal/json_dom.hpp:66`).
-- Modül `policy::MAX_SEMANTIC_BYTES` sabitini 8 noktada kullanır (örn. `nscad/src/internal/semantic_check.hpp:131`).
-- Modül `policy::MAX_SEMANTIC_FIELDS` sabitini 2 noktada kullanır (örn. `nscad/src/internal/semantic_check.hpp:108`).
-- Modül `policy::MAX_SEMANTIC_KEY_BYTES` sabitini 1 noktada kullanır (örn. `nscad/src/internal/semantic_check.hpp:18`).
-- Modül `policy::MAX_SEMANTIC_LIST_ITEMS` sabitini 2 noktada kullanır (örn. `nscad/src/internal/semantic_check.hpp:112`).
-- Modül `policy::MAX_SEMANTIC_TEXT_BYTES` sabitini 1 noktada kullanır (örn. `nscad/src/internal/semantic_check.hpp:33`).
-- Modül `policy::MAX_SIMPLE_CHECK_VERTICES` sabitini 1 noktada kullanır (örn. `nscad/src/internal/refint.hpp:129`).
-- Deterministik `math::atan2` 1 noktada çağrılır (örn. `nscad/src/internal/polygon_boolean_internal.hpp:212`).
-- Deterministik `math::tan` 1 noktada çağrılır (örn. `nscad/src/internal/partial_bulge.hpp:18`).
-- Exact/açı yardımcısı `exact_range_ok` 3 noktada çağrılır (örn. `nscad/src/internal/exact_orient.hpp:72`).
-- Exact/açı yardımcısı `grow` 4 noktada çağrılır (örn. `nscad/src/internal/exact_orient.hpp:97`).
-- Exact/açı yardımcısı `on_closed_segment` 4 noktada çağrılır (örn. `nscad/src/internal/exact_orient.hpp:149`).
-- Exact/açı yardımcısı `orient_sign` 8 noktada çağrılır (örn. `nscad/src/internal/exact_crossing.hpp:310`).
-- Exact/açı yardımcısı `two_prod` 2 noktada çağrılır (örn. `nscad/src/internal/exact_orient.hpp:96`).
-- Exact/açı yardımcısı `two_sum` 5 noktada çağrılır (örn. `nscad/src/internal/exact_orient.hpp:47`).
+- `struct` `nscad::kernel::detail::FieldError` type is defined in this module (`nscad/src/internal/json_dom.hpp:831`).
+- `struct` `nscad::kernel::detail::InheritedAttrs` type is defined in this module (`nscad/src/internal/block_resolve.hpp:31`).
+- `class` `nscad::kernel::detail::JsonParser` type is defined in this module (`nscad/src/internal/json_dom.hpp:336`).
+- `enum` `nscad::kernel::detail::JsonType` type is defined in this module (`nscad/src/internal/json_dom.hpp:31`).
+- `struct` `nscad::kernel::detail::JsonValue` type is defined in this module (`nscad/src/internal/json_dom.hpp:212`).
+- `enum` `nscad::kernel::detail::NameFault` type is defined in this module (`nscad/src/internal/name_checks.hpp:39`).
+- `struct` `nscad::kernel::detail::OffsetConstructionStats` type is defined in this module (`nscad/src/internal/offset_construction.hpp:15`).
+- `struct` `nscad::kernel::detail::RebuildScope` type is defined in this module (`nscad/src/internal/refint.hpp:86`).
+- `struct` `nscad::kernel::detail::UsersScope` type is defined in this module (`nscad/src/internal/refint.hpp:104`).
+- `struct` `nscad::kernel::detail::exact::BigInt` type is defined in this module (`nscad/src/internal/exact_crossing.hpp:22`).
+- `struct` `nscad::kernel::detail::exact::ExactTerm` type is defined in this module (`nscad/src/internal/exact_crossing.hpp:159`).
+- `struct` `nscad::kernel::internal::Edge` type is defined in this module (`nscad/src/internal/polygon_boolean_internal.hpp:18`).
+- The module uses the `policy::ANGLE_ABS` constant at 1 points (e.g. `nscad/src/internal/tolerance.hpp:55`).
+- The module uses the `policy::ANGLE_EPS` constant at 2 points (e.g. `nscad/src/internal/text_angle.hpp:33`).
+- The module uses the `policy::GEOMETRIC_EPS` constant at 12 points (e.g. `nscad/src/internal/edit_guards.hpp:34`).
+- The module uses the `policy::MAX_COORDINATE` constant at 1 points (e.g. `nscad/src/internal/exact_orient.hpp:63`).
+- The module uses the `policy::MAX_ENTITY_ID` constant at 1 points (e.g. `nscad/src/internal/semantic_check.hpp:74`).
+- The module uses the `policy::MAX_JSON_DEPTH` constant at 2 points (e.g. `nscad/src/internal/json_dom.hpp:430`).
+- The module uses the `policy::MAX_JSON_VALUES` constant at 1 points (e.g. `nscad/src/internal/json_dom.hpp:338`).
+- The module uses the `policy::MAX_SAFE_INTEGRAL` constant at 4 points (e.g. `nscad/src/internal/json_dom.hpp:66`).
+- The module uses the `policy::MAX_SEMANTIC_BYTES` constant at 8 points (e.g. `nscad/src/internal/semantic_check.hpp:131`).
+- The module uses the `policy::MAX_SEMANTIC_FIELDS` constant at 2 points (e.g. `nscad/src/internal/semantic_check.hpp:108`).
+- The module uses the `policy::MAX_SEMANTIC_KEY_BYTES` constant at 1 points (e.g. `nscad/src/internal/semantic_check.hpp:18`).
+- The module uses the `policy::MAX_SEMANTIC_LIST_ITEMS` constant at 2 points (e.g. `nscad/src/internal/semantic_check.hpp:112`).
+- The module uses the `policy::MAX_SEMANTIC_TEXT_BYTES` constant at 1 points (e.g. `nscad/src/internal/semantic_check.hpp:33`).
+- The module uses the `policy::MAX_SIMPLE_CHECK_VERTICES` constant at 1 points (e.g. `nscad/src/internal/refint.hpp:129`).
+- Deterministic `math::atan2` is called at 1 points (e.g. `nscad/src/internal/polygon_boolean_internal.hpp:212`).
+- Deterministic `math::tan` is called at 1 points (e.g. `nscad/src/internal/partial_bulge.hpp:18`).
+- Exact/angle helper `exact_range_ok` is called at 3 points (e.g. `nscad/src/internal/exact_orient.hpp:72`).
+- Exact/angle helper `grow` is called at 4 points (e.g. `nscad/src/internal/exact_orient.hpp:97`).
+- Exact/angle helper `on_closed_segment` is called at 4 points (e.g. `nscad/src/internal/exact_orient.hpp:149`).
+- Exact/angle helper `orient_sign` is called at 8 points (e.g. `nscad/src/internal/exact_crossing.hpp:310`).
+- Exact/angle helper `two_prod` is called at 2 points (e.g. `nscad/src/internal/exact_orient.hpp:96`).
+- Exact/angle helper `two_sum` is called at 5 points (e.g. `nscad/src/internal/exact_orient.hpp:47`).
 
-## Doğrudan AST Test Kapsamı
+## Direct AST Test Coverage
 
 - `nscad/tests/atomicity/edit_guards_stretch_grip.cpp`
 - `nscad/tests/boolean/eps_boundary_contract.cpp`
@@ -103,14 +103,14 @@ Shewchuk `exact_orient`/`exact_crossing`, ölçekli toleranslar, `angle_reduce` 
 - `nscad/tests/test_math_migration_geometry.cpp`
 - `nscad/tests/tolerance/chain_loops_characterization.cpp`
 
-## İlişkili Varlıklar ve Kavramlar
+## Related Entities and Concepts
 
-- **Kavramlar**: [exact-predicates](../concepts/exact-predicates.md), [tolerance-policy](../concepts/tolerance-policy.md), [deterministic-math](../concepts/deterministic-math.md)
-- **Varlıklar**: *(varlık sayfaları eklendikçe bağlanır)*
+- **Concepts**: [exact-predicates](../concepts/exact-predicates.md), [tolerance-policy](../concepts/tolerance-policy.md), [deterministic-math](../concepts/deterministic-math.md)
+- **Entities**: *(linked as entity pages are added)*
 
 <!-- AUTO-GENERATED:END -->
 
-## Sentez
+## Synthesis
 
 Phase 4 at kernel `e84897a` ([plan-exact-predicates.md](../../actions/plan-exact-predicates.md), `ACT-INTERNAL-001` .. `008` except deferred `004`):
 
@@ -120,6 +120,6 @@ Phase 4 at kernel `e84897a` ([plan-exact-predicates.md](../../actions/plan-exact
 - `div_term_to_double` on empty denominator: `assert` then `quiet_NaN`, not `4.0` (`nscad/src/internal/exact_crossing.hpp:238-246`).
 - Direct tests: `nscad/tests/internal/exact_predicates.cpp:1` (registered at `nscad/CMakeLists.txt:670`).
 
-## Onaylı Denetimler
+## Approved Audits
 
-- `9b40265` (Faz 1 + Faz 2): [internal.md](../../audits/exact-predicates/9b40265/internal.md) | [research.md](../../audits/exact-predicates/9b40265/research.md) | [reproduce.md](../../audits/exact-predicates/9b40265/reproduce.md) | [verify.md](../../audits/exact-predicates/9b40265/verify.md) | [verdict.md](../../audits/exact-predicates/9b40265/verdict.md)
+- `9b40265` (Phase 1 + Phase 2): [internal.md](../../audits/exact-predicates/9b40265/internal.md) | [research.md](../../audits/exact-predicates/9b40265/research.md) | [reproduce.md](../../audits/exact-predicates/9b40265/reproduce.md) | [verify.md](../../audits/exact-predicates/9b40265/verify.md) | [verdict.md](../../audits/exact-predicates/9b40265/verdict.md)

@@ -1,7 +1,7 @@
 ---
 type: entity
-title: "Varlık: GripPoint"
-description: "nscad::kernel::GripPoint (struct): 3 çekirdek modülünde referanslanan çapraz modül C++ tipi (nscad/include/nscad/grip.hpp:42)."
+title: "Entity: GripPoint"
+description: "nscad::kernel::GripPoint (struct): referenced by 3 core modules, cross-module C++ type (nscad/include/nscad/grip.hpp:42)."
 resource: "nscad/include/nscad/grip.hpp"
 tags: [entity, edit, grip-point, core-type]
 authored_by: "build_index.py"
@@ -12,30 +12,30 @@ human_approved: false
 ---
 
 <!-- AUTO-GENERATED:START -->
-# Varlık: `GripPoint`
+# Entity: `GripPoint`
 
-Üst dizin: [Ana İndeks](../../index.md) | Kaynak Modül: [mod-edit](../sources/mod-edit.md) | Sembol İndeksi: [symbol-index.md](../index/symbol-index.md)
+Parent: [Main Index](../../index.md) | Source Module: [mod-edit](../sources/mod-edit.md) | Symbol Index: [symbol-index.md](../index/symbol-index.md)
 
-## Özet
+## Summary
 
-`nscad::kernel::GripPoint` (`struct`), `nscad/include/nscad/grip.hpp:42` konumunda tanımlanan ve `3` çekirdek modülü tarafından referanslanan bir C++ varlığıdır.
+`nscad::kernel::GripPoint` (`struct`) is a C++ entity defined at `nscad/include/nscad/grip.hpp:42` and referenced by `3` core modules.
 
-## Ana İddialar
+## Main Claims
 
-- `nscad::kernel::GripPoint` (`struct`) tipi `nscad/include/nscad/grip.hpp:42` konumunda tanımlıdır ve `3` çekirdek modülü tarafından referanslanır.
-- Tanım başlığı `nscad/include/nscad/grip.hpp:1` toplam `5` çekirdek dosyası tarafından `#include` edilir.
+- `nscad::kernel::GripPoint` (`struct`) type is defined at `nscad/include/nscad/grip.hpp:42` and is referenced by `3` core modules.
+- The defining header `nscad/include/nscad/grip.hpp:1` is `#include`d by `5` core files in total.
 
-## Kullanan Modüller
+## Used By Modules
 
 [mod-edit](../sources/mod-edit.md), [mod-selection](../sources/mod-selection.md), [mod-snap](../sources/mod-snap.md)
 
-## İlişkili Kavramlar ve Varlıklar
+## Related Concepts and Entities
 
-- **Kavramlar**: [cad-editing-and-spatial](../concepts/cad-editing-and-spatial.md), [deterministic-math](../concepts/deterministic-math.md), [tolerance-policy](../concepts/tolerance-policy.md)
-- **Aynı Başlıktaki Varlıklar**: *(yok)*
+- **Concepts**: [cad-editing-and-spatial](../concepts/cad-editing-and-spatial.md), [deterministic-math](../concepts/deterministic-math.md), [tolerance-policy](../concepts/tolerance-policy.md)
+- **Entities in the Same Header**: *(none)*
 
 <!-- AUTO-GENERATED:END -->
 
-## Sentez
+## Synthesis
 
-*(Henüz elle sentez notu eklenmedi.)*
+*(No manual synthesis note yet.)*

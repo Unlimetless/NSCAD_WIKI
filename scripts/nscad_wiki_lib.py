@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Shared helpers for the deterministic NSCAD_WIKI audit scripts
-(unit_backlog.py, archive_audit.py, close_audit_meta.py).
+(unit_backlog.py, archive_audit.py, close_audit_meta.py, gate_phase.py, evidence_check.py).
 
 This module is a library, not a command. It only reads and parses
 audits/units.json, actions/backlog.md, actions/plan-<unit>.md and git state, and it
@@ -24,10 +24,13 @@ DEFAULT_ROOT = Path(__file__).resolve().parent.parent
 
 UNIT_ID_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,25}$")
 SHA_RE = re.compile(r"^[0-9a-f]{7,40}$")
-ACT_ID_RE = re.compile(r"ACT-[A-Z0-9]+(?:-[A-Z0-9]+)*-[0-9]+")
+# One ACT id pattern for every script. A "PROPOSED:" prefix marks an id the plan only proposes
+# (not in the backlog yet); the lookbehind keeps such ids out of every ACT_ID_RE match.
+ACT_ID_RE = re.compile(r"(?<!PROPOSED:)ACT-[A-Z0-9]+(?:-[A-Z0-9]+)*-[0-9]+")
+PROPOSED_ACT_RE = re.compile(r"PROPOSED:(ACT-[A-Z0-9]+(?:-[A-Z0-9]+)*-[0-9]+)")
 KINDS = ("DEFECT", "DESIGN_DECISION", "TEST_GAP")
 STATUS_WORDS = ("OPEN", "APPROVED", "FIXED", "WONTFIX")
-CARD_HEADING = "## Onayl\u0131 Denetimler"
+CARD_HEADING = "## Approved Audits"
 FILE_REF_RE = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_./+-]*\.(?:hpp|h|cpp|c|cc|txt|cmake|md|json)\b")
 SECTION_RE = re.compile(r"^### " + BT + r"([^" + BT + r"]+)" + BT + r"(?: \((.*)\))?\s*$")
 PLAN_STATUS_LINE_RE = re.compile(r"^- \*\*Plan Status:\*\*.*$", re.M)
@@ -376,7 +379,7 @@ def plan_status(text: str) -> str | None:
 
 
 def plan_included_ids(text: str) -> list[str]:
-    """ACT ids whose 'Included?' cell starts with Yes in the plan scope table."""
+    """ACT ids whose 'Included?' cell starts with Yes in the plan scope table (PROPOSED: ids never count)."""
     ids: list[str] = []
     lines = text.split("\n")
     i = 0
@@ -389,7 +392,8 @@ def plan_included_ids(text: str) -> list[str]:
                 j = i + 2
                 while j < len(lines) and lines[j].strip().startswith("|"):
                     cells = split_cells(lines[j])
-                    if len(cells) == len(header) and unbt(cells[inc]).lower().startswith("yes"):
+                    if (len(cells) == len(header) and unbt(cells[inc]).lower().startswith("yes")
+                            and not PROPOSED_ACT_RE.search(cells[header.index("ID")])):
                         m = ACT_ID_RE.search(cells[header.index("ID")])
                         if m and m.group(0) not in ids:
                             ids.append(m.group(0))

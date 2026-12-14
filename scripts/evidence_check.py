@@ -1,0 +1,1061 @@
+#!/usr/bin/env python3
+"""
+Evidence-rule checks (AGENTS.md Section 9) shared by gate_phase.py and lint_wiki.py.
+
+This module only reads files. It validates evidence tags and claim blocks in the audit
+reports (internal.md, verify.md, verdict.md), in versioned plans (plan-vN.md,
+plan-review-vN.md) and in lessons.md entries, plus the evidence sets written by
+run_probe.py and run_red_test.py. research.md is exempt.
+
+Tag forms (no anchor, path relative to the report folder):
+  EV:MEASURED evidence/<file>:<line>[-<end>]    output body line of an -O0/-O2 file or a
+                                                .result.txt table row
+  EV:SOURCE nscad/<path>:<line>[-<end>] | EV:SOURCE LES-<AREA>-<NNN> | EV:SOURCE Tree-<n>[.<n>]
+  EV:REFERENCE evidence/<file>:<line>[-<end>]   file exists and line range only (for now)
+  EV:PROPERTY evidence/<file>:<line>[-<end>]    file exists and line range only (for now)
+
+The audits listed in LEGACY_ARCHIVES and the lessons in LEGACY_LESSONS predate the rule
+and are exempt (frozen lists; never extend them).
+
+Command line (read-only, for checking one file or one archived folder):
+  python3 scripts/evidence_check.py --kind internal|verify|verdict|plan|review FILE
+                                    [--base-commit SHA] [--source-commit SHA]
+  python3 scripts/evidence_check.py --archive audits/<dir>/<sha>
+  python3 scripts/evidence_check.py --lessons
+FILE's folder is the report folder (its evidence/ subfolder holds the evidence).
+Exit codes: 0 = no problem, 1 = problems found, 2 = usage error.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from dataclasses import dataclass, field
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import nscad_wiki_lib as lib  # noqa: E402
+
+BT = lib.BT
+
+LEGACY_ARCHIVES = (
+    "audits/exact-predicates/9b40265",
+    "audits/geometry-primitives/3a57002",
+    "audits/math/9106f00",
+    "audits/mod-policy/8b747d5",
+    "audits/mod-policy/8b747d5-2",
+    "audits/mod-policy/c1d496b",
+    "audits/transform2d/e84897a",
+)
+LEGACY_LESSONS = (
+    "LES-POLICY-001", "LES-POLICY-002", "LES-POLICY-003", "LES-POLICY-004", "LES-POLICY-005",
+    "LES-POLICY-006", "LES-POLICY-007", "LES-POLICY-008", "LES-POLICY-009", "LES-POLICY-010",
+    "LES-POLICY-011", "LES-POLICY-012", "LES-POLICY-013",
+    "LES-MATH-001", "LES-MATH-002", "LES-MATH-003", "LES-MATH-004", "LES-MATH-005",
+    "LES-MATH-006", "LES-MATH-007", "LES-MATH-008", "LES-MATH-009",
+    "LES-INTERNAL-001", "LES-INTERNAL-002", "LES-INTERNAL-003", "LES-INTERNAL-004",
+    "LES-GEOMETRY-001", "LES-GEOMETRY-002", "LES-GEOMETRY-003", "LES-GEOMETRY-004",
+    "LES-GEOMETRY-005", "LES-GEOMETRY-006", "LES-GEOMETRY-007", "LES-GEOMETRY-008",
+)
+
+TAG_KINDS = ("MEASURED", "SOURCE", "REFERENCE", "PROPERTY")
+TAG_START_RE = re.compile(r"EV:([A-Za-z_]*)")
+FILE_TAG_RE = re.compile(r"EV:(MEASURED|REFERENCE|PROPERTY)[ \t]+([A-Za-z0-9_./-]+):(\d+)(?:-(\d+))?(?![0-9])")
+SOURCE_TAG_RE = re.compile(
+    r"EV:SOURCE[ \t]+(?:nscad/([A-Za-z0-9_./-]+\.(?:hpp|h|cpp|c|cc|txt|md|cmake|sh)):(\d+)(?:-(\d+))?(?![0-9])"
+    r"|(LES-[A-Z]+-[0-9]{3})(?![0-9])|Tree-([0-9]+(?:\.[0-9]+)*)(?![0-9.]))")
+NSCAD_LINE_REF_RE = re.compile(r"(?<![A-Za-z0-9_./-])nscad/[A-Za-z0-9_./-]+\.(?:hpp|h|cpp|c|cc|txt|md|cmake|sh):\d+")
+PLAN_LINE_REF_RE = re.compile(r"\bplan(?:-v[0-9]+)?\.md:\d+")
+BULLET_RE = re.compile(r"^\s*(?:[-*+]|\d+\.)\s+")
+HEADING_RE = re.compile(r"^(#{1,6})\s+(.*?)\s*$")
+VERDICT_TOKENS = ("VERIFIED", "CONTRADICTED", "INSUFFICIENT_EVIDENCE")
+ITEM_VERDICTS = ("CORRECT", "DEFECT", "DESIGN_DECISION", "INSUFFICIENT_EVIDENCE")
+ITEM_HEAD_RE = re.compile(r"^## Item (\d+)\b")
+ITEM_VERDICT_RE = re.compile(r"^\*\*Verdict:\*\*\s*" + BT + r"?([A-Za-z_]+)")
+SOURCE_ITEM_RE = re.compile(r"\bItem (\d+)\b", re.I)
+TEST_CASE_NAME_RE = re.compile(r"TEST_CASE\(\s*([A-Za-z_][A-Za-z0-9_]*)\s*\)")
+REWRITE_TEST_RE = re.compile(r"REWRITE-TEST:\s*" + BT + r"?([A-Za-z_][A-Za-z0-9_]*)")
+PLAN_V_RE = re.compile(r"^plan-v([0-9]+)\.md$")
+REVIEW_V_RE = re.compile(r"^plan-review-v([0-9]+)\.md$")
+MAX_PLAN_VERSIONS = 2
+OUTPUT_RE = re.compile(r"^(.+?)(\.base|\.fixed)?-(O0|O2)\.txt$")
+
+# internal.md H2 sections: claim sections need a tag on every block; exempt sections none.
+INTERNAL_CLAIM = ("lessons checked", "contracts", "measurements", "findings", "not defects",
+                  "tests inspected", "direct callee", "callees", "libm")
+INTERNAL_EXEMPT = ("scope", "reproduce", "method", "commands")
+
+
+def sha256_bytes(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+# ---------------------------------------------------------------------------
+# Context and caches
+# ---------------------------------------------------------------------------
+
+@dataclass
+class Ctx:
+    root: Path
+    report_dir: Path
+    base_commit: str | None = None     # evidence headers must name this commit (prefix match)
+    source_commit: str | None = None   # EV:SOURCE nscad lines are checked at this commit (None = working tree)
+    repo_evidence: bool = False        # lessons.md: evidence paths are audits/<dir>/<sha>/evidence/...
+    prefixes: tuple[str, ...] = ()     # other spellings of report_dir (absolute /tmp path, archive path)
+    _lines: dict[str, list[str]] = field(default_factory=dict)
+
+    def lines_of(self, path: Path) -> list[str] | None:
+        key = str(path)
+        if key not in self._lines:
+            if not path.is_file():
+                return None
+            self._lines[key] = path.read_text(encoding="utf-8", errors="replace").splitlines()
+        return self._lines[key]
+
+    def source_lines(self, sub: str) -> list[str] | None:
+        key = "nscad@" + (self.source_commit or "WT") + ":" + sub
+        if key not in self._lines:
+            if self.source_commit:
+                rc, out = lib.git(self.root, "show", f"{self.source_commit}:nscad/{sub}")
+                if rc != 0:
+                    return None
+                self._lines[key] = out.splitlines()
+            else:
+                p = self.root / "nscad" / sub
+                if not p.is_file():
+                    return None
+                self._lines[key] = p.read_text(encoding="utf-8", errors="replace").splitlines()
+        return self._lines[key]
+
+
+@dataclass
+class Tag:
+    kind: str
+    target: str        # path as written, LES id or Tree node
+    start: int
+    end: int
+    line: int          # line in the report
+    path: Path | None = None
+
+
+@dataclass
+class Block:
+    start: int         # first line number (1-based)
+    lines: list[str]
+    h2: str
+    h3: str
+    kind: str          # bullet, row, para
+
+    @property
+    def text(self) -> str:
+        return "\n".join(self.lines)
+
+
+# ---------------------------------------------------------------------------
+# Parsing
+# ---------------------------------------------------------------------------
+
+def strip_cell(cell: str) -> str:
+    return cell.strip().strip(BT + "*").strip()
+
+
+def is_separator_row(line: str) -> bool:
+    return bool(re.fullmatch(r"\|[\s\-|:]+\|?", line.strip()))
+
+
+def unfenced_lines(text: str) -> list[tuple[int, str]]:
+    out: list[tuple[int, str]] = []
+    fence = False
+    for lno, ln in enumerate(text.splitlines(), start=1):
+        if ln.lstrip().startswith(BT * 3):
+            fence = not fence
+            continue
+        if not fence:
+            out.append((lno, ln))
+    return out
+
+
+def blocks(text: str) -> list[Block]:
+    """Claim-block candidates: each bullet, each table data row, each paragraph (fences skipped)."""
+    out: list[Block] = []
+    h2 = h3 = ""
+    cur: Block | None = None
+    table_row = 0
+    fence = False
+
+    def close() -> None:
+        nonlocal cur
+        if cur is not None:
+            out.append(cur)
+            cur = None
+
+    for lno, ln in enumerate(text.splitlines(), start=1):
+        s = ln.strip()
+        if s.startswith(BT * 3):
+            close()
+            fence = not fence
+            table_row = 0
+            continue
+        if fence:
+            continue
+        m = HEADING_RE.match(ln)
+        if m:
+            close()
+            table_row = 0
+            level, title = len(m.group(1)), m.group(2)
+            if level <= 2:
+                h2, h3 = (title if level == 2 else ""), ""
+            elif level == 3:
+                h3 = title
+            continue
+        if not s:
+            close()
+            table_row = 0
+            continue
+        if s.startswith("|"):
+            close()
+            table_row += 1
+            if table_row == 1 or (table_row == 2 and is_separator_row(s)):
+                continue
+            out.append(Block(lno, [ln], h2, h3, "row"))
+            continue
+        table_row = 0
+        if BULLET_RE.match(ln):
+            close()
+            cur = Block(lno, [ln], h2, h3, "bullet")
+            continue
+        if cur is None:
+            cur = Block(lno, [ln], h2, h3, "para")
+        else:
+            cur.lines.append(ln)
+    close()
+    return out
+
+
+def parse_tags(line: str, lno: int) -> tuple[list[Tag], list[str]]:
+    tags: list[Tag] = []
+    probs: list[str] = []
+    for m in TAG_START_RE.finditer(line):
+        kind = m.group(1)
+        pos = m.start()
+        if kind not in TAG_KINDS:
+            probs.append(f"line {lno}: unknown evidence kind 'EV:{kind}'")
+            continue
+        if kind == "SOURCE":
+            sm = SOURCE_TAG_RE.match(line, pos)
+            if not sm:
+                probs.append(f"line {lno}: malformed EV:SOURCE tag (nscad/<path>:<line>, LES-<AREA>-<NNN> or Tree-<n>)")
+                continue
+            if sm.group(1):
+                s_ln = int(sm.group(2))
+                e_ln = int(sm.group(3)) if sm.group(3) else s_ln
+                tags.append(Tag("SOURCE", "nscad/" + sm.group(1), s_ln, e_ln, lno))
+            elif sm.group(4):
+                tags.append(Tag("SOURCE", sm.group(4), 0, 0, lno))
+            else:
+                tags.append(Tag("SOURCE", "Tree-" + sm.group(5), 0, 0, lno))
+            continue
+        fm = FILE_TAG_RE.match(line, pos)
+        if not fm:
+            probs.append(f"line {lno}: malformed EV:{kind} tag (expected EV:{kind} evidence/<file>:<line>[-<end>])")
+            continue
+        s_ln = int(fm.group(3))
+        e_ln = int(fm.group(4)) if fm.group(4) else s_ln
+        tags.append(Tag(kind, fm.group(2), s_ln, e_ln, lno))
+    return tags, probs
+
+
+def tags_in(tags: list[Tag], block: Block) -> list[Tag]:
+    """The already validated document tags that lie inside block."""
+    return [t for t in tags if block.start <= t.line < block.start + len(block.lines)]
+
+
+# ---------------------------------------------------------------------------
+# Evidence files
+# ---------------------------------------------------------------------------
+
+def header_value(lines: list[str], key: str) -> str | None:
+    for ln in lines:
+        if ln.startswith("run: ") or ln.startswith("| "):
+            break
+        if ln.startswith(key + ": "):
+            return ln[len(key) + 2:].strip()
+    return None
+
+
+def header_inputs(lines: list[str], label: str) -> dict[str, str]:
+    """input: <label> <name> sha256=<hex> lines -> {name: hex}."""
+    out: dict[str, str] = {}
+    for ln in lines:
+        if ln.startswith("run: "):
+            break
+        m = re.match(r"^input: " + label + r" (\S+) sha256=([0-9a-f]{64})$", ln)
+        if m:
+            out[m.group(1)] = m.group(2)
+    return out
+
+
+def body_range(lines: list[str]) -> set[int]:
+    """1-based line numbers of an output file that are evidence: status line and output lines."""
+    ok: set[int] = set()
+    try:
+        run_i = next(i for i, ln in enumerate(lines) if ln.startswith("run: "))
+    except StopIteration:
+        return ok
+    end_i = len(lines)
+    for i in range(len(lines) - 1, run_i, -1):
+        if lines[i] == "--- end ---":
+            end_i = i
+            break
+    for i in range(run_i + 1, end_i):
+        if lines[i] in ("--- stdout ---", "--- stderr ---"):
+            continue
+        ok.add(i + 1)
+    return ok
+
+
+def result_rows(lines: list[str]) -> dict[int, list[str]]:
+    """1-based line -> cells for the data rows of a .result.txt table."""
+    rows: dict[int, list[str]] = {}
+    seen = 0
+    for i, ln in enumerate(lines):
+        if not ln.startswith("|"):
+            seen = 0
+            continue
+        seen += 1
+        if seen <= 2:
+            continue
+        rows[i + 1] = [c.strip() for c in ln.strip().strip("|").split("|")]
+    return rows
+
+
+def resolve_evidence(ctx: Ctx, target: str) -> tuple[Path | None, str]:
+    if ".." in target.split("/"):
+        return None, "path must be evidence/<file> inside the report folder"
+    if ctx.repo_evidence:
+        if not re.match(r"^audits/[^/]+/[^/]+/evidence/", target):
+            return None, "lessons evidence path must be audits/<dir>/<sha>/evidence/<file>"
+        return ctx.root / target, ""
+    rel_t = target
+    for pre in sorted(ctx.prefixes, key=len, reverse=True):
+        pre = pre.rstrip("/")
+        if rel_t.startswith(pre + "/"):
+            rel_t = rel_t[len(pre) + 1:]
+            break
+    if not rel_t.startswith("evidence/"):
+        return None, "path must be evidence/<file> inside the report folder"
+    return ctx.report_dir / rel_t, ""
+
+
+def check_tag(ctx: Ctx, tag: Tag, label: str) -> list[str]:
+    where = f"{label}:{tag.line}"
+    disp = f"EV:{tag.kind} {tag.target}" + (f":{tag.start}" + (f"-{tag.end}" if tag.end != tag.start else "")
+                                            if tag.start else "")
+    if tag.kind == "SOURCE":
+        if tag.target.startswith("nscad/"):
+            lines = ctx.source_lines(tag.target[len("nscad/"):])
+            at = f" at {ctx.source_commit}" if ctx.source_commit else ""
+            if lines is None:
+                return [f"{where}: {disp}: file not found{at}"]
+            if tag.start < 1 or tag.end < tag.start or tag.end > len(lines):
+                return [f"{where}: {disp}: line out of range{at} (file has {len(lines)} lines)"]
+            return []
+        lessons = ctx.lines_of(ctx.root / "lessons.md") or []
+        if tag.target.startswith("LES-"):
+            if not any(ln.startswith("### " + tag.target + " ") or ln.strip() == "### " + tag.target
+                       for ln in lessons):
+                return [f"{where}: {disp}: no such lesson in lessons.md"]
+            return []
+        node = tag.target[len("Tree-"):]
+        pat = re.compile(r"^\s*-\s+\*\*" + re.escape(node) + r"[.\s]")
+        if not any(pat.match(ln) for ln in lessons):
+            return [f"{where}: {disp}: no such Kernel Design Tree node in lessons.md"]
+        return []
+    path, err = resolve_evidence(ctx, tag.target)
+    if path is None:
+        return [f"{where}: {disp}: {err}"]
+    tag.path = path
+    lines = ctx.lines_of(path)
+    if lines is None:
+        return [f"{where}: {disp}: evidence file not found"]
+    if tag.start < 1 or tag.end < tag.start or tag.end > len(lines):
+        return [f"{where}: {disp}: line out of range (file has {len(lines)} lines)"]
+    if tag.kind != "MEASURED":
+        return []
+    name = path.name
+    probs: list[str] = []
+    if OUTPUT_RE.match(name):
+        ok = body_range(lines)
+        bad = [n for n in range(tag.start, tag.end + 1) if n not in ok]
+        if bad:
+            probs.append(f"{where}: {disp}: line {bad[0]} is a header or marker line, not output")
+        commit = header_value(lines, "commit")
+    elif name.endswith(".result.txt"):
+        rows = result_rows(lines)
+        bad = [n for n in range(tag.start, tag.end + 1) if n not in rows]
+        if bad:
+            probs.append(f"{where}: {disp}: line {bad[0]} is not a result table data row")
+        commit = header_value(lines, "base_commit")
+    else:
+        return [f"{where}: {disp}: EV:MEASURED must cite an -O0/-O2 output file or a .result.txt row"]
+    if ctx.base_commit and not lib.same_commit(commit, ctx.base_commit):
+        probs.append(f"{where}: {disp}: evidence commit {commit} is not the audited commit {ctx.base_commit}")
+    return probs
+
+
+def doc_tags(ctx: Ctx, text: str, label: str) -> tuple[list[Tag], list[str]]:
+    """Every tag outside fenced code, validated."""
+    tags: list[Tag] = []
+    probs: list[str] = []
+    for lno, ln in unfenced_lines(text):
+        t, p = parse_tags(ln, lno)
+        probs.extend(f"{label}:{x[5:]}" if x.startswith("line ") else x for x in p)
+        for tag in t:
+            probs.extend(check_tag(ctx, tag, label))
+        tags.extend(t)
+    return tags, probs
+
+
+def level_pair_problems(ctx: Ctx, block: Block, tags: list[Tag], label: str) -> list[str]:
+    """A probe whose -O0/-O2 outputs differ must be cited at both levels in the same block."""
+    probs: list[str] = []
+    cited = {t.path for t in tags if t.path is not None}
+    for t in tags:
+        if t.kind != "MEASURED" or t.path is None:
+            continue
+        m = OUTPUT_RE.match(t.path.name)
+        if not m or m.group(2):
+            continue
+        cmp_lines = ctx.lines_of(t.path.parent / f"{m.group(1)}.compare.txt") or []
+        if "result: DIFFERENT" in cmp_lines:
+            other = t.path.parent / f"{m.group(1)}-{'O2' if m.group(3) == 'O0' else 'O0'}.txt"
+            if other not in cited:
+                probs.append(f"{label}:{block.start}: -O0 and -O2 outputs of {m.group(1)} differ; cite both levels")
+    return sorted(set(probs))
+
+
+# ---------------------------------------------------------------------------
+# Evidence sets (run_probe.py / run_red_test.py output)
+# ---------------------------------------------------------------------------
+
+@dataclass
+class EvSet:
+    stem: str
+    kind: str                  # probe or red
+    commit: str | None
+    driver_sha: str | None = None
+
+
+def evidence_sets(ctx: Ctx) -> tuple[list[EvSet], list[str]]:
+    ev = ctx.report_dir / "evidence"
+    sets: list[EvSet] = []
+    probs: list[str] = []
+    if not ev.is_dir():
+        return sets, probs
+    for cmd in sorted(ev.glob("*.commands.txt")):
+        stem = cmd.name[:-len(".commands.txt")]
+        if (ev / f"{stem}-O0.txt").is_file() or (ev / f"{stem}-O2.txt").is_file():
+            need = [f"{stem}-O0.txt", f"{stem}-O2.txt", f"{stem}.compare.txt", f"src/{stem}.cpp"]
+            miss = [n for n in need if not (ev / n).is_file()]
+            if miss:
+                probs.append(f"evidence/{stem}: probe set incomplete, missing " + ", ".join(miss))
+                continue
+            l0 = ctx.lines_of(ev / f"{stem}-O0.txt") or []
+            l2 = ctx.lines_of(ev / f"{stem}-O2.txt") or []
+            c0, c2 = header_value(l0, "commit"), header_value(l2, "commit")
+            if header_value(l0, "tool") != "scripts/run_probe.py":
+                probs.append(f"evidence/{stem}-O0.txt: header does not name scripts/run_probe.py")
+            if c0 != c2:
+                probs.append(f"evidence/{stem}: -O0 and -O2 headers name different commits")
+            if ctx.base_commit and not lib.same_commit(c0, ctx.base_commit):
+                probs.append(f"evidence/{stem}: evidence commit {c0} is not the audited commit {ctx.base_commit}")
+            drv = (ev / "src" / f"{stem}.cpp").read_bytes()
+            want = sha256_bytes(drv)
+            shas = list(header_inputs(l0, "driver").values()) + list(header_inputs(l2, "driver").values())
+            if len(shas) != 2 or any(s != want for s in shas):
+                probs.append(f"evidence/{stem}: driver sha256 in the headers does not match evidence/src/{stem}.cpp")
+            sets.append(EvSet(stem, "probe", c0, want))
+        elif (ev / f"{stem}.result.txt").is_file():
+            need = [f"{stem}.base-O0.txt", f"{stem}.base-O2.txt"]
+            miss = [n for n in need if not (ev / n).is_file()]
+            if not (ev / "src" / stem).is_dir():
+                miss.append(f"src/{stem}/")
+            if miss:
+                probs.append(f"evidence/{stem}: red-test set incomplete, missing " + ", ".join(miss))
+                continue
+            res = ctx.lines_of(ev / f"{stem}.result.txt") or []
+            commit = header_value(res, "base_commit")
+            if ctx.base_commit and not lib.same_commit(commit, ctx.base_commit):
+                probs.append(f"evidence/{stem}: base commit {commit} is not the audited commit {ctx.base_commit}")
+            for lv in ("O0", "O2"):
+                lines = ctx.lines_of(ev / f"{stem}.base-{lv}.txt") or []
+                if not lib.same_commit(header_value(lines, "commit"), commit):
+                    probs.append(f"evidence/{stem}.base-{lv}.txt: commit differs from {stem}.result.txt")
+                for dest, sha in header_inputs(lines, "overlay").items():
+                    copy = ev / "src" / stem / dest
+                    if not copy.is_file() or sha256_bytes(copy.read_bytes()) != sha:
+                        probs.append(f"evidence/{stem}.base-{lv}.txt: overlay {dest} does not match evidence/src/{stem}/{dest}")
+            sets.append(EvSet(stem, "red", commit))
+        else:
+            probs.append(f"evidence/{cmd.name}: commands file without a probe or red-test result")
+    return sets, probs
+
+
+def body_bytes(data: bytes) -> bytes:
+    i = data.find(b"\nrun: ")
+    return data[i + 1:] if i >= 0 else data
+
+
+def rerun_probe_problems(ctx: Ctx, sets: list[EvSet], timeout: float = 600.0) -> list[str]:
+    """Authenticity: re-run run_probe.py on evidence/src/<stem>.cpp; output bodies must match byte for byte."""
+    probs: list[str] = []
+    ev = ctx.report_dir / "evidence"
+    script = Path(__file__).resolve().parent / "run_probe.py"
+    for s in sets:
+        if s.kind != "probe" or not s.commit:
+            continue
+        tmp = Path(tempfile.mkdtemp(prefix="nscad-evcheck-", dir="/tmp"))
+        try:
+            cmd = [sys.executable, str(script), "--driver", str(ev / "src" / f"{s.stem}.cpp"),
+                   "--evidence-dir", str(tmp), "--name", s.stem, "--commit", s.commit, "--root", str(ctx.root)]
+            try:
+                proc = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=timeout,
+                                      text=True, errors="replace")
+                rc, out = proc.returncode, proc.stdout
+            except subprocess.TimeoutExpired:
+                rc, out = None, "timeout"
+            if rc not in (0, 1, 4):
+                tail = [ln for ln in out.splitlines() if ln.strip()][-2:]
+                probs.append(f"evidence/{s.stem}: probe re-run failed (exit {rc}): " + " / ".join(tail))
+                continue
+            for lv in ("O0", "O2"):
+                new = tmp / f"{s.stem}-{lv}.txt"
+                old = ev / f"{s.stem}-{lv}.txt"
+                if not new.is_file():
+                    probs.append(f"evidence/{s.stem}-{lv}.txt: probe re-run wrote no output")
+                elif body_bytes(new.read_bytes()) != body_bytes(old.read_bytes()):
+                    probs.append(f"evidence/{s.stem}-{lv}.txt: probe re-run output body differs from the evidence file")
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+    return probs
+
+
+def driver_shas(ctx: Ctx, tags: list[Tag]) -> dict[str, list[int]]:
+    """driver sha256 -> report lines, for EV:MEASURED tags that cite probe output."""
+    out: dict[str, list[int]] = {}
+    for t in tags:
+        if t.kind != "MEASURED" or t.path is None or not t.path.is_file():
+            continue
+        lines = ctx.lines_of(t.path) or []
+        for sha in header_inputs(lines, "driver").values():
+            out.setdefault(sha, []).append(t.line)
+    return out
+
+
+def independence_problems(ctx: Ctx, internal_tags: list[Tag], verify_tags: list[Tag]) -> list[str]:
+    own = driver_shas(ctx, internal_tags)
+    probs: list[str] = []
+    for sha, lines in sorted(driver_shas(ctx, verify_tags).items()):
+        if sha in own:
+            probs.append(f"verify.md:{lines[0]}: cites probe output whose driver sha256 {sha[:12]} is the internal "
+                         f"auditor's (internal.md:{own[sha][0]}); the verifier must run its own driver")
+    return probs
+
+
+def manifest_problems(ctx: Ctx, sets: list[EvSet], reproduce: Path) -> list[str]:
+    text = reproduce.read_text(encoding="utf-8", errors="replace") if reproduce.is_file() else ""
+    return [f"reproduce.md: evidence set {s.stem} is not listed" for s in sets if s.stem not in text]
+
+
+# ---------------------------------------------------------------------------
+# Report checks
+# ---------------------------------------------------------------------------
+
+def non_source(tags: list[Tag]) -> bool:
+    return any(t.kind != "SOURCE" for t in tags)
+
+
+def check_internal(ctx: Ctx, text: str, label: str = "internal.md") -> tuple[list[Tag], list[str], int]:
+    tags, probs = doc_tags(ctx, text, label)
+    claims = 0
+    unknown: list[str] = []
+    for b in blocks(text):
+        sec = b.h2.lower()
+        if not sec or any(sec.startswith(x) for x in INTERNAL_EXEMPT) or "not executed" in sec:
+            continue
+        if not any(sec.startswith(x) for x in INTERNAL_CLAIM):
+            if b.h2 not in unknown:
+                unknown.append(b.h2)
+            continue
+        claims += 1
+        bt = tags_in(tags, b)
+        if not bt:
+            probs.append(f"{label}:{b.start}: claim {b.kind} in '## {b.h2}' has no evidence tag")
+        else:
+            probs.extend(level_pair_problems(ctx, b, bt, label))
+    for h in unknown:
+        probs.append(f"{label}: section '## {h}' is neither a claim nor an exempt section")
+    return tags, probs, claims
+
+
+def token_of_row(cells: list[str]) -> str | None:
+    for c in cells:
+        v = strip_cell(c)
+        for tok in VERDICT_TOKENS:
+            if v.startswith(tok):
+                return tok
+    return None
+
+
+def check_verify(ctx: Ctx, text: str, label: str = "verify.md") -> tuple[list[Tag], list[str], int]:
+    tags, probs = doc_tags(ctx, text, label)
+    claims = 0
+    for b in blocks(text):
+        if b.kind != "row":
+            continue
+        cells = lib.split_cells(b.lines[0])
+        tok = token_of_row(cells)
+        if tok is None or tok == "INSUFFICIENT_EVIDENCE":
+            continue
+        claims += 1
+        bt = tags_in(tags, b)
+        src_only = any(strip_cell(c).startswith("SRC:") for c in cells)
+        if not bt:
+            probs.append(f"{label}:{b.start}: {tok} row has no evidence tag")
+        elif tok == "VERIFIED" and not src_only and not non_source(bt):
+            probs.append(f"{label}:{b.start}: VERIFIED row needs EV:MEASURED, EV:REFERENCE or EV:PROPERTY "
+                         "(or a claim cell starting with SRC:)")
+        else:
+            probs.extend(level_pair_problems(ctx, b, bt, label))
+    return tags, probs, claims
+
+
+def verdict_items(text: str) -> dict[int, tuple[int, int, str | None]]:
+    """Item number -> (heading line, last line, verdict word or None)."""
+    lines = text.splitlines()
+    items: dict[int, tuple[int, int, str | None]] = {}
+    i = 0
+    while i < len(lines):
+        m = ITEM_HEAD_RE.match(lines[i])
+        if not m:
+            i += 1
+            continue
+        j = i + 1
+        while j < len(lines) and not lines[j].startswith("## "):
+            j += 1
+        verdict = None
+        for ln in lines[i:j]:
+            vm = ITEM_VERDICT_RE.match(ln.strip())
+            if vm:
+                verdict = vm.group(1)
+                break
+        items[int(m.group(1))] = (i + 1, j, verdict)
+        i = j
+    return items
+
+
+def check_verdict(ctx: Ctx, text: str, label: str = "verdict.md") -> tuple[list[Tag], list[str], int]:
+    tags, probs = doc_tags(ctx, text, label)
+    items = verdict_items(text)
+    claims = 0
+    for num, (lno, last, verdict) in sorted(items.items()):
+        if verdict is None:
+            probs.append(f"{label}:{lno}: Item {num} has no '**Verdict:**' line")
+            continue
+        if verdict not in ITEM_VERDICTS:
+            probs.append(f"{label}:{lno}: Item {num} verdict {verdict!r} is not one of " + ", ".join(ITEM_VERDICTS))
+            continue
+        if verdict == "INSUFFICIENT_EVIDENCE":
+            continue
+        claims += 1
+        it_tags = [t for t in tags if lno <= t.line <= last]
+        if not it_tags:
+            probs.append(f"{label}:{lno}: Item {num} ({verdict}) has no evidence tag")
+        elif verdict in ("DEFECT", "DESIGN_DECISION") and not non_source(it_tags):
+            probs.append(f"{label}:{lno}: Item {num} ({verdict}) needs EV:MEASURED, EV:REFERENCE or EV:PROPERTY")
+    acts, aprobs = lib.parse_action_items(text)
+    probs.extend(f"{label}: Action Items: {p}" for p in aprobs)
+    for a in acts:
+        nums = [int(x) for x in SOURCE_ITEM_RE.findall(a["source"])]
+        if not nums:
+            probs.append(f"{label}:{a['line']}: {a['id']} Source names no 'Item N'")
+            continue
+        for n in nums:
+            if n not in items:
+                probs.append(f"{label}:{a['line']}: {a['id']} Source names Item {n}, which does not exist")
+            elif items[n][2] == "INSUFFICIENT_EVIDENCE":
+                probs.append(f"{label}:{a['line']}: {a['id']} comes from Item {n} (INSUFFICIENT_EVIDENCE)")
+    return tags, probs, claims
+
+
+# ---------------------------------------------------------------------------
+# Plans
+# ---------------------------------------------------------------------------
+
+def review_header(path: Path) -> tuple[str, str, str]:
+    """(first line, PLAN-FILE value, PLAN-SHA256 value) of a plan review."""
+    vals = [ln.strip() for ln in path.read_text(encoding="utf-8", errors="replace").splitlines() if ln.strip()][:3]
+    vals += [""] * (3 - len(vals))
+    pf = vals[1][len("PLAN-FILE:"):].strip() if vals[1].startswith("PLAN-FILE:") else ""
+    ps = vals[2][len("PLAN-SHA256:"):].strip() if vals[2].startswith("PLAN-SHA256:") else ""
+    return vals[0], pf, ps
+
+
+def plan_versions(plan_dir: Path) -> tuple[list[tuple[int, Path, Path]], list[str]]:
+    """Versions (n, plan-vn.md, plan-review-vn.md) in order, with every naming/binding problem."""
+    probs: list[str] = []
+    if not plan_dir.is_dir():
+        return [], [f"plan dir {plan_dir} does not exist"]
+    for old in ("plan.md", "plan-review.md"):
+        if (plan_dir / old).exists():
+            probs.append(f"{old}: old unversioned name; use plan-vN.md / plan-review-vN.md")
+    plans = {int(m.group(1)): p for p in plan_dir.iterdir() if (m := PLAN_V_RE.match(p.name))}
+    reviews = {int(m.group(1)): p for p in plan_dir.iterdir() if (m := REVIEW_V_RE.match(p.name))}
+    if not plans:
+        probs.append("no plan-v1.md")
+        return [], probs
+    top = max(plans)
+    for n in sorted(plans):
+        if n > MAX_PLAN_VERSIONS:
+            probs.append(f"plan-v{n}.md: at most {MAX_PLAN_VERSIONS} plan versions (one revision round)")
+    for n in range(1, top + 1):
+        if n not in plans:
+            probs.append(f"plan-v{n}.md missing (versions must be 1..{top} without gaps)")
+    for n in sorted(reviews):
+        if n not in plans:
+            probs.append(f"plan-review-v{n}.md has no plan-v{n}.md")
+    out: list[tuple[int, Path, Path]] = []
+    for n in sorted(plans):
+        rv = reviews.get(n)
+        if rv is None:
+            probs.append(f"plan-review-v{n}.md missing (every plan version needs its review)")
+            continue
+        first, pf, ps = review_header(rv)
+        want = "VERDICT: PASS" if n == top else "VERDICT: REVISE"
+        if not first.startswith(want):
+            probs.append(f"{rv.name}: first line must start with {want!r}, got {first[:60]!r}")
+        if pf != f"plan-v{n}.md":
+            probs.append(f"{rv.name}: second line must be 'PLAN-FILE: plan-v{n}.md'")
+        actual = sha256_bytes(plans[n].read_bytes())
+        if not re.fullmatch(r"[0-9a-f]{64}", ps):
+            probs.append(f"{rv.name}: third line must be 'PLAN-SHA256: <64 hex>'")
+        elif ps != actual:
+            probs.append(f"{rv.name}: PLAN-SHA256 {ps[:12]} does not match plan-v{n}.md {actual[:12]} "
+                         "(plan edited after review)")
+        out.append((n, plans[n], rv))
+    return out, probs
+
+
+def proposed_problems(text: str, label: str) -> list[str]:
+    """PROPOSED:ACT- ids only in 'Included? = No' rows or under '## Proposed Backlog Additions'."""
+    probs: list[str] = []
+    h2 = ""
+    header: list[str] | None = None
+    for lno, ln in unfenced_lines(text):
+        if ln.startswith("## "):
+            h2 = ln[3:].strip()
+        s = ln.strip()
+        if not s.startswith("|"):
+            header = None
+        elif header is None:
+            header = [strip_cell(c) for c in lib.split_cells(s)]
+            continue
+        if not lib.PROPOSED_ACT_RE.search(ln):
+            continue
+        if h2.lower().startswith("proposed backlog additions"):
+            continue
+        if header is not None and s.startswith("|"):
+            inc = next((k for k, c in enumerate(header) if c.startswith("Included")), None)
+            cells = lib.split_cells(s)
+            if inc is not None and inc < len(cells) and strip_cell(cells[inc]).lower().startswith("no"):
+                continue
+        probs.append(f"{label}:{lno}: PROPOSED:ACT- id outside an 'Included? = No' row or "
+                     "'## Proposed Backlog Additions'")
+    return probs
+
+
+def balanced_case(text: str, name: str) -> str | None:
+    """TEST_CASE(name) through its matching closing brace (strings, chars and comments skipped)."""
+    m = re.search(r"TEST_CASE\(\s*" + re.escape(name) + r"\s*\)", text)
+    if not m:
+        return None
+    i = text.find("{", m.end())
+    if i < 0:
+        return None
+    depth = 0
+    k = i
+    n = len(text)
+    while k < n:
+        c = text[k]
+        if c in "\"'":
+            q = c
+            k += 1
+            while k < n and text[k] != q:
+                k += 2 if text[k] == "\\" else 1
+        elif text.startswith("//", k):
+            k = text.find("\n", k)
+            if k < 0:
+                return None
+        elif text.startswith("/*", k):
+            k = text.find("*/", k + 2)
+            if k < 0:
+                return None
+            k += 1
+        elif c == "{":
+            depth += 1
+        elif c == "}":
+            depth -= 1
+            if depth == 0:
+                return text[m.start():k + 1]
+        k += 1
+    return None
+
+
+def norm_ws(s: str) -> str:
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def fenced_code(text: str) -> str:
+    out: list[str] = []
+    fence = False
+    for ln in text.splitlines():
+        if ln.lstrip().startswith(BT * 3):
+            fence = not fence
+            continue
+        if fence:
+            out.append(ln)
+    return "\n".join(out)
+
+
+def q_sections(text: str, q: str) -> list[tuple[int, str]]:
+    """(heading line, text) of every '### <q>.' subsection."""
+    lines = text.splitlines()
+    out: list[tuple[int, str]] = []
+    for i, ln in enumerate(lines):
+        if ln.startswith("### " + q + ".") or ln.startswith("### " + q + " "):
+            j = i + 1
+            while j < len(lines) and not lines[j].startswith(("## ", "### ")):
+                j += 1
+            out.append((i + 1, "\n".join(lines[i + 1:j])))
+    return out
+
+
+def new_test_names(text: str) -> list[str]:
+    names: list[str] = []
+    for _, sec in q_sections(text, "Q4"):
+        for n in TEST_CASE_NAME_RE.findall(sec):
+            if n not in names:
+                names.append(n)
+    for n in REWRITE_TEST_RE.findall(text):
+        if n not in names:
+            names.append(n)
+    return names
+
+
+def red_rows(ctx: Ctx) -> dict[str, tuple[Path, int, dict[str, str], str]]:
+    """Test name -> (result file, row line, column -> state, stem) over evidence/*.result.txt."""
+    out: dict[str, tuple[Path, int, dict[str, str], str]] = {}
+    ev = ctx.report_dir / "evidence"
+    for res in sorted(ev.glob("*.result.txt")) if ev.is_dir() else []:
+        lines = ctx.lines_of(res) or []
+        head = next((ln for ln in lines if ln.startswith("| Test |")), None)
+        if head is None:
+            continue
+        cols = [c.strip() for c in head.strip().strip("|").split("|")]
+        for lno, cells in result_rows(lines).items():
+            if len(cells) == len(cols) and cells[0] not in out:
+                out[cells[0]] = (res, lno, dict(zip(cols[1:], cells[1:])), res.name[:-len(".result.txt")])
+    return out
+
+
+def check_plan(ctx: Ctx, text: str, label: str) -> tuple[list[Tag], list[str], int]:
+    tags, probs = doc_tags(ctx, text, label)
+    claims = 0
+    for b in blocks(text):
+        if not re.match(r"^Q[123][.\s]", b.h3):
+            continue
+        claims += 1
+        if not tags_in(tags, b):
+            probs.append(f"{label}:{b.start}: claim {b.kind} in '### {b.h3}' has no evidence tag")
+    rows = red_rows(ctx)
+    code = fenced_code(text)
+    for name in new_test_names(text):
+        hit = rows.get(name)
+        if hit is None:
+            probs.append(f"{label}: new test {name}: no run_red_test.py result row in evidence/*.result.txt")
+            continue
+        res, lno, states, stem = hit
+        bad = {c: s for c, s in states.items() if c.startswith("base ") and s != "RED"}
+        if bad or not any(c.startswith("base ") for c in states):
+            probs.append(f"{label}: new test {name}: not RED on base at both levels ({res.name}:{lno})")
+        if not any(t.kind == "MEASURED" and t.path == res and t.start <= lno <= t.end for t in tags):
+            probs.append(f"{label}: new test {name}: plan cites no EV:MEASURED evidence/{res.name}:{lno}")
+        overlay_dir = ctx.report_dir / "evidence" / "src" / stem
+        overlay = None
+        for f in sorted(overlay_dir.rglob("*")) if overlay_dir.is_dir() else []:
+            if f.is_file():
+                body = balanced_case(f.read_text(encoding="utf-8", errors="replace"), name)
+                if body is not None:
+                    overlay = (f, body)
+                    break
+        if overlay is None:
+            probs.append(f"{label}: new test {name}: TEST_CASE not found in evidence/src/{stem}/")
+            continue
+        planned = balanced_case(code, name)
+        if planned is None:
+            probs.append(f"{label}: new test {name}: plan has no fenced TEST_CASE({name}) code to compare")
+        elif norm_ws(planned) != norm_ws(overlay[1]):
+            rel_o = overlay[0].relative_to(ctx.report_dir).as_posix()
+            probs.append(f"{label}: new test {name}: Q5 code differs from the red-run overlay {rel_o} "
+                         "(whitespace-normalised)")
+    return tags, probs, claims
+
+
+def check_review(ctx: Ctx, text: str, label: str) -> tuple[list[Tag], list[str], int]:
+    tags, probs = doc_tags(ctx, text, label)
+    claims = 0
+    for b in blocks(text):
+        if not (PLAN_LINE_REF_RE.search(b.text) or NSCAD_LINE_REF_RE.search(b.text)):
+            continue
+        claims += 1
+        if not tags_in(tags, b):
+            probs.append(f"{label}:{b.start}: review finding cites plan or source lines but has no evidence tag")
+    first = next((ln.strip() for ln in text.splitlines() if ln.strip()), "")
+    if first.startswith("VERDICT: PASS") and not any(t.kind == "MEASURED" for t in tags):
+        probs.append(f"{label}: a PASS review needs at least one EV:MEASURED tag")
+    return tags, probs, claims
+
+
+# ---------------------------------------------------------------------------
+# Archives and lessons (lint)
+# ---------------------------------------------------------------------------
+
+def is_legacy_archive(rel_dir: str) -> bool:
+    return rel_dir.rstrip("/") in LEGACY_ARCHIVES
+
+
+def check_archive(root: Path, rel_dir: str) -> list[str]:
+    """Static evidence checks of one archived audits/<dir>/<sha>/ folder (no re-run)."""
+    adir = root / rel_dir
+    sha = re.sub(r"-[0-9]+$", "", adir.name)
+    ctx = Ctx(root, adir, base_commit=sha, source_commit=sha, prefixes=(rel_dir,))
+    probs: list[str] = []
+    sets, p = evidence_sets(ctx)
+    probs.extend(p)
+    if not (adir / "evidence").is_dir():
+        probs.append("evidence/ folder missing")
+    reports = {}
+    for name, fn in (("internal.md", check_internal), ("verify.md", check_verify), ("verdict.md", check_verdict)):
+        f = adir / name
+        if not f.is_file():
+            probs.append(f"{name} missing")
+            continue
+        tags, p, _ = fn(ctx, lib.read_text(f), name)
+        reports[name] = tags
+        probs.extend(p)
+    if "internal.md" in reports and "verify.md" in reports:
+        probs.extend(independence_problems(ctx, reports["internal.md"], reports["verify.md"]))
+    return [f"{rel_dir}: {x}" for x in probs]
+
+
+def lessons_problems(root: Path) -> list[str]:
+    path = root / "lessons.md"
+    if not path.is_file():
+        return []
+    lines = lib.read_text(path).splitlines()
+    ctx = Ctx(root, root, repo_evidence=True)
+    probs: list[str] = []
+    i = 0
+    while i < len(lines):
+        m = re.match(r"^### (LES-[A-Z]+-[0-9]{3})\b", lines[i])
+        if not m:
+            i += 1
+            continue
+        les = m.group(1)
+        j = i + 1
+        while j < len(lines) and not lines[j].startswith(("### ", "## ")):
+            j += 1
+        if les not in LEGACY_LESSONS:
+            field_at = next((k for k in range(i, j) if lines[k].startswith("- **Source Evidence")), None)
+            if field_at is None:
+                probs.append(f"lessons.md:{i + 1}: {les} has no '- **Source Evidence**' field")
+            else:
+                end = next((k for k in range(field_at + 1, j) if lines[k].startswith("- **")), j)
+                tags: list[Tag] = []
+                for k in range(field_at, end):
+                    t, p = parse_tags(lines[k], k + 1)
+                    probs.extend(f"lessons.md:{x[5:]}" for x in p)
+                    tags.extend(t)
+                if not tags:
+                    probs.append(f"lessons.md:{field_at + 1}: {les} Source Evidence has no evidence tag")
+                for t in tags:
+                    if t.kind == "MEASURED" and t.target.startswith("audits/"):
+                        hdr = ctx.lines_of(root / t.target)
+                        ctx.base_commit = (header_value(hdr, "commit") or header_value(hdr, "base_commit")) if hdr else None
+                    probs.extend(check_tag(ctx, t, "lessons.md"))
+                    ctx.base_commit = None
+        i = j
+    return probs
+
+
+# ---------------------------------------------------------------------------
+# Command line
+# ---------------------------------------------------------------------------
+
+def check_plan_cli(ctx: Ctx, text: str, label: str) -> tuple[list[Tag], list[str], int]:
+    """check_plan plus the PROPOSED:ACT- placement rule (gate_phase.py runs that one separately)."""
+    tags, probs, claims = check_plan(ctx, text, label)
+    return tags, probs + proposed_problems(text, label), claims
+
+
+CHECKS = {"internal": check_internal, "verify": check_verify, "verdict": check_verdict,
+          "plan": check_plan_cli, "review": check_review}
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description="Read-only AGENTS.md Section 9 evidence checks.")
+    ap.add_argument("--kind", choices=sorted(CHECKS), help="Report kind of FILE")
+    ap.add_argument("file", nargs="?", help="Report file (its folder holds evidence/)")
+    ap.add_argument("--base-commit", metavar="SHA", help="Commit the evidence headers must name")
+    ap.add_argument("--source-commit", metavar="SHA", help="Commit for EV:SOURCE nscad lines (default working tree)")
+    ap.add_argument("--archive", metavar="DIR", help="Check one archived audits/<dir>/<sha> folder")
+    ap.add_argument("--lessons", action="store_true", help="Check non-legacy lessons.md entries")
+    ap.add_argument("--root", metavar="DIR", help="Repository root (default: parent of scripts/)")
+    a = ap.parse_args()
+    root = Path(a.root).resolve() if a.root else lib.DEFAULT_ROOT
+    probs: list[str] = []
+    if a.archive:
+        rel_dir = a.archive.rstrip("/")
+        if not (root / rel_dir).is_dir():
+            print(f"Error: {rel_dir} is not a folder under {root}", file=sys.stderr)
+            return 2
+        probs = check_archive(root, rel_dir)
+        print(f"evidence_check archive {rel_dir}" + (" (LEGACY, exempt in lint)" if is_legacy_archive(rel_dir) else ""))
+    elif a.lessons:
+        probs = lessons_problems(root)
+        print("evidence_check lessons.md (non-legacy entries)")
+    elif a.kind and a.file:
+        f = Path(a.file).resolve()
+        if not f.is_file():
+            print(f"Error: {f} not found", file=sys.stderr)
+            return 2
+        ctx = Ctx(root, f.parent, base_commit=a.base_commit, source_commit=a.source_commit)
+        _, probs, claims = CHECKS[a.kind](ctx, lib.read_text(f), f.name)
+        print(f"evidence_check {a.kind} {f}: {claims} claim block(s)")
+    else:
+        ap.print_usage(sys.stderr)
+        return 2
+    for p in probs:
+        print("  " + p)
+    print(f"Problems: {len(probs)}")
+    return 1 if probs else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

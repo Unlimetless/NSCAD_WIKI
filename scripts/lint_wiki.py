@@ -20,6 +20,10 @@ from collections import defaultdict, deque
 from pathlib import Path
 from typing import Any
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import evidence_check as evc  # noqa: E402
+
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 NSCAD_DIR = (ROOT_DIR / "nscad").resolve()
@@ -121,6 +125,32 @@ def extract_links(rel_file: str, text: str) -> list[tuple[int, str, str]]:
             if target:
                 results.append((idx, "wiki", target))
     return results
+
+
+def plan_history_problems(root: Path, rel_dir: str) -> list[str]:
+    """Static post-p3 checks (gate_phase.py) of one archived actions/plan-<unit>-history/ folder.
+
+    Same rules as the gate: plan-vN.md / plan-review-vN.md versions and PLAN-SHA256 binding, evidence
+    sets, Q1-Q3 evidence tags, new tests RED on base with Q5 code equal to the red-run overlay,
+    PROPOSED:ACT- placement, review tags. No probe re-run (the gate did that before archiving).
+    EV:SOURCE lines are checked at the commit named in the evidence headers (working tree if none)."""
+    hdir = root / rel_dir
+    versions, probs = evc.plan_versions(hdir)
+    if not (hdir / "evidence").is_dir():
+        probs.append("evidence/ folder missing")
+    if versions:
+        _, plan, review = versions[-1]
+        ctx = evc.Ctx(root, hdir, prefixes=(rel_dir,))
+        found, _ = evc.evidence_sets(ctx)
+        commit = next((s.commit for s in found if s.commit), None)
+        ctx = evc.Ctx(root, hdir, base_commit=commit, source_commit=commit, prefixes=(rel_dir,))
+        _, set_probs = evc.evidence_sets(ctx)
+        probs.extend(set_probs)
+        text = plan.read_text(encoding="utf-8", errors="replace")
+        probs.extend(evc.check_plan(ctx, text, plan.name)[1])
+        probs.extend(evc.proposed_problems(text, plan.name))
+        probs.extend(evc.check_review(ctx, review.read_text(encoding="utf-8", errors="replace"), review.name)[1])
+    return [f"{rel_dir}: {x}" for x in probs]
 
 
 def run_lint(max_age_days: int = 60) -> dict[str, Any]:
@@ -344,7 +374,7 @@ def run_lint(max_age_days: int = 60) -> dict[str, Any]:
                 disp = f"{sub_path}:{s_ln}" + (f"-{e_ln}" if e_ln is not None else "")
                 check_line_ref(ROOT_DIR / sub_path, disp, s_ln, e_ln, rel, lno)
 
-    # 5. Uncited claims check in ## Ana İddialar / ## Sentez sections and invariants-and-contracts.md table
+    # 5. Uncited claims check in ## Main Claims / ## Synthesis sections and invariants-and-contracts.md table
     for rel, text in sorted(contents.items()):
         if rel == "wiki/index/invariants-and-contracts.md":
             seen_sep = False
@@ -367,10 +397,10 @@ def run_lint(max_age_days: int = 60) -> dict[str, Any]:
         for lno, line in enumerate(text.splitlines(), start=1):
             s = line.strip()
             if s.startswith("## "):
-                if s.startswith("## Ana İddialar"):
-                    section_name = "Ana İddialar"
-                elif s.startswith("## Sentez"):
-                    section_name = "Sentez"
+                if s.startswith("## Main Claims"):
+                    section_name = "Main Claims"
+                elif s.startswith("## Synthesis"):
+                    section_name = "Synthesis"
                 else:
                     section_name = ""
                 continue
@@ -436,7 +466,34 @@ def run_lint(max_age_days: int = 60) -> dict[str, Any]:
             if impacted_pages:
                 warnings.append(f"[codebase-drift] Pages citing modified 'nscad/{df}' need review: {', '.join(impacted_pages)}")
     else:
-        warnings.append("[codebase-drift] Missing wiki/_generated/codebase_index.json — run `python3 scripts/build_index.py`.")
+        warnings.append("[codebase-drift] Missing wiki/_generated/codebase_index.json - run `python3 scripts/build_index.py`.")
+
+    # 8. Evidence rule (AGENTS.md Section 9) for archived audits/<dir>/<sha>/ folders; the frozen
+    # evidence_check.LEGACY_ARCHIVES list predates the rule and is exempt. Static checks only
+    # (gate_phase.py re-runs the probes before archiving).
+    audits_dir = ROOT_DIR / "audits"
+    if audits_dir.is_dir():
+        for unit_dir in sorted(p for p in audits_dir.iterdir() if p.is_dir()):
+            for arch in sorted(p for p in unit_dir.iterdir() if p.is_dir()):
+                rel_a = arch.relative_to(ROOT_DIR).as_posix()
+                if evc.is_legacy_archive(rel_a):
+                    continue
+                for prob in evc.check_archive(ROOT_DIR, rel_a):
+                    errors.append(f"[evidence-archive] {prob}")
+
+    # 9. Every lessons.md entry outside the frozen evidence_check.LEGACY_LESSONS list carries at
+    # least one valid evidence tag in its Source Evidence field.
+    for prob in evc.lessons_problems(ROOT_DIR):
+        errors.append(f"[evidence-lessons] {prob}")
+
+    # 10. Evidence rule for archived plan history folders actions/plan-<unit>-history/ (written by
+    # archive_audit.py --mode plan). Static checks only; no exemption list (none existed before the rule).
+    actions_dir = ROOT_DIR / "actions"
+    if actions_dir.is_dir():
+        for hist in sorted(p for p in actions_dir.iterdir()
+                           if p.is_dir() and p.name.startswith("plan-") and p.name.endswith("-history")):
+            for prob in plan_history_problems(ROOT_DIR, hist.relative_to(ROOT_DIR).as_posix()):
+                errors.append(f"[evidence-plan-history] {prob}")
 
     # 7. Stale pages (> max_age_days) ONLY for human/LLM interpretive pages (strictly by authored_by)
     today = datetime.date.today()
@@ -479,10 +536,10 @@ def sync_open_questions(report: dict[str, Any]) -> None:
 
     lines = [
         REPORT_START,
-        f"- Taranan dosya: {report['pages_checked']} | Hata: {len(report['errors'])} | Uyarı: {len(report['warnings'])}",
+        f"- Files scanned: {report['pages_checked']} | Errors: {len(report['errors'])} | Warnings: {len(report['warnings'])}",
     ]
     if not report["errors"] and not report["warnings"]:
-        lines.append("- Tüm OKF, bağlantı, kaynak atıfı ve drift kontrolleri temiz (`0 ERROR`, `0 WARNING`).")
+        lines.append("- All OKF, link, source reference and drift checks clean (`0 ERROR`, `0 WARNING`).")
     else:
         for e in report["errors"]:
             lines.append(f"- **ERROR**: {e}")
@@ -509,7 +566,7 @@ def main() -> int:
     if args.json:
         print(json.dumps(report, indent=2, ensure_ascii=False))
     else:
-        print(f"NSCAD OKF Lint — {report['pages_checked']} markdown files ({report['wiki_pages']} under wiki/)")
+        print(f"NSCAD OKF Lint - {report['pages_checked']} markdown files ({report['wiki_pages']} under wiki/)")
         print(f"Errors: {len(report['errors'])} | Warnings: {len(report['warnings'])}")
         for e in report["errors"]:
             print(f"  [ERROR] {e}")

@@ -1,7 +1,7 @@
 ---
 type: index
-title: "Matematik, Exact Predicate ve Kayan Nokta Risk Haritası"
-description: "Deterministik math::*, detail::exact::*, std:: sızıntıları ve float->int dönüşüm risk noktaları."
+title: "Math, Exact Predicate and Floating-Point Risk Map"
+description: "Deterministic math::*, detail::exact::*, std:: leaks and float->int conversion risk points."
 resource: "nscad/include/nscad/math.hpp"
 tags: [index, math, determinism, exact-predicates]
 authored_by: "build_index.py"
@@ -11,44 +11,44 @@ source_commit: "0730f1e"
 human_approved: false
 ---
 
-# Matematik, Exact Predicate ve Kayan Nokta Risk Haritası
+# Math, Exact Predicate and Floating-Point Risk Map
 
-Üst dizin: [Ana İndeks](../../index.md) | Kavramlar: [deterministic-math](../concepts/deterministic-math.md), [exact-predicates](../concepts/exact-predicates.md)
+Parent: [Main Index](../../index.md) | Concepts: [deterministic-math](../concepts/deterministic-math.md), [exact-predicates](../concepts/exact-predicates.md)
 
-## 1. `src/math/` Dışındaki `std::` Trigonometrik / `hypot` Çağrıları
+## 1. `std::` Trigonometric / `hypot` Calls Outside `src/math/`
 
-> [!tip] Temiz: `src/math/` dışında doğrudan `std::sin/cos/tan/atan/atan2/asin/acos/hypot` çağrısı yok.
+> [!tip] Clean: no direct `std::sin/cos/tan/atan/atan2/asin/acos/hypot` calls outside `src/math/`.
 
 
-## 2. `reduce_large_angle` İle Korunmayan `math::sin/cos/sincos/tan` Çağrıları
+## 2. `math::sin/cos/sincos/tan` Calls Not Guarded by `reduce_large_angle`
 
-- `nscad/src/dimension/Dimension.cpp:342` ([dimension](../sources/mod-dimension.md)) — `math::sincos`: `math::sincos(a1, sin_a1, cos_a1);`
-- `nscad/src/dimension/Dimension.cpp:345` ([dimension](../sources/mod-dimension.md)) — `math::sincos`: `math::sincos(a2, sin_a2, cos_a2);`
-- `nscad/src/dimension/Dimension.cpp:361` ([dimension](../sources/mod-dimension.md)) — `math::sincos`: `math::sincos(mid_ang, sin_mid, cos_mid);`
-- `nscad/src/edit/EditFillet.cpp:76` ([edit](../sources/mod-edit.md)) — `math::tan`: `const double tlen = radius / math::tan(phi * 0.5);`
-- `nscad/src/edit/EditFillet.cpp:83` ([edit](../sources/mod-edit.md)) — `math::sin`: `out_center = corner + (sum / sum.length()) * (radius / math::sin(phi * 0.5));`
-- `nscad/src/edit/EditFillet.cpp:129` ([edit](../sources/mod-edit.md)) — `math::tan`: `const Point2D u = (pa - corner) / radius * math::tan(phi * 0.5);`
-- `nscad/src/edit/EditFillet.cpp:130` ([edit](../sources/mod-edit.md)) — `math::tan`: `const Point2D v = (pb - corner) / radius * math::tan(phi * 0.5);`
-- `nscad/src/edit/EditTrim.cpp:568` ([edit](../sources/mod-edit.md)) — `math::sincos`: `math::sincos(ang_c, sin_c, cos_c);`
-- `nscad/src/geometry/Entity.cpp:94` ([geometry](../sources/mod-geometry.md)) — `math::sincos`: `math::sincos(c, sin_c, cos_c);`
-- `nscad/src/geometry/Entity.cpp:191` ([geometry](../sources/mod-geometry.md)) — `math::sincos`: `math::sincos(phi, ss, cc);`
-- `nscad/src/geometry/Entity.cpp:238` ([geometry](../sources/mod-geometry.md)) — `math::sincos`: `math::sincos(c, sin_c, cos_c);`
-- `nscad/src/geometry/Geometry.cpp:42` ([geometry](../sources/mod-geometry.md)) — `math::sin`: `const double h = math::sin(0.5 * phi);`
-- `nscad/src/geometry/Geometry.cpp:43` ([geometry](../sources/mod-geometry.md)) — `math::sin`: `return mid + t * (r * math::sin(phi)) + n * (s - 2.0 * r * h * h);`
-- `nscad/src/geometry/Geometry.cpp:405` ([geometry](../sources/mod-geometry.md)) — `math::sin`: `double t_minus_sin = t - math::sin(t);`
-- `nscad/src/hatch/HatchEngine.cpp:225` ([hatch](../sources/mod-hatch.md)) — `math::sincos`: `math::sincos(-eff_angle, sin_neg, cos_neg);`
-- `nscad/src/hatch/HatchEngine.cpp:301` ([hatch](../sources/mod-hatch.md)) — `math::sincos`: `math::sincos(eff_angle, sin_back, cos_back);`
-- `nscad/src/internal/partial_bulge.hpp:18` ([internal](../sources/mod-internal.md)) — `math::tan`: `return math::tan((f1 - f0) * sweep * 0.25);`
-- `nscad/src/selection/Selection.cpp:423` ([selection](../sources/mod-selection.md)) — `math::sincos`: `math::sincos(theta, sin_theta, cos_theta);`
-- `nscad/src/snap/SnapEngine.cpp:624` ([snap](../sources/mod-snap.md)) — `math::sincos`: `math::sincos(snapped, s, c);`
+- `nscad/src/dimension/Dimension.cpp:342` ([dimension](../sources/mod-dimension.md)) - `math::sincos`: `math::sincos(a1, sin_a1, cos_a1);`
+- `nscad/src/dimension/Dimension.cpp:345` ([dimension](../sources/mod-dimension.md)) - `math::sincos`: `math::sincos(a2, sin_a2, cos_a2);`
+- `nscad/src/dimension/Dimension.cpp:361` ([dimension](../sources/mod-dimension.md)) - `math::sincos`: `math::sincos(mid_ang, sin_mid, cos_mid);`
+- `nscad/src/edit/EditFillet.cpp:76` ([edit](../sources/mod-edit.md)) - `math::tan`: `const double tlen = radius / math::tan(phi * 0.5);`
+- `nscad/src/edit/EditFillet.cpp:83` ([edit](../sources/mod-edit.md)) - `math::sin`: `out_center = corner + (sum / sum.length()) * (radius / math::sin(phi * 0.5));`
+- `nscad/src/edit/EditFillet.cpp:129` ([edit](../sources/mod-edit.md)) - `math::tan`: `const Point2D u = (pa - corner) / radius * math::tan(phi * 0.5);`
+- `nscad/src/edit/EditFillet.cpp:130` ([edit](../sources/mod-edit.md)) - `math::tan`: `const Point2D v = (pb - corner) / radius * math::tan(phi * 0.5);`
+- `nscad/src/edit/EditTrim.cpp:568` ([edit](../sources/mod-edit.md)) - `math::sincos`: `math::sincos(ang_c, sin_c, cos_c);`
+- `nscad/src/geometry/Entity.cpp:94` ([geometry](../sources/mod-geometry.md)) - `math::sincos`: `math::sincos(c, sin_c, cos_c);`
+- `nscad/src/geometry/Entity.cpp:191` ([geometry](../sources/mod-geometry.md)) - `math::sincos`: `math::sincos(phi, ss, cc);`
+- `nscad/src/geometry/Entity.cpp:238` ([geometry](../sources/mod-geometry.md)) - `math::sincos`: `math::sincos(c, sin_c, cos_c);`
+- `nscad/src/geometry/Geometry.cpp:42` ([geometry](../sources/mod-geometry.md)) - `math::sin`: `const double h = math::sin(0.5 * phi);`
+- `nscad/src/geometry/Geometry.cpp:43` ([geometry](../sources/mod-geometry.md)) - `math::sin`: `return mid + t * (r * math::sin(phi)) + n * (s - 2.0 * r * h * h);`
+- `nscad/src/geometry/Geometry.cpp:405` ([geometry](../sources/mod-geometry.md)) - `math::sin`: `double t_minus_sin = t - math::sin(t);`
+- `nscad/src/hatch/HatchEngine.cpp:225` ([hatch](../sources/mod-hatch.md)) - `math::sincos`: `math::sincos(-eff_angle, sin_neg, cos_neg);`
+- `nscad/src/hatch/HatchEngine.cpp:301` ([hatch](../sources/mod-hatch.md)) - `math::sincos`: `math::sincos(eff_angle, sin_back, cos_back);`
+- `nscad/src/internal/partial_bulge.hpp:18` ([internal](../sources/mod-internal.md)) - `math::tan`: `return math::tan((f1 - f0) * sweep * 0.25);`
+- `nscad/src/selection/Selection.cpp:423` ([selection](../sources/mod-selection.md)) - `math::sincos`: `math::sincos(theta, sin_theta, cos_theta);`
+- `nscad/src/snap/SnapEngine.cpp:624` ([snap](../sources/mod-snap.md)) - `math::sincos`: `math::sincos(snapped, s, c);`
 
-## 3. `[-1, 1]` Tanım Kümesine Duyarlı `math::acos` / `math::asin` Çağrıları
+## 3. `math::acos` / `math::asin` Calls Sensitive to the `[-1, 1]` Domain
 
-- `nscad/src/edit/EditFillet.cpp:71` ([edit](../sources/mod-edit.md)) — `math::acos`: `const double phi = math::acos(dot);`
-- `nscad/src/geometry/Geometry.cpp:518` ([geometry](../sources/mod-geometry.md)) — `math::acos`: `dtheta = 2.0 * math::acos(cos_half);`
-- `nscad/src/snap/SnapEngine.cpp:668` ([snap](../sources/mod-snap.md)) — `math::acos`: `const double alpha = math::acos(entity.radius() / d);`
+- `nscad/src/edit/EditFillet.cpp:71` ([edit](../sources/mod-edit.md)) - `math::acos`: `const double phi = math::acos(dot);`
+- `nscad/src/geometry/Geometry.cpp:518` ([geometry](../sources/mod-geometry.md)) - `math::acos`: `dtheta = 2.0 * math::acos(cos_half);`
+- `nscad/src/snap/SnapEngine.cpp:668` ([snap](../sources/mod-snap.md)) - `math::acos`: `const double alpha = math::acos(entity.radius() / d);`
 
-## 4. `policy::checked_*` Dışı Ham Tam Sayı `static_cast` Noktaları
+## 4. Raw Integer `static_cast` Points Outside `policy::checked_*`
 
 - `nscad/include/nscad/entities.hpp:191` ([database](../sources/mod-database.md)): `static_assert(static_cast<std::size_t>(EntityType::Line) == 0);`
 - `nscad/include/nscad/entities.hpp:192` ([database](../sources/mod-database.md)): `static_assert(static_cast<std::size_t>(EntityType::Polyline) == 1);`
@@ -110,21 +110,21 @@ human_approved: false
 - `nscad/src/math/TrigPayneHanek.hpp:95` ([math](../sources/mod-math.md)): `std::uint64_t bits = (static_cast<std::uint64_t>(exp_unb + 1023) << 52) | frac;`
 - `nscad/src/math/TrigPayneHanek.hpp:134` ([math](../sources/mod-math.md)): `const int exp = static_cast<int>((bits >> 52) & UINT64_C(0x7ff)) - 1023;`
 - `nscad/src/math/TrigPayneHanek.hpp:226` ([math](../sources/mod-math.md)): `return static_cast<int>(q);`
-- *(+10 ek satır `codebase_index.json` içinde)*
+- *(+10 more rows in `codebase_index.json`)*
 
-## 5. Tüm Deterministik `math::*` Çağrıları
+## 5. All Deterministic `math::*` Calls
 
-### `math::acos` (3 çağrı)
+### `math::acos` (3 calls)
 
 - `nscad/src/edit/EditFillet.cpp:71` ([edit](../sources/mod-edit.md)): `const double phi = math::acos(dot);`
 - `nscad/src/geometry/Geometry.cpp:518` ([geometry](../sources/mod-geometry.md)): `dtheta = 2.0 * math::acos(cos_half);`
 - `nscad/src/snap/SnapEngine.cpp:668` ([snap](../sources/mod-snap.md)): `const double alpha = math::acos(entity.radius() / d);`
 
-### `math::atan` (1 çağrı)
+### `math::atan` (1 calls)
 
 - `nscad/src/geometry/Geometry.cpp:349` ([geometry](../sources/mod-geometry.md)): `arc.sweep = 4.0 * math::atan(b);`
 
-### `math::atan2` (40 çağrı)
+### `math::atan2` (40 calls)
 
 - `nscad/src/block/BlockMath.cpp:106` ([block](../sources/mod-block.md)): `return math::atan2(v.dot(u2) / s2, v.dot(u1) / s1);`
 - `nscad/src/block/BlockMath.cpp:112` ([block](../sources/mod-block.md)): `const double rot = math::atan2(m.m10(), m.m00());`
@@ -167,7 +167,7 @@ human_approved: false
 - `nscad/src/snap/SnapEngine.cpp:669` ([snap](../sources/mod-snap.md)): `const double base = math::atan2(from_v.y, from_v.x);`
 - `nscad/src/text/Leader.cpp:51` ([text](../sources/mod-text.md)): `double angle = math::atan2(b.y - a.y, b.x - a.x);`
 
-### `math::hypot` (8 çağrı)
+### `math::hypot` (8 calls)
 
 - `nscad/src/block/BlockMath.cpp:64` ([block](../sources/mod-block.md)): `const double ahyp = math::hypot(ax, ay);`
 - `nscad/src/block/BlockMath.cpp:65` ([block](../sources/mod-block.md)): `const double blen = math::hypot(bx, by);`
@@ -178,14 +178,14 @@ human_approved: false
 - `nscad/src/selection/Selection.cpp:409` ([selection](../sources/mod-selection.md)): `const double len1 = math::hypot(c, d);`
 - `nscad/src/selection/Selection.cpp:666` ([selection](../sources/mod-selection.md)): `const double linear = math::hypot(xform.m00(), xform.m10());`
 
-### `math::sin` (4 çağrı)
+### `math::sin` (4 calls)
 
 - `nscad/src/edit/EditFillet.cpp:83` ([edit](../sources/mod-edit.md)): `out_center = corner + (sum / sum.length()) * (radius / math::sin(phi * 0.5));`
 - `nscad/src/geometry/Geometry.cpp:42` ([geometry](../sources/mod-geometry.md)): `const double h = math::sin(0.5 * phi);`
 - `nscad/src/geometry/Geometry.cpp:43` ([geometry](../sources/mod-geometry.md)): `return mid + t * (r * math::sin(phi)) + n * (s - 2.0 * r * h * h);`
 - `nscad/src/geometry/Geometry.cpp:405` ([geometry](../sources/mod-geometry.md)): `double t_minus_sin = t - math::sin(t);`
 
-### `math::sincos` (12 çağrı)
+### `math::sincos` (12 calls)
 
 - `nscad/src/dimension/Dimension.cpp:342` ([dimension](../sources/mod-dimension.md)): `math::sincos(a1, sin_a1, cos_a1);`
 - `nscad/src/dimension/Dimension.cpp:345` ([dimension](../sources/mod-dimension.md)): `math::sincos(a2, sin_a2, cos_a2);`
@@ -200,20 +200,20 @@ human_approved: false
 - `nscad/src/selection/Selection.cpp:423` ([selection](../sources/mod-selection.md)): `math::sincos(theta, sin_theta, cos_theta);`
 - `nscad/src/snap/SnapEngine.cpp:624` ([snap](../sources/mod-snap.md)): `math::sincos(snapped, s, c);`
 
-### `math::tan` (4 çağrı)
+### `math::tan` (4 calls)
 
 - `nscad/src/edit/EditFillet.cpp:76` ([edit](../sources/mod-edit.md)): `const double tlen = radius / math::tan(phi * 0.5);`
 - `nscad/src/edit/EditFillet.cpp:129` ([edit](../sources/mod-edit.md)): `const Point2D u = (pa - corner) / radius * math::tan(phi * 0.5);`
 - `nscad/src/edit/EditFillet.cpp:130` ([edit](../sources/mod-edit.md)): `const Point2D v = (pb - corner) / radius * math::tan(phi * 0.5);`
 - `nscad/src/internal/partial_bulge.hpp:18` ([internal](../sources/mod-internal.md)): `return math::tan((f1 - f0) * sweep * 0.25);`
 
-## 6. `detail::exact::*` & `reduce_large_angle` Çağrıları
+## 6. `detail::exact::*` & `reduce_large_angle` Calls
 
-### `exact_proper_crossing` (1 çağrı)
+### `exact_proper_crossing` (1 calls)
 
 - `nscad/src/boolean/PolygonBoolean.cpp:652` ([boolean](../sources/mod-boolean.md)): `if (!detail::exact::exact_proper_crossing(a1, a2, b1, b2, hit)) {`
 
-### `exact_range_ok` (9 çağrı)
+### `exact_range_ok` (9 calls)
 
 - `nscad/src/boolean/PolygonBoolean.cpp:650` ([boolean](../sources/mod-boolean.md)): `if (detail::exact::exact_range_ok(a1) && detail::exact::exact_range_ok(a2) &&`
 - `nscad/src/boolean/PolygonBoolean.cpp:650` ([boolean](../sources/mod-boolean.md)): `if (detail::exact::exact_range_ok(a1) && detail::exact::exact_range_ok(a2) &&`
@@ -225,14 +225,14 @@ human_approved: false
 - `nscad/src/polygon/OffsetRingsCheck.cpp:342` ([polygon](../sources/mod-polygon.md)): `if (!exact::exact_range_ok(p)) {`
 - `nscad/src/polygon/OffsetRingsCheck.cpp:348` ([polygon](../sources/mod-polygon.md)): `if (!exact::exact_range_ok(p)) {`
 
-### `grow` (4 çağrı)
+### `grow` (4 calls)
 
 - `nscad/src/internal/exact_orient.hpp:97` ([internal](../sources/mod-internal.md)): `n = grow(e, n, lo);`
 - `nscad/src/internal/exact_orient.hpp:98` ([internal](../sources/mod-internal.md)): `n = grow(e, n, hi);`
 - `nscad/src/internal/exact_orient.hpp:100` ([internal](../sources/mod-internal.md)): `n = grow(e, n, -lo);`
 - `nscad/src/internal/exact_orient.hpp:101` ([internal](../sources/mod-internal.md)): `n = grow(e, n, -hi);`
 
-### `on_closed_segment` (11 çağrı)
+### `on_closed_segment` (11 calls)
 
 - `nscad/src/internal/exact_orient.hpp:149` ([internal](../sources/mod-internal.md)): `return (o1 == 0 && on_closed_segment(a, b, c)) || (o2 == 0 && on_closed_segment(a, b, d)) ||`
 - `nscad/src/internal/exact_orient.hpp:149` ([internal](../sources/mod-internal.md)): `return (o1 == 0 && on_closed_segment(a, b, c)) || (o2 == 0 && on_closed_segment(a, b, d)) ||`
@@ -246,7 +246,7 @@ human_approved: false
 - `nscad/src/polygon/OffsetRingsCheck.cpp:302` ([polygon](../sources/mod-polygon.md)): `if (o3 == 0 && on_closed_segment(c, d, a)) {`
 - `nscad/src/polygon/OffsetRingsCheck.cpp:305` ([polygon](../sources/mod-polygon.md)): `if (o4 == 0 && on_closed_segment(c, d, b)) {`
 
-### `orient_sign` (19 çağrı)
+### `orient_sign` (19 calls)
 
 - `nscad/src/internal/exact_crossing.hpp:310` ([internal](../sources/mod-internal.md)): `const int o1 = orient_sign(a1, a2, b1);`
 - `nscad/src/internal/exact_crossing.hpp:311` ([internal](../sources/mod-internal.md)): `const int o2 = orient_sign(a1, a2, b2);`
@@ -268,22 +268,22 @@ human_approved: false
 - `nscad/src/polygon/OffsetRingsCheck.cpp:279` ([polygon](../sources/mod-polygon.md)): `const int o3 = orient_sign(c, d, a);`
 - `nscad/src/polygon/OffsetRingsCheck.cpp:280` ([polygon](../sources/mod-polygon.md)): `const int o4 = orient_sign(c, d, b);`
 
-### `proper_crossing` (1 çağrı)
+### `proper_crossing` (1 calls)
 
 - `nscad/src/boolean/PolygonBoolean.cpp:684` ([boolean](../sources/mod-boolean.md)): `return proper_crossing(a1, a2, b1, b2, hit);`
 
-### `segments_meet` (3 çağrı)
+### `segments_meet` (3 calls)
 
 - `nscad/src/polygon/OffsetRingsCheck.cpp:94` ([polygon](../sources/mod-polygon.md)): `if (segments_meet(p, q, a, b)) {`
 - `nscad/src/polygon/OffsetRingsCheck.cpp:190` ([polygon](../sources/mod-polygon.md)): `if (segments_meet(a, b, ring[j], ring[(j + 1) % n])) {`
 - `nscad/src/polygon/OffsetRingsCheck.cpp:274` ([polygon](../sources/mod-polygon.md)): `if (!segments_meet(a, b, c, d)) {`
 
-### `two_prod` (2 çağrı)
+### `two_prod` (2 calls)
 
 - `nscad/src/internal/exact_orient.hpp:96` ([internal](../sources/mod-internal.md)): `two_prod(u[0][i], v[1][j], hi, lo);`
 - `nscad/src/internal/exact_orient.hpp:99` ([internal](../sources/mod-internal.md)): `two_prod(u[1][i], v[0][j], hi, lo);`
 
-### `two_sum` (8 çağrı)
+### `two_sum` (8 calls)
 
 - `nscad/src/internal/exact_orient.hpp:47` ([internal](../sources/mod-internal.md)): `two_sum(q, e[i], sum, err);`
 - `nscad/src/internal/exact_orient.hpp:86` ([internal](../sources/mod-internal.md)): `two_sum(b.x, -a.x, u[0][0], u[0][1]);`

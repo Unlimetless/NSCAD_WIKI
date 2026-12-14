@@ -1,7 +1,7 @@
 ---
 type: entity
-title: "Varlık: SemanticKind"
-description: "nscad::kernel::SemanticKind (enum): 2 çekirdek modülünde referanslanan çapraz modül C++ tipi (nscad/include/nscad/semantic.hpp:12)."
+title: "Entity: SemanticKind"
+description: "nscad::kernel::SemanticKind (enum): referenced by 2 core modules, cross-module C++ type (nscad/include/nscad/semantic.hpp:12)."
 resource: "nscad/include/nscad/semantic.hpp"
 tags: [entity, database, semantic-kind, core-type]
 authored_by: "build_index.py"
@@ -12,30 +12,30 @@ human_approved: false
 ---
 
 <!-- AUTO-GENERATED:START -->
-# Varlık: `SemanticKind`
+# Entity: `SemanticKind`
 
-Üst dizin: [Ana İndeks](../../index.md) | Kaynak Modül: [mod-database](../sources/mod-database.md) | Sembol İndeksi: [symbol-index.md](../index/symbol-index.md)
+Parent: [Main Index](../../index.md) | Source Module: [mod-database](../sources/mod-database.md) | Symbol Index: [symbol-index.md](../index/symbol-index.md)
 
-## Özet
+## Summary
 
-`nscad::kernel::SemanticKind` (`enum`), `nscad/include/nscad/semantic.hpp:12` konumunda tanımlanan ve `2` çekirdek modülü tarafından referanslanan bir C++ varlığıdır.
+`nscad::kernel::SemanticKind` (`enum`) is a C++ entity defined at `nscad/include/nscad/semantic.hpp:12` and referenced by `2` core modules.
 
-## Ana İddialar
+## Main Claims
 
-- `nscad::kernel::SemanticKind` (`enum`) tipi `nscad/include/nscad/semantic.hpp:12` konumunda tanımlıdır ve `2` çekirdek modülü tarafından referanslanır.
-- Tanım başlığı `nscad/include/nscad/semantic.hpp:1` toplam `3` çekirdek dosyası tarafından `#include` edilir.
+- `nscad::kernel::SemanticKind` (`enum`) type is defined at `nscad/include/nscad/semantic.hpp:12` and is referenced by `2` core modules.
+- The defining header `nscad/include/nscad/semantic.hpp:1` is `#include`d by `3` core files in total.
 
-## Kullanan Modüller
+## Used By Modules
 
 [mod-database](../sources/mod-database.md), [mod-selection](../sources/mod-selection.md)
 
-## İlişkili Kavramlar ve Varlıklar
+## Related Concepts and Entities
 
-- **Kavramlar**: [architecture-overview](../concepts/architecture-overview.md), [cad-editing-and-spatial](../concepts/cad-editing-and-spatial.md), [tolerance-policy](../concepts/tolerance-policy.md)
-- **Aynı Başlıktaki Varlıklar**: [SemanticField](semantic-field.md), [SemanticValue](semantic-value.md)
+- **Concepts**: [architecture-overview](../concepts/architecture-overview.md), [cad-editing-and-spatial](../concepts/cad-editing-and-spatial.md), [tolerance-policy](../concepts/tolerance-policy.md)
+- **Entities in the Same Header**: [SemanticField](semantic-field.md), [SemanticValue](semantic-value.md)
 
 <!-- AUTO-GENERATED:END -->
 
-## Sentez
+## Synthesis
 
-*(Henüz elle sentez notu eklenmedi.)*
+*(No manual synthesis note yet.)*

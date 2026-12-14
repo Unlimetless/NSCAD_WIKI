@@ -3,7 +3,7 @@
   "source_commit": "0730f1e",
   "source_date": "2026-12-13",
   "compiler_version": "Apple clang version 21.0.0 (clang-2100.1.1.101)",
-  "static_analysis_note": "Call graph and blast radius are static AST lower bounds ('en az bunlar etkilenir'); virtual calls, function pointers, std::function/callbacks, and uninstantiated templates may add runtime callers.",
+  "static_analysis_note": "Call graph and blast radius are static AST lower bounds ('at least these are affected'); virtual calls, function pointers, std::function/callbacks, and uninstantiated templates may add runtime callers.",
   "totals": {
     "all_files": 366,
     "by_extension": {
@@ -38,92 +38,92 @@
     {
       "id": "block",
       "title": "Blocks, Insert & Attributes",
-      "desc": "Blok tanımları, hiyerarşik çözümleme (`BlockResolve`), dönüşüm ve öznitelikler."
+      "desc": "Block definitions, hierarchical resolution (`BlockResolve`), transformation and attributes."
     },
     {
       "id": "boolean",
       "title": "Polygon Boolean (2D CSG)",
-      "desc": "Düzlemsel düzenleme (planar arrangement) üzerinde `Union`, `Intersection`, `Difference` ve `Xor`."
+      "desc": "On a planar arrangement of `Union`, `Intersection`, `Difference` and `Xor`."
     },
     {
       "id": "constraint",
       "title": "Closed-Form Geometric Constraint Solver",
-      "desc": "Kapalı form (closed-form) 2B geometrik kısıt çözücü."
+      "desc": "Closed-form 2D geometric constraint solver."
     },
     {
       "id": "database",
       "title": "CadDatabase, Entities & Layers",
-      "desc": "Ana veritabanı CRUD, katman kuralları, çizim sırası, doğrulama ve semantik alanlar."
+      "desc": "Main database CRUD, layer rules, draw order, validation and semantic fields."
     },
     {
       "id": "dimension",
       "title": "Dimensioning Engine",
-      "desc": "Hizalı, yarıçap, çap, açısal ve ordinat ölçülendirme geometrisi."
+      "desc": "Aligned, radius, diameter, angular and ordinate dimension geometry."
     },
     {
       "id": "edit",
       "title": "CAD Editing (Trim, Offset, Fillet, Grip)",
-      "desc": "`Line`/`Polyline`/`Arc`/`Circle` üzerinde Trim, Extend, Offset, Fillet, Chamfer ve Grip."
+      "desc": "`Line`/`Polyline`/`Arc`/`Circle` on Trim, Extend, Offset, Fillet, Chamfer and Grip."
     },
     {
       "id": "format",
       "title": "Native .nscad JSON Persistence",
-      "desc": "Akışlı `.nscad` JSON kaydetme/yükleme ve şema doğrulama."
+      "desc": "Streaming `.nscad` JSON save/load and schema validation."
     },
     {
       "id": "geometry",
       "title": "Geometry Primitives & Transform2D",
-      "desc": "`Point2D`, `Bounds2D`, analitik geometri yardımcıları, `KernelError` ve `Transform2D`."
+      "desc": "`Point2D`, `Bounds2D`, analytic geometry helpers, `KernelError` and `Transform2D`."
     },
     {
       "id": "hatch",
       "title": "Hatch Boundary & Pattern Engine",
-      "desc": "Tarama sınır döngüleri ve tarama çizgisi (scanline) dolgu üretimi."
+      "desc": "Hatch boundary loops and scanline fill generation."
     },
     {
       "id": "internal",
       "title": "Internal Kernel Helpers & Exact Predicates",
-      "desc": "Shewchuk `exact_orient`/`exact_crossing`, ölçekli toleranslar, `angle_reduce` ve iç yardımcılar."
+      "desc": "Shewchuk `exact_orient`/`exact_crossing`, scaled tolerances, `angle_reduce` and internal helpers."
     },
     {
       "id": "math",
       "title": "Deterministic Math (fdlibm)",
-      "desc": "Platformdan bağımsız, `<= 1 ULP` deterministik trigonometri ve `hypot` motoru."
+      "desc": "Platform-independent, `<= 1 ULP` deterministic trigonometry and `hypot` engine."
     },
     {
       "id": "policy",
       "title": "Policy & Kernel Umbrella",
-      "desc": "Merkezi sayısal tolerans sözleşmesi (`policy.hpp`) ve `kernel.h` şemsiye başlığı."
+      "desc": "Central numeric tolerance contract (`policy.hpp`) and `kernel.h` umbrella header."
     },
     {
       "id": "polygon",
       "title": "Polygon2D, Region, Offset & Simplify",
-      "desc": "`Polygon2D` ölçüm/doğrulama, tek/çoklu halka offset, kesme, `Region` ve `Simplify`."
+      "desc": "`Polygon2D` measurement/validation, single/multi-ring offset, slicing, `Region` and `Simplify`."
     },
     {
       "id": "selection",
       "title": "SelectionSet & SpatialIndex (R-Tree)",
-      "desc": "Seçim kümeleri, toplu dönüşümler ve Guttman kuadratik R-Tree indeksi."
+      "desc": "Selection sets, batch transformations and Guttman quadratic R-Tree index."
     },
     {
       "id": "snap",
       "title": "Object Snap Engine",
-      "desc": "Nesne yakalama (`SnapEngine`), dik/polar/grid ve kesişim çift limiti."
+      "desc": "Object snap (`SnapEngine`), orthogonal/polar/grid and intersection pair limit."
     },
     {
       "id": "tables",
       "title": "Style Tables",
-      "desc": "Çizgi tipleri, metin stilleri ve ölçülendirme stilleri sembol tabloları."
+      "desc": "Linetype, text style and dimension style symbol tables."
     },
     {
       "id": "text",
       "title": "Leader & MText Layout",
-      "desc": "Ok/çizgi/not (`Leader`) ve çok satırlı metin sarmalama (`MText`)."
+      "desc": "Arrow/line/note (`Leader`) and multi-line text wrapping (`MText`)."
     },
     {
       "id": "undo",
       "title": "Transactions & Undo/Redo Stack",
-      "desc": "Ters-delta işlem günlüğü ve sınırlı geri alma yığını (`UndoStack`)."
+      "desc": "Inverse-delta transaction journal and bounded undo stack (`UndoStack`)."
     }
   ],
   "cross_module_types": [

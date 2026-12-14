@@ -1,7 +1,7 @@
 ---
 type: entity
-title: "Varlık: CadBlock"
-description: "nscad::kernel::CadBlock (struct): 8 çekirdek modülünde referanslanan çapraz modül C++ tipi (nscad/include/nscad/entities.hpp:495)."
+title: "Entity: CadBlock"
+description: "nscad::kernel::CadBlock (struct): referenced by 8 core modules, cross-module C++ type (nscad/include/nscad/entities.hpp:495)."
 resource: "nscad/include/nscad/entities.hpp"
 tags: [entity, database, cad-block, core-type]
 authored_by: "build_index.py"
@@ -12,32 +12,32 @@ human_approved: false
 ---
 
 <!-- AUTO-GENERATED:START -->
-# Varlık: `CadBlock`
+# Entity: `CadBlock`
 
-Üst dizin: [Ana İndeks](../../index.md) | Kaynak Modül: [mod-database](../sources/mod-database.md) | Sembol İndeksi: [symbol-index.md](../index/symbol-index.md)
+Parent: [Main Index](../../index.md) | Source Module: [mod-database](../sources/mod-database.md) | Symbol Index: [symbol-index.md](../index/symbol-index.md)
 
-## Özet
+## Summary
 
-`nscad::kernel::CadBlock` (`struct`), `nscad/include/nscad/entities.hpp:495` konumunda tanımlanan ve `8` çekirdek modülü tarafından referanslanan bir C++ varlığıdır.
+`nscad::kernel::CadBlock` (`struct`) is a C++ entity defined at `nscad/include/nscad/entities.hpp:495` and referenced by `8` core modules.
 
-## Ana İddialar
+## Main Claims
 
-- `nscad::kernel::CadBlock` (`struct`) tipi `nscad/include/nscad/entities.hpp:495` konumunda tanımlıdır ve `8` çekirdek modülü tarafından referanslanır.
-- Tanım başlığı `nscad/include/nscad/entities.hpp:1` toplam `32` çekirdek dosyası tarafından `#include` edilir.
-- `nscad::kernel::CadBlock::attribute_def_count` metodu (`nscad/include/nscad/entities.hpp:521`) `0` doğrudan çağırana ve `5` doğrudan AST testine sahiptir.
-- `nscad::kernel::CadBlock::invalidate_bounds` metodu (`nscad/include/nscad/entities.hpp:544`) `3` doğrudan çağırana ve `0` doğrudan AST testine sahiptir.
+- `nscad::kernel::CadBlock` (`struct`) type is defined at `nscad/include/nscad/entities.hpp:495` and is referenced by `8` core modules.
+- The defining header `nscad/include/nscad/entities.hpp:1` is `#include`d by `32` core files in total.
+- `nscad::kernel::CadBlock::attribute_def_count` method (`nscad/include/nscad/entities.hpp:521`) has `0` direct callers and `5` direct AST tests.
+- `nscad::kernel::CadBlock::invalidate_bounds` method (`nscad/include/nscad/entities.hpp:544`) has `3` direct callers and `0` direct AST tests.
 
-## Kullanan Modüller
+## Used By Modules
 
 [mod-block](../sources/mod-block.md), [mod-constraint](../sources/mod-constraint.md), [mod-database](../sources/mod-database.md), [mod-edit](../sources/mod-edit.md), [mod-format](../sources/mod-format.md), [mod-geometry](../sources/mod-geometry.md), [mod-tables](../sources/mod-tables.md), [mod-undo](../sources/mod-undo.md)
 
-## İlişkili Kavramlar ve Varlıklar
+## Related Concepts and Entities
 
-- **Kavramlar**: [architecture-overview](../concepts/architecture-overview.md), [cad-editing-and-spatial](../concepts/cad-editing-and-spatial.md), [tolerance-policy](../concepts/tolerance-policy.md)
-- **Aynı Başlıktaki Varlıklar**: [BlockNameLess](block-name-less.md), [CadEntity](cad-entity.md), [CadLayer](cad-layer.md), [DimensionType](dimension-type.md), [EntityType](entity-type.md), [OrdinateAxis](ordinate-axis.md)
+- **Concepts**: [architecture-overview](../concepts/architecture-overview.md), [cad-editing-and-spatial](../concepts/cad-editing-and-spatial.md), [tolerance-policy](../concepts/tolerance-policy.md)
+- **Entities in the Same Header**: [BlockNameLess](block-name-less.md), [CadEntity](cad-entity.md), [CadLayer](cad-layer.md), [DimensionType](dimension-type.md), [EntityType](entity-type.md), [OrdinateAxis](ordinate-axis.md)
 
 <!-- AUTO-GENERATED:END -->
 
-## Sentez
+## Synthesis
 
-*(Henüz elle sentez notu eklenmedi.)*
+*(No manual synthesis note yet.)*

@@ -1,7 +1,7 @@
 ---
 type: entity
-title: "Varlık: TextHAlign"
-description: "nscad::kernel::TextHAlign (enum): 6 çekirdek modülünde referanslanan çapraz modül C++ tipi (nscad/include/nscad/geometry.hpp:278)."
+title: "Entity: TextHAlign"
+description: "nscad::kernel::TextHAlign (enum): referenced by 6 core modules, cross-module C++ type (nscad/include/nscad/geometry.hpp:278)."
 resource: "nscad/include/nscad/geometry.hpp"
 tags: [entity, geometry, text-halign, core-type]
 authored_by: "build_index.py"
@@ -12,30 +12,30 @@ human_approved: false
 ---
 
 <!-- AUTO-GENERATED:START -->
-# Varlık: `TextHAlign`
+# Entity: `TextHAlign`
 
-Üst dizin: [Ana İndeks](../../index.md) | Kaynak Modül: [mod-geometry](../sources/mod-geometry.md) | Sembol İndeksi: [symbol-index.md](../index/symbol-index.md)
+Parent: [Main Index](../../index.md) | Source Module: [mod-geometry](../sources/mod-geometry.md) | Symbol Index: [symbol-index.md](../index/symbol-index.md)
 
-## Özet
+## Summary
 
-`nscad::kernel::TextHAlign` (`enum`), `nscad/include/nscad/geometry.hpp:278` konumunda tanımlanan ve `6` çekirdek modülü tarafından referanslanan bir C++ varlığıdır.
+`nscad::kernel::TextHAlign` (`enum`) is a C++ entity defined at `nscad/include/nscad/geometry.hpp:278` and referenced by `6` core modules.
 
-## Ana İddialar
+## Main Claims
 
-- `nscad::kernel::TextHAlign` (`enum`) tipi `nscad/include/nscad/geometry.hpp:278` konumunda tanımlıdır ve `6` çekirdek modülü tarafından referanslanır.
-- Tanım başlığı `nscad/include/nscad/geometry.hpp:1` toplam `56` çekirdek dosyası tarafından `#include` edilir.
+- `nscad::kernel::TextHAlign` (`enum`) type is defined at `nscad/include/nscad/geometry.hpp:278` and is referenced by `6` core modules.
+- The defining header `nscad/include/nscad/geometry.hpp:1` is `#include`d by `56` core files in total.
 
-## Kullanan Modüller
+## Used By Modules
 
 [mod-block](../sources/mod-block.md), [mod-database](../sources/mod-database.md), [mod-dimension](../sources/mod-dimension.md), [mod-format](../sources/mod-format.md), [mod-geometry](../sources/mod-geometry.md), [mod-text](../sources/mod-text.md)
 
-## İlişkili Kavramlar ve Varlıklar
+## Related Concepts and Entities
 
-- **Kavramlar**: [architecture-overview](../concepts/architecture-overview.md), [deterministic-math](../concepts/deterministic-math.md), [tolerance-policy](../concepts/tolerance-policy.md)
-- **Aynı Başlıktaki Varlıklar**: [Bounds2D](bounds2d.md), [BulgeArc](bulge-arc.md), [BulgeKind](bulge-kind.md), [KernelError](kernel-error.md), [Point2D](point2d.md), [Polygon2D](polygon2d.md), [ResolveBudget](resolve-budget.md), [TextVAlign](text-valign.md)
+- **Concepts**: [architecture-overview](../concepts/architecture-overview.md), [deterministic-math](../concepts/deterministic-math.md), [tolerance-policy](../concepts/tolerance-policy.md)
+- **Entities in the Same Header**: [Bounds2D](bounds2d.md), [BulgeArc](bulge-arc.md), [BulgeKind](bulge-kind.md), [KernelError](kernel-error.md), [Point2D](point2d.md), [Polygon2D](polygon2d.md), [ResolveBudget](resolve-budget.md), [TextVAlign](text-valign.md)
 
 <!-- AUTO-GENERATED:END -->
 
-## Sentez
+## Synthesis
 
-*(Henüz elle sentez notu eklenmedi.)*
+*(No manual synthesis note yet.)*

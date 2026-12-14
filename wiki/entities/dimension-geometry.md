@@ -1,7 +1,7 @@
 ---
 type: entity
-title: "Varlık: DimensionGeometry"
-description: "nscad::kernel::DimensionGeometry (struct): 2 çekirdek modülünde referanslanan çapraz modül C++ tipi (nscad/include/nscad/dimensions.hpp:44)."
+title: "Entity: DimensionGeometry"
+description: "nscad::kernel::DimensionGeometry (struct): referenced by 2 core modules, cross-module C++ type (nscad/include/nscad/dimensions.hpp:44)."
 resource: "nscad/include/nscad/dimensions.hpp"
 tags: [entity, dimension, dimension-geometry, core-type]
 authored_by: "build_index.py"
@@ -12,30 +12,30 @@ human_approved: false
 ---
 
 <!-- AUTO-GENERATED:START -->
-# Varlık: `DimensionGeometry`
+# Entity: `DimensionGeometry`
 
-Üst dizin: [Ana İndeks](../../index.md) | Kaynak Modül: [mod-dimension](../sources/mod-dimension.md) | Sembol İndeksi: [symbol-index.md](../index/symbol-index.md)
+Parent: [Main Index](../../index.md) | Source Module: [mod-dimension](../sources/mod-dimension.md) | Symbol Index: [symbol-index.md](../index/symbol-index.md)
 
-## Özet
+## Summary
 
-`nscad::kernel::DimensionGeometry` (`struct`), `nscad/include/nscad/dimensions.hpp:44` konumunda tanımlanan ve `2` çekirdek modülü tarafından referanslanan bir C++ varlığıdır.
+`nscad::kernel::DimensionGeometry` (`struct`) is a C++ entity defined at `nscad/include/nscad/dimensions.hpp:44` and referenced by `2` core modules.
 
-## Ana İddialar
+## Main Claims
 
-- `nscad::kernel::DimensionGeometry` (`struct`) tipi `nscad/include/nscad/dimensions.hpp:44` konumunda tanımlıdır ve `2` çekirdek modülü tarafından referanslanır.
-- Tanım başlığı `nscad/include/nscad/dimensions.hpp:1` toplam `7` çekirdek dosyası tarafından `#include` edilir.
+- `nscad::kernel::DimensionGeometry` (`struct`) type is defined at `nscad/include/nscad/dimensions.hpp:44` and is referenced by `2` core modules.
+- The defining header `nscad/include/nscad/dimensions.hpp:1` is `#include`d by `7` core files in total.
 
-## Kullanan Modüller
+## Used By Modules
 
 [mod-dimension](../sources/mod-dimension.md), [mod-geometry](../sources/mod-geometry.md)
 
-## İlişkili Kavramlar ve Varlıklar
+## Related Concepts and Entities
 
-- **Kavramlar**: [deterministic-math](../concepts/deterministic-math.md), [tolerance-policy](../concepts/tolerance-policy.md)
-- **Aynı Başlıktaki Varlıklar**: [DimStyle](dim-style.md)
+- **Concepts**: [deterministic-math](../concepts/deterministic-math.md), [tolerance-policy](../concepts/tolerance-policy.md)
+- **Entities in the Same Header**: [DimStyle](dim-style.md)
 
 <!-- AUTO-GENERATED:END -->
 
-## Sentez
+## Synthesis
 
-*(Henüz elle sentez notu eklenmedi.)*
+*(No manual synthesis note yet.)*

@@ -1,7 +1,7 @@
 ---
 type: index
-title: "AST Fonksiyon Çağrı Grafiği ve Etki Yarıçapı"
-description: "Clang AST tabanlı çağrı grafiği özeti ve fonksiyon değişikliği etki yarıçapı (blast radius)."
+title: "AST Function Call Graph and Blast Radius"
+description: "Clang AST based call graph summary and function change blast radius."
 resource: "nscad/src/"
 tags: [index, call-graph, ast, blast-radius]
 authored_by: "build_index.py"
@@ -11,69 +11,69 @@ source_commit: "0730f1e"
 human_approved: false
 ---
 
-# AST Fonksiyon Çağrı Grafiği & Etki Yarıçapı
+# AST Function Call Graph & Blast Radius
 
-Üst dizin: [Ana İndeks](../../index.md) | Sembol İndeksi: [symbol-index.md](symbol-index.md)
+Parent: [Main Index](../../index.md) | Symbol Index: [symbol-index.md](symbol-index.md)
 
-> [!important] Statik Analiz Sınırı (Alt Sınır Kuralı)
-> Call graph and blast radius are static AST lower bounds ('en az bunlar etkilenir'); virtual calls, function pointers, std::function/callbacks, and uninstantiated templates may add runtime callers. Ayrıntılı etki sorguları için `python3 scripts/query_index.py --impact <sembol>` kullanın.
+> [!important] Static Analysis Limit (Lower Bound Rule)
+> Call graph and blast radius are static AST lower bounds ('at least these are affected'); virtual calls, function pointers, std::function/callbacks, and uninstantiated templates may add runtime callers. For detailed impact queries use `python3 scripts/query_index.py --impact <symbol>`.
 
-## En Yüksek Etki Yarıçapına Sahip Çekirdek Fonksiyonlar (İlk 50)
+## Core Functions With the Largest Blast Radius (Top 50)
 
-| Fonksiyon | Modül | Konum | Doğrudan Çağıran | Toplam Etki (N-Hop) | Kapsayan Test | Dolaylı Çağrı |
+| Function | Module | Location | Direct Callers | Total Impact (N-Hop) | Covering Tests | Indirect Calls |
 |---|---|---|---|---|---|---|
-| `nscad::kernel::Point2D::operator-` | [geometry](../sources/mod-geometry.md) | `nscad/include/nscad/geometry.hpp:298` | 74 | 224 | 189 | hayır |
-| `nscad::kernel::Point2D::length_sq` | [geometry](../sources/mod-geometry.md) | `nscad/include/nscad/geometry.hpp:318` | 19 | 176 | 188 | hayır |
-| `nscad::kernel::Point2D::operator*` | [geometry](../sources/mod-geometry.md) | `nscad/include/nscad/geometry.hpp:300` | 45 | 163 | 181 | hayır |
-| `nscad::kernel::Point2D::operator+` | [geometry](../sources/mod-geometry.md) | `nscad/include/nscad/geometry.hpp:297` | 45 | 157 | 182 | hayır |
-| `nscad::kernel::Point2D::length` | [geometry](../sources/mod-geometry.md) | `nscad/include/nscad/geometry.hpp:319` | 42 | 155 | 187 | hayır |
-| `nscad::kernel::Point2D::cross` | [geometry](../sources/mod-geometry.md) | `nscad/include/nscad/geometry.hpp:317` | 21 | 143 | 186 | hayır |
-| `nscad::kernel::CadEntity::type` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:210` | 53 | 138 | 155 | hayır |
-| `nscad::kernel::detail::to_ascii_upper` | [internal](../sources/mod-internal.md) | `nscad/src/internal/ascii_utils.hpp:21` | 3 | 119 | 149 | hayır |
-| `nscad::kernel::detail::ascii_equals_ci` | [internal](../sources/mod-internal.md) | `nscad/src/internal/ascii_utils.hpp:29` | 27 | 110 | 149 | hayır |
-| `nscad::kernel::nearly_equals` | [geometry](../sources/mod-geometry.md) | `nscad/src/geometry/Point.cpp:12` | 11 | 108 | 185 | hayır |
-| `nscad::kernel::math::detail::quiet_nan` | [math](../sources/mod-math.md) | `nscad/src/math/TrigReduce.hpp:27` | 9 | 108 | 111 | hayır |
-| `nscad::kernel::CadEntity::points` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:275` | 19 | 107 | 151 | hayır |
-| `nscad::kernel::CadEntity::hatch` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:422` | 16 | 103 | 151 | hayır |
-| `nscad::kernel::CadEntity::one` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:486` | 1 | 100 | 151 | hayır |
-| `nscad::kernel::CadEntity::bulges` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:281` | 10 | 99 | 151 | hayır |
-| `nscad::kernel::internal::all_finite` | [polygon](../sources/mod-polygon.md) | `nscad/src/polygon/Polygon.cpp:34` | 4 | 95 | 184 | hayır |
-| `nscad::kernel::CadEntity::one` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:486` | 2 | 94 | 149 | hayır |
-| `nscad::kernel::CadEntity::is_closed` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:267` | 11 | 92 | 149 | hayır |
-| `nscad::kernel::CadEntity::one` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:486` | 2 | 92 | 149 | hayır |
-| `nscad::kernel::Geometry::normalize_angle` | [geometry](../sources/mod-geometry.md) | `nscad/include/nscad/geometry.hpp:453` | 15 | 91 | 153 | hayır |
-| `nscad::kernel::CadEntity::end_pt` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:265` | 18 | 90 | 149 | hayır |
-| `nscad::kernel::CadEntity::start_pt` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:263` | 18 | 90 | 149 | hayır |
-| `nscad::kernel::CadEntity::center_pt` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:288` | 16 | 90 | 149 | hayır |
-| `nscad::kernel::CadEntity::one` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:486` | 1 | 89 | 149 | hayır |
-| `nscad::kernel::CadEntity::block_name` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:403` | 14 | 88 | 149 | hayır |
-| `nscad::kernel::CadEntity::radius` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:299` | 13 | 88 | 149 | hayır |
-| `nscad::kernel::detail::placement_ulp` | [internal](../sources/mod-internal.md) | `nscad/src/internal/loop_width.hpp:51` | 3 | 88 | 183 | hayır |
-| `nscad::kernel::detail::loop_width` | [internal](../sources/mod-internal.md) | `nscad/src/internal/loop_width.hpp:21` | 2 | 88 | 183 | hayır |
-| `nscad::kernel::CadEntity::end_angle` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:319` | 11 | 86 | 149 | hayır |
-| `nscad::kernel::CadEntity::start_angle` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:309` | 11 | 86 | 149 | hayır |
-| `nscad::kernel::detail::thinner_than_width_cut` | [internal](../sources/mod-internal.md) | `nscad/src/internal/loop_width.hpp:64` | 2 | 86 | 183 | hayır |
-| `nscad::kernel::CadEntity::one` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:486` | 1 | 86 | 151 | hayır |
-| `nscad::kernel::CadEntity::leader_tips` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:413` | 8 | 85 | 151 | hayır |
-| `nscad::kernel::CadEntity::one` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:486` | 5 | 85 | 150 | hayır |
-| `nscad::kernel::distance_to_sq` | [geometry](../sources/mod-geometry.md) | `nscad/src/geometry/Point.cpp:39` | 5 | 85 | 155 | hayır |
-| `nscad::kernel::CadEntity::insert_pt` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:330` | 15 | 82 | 150 | hayır |
-| `nscad::kernel::policy::is_zero` | [policy](../sources/mod-policy.md) | `nscad/include/nscad/policy.hpp:126` | 14 | 82 | 154 | hayır |
-| `nscad::kernel::CadEntity::text_value` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:342` | 6 | 82 | 150 | hayır |
-| `nscad::kernel::validate` | [polygon](../sources/mod-polygon.md) | `nscad/src/polygon/PolygonValidate.cpp:195` | 14 | 81 | 183 | hayır |
-| `nscad::kernel::CadEntity::one` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:486` | 1 | 81 | 149 | hayır |
-| `nscad::kernel::CadEntity::dim_p1` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:431` | 8 | 80 | 149 | hayır |
-| `nscad::kernel::CadEntity::dim_p2` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:433` | 8 | 80 | 149 | hayır |
-| `nscad::kernel::CadEntity::origin1` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:427` | 8 | 80 | 150 | hayır |
-| `nscad::kernel::CadEntity::origin2` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:429` | 8 | 80 | 150 | hayır |
-| `nscad::kernel::CadEntity::text_pt` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:435` | 8 | 80 | 149 | hayır |
-| `nscad::kernel::math::atan` | [math](../sources/mod-math.md) | `nscad/src/math/TrigInverse.cpp:63` | 2 | 80 | 102 | hayır |
-| `nscad::kernel::CadEntity::one` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:486` | 1 | 80 | 149 | hayır |
-| `nscad::kernel::Point2D::dot` | [geometry](../sources/mod-geometry.md) | `nscad/include/nscad/geometry.hpp:316` | 30 | 79 | 93 | hayır |
-| `nscad::kernel::math::atan2` | [math](../sources/mod-math.md) | `nscad/src/math/TrigInverse.cpp:112` | 26 | 79 | 102 | hayır |
-| `nscad::kernel::distance_to` | [geometry](../sources/mod-geometry.md) | `nscad/src/geometry/Point.cpp:35` | 16 | 79 | 154 | hayır |
+| `nscad::kernel::Point2D::operator-` | [geometry](../sources/mod-geometry.md) | `nscad/include/nscad/geometry.hpp:298` | 74 | 224 | 189 | no |
+| `nscad::kernel::Point2D::length_sq` | [geometry](../sources/mod-geometry.md) | `nscad/include/nscad/geometry.hpp:318` | 19 | 176 | 188 | no |
+| `nscad::kernel::Point2D::operator*` | [geometry](../sources/mod-geometry.md) | `nscad/include/nscad/geometry.hpp:300` | 45 | 163 | 181 | no |
+| `nscad::kernel::Point2D::operator+` | [geometry](../sources/mod-geometry.md) | `nscad/include/nscad/geometry.hpp:297` | 45 | 157 | 182 | no |
+| `nscad::kernel::Point2D::length` | [geometry](../sources/mod-geometry.md) | `nscad/include/nscad/geometry.hpp:319` | 42 | 155 | 187 | no |
+| `nscad::kernel::Point2D::cross` | [geometry](../sources/mod-geometry.md) | `nscad/include/nscad/geometry.hpp:317` | 21 | 143 | 186 | no |
+| `nscad::kernel::CadEntity::type` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:210` | 53 | 138 | 155 | no |
+| `nscad::kernel::detail::to_ascii_upper` | [internal](../sources/mod-internal.md) | `nscad/src/internal/ascii_utils.hpp:21` | 3 | 119 | 149 | no |
+| `nscad::kernel::detail::ascii_equals_ci` | [internal](../sources/mod-internal.md) | `nscad/src/internal/ascii_utils.hpp:29` | 27 | 110 | 149 | no |
+| `nscad::kernel::nearly_equals` | [geometry](../sources/mod-geometry.md) | `nscad/src/geometry/Point.cpp:12` | 11 | 108 | 185 | no |
+| `nscad::kernel::math::detail::quiet_nan` | [math](../sources/mod-math.md) | `nscad/src/math/TrigReduce.hpp:27` | 9 | 108 | 111 | no |
+| `nscad::kernel::CadEntity::points` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:275` | 19 | 107 | 151 | no |
+| `nscad::kernel::CadEntity::hatch` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:422` | 16 | 103 | 151 | no |
+| `nscad::kernel::CadEntity::one` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:486` | 1 | 100 | 151 | no |
+| `nscad::kernel::CadEntity::bulges` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:281` | 10 | 99 | 151 | no |
+| `nscad::kernel::internal::all_finite` | [polygon](../sources/mod-polygon.md) | `nscad/src/polygon/Polygon.cpp:34` | 4 | 95 | 184 | no |
+| `nscad::kernel::CadEntity::one` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:486` | 2 | 94 | 149 | no |
+| `nscad::kernel::CadEntity::is_closed` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:267` | 11 | 92 | 149 | no |
+| `nscad::kernel::CadEntity::one` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:486` | 2 | 92 | 149 | no |
+| `nscad::kernel::Geometry::normalize_angle` | [geometry](../sources/mod-geometry.md) | `nscad/include/nscad/geometry.hpp:453` | 15 | 91 | 153 | no |
+| `nscad::kernel::CadEntity::end_pt` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:265` | 18 | 90 | 149 | no |
+| `nscad::kernel::CadEntity::start_pt` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:263` | 18 | 90 | 149 | no |
+| `nscad::kernel::CadEntity::center_pt` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:288` | 16 | 90 | 149 | no |
+| `nscad::kernel::CadEntity::one` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:486` | 1 | 89 | 149 | no |
+| `nscad::kernel::CadEntity::block_name` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:403` | 14 | 88 | 149 | no |
+| `nscad::kernel::CadEntity::radius` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:299` | 13 | 88 | 149 | no |
+| `nscad::kernel::detail::placement_ulp` | [internal](../sources/mod-internal.md) | `nscad/src/internal/loop_width.hpp:51` | 3 | 88 | 183 | no |
+| `nscad::kernel::detail::loop_width` | [internal](../sources/mod-internal.md) | `nscad/src/internal/loop_width.hpp:21` | 2 | 88 | 183 | no |
+| `nscad::kernel::CadEntity::end_angle` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:319` | 11 | 86 | 149 | no |
+| `nscad::kernel::CadEntity::start_angle` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:309` | 11 | 86 | 149 | no |
+| `nscad::kernel::detail::thinner_than_width_cut` | [internal](../sources/mod-internal.md) | `nscad/src/internal/loop_width.hpp:64` | 2 | 86 | 183 | no |
+| `nscad::kernel::CadEntity::one` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:486` | 1 | 86 | 151 | no |
+| `nscad::kernel::CadEntity::leader_tips` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:413` | 8 | 85 | 151 | no |
+| `nscad::kernel::CadEntity::one` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:486` | 5 | 85 | 150 | no |
+| `nscad::kernel::distance_to_sq` | [geometry](../sources/mod-geometry.md) | `nscad/src/geometry/Point.cpp:39` | 5 | 85 | 155 | no |
+| `nscad::kernel::CadEntity::insert_pt` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:330` | 15 | 82 | 150 | no |
+| `nscad::kernel::policy::is_zero` | [policy](../sources/mod-policy.md) | `nscad/include/nscad/policy.hpp:126` | 14 | 82 | 154 | no |
+| `nscad::kernel::CadEntity::text_value` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:342` | 6 | 82 | 150 | no |
+| `nscad::kernel::validate` | [polygon](../sources/mod-polygon.md) | `nscad/src/polygon/PolygonValidate.cpp:195` | 14 | 81 | 183 | no |
+| `nscad::kernel::CadEntity::one` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:486` | 1 | 81 | 149 | no |
+| `nscad::kernel::CadEntity::dim_p1` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:431` | 8 | 80 | 149 | no |
+| `nscad::kernel::CadEntity::dim_p2` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:433` | 8 | 80 | 149 | no |
+| `nscad::kernel::CadEntity::origin1` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:427` | 8 | 80 | 150 | no |
+| `nscad::kernel::CadEntity::origin2` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:429` | 8 | 80 | 150 | no |
+| `nscad::kernel::CadEntity::text_pt` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:435` | 8 | 80 | 149 | no |
+| `nscad::kernel::math::atan` | [math](../sources/mod-math.md) | `nscad/src/math/TrigInverse.cpp:63` | 2 | 80 | 102 | no |
+| `nscad::kernel::CadEntity::one` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:486` | 1 | 80 | 149 | no |
+| `nscad::kernel::Point2D::dot` | [geometry](../sources/mod-geometry.md) | `nscad/include/nscad/geometry.hpp:316` | 30 | 79 | 93 | no |
+| `nscad::kernel::math::atan2` | [math](../sources/mod-math.md) | `nscad/src/math/TrigInverse.cpp:112` | 26 | 79 | 102 | no |
+| `nscad::kernel::distance_to` | [geometry](../sources/mod-geometry.md) | `nscad/src/geometry/Point.cpp:35` | 16 | 79 | 154 | no |
 
-## Dolaylı Çağrı İçeren Çekirdek Fonksiyonlar (`has_indirect_calls: true` — 18 adet)
+## Core Functions Containing Indirect Calls (`has_indirect_calls: true` - 18 items)
 
 - `nscad::kernel::CadEntity::one` (`nscad/include/nscad/entities.hpp:481`)
 - `nscad::kernel::CadEntity::one` (`nscad/include/nscad/entities.hpp:486`)

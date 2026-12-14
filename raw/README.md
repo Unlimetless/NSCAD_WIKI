@@ -1,7 +1,7 @@
 ---
 type: index
-title: "Ham Kaynaklar Katmanı (raw/)"
-description: "Değiştirilmez dış makaleler, notlar ve Obsidian görsel eklerinin tutulduğu Katman 1 klasörü."
+title: "Raw Sources Layer (raw/)"
+description: "Layer 1 folder holding immutable external articles, notes and Obsidian image attachments."
 resource: "raw/"
 tags: [raw, layer-1, okf]
 authored_by: "setup"
@@ -11,14 +11,14 @@ source_commit: "8b747d5"
 human_approved: false
 ---
 
-# Ham Kaynaklar Katmanı (`raw/`)
+# Raw Sources Layer (`raw/`)
 
-Üst dizin: [Ana İndeks](../index.md) | Genel Bakış: [overview.md](../overview.md)
+Parent: [Main Index](../index.md) | Overview: [overview.md](../overview.md)
 
-Bu klasör, `nscad/` kaynak kodunun yanındaki **değiştirilmez dış bilgi katmanıdır (Katman 1)**. LLM veya scriptler bu klasördeki kaynak dosyaları değiştirmez; yalnızca okuyarak özetlerini `wiki/sources/` altına derler.
+This folder is the **immutable external knowledge layer (Layer 1)** next to the `nscad/` source code. The LLM or scripts do not modify the source files in this folder; they only read them and compile their summaries under `wiki/sources/`.
 
-## Alt Klasörler
+## Subfolders
 
-- `raw/papers/` — Akademik makaleler ve algoritmik spesifikasyonlar (PDF, Markdown, düz metin).
-- `raw/notes/` — Dış teknik notlar, web kırpıntıları ve referans metinleri.
-- `raw/assets/` — Obsidian görsel ve ek dosyaları (`attachmentFolderPath`).
+- `raw/papers/` - Academic papers and algorithmic specifications (PDF, Markdown, plain text).
+- `raw/notes/` - External technical notes, web clippings and reference texts.
+- `raw/assets/` - Obsidian image and attachment files (`attachmentFolderPath`).

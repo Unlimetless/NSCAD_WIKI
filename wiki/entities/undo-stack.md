@@ -1,7 +1,7 @@
 ---
 type: entity
-title: "Varlık: UndoStack"
-description: "nscad::kernel::UndoStack (class): 2 çekirdek modülünde referanslanan çapraz modül C++ tipi (nscad/include/nscad/undo_stack.hpp:28)."
+title: "Entity: UndoStack"
+description: "nscad::kernel::UndoStack (class): referenced by 2 core modules, cross-module C++ type (nscad/include/nscad/undo_stack.hpp:28)."
 resource: "nscad/include/nscad/undo_stack.hpp"
 tags: [entity, undo, undo-stack, core-type]
 authored_by: "build_index.py"
@@ -12,47 +12,47 @@ human_approved: false
 ---
 
 <!-- AUTO-GENERATED:START -->
-# Varlık: `UndoStack`
+# Entity: `UndoStack`
 
-Üst dizin: [Ana İndeks](../../index.md) | Kaynak Modül: [mod-undo](../sources/mod-undo.md) | Sembol İndeksi: [symbol-index.md](../index/symbol-index.md)
+Parent: [Main Index](../../index.md) | Source Module: [mod-undo](../sources/mod-undo.md) | Symbol Index: [symbol-index.md](../index/symbol-index.md)
 
-## Özet
+## Summary
 
-`nscad::kernel::UndoStack` (`class`), `nscad/include/nscad/undo_stack.hpp:28` konumunda tanımlanan ve `2` çekirdek modülü tarafından referanslanan bir C++ varlığıdır.
+`nscad::kernel::UndoStack` (`class`) is a C++ entity defined at `nscad/include/nscad/undo_stack.hpp:28` and referenced by `2` core modules.
 
-## Ana İddialar
+## Main Claims
 
-- `nscad::kernel::UndoStack` (`class`) tipi `nscad/include/nscad/undo_stack.hpp:28` konumunda tanımlıdır ve `2` çekirdek modülü tarafından referanslanır.
-- Tanım başlığı `nscad/include/nscad/undo_stack.hpp:1` toplam `3` çekirdek dosyası tarafından `#include` edilir.
-- `nscad::kernel::UndoStack::UndoStack` metodu (`nscad/include/nscad/undo_stack.hpp:36`) `0` doğrudan çağırana ve `0` doğrudan AST testine sahiptir.
-- `nscad::kernel::UndoStack::push` metodu (`nscad/include/nscad/undo_stack.hpp:45`) `1` doğrudan çağırana ve `3` doğrudan AST testine sahiptir.
-- `nscad::kernel::UndoStack::push_redo` metodu (`nscad/include/nscad/undo_stack.hpp:54`) `1` doğrudan çağırana ve `1` doğrudan AST testine sahiptir.
-- `nscad::kernel::UndoStack::push_undo` metodu (`nscad/include/nscad/undo_stack.hpp:62`) `1` doğrudan çağırana ve `1` doğrudan AST testine sahiptir.
-- `nscad::kernel::UndoStack::pop_undo` metodu (`nscad/include/nscad/undo_stack.hpp:67`) `1` doğrudan çağırana ve `2` doğrudan AST testine sahiptir.
-- `nscad::kernel::UndoStack::pop_redo` metodu (`nscad/include/nscad/undo_stack.hpp:72`) `1` doğrudan çağırana ve `1` doğrudan AST testine sahiptir.
-- `nscad::kernel::UndoStack::peek_undo` metodu (`nscad/include/nscad/undo_stack.hpp:79`) `1` doğrudan çağırana ve `3` doğrudan AST testine sahiptir.
-- `nscad::kernel::UndoStack::peek_redo` metodu (`nscad/include/nscad/undo_stack.hpp:85`) `1` doğrudan çağırana ve `1` doğrudan AST testine sahiptir.
-- `nscad::kernel::UndoStack::clear_redo` metodu (`nscad/include/nscad/undo_stack.hpp:89`) `2` doğrudan çağırana ve `0` doğrudan AST testine sahiptir.
-- `nscad::kernel::UndoStack::clear` metodu (`nscad/include/nscad/undo_stack.hpp:92`) `1` doğrudan çağırana ve `0` doğrudan AST testine sahiptir.
-- `nscad::kernel::UndoStack::depth` metodu (`nscad/include/nscad/undo_stack.hpp:97`) `1` doğrudan çağırana ve `4` doğrudan AST testine sahiptir.
-- `nscad::kernel::UndoStack::can_undo` metodu (`nscad/include/nscad/undo_stack.hpp:98`) `1` doğrudan çağırana ve `2` doğrudan AST testine sahiptir.
-- `nscad::kernel::UndoStack::can_redo` metodu (`nscad/include/nscad/undo_stack.hpp:99`) `1` doğrudan çağırana ve `1` doğrudan AST testine sahiptir.
-- `nscad::kernel::UndoStack::bytes` metodu (`nscad/include/nscad/undo_stack.hpp:101`) `1` doğrudan çağırana ve `2` doğrudan AST testine sahiptir.
-- `nscad::kernel::UndoStack::max_bytes` metodu (`nscad/include/nscad/undo_stack.hpp:104`) `0` doğrudan çağırana ve `0` doğrudan AST testine sahiptir.
+- `nscad::kernel::UndoStack` (`class`) type is defined at `nscad/include/nscad/undo_stack.hpp:28` and is referenced by `2` core modules.
+- The defining header `nscad/include/nscad/undo_stack.hpp:1` is `#include`d by `3` core files in total.
+- `nscad::kernel::UndoStack::UndoStack` method (`nscad/include/nscad/undo_stack.hpp:36`) has `0` direct callers and `0` direct AST tests.
+- `nscad::kernel::UndoStack::push` method (`nscad/include/nscad/undo_stack.hpp:45`) has `1` direct callers and `3` direct AST tests.
+- `nscad::kernel::UndoStack::push_redo` method (`nscad/include/nscad/undo_stack.hpp:54`) has `1` direct callers and `1` direct AST tests.
+- `nscad::kernel::UndoStack::push_undo` method (`nscad/include/nscad/undo_stack.hpp:62`) has `1` direct callers and `1` direct AST tests.
+- `nscad::kernel::UndoStack::pop_undo` method (`nscad/include/nscad/undo_stack.hpp:67`) has `1` direct callers and `2` direct AST tests.
+- `nscad::kernel::UndoStack::pop_redo` method (`nscad/include/nscad/undo_stack.hpp:72`) has `1` direct callers and `1` direct AST tests.
+- `nscad::kernel::UndoStack::peek_undo` method (`nscad/include/nscad/undo_stack.hpp:79`) has `1` direct callers and `3` direct AST tests.
+- `nscad::kernel::UndoStack::peek_redo` method (`nscad/include/nscad/undo_stack.hpp:85`) has `1` direct callers and `1` direct AST tests.
+- `nscad::kernel::UndoStack::clear_redo` method (`nscad/include/nscad/undo_stack.hpp:89`) has `2` direct callers and `0` direct AST tests.
+- `nscad::kernel::UndoStack::clear` method (`nscad/include/nscad/undo_stack.hpp:92`) has `1` direct callers and `0` direct AST tests.
+- `nscad::kernel::UndoStack::depth` method (`nscad/include/nscad/undo_stack.hpp:97`) has `1` direct callers and `4` direct AST tests.
+- `nscad::kernel::UndoStack::can_undo` method (`nscad/include/nscad/undo_stack.hpp:98`) has `1` direct callers and `2` direct AST tests.
+- `nscad::kernel::UndoStack::can_redo` method (`nscad/include/nscad/undo_stack.hpp:99`) has `1` direct callers and `1` direct AST tests.
+- `nscad::kernel::UndoStack::bytes` method (`nscad/include/nscad/undo_stack.hpp:101`) has `1` direct callers and `2` direct AST tests.
+- `nscad::kernel::UndoStack::max_bytes` method (`nscad/include/nscad/undo_stack.hpp:104`) has `0` direct callers and `0` direct AST tests.
 
-*(+20 ek metod; tam liste [symbol-index.md](../index/symbol-index.md) içinde.)*
+*(+20 more methods; full list in [symbol-index.md](../index/symbol-index.md).)*
 
-## Kullanan Modüller
+## Used By Modules
 
 [mod-database](../sources/mod-database.md), [mod-undo](../sources/mod-undo.md)
 
-## İlişkili Kavramlar ve Varlıklar
+## Related Concepts and Entities
 
-- **Kavramlar**: [architecture-overview](../concepts/architecture-overview.md), [cad-editing-and-spatial](../concepts/cad-editing-and-spatial.md)
-- **Aynı Başlıktaki Varlıklar**: *(yok)*
+- **Concepts**: [architecture-overview](../concepts/architecture-overview.md), [cad-editing-and-spatial](../concepts/cad-editing-and-spatial.md)
+- **Entities in the Same Header**: *(none)*
 
 <!-- AUTO-GENERATED:END -->
 
-## Sentez
+## Synthesis
 
-- `UndoStack`, her günlük için `MAX_DEPTH + 1` yuvalı sabit halka tampon kullanır (`nscad/include/nscad/undo_stack.hpp:7-10`, `nscad/include/nscad/undo_stack.hpp:30`); bütçeyi (`policy::MAX_UNDO_BYTES`) tek başına aşan işlemler günlüğe alınmaz ve geçmiş temizlenir (`nscad/include/nscad/undo_stack.hpp:36-45`).
+- `UndoStack` uses a fixed ring buffer with `MAX_DEPTH + 1` slots for each journal (`nscad/include/nscad/undo_stack.hpp:7-10`, `nscad/include/nscad/undo_stack.hpp:30`); operations that alone exceed the budget (`policy::MAX_UNDO_BYTES`) are not journaled and the history is cleared (`nscad/include/nscad/undo_stack.hpp:36-45`).

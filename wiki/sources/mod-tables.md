@@ -1,7 +1,7 @@
 ---
 type: source
-title: "Modül: tables (Style Tables)"
-description: "Çizgi tipleri, metin stilleri ve ölçülendirme stilleri sembol tabloları. (2 dosya, 302 LOC)."
+title: "Module: tables (Style Tables)"
+description: "Linetype, text style and dimension style symbol tables. (2 files, 302 LOC)."
 resource: "nscad/include/nscad/styles.hpp"
 tags: [module, tables, nscad]
 authored_by: "build_index.py"
@@ -12,31 +12,31 @@ human_approved: false
 ---
 
 <!-- AUTO-GENERATED:START -->
-# Modül Kaynak Kartı: `tables` — Style Tables
+# Module Source Card: `tables` - Style Tables
 
-Üst dizin: [Ana İndeks](../../index.md) | Envanter: [codebase-inventory.md](../index/codebase-inventory.md) | Çağrı Grafiği: [call-graph.md](../index/call-graph.md)
+Parent: [Main Index](../../index.md) | Inventory: [codebase-inventory.md](../index/codebase-inventory.md) | Call Graph: [call-graph.md](../index/call-graph.md)
 
-## Özet
+## Summary
 
-Çizgi tipleri, metin stilleri ve ölçülendirme stilleri sembol tabloları.
+Linetype, text style and dimension style symbol tables.
 
-## Dosya & Sembol Envanteri
+## File & Symbol Inventory
 
-- **Toplam Dosya**: 2 (`include/`: 1, `src/`: 1), toplam **302** LOC (`nscad/include/nscad/styles.hpp:1`).
-- **Bağımlı Olduğu Modüller**: [database](mod-database.md), [internal](mod-internal.md)
-- **Bu Modülü Kullanan Modüller**: [database](mod-database.md), [undo](mod-undo.md)
+- **Total Files**: 2 (`include/`: 1, `src/`: 1), total **302** LOC (`nscad/include/nscad/styles.hpp:1`).
+- **Depends On Modules**: [database](mod-database.md), [internal](mod-internal.md)
+- **Used By Modules**: [database](mod-database.md), [undo](mod-undo.md)
 
-| Katman | Dosya | Satır | SHA-256 |
+| Layer | File | Lines | SHA-256 |
 |---|---|---|---|
 | `include` | `nscad/include/nscad/styles.hpp` | 35 | `6d2e6fd7d0bd205180c45e3a1e746caeaf4c51187cec7e5155858b6f92db114b` |
 | `src` | `nscad/src/tables/StyleTables.cpp` | 267 | `fc0a1942652c81a40444d451991d03ad04510c50cdcf2e50626b1a6c4bdd9859` |
 
-## Ana İddialar
+## Main Claims
 
-- `struct` `nscad::kernel::CadLinetype` tipi bu modülde tanımlıdır (`nscad/include/nscad/styles.hpp:14`).
-- `struct` `nscad::kernel::CadTextStyle` tipi bu modülde tanımlıdır (`nscad/include/nscad/styles.hpp:22`).
+- `struct` `nscad::kernel::CadLinetype` type is defined in this module (`nscad/include/nscad/styles.hpp:14`).
+- `struct` `nscad::kernel::CadTextStyle` type is defined in this module (`nscad/include/nscad/styles.hpp:22`).
 
-## Doğrudan AST Test Kapsamı
+## Direct AST Test Coverage
 
 - `nscad/tests/atomicity/alloc_register_entity_order.cpp`
 - `nscad/tests/atomicity/edit_all_or_nothing.cpp`
@@ -58,15 +58,15 @@ human_approved: false
 - `nscad/tests/persistence/load_duplicate_names.cpp`
 - `nscad/tests/persistence/load_no_drop_tables.cpp`
 - `nscad/tests/persistence/load_symbol_names.cpp`
-- *(+5 ek test; tam liste [test-coverage-map.md](../index/test-coverage-map.md) içinde)*
+- *(+5 more tests; full list in [test-coverage-map.md](../index/test-coverage-map.md))*
 
-## İlişkili Varlıklar ve Kavramlar
+## Related Entities and Concepts
 
-- **Kavramlar**: [architecture-overview](../concepts/architecture-overview.md)
-- **Varlıklar**: [CadBlock](../entities/cad-block.md), [CadDatabase](../entities/cad-database.md), [CadEntity](../entities/cad-entity.md), [CadLayer](../entities/cad-layer.md), [CadLinetype](../entities/cad-linetype.md), [CadTextStyle](../entities/cad-text-style.md), [Constraint](../entities/constraint.md), [DeltaOp](../entities/delta-op.md), [DimStyle](../entities/dim-style.md), [InverseDelta](../entities/inverse-delta.md), [KernelError](../entities/kernel-error.md), [Point2D](../entities/point2d.md)
+- **Concepts**: [architecture-overview](../concepts/architecture-overview.md)
+- **Entities**: [CadBlock](../entities/cad-block.md), [CadDatabase](../entities/cad-database.md), [CadEntity](../entities/cad-entity.md), [CadLayer](../entities/cad-layer.md), [CadLinetype](../entities/cad-linetype.md), [CadTextStyle](../entities/cad-text-style.md), [Constraint](../entities/constraint.md), [DeltaOp](../entities/delta-op.md), [DimStyle](../entities/dim-style.md), [InverseDelta](../entities/inverse-delta.md), [KernelError](../entities/kernel-error.md), [Point2D](../entities/point2d.md)
 
 <!-- AUTO-GENERATED:END -->
 
-## Sentez
+## Synthesis
 
-*(Henüz elle sentez notu eklenmedi.)*
+*(No manual synthesis note yet.)*

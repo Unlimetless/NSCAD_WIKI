@@ -1,7 +1,7 @@
 ---
 type: concept
-title: "NSCAD Mimari Genel Bakış"
-description: "Saf 2B tasarım, sıfır harici bağımlılık, -fno-exceptions/-fno-rtti, 28 başlıklı DAG ve DoS korumaları."
+title: "NSCAD Architecture Overview"
+description: "Pure 2D design, zero external dependencies, -fno-exceptions/-fno-rtti, 28-header DAG and DoS protections."
 resource: "nscad/README.md"
 tags: [concept, architecture, c++20, dag, nscad]
 authored_by: "setup"
@@ -11,28 +11,28 @@ source_commit: "8b747d5"
 human_approved: false
 ---
 
-# NSCAD Mimari Genel Bakış
+# NSCAD Architecture Overview
 
-Üst dizin: [Ana İndeks](../../index.md) | Genel Bakış: [overview.md](../../overview.md) | Bağımlılık Grafiği: [dependency-graph.md](../index/dependency-graph.md)
+Parent: [Main Index](../../index.md) | Overview: [overview.md](../../overview.md) | Dependency Graph: [dependency-graph.md](../index/dependency-graph.md)
 
-## Özet
+## Summary
 
-NSCAD (`nscad::kernel`), C++20 standart kütüphanesi dışında sıfır harici bağımlılıkla çalışan, istisna ve RTTI kullanmayan, deterministik bir 2B düzlemsel CAD geometrik çekirdeğidir (`nscad/README.md:3-5`).
+NSCAD (`nscad::kernel`) is a deterministic 2D planar CAD geometric kernel that runs with zero external dependencies beyond the C++20 standard library and uses neither exceptions nor RTTI (`nscad/README.md:3-5`).
 
-## Ana İddialar
+## Main Claims
 
-- Çekirdek yalnızca tek bir düzlemde 2B noktalar, eğriler ve bölgeler modeller; 3B katılar veya sahne grafiği içermez (`nscad/README.md:34-36`).
-- `CMakeLists.txt` içinde üçüncü parti `find_package` bağımlılığı yoktur ve varsayılan olarak `-fno-exceptions -fno-rtti` (`/EHs-c- /GR-`) ile derlenir (`nscad/README.md:38-40`, `nscad/CMakeLists.txt:126-127`).
-- Tüm başarısızlıklar istisna yerine [KernelError](../entities/kernel-error.md) (`nscad/include/nscad/geometry.hpp:58`) veya `CadDatabase::last_error()` üzerinden raporlanır (`nscad/include/nscad/database.hpp:36-38`).
-- Çekirdek alan-bağımsızdır (domain-neutral) ve uygulama terimleri içermez (`nscad/README.md:42-44`); bu kural `nscad/tools/lint_domain_neutrality.sh:1` ile korunur.
-- İstemciler `kernel.h` şemsiye başlığı veya `nscad/` altındaki modüler başlıkların herhangi biriyle bağımsız derleyebilir (`nscad/README.md:82-110`, `nscad/include/kernel.h:1-14`).
-- Belge varlık sayısı `policy::MAX_ENTITIES = 1000000`, blok çözümleme derinliği `MAX_RESOLVE_DEPTH = 64` / `DEFAULT_RESOLVE_BUDGET = 1'000'000` ve JSON derinliği `MAX_JSON_DEPTH = 128` ile korunur (`nscad/include/nscad/policy.hpp:101`, `nscad/include/nscad/geometry.hpp:41-42`, `nscad/include/nscad/policy.hpp:207`).
+- The kernel models only 2D points, curves and regions in a single plane; it contains no 3D solids or scene graph (`nscad/README.md:34-36`).
+- `CMakeLists.txt` has no third-party `find_package` dependency and builds by default with `-fno-exceptions -fno-rtti` (`/EHs-c- /GR-`) (`nscad/README.md:38-40`, `nscad/CMakeLists.txt:126-127`).
+- All failures are reported through [KernelError](../entities/kernel-error.md) (`nscad/include/nscad/geometry.hpp:58`) or `CadDatabase::last_error()` instead of exceptions (`nscad/include/nscad/database.hpp:36-38`).
+- The kernel is domain-neutral and contains no application terms (`nscad/README.md:42-44`); this rule is enforced by `nscad/tools/lint_domain_neutrality.sh:1`.
+- Clients can compile independently with the `kernel.h` umbrella header or with any of the modular headers under `nscad/` (`nscad/README.md:82-110`, `nscad/include/kernel.h:1-14`).
+- The document entity count is protected by `policy::MAX_ENTITIES = 1000000`, the block resolution depth by `MAX_RESOLVE_DEPTH = 64` / `DEFAULT_RESOLVE_BUDGET = 1'000'000` and the JSON depth by `MAX_JSON_DEPTH = 128` (`nscad/include/nscad/policy.hpp:101`, `nscad/include/nscad/geometry.hpp:41-42`, `nscad/include/nscad/policy.hpp:207`).
 
-## İlişkili Modüller ve Varlıklar
+## Related Modules and Entities
 
-- Modüller: [mod-policy](../sources/mod-policy.md), [mod-database](../sources/mod-database.md), [mod-geometry](../sources/mod-geometry.md), [mod-format](../sources/mod-format.md)
-- Varlıklar: [cad-database.md](../entities/cad-database.md), [cad-entity.md](../entities/cad-entity.md), [kernel-error.md](../entities/kernel-error.md)
+- Modules: [mod-policy](../sources/mod-policy.md), [mod-database](../sources/mod-database.md), [mod-geometry](../sources/mod-geometry.md), [mod-format](../sources/mod-format.md)
+- Entities: [cad-database.md](../entities/cad-database.md), [cad-entity.md](../entities/cad-entity.md), [kernel-error.md](../entities/kernel-error.md)
 
-## Sentez
+## Synthesis
 
-- Ana başlık ekleme zinciri yapraktan üste tek yönlü ilerler: `policy.hpp` (`nscad/include/nscad/policy.hpp:5-7`) ve `styles.hpp` (`nscad/include/nscad/styles.hpp:6-8`) yalnızca STL içerir; `geometry.hpp` -> `policy.hpp` (`nscad/include/nscad/geometry.hpp:11`), `entities.hpp` -> `geometry.hpp` (`nscad/include/nscad/entities.hpp:7`), `database.hpp` -> `entities.hpp` (`nscad/include/nscad/database.hpp:7`) ve `persistence.hpp` -> `database.hpp` (`nscad/include/nscad/persistence.hpp:6`) yönünde bağlanır.
+- The main header include chain runs one way from leaf to top: `policy.hpp` (`nscad/include/nscad/policy.hpp:5-7`) and `styles.hpp` (`nscad/include/nscad/styles.hpp:6-8`) contain only the STL; the links go `geometry.hpp` -> `policy.hpp` (`nscad/include/nscad/geometry.hpp:11`), `entities.hpp` -> `geometry.hpp` (`nscad/include/nscad/entities.hpp:7`), `database.hpp` -> `entities.hpp` (`nscad/include/nscad/database.hpp:7`) and `persistence.hpp` -> `database.hpp` (`nscad/include/nscad/persistence.hpp:6`).

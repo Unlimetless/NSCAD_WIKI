@@ -1,7 +1,7 @@
 ---
 type: index
 title: "Codebase Inventory (nscad/)"
-description: "nscad/ dosya envanteri, satır sayıları, SHA-256 özetleri ve derlenme durumları."
+description: "nscad/ file inventory, line counts, SHA-256 digests and compile statuses."
 resource: "nscad/"
 tags: [index, inventory, nscad]
 authored_by: "build_index.py"
@@ -11,65 +11,65 @@ source_commit: "0730f1e"
 human_approved: false
 ---
 
-# Kod Tabanı Envanteri (`nscad/`)
+# Codebase Inventory (`nscad/`)
 
-Üst dizin: [Ana İndeks](../../index.md) | Genel Bakış: [overview.md](../../overview.md) | Commit: `0730f1e` (`2026-12-13`)
+Parent: [Main Index](../../index.md) | Overview: [overview.md](../../overview.md) | Commit: `0730f1e` (`2026-12-13`)
 
-## Özet Metrikler
+## Summary Metrics
 
-| Ölçüm | Değer |
+| Metric | Value |
 |---|---|
-| Toplam dosya (`nscad/`) | 366 |
+| Total files (`nscad/`) | 366 |
 | `include/` (Public Headers) | 28 |
 | `src/` (Implementation) | 74 |
 | `tests/` | 232 |
 | `tools/` | 18 |
-| Çekirdek Satır Sayısı (`include` + `src`) | 28581 |
-| Test Satır Sayısı (`tests/`) | 53048 |
-| Derlenen `.cpp` (`compiled`) | 271 |
-| Yapılandırma dışı `.cpp` (`disabled_by_option`) | 1 |
-| Derleme dışı `.cpp` (`uncompiled`) | 8 |
+| Core Line Count (`include` + `src`) | 28581 |
+| Test Line Count (`tests/`) | 53048 |
+| Compiled `.cpp` (`compiled`) | 271 |
+| Build-disabled `.cpp` (`disabled_by_option`) | 1 |
+| Uncompiled `.cpp` (`uncompiled`) | 8 |
 
-## Modül Özeti
+## Module Summary
 
-| Modül | Kaynak Kartı | Header | Impl | Çekirdek LOC | Açıklama |
+| Module | Source Card | Header | Impl | Core LOC | Description |
 |---|---|---|---|---|---|
-| `block` | [mod-block](../sources/mod-block.md) | 1 | 4 | 1246 | Blok tanımları, hiyerarşik çözümleme (`BlockResolve`), dönüşüm ve öznitelikler. |
-| `boolean` | [mod-boolean](../sources/mod-boolean.md) | 1 | 1 | 1974 | Düzlemsel düzenleme (planar arrangement) üzerinde `Union`, `Intersection`, `Difference` ve `Xor`. |
-| `constraint` | [mod-constraint](../sources/mod-constraint.md) | 1 | 1 | 681 | Kapalı form (closed-form) 2B geometrik kısıt çözücü. |
-| `database` | [mod-database](../sources/mod-database.md) | 3 | 6 | 3620 | Ana veritabanı CRUD, katman kuralları, çizim sırası, doğrulama ve semantik alanlar. |
-| `dimension` | [mod-dimension](../sources/mod-dimension.md) | 1 | 1 | 1189 | Hizalı, yarıçap, çap, açısal ve ordinat ölçülendirme geometrisi. |
-| `edit` | [mod-edit](../sources/mod-edit.md) | 1 | 4 | 2259 | `Line`/`Polyline`/`Arc`/`Circle` üzerinde Trim, Extend, Offset, Fillet, Chamfer ve Grip. |
-| `format` | [mod-format](../sources/mod-format.md) | 1 | 3 | 2112 | Akışlı `.nscad` JSON kaydetme/yükleme ve şema doğrulama. |
-| `geometry` | [mod-geometry](../sources/mod-geometry.md) | 2 | 5 | 2143 | `Point2D`, `Bounds2D`, analitik geometri yardımcıları, `KernelError` ve `Transform2D`. |
-| `hatch` | [mod-hatch](../sources/mod-hatch.md) | 1 | 2 | 719 | Tarama sınır döngüleri ve tarama çizgisi (scanline) dolgu üretimi. |
-| `internal` | [mod-internal](../sources/mod-internal.md) | 0 | 24 | 3263 | Shewchuk `exact_orient`/`exact_crossing`, ölçekli toleranslar, `angle_reduce` ve iç yardımcılar. |
-| `math` | [mod-math](../sources/mod-math.md) | 1 | 7 | 1188 | Platformdan bağımsız, `<= 1 ULP` deterministik trigonometri ve `hypot` motoru. |
-| `policy` | [mod-policy](../sources/mod-policy.md) | 2 | 0 | 296 | Merkezi sayısal tolerans sözleşmesi (`policy.hpp`) ve `kernel.h` şemsiye başlığı. |
-| `polygon` | [mod-polygon](../sources/mod-polygon.md) | 5 | 8 | 3441 | `Polygon2D` ölçüm/doğrulama, tek/çoklu halka offset, kesme, `Region` ve `Simplify`. |
-| `selection` | [mod-selection](../sources/mod-selection.md) | 2 | 2 | 1552 | Seçim kümeleri, toplu dönüşümler ve Guttman kuadratik R-Tree indeksi. |
-| `snap` | [mod-snap](../sources/mod-snap.md) | 1 | 1 | 848 | Nesne yakalama (`SnapEngine`), dik/polar/grid ve kesişim çift limiti. |
-| `tables` | [mod-tables](../sources/mod-tables.md) | 1 | 1 | 302 | Çizgi tipleri, metin stilleri ve ölçülendirme stilleri sembol tabloları. |
-| `text` | [mod-text](../sources/mod-text.md) | 2 | 2 | 285 | Ok/çizgi/not (`Leader`) ve çok satırlı metin sarmalama (`MText`). |
-| `undo` | [mod-undo](../sources/mod-undo.md) | 2 | 2 | 1463 | Ters-delta işlem günlüğü ve sınırlı geri alma yığını (`UndoStack`). |
+| `block` | [mod-block](../sources/mod-block.md) | 1 | 4 | 1246 | Block definitions, hierarchical resolution (`BlockResolve`), transformation and attributes. |
+| `boolean` | [mod-boolean](../sources/mod-boolean.md) | 1 | 1 | 1974 | On a planar arrangement of `Union`, `Intersection`, `Difference` and `Xor`. |
+| `constraint` | [mod-constraint](../sources/mod-constraint.md) | 1 | 1 | 681 | Closed-form 2D geometric constraint solver. |
+| `database` | [mod-database](../sources/mod-database.md) | 3 | 6 | 3620 | Main database CRUD, layer rules, draw order, validation and semantic fields. |
+| `dimension` | [mod-dimension](../sources/mod-dimension.md) | 1 | 1 | 1189 | Aligned, radius, diameter, angular and ordinate dimension geometry. |
+| `edit` | [mod-edit](../sources/mod-edit.md) | 1 | 4 | 2259 | `Line`/`Polyline`/`Arc`/`Circle` on Trim, Extend, Offset, Fillet, Chamfer and Grip. |
+| `format` | [mod-format](../sources/mod-format.md) | 1 | 3 | 2112 | Streaming `.nscad` JSON save/load and schema validation. |
+| `geometry` | [mod-geometry](../sources/mod-geometry.md) | 2 | 5 | 2143 | `Point2D`, `Bounds2D`, analytic geometry helpers, `KernelError` and `Transform2D`. |
+| `hatch` | [mod-hatch](../sources/mod-hatch.md) | 1 | 2 | 719 | Hatch boundary loops and scanline fill generation. |
+| `internal` | [mod-internal](../sources/mod-internal.md) | 0 | 24 | 3263 | Shewchuk `exact_orient`/`exact_crossing`, scaled tolerances, `angle_reduce` and internal helpers. |
+| `math` | [mod-math](../sources/mod-math.md) | 1 | 7 | 1188 | Platform-independent, `<= 1 ULP` deterministic trigonometry and `hypot` engine. |
+| `policy` | [mod-policy](../sources/mod-policy.md) | 2 | 0 | 296 | Central numeric tolerance contract (`policy.hpp`) and `kernel.h` umbrella header. |
+| `polygon` | [mod-polygon](../sources/mod-polygon.md) | 5 | 8 | 3441 | `Polygon2D` measurement/validation, single/multi-ring offset, slicing, `Region` and `Simplify`. |
+| `selection` | [mod-selection](../sources/mod-selection.md) | 2 | 2 | 1552 | Selection sets, batch transformations and Guttman quadratic R-Tree index. |
+| `snap` | [mod-snap](../sources/mod-snap.md) | 1 | 1 | 848 | Object snap (`SnapEngine`), orthogonal/polar/grid and intersection pair limit. |
+| `tables` | [mod-tables](../sources/mod-tables.md) | 1 | 1 | 302 | Linetype, text style and dimension style symbol tables. |
+| `text` | [mod-text](../sources/mod-text.md) | 2 | 2 | 285 | Arrow/line/note (`Leader`) and multi-line text wrapping (`MText`). |
+| `undo` | [mod-undo](../sources/mod-undo.md) | 2 | 2 | 1463 | Inverse-delta transaction journal and bounded undo stack (`UndoStack`). |
 
-## Derlenmeyen veya Yapılandırma Dışı `.cpp` Dosyaları
+## Uncompiled or Build-Disabled `.cpp` Files
 
-| Durum | Dosya | Açıklama |
+| Status | File | Description |
 |---|---|---|
-| `uncompiled` | `nscad/tests/fixtures/tolerance_literals/clean/x.cpp` | Ana CMake hedeflerine dahil değil (fixture / install consumer) |
-| `uncompiled` | `nscad/tests/fixtures/tolerance_literals/dotted_mantissa/x.cpp` | Ana CMake hedeflerine dahil değil (fixture / install consumer) |
-| `uncompiled` | `nscad/tests/fixtures/tolerance_literals/hex_float/x.cpp` | Ana CMake hedeflerine dahil değil (fixture / install consumer) |
-| `uncompiled` | `nscad/tests/fixtures/tolerance_literals/large_exponent/x.cpp` | Ana CMake hedeflerine dahil değil (fixture / install consumer) |
-| `uncompiled` | `nscad/tests/fixtures/tolerance_literals/positive_exponent/x.cpp` | Ana CMake hedeflerine dahil değil (fixture / install consumer) |
-| `uncompiled` | `nscad/tests/fixtures/tolerance_literals/small_decimal/x.cpp` | Ana CMake hedeflerine dahil değil (fixture / install consumer) |
-| `uncompiled` | `nscad/tests/fixtures/tolerance_literals/upper_e/x.cpp` | Ana CMake hedeflerine dahil değil (fixture / install consumer) |
+| `uncompiled` | `nscad/tests/fixtures/tolerance_literals/clean/x.cpp` | Not included in the main CMake targets (fixture / install consumer) |
+| `uncompiled` | `nscad/tests/fixtures/tolerance_literals/dotted_mantissa/x.cpp` | Not included in the main CMake targets (fixture / install consumer) |
+| `uncompiled` | `nscad/tests/fixtures/tolerance_literals/hex_float/x.cpp` | Not included in the main CMake targets (fixture / install consumer) |
+| `uncompiled` | `nscad/tests/fixtures/tolerance_literals/large_exponent/x.cpp` | Not included in the main CMake targets (fixture / install consumer) |
+| `uncompiled` | `nscad/tests/fixtures/tolerance_literals/positive_exponent/x.cpp` | Not included in the main CMake targets (fixture / install consumer) |
+| `uncompiled` | `nscad/tests/fixtures/tolerance_literals/small_decimal/x.cpp` | Not included in the main CMake targets (fixture / install consumer) |
+| `uncompiled` | `nscad/tests/fixtures/tolerance_literals/upper_e/x.cpp` | Not included in the main CMake targets (fixture / install consumer) |
 | `disabled_by_option` | `nscad/tests/fuzz/fuzz_json.cpp` | NSCAD_BUILD_LIBFUZZER=OFF |
-| `uncompiled` | `nscad/tests/install_consumer/main.cpp` | Ana CMake hedeflerine dahil değil (fixture / install consumer) |
+| `uncompiled` | `nscad/tests/install_consumer/main.cpp` | Not included in the main CMake targets (fixture / install consumer) |
 
-## Tüm Çekirdek Dosyaları (`include/` ve `src/`)
+## All Core Files (`include/` and `src/`)
 
-| Modül | Dosya Yolu | Durum | Satır | SHA-256 |
+| Module | File Path | Status | Lines | SHA-256 |
 |---|---|---|---|---|
 | [policy](../sources/mod-policy.md) | `nscad/include/kernel.h` | `n/a` | 46 | `ec02f02ed28405a0aa3d5fabf9798491de40caad714743a934e2fcf165800030` |
 | [block](../sources/mod-block.md) | `nscad/include/nscad/attribute.hpp` | `n/a` | 75 | `491306ed9f1ccbdc6ad08eff723fc6331995afb687383bc8754d2fd89be6c2e0` |

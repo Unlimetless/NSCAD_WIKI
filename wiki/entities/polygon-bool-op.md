@@ -1,7 +1,7 @@
 ---
 type: entity
-title: "Varlık: PolygonBoolOp"
-description: "nscad::kernel::PolygonBoolOp (enum): 2 çekirdek modülünde referanslanan çapraz modül C++ tipi (nscad/include/nscad/polygon_boolean.hpp:13)."
+title: "Entity: PolygonBoolOp"
+description: "nscad::kernel::PolygonBoolOp (enum): referenced by 2 core modules, cross-module C++ type (nscad/include/nscad/polygon_boolean.hpp:13)."
 resource: "nscad/include/nscad/polygon_boolean.hpp"
 tags: [entity, boolean, polygon-bool-op, core-type]
 authored_by: "build_index.py"
@@ -12,30 +12,30 @@ human_approved: false
 ---
 
 <!-- AUTO-GENERATED:START -->
-# Varlık: `PolygonBoolOp`
+# Entity: `PolygonBoolOp`
 
-Üst dizin: [Ana İndeks](../../index.md) | Kaynak Modül: [mod-boolean](../sources/mod-boolean.md) | Sembol İndeksi: [symbol-index.md](../index/symbol-index.md)
+Parent: [Main Index](../../index.md) | Source Module: [mod-boolean](../sources/mod-boolean.md) | Symbol Index: [symbol-index.md](../index/symbol-index.md)
 
-## Özet
+## Summary
 
-`nscad::kernel::PolygonBoolOp` (`enum`), `nscad/include/nscad/polygon_boolean.hpp:13` konumunda tanımlanan ve `2` çekirdek modülü tarafından referanslanan bir C++ varlığıdır.
+`nscad::kernel::PolygonBoolOp` (`enum`) is a C++ entity defined at `nscad/include/nscad/polygon_boolean.hpp:13` and referenced by `2` core modules.
 
-## Ana İddialar
+## Main Claims
 
-- `nscad::kernel::PolygonBoolOp` (`enum`) tipi `nscad/include/nscad/polygon_boolean.hpp:13` konumunda tanımlıdır ve `2` çekirdek modülü tarafından referanslanır.
-- Tanım başlığı `nscad/include/nscad/polygon_boolean.hpp:1` toplam `6` çekirdek dosyası tarafından `#include` edilir.
+- `nscad::kernel::PolygonBoolOp` (`enum`) type is defined at `nscad/include/nscad/polygon_boolean.hpp:13` and is referenced by `2` core modules.
+- The defining header `nscad/include/nscad/polygon_boolean.hpp:1` is `#include`d by `6` core files in total.
 
-## Kullanan Modüller
+## Used By Modules
 
 [mod-boolean](../sources/mod-boolean.md), [mod-polygon](../sources/mod-polygon.md)
 
-## İlişkili Kavramlar ve Varlıklar
+## Related Concepts and Entities
 
-- **Kavramlar**: [exact-predicates](../concepts/exact-predicates.md), [polygon-boolean-csg](../concepts/polygon-boolean-csg.md), [tolerance-policy](../concepts/tolerance-policy.md)
-- **Aynı Başlıktaki Varlıklar**: [PolyBoolResult](poly-bool-result.md)
+- **Concepts**: [exact-predicates](../concepts/exact-predicates.md), [polygon-boolean-csg](../concepts/polygon-boolean-csg.md), [tolerance-policy](../concepts/tolerance-policy.md)
+- **Entities in the Same Header**: [PolyBoolResult](poly-bool-result.md)
 
 <!-- AUTO-GENERATED:END -->
 
-## Sentez
+## Synthesis
 
-*(Henüz elle sentez notu eklenmedi.)*
+*(No manual synthesis note yet.)*

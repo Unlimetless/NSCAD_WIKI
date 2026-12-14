@@ -1,7 +1,7 @@
 ---
 type: source
-title: "Modül: dimension (Dimensioning Engine)"
-description: "Hizalı, yarıçap, çap, açısal ve ordinat ölçülendirme geometrisi. (2 dosya, 1189 LOC)."
+title: "Module: dimension (Dimensioning Engine)"
+description: "Aligned, radius, diameter, angular and ordinate dimension geometry. (2 files, 1189 LOC)."
 resource: "nscad/include/nscad/dimensions.hpp"
 tags: [module, dimension, nscad]
 authored_by: "build_index.py"
@@ -12,57 +12,57 @@ human_approved: false
 ---
 
 <!-- AUTO-GENERATED:START -->
-# Modül Kaynak Kartı: `dimension` — Dimensioning Engine
+# Module Source Card: `dimension` - Dimensioning Engine
 
-Üst dizin: [Ana İndeks](../../index.md) | Envanter: [codebase-inventory.md](../index/codebase-inventory.md) | Çağrı Grafiği: [call-graph.md](../index/call-graph.md)
+Parent: [Main Index](../../index.md) | Inventory: [codebase-inventory.md](../index/codebase-inventory.md) | Call Graph: [call-graph.md](../index/call-graph.md)
 
-## Özet
+## Summary
 
-Hizalı, yarıçap, çap, açısal ve ordinat ölçülendirme geometrisi.
+Aligned, radius, diameter, angular and ordinate dimension geometry.
 
-## Dosya & Sembol Envanteri
+## File & Symbol Inventory
 
-- **Toplam Dosya**: 2 (`include/`: 1, `src/`: 1), toplam **1189** LOC (`nscad/include/nscad/dimensions.hpp:1`).
-- **Bağımlı Olduğu Modüller**: [database](mod-database.md), [geometry](mod-geometry.md), [internal](mod-internal.md), [math](mod-math.md), [policy](mod-policy.md)
-- **Bu Modülü Kullanan Modüller**: [block](mod-block.md), [database](mod-database.md), [edit](mod-edit.md), [geometry](mod-geometry.md), [undo](mod-undo.md)
+- **Total Files**: 2 (`include/`: 1, `src/`: 1), total **1189** LOC (`nscad/include/nscad/dimensions.hpp:1`).
+- **Depends On Modules**: [database](mod-database.md), [geometry](mod-geometry.md), [internal](mod-internal.md), [math](mod-math.md), [policy](mod-policy.md)
+- **Used By Modules**: [block](mod-block.md), [database](mod-database.md), [edit](mod-edit.md), [geometry](mod-geometry.md), [undo](mod-undo.md)
 
-| Katman | Dosya | Satır | SHA-256 |
+| Layer | File | Lines | SHA-256 |
 |---|---|---|---|
 | `include` | `nscad/include/nscad/dimensions.hpp` | 214 | `094e49d5cbb15626359a8262e9ed6daca0ea5be2b14a4006a472b638bde47cb5` |
 | `src` | `nscad/src/dimension/Dimension.cpp` | 975 | `d0bf16ad6e62f1f1f71321debc39aa51b768de9ec0a7044366c79aa6052a18ca` |
 
-## Ana İddialar
+## Main Claims
 
-- `struct` `nscad::kernel::DimStyle` tipi bu modülde tanımlıdır (`nscad/include/nscad/dimensions.hpp:19`).
-- `class` `nscad::kernel::Dimension` tipi bu modülde tanımlıdır (`nscad/include/nscad/dimensions.hpp:67`).
-- `struct` `nscad::kernel::DimensionGeometry` tipi bu modülde tanımlıdır (`nscad/include/nscad/dimensions.hpp:44`).
-- `nscad::kernel::Dimension::insert_all` API girişi (`nscad/include/nscad/dimensions.hpp:208`) 1 doğrudan çağıran / 3 geçişli (doğrudan dahil) ve 0 doğrudan teste bağlıdır.
-- `nscad::kernel::Dimension::format_length` API girişi (`nscad/include/nscad/dimensions.hpp:188`) 1 doğrudan çağıran / 1 geçişli (doğrudan dahil) ve 4 doğrudan teste bağlıdır.
-- `nscad::kernel::Dimension::measure_chain` API girişi (`nscad/include/nscad/dimensions.hpp:151`) 0 doğrudan çağıran / 0 geçişli (doğrudan dahil) ve 4 doğrudan teste bağlıdır.
-- `nscad::kernel::Dimension::measure_points` API girişi (`nscad/include/nscad/dimensions.hpp:108`) 0 doğrudan çağıran / 0 geçişli (doğrudan dahil) ve 4 doğrudan teste bağlıdır.
-- `nscad::kernel::Dimension::measure_segment` API girişi (`nscad/include/nscad/dimensions.hpp:95`) 0 doğrudan çağıran / 0 geçişli (doğrudan dahil) ve 15 doğrudan teste bağlıdır.
-- `nscad::kernel::Dimension::calculate_radial` API girişi (`nscad/include/nscad/dimensions.hpp:75`) 0 doğrudan çağıran / 0 geçişli (doğrudan dahil) ve 4 doğrudan teste bağlıdır.
-- `nscad::kernel::Dimension::format_auto_text` API girişi (`nscad/include/nscad/dimensions.hpp:137`) 2 doğrudan çağıran / 10 geçişli (doğrudan dahil) ve 1 doğrudan teste bağlıdır.
-- `nscad::kernel::Dimension::measure_diameter` API girişi (`nscad/include/nscad/dimensions.hpp:120`) 0 doğrudan çağıran / 0 geçişli (doğrudan dahil) ve 4 doğrudan teste bağlıdır.
-- `nscad::kernel::Dimension::measure_ordinate` API girişi (`nscad/include/nscad/dimensions.hpp:131`) 0 doğrudan çağıran / 0 geçişli (doğrudan dahil) ve 6 doğrudan teste bağlıdır.
-- `nscad::kernel::Dimension::calculate_angular` API girişi (`nscad/include/nscad/dimensions.hpp:79`) 0 doğrudan çağıran / 0 geçişli (doğrudan dahil) ve 3 doğrudan teste bağlıdır.
-- `nscad::kernel::Dimension::calculate_diameter` API girişi (`nscad/include/nscad/dimensions.hpp:77`) 0 doğrudan çağıran / 0 geçişli (doğrudan dahil) ve 3 doğrudan teste bağlıdır.
-- `nscad::kernel::Dimension::calculate_ordinate` API girişi (`nscad/include/nscad/dimensions.hpp:84`) 0 doğrudan çağıran / 0 geçişli (doğrudan dahil) ve 3 doğrudan teste bağlıdır.
-- `nscad::kernel::Dimension::measure_stacked_tiers` API girişi (`nscad/include/nscad/dimensions.hpp:177`) 0 doğrudan çağıran / 0 geçişli (doğrudan dahil) ve 7 doğrudan teste bağlıdır.
-- `nscad::kernel::Dimension::explode` API girişi (`nscad/include/nscad/dimensions.hpp:195`) 0 doğrudan çağıran / 0 geçişli (doğrudan dahil) ve 5 doğrudan teste bağlıdır.
-- `nscad::kernel::Dimension::calculate` API girişi (`nscad/include/nscad/dimensions.hpp:72`) 1 doğrudan çağıran / 14 geçişli (doğrudan dahil) ve 3 doğrudan teste bağlıdır.
-- `nscad::kernel::Dimension::calculate` API girişi (`nscad/include/nscad/dimensions.hpp:69`) 0 doğrudan çağıran / 0 geçişli (doğrudan dahil) ve 7 doğrudan teste bağlıdır.
-- Modül `policy::DIM_CHAIN_MERGE_DIST` sabitini 1 noktada kullanır (örn. `nscad/src/dimension/Dimension.cpp:771`).
-- Modül `policy::GEOMETRIC_EPS` sabitini 12 noktada kullanır (örn. `nscad/src/dimension/Dimension.cpp:226`).
-- Modül `policy::INV_SQRT_2` sabitini 3 noktada kullanır (örn. `nscad/src/dimension/Dimension.cpp:159`).
-- Modül `policy::MAX_COORDINATE` sabitini 2 noktada kullanır (örn. `nscad/src/dimension/Dimension.cpp:38`).
-- Modül `policy::MAX_DIM_PRECISION` sabitini 2 noktada kullanır (örn. `nscad/src/dimension/Dimension.cpp:71`).
-- Modül `policy::TEXT_WIDTH_FACTOR` sabitini 1 noktada kullanır (örn. `nscad/src/dimension/Dimension.cpp:887`).
-- Deterministik `math::atan2` 5 noktada çağrılır (örn. `nscad/src/dimension/Dimension.cpp:170`).
-- Deterministik `math::hypot` 2 noktada çağrılır (örn. `nscad/src/dimension/Dimension.cpp:741`).
-- Deterministik `math::sincos` 3 noktada çağrılır (örn. `nscad/src/dimension/Dimension.cpp:342`).
+- `struct` `nscad::kernel::DimStyle` type is defined in this module (`nscad/include/nscad/dimensions.hpp:19`).
+- `class` `nscad::kernel::Dimension` type is defined in this module (`nscad/include/nscad/dimensions.hpp:67`).
+- `struct` `nscad::kernel::DimensionGeometry` type is defined in this module (`nscad/include/nscad/dimensions.hpp:44`).
+- `nscad::kernel::Dimension::insert_all` API entry (`nscad/include/nscad/dimensions.hpp:208`) 1 direct callers / 3 transitive (including direct) and 0 direct tests.
+- `nscad::kernel::Dimension::format_length` API entry (`nscad/include/nscad/dimensions.hpp:188`) 1 direct callers / 1 transitive (including direct) and 4 direct tests.
+- `nscad::kernel::Dimension::measure_chain` API entry (`nscad/include/nscad/dimensions.hpp:151`) 0 direct callers / 0 transitive (including direct) and 4 direct tests.
+- `nscad::kernel::Dimension::measure_points` API entry (`nscad/include/nscad/dimensions.hpp:108`) 0 direct callers / 0 transitive (including direct) and 4 direct tests.
+- `nscad::kernel::Dimension::measure_segment` API entry (`nscad/include/nscad/dimensions.hpp:95`) 0 direct callers / 0 transitive (including direct) and 15 direct tests.
+- `nscad::kernel::Dimension::calculate_radial` API entry (`nscad/include/nscad/dimensions.hpp:75`) 0 direct callers / 0 transitive (including direct) and 4 direct tests.
+- `nscad::kernel::Dimension::format_auto_text` API entry (`nscad/include/nscad/dimensions.hpp:137`) 2 direct callers / 10 transitive (including direct) and 1 direct tests.
+- `nscad::kernel::Dimension::measure_diameter` API entry (`nscad/include/nscad/dimensions.hpp:120`) 0 direct callers / 0 transitive (including direct) and 4 direct tests.
+- `nscad::kernel::Dimension::measure_ordinate` API entry (`nscad/include/nscad/dimensions.hpp:131`) 0 direct callers / 0 transitive (including direct) and 6 direct tests.
+- `nscad::kernel::Dimension::calculate_angular` API entry (`nscad/include/nscad/dimensions.hpp:79`) 0 direct callers / 0 transitive (including direct) and 3 direct tests.
+- `nscad::kernel::Dimension::calculate_diameter` API entry (`nscad/include/nscad/dimensions.hpp:77`) 0 direct callers / 0 transitive (including direct) and 3 direct tests.
+- `nscad::kernel::Dimension::calculate_ordinate` API entry (`nscad/include/nscad/dimensions.hpp:84`) 0 direct callers / 0 transitive (including direct) and 3 direct tests.
+- `nscad::kernel::Dimension::measure_stacked_tiers` API entry (`nscad/include/nscad/dimensions.hpp:177`) 0 direct callers / 0 transitive (including direct) and 7 direct tests.
+- `nscad::kernel::Dimension::explode` API entry (`nscad/include/nscad/dimensions.hpp:195`) 0 direct callers / 0 transitive (including direct) and 5 direct tests.
+- `nscad::kernel::Dimension::calculate` API entry (`nscad/include/nscad/dimensions.hpp:72`) 1 direct callers / 14 transitive (including direct) and 3 direct tests.
+- `nscad::kernel::Dimension::calculate` API entry (`nscad/include/nscad/dimensions.hpp:69`) 0 direct callers / 0 transitive (including direct) and 7 direct tests.
+- The module uses the `policy::DIM_CHAIN_MERGE_DIST` constant at 1 points (e.g. `nscad/src/dimension/Dimension.cpp:771`).
+- The module uses the `policy::GEOMETRIC_EPS` constant at 12 points (e.g. `nscad/src/dimension/Dimension.cpp:226`).
+- The module uses the `policy::INV_SQRT_2` constant at 3 points (e.g. `nscad/src/dimension/Dimension.cpp:159`).
+- The module uses the `policy::MAX_COORDINATE` constant at 2 points (e.g. `nscad/src/dimension/Dimension.cpp:38`).
+- The module uses the `policy::MAX_DIM_PRECISION` constant at 2 points (e.g. `nscad/src/dimension/Dimension.cpp:71`).
+- The module uses the `policy::TEXT_WIDTH_FACTOR` constant at 1 points (e.g. `nscad/src/dimension/Dimension.cpp:887`).
+- Deterministic `math::atan2` is called at 5 points (e.g. `nscad/src/dimension/Dimension.cpp:170`).
+- Deterministic `math::hypot` is called at 2 points (e.g. `nscad/src/dimension/Dimension.cpp:741`).
+- Deterministic `math::sincos` is called at 3 points (e.g. `nscad/src/dimension/Dimension.cpp:342`).
 
-## Doğrudan AST Test Kapsamı
+## Direct AST Test Coverage
 
 - `nscad/tests/atomicity/measure_chain_all_or_nothing.cpp`
 - `nscad/tests/atomicity/measure_refusal.cpp`
@@ -84,15 +84,15 @@ Hizalı, yarıçap, çap, açısal ve ordinat ölçülendirme geometrisi.
 - `nscad/tests/performance/allocation_failure_policy.cpp`
 - `nscad/tests/persistence/load_unknown_keys.cpp`
 - `nscad/tests/persistence/round_trip.cpp`
-- *(+5 ek test; tam liste [test-coverage-map.md](../index/test-coverage-map.md) içinde)*
+- *(+5 more tests; full list in [test-coverage-map.md](../index/test-coverage-map.md))*
 
-## İlişkili Varlıklar ve Kavramlar
+## Related Entities and Concepts
 
-- **Kavramlar**: [deterministic-math](../concepts/deterministic-math.md), [tolerance-policy](../concepts/tolerance-policy.md)
-- **Varlıklar**: [CadDatabase](../entities/cad-database.md), [CadEntity](../entities/cad-entity.md), [DimStyle](../entities/dim-style.md), [DimensionGeometry](../entities/dimension-geometry.md), [DimensionType](../entities/dimension-type.md), [EntityType](../entities/entity-type.md), [KernelError](../entities/kernel-error.md), [OrdinateAxis](../entities/ordinate-axis.md), [Point2D](../entities/point2d.md), [TextHAlign](../entities/text-halign.md), [TextVAlign](../entities/text-valign.md)
+- **Concepts**: [deterministic-math](../concepts/deterministic-math.md), [tolerance-policy](../concepts/tolerance-policy.md)
+- **Entities**: [CadDatabase](../entities/cad-database.md), [CadEntity](../entities/cad-entity.md), [DimStyle](../entities/dim-style.md), [DimensionGeometry](../entities/dimension-geometry.md), [DimensionType](../entities/dimension-type.md), [EntityType](../entities/entity-type.md), [KernelError](../entities/kernel-error.md), [OrdinateAxis](../entities/ordinate-axis.md), [Point2D](../entities/point2d.md), [TextHAlign](../entities/text-halign.md), [TextVAlign](../entities/text-valign.md)
 
 <!-- AUTO-GENERATED:END -->
 
-## Sentez
+## Synthesis
 
-*(Henüz elle sentez notu eklenmedi.)*
+*(No manual synthesis note yet.)*

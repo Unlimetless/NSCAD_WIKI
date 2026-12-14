@@ -1,7 +1,7 @@
 ---
 type: concept
-title: "Kapalı Form 2B Geometrik Kısıt Çözücü"
-description: "Coincident, Horizontal, Vertical, Parallel, Perpendicular ve FixedDistance kısıtlarını atomik çözen ConstraintSolver."
+title: "Closed-Form 2D Geometric Constraint Solver"
+description: "ConstraintSolver that atomically solves Coincident, Horizontal, Vertical, Parallel, Perpendicular and FixedDistance constraints."
 resource: "nscad/include/nscad/constraint.hpp"
 tags: [concept, constraint, solver, geometry]
 authored_by: "setup"
@@ -11,26 +11,26 @@ source_commit: "8b747d5"
 human_approved: false
 ---
 
-# Kapalı Form 2B Geometrik Kısıt Çözücü
+# Closed-Form 2D Geometric Constraint Solver
 
-Üst dizin: [Ana İndeks](../../index.md) | Modül: [mod-constraint](../sources/mod-constraint.md), [mod-database](../sources/mod-database.md)
+Parent: [Main Index](../../index.md) | Module: [mod-constraint](../sources/mod-constraint.md), [mod-database](../sources/mod-database.md)
 
-## Özet
+## Summary
 
-`ConstraintSolver`, iteratif sayısal optimizasyon yerine 6 geometrik kısıt türünü (`Coincident`, `Horizontal`, `Vertical`, `Parallel`, `Perpendicular`, `FixedDistance`) kapalı formda (closed-form) çözer (`nscad/include/nscad/constraint.hpp:17-24`).
+Instead of iterative numerical optimization, `ConstraintSolver` solves the 6 geometric constraint types (`Coincident`, `Horizontal`, `Vertical`, `Parallel`, `Perpendicular`, `FixedDistance`) in closed form (`nscad/include/nscad/constraint.hpp:17-24`).
 
-## Ana İddialar
+## Main Claims
 
-- `ConstraintSolver` içinde veritabanı işaretçisi tutulmaz; hedef `CadDatabase` yalnızca `solve(CadDatabase& db)` çağrısında verilir (`nscad/include/nscad/constraint.hpp:63-65`, `nscad/include/nscad/constraint.hpp:92`).
-- `ConstraintSolver::add` negatif/sonlu olmayan mesafeyi, sonlu olmayan çapa/hedef noktasını veya bilinmeyen kısıt türünü reddeder (`nscad/include/nscad/constraint.hpp:67-71`).
-- `solve(db)` tüm mutasyonları `CadDatabase::update_entity` üzerinden uygular ve hata durumunda belge ile kısıtları tamamen değişmeden bırakır (`nscad/include/nscad/constraint.hpp:88-92`).
-- Kısıt sayısı `policy::MAX_CONSTRAINTS = policy::MAX_ENTITIES` ($10^6$) sınırına tabidir (`nscad/include/nscad/policy.hpp:104`).
+- `ConstraintSolver` holds no database pointer; the target `CadDatabase` is given only in the `solve(CadDatabase& db)` call (`nscad/include/nscad/constraint.hpp:63-65`, `nscad/include/nscad/constraint.hpp:92`).
+- `ConstraintSolver::add` rejects a negative/non-finite distance, a non-finite anchor/target point or an unknown constraint type (`nscad/include/nscad/constraint.hpp:67-71`).
+- `solve(db)` applies all mutations through `CadDatabase::update_entity` and, on error, leaves the document and the constraints completely unchanged (`nscad/include/nscad/constraint.hpp:88-92`).
+- The constraint count is subject to the `policy::MAX_CONSTRAINTS = policy::MAX_ENTITIES` ($10^6$) limit (`nscad/include/nscad/policy.hpp:104`).
 
-## İlişkili Modüller ve Varlıklar
+## Related Modules and Entities
 
-- Modüller: [mod-constraint](../sources/mod-constraint.md), [mod-database](../sources/mod-database.md)
-- Varlıklar: [cad-database.md](../entities/cad-database.md), [cad-entity.md](../entities/cad-entity.md), [point2d.md](../entities/point2d.md)
+- Modules: [mod-constraint](../sources/mod-constraint.md), [mod-database](../sources/mod-database.md)
+- Entities: [cad-database.md](../entities/cad-database.md), [cad-entity.md](../entities/cad-entity.md), [point2d.md](../entities/point2d.md)
 
-## Sentez
+## Synthesis
 
-- `Constraint::target_point` alanının `std::optional<Point2D>` olması, dünya orijini `{0, 0}` hedefinin "hedef belirtilmemiş" durumundan ayırt edilmesini sağlar (`nscad/include/nscad/constraint.hpp:52-55`).
+- Making the `Constraint::target_point` field a `std::optional<Point2D>` allows the world origin `{0, 0}` target to be distinguished from the "no target specified" state (`nscad/include/nscad/constraint.hpp:52-55`).

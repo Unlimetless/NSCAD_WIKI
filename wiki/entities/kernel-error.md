@@ -1,7 +1,7 @@
 ---
 type: entity
-title: "Varlık: KernelError"
-description: "nscad::kernel::KernelError (enum): 14 çekirdek modülünde referanslanan çapraz modül C++ tipi (nscad/include/nscad/geometry.hpp:58)."
+title: "Entity: KernelError"
+description: "nscad::kernel::KernelError (enum): referenced by 14 core modules, cross-module C++ type (nscad/include/nscad/geometry.hpp:58)."
 resource: "nscad/include/nscad/geometry.hpp"
 tags: [entity, geometry, kernel-error, core-type]
 authored_by: "build_index.py"
@@ -12,30 +12,30 @@ human_approved: false
 ---
 
 <!-- AUTO-GENERATED:START -->
-# Varlık: `KernelError`
+# Entity: `KernelError`
 
-Üst dizin: [Ana İndeks](../../index.md) | Kaynak Modül: [mod-geometry](../sources/mod-geometry.md) | Sembol İndeksi: [symbol-index.md](../index/symbol-index.md)
+Parent: [Main Index](../../index.md) | Source Module: [mod-geometry](../sources/mod-geometry.md) | Symbol Index: [symbol-index.md](../index/symbol-index.md)
 
-## Özet
+## Summary
 
-`nscad::kernel::KernelError` (`enum`), `nscad/include/nscad/geometry.hpp:58` konumunda tanımlanan ve `14` çekirdek modülü tarafından referanslanan bir C++ varlığıdır.
+`nscad::kernel::KernelError` (`enum`) is a C++ entity defined at `nscad/include/nscad/geometry.hpp:58` and referenced by `14` core modules.
 
-## Ana İddialar
+## Main Claims
 
-- `nscad::kernel::KernelError` (`enum`) tipi `nscad/include/nscad/geometry.hpp:58` konumunda tanımlıdır ve `14` çekirdek modülü tarafından referanslanır.
-- Tanım başlığı `nscad/include/nscad/geometry.hpp:1` toplam `56` çekirdek dosyası tarafından `#include` edilir.
+- `nscad::kernel::KernelError` (`enum`) type is defined at `nscad/include/nscad/geometry.hpp:58` and is referenced by `14` core modules.
+- The defining header `nscad/include/nscad/geometry.hpp:1` is `#include`d by `56` core files in total.
 
-## Kullanan Modüller
+## Used By Modules
 
 [mod-block](../sources/mod-block.md), [mod-boolean](../sources/mod-boolean.md), [mod-constraint](../sources/mod-constraint.md), [mod-database](../sources/mod-database.md), [mod-dimension](../sources/mod-dimension.md), [mod-edit](../sources/mod-edit.md), [mod-format](../sources/mod-format.md), [mod-geometry](../sources/mod-geometry.md), [mod-hatch](../sources/mod-hatch.md), [mod-polygon](../sources/mod-polygon.md), [mod-selection](../sources/mod-selection.md), [mod-snap](../sources/mod-snap.md), [mod-tables](../sources/mod-tables.md), [mod-undo](../sources/mod-undo.md)
 
-## İlişkili Kavramlar ve Varlıklar
+## Related Concepts and Entities
 
-- **Kavramlar**: [architecture-overview](../concepts/architecture-overview.md), [deterministic-math](../concepts/deterministic-math.md), [tolerance-policy](../concepts/tolerance-policy.md)
-- **Aynı Başlıktaki Varlıklar**: [Bounds2D](bounds2d.md), [BulgeArc](bulge-arc.md), [BulgeKind](bulge-kind.md), [Point2D](point2d.md), [Polygon2D](polygon2d.md), [ResolveBudget](resolve-budget.md), [TextHAlign](text-halign.md), [TextVAlign](text-valign.md)
+- **Concepts**: [architecture-overview](../concepts/architecture-overview.md), [deterministic-math](../concepts/deterministic-math.md), [tolerance-policy](../concepts/tolerance-policy.md)
+- **Entities in the Same Header**: [Bounds2D](bounds2d.md), [BulgeArc](bulge-arc.md), [BulgeKind](bulge-kind.md), [Point2D](point2d.md), [Polygon2D](polygon2d.md), [ResolveBudget](resolve-budget.md), [TextHAlign](text-halign.md), [TextVAlign](text-valign.md)
 
 <!-- AUTO-GENERATED:END -->
 
-## Sentez
+## Synthesis
 
-- `KernelError` istisnasız hata kanalı olarak `uint8_t` tabanlı tanımlıdır ve yeni değerler sona eklenir (`nscad/include/nscad/geometry.hpp:56-58`); `NSCAD_ENABLE_EXCEPTIONS` seçeneğinin varsayılanı `OFF` olup (`nscad/CMakeLists.txt:126`) kapalıyken çekirdek GCC/Clang'da `-fno-exceptions` ile derlenir (`nscad/CMakeLists.txt:423-425`).
+- `KernelError` is defined as an exception-free error channel based on `uint8_t` and new values are appended at the end (`nscad/include/nscad/geometry.hpp:56-58`); the default of the `NSCAD_ENABLE_EXCEPTIONS` option is `OFF` (`nscad/CMakeLists.txt:126`) and when it is off the kernel is compiled with `-fno-exceptions` on GCC/Clang (`nscad/CMakeLists.txt:423-425`).

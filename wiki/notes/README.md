@@ -1,7 +1,7 @@
 ---
 type: index
-title: "Sorgu Sentez Notları (wiki/notes/)"
-description: "Çoklu sayfa sorgularından ortaya çıkan kalıcı sentez notlarının saklandığı klasör."
+title: "Query Synthesis Notes (wiki/notes/)"
+description: "Folder that stores the permanent synthesis notes produced by multi-page queries."
 resource: "wiki/notes/"
 tags: [notes, synthesis, okf]
 authored_by: "setup"
@@ -11,8 +11,8 @@ source_commit: "8b747d5"
 human_approved: false
 ---
 
-# Sorgu Sentez Notları (`wiki/notes/`)
+# Query Synthesis Notes (`wiki/notes/`)
 
-Üst dizin: [Ana İndeks](../../index.md) | Genel Bakış: [overview.md](../../overview.md)
+Parent: [Main Index](../../index.md) | Overview: [overview.md](../../overview.md)
 
-Birden fazla kaynak, varlık ve kavram sayfasını bir araya getiren `Query` oturumlarının kalıcı çıktıları bu klasöre kaydedilir, OKF kimlik kartıyla etiketlenir ve [index.md](../../index.md) üzerinden indekslenir.
+The permanent outputs of `Query` sessions that bring together multiple source, entity and concept pages are saved in this folder, tagged with the OKF identity card and indexed through [index.md](../../index.md).

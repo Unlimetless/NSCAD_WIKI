@@ -2,8 +2,8 @@
 """
 Deterministic archivist for the NSCAD_WIKI audit pipeline (0 tokens). It replaces the
 former nscad-arsivci LLM role. It never touches nscad/, never commits, and writes only
-audits/<unit archive_dir>/<sha>/, the unit's wiki module card, actions/backlog.md and
-actions/plan-<unit>.md.
+audits/<unit archive_dir>/<sha>/, the unit's wiki module card, actions/backlog.md,
+actions/plan-<unit>.md and actions/plan-<unit>-history/.
 
 Mode p12 (after Phase 2, post-p2 gate passed; no human gate):
   1. Reads /tmp/nscad-audit/<unit>/ (override: --tmp-dir). internal.md, research.md,
@@ -14,7 +14,7 @@ Mode p12 (after Phase 2, post-p2 gate passed; no human gate):
      exists with different content it uses <sha>-2, <sha>-3, ...; identical content is
      reused, so a re-run is a no-op). In .md files /tmp/nscad-audit/<unit> is rewritten
      to the repo-relative archive path; remaining /tmp/nscad-audit hits are listed.
-  3. Appends the archive link line under "Onayli Denetimler" of the unit card (once).
+  3. Appends the archive link line under "Approved Audits" of the unit card (once).
   4. Appends the verdict Action Items to actions/backlog.md (new section + Summary row,
      skipping ids that already exist; a clashing id with another kind or target aborts):
        - DEFECT / TEST_GAP whose source targets are all unit files -> APPROVED
@@ -31,11 +31,18 @@ Mode p12 (after Phase 2, post-p2 gate passed; no human gate):
      compared (skipped with --keep-tmp).
 
 Mode plan (after the plan gate, before pre-p4):
-  Verifies /tmp/nscad-plan/<unit>/plan.md (pure ASCII, Files Permitted section, ACT ids
-  in backlog, relative links resolve from actions/), writes actions/plan-<unit>.md with
-  its Plan Status set to APPROVED, sets the included ACT rows OPEN -> APPROVED
-  (included = scope-table rows with Included? Yes, or --included ids), and deletes
-  /tmp/nscad-plan/<unit>/ (plan-review.md is not archived, as before).
+  Reads the versioned plan folder /tmp/nscad-plan/<unit>/ (plan-v1.md [, plan-v2.md] with
+  plan-review-v1.md [, plan-review-v2.md]; evidence_check.plan_versions re-verifies every
+  review's PLAN-FILE / PLAN-SHA256 binding and that only the last review is VERDICT: PASS).
+  The latest plan-vN.md is verified (pure ASCII, Files Permitted section, ACT ids in
+  backlog, relative links resolve from actions/) and written to actions/plan-<unit>.md with
+  its Plan Status set to APPROVED and a "## Plan History" section linking every file of
+  actions/plan-<unit>-history/, an unchanged byte copy of the whole folder (all plan
+  versions, all reviews, evidence/), so the hash binding stays checkable and nothing is an
+  artifact-orphan. /tmp/nscad-plan/<unit> is rewritten to plan-<unit>-history in the
+  archived plan. The included ACT rows go OPEN -> APPROVED (included = scope-table rows
+  with Included? Yes, or --included ids). /tmp/nscad-plan/<unit>/ is deleted only after
+  the plan and every history file were read back and compared.
 
 Common: --dry-run prints what would change and writes nothing; --root DIR points at
 another repository root (for sandbox tests). Exit codes: 0 done, 1 refused (nothing
@@ -54,6 +61,7 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import evidence_check as evc  # noqa: E402
 import nscad_wiki_lib as lib  # noqa: E402
 
 BT = lib.BT
@@ -242,7 +250,7 @@ def classify(items: list[dict[str, Any]], unit: dict[str, Any], units: dict[str,
 def card_text(text: str, rel_archive: str, name: str) -> tuple[str, bool]:
     if f"(../../{rel_archive}/internal.md)" in text:
         return text, False
-    line = f"- {BT}{name}{BT} (Faz 1 + Faz 2): " + " | ".join(f"[{p}](../../{rel_archive}/{p})" for p in CARD_PARTS)
+    line = f"- {BT}{name}{BT} (Phase 1 + Phase 2): " + " | ".join(f"[{p}](../../{rel_archive}/{p})" for p in CARD_PARTS)
     lines = text.split("\n")
     idx = next((i for i, ln in enumerate(lines) if ln.strip() == lib.CARD_HEADING), None)
     if idx is None:
@@ -420,34 +428,55 @@ def run_plan(root: Path, a: argparse.Namespace) -> int:
     if lib.find_unit(units, a.unit) is None:
         raise ValueError(f"unit {a.unit!r} not found in audits/units.json")
     tmp_dir = Path(a.tmp_dir) if a.tmp_dir else Path("/tmp/nscad-plan") / a.unit
-    src = tmp_dir / "plan.md"
-    if not src.is_file() or not src.read_bytes().strip():
-        raise Refused(f"{src} is missing or empty")
-    raw = src.read_bytes()
-    probs = lib.ascii_problems(raw, "plan.md")
+    if not tmp_dir.is_dir():
+        raise Refused(f"input folder {tmp_dir} does not exist")
+    versions, vprobs = evc.plan_versions(tmp_dir)
+    if vprobs or not versions:
+        raise Refused("plan versions: " + lib.summarize(vprobs or ["no plan-v1.md"]))
+    _, src, _ = versions[-1]
+    if not src.read_bytes().strip():
+        raise Refused(f"{src} is empty")
+    history = collect_sources(tmp_dir)
+    probs = []
+    for rel, data in history.items():
+        if rel.endswith(".md"):
+            probs.extend(lib.ascii_problems(data, rel))
     if probs:
-        raise Refused("plan.md is not pure ASCII: " + lib.summarize(probs))
-    text = raw.decode("utf-8")
-    prefixes = [f"/tmp/nscad-plan/{a.unit}/plan.md", str(src)]
-    text = rewrite(text, prefixes, f"plan-{a.unit}.md")
+        raise Refused("plan folder is not pure ASCII: " + lib.summarize(probs))
+    text = src.read_bytes().decode("utf-8")
+    hist_rel = f"plan-{a.unit}-history"
+    text = rewrite(text, [f"/tmp/nscad-plan/{a.unit}/{src.name}", str(src)], f"plan-{a.unit}.md")
+    text = rewrite(text, [f"/tmp/nscad-plan/{a.unit}", str(tmp_dir)], hist_rel)
     status = lib.plan_status(text)
     if status is None:
-        raise Refused("plan.md has no 'Plan Status:' line with DRAFT, APPROVED or COMPLETED")
+        raise Refused(f"{src.name} has no 'Plan Status:' line with DRAFT, APPROVED or COMPLETED")
     if status == "COMPLETED":
-        raise Refused("plan.md is already COMPLETED")
+        raise Refused(f"{src.name} is already COMPLETED")
     if status == "DRAFT":
         approved = ("- **Plan Status:** " + BT + "APPROVED" + BT +
                     " (approved by Ibrahim at the plan gate; nothing modified in " + BT + "nscad/" + BT + " yet)")
         lines_hit = lib.PLAN_STATUS_LINE_RE.findall(text)
         if len(lines_hit) != 1:
-            raise Refused("expected exactly one '- **Plan Status:**' line in plan.md")
+            raise Refused(f"expected exactly one '- **Plan Status:**' line in {src.name}")
         text = lib.PLAN_STATUS_LINE_RE.sub(lambda m: approved, text, count=1)
     permitted = lib.plan_permitted_files(text)
     if not permitted:
-        raise Refused("plan.md has no '## Files Permitted to Edit' section with backticked nscad/ bullets")
+        raise Refused(f"{src.name} has no '## Files Permitted to Edit' section with backticked nscad/ bullets")
     link_probs, nlinks = lib.md_link_problems(text, root / "actions")
     if link_probs:
-        raise Refused("plan.md links do not resolve from actions/: " + lib.summarize(link_probs))
+        raise Refused(f"{src.name} links do not resolve from actions/: " + lib.summarize(link_probs))
+    if "## Plan History" in text:
+        raise Refused(f"{src.name} already has a '## Plan History' section")
+    hist_lines = ["", "## Plan History", "",
+                  f"{BT}actions/{hist_rel}/{BT} is an unchanged copy of the Phase 3 plan folder (plan versions, "
+                  "reviews, evidence); each review binds its plan by PLAN-SHA256.", ""]
+    for n, p, r in versions:
+        verdict = evc.review_header(r)[0].split()[1] if len(evc.review_header(r)[0].split()) > 1 else "?"
+        hist_lines.append(f"- [{p.name}]({hist_rel}/{p.name}) sha256 {BT}{evc.sha256_bytes(p.read_bytes())}{BT}, "
+                          f"review [{r.name}]({hist_rel}/{r.name}) ({BT}{verdict}{BT})")
+    nev = sum(1 for rel in history if rel.startswith("evidence/"))
+    hist_lines.append(f"- evidence: {BT}{hist_rel}/evidence/{BT} ({nev} file(s))")
+    text = text.rstrip("\n") + "\n" + "\n".join(hist_lines) + "\n"
     included = a.included if a.included else lib.plan_included_ids(text)
     if not included:
         raise Refused("no included ACT ids: the scope table has no 'Included?' Yes rows; pass --included")
@@ -467,21 +496,37 @@ def run_plan(root: Path, a: argparse.Namespace) -> int:
     same = dest.is_file() and lib.read_text(dest) == text
     if dest.exists() and not same:
         raise Refused(f"{dest.relative_to(root)} already exists with different content")
-    hits = tmp_hits({"plan.md": text.encode("utf-8")}, "/tmp/nscad-plan")
-    print(f"archive_audit plan: unit {a.unit}, plan -> actions/plan-{a.unit}.md ({'already present' if same else 'new'})")
+    hist_dir = root / "actions" / hist_rel
+    hist_same = hist_dir.is_dir() and dir_files(hist_dir) == history
+    if hist_dir.exists() and not hist_same:
+        raise Refused(f"actions/{hist_rel}/ already exists with different content")
+    hits = tmp_hits({f"plan-{a.unit}.md": text.encode("utf-8")}, "/tmp/nscad-plan")
+    print(f"archive_audit plan: unit {a.unit}, {src.name} -> actions/plan-{a.unit}.md ({'already present' if same else 'new'})")
+    print(f"  history: {len(versions)} plan version(s) + review(s), {nev} evidence file(s) -> actions/{hist_rel}/ "
+          f"({'already present' if hist_same else 'new'}); PLAN-SHA256 bindings verified")
     print(f"  status {status} -> APPROVED; {len(permitted)} permitted file(s); {nlinks} relative link(s) ok")
     print(f"  included ids ({len(included)}): " + ", ".join(included))
-    print(f"  backlog OPEN -> APPROVED: " + (", ".join(changed) if changed else "none (already APPROVED)"))
+    print("  backlog OPEN -> APPROVED: " + (", ".join(changed) if changed else "none (already APPROVED)"))
     print(f"  remaining /tmp/nscad-plan mentions: {len(hits)}" + (" -> " + lib.summarize(hits) if hits else ""))
     if a.dry_run:
         print("DRY RUN: nothing written, nothing deleted.")
         return 0
+    if not hist_same:
+        for rel, data in history.items():
+            target = hist_dir / rel
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(data)
     if not same:
         lib.write_text(dest, text)
     if changed:
         lib.write_text(backlog_path, bl.text())
     if lib.read_text(dest) != text:
         raise Refused("plan read-back mismatch, temp folder kept")
+    if dir_files(hist_dir) != history:
+        raise Refused(f"actions/{hist_rel}/ read-back mismatch, temp folder kept")
+    link_probs, _ = lib.md_link_problems(text, root / "actions")
+    if link_probs:
+        raise Refused("Plan History links do not resolve after write, temp folder kept: " + lib.summarize(link_probs))
     after = lib.Backlog(lib.read_text(backlog_path))
     if any(after.find(i) is None or after.find(i).status not in ("APPROVED",) for i in included):
         raise Refused("backlog status check failed after write, temp folder kept")

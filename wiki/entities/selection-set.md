@@ -1,7 +1,7 @@
 ---
 type: entity
-title: "Varlık: SelectionSet"
-description: "nscad::kernel::SelectionSet (class): 4 çekirdek modülünde referanslanan çapraz modül C++ tipi (nscad/include/nscad/selection.hpp:24)."
+title: "Entity: SelectionSet"
+description: "nscad::kernel::SelectionSet (class): referenced by 4 core modules, cross-module C++ type (nscad/include/nscad/selection.hpp:24)."
 resource: "nscad/include/nscad/selection.hpp"
 tags: [entity, selection, selection-set, core-type]
 authored_by: "build_index.py"
@@ -12,33 +12,33 @@ human_approved: false
 ---
 
 <!-- AUTO-GENERATED:START -->
-# Varlık: `SelectionSet`
+# Entity: `SelectionSet`
 
-Üst dizin: [Ana İndeks](../../index.md) | Kaynak Modül: [mod-selection](../sources/mod-selection.md) | Sembol İndeksi: [symbol-index.md](../index/symbol-index.md)
+Parent: [Main Index](../../index.md) | Source Module: [mod-selection](../sources/mod-selection.md) | Symbol Index: [symbol-index.md](../index/symbol-index.md)
 
-## Özet
+## Summary
 
-`nscad::kernel::SelectionSet` (`class`), `nscad/include/nscad/selection.hpp:24` konumunda tanımlanan ve `4` çekirdek modülü tarafından referanslanan bir C++ varlığıdır.
+`nscad::kernel::SelectionSet` (`class`) is a C++ entity defined at `nscad/include/nscad/selection.hpp:24` and referenced by `4` core modules.
 
-## Ana İddialar
+## Main Claims
 
-- `nscad::kernel::SelectionSet` (`class`) tipi `nscad/include/nscad/selection.hpp:24` konumunda tanımlıdır ve `4` çekirdek modülü tarafından referanslanır.
-- Tanım başlığı `nscad/include/nscad/selection.hpp:1` toplam `3` çekirdek dosyası tarafından `#include` edilir.
-- `nscad::kernel::SelectionSet::SelectionSet` metodu (`nscad/include/nscad/selection.hpp:26`) `0` doğrudan çağırana ve `0` doğrudan AST testine sahiptir.
-- `nscad::kernel::SelectionSet::size` metodu (`nscad/include/nscad/selection.hpp:44`) `0` doğrudan çağırana ve `9` doğrudan AST testine sahiptir.
-- `nscad::kernel::SelectionSet::empty` metodu (`nscad/include/nscad/selection.hpp:47`) `4` doğrudan çağırana ve `6` doğrudan AST testine sahiptir.
+- `nscad::kernel::SelectionSet` (`class`) type is defined at `nscad/include/nscad/selection.hpp:24` and is referenced by `4` core modules.
+- The defining header `nscad/include/nscad/selection.hpp:1` is `#include`d by `3` core files in total.
+- `nscad::kernel::SelectionSet::SelectionSet` method (`nscad/include/nscad/selection.hpp:26`) has `0` direct callers and `0` direct AST tests.
+- `nscad::kernel::SelectionSet::size` method (`nscad/include/nscad/selection.hpp:44`) has `0` direct callers and `9` direct AST tests.
+- `nscad::kernel::SelectionSet::empty` method (`nscad/include/nscad/selection.hpp:47`) has `4` direct callers and `6` direct AST tests.
 
-## Kullanan Modüller
+## Used By Modules
 
 [mod-database](../sources/mod-database.md), [mod-edit](../sources/mod-edit.md), [mod-selection](../sources/mod-selection.md), [mod-undo](../sources/mod-undo.md)
 
-## İlişkili Kavramlar ve Varlıklar
+## Related Concepts and Entities
 
-- **Kavramlar**: [architecture-overview](../concepts/architecture-overview.md), [cad-editing-and-spatial](../concepts/cad-editing-and-spatial.md)
-- **Aynı Başlıktaki Varlıklar**: *(yok)*
+- **Concepts**: [architecture-overview](../concepts/architecture-overview.md), [cad-editing-and-spatial](../concepts/cad-editing-and-spatial.md)
+- **Entities in the Same Header**: *(none)*
 
 <!-- AUTO-GENERATED:END -->
 
-## Sentez
+## Synthesis
 
-*(Henüz elle sentez notu eklenmedi.)*
+*(No manual synthesis note yet.)*

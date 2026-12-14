@@ -1,7 +1,7 @@
 ---
 type: index
-title: "Açık Sorular ve Lint Bulguları (open-questions.md)"
-description: "Wiki sorgularında cevapsız kalan soruların ve deterministik lint raporlarının toplandığı dosya."
+title: "Open Questions and Lint Findings (open-questions.md)"
+description: "File that collects questions left unanswered in wiki queries and the deterministic lint reports."
 resource: "open-questions.md"
 tags: [open-questions, lint, okf]
 authored_by: "setup"
@@ -11,21 +11,21 @@ source_commit: "8b747d5"
 human_approved: false
 ---
 
-# Açık Sorular ve Lint Raporu
+# Open Questions and Lint Report
 
-Üst dizin: [Ana İndeks](index.md) | Kurallar: [AGENTS.md](AGENTS.md) | Genel Bakış: [overview.md](overview.md)
+Parent: [Main Index](index.md) | Rules: [AGENTS.md](AGENTS.md) | Overview: [overview.md](overview.md)
 
-## Manuel Açık Sorular
+## Manual Open Questions
 
-*(Sorgu oturumlarında cevabı wiki'de bulunamayan sorular buraya eklenir.)*
+*(Questions whose answer could not be found in the wiki during query sessions are added here.)*
 
-- `nscad::kernel::detail::exact::orient_sign` (`nscad/src/internal/exact_orient.hpp:56`) için AST taramasında `0` doğrudan / `41` geçişli test görünüyor (`python3 scripts/query_index.py --impact orient_sign`); ayrı bir doğrudan birim testi eklenecek mi?
-- `lint_wiki.py` kaynak atfı satır aralıklarının dosya sınırını aşıp aşmadığını denetliyor; ancak kaynak kod değiştikçe kayan satır numaralarının içeriğini doğrulamıyor. Atıf yapılan satırın doğru kodu gösterdiğini doğrulayan ek bir kontrol (örneğin sembol/içerik eşleşmesi) eklenecek mi?
-- `stale-pages` kontrolü `datetime.date.today()` kullanıyor (`scripts/lint_wiki.py:366-378`); bu yüzden hiçbir dosya değişmese bile lint sonucu tarihe bağlı olarak değişebilir. Bu kontrol tarihten bağımsız hale getirilecek mi?
+- For `nscad::kernel::detail::exact::orient_sign` (`nscad/src/internal/exact_orient.hpp:56`), the AST scan shows `0` direct / `41` transitive tests (`python3 scripts/query_index.py --impact orient_sign`); will a separate direct unit test be added?
+- `lint_wiki.py` checks whether the source citation line ranges exceed the file boundary; however, it does not verify the content of line numbers that drift as the source code changes. Will an additional check (for example a symbol/content match) be added to verify that the cited line shows the correct code?
+- The `stale-pages` check uses `datetime.date.today()` (`scripts/lint_wiki.py:366-378`); therefore the lint result can change depending on the date even if no file changes. Will this check be made date-independent?
 
-## Deterministik Lint Bulguları
+## Deterministic Lint Findings
 
 <!-- LINT-REPORT:START -->
-- Taranan dosya: 84 | Hata: 0 | Uyarı: 0
-- Tüm OKF, bağlantı, kaynak atıfı ve drift kontrolleri temiz (`0 ERROR`, `0 WARNING`).
+- Files scanned: 85 | Errors: 0 | Warnings: 0
+- All OKF, link, source reference and drift checks clean (`0 ERROR`, `0 WARNING`).
 <!-- LINT-REPORT:END -->

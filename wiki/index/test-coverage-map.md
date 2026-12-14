@@ -1,7 +1,7 @@
 ---
 type: index
-title: "AST Tabanlı Test ve Fuzz Kapsam Haritası"
-description: "Public/çekirdek C++ sembollerinin AST çağrı grafiği üzerinden doğrudan ve dolaylı test eşlemesi."
+title: "AST-Based Test and Fuzz Coverage Map"
+description: "Direct and indirect test mapping of public/core C++ symbols through the AST call graph."
 resource: "nscad/tests/"
 tags: [index, tests, fuzz, ast]
 authored_by: "build_index.py"
@@ -11,15 +11,15 @@ source_commit: "0730f1e"
 human_approved: false
 ---
 
-# AST Tabanlı Test, Fuzz ve Benchmark Kapsam Haritası
+# AST-Based Test, Fuzz and Benchmark Coverage Map
 
-Üst dizin: [Ana İndeks](../../index.md) | Envanter: [codebase-inventory.md](codebase-inventory.md)
+Parent: [Main Index](../../index.md) | Inventory: [codebase-inventory.md](codebase-inventory.md)
 
-> Bu harita dosya adına göre değil, `clang++` AST çağrı grafiğinde test ve fuzz dosyalarının gerçekten çağırdığı çekirdek sembollere göre üretilmiştir (`python3 scripts/query_index.py --tests <sembol>`).
+> This map is not based on file names; it is generated from the core symbols that test and fuzz files actually call in the `clang++` AST call graph (`python3 scripts/query_index.py --tests <symbol>`).
 
-## En Çok Test Edilen Çekirdek Sembolleri (Doğrudan AST Çağrısı — İlk 60)
+## Most-Tested Core Symbols (Direct AST Calls - Top 60)
 
-| Sembol | Modül | Doğrudan Test | Toplam Test (Dolaylı Dahil) | Örnek Testler |
+| Symbol | Module | Direct Tests | Total Tests (Including Indirect) | Sample Tests |
 |---|---|---|---|---|
 | `nscad::kernel::get_entity` | [database](../sources/mod-database.md) | 98 | 144 | `tests/alloc_probe.h`, `tests/atomicity/alloc_commit_undo_journal.cpp`, `tests/atomicity/alloc_register_entity_order.cpp` *(+95)* |
 | `nscad::kernel::CadDatabase::last_error` | [database](../sources/mod-database.md) | 93 | 114 | `tests/atomicity/constraint_solve_all_or_nothing.cpp`, `tests/atomicity/edit_all_or_nothing.cpp`, `tests/atomicity/edit_guards_stretch_grip.cpp` *(+90)* |
@@ -82,14 +82,14 @@ human_approved: false
 | `nscad::kernel::transform_selection` | [selection](../sources/mod-selection.md) | 15 | 15 | `tests/atomicity/edit_all_or_nothing.cpp`, `tests/atomicity/operation_scope.cpp`, `tests/atomicity/selection_edit_step.cpp` *(+12)* |
 | `nscad::kernel::CadEntity::radius` | [database](../sources/mod-database.md) | 14 | 101 | `tests/atomicity/edit_all_or_nothing.cpp`, `tests/atomicity/edit_guards_stretch_grip.cpp`, `tests/geometry/block_transform_shapes.cpp` *(+11)* |
 
-## Yapılandırma Dışı veya Derlenmeyen Test/Fuzz/Fixture Dosyaları
+## Build-Disabled or Uncompiled Test/Fuzz/Fixture Files
 
-- `uncompiled`: `nscad/tests/fixtures/tolerance_literals/clean/x.cpp` — Ana CMake derlemesi dışında
-- `uncompiled`: `nscad/tests/fixtures/tolerance_literals/dotted_mantissa/x.cpp` — Ana CMake derlemesi dışında
-- `uncompiled`: `nscad/tests/fixtures/tolerance_literals/hex_float/x.cpp` — Ana CMake derlemesi dışında
-- `uncompiled`: `nscad/tests/fixtures/tolerance_literals/large_exponent/x.cpp` — Ana CMake derlemesi dışında
-- `uncompiled`: `nscad/tests/fixtures/tolerance_literals/positive_exponent/x.cpp` — Ana CMake derlemesi dışında
-- `uncompiled`: `nscad/tests/fixtures/tolerance_literals/small_decimal/x.cpp` — Ana CMake derlemesi dışında
-- `uncompiled`: `nscad/tests/fixtures/tolerance_literals/upper_e/x.cpp` — Ana CMake derlemesi dışında
-- `disabled_by_option`: `nscad/tests/fuzz/fuzz_json.cpp` — NSCAD_BUILD_LIBFUZZER=OFF
-- `uncompiled`: `nscad/tests/install_consumer/main.cpp` — Ana CMake derlemesi dışında
+- `uncompiled`: `nscad/tests/fixtures/tolerance_literals/clean/x.cpp` - Outside the main CMake build
+- `uncompiled`: `nscad/tests/fixtures/tolerance_literals/dotted_mantissa/x.cpp` - Outside the main CMake build
+- `uncompiled`: `nscad/tests/fixtures/tolerance_literals/hex_float/x.cpp` - Outside the main CMake build
+- `uncompiled`: `nscad/tests/fixtures/tolerance_literals/large_exponent/x.cpp` - Outside the main CMake build
+- `uncompiled`: `nscad/tests/fixtures/tolerance_literals/positive_exponent/x.cpp` - Outside the main CMake build
+- `uncompiled`: `nscad/tests/fixtures/tolerance_literals/small_decimal/x.cpp` - Outside the main CMake build
+- `uncompiled`: `nscad/tests/fixtures/tolerance_literals/upper_e/x.cpp` - Outside the main CMake build
+- `disabled_by_option`: `nscad/tests/fuzz/fuzz_json.cpp` - NSCAD_BUILD_LIBFUZZER=OFF
+- `uncompiled`: `nscad/tests/install_consumer/main.cpp` - Outside the main CMake build
