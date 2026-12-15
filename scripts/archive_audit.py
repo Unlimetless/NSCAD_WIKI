@@ -43,6 +43,12 @@ Mode plan (after the plan gate, before pre-p4):
   archived plan. The included ACT rows go OPEN -> APPROVED (included = scope-table rows
   with Included? Yes, or --included ids). /tmp/nscad-plan/<unit>/ is deleted only after
   the plan and every history file were read back and compared.
+  Every scope-table row whose ID is PROPOSED:ACT-... with Included? No becomes a new OPEN
+  backlog row (kind, target, the row's Edit text as summary, source = link to the archived
+  plan line) in a new section of the unit's module, with the Summary counts recomputed; an
+  id that already exists in backlog.md (other than this plan's own earlier conversion) or
+  repeats in the plan aborts the run before anything is written. After the write,
+  evidence_check.plan_versions is re-run on actions/plan-<unit>-history/.
 
 Common: --dry-run prints what would change and writes nothing; --root DIR points at
 another repository root (for sandbox tests). Exit codes: 0 done, 1 refused (nothing
@@ -423,9 +429,51 @@ def run_p12(root: Path, a: argparse.Namespace) -> int:
 # Mode plan
 # ---------------------------------------------------------------------------
 
+def proposed_rows(text: str) -> tuple[list[dict[str, Any]], list[str]]:
+    """Scope-table rows whose ID cell is PROPOSED:ACT-... and whose Included? cell starts with No:
+    id, kind, target, summary (the Edit cell) and 1-based line, plus problems."""
+    rows: list[dict[str, Any]] = []
+    probs: list[str] = []
+    lines = text.split("\n")
+    i = 0
+    while i < len(lines):
+        ln = lines[i]
+        if ln.strip().startswith("|"):
+            header = [lib.unbt(c) for c in lib.split_cells(ln)]
+            inc = next((k for k, c in enumerate(header) if c.startswith("Included")), None)
+            if inc is not None and "ID" in header:
+                j = i + 2
+                while j < len(lines) and lines[j].strip().startswith("|"):
+                    cells = lib.split_cells(lines[j])
+                    m = lib.PROPOSED_ACT_RE.search(cells[header.index("ID")]) if len(cells) == len(header) else None
+                    if m and lib.unbt(cells[inc]).lower().startswith("no"):
+                        where = f"plan line {j + 1} ({m.group(1)})"
+                        get = {h: cells[k].strip() for k, h in enumerate(header)}
+                        kind = lib.unbt(get.get("Kind", ""))
+                        target = get.get("Target", "")
+                        summary = get.get("Edit", "")
+                        if kind not in lib.KINDS:
+                            probs.append(f"{where}: Kind must be one of {', '.join(lib.KINDS)}")
+                        elif not lib.unbt(target):
+                            probs.append(f"{where}: empty Target")
+                        elif not summary:
+                            probs.append(f"{where}: empty Edit cell (used as the backlog summary)")
+                        else:
+                            rows.append({"id": m.group(1), "kind": kind, "target": target,
+                                         "summary": summary, "line": j + 1})
+                    elif len(cells) != len(header) and lib.PROPOSED_ACT_RE.search(lines[j]):
+                        probs.append(f"plan line {j + 1}: PROPOSED:ACT- row has {len(cells)} cells, header {len(header)}")
+                    j += 1
+                i = j
+                continue
+        i += 1
+    return rows, probs
+
+
 def run_plan(root: Path, a: argparse.Namespace) -> int:
     units = lib.load_units(root)
-    if lib.find_unit(units, a.unit) is None:
+    unit = lib.find_unit(units, a.unit)
+    if unit is None:
         raise ValueError(f"unit {a.unit!r} not found in audits/units.json")
     tmp_dir = Path(a.tmp_dir) if a.tmp_dir else Path("/tmp/nscad-plan") / a.unit
     if not tmp_dir.is_dir():
@@ -492,6 +540,39 @@ def run_plan(root: Path, a: argparse.Namespace) -> int:
             changed.append(act)
         elif it.status != "APPROVED":
             raise Refused(f"{act} has status {it.status}; only OPEN or APPROVED items can be planned")
+    proposed, pprobs = proposed_rows(text)
+    if pprobs:
+        raise Refused("PROPOSED:ACT- scope rows: " + lib.summarize(pprobs))
+    plan_link = f"plan-{a.unit}.md"
+    new_proposed: list[dict[str, Any]] = []
+    present_proposed: list[str] = []
+    clash: list[str] = []
+    seen: set[str] = set()
+    for p in proposed:
+        ex = bl.find(p["id"])
+        if p["id"] in seen:
+            clash.append(f"{p['id']} (repeated in the plan)")
+        elif ex is None:
+            new_proposed.append(p)
+        elif (ex.kind == p["kind"] and lib.file_refs(ex.target) == lib.file_refs(p["target"])
+              and f"]({plan_link}#L" in ex.source):
+            present_proposed.append(p["id"])
+        else:
+            clash.append(f"{p['id']} (already in backlog.md as {ex.kind} {ex.status_cell})")
+        seen.add(p["id"])
+    if clash:
+        raise Refused("PROPOSED:ACT- id clash, nothing written: " + lib.summarize(clash))
+    module = Path(str(unit["card"])).stem
+    if new_proposed:
+        row_lines = [lib.join_cells([
+            BT + p["id"] + BT, BT + p["kind"] + BT, fmt_target(p["target"]), p["summary"],
+            f"[{plan_link}]({plan_link}#L{p['line']})", BT + "OPEN" + BT]) for p in new_proposed]
+        bl.add_section(module, f"### {BT}{module}{BT} ({BT}plan-{a.unit}{BT} proposed)", row_lines)
+        if not bl.recompute_summary(module):
+            raise Refused(f"backlog.md has no Summary row for {module}; run --mode p12 first")
+        check_items = lib.Backlog(bl.text()).items()
+        if len({i.act_id for i in check_items}) != len(check_items):
+            raise Refused("duplicate ACT ids in backlog.md after adding PROPOSED rows")
     dest = root / "actions" / f"plan-{a.unit}.md"
     same = dest.is_file() and lib.read_text(dest) == text
     if dest.exists() and not same:
@@ -507,6 +588,9 @@ def run_plan(root: Path, a: argparse.Namespace) -> int:
     print(f"  status {status} -> APPROVED; {len(permitted)} permitted file(s); {nlinks} relative link(s) ok")
     print(f"  included ids ({len(included)}): " + ", ".join(included))
     print("  backlog OPEN -> APPROVED: " + (", ".join(changed) if changed else "none (already APPROVED)"))
+    print("  PROPOSED:ACT- rows -> new OPEN backlog rows: "
+          + (", ".join(p["id"] for p in new_proposed) if new_proposed else "none")
+          + (f" (already present: {', '.join(present_proposed)})" if present_proposed else ""))
     print(f"  remaining /tmp/nscad-plan mentions: {len(hits)}" + (" -> " + lib.summarize(hits) if hits else ""))
     if a.dry_run:
         print("DRY RUN: nothing written, nothing deleted.")
@@ -518,7 +602,7 @@ def run_plan(root: Path, a: argparse.Namespace) -> int:
             target.write_bytes(data)
     if not same:
         lib.write_text(dest, text)
-    if changed:
+    if changed or new_proposed:
         lib.write_text(backlog_path, bl.text())
     if lib.read_text(dest) != text:
         raise Refused("plan read-back mismatch, temp folder kept")
@@ -530,6 +614,13 @@ def run_plan(root: Path, a: argparse.Namespace) -> int:
     after = lib.Backlog(lib.read_text(backlog_path))
     if any(after.find(i) is None or after.find(i).status not in ("APPROVED",) for i in included):
         raise Refused("backlog status check failed after write, temp folder kept")
+    if any(after.find(p["id"]) is None or after.find(p["id"]).status != "OPEN" for p in new_proposed):
+        raise Refused("PROPOSED rows not OPEN in backlog.md after write, temp folder kept")
+    hist_versions, hist_probs = evc.plan_versions(hist_dir)
+    if hist_probs or len(hist_versions) != len(versions):
+        raise Refused(f"plan_versions re-check of actions/{hist_rel}/ failed, temp folder kept: "
+                      + lib.summarize(hist_probs or ["version count differs"]))
+    print(f"  plan_versions re-check of actions/{hist_rel}/: {len(hist_versions)} version(s) ok")
     if a.keep_tmp:
         print(f"  kept {tmp_dir} (--keep-tmp)")
     else:

@@ -15,13 +15,16 @@ Phases:
   pre-p1   unit exists, verify_audit_units passes, clean git tree, index fresh, lessons.md ASCII
   post-p1  audit dir has internal.md/research.md/reproduce.md, ASCII, valid nscad refs, no binaries,
            evidence/ sets complete, internal.md claim blocks tagged (AGENTS.md Section 9),
-           reproduce.md lists every evidence set, probe re-run reproduces every output body
+           reproduce.md lists every evidence set, probe re-run reproduces every output body,
+           red-test re-run reproduces every result table and verdict
   post-p2  audit dir has verify.md/verdict.md, verdict tokens, Action Items table, valid nscad refs,
            verify.md/verdict.md evidence tags, action items not from INSUFFICIENT_EVIDENCE items,
-           verifier drivers differ from the internal auditor's, probe re-run reproduces every body
+           verifier drivers differ from the internal auditor's, probe and red-test re-runs reproduce
+           every body / result table
   post-p3  plan-vN.md + plan-review-vN.md (N <= 2, last review VERDICT: PASS, PLAN-SHA256 binding),
            permitted files, ACT ids in backlog, PROPOSED:ACT- placement, links, plan and review
-           evidence tags, new tests RED on base with Q5 code equal to the red-run overlay
+           evidence tags, new tests RED (or CRASH) on base in the cited run with Q5 code equal to the
+           red-run overlay, probe and red-test re-runs reproduce
            (--plan-file without --plan-dir: archived plan, structure checks only)
   pre-p4   approved plan exists and nscad/ is clean
   post-p4  changed files within the plan, ASCII, diff --check, optional fresh Release build + ctest
@@ -427,6 +430,10 @@ def check_rerun(rep: Report, ctx: evc.Ctx, sets: list[evc.EvSet]) -> None:
     probs = evc.rerun_probe_problems(ctx, probes)
     rep.add("run_probe.py re-run reproduces every evidence output body", not probs,
             summarize(probs, 40) if probs else f"{len(probes)} probe(s) byte-identical")
+    reds = [s for s in sets if s.kind == "red"]
+    red_probs = evc.rerun_red_problems(ctx, reds)
+    rep.add("run_red_test.py re-run reproduces every red-test result table and verdict", not red_probs,
+            summarize(red_probs, 40) if red_probs else f"{len(reds)} red-test set(s) identical")
 
 
 def gate_post_p2(rep: Report, a: argparse.Namespace) -> None:

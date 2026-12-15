@@ -546,6 +546,59 @@ def rerun_probe_problems(ctx: Ctx, sets: list[EvSet], timeout: float = 600.0) ->
     return probs
 
 
+def rerun_red_problems(ctx: Ctx, sets: list[EvSet], timeout: float = 3600.0,
+                       script: Path | None = None) -> list[str]:
+    """Authenticity: re-run run_red_test.py for every red set with the archived overlays
+    (evidence/src/<stem>/<dest>), the recorded base (and fixed) commit and test names; the
+    result table rows and the verdict line must equal the recorded <stem>.result.txt."""
+    probs: list[str] = []
+    ev = ctx.report_dir / "evidence"
+    script = script or Path(__file__).resolve().parent / "run_red_test.py"
+
+    def table_and_verdict(lines: list[str]) -> list[str]:
+        return [ln.rstrip() for ln in lines if ln.startswith("|") or ln.startswith("verdict: ")]
+
+    for s in sets:
+        if s.kind != "red":
+            continue
+        rel = f"evidence/{s.stem}.result.txt"
+        lines = ctx.lines_of(ev / f"{s.stem}.result.txt") or []
+        base = header_value(lines, "base_commit")
+        fixed = header_value(lines, "fixed_commit")
+        dests = [ln[len("overlay: "):].strip() for ln in lines if ln.startswith("overlay: ")]
+        names = [cells[0] for cells in result_rows(lines).values() if cells]
+        if not base or not dests or not names:
+            probs.append(f"{rel}: cannot re-run (missing base_commit, overlay lines or test rows)")
+            continue
+        tmp = Path(tempfile.mkdtemp(prefix="nscad-evcheck-", dir="/tmp"))
+        try:
+            cmd = [sys.executable, str(script)]
+            for dest in dests:
+                cmd += ["--overlay", f"{dest}={ev / 'src' / s.stem / dest}"]
+            for n in names:
+                cmd += ["--test", n]
+            cmd += ["--evidence-dir", str(tmp), "--name", s.stem, "--commit", base, "--root", str(ctx.root)]
+            if fixed:
+                cmd += ["--fixed", fixed]
+            try:
+                proc = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=timeout,
+                                      text=True, errors="replace")
+                rc, out = proc.returncode, proc.stdout
+            except subprocess.TimeoutExpired:
+                rc, out = None, "timeout"
+            new = tmp / f"{s.stem}.result.txt"
+            if not new.is_file():
+                tail = [ln for ln in out.splitlines() if ln.strip()][-2:]
+                probs.append(f"{rel}: red-test re-run wrote no result (exit {rc}): " + " / ".join(tail))
+                continue
+            new_lines = new.read_text(encoding="utf-8", errors="replace").splitlines()
+            if table_and_verdict(new_lines) != table_and_verdict(lines):
+                probs.append(f"{rel}: red-test re-run result table or verdict differs from the evidence file")
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+    return probs
+
+
 def driver_shas(ctx: Ctx, tags: list[Tag]) -> dict[str, list[int]]:
     """driver sha256 -> report lines, for EV:MEASURED tags that cite probe output."""
     out: dict[str, list[int]] = {}
@@ -858,20 +911,40 @@ def new_test_names(text: str) -> list[str]:
     return names
 
 
-def red_rows(ctx: Ctx) -> dict[str, tuple[Path, int, dict[str, str], str]]:
-    """Test name -> (result file, row line, column -> state, stem) over evidence/*.result.txt."""
-    out: dict[str, tuple[Path, int, dict[str, str], str]] = {}
+RED_TEST_STATES = ("RED", "CRASH")   # base-commit states that show the defect (run_red_test.py)
+
+
+def run_order(stem: str) -> tuple[str, int]:
+    """Run order of a red-test stem: run_red_test.py names repeats <name>-2, <name>-3, ...,
+    so <name> < <name>-2 < <name>-10 (plain lexical order would put <name>-10 and <name>-2 first)."""
+    m = re.fullmatch(r"(.+)-([0-9]+)", stem)
+    if m and int(m.group(2)) >= 2:
+        return m.group(1), int(m.group(2))
+    return stem, 1
+
+
+def red_runs(ctx: Ctx) -> dict[str, list[tuple[Path, int, dict[str, str], str]]]:
+    """Test name -> every (result file, row line, column -> state, stem) over evidence/*.result.txt,
+    oldest run first (run_order)."""
+    out: dict[str, list[tuple[Path, int, dict[str, str], str]]] = {}
     ev = ctx.report_dir / "evidence"
-    for res in sorted(ev.glob("*.result.txt")) if ev.is_dir() else []:
+    results = list(ev.glob("*.result.txt")) if ev.is_dir() else []
+    for res in sorted(results, key=lambda p: run_order(p.name[:-len(".result.txt")])):
         lines = ctx.lines_of(res) or []
         head = next((ln for ln in lines if ln.startswith("| Test |")), None)
         if head is None:
             continue
         cols = [c.strip() for c in head.strip().strip("|").split("|")]
         for lno, cells in result_rows(lines).items():
-            if len(cells) == len(cols) and cells[0] not in out:
-                out[cells[0]] = (res, lno, dict(zip(cols[1:], cells[1:])), res.name[:-len(".result.txt")])
+            if len(cells) == len(cols):
+                out.setdefault(cells[0], []).append(
+                    (res, lno, dict(zip(cols[1:], cells[1:])), res.name[:-len(".result.txt")]))
     return out
+
+
+def red_rows(ctx: Ctx) -> dict[str, tuple[Path, int, dict[str, str], str]]:
+    """Test name -> the latest run (result file, row line, column -> state, stem)."""
+    return {name: runs[-1] for name, runs in red_runs(ctx).items()}
 
 
 def check_plan(ctx: Ctx, text: str, label: str) -> tuple[list[Tag], list[str], int]:
@@ -883,18 +956,21 @@ def check_plan(ctx: Ctx, text: str, label: str) -> tuple[list[Tag], list[str], i
         claims += 1
         if not tags_in(tags, b):
             probs.append(f"{label}:{b.start}: claim {b.kind} in '### {b.h3}' has no evidence tag")
-    rows = red_rows(ctx)
+    runs = red_runs(ctx)
     code = fenced_code(text)
     for name in new_test_names(text):
-        hit = rows.get(name)
-        if hit is None:
+        cand = runs.get(name)
+        if not cand:
             probs.append(f"{label}: new test {name}: no run_red_test.py result row in evidence/*.result.txt")
             continue
-        res, lno, states, stem = hit
-        bad = {c: s for c, s in states.items() if c.startswith("base ") and s != "RED"}
+        # The run the plan cites decides; without a cited run the latest run is reported.
+        cited = [h for h in cand
+                 if any(t.kind == "MEASURED" and t.path == h[0] and t.start <= h[1] <= t.end for t in tags)]
+        res, lno, states, stem = cited[-1] if cited else cand[-1]
+        bad = {c: s for c, s in states.items() if c.startswith("base ") and s not in RED_TEST_STATES}
         if bad or not any(c.startswith("base ") for c in states):
-            probs.append(f"{label}: new test {name}: not RED on base at both levels ({res.name}:{lno})")
-        if not any(t.kind == "MEASURED" and t.path == res and t.start <= lno <= t.end for t in tags):
+            probs.append(f"{label}: new test {name}: not RED (or CRASH) on base at both levels ({res.name}:{lno})")
+        if not cited:
             probs.append(f"{label}: new test {name}: plan cites no EV:MEASURED evidence/{res.name}:{lno}")
         overlay_dir = ctx.report_dir / "evidence" / "src" / stem
         overlay = None

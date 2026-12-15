@@ -17,8 +17,11 @@ The run output is parsed with the markers printed by nscad/tests/test_framework.
 by TEST_CASE(...) in the overlaid .cpp files (or each --test NAME) is classified:
   RED            "[  FAILED  ]" printed
   GREEN          "[       OK ]" printed
-  CRASH          "[ RUN      ]" without a result, or not reached after a signal/timeout
+  CRASH          "[ RUN      ]" without a result (the test crashed or hung inside itself)
+  NOT_REACHED    never started because an earlier test ended the binary (signal/timeout)
   ABSENT         never run although the binary ended normally
+A CRASH on the base commit shows the defect, so it counts as red like RED (and RED and
+CRASH at -O0/-O2 on the base commit agree). On --fixed a CRASH is a failure.
   COMPILE_ERROR  the mini binary did not compile or link
 With --fixed SHA the same overlay is run on that commit too and every test must be GREEN.
 
@@ -37,9 +40,9 @@ Usage:
   Without =FILE the overlay content is read from the working-tree file at PATH.
 
 Exit codes (first match wins): 2 = usage error, 3 = kernel build failed,
-4 = compile error, 6 = -O0 and -O2 disagree, 5 = crash or absent test,
-1 = a test is GREEN on the base commit (or not GREEN on --fixed), 0 = every test RED on
-the base commit (and GREEN on --fixed).
+4 = compile error, 6 = -O0 and -O2 disagree, 5 = absent or not-reached test (or a crash
+on --fixed), 1 = a test is GREEN on the base commit (or not GREEN on --fixed), 0 = every
+test RED or CRASH on the base commit (and GREEN on --fixed).
 """
 
 from __future__ import annotations
@@ -61,6 +64,8 @@ from nscad_wiki_lib import DEFAULT_ROOT, read_text
 EXIT_COMPILE = 4
 EXIT_CRASH = 5
 EXIT_DISAGREE = 6
+RED_STATES = ("RED", "CRASH")         # base-commit states that show the defect
+MISSING_STATES = ("ABSENT", "NOT_REACHED")
 
 TESTS_PREFIX = "nscad/tests/"
 FRAMEWORK_FILES = ("nscad/tests/test_main.cpp", "nscad/tests/test_framework.h")
@@ -69,7 +74,7 @@ TEST_CASE_RE = re.compile(r"^\s*TEST_CASE\(\s*([A-Za-z_][A-Za-z0-9_]*)\s*\)", re
 RUN_RE = re.compile(r"^\[ RUN {6}\] (\S+)\s*$")
 OK_RE = re.compile(r"^\[ {7}OK \] (\S+)\s*$")
 FAILED_RE = re.compile(r"^\[  FAILED  \] (\S+)\s*$")
-STATES = ("RED", "GREEN", "CRASH", "ABSENT", "COMPILE_ERROR")
+STATES = ("RED", "GREEN", "CRASH", "NOT_REACHED", "ABSENT", "COMPILE_ERROR")
 
 
 def parse_overlays(root: Path, values: list[str]) -> list[tuple[str, Path]]:
@@ -140,11 +145,39 @@ def classify(names: list[str], rc: int | None, timed_out: bool, stdout: str) -> 
     for n in names:
         if n in result:
             out[n] = result[n]
-        elif n in seen_run or abnormal:
+        elif n in seen_run:
             out[n] = "CRASH"
+        elif abnormal:
+            out[n] = "NOT_REACHED"
         else:
             out[n] = "ABSENT"
     return out
+
+
+def verdict_of(table: dict[str, dict[str, str]], names: list[str], tags: list[str]) -> tuple[int, str]:
+    """Exit code and verdict line from the per-column states (first match wins)."""
+    states = [table[c][n] for c in table for n in names]
+
+    def agree(tag: str, a: str, b: str) -> bool:
+        return a == b or (tag == "base" and a in RED_STATES and b in RED_STATES)
+
+    disagree = [n for n in names for tag in tags
+                if not agree(tag, table[f"{tag} {LEVELS[0]}"][n], table[f"{tag} {LEVELS[1]}"][n])]
+    base_states = [table[f"base {lv}"][n] for lv in LEVELS for n in names]
+    fixed_states = [table[f"fixed {lv}"][n] for lv in LEVELS for n in names] if "fixed" in tags else []
+    if "COMPILE_ERROR" in states:
+        return EXIT_COMPILE, "COMPILE ERROR"
+    if disagree:
+        return EXIT_DISAGREE, "-O0 AND -O2 DISAGREE: " + ", ".join(dict.fromkeys(disagree))
+    if any(s in MISSING_STATES for s in states) or "CRASH" in fixed_states:
+        return EXIT_CRASH, "ABSENT OR NOT REACHED TEST, OR CRASH ON FIXED"
+    if "GREEN" in base_states:
+        return EXIT_FAIL, "GREEN ON BASE: " + ", ".join(
+            n for n in names if any(table[f"base {lv}"][n] == "GREEN" for lv in LEVELS))
+    if fixed_states and any(s != "GREEN" for s in fixed_states):
+        return EXIT_FAIL, "NOT GREEN ON FIXED"
+    verdict = "ALL RED ON BASE" + (" (CRASH COUNTS AS RED)" if "CRASH" in base_states else "")
+    return EXIT_OK, verdict + (" AND GREEN ON FIXED" if fixed_states else "")
 
 
 def run_level(tag: str, kernel: Kernel, tree: Path, overlays: list[tuple[str, Path]], names: list[str],
@@ -240,22 +273,7 @@ def main() -> int:
         return exc.code
 
     cols = list(table)
-    states = [table[c][n] for c in cols for n in names]
-    disagree = [n for n in names for tag, _ in phases
-                if table[f"{tag} {LEVELS[0]}"][n] != table[f"{tag} {LEVELS[1]}"][n]]
-    if "COMPILE_ERROR" in states:
-        code, verdict = EXIT_COMPILE, "COMPILE ERROR"
-    elif disagree:
-        code, verdict = EXIT_DISAGREE, "-O0 AND -O2 DISAGREE: " + ", ".join(dict.fromkeys(disagree))
-    elif "CRASH" in states or "ABSENT" in states:
-        code, verdict = EXIT_CRASH, "CRASH OR ABSENT TEST"
-    elif any(table[f"base {lv}"][n] == "GREEN" for lv in LEVELS for n in names):
-        code, verdict = EXIT_FAIL, "GREEN ON BASE: " + ", ".join(
-            n for n in names if any(table[f"base {lv}"][n] == "GREEN" for lv in LEVELS))
-    elif len(phases) == 2 and any(table[f"fixed {lv}"][n] != "GREEN" for lv in LEVELS for n in names):
-        code, verdict = EXIT_FAIL, "NOT GREEN ON FIXED"
-    else:
-        code, verdict = EXIT_OK, "ALL RED ON BASE" + (" AND GREEN ON FIXED" if len(phases) == 2 else "")
+    code, verdict = verdict_of(table, names, [tag for tag, _ in phases])
 
     lines = ["# NSCAD red-test result (AGENTS.md Section 9)", "tool: scripts/run_red_test.py"]
     lines += [f"{tag}_commit: {commit}" for tag, commit in phases]
