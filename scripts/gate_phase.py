@@ -8,8 +8,10 @@ any file in the repository and never fixes anything; it prints PASS/FAIL lines
 and exits non-zero when any check fails.
 
 Usage:
-  python3 scripts/gate_phase.py <phase> <unit_id> [--audit-dir DIR] [--plan-dir DIR]
+  python3 scripts/gate_phase.py <phase> <unit_id> [--batch N] [--audit-dir DIR] [--plan-dir DIR]
                                 [--plan-file FILE] [--skip-build] [--json]
+  --batch N is required for post-p3, pre-p4 and post-p4 (plan folder /tmp/nscad-plan/<unit_id>-<N>,
+  plan actions/plan-<unit_id>-<N>.md) and refused for the other phases.
 
 Phases:
   pre-p1   unit exists, verify_audit_units passes, clean git tree, index fresh, lessons.md ASCII
@@ -61,6 +63,7 @@ ACTIONS_DIR = ROOT_DIR / "actions"
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,25}$")
 BT = chr(96)
 PHASES = ("pre-p1", "post-p1", "post-p2", "post-p3", "pre-p4", "post-p4", "post-p5")
+BATCH_PHASES = ("post-p3", "pre-p4", "post-p4")
 
 NSCAD_REF_RE = re.compile(
     r"(?<![A-Za-z0-9_./-])nscad/([A-Za-z0-9_./-]+\.(?:hpp|h|cpp|c|cc|txt|md|cmake|sh)):(\d+)(?:-(\d+))?\b"
@@ -482,7 +485,7 @@ def gate_post_p2(rep: Report, a: argparse.Namespace) -> None:
 
 
 def gate_post_p3(rep: Report, a: argparse.Namespace) -> None:
-    plan_dir = resolve_arg_path(a.plan_dir) if a.plan_dir else Path("/tmp/nscad-plan") / a.unit_id
+    plan_dir = resolve_arg_path(a.plan_dir) if a.plan_dir else Path("/tmp/nscad-plan") / f"{a.unit_id}-{a.batch}"
     archived = bool(a.plan_file and not a.plan_dir)
     review: Path | None = None
     versions: list[tuple[int, Path, Path]] = []
@@ -531,7 +534,7 @@ def gate_post_p3(rep: Report, a: argparse.Namespace) -> None:
 
     check_refs(rep, "nscad refs in plan and review resolve", [plan, review])
     ctx = evc.Ctx(ROOT_DIR, plan_dir, base_commit=head_nscad_commit(),
-                  prefixes=(str(plan_dir), f"/tmp/nscad-plan/{a.unit_id}"))
+                  prefixes=(str(plan_dir), f"/tmp/nscad-plan/{a.unit_id}-{a.batch}"))
     sets = check_evidence_sets(rep, ctx)
     _, probs, claims = evc.check_plan(ctx, text, plan.name)
     rep.add(f"{plan.name} Q1-Q3 evidence tags, new tests RED on base, Q5 code equals red-run overlay", not probs,
@@ -545,7 +548,7 @@ def gate_post_p3(rep: Report, a: argparse.Namespace) -> None:
 def resolve_plan_file(a: argparse.Namespace) -> Path:
     if a.plan_file:
         return resolve_arg_path(a.plan_file)
-    return ACTIONS_DIR / f"plan-{a.unit_id}.md"
+    return ACTIONS_DIR / f"plan-{a.unit_id}-{a.batch}.md"
 
 
 def gate_pre_p4(rep: Report, a: argparse.Namespace) -> None:
@@ -668,9 +671,11 @@ def main() -> int:
     parser.add_argument("phase", choices=PHASES, help="Gate to run")
     parser.add_argument("unit_id", help="Audit unit id from audits/units.json")
     parser.add_argument("--audit-dir", metavar="DIR", help="Audit directory (default /tmp/nscad-audit/<unit_id>)")
-    parser.add_argument("--plan-dir", metavar="DIR", help="Plan directory (default /tmp/nscad-plan/<unit_id>)")
+    parser.add_argument("--batch", type=int, metavar="N",
+                        help="Batch number N (required for post-p3, pre-p4 and post-p4, refused for the other phases)")
+    parser.add_argument("--plan-dir", metavar="DIR", help="Plan directory (default /tmp/nscad-plan/<unit_id>-<N>)")
     parser.add_argument("--plan-file", metavar="FILE",
-                        help="Archived plan file (default actions/plan-<unit_id>.md); post-p3 with --plan-file and "
+                        help="Archived plan file (default actions/plan-<unit_id>-<N>.md); post-p3 with --plan-file and "
                              "no --plan-dir checks an archived plan, otherwise the latest <plan-dir>/plan-vN.md")
     parser.add_argument("--skip-build", action="store_true", help="post-p4: skip the fresh Release build and ctest")
     parser.add_argument("--json", action="store_true", help="Print JSON output")
@@ -678,6 +683,15 @@ def main() -> int:
 
     if not ID_RE.match(args.unit_id):
         print(f"Error: invalid unit id {args.unit_id!r} (must match {ID_RE.pattern})", file=sys.stderr)
+        return 2
+    if args.phase in BATCH_PHASES and args.batch is None:
+        print(f"Error: --batch N is required for {args.phase}", file=sys.stderr)
+        return 2
+    if args.phase not in BATCH_PHASES and args.batch is not None:
+        print("Error: --batch is only valid with post-p3, pre-p4 and post-p4", file=sys.stderr)
+        return 2
+    if args.batch is not None and args.batch < 1:
+        print("Error: --batch N must be 1 or greater", file=sys.stderr)
         return 2
 
     rep = Report(args.phase, args.unit_id)

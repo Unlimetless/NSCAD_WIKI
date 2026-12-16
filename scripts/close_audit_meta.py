@@ -7,20 +7,25 @@ nscad-kapanis LLM used to do; kapanis keeps only the hand-written wiki claims an
 For unit <slug> and the new nscad commit <sha> it:
   1. actions/backlog.md: sets every fixed ACT row from APPROVED to FIXED (<sha>) and
      recomputes the Summary counts of the touched modules. Fixed ids are --fixed ids, or
-     by default the scope-table rows with Included? Yes in actions/plan-<slug>.md.
+     by default the scope-table rows with Included? Yes in actions/plan-<slug>-<N>.md
+     (batch N, --batch N is required).
      A row already FIXED (<sha>) is left alone; any other status aborts the run.
-  2. actions/plan-<slug>.md: Plan Status becomes COMPLETED (<sha>) with the verified
+  2. actions/plan-<slug>-<N>.md: Plan Status becomes COMPLETED (<sha>) with the verified
      ctest and kernel_tests counts you pass, in the wording of plan-exact-predicates.md.
-  3. audits/units.json: top-level source_commit = <sha>, unit status = AUDITED (<sha>),
-     and optional --add-file nscad/... paths appended to the unit file list. Only those
-     text spans change, so the rest of the file stays byte-identical.
+  3. audits/units.json: top-level source_commit = <sha>, and optional --add-file
+     nscad/... paths appended to the unit file list. The unit status becomes
+     AUDITED (<sha>) only when no APPROVED row of the unit remains; otherwise it is
+     unchanged and the output says "NOTE: APPROVED rows remain for this unit: <ids>".
+     A unit row is a backlog row whose Source links ../<archive_dir>/<sha>/verdict.md
+     of this unit or whose Target names a file of this unit. Only those text spans
+     change, so the rest of the file stays byte-identical.
 
 Checks before writing (skip with --skip-git-check): the repo is git, <sha> is the latest
 commit touching nscad/, and git status --short nscad is empty. Nothing is written when
 any check fails. --dry-run prints the changes and writes nothing.
 
 Usage:
-  python3 scripts/close_audit_meta.py --unit <slug> --sha <sha> --ctest 10/10 --kernel-tests 1743/1743
+  python3 scripts/close_audit_meta.py --unit <slug> --batch N --sha <sha> --ctest 10/10 --kernel-tests 1743/1743
                                       [--fixed ACT-ID ...] [--add-file nscad/PATH ...]
                                       [--dry-run] [--root DIR]
 
@@ -47,7 +52,7 @@ class Refused(Exception):
     pass
 
 
-def edit_units_text(text: str, unit_id: str, sha: str, add_files: list[str]) -> str:
+def edit_units_text(text: str, unit_id: str, sha: str, add_files: list[str], audited: bool = True) -> str:
     new, n = re.subn(r'("source_commit":\s*")[^"]*(")', lambda m: m.group(1) + sha + m.group(2), text, count=1)
     if n != 1:
         raise Refused("audits/units.json has no top-level source_commit")
@@ -60,7 +65,8 @@ def edit_units_text(text: str, unit_id: str, sha: str, add_files: list[str]) -> 
     st = re.compile(r'("status":\s*")[^"]*(")').search(new, start, block_end)
     if st is None:
         raise Refused(f"unit {unit_id!r} has no status field")
-    new = new[:st.start()] + st.group(1) + f"AUDITED ({sha})" + st.group(2) + new[st.end():]
+    if audited:
+        new = new[:st.start()] + st.group(1) + f"AUDITED ({sha})" + st.group(2) + new[st.end():]
     if add_files:
         fm = re.compile(r'("files":\s*\[)(.*?)(\n[ \t]*\])', re.S).search(new, start)
         if fm is None:
@@ -98,7 +104,8 @@ def run(root: Path, a: argparse.Namespace) -> int:
         if not p.startswith("nscad/") or lib.ascii_problems(p.encode("utf-8"), p) or not (root / p).is_file():
             raise Refused(f"--add-file {p!r} must be an existing ASCII path under nscad/")
 
-    plan_path = root / "actions" / f"plan-{a.unit}.md"
+    plan_name = f"plan-{a.unit}-{a.batch}.md"
+    plan_path = root / "actions" / plan_name
     if not plan_path.is_file():
         raise Refused(f"{plan_path.relative_to(root)} not found")
     plan_text = lib.read_text(plan_path)
@@ -128,9 +135,11 @@ def run(root: Path, a: argparse.Namespace) -> int:
         bl.recompute_summary(mod)
     pending = []
     unit_files = list(unit.get("files", []))
-    for it in bl.items():
-        if it.status == "APPROVED" and it.act_id not in fixed and lib.matched_unit_files(lib.file_refs(it.target), unit_files):
+    archive_dir = str(unit.get("archive_dir", "")).rstrip("/")
+    for it in lib.unit_rows(bl, archive_dir, unit_files):
+        if it.status == "APPROVED" and it.act_id not in fixed:
             pending.append(it.act_id)
+    audited = not pending
 
     status = lib.plan_status(plan_text)
     new_line = ("- **Plan Status:** " + BT + f"COMPLETED ({a.sha})" + BT +
@@ -149,22 +158,23 @@ def run(root: Path, a: argparse.Namespace) -> int:
         raise Refused(f"plan status is {status}; expected APPROVED (or COMPLETED for a re-run)")
 
     units_text = lib.read_text(units_path)
-    new_units = edit_units_text(units_text, a.unit, a.sha, list(a.add_file or []))
+    new_units = edit_units_text(units_text, a.unit, a.sha, list(a.add_file or []), audited)
     parsed = json.loads(new_units)
     pu = lib.find_unit(parsed, a.unit)
-    if pu is None or pu.get("status") != f"AUDITED ({a.sha})" or parsed.get("source_commit") != a.sha:
+    want_status = f"AUDITED ({a.sha})" if audited else unit.get("status")
+    if pu is None or pu.get("status") != want_status or parsed.get("source_commit") != a.sha:
         raise Refused("units.json edit check failed")
 
     new_backlog = bl.text()
-    print(f"close_audit_meta: unit {a.unit}, commit {a.sha}")
+    print(f"close_audit_meta: unit {a.unit}, batch {a.batch}, commit {a.sha}")
     print(f"  backlog.md: FIXED ({a.sha}) set on {len(changed)} row(s): " + (", ".join(changed) or "none (already FIXED)")
           + (f"; summary recomputed for {', '.join(modules)}" if modules else ""))
-    print(f"  plan-{a.unit}.md: Plan Status -> COMPLETED ({a.sha}), ctest {a.ctest}, kernel_tests {a.kernel_tests}"
-          if new_plan != plan_text else f"  plan-{a.unit}.md: already up to date")
-    print(f"  units.json: source_commit {units.get('source_commit')} -> {a.sha}; unit status {unit.get('status')} -> AUDITED ({a.sha})"
+    print(f"  {plan_name}: Plan Status -> COMPLETED ({a.sha}), ctest {a.ctest}, kernel_tests {a.kernel_tests}"
+          if new_plan != plan_text else f"  {plan_name}: already up to date")
+    print(f"  units.json: source_commit {units.get('source_commit')} -> {a.sha}; unit status {unit.get('status')} -> {want_status}"
           + (f"; files added: {', '.join(a.add_file)}" if a.add_file else ""))
     if pending:
-        print("  NOTE: APPROVED rows still targeting this unit's files: " + ", ".join(pending))
+        print("NOTE: APPROVED rows remain for this unit: " + ", ".join(pending))
     if a.dry_run:
         print("DRY RUN: nothing written.")
         return 0
@@ -177,15 +187,16 @@ def run(root: Path, a: argparse.Namespace) -> int:
     after = lib.Backlog(lib.read_text(backlog_path))
     bad = [i for i in fixed if after.find(i) is None or after.find(i).status != "FIXED"]
     if bad or lib.plan_status(lib.read_text(plan_path)) != "COMPLETED" \
-            or lib.find_unit(lib.load_units(root), a.unit).get("status") != f"AUDITED ({a.sha})":
+            or lib.find_unit(lib.load_units(root), a.unit).get("status") != want_status:
         raise Refused("read-back check failed: " + ", ".join(bad))
     print("DONE.")
     return 0
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Phase 4b mechanical updates: backlog FIXED, plan COMPLETED, units.json AUDITED.")
+    ap = argparse.ArgumentParser(description="Phase 4b mechanical updates: backlog FIXED, plan COMPLETED, units.json AUDITED when no APPROVED row of the unit remains.")
     ap.add_argument("--unit", required=True, help="Audit unit id from audits/units.json")
+    ap.add_argument("--batch", type=int, metavar="N", help="Batch number N of actions/plan-<unit>-<N>.md (required)")
     ap.add_argument("--sha", required=True, help="New nscad commit short hash after the Phase 4 push")
     ap.add_argument("--ctest", required=True, metavar="P/T", help="Verified ctest pass count, for example 10/10")
     ap.add_argument("--kernel-tests", required=True, metavar="P/T", help="Verified kernel_tests count, for example 1743/1743")
@@ -197,6 +208,12 @@ def main() -> int:
     a = ap.parse_args()
     if not lib.UNIT_ID_RE.match(a.unit):
         print(f"Error: invalid unit id {a.unit!r}", file=sys.stderr)
+        return 2
+    if a.batch is None:
+        print("Error: --batch N is required", file=sys.stderr)
+        return 2
+    if a.batch < 1:
+        print("Error: --batch N must be 1 or greater", file=sys.stderr)
         return 2
     root = Path(a.root).resolve() if a.root else lib.DEFAULT_ROOT
     try:

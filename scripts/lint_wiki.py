@@ -128,7 +128,7 @@ def extract_links(rel_file: str, text: str) -> list[tuple[int, str, str]]:
 
 
 def plan_history_problems(root: Path, rel_dir: str) -> list[str]:
-    """Static post-p3 checks (gate_phase.py) of one archived actions/plan-<unit>-history/ folder.
+    """Static post-p3 checks (gate_phase.py) of one archived actions/plan-<unit>-<N>-history/ folder.
 
     Same rules as the gate: plan-vN.md / plan-review-vN.md versions and PLAN-SHA256 binding, evidence
     sets, Q1-Q3 evidence tags, new tests RED on base with Q5 code equal to the red-run overlay,
@@ -486,7 +486,7 @@ def run_lint(max_age_days: int = 60) -> dict[str, Any]:
     for prob in evc.lessons_problems(ROOT_DIR):
         errors.append(f"[evidence-lessons] {prob}")
 
-    # 10. Evidence rule for archived plan history folders actions/plan-<unit>-history/ (written by
+    # 10. Evidence rule for archived plan history folders actions/plan-<unit>-<N>-history/ (written by
     # archive_audit.py --mode plan). Static checks only; no exemption list (none existed before the rule).
     actions_dir = ROOT_DIR / "actions"
     if actions_dir.is_dir():

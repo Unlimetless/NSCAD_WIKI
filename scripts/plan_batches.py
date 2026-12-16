@@ -66,7 +66,6 @@ CODE_PREFIXES = ("nscad/src/", "nscad/include/")
 TARGET_REF_RE = re.compile(
     r"(nscad/[A-Za-z0-9_./+-]+\.(?:hpp|h|cpp|c|cc)):(\d+)(?:-(\d+))?")
 ITEM_RE = re.compile(r"\bitem\s+(\d+)\b", re.I)
-HREF_RE = re.compile(r"\]\(([^)]+)\)")
 
 
 class Refused(Exception):
@@ -78,20 +77,6 @@ def act_number(act_id: str) -> tuple[int, str]:
     return (int(m.group(1)) if m else 0, act_id)
 
 
-def source_links_unit(source: str, archive_dir: str) -> bool:
-    pat = re.compile(r"^\.\./" + re.escape(archive_dir) + r"/[^/]+/verdict\.md(?:#.*)?$")
-    return any(pat.match(h.strip()) for h in HREF_RE.findall(source))
-
-
-def unit_rows(bl: lib.Backlog, archive_dir: str, unit_files: list[str]) -> list[lib.Item]:
-    out = []
-    for it in bl.items():
-        by_source = source_links_unit(it.source, archive_dir)
-        by_target = bool(lib.matched_unit_files(lib.file_refs(it.target), unit_files))
-        if by_source or by_target:
-            out.append(it)
-    return out
-
 
 def verdict_folders(approved: list[lib.Item], archive_dir: str, root: Path) -> tuple[list[str], bool]:
     """Folders linked by APPROVED rows' Source cells (linked=True), else the
@@ -99,7 +84,7 @@ def verdict_folders(approved: list[lib.Item], archive_dir: str, root: Path) -> t
     pat = re.compile(r"^\.\./" + re.escape(archive_dir) + r"/([^/]+)/verdict\.md(?:#.*)?$")
     found: list[str] = []
     for it in approved:
-        for h in HREF_RE.findall(it.source):
+        for h in lib.HREF_RE.findall(it.source):
             m = pat.match(h.strip())
             if m and m.group(1) not in found:
                 found.append(m.group(1))
@@ -226,7 +211,7 @@ def compute_batches(root: Path, unit_id: str) -> tuple[list[list[str]], int]:
     backlog_path = root / "actions" / "backlog.md"
     if not backlog_path.is_file():
         raise Refused(f"{backlog_path} not found")
-    rows = unit_rows(lib.Backlog(lib.read_text(backlog_path)), archive_dir, unit_files)
+    rows = lib.unit_rows(lib.Backlog(lib.read_text(backlog_path)), archive_dir, unit_files)
     approved = [it for it in rows if it.status == "APPROVED"]
     remaining = len(approved)
     if not approved:

@@ -4,7 +4,7 @@ Shared helpers for the deterministic NSCAD_WIKI audit scripts
 (unit_backlog.py, archive_audit.py, close_audit_meta.py, gate_phase.py, evidence_check.py).
 
 This module is a library, not a command. It only reads and parses
-audits/units.json, actions/backlog.md, actions/plan-<unit>.md and git state, and it
+audits/units.json, actions/backlog.md, actions/plan-<unit>-<N>.md and git state, and it
 offers small text-edit helpers that return new text; the callers decide what to write.
 Everything here is pure ASCII.
 """
@@ -189,6 +189,26 @@ def is_test_ref(ref: str) -> bool:
     return ref.startswith("nscad/tests/") or ref.startswith("tests/") or "/tests/" in ref
 
 
+HREF_RE = re.compile(r"\]\(([^)]+)\)")
+
+
+def source_links_unit(source: str, archive_dir: str) -> bool:
+    """True if a backlog Source cell links ../<archive_dir>/<sha>/verdict.md of this unit."""
+    pat = re.compile(r"^\.\./" + re.escape(archive_dir) + r"/[^/]+/verdict\.md(?:#.*)?$")
+    return any(pat.match(h.strip()) for h in HREF_RE.findall(source))
+
+
+def unit_rows(bl: Backlog, archive_dir: str, unit_files: list[str]) -> list[Item]:
+    """Unit membership: rows whose Source links this unit's archived verdict.md or whose Target names a unit file."""
+    out = []
+    for it in bl.items():
+        by_source = source_links_unit(it.source, archive_dir)
+        by_target = bool(matched_unit_files(file_refs(it.target), unit_files))
+        if by_source or by_target:
+            out.append(it)
+    return out
+
+
 # ---------------------------------------------------------------------------
 # actions/backlog.md
 # ---------------------------------------------------------------------------
@@ -370,7 +390,7 @@ def next_act_id(items: list[Item], card: str) -> str:
 
 
 # ---------------------------------------------------------------------------
-# actions/plan-<unit>.md
+# actions/plan-<unit>-<N>.md
 # ---------------------------------------------------------------------------
 
 def plan_status(text: str) -> str | None:
