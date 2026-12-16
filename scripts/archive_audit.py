@@ -3,7 +3,7 @@
 Deterministic archivist for the NSCAD_WIKI audit pipeline (0 tokens). It replaces the
 former nscad-arsivci LLM role. It never touches nscad/, never commits, and writes only
 audits/<unit archive_dir>/<sha>/, the unit's wiki module card, actions/backlog.md,
-actions/plan-<unit>.md and actions/plan-<unit>-history/.
+actions/plan-<unit>-<N>.md and actions/plan-<unit>-<N>-history/.
 
 Mode p12 (after Phase 2, post-p2 gate passed; no human gate):
   1. Reads /tmp/nscad-audit/<unit>/ (override: --tmp-dir). internal.md, research.md,
@@ -31,24 +31,24 @@ Mode p12 (after Phase 2, post-p2 gate passed; no human gate):
      compared (skipped with --keep-tmp).
 
 Mode plan (after the plan gate, before pre-p4):
-  Reads the versioned plan folder /tmp/nscad-plan/<unit>/ (plan-v1.md [, plan-v2.md] with
+  Needs --batch N. Reads the versioned plan folder /tmp/nscad-plan/<unit>-<N>/ (plan-v1.md [, plan-v2.md] with
   plan-review-v1.md [, plan-review-v2.md]; evidence_check.plan_versions re-verifies every
   review's PLAN-FILE / PLAN-SHA256 binding and that only the last review is VERDICT: PASS).
   The latest plan-vN.md is verified (pure ASCII, Files Permitted section, ACT ids in
-  backlog, relative links resolve from actions/) and written to actions/plan-<unit>.md with
+  backlog, relative links resolve from actions/) and written to actions/plan-<unit>-<N>.md with
   its Plan Status set to APPROVED and a "## Plan History" section linking every file of
-  actions/plan-<unit>-history/, an unchanged byte copy of the whole folder (all plan
+  actions/plan-<unit>-<N>-history/, an unchanged byte copy of the whole folder (all plan
   versions, all reviews, evidence/), so the hash binding stays checkable and nothing is an
-  artifact-orphan. /tmp/nscad-plan/<unit> is rewritten to plan-<unit>-history in the
+  artifact-orphan. /tmp/nscad-plan/<unit>-<N> is rewritten to plan-<unit>-<N>-history in the
   archived plan. The included ACT rows go OPEN -> APPROVED (included = scope-table rows
-  with Included? Yes, or --included ids). /tmp/nscad-plan/<unit>/ is deleted only after
+  with Included? Yes, or --included ids). /tmp/nscad-plan/<unit>-<N>/ is deleted only after
   the plan and every history file were read back and compared.
   Every scope-table row whose ID is PROPOSED:ACT-... with Included? No becomes a new OPEN
   backlog row (kind, target, the row's Edit text as summary, source = link to the archived
   plan line) in a new section of the unit's module, with the Summary counts recomputed; an
   id that already exists in backlog.md (other than this plan's own earlier conversion) or
   repeats in the plan aborts the run before anything is written. After the write,
-  evidence_check.plan_versions is re-run on actions/plan-<unit>-history/.
+  evidence_check.plan_versions is re-run on actions/plan-<unit>-<N>-history/.
 
 Common: --dry-run prints what would change and writes nothing; --root DIR points at
 another repository root (for sandbox tests). Exit codes: 0 done, 1 refused (nothing
@@ -475,7 +475,7 @@ def run_plan(root: Path, a: argparse.Namespace) -> int:
     unit = lib.find_unit(units, a.unit)
     if unit is None:
         raise ValueError(f"unit {a.unit!r} not found in audits/units.json")
-    tmp_dir = Path(a.tmp_dir) if a.tmp_dir else Path("/tmp/nscad-plan") / a.unit
+    tmp_dir = Path(a.tmp_dir) if a.tmp_dir else Path("/tmp/nscad-plan") / f"{a.unit}-{a.batch}"
     if not tmp_dir.is_dir():
         raise Refused(f"input folder {tmp_dir} does not exist")
     versions, vprobs = evc.plan_versions(tmp_dir)
@@ -492,9 +492,10 @@ def run_plan(root: Path, a: argparse.Namespace) -> int:
     if probs:
         raise Refused("plan folder is not pure ASCII: " + lib.summarize(probs))
     text = src.read_bytes().decode("utf-8")
-    hist_rel = f"plan-{a.unit}-history"
-    text = rewrite(text, [f"/tmp/nscad-plan/{a.unit}/{src.name}", str(src)], f"plan-{a.unit}.md")
-    text = rewrite(text, [f"/tmp/nscad-plan/{a.unit}", str(tmp_dir)], hist_rel)
+    stem = f"plan-{a.unit}-{a.batch}"
+    hist_rel = f"{stem}-history"
+    text = rewrite(text, [f"/tmp/nscad-plan/{a.unit}-{a.batch}/{src.name}", str(src)], f"{stem}.md")
+    text = rewrite(text, [f"/tmp/nscad-plan/{a.unit}-{a.batch}", str(tmp_dir)], hist_rel)
     status = lib.plan_status(text)
     if status is None:
         raise Refused(f"{src.name} has no 'Plan Status:' line with DRAFT, APPROVED or COMPLETED")
@@ -543,7 +544,7 @@ def run_plan(root: Path, a: argparse.Namespace) -> int:
     proposed, pprobs = proposed_rows(text)
     if pprobs:
         raise Refused("PROPOSED:ACT- scope rows: " + lib.summarize(pprobs))
-    plan_link = f"plan-{a.unit}.md"
+    plan_link = f"{stem}.md"
     new_proposed: list[dict[str, Any]] = []
     present_proposed: list[str] = []
     clash: list[str] = []
@@ -567,13 +568,13 @@ def run_plan(root: Path, a: argparse.Namespace) -> int:
         row_lines = [lib.join_cells([
             BT + p["id"] + BT, BT + p["kind"] + BT, fmt_target(p["target"]), p["summary"],
             f"[{plan_link}]({plan_link}#L{p['line']})", BT + "OPEN" + BT]) for p in new_proposed]
-        bl.add_section(module, f"### {BT}{module}{BT} ({BT}plan-{a.unit}{BT} proposed)", row_lines)
+        bl.add_section(module, f"### {BT}{module}{BT} ({BT}{stem}{BT} proposed)", row_lines)
         if not bl.recompute_summary(module):
             raise Refused(f"backlog.md has no Summary row for {module}; run --mode p12 first")
         check_items = lib.Backlog(bl.text()).items()
         if len({i.act_id for i in check_items}) != len(check_items):
             raise Refused("duplicate ACT ids in backlog.md after adding PROPOSED rows")
-    dest = root / "actions" / f"plan-{a.unit}.md"
+    dest = root / "actions" / f"{stem}.md"
     same = dest.is_file() and lib.read_text(dest) == text
     if dest.exists() and not same:
         raise Refused(f"{dest.relative_to(root)} already exists with different content")
@@ -581,8 +582,8 @@ def run_plan(root: Path, a: argparse.Namespace) -> int:
     hist_same = hist_dir.is_dir() and dir_files(hist_dir) == history
     if hist_dir.exists() and not hist_same:
         raise Refused(f"actions/{hist_rel}/ already exists with different content")
-    hits = tmp_hits({f"plan-{a.unit}.md": text.encode("utf-8")}, "/tmp/nscad-plan")
-    print(f"archive_audit plan: unit {a.unit}, {src.name} -> actions/plan-{a.unit}.md ({'already present' if same else 'new'})")
+    hits = tmp_hits({f"{stem}.md": text.encode("utf-8")}, "/tmp/nscad-plan")
+    print(f"archive_audit plan: unit {a.unit}, batch {a.batch}, {src.name} -> actions/{stem}.md ({'already present' if same else 'new'})")
     print(f"  history: {len(versions)} plan version(s) + review(s), {nev} evidence file(s) -> actions/{hist_rel}/ "
           f"({'already present' if hist_same else 'new'}); PLAN-SHA256 bindings verified")
     print(f"  status {status} -> APPROVED; {len(permitted)} permitted file(s); {nlinks} relative link(s) ok")
@@ -639,7 +640,8 @@ def main() -> int:
     ap.add_argument("--auto-decide", action="store_true",
                     help="p12: record in-unit DESIGN_DECISION items without a decision as OPEN instead of aborting")
     ap.add_argument("--included", nargs="+", metavar="ACT-ID", help="plan: included ACT ids (default: scope table)")
-    ap.add_argument("--tmp-dir", metavar="DIR", help="Input folder (default /tmp/nscad-audit/<unit> or /tmp/nscad-plan/<unit>)")
+    ap.add_argument("--batch", type=int, metavar="N", help="plan: batch number N (required for --mode plan)")
+    ap.add_argument("--tmp-dir", metavar="DIR", help="Input folder (default /tmp/nscad-audit/<unit> or /tmp/nscad-plan/<unit>-<N>)")
     ap.add_argument("--keep-tmp", action="store_true", help="Do not delete the input folder")
     ap.add_argument("--dry-run", action="store_true", help="Print the plan, write and delete nothing")
     ap.add_argument("--skip-git-check", action="store_true", help="p12: skip the --sha == nscad HEAD check")
@@ -647,6 +649,15 @@ def main() -> int:
     a = ap.parse_args()
     if not lib.UNIT_ID_RE.match(a.unit):
         print(f"Error: invalid unit id {a.unit!r}", file=sys.stderr)
+        return 2
+    if a.mode == "p12" and a.batch is not None:
+        print("Error: --batch is only valid with --mode plan", file=sys.stderr)
+        return 2
+    if a.mode == "plan" and a.batch is None:
+        print("Error: --mode plan requires --batch N", file=sys.stderr)
+        return 2
+    if a.batch is not None and a.batch < 1:
+        print("Error: --batch N must be 1 or greater", file=sys.stderr)
         return 2
     root = Path(a.root).resolve() if a.root else lib.DEFAULT_ROOT
     try:

@@ -241,32 +241,101 @@ class Fix4ProposedRowsToBacklog(unittest.TestCase):
         write(tmp / "plan-review-v1.md", f"VERDICT: PASS\nPLAN-FILE: plan-v1.md\nPLAN-SHA256: {sha}\n\nOk.\n")
         return root, tmp
 
-    def run_plan(self, root: Path, tmp: Path) -> subprocess.CompletedProcess:
+    def run_plan(self, root: Path, tmp: Path, *extra: str) -> subprocess.CompletedProcess:
         return subprocess.run([sys.executable, str(SCRIPTS / "archive_audit.py"), "--mode", "plan", "--unit", "demo",
-                               "--tmp-dir", str(tmp), "--root", str(root), "--keep-tmp"],
+                               "--tmp-dir", str(tmp), "--root", str(root), "--keep-tmp", *extra],
                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
 
     def test_proposed_row_becomes_open_backlog_row(self) -> None:
         root, tmp = self.sandbox("ACT-DEMO-002")
-        proc = self.run_plan(root, tmp)
+        proc = self.run_plan(root, tmp, "--batch", "1")
         self.assertEqual(proc.returncode, 0, proc.stdout)
         backlog = (root / "actions" / "backlog.md").read_text()
         row = next((ln for ln in backlog.splitlines() if ln.startswith(bt("| ~B~ACT-DEMO-002~B~ |"))), None)
         self.assertIsNotNone(row, backlog)
         self.assertTrue(row.endswith(bt("| ~B~OPEN~B~ |")), row)
         self.assertIn(bt("~B~nscad/src/other.cpp:5~B~"), row)
-        self.assertIn("](plan-demo.md#L", row)
+        self.assertIn("](plan-demo-1.md#L", row)
         self.assertIn(bt("| ~B~mod-demo~B~ | ~B~abc1234~B~ | 2 (1 fixed) |"), backlog)
         self.assertIn(bt("| ~B~ACT-DEMO-001~B~ | ~B~DEFECT~B~ | ~B~nscad/src/demo.cpp:10~B~ | Bad compare. | "
                          "[verdict.md](x) | ~B~APPROVED~B~ |"), backlog)
 
     def test_id_clash_refuses_and_writes_nothing(self) -> None:
         root, tmp = self.sandbox("ACT-DEMO-003")
-        proc = self.run_plan(root, tmp)
+        proc = self.run_plan(root, tmp, "--batch", "1")
         self.assertEqual(proc.returncode, 1, proc.stdout)
         self.assertEqual((root / "actions" / "backlog.md").read_text(), self.BACKLOG)
+        self.assertFalse((root / "actions" / "plan-demo-1.md").exists())
+        self.assertFalse((root / "actions" / "plan-demo-1-history").exists())
+
+
+    def test_two_batches_do_not_overwrite_each_other(self) -> None:
+        # Batch 1 archives the sandbox plan as actions/plan-demo-1.md + plan-demo-1-history/.
+        root, tmp1 = self.sandbox("ACT-DEMO-002")
+        proc1 = self.run_plan(root, tmp1, "--batch", "1")
+        self.assertEqual(proc1.returncode, 0, proc1.stdout)
+        plan1 = root / "actions" / "plan-demo-1.md"
+        self.assertTrue(plan1.is_file(), proc1.stdout)
+        first = plan1.read_bytes()
+        hist1 = root / "actions" / "plan-demo-1-history"
+        self.assertTrue((hist1 / "plan-v1.md").is_file(), proc1.stdout)
+        # Batch 2: a different plan folder (different Edit text) for the same unit.
+        _, tmp2 = self.sandbox("ACT-DEMO-004")
+        proc2 = self.run_plan(root, tmp2, "--batch", "2")
+        self.assertEqual(proc2.returncode, 0, proc2.stdout)
+        self.assertTrue((root / "actions" / "plan-demo-2.md").is_file(), proc2.stdout)
+        self.assertTrue((root / "actions" / "plan-demo-2-history" / "plan-v1.md").is_file(), proc2.stdout)
+        # Batch 1 is unchanged, and no unnumbered names are produced.
+        self.assertEqual(plan1.read_bytes(), first)
+        self.assertIn("](plan-demo-2.md#L", (root / "actions" / "backlog.md").read_text())
         self.assertFalse((root / "actions" / "plan-demo.md").exists())
         self.assertFalse((root / "actions" / "plan-demo-history").exists())
+
+    def test_plan_without_batch_is_refused(self) -> None:
+        root, tmp = self.sandbox("ACT-DEMO-002")
+        proc = self.run_plan(root, tmp)
+        self.assertNotEqual(proc.returncode, 0, proc.stdout)
+        self.assertIn("--batch", proc.stdout)
+        self.assertEqual((root / "actions" / "backlog.md").read_text(), self.BACKLOG)
+        self.assertEqual(sorted(p.name for p in (root / "actions").iterdir()), ["backlog.md"])
+
+
+class BatchOptionP12(unittest.TestCase):
+    """--batch belongs to --mode plan only; --mode p12 with --batch is refused and writes nothing."""
+
+    BACKLOG = Fix4ProposedRowsToBacklog.BACKLOG
+
+    def snapshot(self, root: Path) -> dict[str, bytes]:
+        return {q.relative_to(root).as_posix(): q.read_bytes() for q in sorted(root.rglob("*")) if q.is_file()}
+
+    def test_p12_with_batch_is_refused(self) -> None:
+        # Same sandbox layout as Fix4ProposedRowsToBacklog.sandbox, plus a complete p12 input folder,
+        # so without the refusal the p12 run would succeed and write the archive, card and backlog.
+        root = Path(tempfile.mkdtemp(prefix="scriptfix-p12-"))
+        write(root / "audits" / "units.json", json.dumps({
+            "source_commit": "abc1234",
+            "vertical_units": [{"id": "demo", "card": "wiki/sources/mod-demo.md", "files": ["nscad/src/demo.cpp"],
+                                "status": "PENDING", "archive_dir": "audits/demo"}],
+            "horizontal_units": []}, indent=2) + "\n")
+        write(root / "wiki" / "sources" / "mod-demo.md", "# mod-demo\n")
+        write(root / "actions" / "backlog.md", self.BACKLOG)
+        tmp = root / "audit-in"
+        for name in ("internal.md", "research.md", "reproduce.md", "verify.md"):
+            write(tmp / name, f"# {name}\n\nText.\n")
+        write(tmp / "verdict.md", "\n".join([
+            "# Verdict", "", "## Action Items", "",
+            "| ID | Kind | Target | Summary | Source |", "|---|---|---|---|---|",
+            "| ACT-DEMO-004 | DEFECT | nscad/src/demo.cpp:30 | New defect. | Item 1, verify.md:1 |", ""]))
+        before = self.snapshot(root)
+        for value in ("1", "0"):
+            proc = subprocess.run([sys.executable, str(SCRIPTS / "archive_audit.py"), "--mode", "p12", "--unit", "demo",
+                                   "--sha", "abc1234", "--skip-git-check", "--tmp-dir", str(tmp), "--root", str(root),
+                                   "--keep-tmp", "--batch", value],
+                                  stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+            self.assertEqual(proc.returncode, 2, proc.stdout)
+            self.assertIn("Error: --batch is only valid with --mode plan", proc.stdout)
+            self.assertEqual(self.snapshot(root), before)
+            self.assertTrue(tmp.is_dir())
 
 
 if __name__ == "__main__":
