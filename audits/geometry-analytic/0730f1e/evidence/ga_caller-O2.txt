@@ -1,0 +1,16 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 0730f1edb77cc13ee421e13155bc304918eae9c5
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O2
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/build-O2/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/src/nscad/include -I/tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/build-O2/include -I/tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/src/nscad/src -O2 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver ga_caller.cpp sha256=b43f61ea63c712634361aa3eb60541538df3716ba8449174708caabe4e6ca517
+run: probe-ga_caller-O2
+status: EXIT 0
+--- stdout ---
+POLY_TINY_N 17
+POLY_TINY_ENDS 1 1
+--- stderr ---
+--- end ---

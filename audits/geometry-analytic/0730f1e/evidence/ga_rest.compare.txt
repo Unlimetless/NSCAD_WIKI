@@ -1,0 +1,2 @@
+compare: ga_rest-O0.txt vs ga_rest-O2.txt (header excluded)
+result: IDENTICAL

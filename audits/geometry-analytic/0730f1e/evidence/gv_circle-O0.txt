@@ -1,0 +1,21 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 0730f1edb77cc13ee421e13155bc304918eae9c5
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O0
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/build-O0/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/src/nscad/include -I/tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/build-O0/include -I/tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/src/nscad/src -O0 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver gv_circle.cpp sha256=be70c234a8993475448794854e80f8ef1b9096d4a8a3d70533bae96463c5bef2
+run: probe-gv_circle-O0
+status: EXIT 0
+--- stdout ---
+CC_UNIT 1 2 0.5 0.8660254037844386 0.5 -0.8660254037844386
+CC_NEARTAN 1 1 100000000 0 7.25 -7.25
+LC_NEARTAN 1 2 99999999.999999985 -1.7263349150062195 99999999.999999985 1.7263349150062195
+CC_SEP 1 2 99999999.5 10000 99999999.5 -10000
+CC_NEG_R 0 0 7.25 -7.25 7.25 -7.25
+CC_NAN_C 0 0 7.25 -7.25 7.25 -7.25
+LC_NAN_P1 0 0 7.25 -7.25 7.25 -7.25
+--- stderr ---
+--- end ---

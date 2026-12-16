@@ -1,0 +1,49 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 0730f1edb77cc13ee421e13155bc304918eae9c5
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O0
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/build-O0/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/src/nscad/include -I/tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/build-O0/include -I/tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/src/nscad/src -O0 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver gv_base.cpp sha256=f4befc03b63c2b99ca0f057317f62e3f1ae28e4919841f38117a6da116735992
+run: probe-gv_base-O0
+status: EXIT 0
+--- stdout ---
+DIST_345 5
+DIST_LARGE 5
+AREA_SQ 1
+AREA_CW -1
+AREA_TRI 6
+AREA_FAR 1
+XLINES_OK 1
+XLINES_PT 0.5 0.5
+XSEGS_OK 1
+XSEGS_PT 0.5 0.5
+OV_MID 1
+OV_GAP 0
+OV_OFF 0
+CC_UNIT_OK 1
+CC_UNIT_COUNT 2
+CC_UNIT_LEFT 0.5 0.8660254037844386
+CC_UNIT_RIGHT 0.5 -0.8660254037844386
+BULGE_POS_OK 1
+BULGE_POS_CENTER 0.5 0
+BULGE_POS_RADIUS 0.5
+BULGE_POS_MID 0.5 -0.5
+BULGE_NEG_MID 0.5 0.5
+BULGE_FLAT_OK 1
+BULGE_FLAT_CENTER 500 249999999.99975002
+BULGE_FLAT_RADIUS 250000000.00025004
+BULGE_FLAT_MID 500 -0.00050000000000000001
+OFF_N 4
+OFF_V0 0.10000000000000001 0.099999999999999978
+OFF_V1 0.90000000000000002 0.10000000000000001
+OFF_V2 0.90000000000000002 0.90000000000000002
+OFF_V3 0.099999999999999978 0.90000000000000002
+AREA_EMPTY 0
+AREA_ONE 0
+AREA_TWO 0
+AREA_NAN nan
+--- stderr ---
+--- end ---

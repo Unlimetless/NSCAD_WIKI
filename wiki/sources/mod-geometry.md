@@ -138,5 +138,6 @@ Phase 4 `geometry-primitives` landed on the local twin at `0730f1e` ([plan-geome
 
 ## Approved Audits
 
+- `0730f1e` (Phase 1 + Phase 2): [internal.md](../../audits/geometry-analytic/0730f1e/internal.md) | [research.md](../../audits/geometry-analytic/0730f1e/research.md) | [reproduce.md](../../audits/geometry-analytic/0730f1e/reproduce.md) | [verify.md](../../audits/geometry-analytic/0730f1e/verify.md) | [verdict.md](../../audits/geometry-analytic/0730f1e/verdict.md)
 - `3a57002` (Phase 1 + Phase 2): [internal.md](../../audits/geometry-primitives/3a57002/internal.md) | [research.md](../../audits/geometry-primitives/3a57002/research.md) | [reproduce.md](../../audits/geometry-primitives/3a57002/reproduce.md) | [verify.md](../../audits/geometry-primitives/3a57002/verify.md) | [verdict.md](../../audits/geometry-primitives/3a57002/verdict.md)
 - `e84897a` (Phase 1 + Phase 2): [internal.md](../../audits/transform2d/e84897a/internal.md) | [research.md](../../audits/transform2d/e84897a/research.md) | [reproduce.md](../../audits/transform2d/e84897a/reproduce.md) | [verify.md](../../audits/transform2d/e84897a/verify.md) | [verdict.md](../../audits/transform2d/e84897a/verdict.md)

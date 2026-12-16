@@ -1,0 +1,19 @@
+{
+  "cases": [
+    {"op": "bulge_angles", "id": "pos", "p1": [0, 0], "p2": [1, 0], "bulge": 1,
+     "measured": {"sweep": "3.1415926535897931"}, "measured_from": "evidence/ga_meas-O0.txt:90",
+     "tol": {"angle": "1e-12"}},
+    {"op": "bulge_angles", "id": "neg", "p1": [0, 0], "p2": [1, 0], "bulge": -1,
+     "measured": {"sweep": "-3.1415926535897931"}, "measured_from": "evidence/ga_meas-O0.txt:96",
+     "tol": {"angle": "1e-12"}},
+    {"op": "bulge_angles", "id": "posa0", "p1": [0, 0], "p2": [1, 0], "bulge": 1,
+     "measured": {"start_angle": "3.1415926535897931"}, "measured_from": "evidence/ga_meas-O0.txt:91",
+     "tol": {"angle": "1e-12"}},
+    {"op": "bulge_angles", "id": "nega1", "p1": [0, 0], "p2": [1, 0], "bulge": -1,
+     "measured": {"end_angle": "0"}, "measured_from": "evidence/ga_meas-O0.txt:106",
+     "tol": {"angle": "1e-12"}},
+    {"op": "bulge_angles", "id": "len", "p1": [0, 0], "p2": [1, 0], "bulge": 1,
+     "measured": {"arc_length": "1.5707963267948966"}, "measured_from": "evidence/ga_meas-O0.txt:143",
+     "tol": {"length": "1e-12"}}
+  ]
+}

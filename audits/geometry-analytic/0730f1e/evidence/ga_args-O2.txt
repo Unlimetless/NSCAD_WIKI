@@ -1,0 +1,755 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 0730f1edb77cc13ee421e13155bc304918eae9c5
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O2
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/build-O2/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/src/nscad/include -I/tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/build-O2/include -I/tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/src/nscad/src -O2 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver ga_args.cpp sha256=a778548d7d14084bf62cca1ead0f49039336569978504bb01bad1e6d7035dabd
+run: probe-ga_args-O2
+status: EXIT 0
+--- stdout ---
+distance a nan d nan 0
+distance a pinf d inf 0
+distance a ninf d inf 0
+distance a p0 d 1 1
+distance a n0 d 1 1
+distance a neg d 2.8284271247461903 1
+distance a max d 99999999 1
+distance a sub d 0.99999999900000003 1
+distance b nan d nan 0
+distance b pinf d inf 0
+distance b ninf d inf 0
+distance b p0 d 0 1
+distance b n0 d 0 1
+distance b neg d 2.2360679774997898 1
+distance b max d 100000000 1
+distance b sub d 1.0000000000000001e-09 1
+distance swap swap d 5 1
+distance swap rev d 5 1
+closest_point_on_segment pt nan p nan nan 0
+closest_point_on_segment pt pinf p 1 0 1
+closest_point_on_segment pt ninf p 0 0 1
+closest_point_on_segment pt p0 p 0 0 1
+closest_point_on_segment pt n0 p 0 0 1
+closest_point_on_segment pt neg p 0 0 1
+closest_point_on_segment pt max p 1 0 1
+closest_point_on_segment pt sub p 1.0000000000000001e-09 0 1
+closest_point_on_segment a nan p nan nan 0
+closest_point_on_segment a pinf p 1 0 1
+closest_point_on_segment a ninf p 1 0 1
+closest_point_on_segment a p0 p 0.5 0 1
+closest_point_on_segment a n0 p 0.5 0 1
+closest_point_on_segment a neg p 1 0 1
+closest_point_on_segment a max p 1 0 1
+closest_point_on_segment a sub p 0.5 0 1
+closest_point_on_segment b nan p nan nan 0
+closest_point_on_segment b pinf p inf 0 0
+closest_point_on_segment b ninf p 0 0 1
+closest_point_on_segment b p0 p 0 0 1
+closest_point_on_segment b n0 p 0 0 1
+closest_point_on_segment b neg p 0 0 1
+closest_point_on_segment b max p 0.5 0 1
+closest_point_on_segment b sub p 1.0000000000000001e-09 0 1
+closest_point_on_segment swap ab p 0.5 0 1
+closest_point_on_segment swap ba p 0.5 0 1
+distance_to_segment pt nan d nan 0
+distance_to_segment pt pinf d inf 0
+distance_to_segment pt ninf d inf 0
+distance_to_segment pt p0 d 0 1
+distance_to_segment pt n0 d 0 1
+distance_to_segment pt neg d 2.2360679774997898 1
+distance_to_segment pt max d 99999999 1
+distance_to_segment pt sub d 0 1
+distance_to_segment a nan d nan 0
+distance_to_segment a pinf d 1.1180339887498949 1
+distance_to_segment a ninf d 1.1180339887498949 1
+distance_to_segment a p0 d 1 1
+distance_to_segment a n0 d 1 1
+distance_to_segment a neg d 1.1180339887498949 1
+distance_to_segment a max d 1.1180339887498949 1
+distance_to_segment a sub d 1 1
+distance_to_segment b nan d nan 0
+distance_to_segment b pinf d inf 0
+distance_to_segment b ninf d 1.1180339887498949 1
+distance_to_segment b p0 d 1.1180339887498949 1
+distance_to_segment b n0 d 1.1180339887498949 1
+distance_to_segment b neg d 1.1180339887498949 1
+distance_to_segment b max d 1 1
+distance_to_segment b sub d 1.1180339883026813 1
+distance_to_segment swap ab d 1 1
+distance_to_segment swap ba d 1 1
+intersect_lines p1 nan b 0 7.25 -7.25 1
+intersect_lines p1 pinf b 0 7.25 -7.25 1
+intersect_lines p1 ninf b 0 7.25 -7.25 1
+intersect_lines p1 p0 b 1 0.5 0.5 1
+intersect_lines p1 n0 b 1 0.5 0.5 1
+intersect_lines p1 neg b 1 0.60000000000000009 0.40000000000000036 1
+intersect_lines p1 max b 1 0 1.0000000100000002 1
+intersect_lines p1 sub b 1 0.50000000025000002 0.49999999975000003 1
+intersect_lines p2 nan b 0 7.25 -7.25 1
+intersect_lines p2 pinf b 0 7.25 -7.25 1
+intersect_lines p2 ninf b 0 7.25 -7.25 1
+intersect_lines p2 p0 b 0 7.25 -7.25 1
+intersect_lines p2 n0 b 0 7.25 -7.25 1
+intersect_lines p2 neg b 1 0.33333333333333331 0.66666666666666663 1
+intersect_lines p2 max b 1 1 0 1
+intersect_lines p2 sub b 1 0.99999999999999989 0 1
+intersect_lines p3 nan b 0 7.25 -7.25 1
+intersect_lines p3 pinf b 0 7.25 -7.25 1
+intersect_lines p3 ninf b 0 7.25 -7.25 1
+intersect_lines p3 p0 b 1 0 0 1
+intersect_lines p3 n0 b 1 0 0 1
+intersect_lines p3 neg b 0 7.25 -7.25 1
+intersect_lines p3 max b 1 0 0 1
+intersect_lines p3 sub b 1 0 0 1
+intersect_lines p4 nan b 0 7.25 -7.25 1
+intersect_lines p4 pinf b 0 7.25 -7.25 1
+intersect_lines p4 ninf b 0 7.25 -7.25 1
+intersect_lines p4 p0 b 1 0 0 1
+intersect_lines p4 n0 b 1 0 0 1
+intersect_lines p4 neg b 1 -0.5 -0.5 1
+intersect_lines p4 max b 1 0.99999999000000006 0.99999999000000006 1
+intersect_lines p4 sub b 1 9.9999999899999991e-10 9.9999999899999991e-10 1
+intersect_lines swap swap b 1 0.5 0.5 1 0.5 0.5
+intersect_segments p1 nan b 0 7.25 -7.25 1
+intersect_segments p1 pinf b 0 7.25 -7.25 1
+intersect_segments p1 ninf b 0 7.25 -7.25 1
+intersect_segments p1 p0 b 1 0.5 0.5 1
+intersect_segments p1 n0 b 1 0.5 0.5 1
+intersect_segments p1 neg b 1 0.60000000000000009 0.40000000000000036 1
+intersect_segments p1 max b 1 1 1 1
+intersect_segments p1 sub b 1 0.50000000025000002 0.49999999975000003 1
+intersect_segments p2 nan b 0 7.25 -7.25 1
+intersect_segments p2 pinf b 0 7.25 -7.25 1
+intersect_segments p2 ninf b 0 7.25 -7.25 1
+intersect_segments p2 p0 b 0 7.25 -7.25 1
+intersect_segments p2 n0 b 0 7.25 -7.25 1
+intersect_segments p2 neg b 0 7.25 -7.25 1
+intersect_segments p2 max b 1 1 0 1
+intersect_segments p2 sub b 0 7.25 -7.25 1
+intersect_segments p3 nan b 0 7.25 -7.25 1
+intersect_segments p3 pinf b 0 7.25 -7.25 1
+intersect_segments p3 ninf b 0 7.25 -7.25 1
+intersect_segments p3 p0 b 1 0 0 1
+intersect_segments p3 n0 b 1 0 0 1
+intersect_segments p3 neg b 0 7.25 -7.25 1
+intersect_segments p3 max b 1 0 0 1
+intersect_segments p3 sub b 1 0 0 1
+intersect_segments p4 nan b 0 7.25 -7.25 1
+intersect_segments p4 pinf b 0 7.25 -7.25 1
+intersect_segments p4 ninf b 0 7.25 -7.25 1
+intersect_segments p4 p0 b 1 0 0 1
+intersect_segments p4 n0 b 1 0 0 1
+intersect_segments p4 neg b 0 7.25 -7.25 1
+intersect_segments p4 max b 1 0.99999999000000006 0.99999999000000006 1
+intersect_segments p4 sub b 1 9.9999999899999991e-10 9.9999999899999991e-10 1
+intersect_segments swap swap b 1 0.5 0.5 1 0.5 0.5
+segments_overlap p1 nan b 0
+segments_overlap p1 pinf b 0
+segments_overlap p1 ninf b 0
+segments_overlap p1 p0 b 1
+segments_overlap p1 n0 b 1
+segments_overlap p1 neg b 0
+segments_overlap p1 max b 1
+segments_overlap p1 sub b 1
+segments_overlap p2 nan b 0
+segments_overlap p2 pinf b 0
+segments_overlap p2 ninf b 0
+segments_overlap p2 p0 b 0
+segments_overlap p2 n0 b 0
+segments_overlap p2 neg b 0
+segments_overlap p2 max b 1
+segments_overlap p2 sub b 0
+segments_overlap p3 nan b 0
+segments_overlap p3 pinf b 0
+segments_overlap p3 ninf b 1
+segments_overlap p3 p0 b 1
+segments_overlap p3 n0 b 1
+segments_overlap p3 neg b 0
+segments_overlap p3 max b 0
+segments_overlap p3 sub b 1
+segments_overlap p4 nan b 1
+segments_overlap p4 pinf b 1
+segments_overlap p4 ninf b 1
+segments_overlap p4 p0 b 1
+segments_overlap p4 n0 b 1
+segments_overlap p4 neg b 0
+segments_overlap p4 max b 1
+segments_overlap p4 sub b 1
+segments_overlap swap fwd b 1
+segments_overlap swap rev b 1
+clip_line_to_box p1 nan b 0 0 0 0 0 1
+clip_line_to_box p1 pinf b 0 0 0 0 0 1
+clip_line_to_box p1 ninf b 0 0 0 0 0 1
+clip_line_to_box p1 p0 b 1 0 0 1 0.25 1
+clip_line_to_box p1 n0 b 1 0 0 1 0.25 1
+clip_line_to_box p1 neg b 0 0 0 0 0 1
+clip_line_to_box p1 max b 0 0 0 0 0 1
+clip_line_to_box p1 sub b 1 1.0000000000000001e-09 0 1 0.24999999987500002 1
+clip_line_to_box p2 nan b 0 0 0 0 0 1
+clip_line_to_box p2 pinf b 0 0 0 0 0 1
+clip_line_to_box p2 ninf b 0 0 0 0 0 1
+clip_line_to_box p2 p0 b 1 0 0 0 0 1
+clip_line_to_box p2 n0 b 1 0 0 0 0 1
+clip_line_to_box p2 neg b 0 0 0 0 0 1
+clip_line_to_box p2 max b 1 0 0.49999999500000003 0.99999999999999978 0.49999999000000012 1
+clip_line_to_box p2 sub b 1 0 5.000000413701855e-10 1.000000082740371e-09 0 1
+clip_line_to_box swap fwd b 1 0 1
+clip_line_to_box swap rev b 1 1 0
+clip_line_to_box box nan b 1 2 0.5 1
+clip_line_to_box box pinf b 1 2 0.5 1
+clip_line_to_box box ninf b 0 0 0 1
+clip_line_to_box box p0 b 1 0 0
+clip_line_to_box box neg b 1 -2 -0.5
+clip_line_to_box box swap b 1 0 1
+clip_line_to_box box max b 1 0 100000000
+clip_line_to_box box sub b 1 0 1.0000000000000001e-09
+clip_line_to_box box empty b 0
+extend_segment p1 nan p nan nan nan nan 0
+extend_segment p1 pinf p nan 0 nan 0 0
+extend_segment p1 ninf p nan 0 nan 0 0
+extend_segment p1 p0 p -1 0 2 0 1
+extend_segment p1 n0 p -1 -0 2 0 1
+extend_segment p1 neg p -1.7071067811865475 -2.7071067811865475 1.7071067811865475 0.70710678118654746 1
+extend_segment p1 max p 100000001 0 0 0 1
+extend_segment p1 sub p -0.99999999900000003 0 2 0 1
+extend_segment p2 nan p nan nan nan nan 0
+extend_segment p2 pinf p nan 0 nan 0 0
+extend_segment p2 ninf p nan 0 nan 0 0
+extend_segment p2 p0 p 0 0 0 0 1
+extend_segment p2 n0 p 0 0 -0 -0 1
+extend_segment p2 neg p 0.44721359549995793 0.89442719099991586 -1.4472135954999579 -2.8944271909999157 1
+extend_segment p2 max p -1 0 100000001 0 1
+extend_segment p2 sub p 0 0 1.0000000000000001e-09 0 1
+extend_segment d1 nan p nan nan 0
+extend_segment d1 pinf p -inf nan 0
+extend_segment d1 ninf p inf nan 0
+extend_segment d1 p0 p 0 0 1
+extend_segment d1 n0 p 0 0 1
+extend_segment d1 neg p 1 0 1
+extend_segment d1 pos p -1 0 1
+extend_segment d1 max p -100000000 0 1
+extend_segment d1 sub p -1.0000000000000001e-09 0 1
+extend_segment d2 nan p nan nan 0
+extend_segment d2 pinf p inf nan 0
+extend_segment d2 ninf p -inf nan 0
+extend_segment d2 p0 p 1 0 1
+extend_segment d2 n0 p 1 0 1
+extend_segment d2 neg p 0 0 1
+extend_segment d2 pos p 2 0 1
+extend_segment d2 max p 100000001 0 1
+extend_segment d2 sub p 1.0000000010000001 0 1
+extend_segment swap fwd p -1 3
+extend_segment swap rev p 2 -2
+angle from nan d nan 0
+angle from pinf d 3.1415926535897931 1
+angle from ninf d 0 1
+angle from p0 d 0 1
+angle from n0 d 0 1
+angle from neg d 0.78539816339744828 1
+angle from max d 3.1415926535897931 1
+angle from sub d 0 1
+angle to nan d nan 0
+angle to pinf d 0 1
+angle to ninf d 3.1415926535897931 1
+angle to p0 d 0 1
+angle to n0 d -3.1415926535897931 1
+angle to neg d -2.0344439357957027 1
+angle to max d 0 1
+angle to sub d 0 1
+angle swap fwd d 1.5707963267948966 1
+angle swap rev d -1.5707963267948966 1
+normalize_angle rad nan d nan 0
+normalize_angle rad pinf d nan 0
+normalize_angle rad ninf d nan 0
+normalize_angle rad p0 d 0 1
+normalize_angle rad n0 d -0 1
+normalize_angle rad neg d 5.2831853071795862 1
+normalize_angle rad pos d 1 1
+normalize_angle rad max d 1.9426951384021862 1
+normalize_angle rad sub d 1.0000000000000001e-09 1
+deg_to_rad deg nan d nan 0
+rad_to_deg rad nan d nan 0
+deg_to_rad deg pinf d inf 0
+rad_to_deg rad pinf d inf 0
+deg_to_rad deg ninf d -inf 0
+rad_to_deg rad ninf d -inf 0
+deg_to_rad deg p0 d 0 1
+rad_to_deg rad p0 d 0 1
+deg_to_rad deg n0 d -0 1
+rad_to_deg rad n0 d -0 1
+deg_to_rad deg neg d -0.017453292519943295 1
+rad_to_deg rad neg d -57.295779513082323 1
+deg_to_rad deg pos d 0.017453292519943295 1
+rad_to_deg rad pos d 57.295779513082323 1
+deg_to_rad deg max d 1745329.2519943293 1
+rad_to_deg rad max d 5729577951.3082323 1
+deg_to_rad deg sub d 1.7453292519943295e-11 1
+rad_to_deg rad sub d 5.7295779513082331e-08 1
+signed_area pts n3 d 6 1
+signed_area pts empty d 0 1
+signed_area pts one d 0 1
+signed_area pts two d 0 1
+signed_area pts nan d nan 0
+signed_area pts pinf d nan 0
+signed_area pts ninf d nan 0
+signed_area pts p0 d 0 1
+signed_area pts n0 d 0 1
+signed_area pts neg d -4 1
+signed_area pts max d 0 1
+signed_area pts sub d 0 1
+signed_area pts cw d -1 1
+offset_polygon_variable polygon empty n 0 0 0 1
+offset_polygon_variable polygon one n 0 0 0 1
+offset_polygon_variable polygon two n 0 0 0 1
+offset_polygon_variable polygon n3 n 3 0.10000000000000001 0.099999999999999978 1
+offset_polygon_variable polygon n4 n 4 0.10000000000000001 0.099999999999999978 1
+offset_polygon_variable insets short n 0 0 0 1
+offset_polygon_variable insets exact n 4 0.10000000000000001 0.099999999999999978 1
+offset_polygon_variable insets extra n 4 0.10000000000000001 0.099999999999999978 1
+offset_polygon_variable polygon nan n 0 0 0 1
+offset_polygon_variable polygon pinf n 0 0 0 1
+offset_polygon_variable polygon ninf n 0 0 0 1
+offset_polygon_variable insets nan n 0 0 0 1
+offset_polygon_variable insets neg n 4 -0.10000000000000001 -0.10000000000000009 1
+offset_polygon_variable insets pos n 4 0.10000000000000001 0.099999999999999978 1
+offset_polygon_variable insets p0 n 4 0 0 1
+offset_polygon_variable polygon max n 0 0 0 1
+offset_polygon_variable polygon sub n 0 0 0 1
+intersect_circle_circle c1 nan b 0 0 7.25 -7.25 1
+intersect_circle_circle c1 pinf b 0 0 7.25 -7.25 1
+intersect_circle_circle c1 ninf b 0 0 7.25 -7.25 1
+intersect_circle_circle c1 p0 b 1 2 0.5 0.8660254037844386 1
+intersect_circle_circle c1 n0 b 1 2 0.5 0.8660254037844386 1
+intersect_circle_circle c1 neg b 0 0 7.25 -7.25 1
+intersect_circle_circle c1 max b 0 0 7.25 -7.25 1
+intersect_circle_circle c1 sub b 1 2 0.50000000050000004 0.86602540407311379 1
+intersect_circle_circle c2 nan b 0 0 7.25 -7.25 1
+intersect_circle_circle c2 pinf b 0 0 7.25 -7.25 1
+intersect_circle_circle c2 ninf b 0 0 7.25 -7.25 1
+intersect_circle_circle c2 p0 b 0 0 7.25 -7.25 1
+intersect_circle_circle c2 n0 b 0 0 7.25 -7.25 1
+intersect_circle_circle c2 neg b 0 0 7.25 -7.25 1
+intersect_circle_circle c2 max b 0 0 7.25 -7.25 1
+intersect_circle_circle c2 sub b 0 0 7.25 -7.25 1
+intersect_circle_circle r1 nan b 0 0 7.25 -7.25 1
+intersect_circle_circle r1 pinf b 0 0 7.25 -7.25 1
+intersect_circle_circle r1 ninf b 0 0 7.25 -7.25 1
+intersect_circle_circle r1 p0 b 1 1 0 0 1
+intersect_circle_circle r1 n0 b 1 1 0 0 1
+intersect_circle_circle r1 neg b 0 0 7.25 -7.25 1
+intersect_circle_circle r1 pos b 1 2 0.5 0.8660254037844386 1
+intersect_circle_circle r1 max b 0 0 7.25 -7.25 1
+intersect_circle_circle r1 sub b 1 1 0 0 1
+intersect_circle_circle r2 nan b 0 0 7.25 -7.25 1
+intersect_circle_circle r2 pinf b 0 0 7.25 -7.25 1
+intersect_circle_circle r2 ninf b 0 0 7.25 -7.25 1
+intersect_circle_circle r2 p0 b 1 1 1 0 1
+intersect_circle_circle r2 n0 b 1 1 1 0 1
+intersect_circle_circle r2 neg b 0 0 7.25 -7.25 1
+intersect_circle_circle r2 pos b 1 2 0.5 0.8660254037844386 1
+intersect_circle_circle r2 max b 0 0 7.25 -7.25 1
+intersect_circle_circle r2 sub b 1 1 1 0 1
+intersect_circle_circle swap fwd b 1 2 0.5 0.8660254037844386 1
+intersect_circle_circle swap rev b 1 2 0.5 -0.8660254037844386 1
+intersect_line_circle p1 nan b 0 0 7.25 -7.25 1
+intersect_line_circle p1 pinf b 0 0 7.25 -7.25 1
+intersect_line_circle p1 ninf b 0 0 7.25 -7.25 1
+intersect_line_circle p1 p0 b 1 2 -1 0 1
+intersect_line_circle p1 n0 b 1 2 -1 0 1
+intersect_line_circle p1 neg b 0 0 7.25 -7.25 1
+intersect_line_circle p1 max b 1 2 1 0 1
+intersect_line_circle p1 sub b 1 2 -1 0 1
+intersect_line_circle p2 nan b 0 0 7.25 -7.25 1
+intersect_line_circle p2 pinf b 0 0 7.25 -7.25 1
+intersect_line_circle p2 ninf b 0 0 7.25 -7.25 1
+intersect_line_circle p2 p0 b 1 2 -1 0 1
+intersect_line_circle p2 n0 b 1 2 -1 0 1
+intersect_line_circle p2 neg b 0 0 7.25 -7.25 1
+intersect_line_circle p2 max b 1 2 -1 0 1
+intersect_line_circle p2 sub b 1 2 -1 0 1
+intersect_line_circle center nan b 0 0 7.25 -7.25 1
+intersect_line_circle center pinf b 0 0 7.25 -7.25 1
+intersect_line_circle center ninf b 0 0 7.25 -7.25 1
+intersect_line_circle center p0 b 1 2 -1 0 1
+intersect_line_circle center n0 b 1 2 -1 0 1
+intersect_line_circle center neg b 0 0 7.25 -7.25 1
+intersect_line_circle center max b 1 2 99999999 0 1
+intersect_line_circle center sub b 1 2 -0.99999999899999981 0 1
+intersect_line_circle radius nan b 0 0 7.25 -7.25 1
+intersect_line_circle radius pinf b 0 0 7.25 -7.25 1
+intersect_line_circle radius ninf b 0 0 7.25 -7.25 1
+intersect_line_circle radius p0 b 1 1 0 0 1
+intersect_line_circle radius n0 b 1 1 0 0 1
+intersect_line_circle radius neg b 0 0 7.25 -7.25 1
+intersect_line_circle radius pos b 1 2 -1 0 1
+intersect_line_circle radius max b 1 2 -100000000 0 1
+intersect_line_circle radius sub b 1 1 0 0 1
+intersect_line_circle swap fwd b 1 2 -1 0 1
+intersect_line_circle swap rev b 1 2 1 0 1
+intersect_line_arc p1 nan b 0 0 7.25 -7.25 1
+intersect_line_arc p1 pinf b 0 0 7.25 -7.25 1
+intersect_line_arc p1 ninf b 0 0 7.25 -7.25 1
+intersect_line_arc p1 p0 b 1 1 0.97014250014533188 0.24253562503633297 1
+intersect_line_arc p1 n0 b 1 1 0.97014250014533188 0.24253562503633297 1
+intersect_line_arc p1 neg b 0 0 7.25 -7.25 1
+intersect_line_arc p1 max b 1 2 0.86602539801093581 0.50000000566987313 1
+intersect_line_arc p1 sub b 1 1 0.97014250017562165 0.24253562491517325 1
+intersect_line_arc radius nan b 0 0 7.25 -7.25 1
+intersect_line_arc start nan b 0 0 7.25 -7.25 1
+intersect_line_arc end nan b 0 0 7.25 -7.25 1
+intersect_line_arc radius pinf b 0 0 7.25 -7.25 1
+intersect_line_arc start pinf b 0 0 7.25 -7.25 1
+intersect_line_arc end pinf b 0 0 7.25 -7.25 1
+intersect_line_arc radius ninf b 0 0 7.25 -7.25 1
+intersect_line_arc start ninf b 0 0 7.25 -7.25 1
+intersect_line_arc end ninf b 0 0 7.25 -7.25 1
+intersect_line_arc radius p0 b 0 0 7.25 -7.25 1
+intersect_line_arc start p0 b 1 2 -0.8660254037844386 0.5 1
+intersect_line_arc end p0 b 1 2 -0.8660254037844386 0.5 1
+intersect_line_arc radius n0 b 0 0 7.25 -7.25 1
+intersect_line_arc start n0 b 1 2 -0.8660254037844386 0.5 1
+intersect_line_arc end n0 b 1 2 -0.8660254037844386 0.5 1
+intersect_line_arc radius neg b 0 0 7.25 -7.25 1
+intersect_line_arc start neg b 1 2 -0.8660254037844386 0.5 1
+intersect_line_arc end neg b 1 2 -0.8660254037844386 0.5 1
+intersect_line_arc radius pos b 1 2 -0.8660254037844386 0.5 1
+intersect_line_arc start pos b 1 1 -0.8660254037844386 0.5 1
+intersect_line_arc end pos b 1 1 0.8660254037844386 0.5 1
+intersect_line_arc radius max b 1 2 -100000000 0.5 1
+intersect_line_arc start max b 1 1 -0.8660254037844386 0.5 1
+intersect_line_arc end max b 1 1 0.8660254037844386 0.5 1
+intersect_line_arc radius sub b 0 0 7.25 -7.25 1
+intersect_line_arc start sub b 1 2 -0.8660254037844386 0.5 1
+intersect_line_arc end sub b 0 0 7.25 -7.25 1
+intersect_line_arc swap fwd b 1 1 0.8660254037844386 0.5 1
+intersect_line_arc swap revang b 1 1 -0.8660254037844386 0.5 1
+is_angle_on_arc angle nan b 0
+is_angle_on_arc start nan b 0
+is_angle_on_arc end nan b 0
+is_angle_on_arc angle pinf b 0
+is_angle_on_arc start pinf b 0
+is_angle_on_arc end pinf b 0
+is_angle_on_arc angle ninf b 0
+is_angle_on_arc start ninf b 0
+is_angle_on_arc end ninf b 0
+is_angle_on_arc angle p0 b 1
+is_angle_on_arc start p0 b 1
+is_angle_on_arc end p0 b 1
+is_angle_on_arc angle n0 b 1
+is_angle_on_arc start n0 b 1
+is_angle_on_arc end n0 b 1
+is_angle_on_arc angle neg b 0
+is_angle_on_arc start neg b 1
+is_angle_on_arc end neg b 1
+is_angle_on_arc angle pos b 1
+is_angle_on_arc start pos b 0
+is_angle_on_arc end pos b 1
+is_angle_on_arc angle max b 0
+is_angle_on_arc start max b 0
+is_angle_on_arc end max b 1
+is_angle_on_arc angle sub b 1
+is_angle_on_arc start sub b 1
+is_angle_on_arc end sub b 0
+is_angle_on_arc swap fwd b 1
+is_angle_on_arc swap rev b 0
+bulge_kind p1 nan b 2
+is_arc_bulge p1 nan b 0
+bulge_midpoint p1 nan p nan 0 0
+bulge_segment_length p1 nan d nan 0
+bulge_segment_area p1 nan d 0 1
+arc_segment_bounds p1 nan b 1 0 0 0 0 1
+bulge_arc p1 nan b 0 7.25 -7.25 7.25 1
+bulge_to_arc p1 nan b 0 7.25 -7.25 7.25 7.25 -7.25 1
+tessellate_bulge p1 nan n 2 0
+bulge_kind p1 pinf b 2
+is_arc_bulge p1 pinf b 0
+bulge_midpoint p1 pinf p inf 0 0
+bulge_segment_length p1 pinf d inf 0
+bulge_segment_area p1 pinf d 0 1
+arc_segment_bounds p1 pinf b 1 0 0 0 0 1
+bulge_arc p1 pinf b 0 7.25 -7.25 7.25 1
+bulge_to_arc p1 pinf b 0 7.25 -7.25 7.25 7.25 -7.25 1
+tessellate_bulge p1 pinf n 2 1
+bulge_kind p1 ninf b 2
+is_arc_bulge p1 ninf b 0
+bulge_midpoint p1 ninf p -inf 0 0
+bulge_segment_length p1 ninf d inf 0
+bulge_segment_area p1 ninf d 0 1
+arc_segment_bounds p1 ninf b 1 0 0 0 0 1
+bulge_arc p1 ninf b 0 7.25 -7.25 7.25 1
+bulge_to_arc p1 ninf b 0 7.25 -7.25 7.25 7.25 -7.25 1
+tessellate_bulge p1 ninf n 2 1
+bulge_kind p1 p0 b 1
+is_arc_bulge p1 p0 b 1
+bulge_midpoint p1 p0 p 0.5 -0.5 1
+bulge_segment_length p1 p0 d 1.5707963267948966 1
+bulge_segment_area p1 p0 d 0.39269908169872414 1
+arc_segment_bounds p1 p0 b 0 0 -0.5 1 0 1
+bulge_arc p1 p0 b 1 0.5 0 0.5 1
+bulge_to_arc p1 p0 b 1 0.5 0 0.5 3.1415926535897931 0 1
+tessellate_bulge p1 p0 n 9 1
+bulge_kind p1 n0 b 1
+is_arc_bulge p1 n0 b 1
+bulge_midpoint p1 n0 p 0.5 -0.5 1
+bulge_segment_length p1 n0 d 1.5707963267948966 1
+bulge_segment_area p1 n0 d 0.39269908169872414 1
+arc_segment_bounds p1 n0 b 0 -0 -0.5 1 -0 1
+bulge_arc p1 n0 b 1 0.5 0 0.5 1
+bulge_to_arc p1 n0 b 1 0.5 0 0.5 3.1415926535897931 0 1
+tessellate_bulge p1 n0 n 9 1
+bulge_kind p1 neg b 1
+is_arc_bulge p1 neg b 1
+bulge_midpoint p1 neg p 1 -2 1
+bulge_segment_length p1 neg d 4.4428829381583661 1
+bulge_segment_area p1 neg d 3.141592653589794 1
+arc_segment_bounds p1 neg b 0 -1 -2.4142135623730949 1.4142135623730949 0 1
+bulge_arc p1 neg b 1 0 -1 1.4142135623730951 1
+bulge_to_arc p1 neg b 1 0 -1 1.4142135623730951 3.9269908169872414 0.78539816339744828 1
+tessellate_bulge p1 neg n 15 1
+bulge_kind p1 max b 1
+is_arc_bulge p1 max b 1
+bulge_midpoint p1 max p 50000000.5 49999999.5 1
+bulge_segment_length p1 max d 157079631.10869333 1
+bulge_segment_area p1 max d 3926990738447425 1
+arc_segment_bounds p1 max b 0 1 0 100000000 49999999.5 1
+bulge_arc p1 max b 1 50000000.5 0 49999999.5 1
+bulge_to_arc p1 max b 1 50000000.5 0 49999999.5 0 3.1415926535897931 1
+tessellate_bulge p1 max n 257 1
+bulge_kind p1 sub b 1
+is_arc_bulge p1 sub b 1
+bulge_midpoint p1 sub p 0.50000000050000004 -0.49999999950000001 1
+bulge_segment_length p1 sub d 1.5707963252241002 1
+bulge_segment_area p1 sub d 0.392699080913326 1
+arc_segment_bounds p1 sub b 0 1.0000000000000001e-09 -0.49999999950000001 1 0 1
+bulge_arc p1 sub b 1 0.50000000050000004 0 0.49999999950000001 1
+bulge_to_arc p1 sub b 1 0.50000000050000004 0 0.49999999950000001 3.1415926535897931 0 1
+tessellate_bulge p1 sub n 9 1
+bulge_kind p2 nan b 2
+is_arc_bulge p2 nan b 0
+bulge_midpoint p2 nan p nan 0 0
+bulge_segment_length p2 nan d nan 0
+bulge_segment_area p2 nan d 0 1
+arc_segment_bounds p2 nan b 1 0 0 0 0 1
+bulge_arc p2 nan b 0 7.25 -7.25 7.25 1
+bulge_to_arc p2 nan b 0 7.25 -7.25 7.25 7.25 -7.25 1
+tessellate_bulge p2 nan n 2 0
+bulge_kind p2 pinf b 2
+is_arc_bulge p2 pinf b 0
+bulge_midpoint p2 pinf p inf 0 0
+bulge_segment_length p2 pinf d inf 0
+bulge_segment_area p2 pinf d 0 1
+arc_segment_bounds p2 pinf b 1 0 0 0 0 1
+bulge_arc p2 pinf b 0 7.25 -7.25 7.25 1
+bulge_to_arc p2 pinf b 0 7.25 -7.25 7.25 7.25 -7.25 1
+tessellate_bulge p2 pinf n 2 1
+bulge_kind p2 ninf b 2
+is_arc_bulge p2 ninf b 0
+bulge_midpoint p2 ninf p -inf 0 0
+bulge_segment_length p2 ninf d inf 0
+bulge_segment_area p2 ninf d 0 1
+arc_segment_bounds p2 ninf b 1 0 0 0 0 1
+bulge_arc p2 ninf b 0 7.25 -7.25 7.25 1
+bulge_to_arc p2 ninf b 0 7.25 -7.25 7.25 7.25 -7.25 1
+tessellate_bulge p2 ninf n 2 1
+bulge_kind p2 p0 b 0
+is_arc_bulge p2 p0 b 0
+bulge_midpoint p2 p0 p 0 0 1
+bulge_segment_length p2 p0 d 0 1
+bulge_segment_area p2 p0 d 0 1
+arc_segment_bounds p2 p0 b 0 0 0 0 0 1
+bulge_arc p2 p0 b 0 7.25 -7.25 7.25 1
+bulge_to_arc p2 p0 b 0 7.25 -7.25 7.25 7.25 -7.25 1
+tessellate_bulge p2 p0 n 2 1
+bulge_kind p2 n0 b 0
+is_arc_bulge p2 n0 b 0
+bulge_midpoint p2 n0 p 0 0 1
+bulge_segment_length p2 n0 d 0 1
+bulge_segment_area p2 n0 d 0 1
+arc_segment_bounds p2 n0 b 0 0 0 0 0 1
+bulge_arc p2 n0 b 0 7.25 -7.25 7.25 1
+bulge_to_arc p2 n0 b 0 7.25 -7.25 7.25 7.25 -7.25 1
+tessellate_bulge p2 n0 n 2 1
+bulge_kind p2 neg b 1
+is_arc_bulge p2 neg b 1
+bulge_midpoint p2 neg p -1.5 -0.5 1
+bulge_segment_length p2 neg d 3.5124073655203634 1
+bulge_segment_area p2 neg d 1.9634954084936211 1
+arc_segment_bounds p2 neg b 0 -1.6180339887498949 -2 0 0.11803398874989487 1
+bulge_arc p2 neg b 1 -0.5 -1 1.1180339887498949 1
+bulge_to_arc p2 neg b 1 -0.5 -1 1.1180339887498949 1.1071487177940904 4.2487413713838835 1
+tessellate_bulge p2 neg n 13 1
+bulge_kind p2 max b 1
+is_arc_bulge p2 max b 1
+bulge_midpoint p2 max p 50000000 -50000000 1
+bulge_segment_length p2 max d 157079632.67948964 1
+bulge_segment_area p2 max d 3926990816987241.5 1
+arc_segment_bounds p2 max b 0 0 -50000000 100000000 0 1
+bulge_arc p2 max b 1 50000000 0 50000000 1
+bulge_to_arc p2 max b 1 50000000 0 50000000 3.1415926535897931 0 1
+tessellate_bulge p2 max n 257 1
+bulge_kind p2 sub b 0
+is_arc_bulge p2 sub b 0
+bulge_midpoint p2 sub p 5.0000000000000003e-10 0 1
+bulge_segment_length p2 sub d 1.0000000000000001e-09 1
+bulge_segment_area p2 sub d 0 1
+arc_segment_bounds p2 sub b 0 0 0 1.0000000000000001e-09 0 1
+bulge_arc p2 sub b 0 7.25 -7.25 7.25 1
+bulge_to_arc p2 sub b 0 7.25 -7.25 7.25 7.25 -7.25 1
+tessellate_bulge p2 sub n 2 1
+bulge_kind bulge nan b 2
+is_arc_bulge bulge nan b 0
+bulge_midpoint bulge nan p 0.5 0 1
+bulge_segment_length bulge nan d 1 1
+bulge_segment_area bulge nan d 0 1
+arc_segment_bounds bulge nan b 0 0 0 1 0 1
+bulge_arc bulge nan b 0 7.25 -7.25 7.25 1
+bulge_to_arc bulge nan b 0 7.25 -7.25 7.25 7.25 -7.25 1
+tessellate_bulge bulge nan n 2 1
+bulge_kind bulge pinf b 2
+is_arc_bulge bulge pinf b 0
+bulge_midpoint bulge pinf p 0.5 0 1
+bulge_segment_length bulge pinf d 1 1
+bulge_segment_area bulge pinf d 0 1
+arc_segment_bounds bulge pinf b 0 0 0 1 0 1
+bulge_arc bulge pinf b 0 7.25 -7.25 7.25 1
+bulge_to_arc bulge pinf b 0 7.25 -7.25 7.25 7.25 -7.25 1
+tessellate_bulge bulge pinf n 2 1
+bulge_kind bulge ninf b 2
+is_arc_bulge bulge ninf b 0
+bulge_midpoint bulge ninf p 0.5 0 1
+bulge_segment_length bulge ninf d 1 1
+bulge_segment_area bulge ninf d 0 1
+arc_segment_bounds bulge ninf b 0 0 0 1 0 1
+bulge_arc bulge ninf b 0 7.25 -7.25 7.25 1
+bulge_to_arc bulge ninf b 0 7.25 -7.25 7.25 7.25 -7.25 1
+tessellate_bulge bulge ninf n 2 1
+bulge_kind bulge p0 b 0
+is_arc_bulge bulge p0 b 0
+bulge_midpoint bulge p0 p 0.5 0 1
+bulge_segment_length bulge p0 d 1 1
+bulge_segment_area bulge p0 d 0 1
+arc_segment_bounds bulge p0 b 0 0 0 1 0 1
+bulge_arc bulge p0 b 0 7.25 -7.25 7.25 1
+bulge_to_arc bulge p0 b 0 7.25 -7.25 7.25 7.25 -7.25 1
+tessellate_bulge bulge p0 n 2 1
+bulge_kind bulge n0 b 0
+is_arc_bulge bulge n0 b 0
+bulge_midpoint bulge n0 p 0.5 0 1
+bulge_segment_length bulge n0 d 1 1
+bulge_segment_area bulge n0 d 0 1
+arc_segment_bounds bulge n0 b 0 0 0 1 0 1
+bulge_arc bulge n0 b 0 7.25 -7.25 7.25 1
+bulge_to_arc bulge n0 b 0 7.25 -7.25 7.25 7.25 -7.25 1
+tessellate_bulge bulge n0 n 2 1
+bulge_kind bulge neg b 1
+is_arc_bulge bulge neg b 1
+bulge_midpoint bulge neg p 0.5 0.5 1
+bulge_segment_length bulge neg d 1.5707963267948966 1
+bulge_segment_area bulge neg d -0.39269908169872414 1
+arc_segment_bounds bulge neg b 0 0 0 1 0.5 1
+bulge_arc bulge neg b 1 0.5 0 0.5 1
+bulge_to_arc bulge neg b 1 0.5 0 0.5 3.1415926535897931 0 1
+tessellate_bulge bulge neg n 9 1
+bulge_kind bulge pos b 1
+is_arc_bulge bulge pos b 1
+bulge_midpoint bulge pos p 0.5 -0.5 1
+bulge_segment_length bulge pos d 1.5707963267948966 1
+bulge_segment_area bulge pos d 0.39269908169872414 1
+arc_segment_bounds bulge pos b 0 0 -0.5 1 0 1
+bulge_arc bulge pos b 1 0.5 0 0.5 1
+bulge_to_arc bulge pos b 1 0.5 0 0.5 3.1415926535897931 0 1
+tessellate_bulge bulge pos n 9 1
+bulge_kind bulge max b 1
+is_arc_bulge bulge max b 1
+bulge_midpoint bulge max p 0.5 -50000000 1
+bulge_segment_length bulge max d 157079631.67948967 1
+bulge_segment_area bulge max d 1963495408493620.8 1
+arc_segment_bounds bulge max b 0 -24999999.5 -50000000 25000000.5 0 1
+bulge_arc bulge max b 1 0.5 -25000000 25000000 1
+bulge_to_arc bulge max b 1 0.5 -25000000 25000000 1.5707963467948967 1.5707963067948967 1
+tessellate_bulge bulge max n 257 1
+bulge_kind bulge sub b 0
+is_arc_bulge bulge sub b 0
+bulge_midpoint bulge sub p 0.5 0 1
+bulge_segment_length bulge sub d 1 1
+bulge_segment_area bulge sub d 0 1
+arc_segment_bounds bulge sub b 0 0 0 1 0 1
+bulge_arc bulge sub b 0 7.25 -7.25 7.25 1
+bulge_to_arc bulge sub b 0 7.25 -7.25 7.25 7.25 -7.25 1
+tessellate_bulge bulge sub n 2 1
+bulge_kind swap fwd b 1
+is_arc_bulge swap fwd b 1
+bulge_midpoint swap fwd p 0.5 -0.5 1
+bulge_segment_length swap fwd d 1.5707963267948966 1
+bulge_segment_area swap fwd d 0.39269908169872414 1
+arc_segment_bounds swap fwd b 0 0 -0.5 1 0 1
+bulge_arc swap fwd b 1 0.5 0 0.5 1
+bulge_to_arc swap fwd b 1 0.5 0 0.5 3.1415926535897931 0 1
+tessellate_bulge swap fwd n 9 1
+bulge_kind swap rev b 1
+is_arc_bulge swap rev b 1
+bulge_midpoint swap rev p 0.5 0.5 1
+bulge_segment_length swap rev d 1.5707963267948966 1
+bulge_segment_area swap rev d 0.39269908169872414 1
+arc_segment_bounds swap rev b 0 0 0 1 0.5 1
+bulge_arc swap rev b 1 0.5 0 0.5 1
+bulge_to_arc swap rev b 1 0.5 0 0.5 0 3.1415926535897931 1
+tessellate_bulge swap rev n 9 1
+bulge_kind bulge neg1 b 1
+is_arc_bulge bulge neg1 b 1
+bulge_midpoint bulge neg1 p 0.5 0.5 1
+bulge_segment_length bulge neg1 d 1.5707963267948966 1
+bulge_segment_area bulge neg1 d -0.39269908169872414 1
+arc_segment_bounds bulge neg1 b 0 0 0 1 0.5 1
+bulge_arc bulge neg1 b 1 0.5 0 0.5 1
+bulge_to_arc bulge neg1 b 1 0.5 0 0.5 3.1415926535897931 0 1
+tessellate_bulge bulge neg1 n 9 1
+tessellate_bulge err nan n 2 1
+tessellate_bulge err pinf n 2 1
+tessellate_bulge err ninf n 2 1
+tessellate_bulge err p0 n 2 1
+tessellate_bulge err n0 n 2 1
+tessellate_bulge err neg n 2 1
+tessellate_bulge err pos n 17 1
+tessellate_bulge err max n 17 1
+tessellate_bulge err sub n 257 1
+bulge_ring_signed_area pts empty d 0 1
+bulge_ring_signed_area pts one d 0 1
+bulge_ring_signed_area pts two d 0 1
+bulge_ring_signed_area pts n3 d 0.5 1
+bulge_ring_signed_area bulges arc d 0.89269908169872414 1
+bulge_ring_signed_area bulges short d 0.89269908169872414 1
+bulge_ring_signed_area bulges extra d 0.5 1
+bulge_ring_signed_area bulges neg d 0.10730091830127586 1
+bulge_ring_signed_area bulges nan d 0.5 1
+bulge_ring_signed_area bulges pinf d 0.5 1
+bulge_ring_signed_area bulges ninf d 0.5 1
+bulge_ring_signed_area bulges p0 d 0.5 1
+bulge_ring_signed_area bulges n0 d 0.5 1
+bulge_ring_signed_area bulges neg d 0.10730091830127586 1
+bulge_ring_signed_area bulges pos d 0.89269908169872414 1
+bulge_ring_signed_area bulges max d 1963495408493621.2 1
+bulge_ring_signed_area bulges sub d 0.5 1
+tessellate_polyline pts empty n 0 0
+tessellate_polyline pts one n 1 0
+tessellate_polyline pts two n 13 0
+tessellate_polyline pts n3 n 14 0
+tessellate_polyline closed false n 14 0
+tessellate_polyline closed true n 14 0
+tessellate_polyline bulges empty n 3 0
+tessellate_polyline bulges neg n 14 0
+tessellate_polyline err sub n 258 0
+tessellate_polyline err neg n 3 0
+quarter bulge val d -0.41421356237309515 1
+quarter arc ok b 1
+quarter mid p p 0.5 0.20710678118654757 1
+quarter b2a ok b 1
+quarter a0 d d 2.3561944901923448 1
+quarter a1 d d 0.78539816339744783 1
+quarter midang d d 1.5707963267948966 1
+quarter onmid b b 0
+--- stderr ---
+--- end ---

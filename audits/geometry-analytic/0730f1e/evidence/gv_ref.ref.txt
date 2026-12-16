@@ -1,0 +1,315 @@
+# NSCAD reference evidence (AGENTS.md Section 9, EV:REFERENCE)
+tool: scripts/ref_oracle.py
+arithmetic: exact rationals; sqrt and pi to >= 256 bits; mpmath not used
+input: spec gv_ref.ref.json sha256=c66dfcf3d6be284a69f42da90673d7fee54127df3a982f0dd692edb816dd6a12
+tolerances: length in kernel coordinate units, area in units^2, angle in rad, ratio unitless
+run: reference
+case 1 id=d345 op=distance input: a=[0.0, 0.0] b=[3.0, 4.0]
+case 1 measured_from: evidence/gv_base-O0.txt:13 (every measured value found in that line)
+case 1 d [length]: ref 5.0 ~ 5.000000000000000000000000000000000000000e+0 (exact) | measured 5 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=0 -> WITHIN
+case 2 id=dlarge op=distance input: a=[100000000.0, 100000000.0] b=[100000003.0, 100000004.0]
+case 2 measured_from: evidence/gv_base-O0.txt:14 (every measured value found in that line)
+case 2 d [length]: ref 5.0 ~ 5.000000000000000000000000000000000000000e+0 (exact) | measured 5 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-6, ulp<=2 -> WITHIN
+case 3 id=sq op=signed_area input: points=[[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0]]
+case 3 measured_from: evidence/gv_base-O0.txt:15 (every measured value found in that line)
+case 3 area [area]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (exact) | measured 1 | abs 0 | rel 0 | ulp 0 | tol area<=0, ulp<=0 -> WITHIN
+case 4 id=cw op=signed_area input: points=[[0.0, 0.0], [0.0, 1.0], [1.0, 1.0], [1.0, 0.0]]
+case 4 measured_from: evidence/gv_base-O0.txt:16 (every measured value found in that line)
+case 4 area [area]: ref -1.0 ~ -1.000000000000000000000000000000000000000e+0 (exact) | measured -1 | abs 0 | rel 0 | ulp 0 | tol area<=0, ulp<=0 -> WITHIN
+case 5 id=tri op=signed_area input: points=[[0.0, 0.0], [4.0, 0.0], [0.0, 3.0]]
+case 5 measured_from: evidence/gv_base-O0.txt:17 (every measured value found in that line)
+case 5 area [area]: ref 6.0 ~ 6.000000000000000000000000000000000000000e+0 (exact) | measured 6 | abs 0 | rel 0 | ulp 0 | tol area<=0, ulp<=0 -> WITHIN
+case 6 id=far op=signed_area input: points=[[100000000.0, 100000000.0], [100000001.0, 100000000.0], [100000001.0, 100000001.0], [100000000.0, 100000001.0]]
+case 6 measured_from: evidence/gv_base-O0.txt:18 (every measured value found in that line)
+case 6 area [area]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (exact) | measured 1 | abs 0 | rel 0 | ulp 0 | tol area<=1.00000e-6, ulp<=4 -> WITHIN
+case 7 id=xlines op=segment_intersection input: p1=[0.0, 0.0] p2=[1.0, 1.0] p3=[0.0, 1.0] p4=[1.0, 0.0]
+case 7 measured_from: evidence/gv_base-O0.txt:20 (every measured value found in that line)
+case 7 class ref intersect
+case 7 x [length]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact) | measured 0.5 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=0 -> WITHIN
+case 7 y [length]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact) | measured 0.5 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=0 -> WITHIN
+case 7 t [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 7 u [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 8 id=xsegs op=segment_intersection input: p1=[0.0, 0.0] p2=[1.0, 1.0] p3=[0.0, 1.0] p4=[1.0, 0.0]
+case 8 measured_from: evidence/gv_base-O0.txt:22 (every measured value found in that line)
+case 8 class ref intersect
+case 8 x [length]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact) | measured 0.5 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=0 -> WITHIN
+case 8 y [length]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact) | measured 0.5 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=0 -> WITHIN
+case 8 t [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 8 u [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 9 id=shallow op=segment_intersection input: p1=[0.0, 0.0] p2=[100000000.0, 0.0] p3=[0.0, 1.0] p4=[100000000.0, -1.0]
+case 9 class ref intersect
+case 9 x [length]: ref 50000000.0 ~ 5.000000000000000000000000000000000000000e+7 (exact)
+case 9 y [length]: ref 0.0 ~ 0 (exact)
+case 9 t [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 9 u [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 10 id=clear op=segment_intersection input: p1=[0.0, 0.0] p2=[100000000.0, 0.0] p3=[0.0, 20.0] p4=[100000000.0, -20.0]
+case 10 measured_from: evidence/gv_cross-O0.txt:15 (every measured value found in that line)
+case 10 class ref intersect
+case 10 x [length]: ref 50000000.0 ~ 5.000000000000000000000000000000000000000e+7 (exact) | measured 50000000 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=1 -> WITHIN
+case 10 y [length]: ref 0.0 ~ 0 (exact) | measured 0 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=1 -> WITHIN
+case 10 t [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 10 u [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 11 id=pastlong op=segment_intersection input: p1=[0.0, 0.0] p2=[100000000.0, 0.0] p3=[100000050.0, -1.0] p4=[100000050.0, 1.0]
+case 11 measured_from: evidence/gv_cross-O0.txt:19 (every measured value found in that line)
+case 11 class ref cross_outside
+case 11 x [length]: ref 100000050.0 ~ 1.000000500000000000000000000000000000000e+8 (exact) | measured 100000000 | abs 5.00000e+1 | rel 5.00000e-7 | ulp 3355443200 | tol length<=1.00000e-6 -> OUTSIDE
+case 11 y [length]: ref 0.0 ~ 0 (exact) | measured 0 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-6 -> WITHIN
+case 11 t [ratio]: ref 1.0000005 ~ 1.000000500000000000000000000000000000000e+0 (exact)
+case 11 u [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 12 id=pastshort op=segment_intersection input: p1=[0.0, 0.0] p2=[0.015625, 0.0] p3=[0.015625953674316406, -1.0] p4=[0.015625953674316406, 1.0]
+case 12 class ref cross_outside
+case 12 x [length]: ref 0.015625953674316406 ~ 1.562595367431640625000000000000000000000e-2 (exact)
+case 12 y [length]: ref 0.0 ~ 0 (exact)
+case 12 t [ratio]: ref 1.00006103515625 ~ 1.000061035156250000000000000000000000000e+0 (exact)
+case 12 u [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 13 id=unitn op=circle_circle input: c1=[0.0, 0.0] r1=1.0 c2=[1.0, 0.0] r2=1.0
+case 13 measured_from: evidence/gv_base-O0.txt:27 (every measured value found in that line)
+case 13 class ref two_points
+case 13 count ref 2 | measured 2 -> MATCH
+case 13 d [length]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (exact)
+case 13 h2 [area]: ref 0.75 ~ 7.500000000000000000000000000000000000000e-1 (exact)
+case 13 h [length]: ref 0.8660254037844386 ~ 8.660254037844386467637231707529361834714e-1 (256-bit)
+case 13 left_x [length]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (256-bit)
+case 13 left_y [length]: ref 0.8660254037844386 ~ 8.660254037844386467637231707529361834714e-1 (256-bit)
+case 13 right_x [length]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (256-bit)
+case 13 right_y [length]: ref -0.8660254037844386 ~ -8.660254037844386467637231707529361834714e-1 (256-bit)
+case 14 id=unitl op=circle_circle input: c1=[0.0, 0.0] r1=1.0 c2=[1.0, 0.0] r2=1.0
+case 14 measured_from: evidence/gv_base-O0.txt:28 (every measured value found in that line)
+case 14 class ref two_points
+case 14 count ref 2
+case 14 d [length]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (exact)
+case 14 h2 [area]: ref 0.75 ~ 7.500000000000000000000000000000000000000e-1 (exact)
+case 14 h [length]: ref 0.8660254037844386 ~ 8.660254037844386467637231707529361834714e-1 (256-bit)
+case 14 left_x [length]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (256-bit) | measured 0.5 | abs 0 | rel 0 | ulp 0 | tol ulp<=2 -> WITHIN
+case 14 left_y [length]: ref 0.8660254037844386 ~ 8.660254037844386467637231707529361834714e-1 (256-bit) | measured 0.8660254037844386 | abs 5.01754e-17 | rel 5.79376e-17 | ulp 0 | tol ulp<=2 -> WITHIN
+case 14 right_x [length]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (256-bit)
+case 14 right_y [length]: ref -0.8660254037844386 ~ -8.660254037844386467637231707529361834714e-1 (256-bit)
+case 15 id=unitr op=circle_circle input: c1=[0.0, 0.0] r1=1.0 c2=[1.0, 0.0] r2=1.0
+case 15 measured_from: evidence/gv_base-O0.txt:29 (every measured value found in that line)
+case 15 class ref two_points
+case 15 count ref 2
+case 15 d [length]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (exact)
+case 15 h2 [area]: ref 0.75 ~ 7.500000000000000000000000000000000000000e-1 (exact)
+case 15 h [length]: ref 0.8660254037844386 ~ 8.660254037844386467637231707529361834714e-1 (256-bit)
+case 15 left_x [length]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (256-bit)
+case 15 left_y [length]: ref 0.8660254037844386 ~ 8.660254037844386467637231707529361834714e-1 (256-bit)
+case 15 right_x [length]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (256-bit) | measured 0.5 | abs 0 | rel 0 | ulp 0 | tol ulp<=2 -> WITHIN
+case 15 right_y [length]: ref -0.8660254037844386 ~ -8.660254037844386467637231707529361834714e-1 (256-bit) | measured -0.8660254037844386 | abs 5.01754e-17 | rel 5.79376e-17 | ulp 0 | tol ulp<=2 -> WITHIN
+case 16 id=nearn op=circle_circle input: c1=[0.0, 0.0] r1=100000000.0 c2=[199999999.99999997, 0.0] r2=100000000.0
+case 16 measured_from: evidence/gv_circle-O0.txt:14 (every measured value found in that line)
+case 16 class ref two_points
+case 16 count ref 2 | measured 1 -> MISMATCH
+case 16 d [length]: ref 199999999.99999997 ~ 1.999999999999999701976776123046875000000e+8 (exact)
+case 16 h2 [area]: ref 2.9802322387695312 ~ 2.980232238769531027955395074968691915274e+0 (exact)
+case 16 h [length]: ref 1.7263349150062195 ~ 1.726334915006219477683261823232613969178e+0 (256-bit)
+case 16 left_x [length]: ref 99999999.99999999 ~ 9.999999999999998509883880615234375000000e+7 (256-bit)
+case 16 left_y [length]: ref 1.7263349150062195 ~ 1.726334915006219477683261823232613969178e+0 (256-bit)
+case 16 right_x [length]: ref 99999999.99999999 ~ 9.999999999999998509883880615234375000000e+7 (256-bit)
+case 16 right_y [length]: ref -1.7263349150062195 ~ -1.726334915006219477683261823232613969178e+0 (256-bit)
+case 17 id=nearp op=circle_circle input: c1=[0.0, 0.0] r1=100000000.0 c2=[199999999.99999997, 0.0] r2=100000000.0
+case 17 measured_from: evidence/gv_circle-O0.txt:14 (every measured value found in that line)
+case 17 class ref two_points
+case 17 count ref 2
+case 17 d [length]: ref 199999999.99999997 ~ 1.999999999999999701976776123046875000000e+8 (exact)
+case 17 h2 [area]: ref 2.9802322387695312 ~ 2.980232238769531027955395074968691915274e+0 (exact)
+case 17 h [length]: ref 1.7263349150062195 ~ 1.726334915006219477683261823232613969178e+0 (256-bit)
+case 17 left_x [length]: ref 99999999.99999999 ~ 9.999999999999998509883880615234375000000e+7 (256-bit) | measured 100000000 | abs 1.49012e-8 | rel 1.49012e-16 | ulp 1 | tol length<=1.00000e-6 -> WITHIN
+case 17 left_y [length]: ref 1.7263349150062195 ~ 1.726334915006219477683261823232613969178e+0 (256-bit) | measured 0 | abs 1.72633e+0 | rel 1.00000e+0 | ulp 4610453540452585599 | tol length<=1.00000e-6 -> OUTSIDE
+case 17 right_x [length]: ref 99999999.99999999 ~ 9.999999999999998509883880615234375000000e+7 (256-bit)
+case 17 right_y [length]: ref -1.7263349150062195 ~ -1.726334915006219477683261823232613969178e+0 (256-bit)
+case 18 id=gapn op=circle_circle input: c1=[0.0, 0.0] r1=100000000.0 c2=[199999999.0, 0.0] r2=100000000.0
+case 18 measured_from: evidence/gv_circle-O0.txt:16 (every measured value found in that line)
+case 18 class ref two_points
+case 18 count ref 2 | measured 2 -> MATCH
+case 18 d [length]: ref 199999999.0 ~ 1.999999990000000000000000000000000000000e+8 (exact)
+case 18 h2 [area]: ref 99999999.75 ~ 9.999999975000000000000000000000000000000e+7 (exact)
+case 18 h [length]: ref 9999.9999875 ~ 9.999999987499999992187499990234374984741e+3 (256-bit)
+case 18 left_x [length]: ref 99999999.5 ~ 9.999999950000000000000000000000000000000e+7 (256-bit)
+case 18 left_y [length]: ref 9999.9999875 ~ 9.999999987499999992187499990234374984741e+3 (256-bit)
+case 18 right_x [length]: ref 99999999.5 ~ 9.999999950000000000000000000000000000000e+7 (256-bit)
+case 18 right_y [length]: ref -9999.9999875 ~ -9.999999987499999992187499990234374984741e+3 (256-bit)
+case 19 id=gapl op=circle_circle input: c1=[0.0, 0.0] r1=100000000.0 c2=[199999999.0, 0.0] r2=100000000.0
+case 19 measured_from: evidence/gv_circle-O0.txt:16 (every measured value found in that line)
+case 19 class ref two_points
+case 19 count ref 2
+case 19 d [length]: ref 199999999.0 ~ 1.999999990000000000000000000000000000000e+8 (exact)
+case 19 h2 [area]: ref 99999999.75 ~ 9.999999975000000000000000000000000000000e+7 (exact)
+case 19 h [length]: ref 9999.9999875 ~ 9.999999987499999992187499990234374984741e+3 (256-bit)
+case 19 left_x [length]: ref 99999999.5 ~ 9.999999950000000000000000000000000000000e+7 (256-bit) | measured 99999999.5 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-6 -> WITHIN
+case 19 left_y [length]: ref 9999.9999875 ~ 9.999999987499999992187499990234374984741e+3 (256-bit) | measured 10000 | abs 1.25000e-5 | rel 1.25000e-9 | ulp 6871948 | tol length<=1.00000e-6 -> OUTSIDE
+case 19 right_x [length]: ref 99999999.5 ~ 9.999999950000000000000000000000000000000e+7 (256-bit)
+case 19 right_y [length]: ref -9999.9999875 ~ -9.999999987499999992187499990234374984741e+3 (256-bit)
+case 20 id=gapr op=circle_circle input: c1=[0.0, 0.0] r1=100000000.0 c2=[199999999.0, 0.0] r2=100000000.0
+case 20 measured_from: evidence/gv_circle-O0.txt:16 (every measured value found in that line)
+case 20 class ref two_points
+case 20 count ref 2
+case 20 d [length]: ref 199999999.0 ~ 1.999999990000000000000000000000000000000e+8 (exact)
+case 20 h2 [area]: ref 99999999.75 ~ 9.999999975000000000000000000000000000000e+7 (exact)
+case 20 h [length]: ref 9999.9999875 ~ 9.999999987499999992187499990234374984741e+3 (256-bit)
+case 20 left_x [length]: ref 99999999.5 ~ 9.999999950000000000000000000000000000000e+7 (256-bit)
+case 20 left_y [length]: ref 9999.9999875 ~ 9.999999987499999992187499990234374984741e+3 (256-bit)
+case 20 right_x [length]: ref 99999999.5 ~ 9.999999950000000000000000000000000000000e+7 (256-bit)
+case 20 right_y [length]: ref -9999.9999875 ~ -9.999999987499999992187499990234374984741e+3 (256-bit) | measured -10000 | abs 1.25000e-5 | rel 1.25000e-9 | ulp 6871948 | tol length<=1.00000e-6 -> OUTSIDE
+case 21 id=posc op=bulge_arc input: p1=[0.0, 0.0] p2=[1.0, 0.0] bulge=1.0
+case 21 measured_from: evidence/gv_base-O0.txt:31 (every measured value found in that line)
+case 21 class ref arc
+case 21 direction ref ccw
+case 21 chord [length]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (exact)
+case 21 sagitta [length]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 21 radius [length]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 21 center_x [length]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact) | measured 0.5 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=0 -> WITHIN
+case 21 center_y [length]: ref 0.0 ~ 0 (exact) | measured 0 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=0 -> WITHIN
+case 21 arc_mid_x [length]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 21 arc_mid_y [length]: ref -0.5 ~ -5.000000000000000000000000000000000000000e-1 (exact)
+case 22 id=posr op=bulge_arc input: p1=[0.0, 0.0] p2=[1.0, 0.0] bulge=1.0
+case 22 measured_from: evidence/gv_base-O0.txt:32 (every measured value found in that line)
+case 22 class ref arc
+case 22 direction ref ccw
+case 22 chord [length]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (exact)
+case 22 sagitta [length]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 22 radius [length]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact) | measured 0.5 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=0 -> WITHIN
+case 22 center_x [length]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 22 center_y [length]: ref 0.0 ~ 0 (exact)
+case 22 arc_mid_x [length]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 22 arc_mid_y [length]: ref -0.5 ~ -5.000000000000000000000000000000000000000e-1 (exact)
+case 23 id=posm op=bulge_arc input: p1=[0.0, 0.0] p2=[1.0, 0.0] bulge=1.0
+case 23 measured_from: evidence/gv_base-O0.txt:33 (every measured value found in that line)
+case 23 class ref arc
+case 23 direction ref ccw
+case 23 chord [length]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (exact)
+case 23 sagitta [length]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 23 radius [length]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 23 center_x [length]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 23 center_y [length]: ref 0.0 ~ 0 (exact)
+case 23 arc_mid_x [length]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact) | measured 0.5 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=0 -> WITHIN
+case 23 arc_mid_y [length]: ref -0.5 ~ -5.000000000000000000000000000000000000000e-1 (exact) | measured -0.5 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=0 -> WITHIN
+case 24 id=negm op=bulge_arc input: p1=[0.0, 0.0] p2=[1.0, 0.0] bulge=-1.0
+case 24 measured_from: evidence/gv_base-O0.txt:34 (every measured value found in that line)
+case 24 class ref arc
+case 24 direction ref cw
+case 24 chord [length]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (exact)
+case 24 sagitta [length]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 24 radius [length]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 24 center_x [length]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 24 center_y [length]: ref 0.0 ~ 0 (exact)
+case 24 arc_mid_x [length]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact) | measured 0.5 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=0 -> WITHIN
+case 24 arc_mid_y [length]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact) | measured 0.5 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=0 -> WITHIN
+case 25 id=flatc op=bulge_arc input: p1=[0.0, 0.0] p2=[1000.0, 0.0] bulge=1e-06
+case 25 measured_from: evidence/gv_base-O0.txt:36 (every measured value found in that line)
+case 25 class ref arc
+case 25 direction ref ccw
+case 25 chord [length]: ref 1000.0 ~ 1.000000000000000000000000000000000000000e+3 (exact)
+case 25 sagitta [length]: ref 0.0005 ~ 4.999999999999999773740559129431293428070e-4 (exact)
+case 25 radius [length]: ref 250000000.00025 ~ 2.500000000002500113129720435171228684863e+8 (exact)
+case 25 center_x [length]: ref 500.0 ~ 5.000000000000000000000000000000000000000e+2 (exact) | measured 500 | abs 0 | rel 0 | ulp 0 | tol ulp<=8 -> WITHIN
+case 25 center_y [length]: ref 249999999.99975002 ~ 2.499999999997500113129720435397488125734e+8 (exact) | measured 249999999.99975002 | abs 6.80684e-9 | rel 2.72274e-17 | ulp 0 | tol ulp<=8 -> WITHIN
+case 25 arc_mid_x [length]: ref 500.0 ~ 5.000000000000000000000000000000000000000e+2 (exact)
+case 25 arc_mid_y [length]: ref -0.0005 ~ -4.999999999999999773740559129431293428070e-4 (exact)
+case 26 id=flatr op=bulge_arc input: p1=[0.0, 0.0] p2=[1000.0, 0.0] bulge=1e-06
+case 26 measured_from: evidence/gv_base-O0.txt:37 (every measured value found in that line)
+case 26 class ref arc
+case 26 direction ref ccw
+case 26 chord [length]: ref 1000.0 ~ 1.000000000000000000000000000000000000000e+3 (exact)
+case 26 sagitta [length]: ref 0.0005 ~ 4.999999999999999773740559129431293428070e-4 (exact)
+case 26 radius [length]: ref 250000000.00025 ~ 2.500000000002500113129720435171228684863e+8 (exact) | measured 250000000.00025004 | abs 3.01719e-8 | rel 1.20687e-16 | ulp 1 | tol ulp<=8 -> WITHIN
+case 26 center_x [length]: ref 500.0 ~ 5.000000000000000000000000000000000000000e+2 (exact)
+case 26 center_y [length]: ref 249999999.99975002 ~ 2.499999999997500113129720435397488125734e+8 (exact)
+case 26 arc_mid_x [length]: ref 500.0 ~ 5.000000000000000000000000000000000000000e+2 (exact)
+case 26 arc_mid_y [length]: ref -0.0005 ~ -4.999999999999999773740559129431293428070e-4 (exact)
+case 27 id=flatm op=bulge_arc input: p1=[0.0, 0.0] p2=[1000.0, 0.0] bulge=1e-06
+case 27 measured_from: evidence/gv_base-O0.txt:38 (every measured value found in that line)
+case 27 class ref arc
+case 27 direction ref ccw
+case 27 chord [length]: ref 1000.0 ~ 1.000000000000000000000000000000000000000e+3 (exact)
+case 27 sagitta [length]: ref 0.0005 ~ 4.999999999999999773740559129431293428070e-4 (exact)
+case 27 radius [length]: ref 250000000.00025 ~ 2.500000000002500113129720435171228684863e+8 (exact)
+case 27 center_x [length]: ref 500.0 ~ 5.000000000000000000000000000000000000000e+2 (exact)
+case 27 center_y [length]: ref 249999999.99975002 ~ 2.499999999997500113129720435397488125734e+8 (exact)
+case 27 arc_mid_x [length]: ref 500.0 ~ 5.000000000000000000000000000000000000000e+2 (exact) | measured 500 | abs 0 | rel 0 | ulp 0 | tol ulp<=4 -> WITHIN
+case 27 arc_mid_y [length]: ref -0.0005 ~ -4.999999999999999773740559129431293428070e-4 (exact) | measured -0.00050000000000000001 | abs 3.30343e-20 | rel 6.60686e-17 | ulp 0 | tol ulp<=4 -> WITHIN
+case 28 id=n0 op=normalize_angle input: x=0.0
+case 28 measured_from: evidence/gv_arc-O0.txt:26 (every measured value found in that line)
+case 28 mod_2pi [angle]: ref 0.0 ~ 0 (exact) | measured 0 | abs 0 | rel 0 | ulp 0 | tol angle<=0, ulp<=0 -> WITHIN
+case 28 mod_double_2pi [angle]: ref 0.0 ~ 0 (exact)
+case 29 id=n1 op=normalize_angle input: x=1.0
+case 29 measured_from: evidence/gv_arc-O0.txt:28 (every measured value found in that line)
+case 29 mod_2pi [angle]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (256-bit) | measured 1 | abs 0 | rel 0 | ulp 0 | tol angle<=0, ulp<=0 -> WITHIN
+case 29 mod_double_2pi [angle]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (exact)
+case 30 id=nneg op=normalize_angle input: x=-1.0
+case 30 measured_from: evidence/gv_arc-O0.txt:29 (every measured value found in that line)
+case 30 mod_2pi [angle]: ref 5.283185307179586 ~ 5.283185307179586476925286766559005768394e+0 (256-bit) | measured 5.2831853071795862 | abs 2.44929e-16 | rel 4.63602e-17 | ulp 0 | tol angle<=1.00000e-14 -> WITHIN
+case 30 mod_double_2pi [angle]: ref 5.283185307179586 ~ 5.283185307179586231995926937088370323181e+0 (exact)
+case 31 id=n1e7 op=normalize_angle input: x=10000000.0
+case 31 measured_from: evidence/gv_arc-O0.txt:25 (every measured value found in that line)
+case 31 mod_2pi [angle]: ref 2.707543636322236 ~ 2.707543636322236036771969780928317758479e+0 (256-bit) | measured 2.7075436367120531 | abs 3.89817e-10 | rel 1.43974e-10 | ulp 877790 | tol angle<=1.00000e-14 -> OUTSIDE
+case 31 mod_double_2pi [angle]: ref 2.707543636712053 ~ 2.707543636712053114479203941300511360168e+0 (exact)
+case 32 id=n1e7d op=normalize_angle input: x=10000000.0
+case 32 measured_from: evidence/gv_arc-O0.txt:25 (every measured value found in that line)
+case 32 mod_2pi [angle]: ref 2.707543636322236 ~ 2.707543636322236036771969780928317758479e+0 (256-bit)
+case 32 mod_double_2pi [angle]: ref 2.707543636712053 ~ 2.707543636712053114479203941300511360168e+0 (exact) | measured 2.7075436367120531 | abs 0 | rel 0 | ulp 0 | tol ulp<=2 -> WITHIN
+case 33 id=mid op=segments_overlap input: p1=[0.0, 0.0] p2=[10.0, 0.0] p3=[4.0, 0.0] p4=[12.0, 0.0]
+case 33 collinear ref true
+case 33 overlap ref true
+case 33 dist3 [length]: ref 0.0 ~ 0 (exact)
+case 33 dist4 [length]: ref 0.0 ~ 0 (exact)
+case 33 t3 [ratio]: ref 0.4 ~ 4.000000000000000000000000000000000000000e-1 (exact)
+case 33 t4 [ratio]: ref 1.2 ~ 1.200000000000000000000000000000000000000e+0 (exact)
+case 33 overlap_length [length]: ref 6.0 ~ 6.000000000000000000000000000000000000000e+0 (exact)
+case 34 id=gap op=segments_overlap input: p1=[0.0, 0.0] p2=[10.0, 0.0] p3=[12.0, 0.0] p4=[20.0, 0.0]
+case 34 collinear ref true
+case 34 overlap ref false
+case 34 dist3 [length]: ref 0.0 ~ 0 (exact)
+case 34 dist4 [length]: ref 0.0 ~ 0 (exact)
+case 34 t3 [ratio]: ref 1.2 ~ 1.200000000000000000000000000000000000000e+0 (exact)
+case 34 t4 [ratio]: ref 2.0 ~ 2.000000000000000000000000000000000000000e+0 (exact)
+case 34 overlap_length [length]: ref 0.0 ~ 0 (exact)
+case 35 id=off op=segments_overlap input: p1=[0.0, 0.0] p2=[10.0, 0.0] p3=[0.0, 1.0] p4=[10.0, 1.0]
+case 35 collinear ref false
+case 35 overlap ref false
+case 35 dist3 [length]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (exact)
+case 35 dist4 [length]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (exact)
+case 35 t3 [ratio]: ref 0.0 ~ 0 (exact)
+case 35 t4 [ratio]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (exact)
+case 35 overlap_length [length]: ref 0.0 ~ 0 (exact)
+case 36 id=v0 op=offset_edges_miter input: points=[[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0]] distances=[0.1, 0.1, 0.1, 0.1]
+case 36 measured_from: evidence/gv_base-O0.txt:40 (every measured value found in that line)
+case 36 v0_x [length]: ref 0.1 ~ 1.000000000000000055511151231257827021182e-1 (256-bit) | measured 0.10000000000000001 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-9, ulp<=8 -> WITHIN
+case 36 v0_y [length]: ref 0.1 ~ 1.000000000000000055511151231257827021182e-1 (256-bit) | measured 0.099999999999999978 | abs 2.77556e-17 | rel 2.77556e-16 | ulp 2 | tol length<=1.00000e-9, ulp<=8 -> WITHIN
+case 36 v1_x [length]: ref 0.9 ~ 8.999999999999999944488848768742172978818e-1 (256-bit)
+case 36 v1_y [length]: ref 0.1 ~ 1.000000000000000055511151231257827021182e-1 (256-bit)
+case 36 v2_x [length]: ref 0.9 ~ 8.999999999999999944488848768742172978818e-1 (256-bit)
+case 36 v2_y [length]: ref 0.9 ~ 8.999999999999999944488848768742172978818e-1 (256-bit)
+case 36 v3_x [length]: ref 0.1 ~ 1.000000000000000055511151231257827021182e-1 (256-bit)
+case 36 v3_y [length]: ref 0.9 ~ 8.999999999999999944488848768742172978818e-1 (256-bit)
+case 37 id=v1 op=offset_edges_miter input: points=[[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0]] distances=[0.1, 0.1, 0.1, 0.1]
+case 37 measured_from: evidence/gv_base-O0.txt:41 (every measured value found in that line)
+case 37 v0_x [length]: ref 0.1 ~ 1.000000000000000055511151231257827021182e-1 (256-bit)
+case 37 v0_y [length]: ref 0.1 ~ 1.000000000000000055511151231257827021182e-1 (256-bit)
+case 37 v1_x [length]: ref 0.9 ~ 8.999999999999999944488848768742172978818e-1 (256-bit) | measured 0.90000000000000002 | abs 2.77556e-17 | rel 3.08395e-17 | ulp 0 | tol length<=1.00000e-9, ulp<=8 -> WITHIN
+case 37 v1_y [length]: ref 0.1 ~ 1.000000000000000055511151231257827021182e-1 (256-bit) | measured 0.10000000000000001 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-9, ulp<=8 -> WITHIN
+case 37 v2_x [length]: ref 0.9 ~ 8.999999999999999944488848768742172978818e-1 (256-bit)
+case 37 v2_y [length]: ref 0.9 ~ 8.999999999999999944488848768742172978818e-1 (256-bit)
+case 37 v3_x [length]: ref 0.1 ~ 1.000000000000000055511151231257827021182e-1 (256-bit)
+case 37 v3_y [length]: ref 0.9 ~ 8.999999999999999944488848768742172978818e-1 (256-bit)
+case 38 id=v2 op=offset_edges_miter input: points=[[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0]] distances=[0.1, 0.1, 0.1, 0.1]
+case 38 measured_from: evidence/gv_base-O0.txt:42 (every measured value found in that line)
+case 38 v0_x [length]: ref 0.1 ~ 1.000000000000000055511151231257827021182e-1 (256-bit)
+case 38 v0_y [length]: ref 0.1 ~ 1.000000000000000055511151231257827021182e-1 (256-bit)
+case 38 v1_x [length]: ref 0.9 ~ 8.999999999999999944488848768742172978818e-1 (256-bit)
+case 38 v1_y [length]: ref 0.1 ~ 1.000000000000000055511151231257827021182e-1 (256-bit)
+case 38 v2_x [length]: ref 0.9 ~ 8.999999999999999944488848768742172978818e-1 (256-bit) | measured 0.90000000000000002 | abs 2.77556e-17 | rel 3.08395e-17 | ulp 0 | tol length<=1.00000e-9, ulp<=8 -> WITHIN
+case 38 v2_y [length]: ref 0.9 ~ 8.999999999999999944488848768742172978818e-1 (256-bit) | measured 0.90000000000000002 | abs 2.77556e-17 | rel 3.08395e-17 | ulp 0 | tol length<=1.00000e-9, ulp<=8 -> WITHIN
+case 38 v3_x [length]: ref 0.1 ~ 1.000000000000000055511151231257827021182e-1 (256-bit)
+case 38 v3_y [length]: ref 0.9 ~ 8.999999999999999944488848768742172978818e-1 (256-bit)
+case 39 id=v3 op=offset_edges_miter input: points=[[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0]] distances=[0.1, 0.1, 0.1, 0.1]
+case 39 measured_from: evidence/gv_base-O0.txt:43 (every measured value found in that line)
+case 39 v0_x [length]: ref 0.1 ~ 1.000000000000000055511151231257827021182e-1 (256-bit)
+case 39 v0_y [length]: ref 0.1 ~ 1.000000000000000055511151231257827021182e-1 (256-bit)
+case 39 v1_x [length]: ref 0.9 ~ 8.999999999999999944488848768742172978818e-1 (256-bit)
+case 39 v1_y [length]: ref 0.1 ~ 1.000000000000000055511151231257827021182e-1 (256-bit)
+case 39 v2_x [length]: ref 0.9 ~ 8.999999999999999944488848768742172978818e-1 (256-bit)
+case 39 v2_y [length]: ref 0.9 ~ 8.999999999999999944488848768742172978818e-1 (256-bit)
+case 39 v3_x [length]: ref 0.1 ~ 1.000000000000000055511151231257827021182e-1 (256-bit) | measured 0.099999999999999978 | abs 2.77556e-17 | rel 2.77556e-16 | ulp 2 | tol length<=1.00000e-9, ulp<=8 -> WITHIN
+case 39 v3_y [length]: ref 0.9 ~ 8.999999999999999944488848768742172978818e-1 (256-bit) | measured 0.90000000000000002 | abs 2.77556e-17 | rel 3.08395e-17 | ulp 0 | tol length<=1.00000e-9, ulp<=8 -> WITHIN
+result: 39 case(s); 43 WITHIN, 5 OUTSIDE, 2 MATCH, 1 MISMATCH
+--- end ---
