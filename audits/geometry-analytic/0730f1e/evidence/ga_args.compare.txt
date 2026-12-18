@@ -1,2 +1,0 @@
-compare: ga_args-O0.txt vs ga_args-O2.txt (header excluded)
-result: IDENTICAL

@@ -1,2 +1,0 @@
-compare: gv_arc-O0.txt vs gv_arc-O2.txt (header excluded)
-result: IDENTICAL

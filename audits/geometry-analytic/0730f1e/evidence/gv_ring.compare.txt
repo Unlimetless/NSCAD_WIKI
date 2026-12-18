@@ -1,2 +1,0 @@
-compare: gv_ring-O0.txt vs gv_ring-O2.txt (header excluded)
-result: IDENTICAL

@@ -1,2 +1,0 @@
-compare: ga_meas-O0.txt vs ga_meas-O2.txt (header excluded)
-result: IDENTICAL

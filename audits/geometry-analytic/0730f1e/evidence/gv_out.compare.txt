@@ -1,2 +1,0 @@
-compare: gv_out-O0.txt vs gv_out-O2.txt (header excluded)
-result: IDENTICAL
