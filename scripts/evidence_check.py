@@ -30,6 +30,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import json
 import re
 import shutil
 import subprocess
@@ -517,6 +518,45 @@ def oracle_sets(ctx: Ctx) -> list[str]:
     return sorted(p.name[:-len(".ref.txt")] for p in ev.glob("*.ref.txt"))
 
 
+FROM_RE_ORACLE = re.compile(r"^evidence/([A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*):([0-9]+)$")
+
+
+def copy_measured_from(spec: Path, ev: Path, tmp: Path) -> None:
+    """Copy every file a spec cites in measured_from from ev into tmp, same relative path.
+
+    ref_oracle.py resolves "evidence/<rel>:<line>" as <evidence dir>/<rel> and rejects any
+    <rel> with a ".." component (FROM_RE). measured_from is a per-case field; a top-level
+    field, if present, is handled the same way.
+    """
+    try:
+        data = json.loads(spec.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return
+    refs: list[str] = []
+    if isinstance(data, dict):
+        if isinstance(data.get("measured_from"), str):
+            refs.append(data["measured_from"])
+        cases = data.get("cases")
+        if isinstance(cases, list):
+            for c in cases:
+                if isinstance(c, dict) and isinstance(c.get("measured_from"), str):
+                    refs.append(c["measured_from"])
+    ev_res = ev.resolve()
+    tmp_res = tmp.resolve()
+    for ref in refs:
+        m = FROM_RE_ORACLE.match(ref)
+        if not m or ".." in m.group(1).split("/"):
+            continue
+        rel = m.group(1)
+        src = (ev / rel).resolve()
+        dst = (tmp / rel).resolve()
+        if ev_res not in src.parents or tmp_res not in dst.parents:
+            continue
+        if src.is_file() and not dst.exists():
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(src, dst)
+
+
 def rerun_oracle_problems(ctx: Ctx, timeout: float = 600.0) -> list[str]:
     """Authenticity: re-run ref_oracle.py on evidence/src/<name>.ref.json; the .ref.txt
     must match byte for byte. Also checks that the saved spec equals the copy."""
@@ -530,6 +570,7 @@ def rerun_oracle_problems(ctx: Ctx, timeout: float = 600.0) -> list[str]:
             continue
         tmp = Path(tempfile.mkdtemp(prefix="nscad-evoracle-", dir="/tmp"))
         try:
+            copy_measured_from(spec, ev, tmp)
             cmd = [sys.executable, str(script), "--spec", str(spec), "--evidence-dir", str(tmp),
                    "--name", name, "--root", str(ctx.root)]
             try:

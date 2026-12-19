@@ -930,6 +930,31 @@ GATES = {
 }
 
 
+CLEAN_GUARD_PHASES = ("post-p1", "post-p2", "post-p3", "post-p4", "post-p5")
+CLEAN_GUARD_PATHS = ("scripts/", "packs/", "AGENTS.md")
+CLEAN_GUARD_NAME = "scripts/, packs/ and AGENTS.md are clean in git"
+
+
+def clean_repo_guard(rep: Report) -> None:
+    """Fail when scripts/, packs/ or AGENTS.md differ from git HEAD. Skipped when ROOT_DIR is not a git repo."""
+    if not (ROOT_DIR / ".git").exists():
+        rep.add(CLEAN_GUARD_NAME, True, "not a git repository, guard skipped")
+        return
+    try:
+        proc = subprocess.run(["git", "status", "--porcelain", "--", *CLEAN_GUARD_PATHS], cwd=str(ROOT_DIR),
+                              stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, errors="replace",
+                              timeout=60)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        rep.add(CLEAN_GUARD_NAME, False, f"git status failed: {exc}")
+        return
+    if proc.returncode != 0:
+        rep.add(CLEAN_GUARD_NAME, False, f"git status failed (exit {proc.returncode}): {proc.stderr.strip()}")
+        return
+    dirty = [ln[3:].strip() if len(ln) > 3 else ln.strip() for ln in proc.stdout.splitlines() if ln.strip()]
+    rep.add(CLEAN_GUARD_NAME, not dirty,
+            "clean" if not dirty else "changed or untracked: " + summarize(dirty, 40))
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="NSCAD Phase 1 -> 5 mechanical phase gate.")
     parser.add_argument("phase", choices=PHASES, help="Gate to run")
@@ -983,6 +1008,8 @@ def main() -> int:
         return 2
 
     rep = Report(args.phase, args.unit_id)
+    if args.phase in CLEAN_GUARD_PHASES:
+        clean_repo_guard(rep)
     GATES[args.phase](rep, args)
 
     if getattr(rep, "skipped", False) and not args.json:
