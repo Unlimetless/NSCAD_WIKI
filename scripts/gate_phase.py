@@ -62,7 +62,7 @@ ACTIONS_DIR = ROOT_DIR / "actions"
 
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,25}$")
 BT = chr(96)
-PHASES = ("pre-p1", "post-p1", "post-p2", "post-p3", "pre-p4", "post-p4", "post-p5")
+PHASES = ("pre-p1", "post-p1-pass", "post-p1", "post-p2", "post-p3", "pre-p4", "post-p4", "post-p5")
 BATCH_PHASES = ("post-p3", "pre-p4", "post-p4")
 
 NSCAD_REF_RE = re.compile(
@@ -411,6 +411,8 @@ def gate_post_p1(rep: Report, a: argparse.Namespace) -> None:
         rep.add("internal.md claim blocks carry valid evidence tags", not probs,
                 summarize(probs, 40) if probs else f"{claims} claim block(s) ok")
     check_rerun(rep, ctx, sets)
+    if staged_audit(adir):
+        staged_post_p1(rep, adir, a.unit_id)
 
 
 def audit_ctx(adir: Path, unit_id: str) -> evc.Ctx:
@@ -437,6 +439,10 @@ def check_rerun(rep: Report, ctx: evc.Ctx, sets: list[evc.EvSet]) -> None:
     red_probs = evc.rerun_red_problems(ctx, reds)
     rep.add("run_red_test.py re-run reproduces every red-test result table and verdict", not red_probs,
             summarize(red_probs, 40) if red_probs else f"{len(reds)} red-test set(s) identical")
+    oracles = evc.oracle_sets(ctx)
+    oprobs = evc.rerun_oracle_problems(ctx)
+    rep.add("ref_oracle.py re-run reproduces every .ref.txt evidence file", not oprobs,
+            summarize(oprobs, 40) if oprobs else f"{len(oracles)} oracle file(s) byte-identical")
 
 
 def gate_post_p2(rep: Report, a: argparse.Namespace) -> None:
@@ -482,6 +488,8 @@ def gate_post_p2(rep: Report, a: argparse.Namespace) -> None:
         rep.add("verifier probe drivers differ from the internal auditor's", not probs,
                 summarize(probs, 40) if probs else "no shared driver sha256")
     check_rerun(rep, ctx, sets)
+    if staged_audit(adir):
+        staged_post_p2(rep, adir)
 
 
 def gate_post_p3(rep: Report, a: argparse.Namespace) -> None:
@@ -655,8 +663,264 @@ def gate_post_p5(rep: Report, a: argparse.Namespace) -> None:
     rep.add("git diff --check", rc == 0, "clean" if rc == 0 else summarize(out.strip().splitlines()))
 
 
+# ---------------------------------------------------------------------------
+# Staged internal audit: post-p1-pass and the staged checks of post-p1 / post-p2
+# ---------------------------------------------------------------------------
+
+STAGE_PASS = "post-p1-pass"
+LIST_OF_PASS = {"oracle-math": "ORACLE", "siblings": "SIBLINGS", "helpers": "HELPER", "lessons": "LESSONS",
+                "existing-tests": "TESTS", "caller-impact": "CALLER"}
+CELL_ROW_RE = re.compile(r"(?<![A-Za-z0-9_.])(F[0-9]+(?:\.[A-Za-z0-9_]+)?\.C[0-9]+)(?![A-Za-z0-9_])")
+ARG_C1213_RE = re.compile(r"^F[0-9]+\.[A-Za-z0-9_]+\.C1[23]$")
+NAJ_REASON_RE = re.compile(r"NA_JUSTIFIED\s*\(([^)]*\S[^)]*)\)")
+
+
+def _tsv(path: Path) -> list[dict[str, str]]:
+    lines = path.read_text(encoding="utf-8").splitlines()
+    head = lines[0].split("\t")
+    return [dict(zip(head, ln.split("\t"))) for ln in lines[1:] if ln.strip()]
+
+
+def _stage_mod():
+    import audit_stage  # noqa: E402
+    return audit_stage
+
+
+def _row_has_tag(line: str) -> bool:
+    return bool(re.search(r"EV:(MEASURED|SOURCE|REFERENCE|PROPERTY|CELL)\b", line))
+
+
+def probe_batch_problems(adir: Path, k: int) -> list[str]:
+    probs: list[str] = []
+    tables = adir / "tables"
+    batches = _tsv(tables / "batches.tsv")
+    cells = _tsv(tables / "cells.tsv")
+    brow = [b for b in batches if b["batch"] == str(k)]
+    if not brow:
+        return [f"batch {k} is not in tables/batches.tsv"]
+    fids = set(brow[0]["function_ids"].split(","))
+    want = {c["cell_id"]: c["status"] for c in cells if c["cell_id"].split(".")[0] in fids}
+    path = adir / "passes" / "probe-matrix" / f"b{k}" / "cells.md"
+    if not path.is_file():
+        return [f"{path.relative_to(adir).as_posix()} missing"]
+    label = path.relative_to(adir).as_posix()
+    seen: dict[str, int] = {}
+    for lno, ln in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
+        s = ln.strip()
+        if not s.startswith("|"):
+            continue
+        ids = CELL_ROW_RE.findall(s)
+        if not ids:
+            continue
+        cid = ids[0]
+        where = f"{label}:{lno}"
+        if ARG_C1213_RE.match(cid):
+            probs.append(f"{where}: {cid}: classes 12 and 13 exist only in the function table (F<nn>.C12 / F<nn>.C13)")
+            continue
+        seen[cid] = seen.get(cid, 0) + 1
+        if cid not in want:
+            probs.append(f"{where}: {cid} is not a cell of batch {k}")
+            continue
+        status = want[cid]
+        is_naj = "NA_JUSTIFIED" in s
+        if status == "NA_SCRIPT":
+            if "NA_SCRIPT" not in s or is_naj:
+                probs.append(f"{where}: {cid} is NA_SCRIPT in cells.tsv and must be reported as NA_SCRIPT")
+            row_state = "NA_SCRIPT"
+        else:
+            if "NA_SCRIPT" in s:
+                probs.append(f"{where}: {cid} is ACTIVE in cells.tsv but reported NA_SCRIPT")
+            if is_naj:
+                row_state = "NA_JUSTIFIED"
+                if not NAJ_REASON_RE.search(s):
+                    probs.append(f"{where}: {cid}: NA_JUSTIFIED needs a reason in parentheses")
+                if not re.search(r"EV:SOURCE\s+nscad/", s):
+                    probs.append(f"{where}: {cid}: NA_JUSTIFIED needs EV:SOURCE nscad/...")
+            else:
+                row_state = "ACTIVE"
+                if "EV:CELL" not in s and not re.search(r"EV:SOURCE\s+nscad/", s):
+                    probs.append(f"{where}: {cid}: ACTIVE cell needs EV:CELL or a justified source")
+        probs.extend(f"{where}: {p}" if not p.startswith(where) else p
+                     for p in evc.contract_row_problems(s, label, lno))
+        m = re.search(r"CONTRACT=([A-Za-z_]+)", s)
+        if m and m.group(1) == "NA" and row_state == "ACTIVE":
+            if not any("CONTRACT=NA" in p for p in probs[-3:]):
+                probs.append(f"{where}: {cid}: CONTRACT=NA is not allowed on a measured ACTIVE cell")
+    for cid in sorted(want):
+        n = seen.get(cid, 0)
+        if n == 0:
+            probs.append(f"{label}: {cid} is missing")
+        elif n > 1:
+            probs.append(f"{label}: {cid} appears {n} times")
+    return probs
+
+
+def list_pass_problems(adir: Path, pid: str) -> list[str]:
+    kind = LIST_OF_PASS[pid]
+    rows = [r for r in _tsv(adir / "tables" / "lists.tsv") if r["list"] == kind]
+    path = adir / "passes" / pid / "report.md"
+    if not path.is_file():
+        return [f"passes/{pid}/report.md missing"]
+    lines = path.read_text(encoding="utf-8").splitlines()
+    probs: list[str] = []
+    for r in rows:
+        keys = {r["id"], r["ref"]} - {""}
+        hits = [ln for ln in lines if any(re.search(r"(?<![A-Za-z0-9_./-])" + re.escape(key) + r"(?![A-Za-z0-9_/-])", ln)
+                                          for key in keys)]
+        if not hits:
+            probs.append(f"passes/{pid}/report.md: no answer line for {kind} {r['id']} {r['ref']}")
+        elif not any(_row_has_tag(ln) for ln in hits):
+            probs.append(f"passes/{pid}/report.md: answer for {kind} {r['id']} {r['ref']} has no evidence tag")
+    if pid == "oracle-math":
+        for r in rows:
+            keys = {r["id"], r["ref"]}
+            hits = [ln for ln in lines if any(key in ln for key in keys)]
+            if hits and not any("EV:REFERENCE" in ln for ln in hits):
+                probs.append(f"passes/{pid}/report.md: {r['id']} needs EV:REFERENCE to a ref_oracle output "
+                             "or a closed form recorded as EV:REFERENCE")
+    if pid == "caller-impact":
+        for lno, ln in enumerate(lines, start=1):
+            if re.search(r"\bFINDING F-[0-9]+\b", ln) and "EV:CELL" not in ln:
+                probs.append(f"passes/{pid}/report.md:{lno}: finding needs EV:CELL through a real caller")
+    return probs
+
+
+def copy_sweep_problems(adir: Path) -> list[str]:
+    d = adir / "passes" / "copy-sweep"
+    probs: list[str] = []
+    sw, pats = d / "sweep.tsv", d / "patterns.txt"
+    if not sw.is_file() or not pats.is_file():
+        return ["passes/copy-sweep/sweep.tsv or patterns.txt missing (run audit_stage.py --sweep)"]
+    st = _stage_mod()
+    want = st.sweep_text(ROOT_DIR, pats.read_text(encoding="utf-8"))
+    if sw.read_text(encoding="utf-8") != want:
+        probs.append("passes/copy-sweep/sweep.tsv differs from a fresh audit_stage.py --sweep run")
+    rep = d / "report.md"
+    if not rep.is_file():
+        return probs + ["passes/copy-sweep/report.md missing"]
+    lines = rep.read_text(encoding="utf-8").splitlines()
+    for r in _tsv(sw):
+        name = r["function"]
+        hits = [ln for ln in lines if name in ln]
+        if not hits:
+            probs.append(f"passes/copy-sweep/report.md: no answer line for candidate {name}")
+        elif not any(_row_has_tag(ln) for ln in hits):
+            probs.append(f"passes/copy-sweep/report.md: answer for {name} has no evidence tag")
+    return probs
+
+
+def pass_result(adir: Path, pid: str, batch: int | None) -> tuple[str, list[str]]:
+    """Returns (PASS | FAIL | SKIP, problems)."""
+    man = adir / "tables" / "passes" / f"{pid}.json"
+    if man.is_file():
+        m = load_json(man)
+        if m.get("empty") and m.get("skip_if_empty"):
+            return "SKIP", []
+    if pid == "probe-matrix":
+        if batch is None:
+            return "FAIL", ["--batch K is required for probe-matrix"]
+        probs = probe_batch_problems(adir, batch)
+        if batch > 1:
+            prev = probe_batch_problems(adir, batch - 1)
+            if prev:
+                probs.append(f"previous batch {batch - 1} has not passed: " + summarize(prev, 3))
+    elif pid == "copy-sweep":
+        probs = copy_sweep_problems(adir)
+    elif pid in LIST_OF_PASS:
+        probs = list_pass_problems(adir, pid)
+    else:
+        return "FAIL", [f"unknown pass {pid!r}"]
+    return ("FAIL" if probs else "PASS"), probs
+
+
+def gate_post_p1_pass(rep: Report, a: argparse.Namespace) -> None:
+    adir = resolve_arg_path(a.audit_dir) if a.audit_dir else Path("/tmp/nscad-audit") / a.unit_id
+    if not rep.add("audit dir exists", adir.is_dir(), str(adir)):
+        return
+    pid = a.pass_id
+    if not rep.add("pass tables exist", (adir / "tables" / "cells.tsv").is_file(),
+                   "tables/cells.tsv (run scripts/audit_stage.py --tables)"):
+        return
+    state, probs = pass_result(adir, pid, a.batch)
+    if state == "SKIP":
+        rep.add(f"pass {pid}: SKIP (input manifest is empty)", True, "SKIP")
+        rep.skipped = True
+        return
+    rep.add(f"pass {pid}" + (f" batch {a.batch}" if a.batch is not None else ""), not probs,
+            summarize(probs, 40) if probs else "ok")
+    if (adir / "evidence").is_dir():
+        ctx = audit_ctx(adir, a.unit_id)
+        sets, _ = evc.evidence_sets(ctx)
+        check_rerun(rep, ctx, sets)
+
+
+def staged_audit(adir: Path) -> bool:
+    return (adir / "tables" / "passes").is_dir()
+
+
+def staged_post_p1(rep: Report, adir: Path, unit: str) -> None:
+    passes = load_json(ROOT_DIR / "packs" / "nscad" / "passes.json")
+    bad: list[str] = []
+    states: list[str] = []
+    for p in passes:
+        pid = str(p["id"])
+        if pid == "probe-matrix":
+            try:
+                batches = _tsv(adir / "tables" / "batches.tsv")
+            except OSError:
+                batches = []
+            for b in batches or [{"batch": "1"}]:
+                st, pr = pass_result(adir, pid, int(b["batch"]))
+                states.append(f"{pid}/b{b['batch']}={st}")
+                if st == "FAIL":
+                    bad.append(f"{pid} batch {b['batch']}: " + summarize(pr, 3))
+            continue
+        st, pr = pass_result(adir, pid, None)
+        states.append(f"{pid}={st}")
+        if st == "FAIL":
+            bad.append(f"{pid}: " + summarize(pr, 3))
+    rep.add("every pass in packs/nscad/passes.json is PASS or SKIP", not bad,
+            summarize(bad, 10) if bad else ", ".join(states))
+    try:
+        want = _stage_mod().merge_outputs(ROOT_DIR, unit, adir)
+    except Exception as exc:  # missing tables
+        want = {}
+        rep.add("merge output can be recomputed", False, str(exc))
+    for name in ("internal.md", "reproduce.md"):
+        f = adir / name
+        ok = name in want and f.is_file() and f.read_text(encoding="utf-8") == want[name]
+        rep.add(f"{name} equals the audit_stage.py --merge output byte for byte", ok,
+                "ok" if ok else f"{name} missing or edited by hand")
+    rep.add("na-justified.md exists", (adir / "na-justified.md").is_file(), "na-justified.md")
+    if "na-justified.md" in want and (adir / "na-justified.md").is_file():
+        ok = (adir / "na-justified.md").read_text(encoding="utf-8") == want["na-justified.md"]
+        rep.add("na-justified.md equals the audit_stage.py --merge output byte for byte", ok, "ok" if ok else "edited")
+
+
+def na_justified_ids(adir: Path) -> list[str]:
+    f = adir / "na-justified.md"
+    if not f.is_file():
+        return []
+    ids: list[str] = []
+    for ln in f.read_text(encoding="utf-8").splitlines():
+        if ln.strip().startswith("|"):
+            ids += CELL_ROW_RE.findall(ln)[:1]
+    return ids
+
+
+def staged_post_p2(rep: Report, adir: Path) -> None:
+    ids = na_justified_ids(adir)
+    v = adir / "verify.md"
+    lines = v.read_text(encoding="utf-8").splitlines() if v.is_file() else []
+    missing = [cid for cid in ids
+               if not any(ln.strip().startswith("|") and cid in CELL_ROW_RE.findall(ln) for ln in lines)]
+    rep.add("every NA_JUSTIFIED cell in na-justified.md has a row in verify.md", not missing,
+            ("missing: " + ", ".join(missing)) if missing else f"{len(ids)} NA_JUSTIFIED cell(s) reviewed")
+
+
 GATES = {
     "pre-p1": gate_pre_p1,
+    "post-p1-pass": gate_post_p1_pass,
     "post-p1": gate_post_p1,
     "post-p2": gate_post_p2,
     "post-p3": gate_post_p3,
@@ -679,15 +943,39 @@ def main() -> int:
                              "no --plan-dir checks an archived plan, otherwise the latest <plan-dir>/plan-vN.md")
     parser.add_argument("--skip-build", action="store_true", help="post-p4: skip the fresh Release build and ctest")
     parser.add_argument("--json", action="store_true", help="Print JSON output")
+    parser.add_argument("--pass", dest="pass_id", metavar="ID", help="post-p1-pass: pass id from packs/nscad/passes.json")
+    parser.add_argument("--root", metavar="DIR", help="Repository root (default: parent of scripts/)")
     args = parser.parse_args()
+    if args.root:
+        global ROOT_DIR, NSCAD_DIR, INDEX_JSON, UNITS_JSON, BACKLOG_MD, LESSONS_MD, ACTIONS_DIR
+        ROOT_DIR = Path(args.root).resolve()
+        NSCAD_DIR = ROOT_DIR / "nscad"
+        INDEX_JSON = ROOT_DIR / "wiki" / "_generated" / "codebase_index.json"
+        UNITS_JSON = ROOT_DIR / "audits" / "units.json"
+        BACKLOG_MD = ROOT_DIR / "actions" / "backlog.md"
+        LESSONS_MD = ROOT_DIR / "lessons.md"
+        ACTIONS_DIR = ROOT_DIR / "actions"
 
     if not ID_RE.match(args.unit_id):
         print(f"Error: invalid unit id {args.unit_id!r} (must match {ID_RE.pattern})", file=sys.stderr)
         return 2
+    if args.phase == STAGE_PASS:
+        if not args.pass_id:
+            print("Error: --pass <id> is required for post-p1-pass", file=sys.stderr)
+            return 2
+        if args.pass_id == "probe-matrix" and args.batch is None:
+            print("Error: --batch K is required for post-p1-pass --pass probe-matrix", file=sys.stderr)
+            return 2
+        if args.pass_id != "probe-matrix" and args.batch is not None:
+            print("Error: --batch is only valid with --pass probe-matrix for post-p1-pass", file=sys.stderr)
+            return 2
+    elif args.pass_id:
+        print("Error: --pass is only valid with post-p1-pass", file=sys.stderr)
+        return 2
     if args.phase in BATCH_PHASES and args.batch is None:
         print(f"Error: --batch N is required for {args.phase}", file=sys.stderr)
         return 2
-    if args.phase not in BATCH_PHASES and args.batch is not None:
+    if args.phase not in BATCH_PHASES and args.phase != STAGE_PASS and args.batch is not None:
         print("Error: --batch is only valid with post-p3, pre-p4 and post-p4", file=sys.stderr)
         return 2
     if args.batch is not None and args.batch < 1:
@@ -697,6 +985,11 @@ def main() -> int:
     rep = Report(args.phase, args.unit_id)
     GATES[args.phase](rep, args)
 
+    if getattr(rep, "skipped", False) and not args.json:
+        print(f"NSCAD gate {rep.phase} for unit '{rep.unit}' --pass {args.pass_id}")
+        print("  [SKIP] input manifest is empty")
+        print("GATE SKIPPED.")
+        return 0
     if args.json:
         print(json.dumps({"phase": rep.phase, "unit": rep.unit, "passed": rep.passed, "checks": rep.checks},
                          indent=2, ensure_ascii=True))

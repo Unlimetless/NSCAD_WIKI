@@ -1,0 +1,12 @@
+{
+  "pack": "nscad",
+  "paths": {
+    "units": "audits/units.json",
+    "passes": "packs/nscad/passes.json",
+    "classes": "packs/nscad/classes.json",
+    "index": "wiki/_generated/codebase_index.json",
+    "lessons": "lessons.md",
+    "helpers_dir": "nscad/src/internal"
+  },
+  "audit_dir_template": "/tmp/nscad-audit/<topic>"
+}

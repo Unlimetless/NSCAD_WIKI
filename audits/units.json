@@ -67,13 +67,81 @@
       ]
     },
     {
-      "id": "geometry-analytic",
-      "archive_dir": "audits/geometry-analytic",
+      "id": "ga-distance-intersect",
+      "archive_dir": "audits/ga-distance-intersect",
       "card": "wiki/sources/mod-geometry.md",
       "status": "PENDING",
-      "focus": "Analytic 2D intersections, distances, projections, and bulge arc tessellation.",
+      "focus": "Point finiteness gate, distances, closest point, line and segment intersection, segment overlap.",
       "files": [
         "nscad/src/geometry/Geometry.cpp"
+      ],
+      "functions": [
+        "nscad::kernel::(anon)::finite_pt",
+        "nscad::kernel::distance",
+        "nscad::kernel::closest_point_on_segment",
+        "nscad::kernel::distance_to_segment",
+        "nscad::kernel::intersect_lines",
+        "nscad::kernel::intersect_segments",
+        "nscad::kernel::segments_overlap"
+      ]
+    },
+    {
+      "id": "ga-angle-clip-offset",
+      "archive_dir": "audits/ga-angle-clip-offset",
+      "card": "wiki/sources/mod-geometry.md",
+      "status": "PENDING",
+      "focus": "Signed area, angle, angle normalization, line clipping to a box, segment extension, variable polygon offset.",
+      "files": [
+        "nscad/src/geometry/Geometry.cpp"
+      ],
+      "functions": [
+        "nscad::kernel::signed_area",
+        "nscad::kernel::angle",
+        "nscad::kernel::normalize_angle",
+        "nscad::kernel::clip_line_to_box",
+        "nscad::kernel::extend_segment",
+        "nscad::kernel::offset_polygon_variable"
+      ]
+    },
+    {
+      "id": "ga-bulge-arc",
+      "archive_dir": "audits/ga-bulge-arc",
+      "card": "wiki/sources/mod-geometry.md",
+      "status": "PENDING",
+      "focus": "Bulge classification, bulge arc construction, bulge midpoint, length and area.",
+      "files": [
+        "nscad/src/geometry/Geometry.cpp"
+      ],
+      "functions": [
+        "nscad::kernel::bulge_kind",
+        "nscad::kernel::is_arc_bulge",
+        "nscad::kernel::bulge_arc",
+        "nscad::kernel::bulge_to_arc",
+        "nscad::kernel::bulge_midpoint",
+        "nscad::kernel::bulge_segment_length",
+        "nscad::kernel::bulge_segment_area",
+        "nscad::kernel::bulge_ring_signed_area"
+      ]
+    },
+    {
+      "id": "ga-tessellate-curves",
+      "archive_dir": "audits/ga-tessellate-curves",
+      "card": "wiki/sources/mod-geometry.md",
+      "status": "PENDING",
+      "focus": "Chord frame, bulge and polyline tessellation, arc segment bounds, angle on arc, line-circle, circle-circle and line-arc intersection.",
+      "files": [
+        "nscad/src/geometry/Geometry.cpp"
+      ],
+      "functions": [
+        "nscad::kernel::(anon)::ChordFrame::at",
+        "nscad::kernel::(anon)::chord_frame",
+        "nscad::kernel::tessellate_polyline",
+        "nscad::kernel::arc_segment_bounds",
+        "nscad::kernel::tessellate_bulge",
+        "nscad::kernel::is_angle_on_arc",
+        "nscad::kernel::intersect_line_circle",
+        "nscad::kernel::intersect_circle_circle",
+        "nscad::kernel::intersect_line_arc"
       ]
     },
     {

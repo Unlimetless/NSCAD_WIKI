@@ -211,7 +211,7 @@ def compute_batches(root: Path, unit_id: str) -> tuple[list[list[str]], int]:
     backlog_path = root / "actions" / "backlog.md"
     if not backlog_path.is_file():
         raise Refused(f"{backlog_path} not found")
-    rows = lib.unit_rows(lib.Backlog(lib.read_text(backlog_path)), archive_dir, unit_files)
+    rows = lib.unit_rows_for(lib.Backlog(lib.read_text(backlog_path)), unit, units, root)
     approved = [it for it in rows if it.status == "APPROVED"]
     remaining = len(approved)
     if not approved:
@@ -302,6 +302,9 @@ def main() -> int:
         batches, remaining = compute_batches(root, a.unit)
     except Refused as exc:
         print(f"REFUSED: {exc}", file=sys.stderr)
+        return 1
+    except lib.UnitScopeError as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
         return 1
     except (ValueError, OSError, json.JSONDecodeError) as exc:
         print(f"Error: {exc}", file=sys.stderr)

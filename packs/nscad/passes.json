@@ -1,0 +1,66 @@
+[
+  {
+    "id": "probe-matrix",
+    "wave": 1,
+    "template": "nscad-pass-probe-matrix",
+    "batched": true,
+    "gate_cmd": "python3 scripts/gate_phase.py post-p1-pass <topic> --pass probe-matrix --batch <K>",
+    "skip_if_empty": false
+  },
+  {
+    "id": "oracle-math",
+    "wave": 1,
+    "template": "nscad-pass-oracle-math",
+    "batched": false,
+    "gate_cmd": "python3 scripts/gate_phase.py post-p1-pass <topic> --pass oracle-math",
+    "skip_if_empty": true
+  },
+  {
+    "id": "siblings",
+    "wave": 1,
+    "template": "nscad-pass-siblings",
+    "batched": false,
+    "gate_cmd": "python3 scripts/gate_phase.py post-p1-pass <topic> --pass siblings",
+    "skip_if_empty": true
+  },
+  {
+    "id": "helpers",
+    "wave": 1,
+    "template": "nscad-pass-helpers",
+    "batched": false,
+    "gate_cmd": "python3 scripts/gate_phase.py post-p1-pass <topic> --pass helpers",
+    "skip_if_empty": true
+  },
+  {
+    "id": "lessons",
+    "wave": 1,
+    "template": "nscad-pass-lessons",
+    "batched": false,
+    "gate_cmd": "python3 scripts/gate_phase.py post-p1-pass <topic> --pass lessons",
+    "skip_if_empty": true
+  },
+  {
+    "id": "copy-sweep",
+    "wave": 2,
+    "template": "nscad-pass-copy-sweep",
+    "batched": false,
+    "gate_cmd": "python3 scripts/gate_phase.py post-p1-pass <topic> --pass copy-sweep",
+    "skip_if_empty": true
+  },
+  {
+    "id": "caller-impact",
+    "wave": 2,
+    "template": "nscad-pass-caller-impact",
+    "batched": false,
+    "gate_cmd": "python3 scripts/gate_phase.py post-p1-pass <topic> --pass caller-impact",
+    "skip_if_empty": true
+  },
+  {
+    "id": "existing-tests",
+    "wave": 2,
+    "template": "nscad-pass-existing-tests",
+    "batched": false,
+    "gate_cmd": "python3 scripts/gate_phase.py post-p1-pass <topic> --pass existing-tests",
+    "skip_if_empty": true
+  }
+]

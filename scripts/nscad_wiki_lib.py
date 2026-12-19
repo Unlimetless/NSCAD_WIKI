@@ -210,6 +210,171 @@ def unit_rows(bl: Backlog, archive_dir: str, unit_files: list[str]) -> list[Item
 
 
 # ---------------------------------------------------------------------------
+# Function-family units (optional "functions" list)
+# ---------------------------------------------------------------------------
+
+class UnitScopeError(ValueError):
+    """A backlog row of a shared file cannot be assigned to a function family."""
+
+
+TARGET_LINE_RE = re.compile(
+    r"(nscad/[A-Za-z0-9_./+-]+\.(?:hpp|h|cpp|c|cc))(?::(\d+)(?:-(\d+))?)?")
+HEADER_SUFFIXES = (".hpp", ".h")
+
+
+def is_scoped(unit: dict[str, Any]) -> bool:
+    return isinstance(unit.get("functions"), list)
+
+
+def vertical_units(units: dict[str, Any]) -> list[dict[str, Any]]:
+    return list(units.get("vertical_units", []))
+
+
+def shared_files(units: dict[str, Any]) -> set[str]:
+    """Files listed by more than one vertical unit."""
+    count: dict[str, int] = {}
+    for u in vertical_units(units):
+        for f in set(u.get("files", [])):
+            count[f] = count.get(f, 0) + 1
+    return {f for f, n in count.items() if n > 1}
+
+
+def _index_functions(root: Path) -> list[dict[str, Any]]:
+    path = root / "wiki" / "_generated" / "codebase_index.json"
+    if not path.is_file():
+        raise UnitScopeError(f"{path} not found; function-family matching needs the index")
+    data = json.loads(read_text(path))
+    return [f for f in data.get("functions", []) if f.get("layer") in ("include", "src")]
+
+
+def _file_functions(funcs: list[dict[str, Any]], rel: str) -> list[dict[str, Any]]:
+    out = [f for f in funcs if "nscad/" + str(f.get("file", "")) == rel]
+    out.sort(key=lambda f: int(f.get("line", 0)))
+    return out
+
+
+def _target_refs(target: str) -> list[tuple[str, int | None, int | None]]:
+    refs = []
+    for m in TARGET_LINE_RE.finditer(target.replace(BT, " ")):
+        path = m.group(1)
+        if path.startswith("./"):
+            path = path[2:]
+        refs.append((path, int(m.group(2)) if m.group(2) else None,
+                     int(m.group(3)) if m.group(3) else None))
+    return refs
+
+
+def _names_in_span(ffuncs: list[dict[str, Any]], start: int, end: int) -> set[str] | None:
+    """qualified_names of the functions covering [start, end]; None if start is before the first function."""
+    owner = None
+    for f in ffuncs:
+        if int(f.get("line", 0)) <= start:
+            owner = f
+        else:
+            break
+    if owner is None:
+        return None
+    names = {str(owner.get("qualified_name", ""))}
+    for f in ffuncs:
+        if start < int(f.get("line", 0)) <= end:
+            names.add(str(f.get("qualified_name", "")))
+    return names
+
+
+def explicit_unit_ids(text: str, candidates: list[str]) -> list[str]:
+    found = []
+    for uid in candidates:
+        if re.search(r"(?<![A-Za-z0-9_-])" + re.escape(uid) + r"(?![A-Za-z0-9_-])", text.replace(BT, " ")):
+            found.append(uid)
+    return found
+
+
+def row_families(it: "Item", units: dict[str, Any], root: Path,
+                 funcs: list[dict[str, Any]] | None = None) -> set[str] | None:
+    """Family unit ids that own a backlog row whose Target touches a shared file or a header.
+
+    Returns None when the row does not touch any shared file or header (plain file matching applies).
+    Raises UnitScopeError when a non-function Target (before the first function, without a line,
+    or a header) names no explicit family unit id.
+    """
+    shared = shared_files(units)
+    if not shared:
+        return None
+    refs = _target_refs(it.target)
+    if not refs:
+        return None
+    fam_units = [u for u in vertical_units(units) if is_scoped(u)]
+    fam_ids = [str(u.get("id")) for u in fam_units]
+    family_cards = {str(u.get("card", "")) for u in fam_units}
+    headers = {f for u in vertical_units(units) if str(u.get("card", "")) in family_cards
+               for f in u.get("files", []) if str(f).endswith(HEADER_SUFFIXES)}
+    touched = False
+    names_by_file: dict[str, set[str]] = {}
+    unresolved: list[str] = []
+    if funcs is None:
+        funcs = _index_functions(root)
+    for path, start, end in refs:
+        match = [s for s in shared if ref_matches(path, s)]
+        if match:
+            touched = True
+            rel = match[0]
+            if start is None:
+                unresolved.append(rel)
+                continue
+            got = _names_in_span(_file_functions(funcs, rel), start, end or start)
+            if got is None:
+                unresolved.append(f"{rel}:{start}")
+            else:
+                names_by_file.setdefault(rel, set()).update(got)
+        elif path.endswith(HEADER_SUFFIXES) or any(ref_matches(path, h) for h in headers):
+            touched = True
+            unresolved.append(path)
+    if not touched:
+        return None
+    owners: set[str] = set()
+    for rel, names in names_by_file.items():
+        for u in fam_units:
+            if rel in u.get("files", []) and names & set(u.get("functions", [])):
+                owners.add(str(u.get("id")))
+    if unresolved:
+        # An explicit unit id in the Target or Summary cell wins over the Source link.
+        explicit = explicit_unit_ids(" ".join([it.target, it.summary]), fam_ids)
+        linked = [str(u.get("id")) for u in fam_units
+                  if source_links_unit(it.source, str(u.get("archive_dir", "")).rstrip("/"))]
+        chosen = sorted(set(explicit) if explicit else set(linked))
+        if not chosen:
+            raise UnitScopeError(
+                f"{it.act_id}: Target {', '.join(unresolved)} is outside any function or in a header, "
+                "and the row names no function-family unit id")
+        owners.update(chosen)
+    return owners
+
+
+def unit_rows_for(bl: "Backlog", unit: dict[str, Any], units: dict[str, Any], root: Path) -> list["Item"]:
+    """Backlog rows of one unit. Units without a functions list keep unit_rows().
+
+    A function-family unit gets the rows whose Target functions are in its functions list,
+    plus rows linked by Source or assigned by an explicit unit id.
+    """
+    archive_dir = str(unit.get("archive_dir", "")).rstrip("/")
+    unit_files = list(unit.get("files", []))
+    if not is_scoped(unit):
+        return unit_rows(bl, archive_dir, unit_files)
+    funcs = _index_functions(root)
+    uid = str(unit.get("id"))
+    out = []
+    for it in bl.items():
+        fams = row_families(it, units, root, funcs)
+        if fams is None:
+            if source_links_unit(it.source, archive_dir):
+                out.append(it)
+            continue
+        if uid in fams:
+            out.append(it)
+    return out
+
+
+# ---------------------------------------------------------------------------
 # actions/backlog.md
 # ---------------------------------------------------------------------------
 

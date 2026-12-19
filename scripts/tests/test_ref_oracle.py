@@ -265,5 +265,31 @@ class EvidenceTests(OracleBase):
         self.assertEqual(ref_of(out, 1, "d"), "5.0")
 
 
+class OracleEvidenceCase(OracleBase):
+    def oracle_ctx(self):
+        return evc.Ctx(root=self.tmp, report_dir=self.tmp / "rep")
+
+    def test_tampered_ref_output_rejected_by_rerun(self) -> None:
+        rc, out, err = self.run_spec({"cases": [{"op": "distance", "a": [0, 0], "b": [3, 4]}]})
+        self.assertEqual(rc, 0, err)
+        ctx = self.oracle_ctx()
+        self.assertEqual(evc.rerun_oracle_problems(ctx), [])
+        ref = self.ev / "t.ref.txt"
+        ref.write_text(ref.read_text(encoding="utf-8").replace("ref 5.0 ", "ref 5.5 "), encoding="utf-8")
+        probs = evc.rerun_oracle_problems(ctx)
+        self.assertTrue(any("differs" in p for p in probs), probs)
+
+    def test_reference_tag_must_cite_ref_oracle_output(self) -> None:
+        rc, out, err = self.run_spec({"cases": [{"op": "distance", "a": [0, 0], "b": [3, 4]}]})
+        self.assertEqual(rc, 0, err)
+        (self.ev / "hand.notes.txt").write_text("tool: hand written\nvalue 5\n", encoding="utf-8")
+        ctx = self.oracle_ctx()
+        tags, probs = evc.parse_tags("EV:REFERENCE evidence/hand.notes.txt:2", 1)
+        self.assertEqual(probs, [])
+        self.assertNotEqual(evc.check_tag(ctx, tags[0], "report.md"), [])
+        tags, _ = evc.parse_tags("EV:REFERENCE evidence/t.ref.txt:8", 2)
+        self.assertEqual(evc.check_tag(ctx, tags[0], "report.md"), [])
+
+
 if __name__ == "__main__":
     unittest.main()

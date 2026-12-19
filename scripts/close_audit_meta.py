@@ -136,7 +136,7 @@ def run(root: Path, a: argparse.Namespace) -> int:
     pending = []
     unit_files = list(unit.get("files", []))
     archive_dir = str(unit.get("archive_dir", "")).rstrip("/")
-    for it in lib.unit_rows(bl, archive_dir, unit_files):
+    for it in lib.unit_rows_for(bl, unit, units, root):
         if it.status == "APPROVED" and it.act_id not in fixed:
             pending.append(it.act_id)
     audited = not pending
@@ -220,6 +220,9 @@ def main() -> int:
         return run(root, a)
     except Refused as exc:
         print(f"REFUSED: {exc}", file=sys.stderr)
+        return 1
+    except lib.UnitScopeError as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
         return 1
     except (ValueError, OSError, json.JSONDecodeError) as exc:
         print(f"Error: {exc}", file=sys.stderr)

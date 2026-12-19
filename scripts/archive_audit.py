@@ -198,9 +198,22 @@ def fmt_source(source: str, rel_archive: str, verdict_line: int) -> str:
     return ", ".join(parts)
 
 
+class _RowView:
+    """Attribute view of a verdict.md Action Items row for lib.row_families."""
+
+    def __init__(self, it: dict[str, Any]) -> None:
+        self.act_id = str(it.get("id", ""))
+        self.target = str(it.get("target", ""))
+        self.summary = str(it.get("summary", ""))
+        self.source = str(it.get("source", ""))
+
+
 def classify(items: list[dict[str, Any]], unit: dict[str, Any], units: dict[str, Any],
-             decisions: dict[str, dict[str, str]], auto_decide: bool) -> tuple[list[dict[str, Any]], list[str]]:
+             decisions: dict[str, dict[str, str]], auto_decide: bool,
+             root: Path | None = None) -> tuple[list[dict[str, Any]], list[str]]:
     files = list(unit["files"])
+    scoped = lib.is_scoped(unit)
+    scoped_ids = {str(u.get("id")) for u in lib.vertical_units(units) if lib.is_scoped(u)}
     basenames = [f.rsplit("/", 1)[-1] for f in files]
     others = [u for u in lib.all_units(units) if u.get("id") != unit.get("id")]
     out: list[dict[str, Any]] = []
@@ -216,6 +229,15 @@ def classify(items: list[dict[str, Any]], unit: dict[str, Any], units: dict[str,
             scope = "in" if any(b in blob for b in basenames) else "unknown"
         owners = [str(u.get("id")) for u in others
                   if lib.matched_unit_files(src_refs or refs, list(u.get("files", [])))]
+        if scoped or (scoped_ids & set(owners)):
+            fams = lib.row_families(_RowView(it), units, root if root is not None else lib.DEFAULT_ROOT)
+            if fams is not None:
+                uid = str(unit.get("id"))
+                if scoped:
+                    scope = "in" if uid in fams else "out"
+                elif uid not in fams and fams:
+                    scope = "out" if scope == "in" else scope
+                owners = sorted((set(owners) - scoped_ids) | (fams - {uid}))
         ov = decisions.get(it["id"], {})
         reason = ""
         status = "OPEN"
@@ -324,7 +346,7 @@ def run_p12(root: Path, a: argparse.Namespace) -> int:
     items, aprobs = lib.parse_action_items(verdict_text)
     if aprobs:
         raise Refused("verdict.md Action Items: " + lib.summarize(aprobs))
-    classified, undecided = classify(items, unit, units, decisions, a.auto_decide)
+    classified, undecided = classify(items, unit, units, decisions, a.auto_decide, root)
     unknown_keys = [k for k in decisions if k not in {i["id"] for i in items}]
     if unknown_keys:
         raise Refused("decisions file names ids not in verdict.md: " + ", ".join(unknown_keys))
@@ -664,6 +686,9 @@ def main() -> int:
         return run_p12(root, a) if a.mode == "p12" else run_plan(root, a)
     except Refused as exc:
         print(f"REFUSED: {exc}", file=sys.stderr)
+        return 1
+    except lib.UnitScopeError as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
         return 1
     except (ValueError, OSError, json.JSONDecodeError) as exc:
         print(f"Error: {exc}", file=sys.stderr)

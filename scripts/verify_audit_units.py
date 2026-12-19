@@ -112,15 +112,47 @@ def validate_catalog(units_data: dict[str, Any], index_data: dict[str, Any]) -> 
     for rel in missing_files:
         errors.append(f"Uncovered core file: {rel}")
 
-    duplicate_files = sorted(rel for rel, owners in file_to_units.items() if len(owners) > 1)
-    for rel in duplicate_files:
-        errors.append(f"Core file assigned to multiple units ({', '.join(file_to_units[rel])}): {rel}")
+    v_by_id = {u.get("id", ""): u for u in v_units}
+    for rel, owners in sorted(file_to_units.items()):
+        if len(owners) < 2:
+            continue
+        if all(isinstance(v_by_id.get(o, {}).get("functions"), list) and v_by_id[o]["functions"] for o in owners):
+            continue
+        errors.append(f"Core file assigned to multiple units ({', '.join(owners)}): {rel}"
+                      " (allowed only when every sharing unit has a non-empty functions list)")
+
+    # Function families: the functions lists of the units of one file partition its core AST functions.
+    for rel, owners in sorted(file_to_units.items()):
+        scoped = [o for o in owners if "functions" in v_by_id.get(o, {})]
+        if not scoped:
+            continue
+        names = [str(f.get("qualified_name", "")) for f in funcs_by_file.get(rel, [])]
+        known = set(names)
+        count: dict[str, list[str]] = defaultdict(list)
+        for o in scoped:
+            fl = v_by_id[o].get("functions")
+            if not isinstance(fl, list) or not fl:
+                errors.append(f"Unit {o}: functions must be a non-empty list")
+                continue
+            for n in fl:
+                if n not in known:
+                    errors.append(f"Unit {o}: unknown function {n!r} (not a core AST function of {', '.join(v_by_id[o].get('files', []))})")
+                count[str(n)].append(o)
+        for n in names:
+            owners_n = count.get(n, [])
+            if not owners_n:
+                errors.append(f"Function family gap in {rel}: {n} is in no unit's functions list")
+            elif len(owners_n) > 1:
+                errors.append(f"Function family overlap in {rel}: {n} is listed by {', '.join(owners_n)}")
 
     covered_func_keys: set[str] = set()
     total_core_funcs = sum(len(v) for v in funcs_by_file.values())
     for unit in v_units:
+        fl = unit.get("functions")
         for rel in unit.get("files", []):
             for fn in funcs_by_file.get(rel, []):
+                if isinstance(fl, list) and fn.get("qualified_name") not in fl:
+                    continue
                 covered_func_keys.add(fn["key"])
 
     if len(covered_func_keys) != total_core_funcs:
@@ -160,7 +192,10 @@ def unit_details(unit: dict[str, Any], core_files: dict[str, dict[str, Any]], fu
         loc = int(core_files.get(rel, {}).get("lines", 0))
         total_loc += loc
         file_rows.append({"path": rel, "loc": loc})
+        fl = unit.get("functions")
         for fn in funcs_by_file.get(rel, []):
+            if isinstance(fl, list) and fn.get("qualified_name") not in fl:
+                continue
             funcs.append({
                 "qualified_name": fn["qualified_name"],
                 "signature": fn["signature"],

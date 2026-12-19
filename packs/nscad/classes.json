@@ -1,0 +1,108 @@
+{
+  "cell_budget": 50,
+  "argument_classes": [
+    {
+      "class": 1,
+      "name": "nan"
+    },
+    {
+      "class": 2,
+      "name": "inf"
+    },
+    {
+      "class": 3,
+      "name": "signed_zero"
+    },
+    {
+      "class": 4,
+      "name": "negative"
+    },
+    {
+      "class": 5,
+      "name": "scale_ends"
+    },
+    {
+      "class": 6,
+      "name": "sizes"
+    },
+    {
+      "class": 7,
+      "name": "null_pointer"
+    }
+  ],
+  "function_classes": [
+    {
+      "class": 8,
+      "name": "swap_symmetry"
+    },
+    {
+      "class": 9,
+      "name": "sign_handedness"
+    },
+    {
+      "class": 10,
+      "name": "degenerate"
+    },
+    {
+      "class": 11,
+      "name": "cross_argument_bounds"
+    },
+    {
+      "class": 12,
+      "name": "out_param_preserved"
+    },
+    {
+      "class": 13,
+      "name": "aliasing"
+    }
+  ],
+  "geometry_structs": [
+    "Point2D",
+    "Vertex2D",
+    "Bounds2D",
+    "BulgeArc",
+    "Polygon2D"
+  ],
+  "container_templates": [
+    "std::vector",
+    "std::span"
+  ],
+  "floating_types": [
+    "double",
+    "float"
+  ],
+  "signed_integer_types": [
+    "int",
+    "long",
+    "long long",
+    "short",
+    "signed",
+    "int8_t",
+    "int16_t",
+    "int32_t",
+    "int64_t",
+    "ptrdiff_t",
+    "std::int8_t",
+    "std::int16_t",
+    "std::int32_t",
+    "std::int64_t",
+    "std::ptrdiff_t"
+  ],
+  "unsigned_integer_types": [
+    "unsigned",
+    "unsigned int",
+    "unsigned long",
+    "unsigned long long",
+    "unsigned short",
+    "size_t",
+    "std::size_t",
+    "uint8_t",
+    "uint16_t",
+    "uint32_t",
+    "uint64_t",
+    "std::uint8_t",
+    "std::uint16_t",
+    "std::uint32_t",
+    "std::uint64_t"
+  ]
+}

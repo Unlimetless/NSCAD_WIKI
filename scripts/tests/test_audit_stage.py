@@ -1,0 +1,261 @@
+"""
+Tests for scripts/audit_stage.py --tables (13-class tables, batches, lists, pass manifests).
+
+The script under test is taken from NSCAD_SCRIPTS_DIR (default: the parent of this folder):
+  NSCAD_SCRIPTS_DIR=/path/to/scripts python3 -m unittest discover -s scripts/tests -v
+
+Fixture functions (file src/demo/Demo.cpp unless noted), in line order:
+  F01 f_scalar    double (double, double)                        lines 10
+  F02 f_int       int (int, unsigned int, bool, Mode)            Mode is an enum
+  F03 f_ptr       void (const Point2D *, std::size_t)
+  F04 f_vec       double (const std::vector<Point2D> &)
+  F05 f_out       bool (const Point2D &, const Point2D &, Point2D &)
+  F06 f_alias_bad bool (const Point2D &, double &)
+  F07 A::m1       double (double)                                struct A
+  F08 A::m2       double (double)                                struct A
+  F09 B::n1       double (double)                                struct B
+  F10 g_other     double (double)                                file src/demo/Other.cpp
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+SCRIPTS = Path(os.environ.get("NSCAD_SCRIPTS_DIR", str(Path(__file__).resolve().parent.parent))).resolve()
+SCRIPT = SCRIPTS / "audit_stage.py"
+ROOT = SCRIPTS.parent
+
+INTERNAL = ["angle_reduce.hpp", "ascii_utils.hpp", "attribute_ids.hpp", "attribute_persistence.hpp",
+            "block_resolve.hpp", "edit_guards.hpp", "edit_internal.hpp", "exact_crossing.hpp",
+            "exact_orient.hpp", "json_dom.hpp", "layer_rules.hpp", "loop_width.hpp", "name_checks.hpp",
+            "offset_construction.hpp", "partial_bulge.hpp", "persistence_entities.hpp",
+            "polygon_boolean_internal.hpp", "polygon_internal.hpp", "refint.hpp", "reserve.hpp",
+            "semantic_check.hpp", "semantic_persistence.hpp", "text_angle.hpp", "tolerance.hpp"]
+
+
+def write(path: Path, text: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+
+
+def fn(name, line, params, file="src/demo/Demo.cpp", qn=None, callees=None, callers=None, tests=None):
+    sig_types = ", ".join(t for _, t in params)
+    return {"key": "k_" + name, "qualified_name": qn or ("nscad::kernel::" + name), "name": name,
+            "signature": f"void ({sig_types})", "file": file, "line": line, "is_definition": True,
+            "layer": "src", "module": "demo", "params": [{"name": n, "type": t} for n, t in params],
+            "callees": callees or [], "callers": callers or [], "direct_tests": tests or []}
+
+
+def fixture_functions():
+    return [
+        fn("f_scalar", 10, [("a", "double"), ("b", "double")]),
+        fn("f_int", 20, [("i", "int"), ("u", "unsigned int"), ("flag", "bool"), ("m", "Mode")]),
+        fn("f_ptr", 30, [("pts", "const Point2D *"), ("count", "std::size_t")]),
+        fn("f_vec", 40, [("poly", "const std::vector<Point2D> &")], tests=["tests/demo/vec.cpp"]),
+        fn("f_out", 50, [("p", "const Point2D &"), ("q", "const Point2D &"), ("out", "Point2D &")]),
+        fn("f_alias_bad", 60, [("p", "const Point2D &"), ("len", "double &")]),
+        fn("m1", 70, [("x", "double")], qn="nscad::kernel::A::m1"),
+        fn("m2", 80, [("x", "double")], qn="nscad::kernel::A::m2"),
+        fn("n1", 90, [("x", "double")], qn="nscad::kernel::B::n1"),
+        fn("g_other", 10, [("x", "double")], file="src/demo/Other.cpp",
+           callers=["k_outside"]),
+    ]
+
+
+class StageCase(unittest.TestCase):
+    def setUp(self):
+        self.root = Path(tempfile.mkdtemp(prefix="audit-stage-"))
+        funcs = fixture_functions()
+        funcs.append({"key": "k_outside", "qualified_name": "nscad::kernel::outside", "name": "outside",
+                      "signature": "void ()", "file": "src/other/Outside.cpp", "line": 5,
+                      "is_definition": True, "layer": "src", "module": "other", "params": [],
+                      "callees": ["k_g_other"], "callers": []})
+        funcs.append({"key": "k_help", "qualified_name": "nscad::kernel::detail::tol_eq", "name": "tol_eq",
+                      "signature": "bool (double, double)", "file": "src/internal/tolerance.hpp", "line": 12,
+                      "is_definition": True, "layer": "src", "module": "internal", "params": []})
+        files = [{"path": "src/internal/" + n, "layer": "src", "lines": 10, "module": "internal"} for n in INTERNAL]
+        index = {"schema_version": "1.1", "source_commit": "abc1234", "functions": funcs, "files": files,
+                 "types": [{"qualified_name": "nscad::kernel::Mode", "name": "Mode", "kind": "enum",
+                            "file": "include/nscad/demo.hpp", "line": 9, "module": "demo"}]}
+        write(self.root / "wiki" / "_generated" / "codebase_index.json", json.dumps(index))
+        units = {"vertical_units": [
+            {"id": "demo", "archive_dir": "audits/demo", "card": "wiki/sources/mod-demo.md",
+             "status": "PENDING", "files": ["nscad/src/demo/Demo.cpp", "nscad/src/demo/Other.cpp"]},
+            {"id": "demo-empty", "archive_dir": "audits/demo-empty", "card": "wiki/sources/mod-demo.md",
+             "status": "PENDING", "files": ["nscad/src/demo/Demo.cpp"], "functions": []}],
+            "horizontal_units": []}
+        write(self.root / "audits" / "units.json", json.dumps(units))
+        write(self.root / "lessons.md", "\n".join([
+            "# lessons", "",
+            "### LES-DEMO-001 demo lesson", "",
+            "- Mentions nscad/src/demo/Demo.cpp:10.", "",
+            "### LES-DEMO-002 other lesson", "",
+            "- Mentions nothing relevant.", "",
+            "### LES-DEMO-003 by name", "",
+            "- Mentions f_vec behaviour.", ""]))
+        shutil.copytree(ROOT / "packs", self.root / "packs")
+        self.out = self.root / "out"
+
+    def tearDown(self):
+        shutil.rmtree(self.root, ignore_errors=True)
+
+    def run_tables(self, unit="demo", out=None):
+        return subprocess.run([sys.executable, str(SCRIPT), "--tables", "--unit", unit,
+                               "--root", str(self.root), "--out", str(out or self.out)],
+                              capture_output=True, text=True)
+
+    def cells(self):
+        lines = (self.out / "cells.tsv").read_text(encoding="utf-8").splitlines()
+        head = lines[0].split("\t")
+        return [dict(zip(head, ln.split("\t"))) for ln in lines[1:]]
+
+    def status(self, cell_id):
+        hits = [c["status"] for c in self.cells() if c["cell_id"] == cell_id]
+        self.assertEqual(len(hits), 1, cell_id)
+        return hits[0]
+
+    def test_runs(self):
+        p = self.run_tables()
+        self.assertEqual(p.returncode, 0, p.stderr)
+        for name in ("cells.tsv", "batches.tsv", "lists.tsv"):
+            self.assertTrue((self.out / name).is_file(), name)
+
+    def test_scalar_double_classes(self):
+        self.assertEqual(self.run_tables().returncode, 0)
+        for k in (1, 2, 3, 4, 5):
+            self.assertEqual(self.status(f"F01.a.C{k}"), "ACTIVE")
+        # Class 6 is NA_SCRIPT on a scalar double; class 11 is ACTIVE (two numeric params).
+        self.assertEqual(self.status("F01.a.C6"), "NA_SCRIPT")
+        self.assertEqual(self.status("F01.b.C6"), "NA_SCRIPT")
+        self.assertEqual(self.status("F01.C11"), "ACTIVE")
+        self.assertEqual(self.status("F01.a.C7"), "NA_SCRIPT")
+        # two same-type inputs
+        self.assertEqual(self.status("F01.C8"), "ACTIVE")
+        self.assertEqual(self.status("F01.C9"), "ACTIVE")
+        self.assertEqual(self.status("F01.C10"), "ACTIVE")
+        # no out param
+        self.assertEqual(self.status("F01.C12"), "NA_SCRIPT")
+        self.assertEqual(self.status("F01.C13"), "NA_SCRIPT")
+
+    def test_integer_bool_enum(self):
+        self.assertEqual(self.run_tables().returncode, 0)
+        for k in (1, 2, 3, 5):
+            self.assertEqual(self.status(f"F02.i.C{k}"), "NA_SCRIPT")
+            self.assertEqual(self.status(f"F02.flag.C{k}"), "NA_SCRIPT")
+            self.assertEqual(self.status(f"F02.m.C{k}"), "NA_SCRIPT")
+        self.assertEqual(self.status("F02.i.C4"), "ACTIVE")       # signed int
+        self.assertEqual(self.status("F02.u.C4"), "NA_SCRIPT")    # unsigned int
+        self.assertEqual(self.status("F02.flag.C4"), "NA_SCRIPT")
+        self.assertEqual(self.status("F02.m.C4"), "NA_SCRIPT")
+        self.assertEqual(self.status("F02.C9"), "NA_SCRIPT")      # no float input
+
+    def test_pointer_count_and_container(self):
+        self.assertEqual(self.run_tables().returncode, 0)
+        self.assertEqual(self.status("F03.pts.C7"), "ACTIVE")
+        self.assertEqual(self.status("F03.pts.C6"), "ACTIVE")     # pointer+count
+        self.assertEqual(self.status("F03.count.C7"), "NA_SCRIPT")
+        self.assertEqual(self.status("F03.C11"), "ACTIVE")
+        self.assertEqual(self.status("F04.poly.C6"), "ACTIVE")
+        self.assertEqual(self.status("F04.poly.C7"), "NA_SCRIPT")  # reference, not pointer
+        self.assertEqual(self.status("F04.C8"), "ACTIVE")          # container
+        self.assertEqual(self.status("F04.C10"), "ACTIVE")
+
+    def test_out_param_and_aliasing(self):
+        self.assertEqual(self.run_tables().returncode, 0)
+        self.assertEqual(self.status("F05.C12"), "ACTIVE")
+        self.assertEqual(self.status("F05.C13"), "ACTIVE")         # out Point2D& vs input Point2D
+        self.assertEqual(self.status("F05.out.C1"), "ACTIVE")      # non-const ref is still a row
+        self.assertEqual(self.status("F06.C12"), "ACTIVE")
+        self.assertEqual(self.status("F06.C13"), "NA_SCRIPT")      # out double& vs input Point2D
+
+    def test_helpers_all_24_files(self):
+        self.assertEqual(self.run_tables().returncode, 0)
+        rows = [ln.split("\t") for ln in (self.out / "lists.tsv").read_text(encoding="utf-8").splitlines()[1:]]
+        helper_files = {r[2] for r in rows if r[0] == "HELPER"}
+        self.assertEqual(helper_files, {"nscad/src/internal/" + n for n in INTERNAL})
+        self.assertEqual(len(INTERNAL), 24)
+
+    def test_lists(self):
+        self.assertEqual(self.run_tables().returncode, 0)
+        rows = [ln.split("\t") for ln in (self.out / "lists.tsv").read_text(encoding="utf-8").splitlines()[1:]]
+        lessons = sorted(r[1] for r in rows if r[0] == "LESSONS")
+        self.assertEqual(lessons, ["LES-DEMO-001", "LES-DEMO-003"])
+        tests = [r for r in rows if r[0] == "TESTS"]
+        self.assertEqual([r[2] for r in tests], ["nscad/tests/demo/vec.cpp"])
+        callers = [r for r in rows if r[0] == "CALLER"]
+        self.assertEqual([r[2] for r in callers], ["nscad::kernel::outside"])
+
+    def batches(self):
+        lines = (self.out / "batches.tsv").read_text(encoding="utf-8").splitlines()[1:]
+        return [ln.split("\t") for ln in lines]
+
+    def test_budget_50_and_grouping(self):
+        self.assertEqual(self.run_tables().returncode, 0)
+        b = self.batches()
+        # Hand count of ACTIVE cells per function (see module docstring order):
+        # F01 2*5 + 4 = 14; F02 (i: C4) + (u: none) ... computed by the script and checked by sum.
+        total = sum(int(r[2]) for r in b)
+        active = sum(1 for c in self.cells() if c["status"] == "ACTIVE")
+        self.assertEqual(total, active)
+        for r in b[:-1]:
+            self.assertLessEqual(int(r[2]), 50)
+        where = {}
+        for r in b:
+            for f in r[3].split(","):
+                where[f] = r[0]
+        self.assertEqual(where["nscad::kernel::A::m1"], where["nscad::kernel::A::m2"])
+
+    def test_budget_splits(self):
+        cj = self.root / "packs" / "nscad" / "classes.json"
+        data = json.loads(cj.read_text(encoding="utf-8"))
+        data["cell_budget"] = 12
+        cj.write_text(json.dumps(data), encoding="utf-8")
+        self.assertEqual(self.run_tables().returncode, 0)
+        b = self.batches()
+        self.assertGreater(len(b), 1)
+        where = {}
+        for r in b:
+            for f in r[3].split(","):
+                where[f] = r[0]
+        self.assertEqual(where["nscad::kernel::A::m1"], where["nscad::kernel::A::m2"])
+
+    def manifest(self, pid):
+        return json.loads((self.out / "passes" / f"{pid}.json").read_text(encoding="utf-8"))
+
+    def test_pass_manifests(self):
+        self.assertEqual(self.run_tables().returncode, 0)
+        ids = ["probe-matrix", "oracle-math", "siblings", "helpers", "lessons",
+               "copy-sweep", "caller-impact", "existing-tests"]
+        for pid in ids:
+            m = self.manifest(pid)
+            self.assertEqual(m["pass"], pid)
+            self.assertIn("empty", m)
+        self.assertFalse(self.manifest("helpers")["empty"])
+        self.assertFalse(self.manifest("lessons")["empty"])
+        # copy-sweep input is the findings, known only after wave 1: not decided here
+        self.assertFalse(self.manifest("copy-sweep")["empty"])
+
+    def test_no_overwrite(self):
+        self.assertEqual(self.run_tables().returncode, 0)
+        before = (self.out / "cells.tsv").read_bytes()
+        p = self.run_tables()
+        self.assertNotEqual(p.returncode, 0)
+        self.assertEqual((self.out / "cells.tsv").read_bytes(), before)
+
+    def test_deterministic(self):
+        self.assertEqual(self.run_tables().returncode, 0)
+        other = self.root / "out2"
+        self.assertEqual(self.run_tables(out=other).returncode, 0)
+        for name in ("cells.tsv", "batches.tsv", "lists.tsv"):
+            self.assertEqual((self.out / name).read_bytes(), (other / name).read_bytes())
+
+
+if __name__ == "__main__":
+    unittest.main()

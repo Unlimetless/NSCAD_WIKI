@@ -64,7 +64,12 @@ LEGACY_LESSONS = (
     "LES-GEOMETRY-005", "LES-GEOMETRY-006", "LES-GEOMETRY-007", "LES-GEOMETRY-008",
 )
 
-TAG_KINDS = ("MEASURED", "SOURCE", "REFERENCE", "PROPERTY")
+TAG_KINDS = ("MEASURED", "SOURCE", "REFERENCE", "PROPERTY", "CELL")
+CELL_TAG_RE = re.compile(r"EV:CELL[ \t]+(F[0-9]+(?:\.[A-Za-z0-9_]+)?\.C[0-9]+)[ \t]+(evidence/[A-Za-z0-9_./-]+?)(?![A-Za-z0-9_./:-])")
+CELL_ID_RE = re.compile(r"^F[0-9]+(?:\.[A-Za-z0-9_]+)?\.C[0-9]+$")
+CONTRACT_VALUES = ("OK", "REJECT", "CLAMP", "SILENT_DROP", "WRONG", "NA")
+CONTRACT_RE = re.compile(r"CONTRACT=([A-Za-z_]+)")
+FINDING_RE = re.compile(r"\bFINDING F-[0-9]+\b")
 TAG_START_RE = re.compile(r"EV:([A-Za-z_]*)")
 FILE_TAG_RE = re.compile(r"EV:(MEASURED|REFERENCE|PROPERTY)[ \t]+([A-Za-z0-9_./-]+):(\d+)(?:-(\d+))?(?![0-9])")
 SOURCE_TAG_RE = re.compile(
@@ -142,6 +147,8 @@ class Tag:
     end: int
     line: int          # line in the report
     path: Path | None = None
+    cell: str = ""     # EV:CELL: the cell id
+    text: str = ""     # the report line that holds the tag
 
 
 @dataclass
@@ -246,6 +253,16 @@ def parse_tags(line: str, lno: int) -> tuple[list[Tag], list[str]]:
         pos = m.start()
         if kind not in TAG_KINDS:
             probs.append(f"line {lno}: unknown evidence kind 'EV:{kind}'")
+            continue
+        if kind == "CELL":
+            cm = CELL_TAG_RE.match(line, pos)
+            if not cm:
+                probs.append(f"line {lno}: malformed EV:CELL tag (expected EV:CELL <cell_id> evidence/<stem>)")
+                continue
+            tag = Tag("CELL", cm.group(2), 0, 0, lno)
+            tag.cell = cm.group(1)
+            tag.text = line
+            tags.append(tag)
             continue
         if kind == "SOURCE":
             sm = SOURCE_TAG_RE.match(line, pos)
@@ -357,6 +374,8 @@ def check_tag(ctx: Ctx, tag: Tag, label: str) -> list[str]:
     where = f"{label}:{tag.line}"
     disp = f"EV:{tag.kind} {tag.target}" + (f":{tag.start}" + (f"-{tag.end}" if tag.end != tag.start else "")
                                             if tag.start else "")
+    if tag.kind == "CELL":
+        return check_cell_tag(ctx, tag, label)
     if tag.kind == "SOURCE":
         if tag.target.startswith("nscad/"):
             lines = ctx.source_lines(tag.target[len("nscad/"):])
@@ -386,6 +405,11 @@ def check_tag(ctx: Ctx, tag: Tag, label: str) -> list[str]:
         return [f"{where}: {disp}: evidence file not found"]
     if tag.start < 1 or tag.end < tag.start or tag.end > len(lines):
         return [f"{where}: {disp}: line out of range (file has {len(lines)} lines)"]
+    if tag.kind == "REFERENCE":
+        lines_r = lines
+        if not path.name.endswith(".ref.txt") or header_value_any(lines_r, "tool") != "scripts/ref_oracle.py":
+            return [f"{where}: {disp}: EV:REFERENCE must cite a ref_oracle.py output (<name>.ref.txt)"]
+        return []
     if tag.kind != "MEASURED":
         return []
     name = path.name
@@ -406,6 +430,122 @@ def check_tag(ctx: Ctx, tag: Tag, label: str) -> list[str]:
         return [f"{where}: {disp}: EV:MEASURED must cite an -O0/-O2 output file or a .result.txt row"]
     if ctx.base_commit and not lib.same_commit(commit, ctx.base_commit):
         probs.append(f"{where}: {disp}: evidence commit {commit} is not the audited commit {ctx.base_commit}")
+    return probs
+
+
+def header_value_any(lines: list[str], key: str) -> str | None:
+    """Header value before the first body marker of a probe or oracle output."""
+    for ln in lines:
+        if ln.startswith("run: ") or ln.startswith("| ") or ln == "--- end ---":
+            break
+        if ln.startswith(key + ": "):
+            return ln[len(key) + 2:].strip()
+    return None
+
+
+def cell_lines(lines: list[str], cell: str) -> list[str]:
+    body = body_range(lines)
+    pre = "CELL " + cell
+    out = []
+    for i, ln in enumerate(lines, start=1):
+        if i in body and (ln == pre or ln.startswith(pre + " ")):
+            out.append(ln)
+    return out
+
+
+def check_cell_tag(ctx: Ctx, tag: Tag, label: str) -> list[str]:
+    """EV:CELL <cell_id> evidence/<stem>: exactly one 'CELL <cell_id> ...' body line in
+    <stem>-O0.txt and in <stem>-O2.txt; headers name the audited commit; when the two
+    lines differ, the citing report line holds both lines."""
+    where = f"{label}:{tag.line}"
+    disp = f"EV:CELL {tag.cell} {tag.target}"
+    stem_path, err = resolve_evidence(ctx, tag.target + "-O0.txt")
+    if stem_path is None:
+        return [f"{where}: {disp}: {err}"]
+    ev_dir = stem_path.parent
+    stem = stem_path.name[:-len("-O0.txt")]
+    probs: list[str] = []
+    found: dict[str, str] = {}
+    for lv in ("O0", "O2"):
+        f = ev_dir / f"{stem}-{lv}.txt"
+        lines = ctx.lines_of(f)
+        if lines is None:
+            probs.append(f"{where}: {disp}: evidence/{stem}-{lv}.txt not found")
+            continue
+        commit = header_value(lines, "commit")
+        if ctx.base_commit and not lib.same_commit(commit, ctx.base_commit):
+            probs.append(f"{where}: {disp}: evidence commit {commit} of {stem}-{lv}.txt is not the audited commit {ctx.base_commit}")
+        hits = cell_lines(lines, tag.cell)
+        if not hits:
+            probs.append(f"{where}: {disp}: cell {tag.cell} not found in {stem}-{lv}.txt")
+        elif len(hits) > 1:
+            probs.append(f"{where}: {disp}: cell {tag.cell} printed more than once in {stem}-{lv}.txt")
+        else:
+            found[lv] = hits[0]
+    if len(found) == 2 and found["O0"] != found["O2"]:
+        missing = [lv for lv in ("O0", "O2")
+                   if found[lv] not in tag.text and found[lv][len("CELL " + tag.cell):].strip() not in tag.text]
+        if missing:
+            probs.append(f"{where}: {disp}: -O0 and -O2 lines of {tag.cell} differ; the citing line must hold both")
+    return probs
+
+
+def contract_row_problems(line: str, label: str, lno: int) -> list[str]:
+    """One cell row: exactly one CONTRACT=<value> from CONTRACT_VALUES; SILENT_DROP and
+    WRONG need FINDING F-<n>; NA only on NA_SCRIPT or NA_JUSTIFIED rows."""
+    where = f"{label}:{lno}"
+    vals = CONTRACT_RE.findall(line)
+    if not vals:
+        return [f"{where}: cell row has no CONTRACT= field"]
+    if len(vals) > 1:
+        return [f"{where}: cell row has {len(vals)} CONTRACT= fields"]
+    v = vals[0]
+    if v not in CONTRACT_VALUES:
+        return [f"{where}: CONTRACT={v} is not one of " + ", ".join(CONTRACT_VALUES)]
+    probs: list[str] = []
+    if v in ("SILENT_DROP", "WRONG") and not FINDING_RE.search(line):
+        probs.append(f"{where}: CONTRACT={v} requires FINDING F-<n>")
+    if v == "NA" and "NA_SCRIPT" not in line and "NA_JUSTIFIED" not in line:
+        probs.append(f"{where}: CONTRACT=NA is allowed only on NA_SCRIPT or NA_JUSTIFIED cells")
+    return probs
+
+
+def oracle_sets(ctx: Ctx) -> list[str]:
+    ev = ctx.report_dir / "evidence"
+    if not ev.is_dir():
+        return []
+    return sorted(p.name[:-len(".ref.txt")] for p in ev.glob("*.ref.txt"))
+
+
+def rerun_oracle_problems(ctx: Ctx, timeout: float = 600.0) -> list[str]:
+    """Authenticity: re-run ref_oracle.py on evidence/src/<name>.ref.json; the .ref.txt
+    must match byte for byte. Also checks that the saved spec equals the copy."""
+    probs: list[str] = []
+    ev = ctx.report_dir / "evidence"
+    script = Path(__file__).resolve().parent / "ref_oracle.py"
+    for name in oracle_sets(ctx):
+        spec = ev / "src" / f"{name}.ref.json"
+        if not spec.is_file():
+            probs.append(f"evidence/{name}.ref.txt: evidence/src/{name}.ref.json not found")
+            continue
+        tmp = Path(tempfile.mkdtemp(prefix="nscad-evoracle-", dir="/tmp"))
+        try:
+            cmd = [sys.executable, str(script), "--spec", str(spec), "--evidence-dir", str(tmp),
+                   "--name", name, "--root", str(ctx.root)]
+            try:
+                proc = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=timeout,
+                                      text=True, errors="replace")
+                rc, out = proc.returncode, proc.stdout
+            except subprocess.TimeoutExpired:
+                rc, out = None, "timeout"
+            new = tmp / f"{name}.ref.txt"
+            if rc not in (0, 1) or not new.is_file():
+                tail_ = [ln for ln in out.splitlines() if ln.strip()][-2:]
+                probs.append(f"evidence/{name}.ref.txt: oracle re-run failed (exit {rc}): " + " / ".join(tail_))
+            elif new.read_bytes() != (ev / f"{name}.ref.txt").read_bytes():
+                probs.append(f"evidence/{name}.ref.txt: oracle re-run output differs from the evidence file")
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
     return probs
 
 
