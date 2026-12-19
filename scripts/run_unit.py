@@ -1,0 +1,978 @@
+#!/usr/bin/env python3
+"""
+Deterministic pure-Python orchestrator for the NSCAD_WIKI audit pipeline.
+
+Replaces the LLM manager (nscad-orkestrator) so orchestration never suffers context
+compaction, never improvises around a failing gate, and can never edit repo files.
+
+Invariants:
+  - Never edits nscad/, scripts/, packs/, AGENTS.md, audits/, actions/, wiki/,
+    or /tmp/nscad-plan/* directly.
+  - Writes only its own state JSON under --state-dir (default /tmp/nscad-run/).
+  - Never runs git commit, git push, git reset, or forbidden commands (AGENTS.md Section 5).
+  - Drives workers strictly through Herdr CLI (hc run --bg / hc wait / hc read / hc kill / hc rm).
+  - Stops cleanly at human checkpoints (gate1, checkpoint1, batch-meta-checkpoint, checkpoint2)
+    and on any gate/script refusal or exhausted revision round.
+
+Usage:
+  python3 scripts/run_unit.py --list-steps
+  python3 scripts/run_unit.py --unit <topic> [--batch N] [--from <step>] [--until <step>]
+                              [--decisions-file FILE] [--approve-gate1]
+                              [--ctest P/T] [--kernel-tests P/T]
+                              [--space SPACE_ID] [--herdr-app-bin PATH] [--hidden] [--launch-tab]
+                              [--root DIR] [--hc-bin PATH] [--state-dir DIR] [--dry-run]
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+from typing import Any
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import evidence_check as evc  # noqa: E402
+import nscad_wiki_lib as lib  # noqa: E402
+
+STEPS: tuple[str, ...] = (
+    "pre-p1",
+    "p1-tables",
+    "p1-wave1",
+    "p1-summary",
+    "p1-wave2",
+    "p1-merge",
+    "p1-web",
+    "post-p1",
+    "p2-verify",
+    "p2-verdict",
+    "post-p2",
+    "p12-archive",
+    "p3-plan",
+    "post-p3",
+    "gate1",
+    "archive-plan",
+    "p4-implement",
+    "post-p4",
+    "checkpoint1",
+    "p4b-index",
+    "p4b-meta",
+    "p5-close",
+    "post-p5",
+    "checkpoint2",
+)
+
+QUOTA_FALLBACKS: dict[str, dict[str, str]] = {
+    "nscad-dogrulayici": {
+        "kind": "minimax",
+        "tool": "grok",
+        "model": "composer-2.5",
+        "template": "nscad-dogrulayici",
+    },
+    "nscad-web-arastirmaci": {
+        "kind": "minimax",
+        "tool": "grok",
+        "model": "composer-2.5",
+        "template": "nscad-web-arastirmaci",
+    },
+    "nscad-karsilastirici": {
+        "kind": "agy",
+        "tool": "agy",
+        "model": "claude-opus-5-5-high",
+        "template": "nscad-karsilastirici",
+    },
+    "nscad-plan-inceleyici": {
+        "kind": "agy",
+        "tool": "agy",
+        "model": "gemini-4-neon-xhigh",
+        "template": "nscad-plan-inceleyici",
+    },
+}
+
+TEMPLATES_DIR = Path.home() / ".config" / "herdr-core" / "templates"
+DEFAULT_STATE_DIR = Path("/tmp/nscad-run")
+DEFAULT_HC_BIN = "/Users/ibrahim/.local/bin/hc"
+DEFAULT_HERDR_APP_BIN = "/Users/ibrahim/.local/bin/herdr-app"
+GROK_BIN = "/Users/ibrahim/.local/bin/grok"
+AGY_BIN = "/Users/ibrahim/.local/bin/agy"
+WAIT_CAP_RETRIES = 40
+UNIT_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
+
+
+class PipelineStop(Exception):
+    """Controlled pipeline stop (gate fail, refusal, missing prerequisite, or blocked worker)."""
+
+
+class HumanStop(Exception):
+    """Clean exit-0 pause for a human approval or commit checkpoint."""
+
+
+def sha256_file(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def run_cmd(
+    args: list[str],
+    cwd: Path,
+    timeout: int | None = None,
+    dry_run: bool = False,
+) -> tuple[int, str]:
+    if dry_run:
+        print(f"[DRY-RUN] cwd={cwd} cmd={' '.join(args)}")
+        return 0, ""
+    proc = subprocess.run(
+        args,
+        cwd=str(cwd),
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True,
+        errors="replace",
+        timeout=timeout,
+    )
+    return proc.returncode, proc.stdout
+
+
+def detect_quota_error(template: str, screen_text: str) -> str | None:
+    """Return the matched quota error label for the template's own quota kind, or None."""
+    spec = QUOTA_FALLBACKS.get(template)
+    if spec is None:
+        return None
+    if spec["kind"] == "minimax":
+        if "42212" in screen_text:
+            return "42212"
+        return None
+    if spec["kind"] == "agy":
+        for pat in ("NON_RETRYABLE_QUOTA_EXCEEDED", "quota exceeded", "Quota exhausted"):
+            if pat.lower() in screen_text.lower():
+                return pat
+        return None
+    return None
+
+
+def parse_p4_counts(text: str) -> dict[str, str | None]:
+    """Parse ctest and kernel_tests P/T counts from post-p4 or worker output."""
+    ctest_pt: str | None = None
+    kernel_pt: str | None = None
+
+    m = re.search(r"(\d+)\s+tests?\s+failed\s+out\s+of\s+(\d+)", text, re.IGNORECASE)
+    if m:
+        failed, total = int(m.group(1)), int(m.group(2))
+        if total > 0:
+            ctest_pt = f"{total - failed}/{total}"
+    if ctest_pt is None:
+        m = re.search(r"\bctest[^0-9\n]*(\d+/\d+)\b", text, re.IGNORECASE)
+        if m:
+            ctest_pt = m.group(1)
+
+    m = re.search(r"\bkernel_tests[^0-9\n]*(\d+/\d+)\b", text, re.IGNORECASE)
+    if m:
+        kernel_pt = m.group(1)
+    if kernel_pt is None:
+        m = re.search(r"(\d+)\s+passed,\s*(\d+)\s+failed", text, re.IGNORECASE)
+        if m:
+            passed, failed = int(m.group(1)), int(m.group(2))
+            kernel_pt = f"{passed}/{passed + failed}"
+    return {"ctest": ctest_pt, "kernel_tests": kernel_pt}
+
+
+def parse_batch_numbers(output: str) -> tuple[list[str], int]:
+    """Parse plan_batches.py --next output into (batch_ids, remaining_approved)."""
+    next_ids: list[str] = []
+    remaining = 0
+    for ln in output.splitlines():
+        s = ln.strip()
+        if s.startswith("Next batch:"):
+            rest = s.split(":", 1)[1].strip()
+            if rest.lower() != "none":
+                next_ids = [tok.strip() for tok in rest.split(",") if tok.strip()]
+        elif s.startswith("Remaining APPROVED:"):
+            m = re.search(r"(\d+)", s)
+            if m:
+                remaining = int(m.group(1))
+    return next_ids, remaining
+
+
+def parse_git_status_paths(status_output: str) -> list[str]:
+    """Extract repo-relative file paths from `git status --short -uall` output."""
+    paths: list[str] = []
+    for ln in status_output.splitlines():
+        if len(ln) < 4:
+            continue
+        entry = ln[3:].strip()
+        if " -> " in entry:
+            entry = entry.split(" -> ", 1)[1].strip()
+        if entry.startswith('"') and entry.endswith('"'):
+            entry = entry[1:-1]
+        if entry:
+            paths.append(entry)
+    return sorted(set(paths))
+
+
+def load_pack_passes(root: Path) -> list[dict[str, Any]]:
+    pack_path = root / "packs" / "nscad" / "pack.json"
+    pack = json.loads(pack_path.read_text(encoding="utf-8"))
+    passes_path = root / pack["paths"]["passes"]
+    return json.loads(passes_path.read_text(encoding="utf-8"))
+
+
+def project_rules_text() -> str:
+    return (
+        "Project rules: never use python3 -c, python3 -, heredoc/here-string to python, "
+        "node -e, sed -i, perl -i, or --no-verify; never git commit/push/reset; "
+        "never download/read GPL/LGPL/AGPL source code; stay pure 2D geometric CAD kernel; "
+        "write pure ASCII English into repo files; no subagents."
+    )
+
+
+def evidence_brief(manager_id: str, evidence_dir: str, extra: str = "") -> str:
+    parts = [
+        "Read /Users/ibrahim/NSCAD_WIKI/AGENTS.md Section 9 (Evidence Rule) in full and tag every claim.",
+        f"Evidence folder: {evidence_dir}.",
+        "Read /Users/ibrahim/NSCAD_WIKI/lessons.md in full (pending Tree branches carry no contract).",
+    ]
+    if extra:
+        parts.append(extra)
+    parts.append(project_rules_text())
+    parts.append(f"Report with hc send {manager_id} when done or stuck; no subagents.")
+    return " ".join(parts)
+
+
+class StateStore:
+    def __init__(self, path: Path) -> None:
+        self.path = path
+        self.data: dict[str, Any] = {}
+        if path.is_file():
+            self.data = json.loads(path.read_text(encoding="utf-8"))
+
+    def save(self, dry_run: bool = False) -> None:
+        if dry_run:
+            return
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        self.path.write_text(json.dumps(self.data, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+    def batch_dict(self, batch: int) -> dict[str, Any]:
+        batches = self.data.setdefault("batches", {})
+        return batches.setdefault(str(batch), {})
+
+
+def discover_herdr_space(herdr_app_bin: str, root: Path, dry_run: bool = False) -> str | None:
+    """Return the Herdr space ID matching root's folder (or the active space), or None."""
+    if not Path(herdr_app_bin).exists():
+        return None
+    proc = subprocess.run(
+        [herdr_app_bin, "ls"],
+        cwd=str(root),
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True,
+        errors="replace",
+        timeout=15,
+    )
+    if proc.returncode != 0:
+        return None
+    try:
+        data = json.loads(proc.stdout)
+    except json.JSONDecodeError:
+        return None
+    spaces = data.get("spaces")
+    if not isinstance(spaces, list) or not spaces:
+        return None
+    root_resolved = str(root.resolve())
+    for sp in spaces:
+        folder = sp.get("folder")
+        if folder and str(Path(folder).resolve()) == root_resolved and sp.get("id"):
+            return str(sp["id"])
+    for sp in spaces:
+        if sp.get("active") and sp.get("id"):
+            return str(sp["id"])
+    return None
+
+
+def launch_manager_tab(herdr_app_bin: str, space_id: str, unit: str, root: Path, argv: list[str], dry_run: bool) -> None:
+    """Open this run_unit.py invocation inside a new visible Herdr tab named ork-<unit>."""
+    child_argv = [sys.executable, str(Path(__file__).resolve())]
+    for tok in argv:
+        if tok == "--launch-tab":
+            continue
+        child_argv.append(tok)
+    cmd = [
+        herdr_app_bin, "do", "tab.new",
+        "--space", space_id,
+        "--name", f"ork-{unit}",
+        "--folder", str(root),
+        "--argv", json.dumps(child_argv),
+    ]
+    if dry_run:
+        print(f"[DRY-RUN] cwd={root} cmd={' '.join(cmd)}", flush=True)
+        return
+    rc, out = run_cmd(cmd, cwd=root, timeout=30, dry_run=False)
+    if rc != 0:
+        raise PipelineStop(f"herdr-app tab.new failed (exit {rc}): {out.strip()}")
+    print(f"[herdr] opened manager tab ork-{unit} in space {space_id}: {out.strip()}", flush=True)
+
+
+class HerdrClient:
+    def __init__(
+        self,
+        hc_bin: str,
+        cwd: Path,
+        dry_run: bool = False,
+        space_id: str | None = None,
+    ) -> None:
+        self.hc_bin = hc_bin
+        self.cwd = cwd
+        self.dry_run = dry_run
+        self.space_id = space_id
+
+    def _space_args(self) -> list[str]:
+        if self.space_id:
+            return ["--label", f"herdr.space={self.space_id}"]
+        return []
+
+    def _run(self, args: list[str], timeout: int = 240) -> tuple[int, str]:
+        return run_cmd([self.hc_bin, *args], cwd=self.cwd, timeout=timeout, dry_run=self.dry_run)
+
+    def get(self, name: str) -> dict[str, Any]:
+        rc, out = self._run(["get", name], timeout=30)
+        if self.dry_run:
+            return {"status": "idle", "first_message": {"sent": True}}
+        if rc != 0:
+            raise PipelineStop(f"hc get {name} failed (exit {rc}): {out.strip()}")
+        try:
+            return json.loads(out)
+        except json.JSONDecodeError as exc:
+            raise PipelineStop(f"hc get {name} returned non-JSON: {out[:200]}") from exc
+
+    def read(self, name: str, lines: int = 60) -> str:
+        rc, out = self._run(["read", name, "--lines", str(lines)], timeout=30)
+        if self.dry_run:
+            return ""
+        return out if rc == 0 else f"(hc read failed exit {rc}: {out.strip()})"
+
+    def launch(self, name: str, template: str, task: str) -> None:
+        if not UNIT_NAME_RE.match(name):
+            raise PipelineStop(f"invalid terminal name: {name!r}")
+        space_tag = f" (space={self.space_id})" if self.space_id else " (hidden)"
+        print(f"[hc] launching {name} ({template}){space_tag}", flush=True)
+        rc, out = self._run(
+            ["run", "--bg", "--name", name, "--cwd", str(self.cwd), *self._space_args(), template, task],
+            timeout=90,
+        )
+        if self.dry_run:
+            return
+        if rc != 0:
+            raise PipelineStop(f"hc run {name} ({template}) failed (exit {rc}): {out.strip()}")
+        info = self.get(name)
+        fm = info.get("first_message") or {}
+        if fm.get("sent") is False:
+            screen = self.read(name, 60)
+            raise PipelineStop(
+                f"hc run {name}: first_message.sent is false (reason={fm.get('reason')}); "
+                f"not resending blindly.\n{screen}"
+            )
+
+    def launch_fallback(self, name: str, template: str, task: str) -> dict[str, str]:
+        spec = QUOTA_FALLBACKS.get(template)
+        if spec is None:
+            raise PipelineStop(f"no quota fallback configured for template {template!r}")
+        if spec["kind"] == "agy":
+            rc, out = run_cmd([AGY_BIN, "usage"], cwd=self.cwd, timeout=30, dry_run=self.dry_run)
+            if rc != 0:
+                raise PipelineStop(f"agy usage failed before fallback launch (exit {rc}): {out.strip()}")
+        tpl_path = TEMPLATES_DIR / f"{spec['template']}.md"
+        wrapped = (
+            f"First read {tpl_path} in full (ignore its frontmatter command line) and follow it as "
+            f"your role instructions. Task: {task} Overwrite any partial output file."
+        )
+        if spec["tool"] == "grok":
+            cmd = [GROK_BIN, "-m", spec["model"], "--always-approve", wrapped]
+        else:
+            cmd = [AGY_BIN, "--model", spec["model"], "--dangerously-skip-permissions", "-i", wrapped]
+        space_tag = f" (space={self.space_id})" if self.space_id else " (hidden)"
+        print(f"[hc] launching fallback {name} ({spec['model']}){space_tag}", flush=True)
+        rc, out = self._run(
+            ["run", "--bg", "--name", name, "--cwd", str(self.cwd), *self._space_args(), *cmd],
+            timeout=90,
+        )
+        if rc != 0:
+            raise PipelineStop(f"fallback hc run {name} failed (exit {rc}): {out.strip()}")
+        return {"role": template, "model": spec["model"], "name": name}
+
+    def wait_done(self, names: list[str]) -> dict[str, dict[str, Any]]:
+        if not names:
+            return {}
+        print(f"[hc] waiting on {', '.join(names)}...", flush=True)
+        if self.dry_run:
+            return {n: {"status": "idle"} for n in names}
+        pending = list(names)
+        results: dict[str, dict[str, Any]] = {}
+        retries = 0
+        while pending:
+            if retries >= WAIT_CAP_RETRIES:
+                raise PipelineStop(f"hc wait retry cap exceeded for: {', '.join(pending)}")
+            if len(pending) == 1:
+                rc, out = self._run(["wait", pending[0]], timeout=210)
+            else:
+                rc, out = self._run(["wait", "--children", "all"], timeout=210)
+            retries += 1
+            still: list[str] = []
+            for n in pending:
+                info = self.get(n)
+                st = str(info.get("status", ""))
+                if st in ("working", "running", "starting"):
+                    still.append(n)
+                else:
+                    results[n] = info
+            if still and rc == 0 and "timeout" in out.lower():
+                pending = still
+                continue
+            pending = still
+        return results
+
+    def cleanup(self, name: str) -> None:
+        self._run(["kill", name], timeout=30)
+        self._run(["rm", name], timeout=30)
+
+
+class Orchestrator:
+    def __init__(self, args: argparse.Namespace) -> None:
+        self.args = args
+        self.root = Path(args.root).resolve() if args.root else lib.DEFAULT_ROOT
+        self.unit_id: str = args.unit
+        self.batch: int = args.batch or 1
+        self.dry_run: bool = bool(args.dry_run)
+        self.manager_id = os.environ.get("HC_TERMINAL_ID", "none")
+        state_dir = Path(args.state_dir) if args.state_dir else DEFAULT_STATE_DIR
+        self.state = StateStore(state_dir / f"{self.unit_id}.state.json")
+        if getattr(args, "hidden", False):
+            self.space_id: str | None = None
+        elif getattr(args, "space", None):
+            self.space_id = args.space
+        else:
+            self.space_id = discover_herdr_space(
+                getattr(args, "herdr_app_bin", DEFAULT_HERDR_APP_BIN),
+                self.root,
+                dry_run=self.dry_run,
+            )
+        self.hc = HerdrClient(args.hc_bin, self.root, dry_run=self.dry_run, space_id=self.space_id)
+        self.units = lib.load_units(self.root)
+        self.unit = lib.find_unit(self.units, self.unit_id)
+        if self.unit is None:
+            raise PipelineStop(f"unit {self.unit_id!r} not found in audits/units.json")
+        self.scripts = self.root / "scripts"
+        self.audit_dir = Path("/tmp/nscad-audit") / self.unit_id
+        self.plan_dir = Path("/tmp/nscad-plan") / f"{self.unit_id}-{self.batch}"
+
+    def _py(self, script_name: str, *extra: str, timeout: int | None = None) -> tuple[int, str]:
+        return run_cmd(
+            [sys.executable, str(self.scripts / script_name), *extra],
+            cwd=self.root,
+            timeout=timeout,
+            dry_run=self.dry_run,
+        )
+
+    def _must_py(self, script_name: str, *extra: str, timeout: int | None = None) -> str:
+        rc, out = self._py(script_name, *extra, timeout=timeout)
+        if rc != 0:
+            raise PipelineStop(f"{script_name} {' '.join(extra)} failed (exit {rc}):\n{out}")
+        return out
+
+    def _git(self, *extra: str) -> tuple[int, str]:
+        return run_cmd(["git", *extra], cwd=self.root, timeout=60, dry_run=self.dry_run)
+
+    def _nscad_head(self) -> str:
+        rc, out = self._git("log", "-1", "--format=%h", "--", "nscad")
+        if self.dry_run:
+            return "dryrun0"
+        if rc != 0 or not out.strip():
+            raise PipelineStop(f"failed to read nscad HEAD commit: {out}")
+        return out.strip()
+
+    def _record_fallback(self, info: dict[str, str]) -> None:
+        fbs = self.state.data.setdefault("fallbacks", [])
+        fbs.append(info)
+        self.state.save(self.dry_run)
+
+    def _run_worker_with_fallback(
+        self,
+        name: str,
+        template: str,
+        task: str,
+        expected_output: Path | None = None,
+        cleanup_on_success: bool = True,
+    ) -> str:
+        self.hc.launch(name, template, task)
+        res = self.hc.wait_done([name])[name]
+        st = str(res.get("status", ""))
+        missing = expected_output is not None and not self.dry_run and not expected_output.is_file()
+        if st in ("error", "blocked") or missing:
+            screen = self.hc.read(name, 60)
+            qerr = detect_quota_error(template, screen)
+            if qerr is not None:
+                self.hc.cleanup(name)
+                fb_name = f"{name}-fb"
+                fb_info = self.hc.launch_fallback(fb_name, template, task)
+                self._record_fallback(fb_info)
+                fb_res = self.hc.wait_done([fb_name])[fb_name]
+                fb_st = str(fb_res.get("status", ""))
+                fb_missing = expected_output is not None and not self.dry_run and not expected_output.is_file()
+                fb_screen = self.hc.read(fb_name, 40)
+                if fb_screen.strip():
+                    print(f"--- worker {fb_name} report (last 40 lines) ---\n{fb_screen}\n--- end {fb_name} ---", flush=True)
+                if fb_st in ("error", "blocked") or fb_missing:
+                    raise PipelineStop(
+                        f"fallback worker {fb_name} failed (status={fb_st}, missing={fb_missing}); "
+                        f"leaving tab open for inspection."
+                    )
+                if cleanup_on_success:
+                    self.hc.cleanup(fb_name)
+                return fb_name
+            raise PipelineStop(
+                f"worker {name} stopped with status={st}, missing_output={missing}; "
+                f"leaving tab open for inspection.\n{screen}"
+            )
+        report = self.hc.read(name, 40)
+        if report.strip():
+            print(f"--- worker {name} report (last 40 lines) ---\n{report}\n--- end {name} ---", flush=True)
+        if cleanup_on_success:
+            self.hc.cleanup(name)
+        return name
+
+    def _capture_checkpoint(self, pathspec: list[str] | None = None) -> dict[str, Any]:
+        rc, head = self._git("rev-parse", "--short", "HEAD")
+        head_sha = head.strip() if rc == 0 else ""
+        cmd = ["status", "--short", "-uall"]
+        if pathspec:
+            cmd += ["--", *pathspec]
+        rc, status_out = self._git(*cmd)
+        if not self.dry_run and rc != 0:
+            raise PipelineStop(f"git status failed (exit {rc}): {status_out}")
+        paths = parse_git_status_paths(status_out)
+        hashes: dict[str, str | None] = {}
+        for rel in paths:
+            p = self.root / rel
+            hashes[rel] = sha256_file(p) if p.is_file() else None
+        return {"head": head_sha, "files": paths, "sha256": hashes}
+
+    def _verify_checkpoint_commit(self, label: str, recorded: dict[str, Any], pathspec: list[str] | None = None) -> None:
+        if self.dry_run:
+            return
+        cmd = ["status", "--short"]
+        if pathspec:
+            cmd += ["--", *pathspec]
+        _, st_out = self._git(*cmd)
+        if st_out.strip():
+            raise PipelineStop(f"{label}: working tree is not clean:\n{st_out}")
+        base_ref = recorded.get("base_commit") or recorded.get("head")
+        if not base_ref:
+            raise PipelineStop(f"{label}: missing base_commit/head in recorded checkpoint")
+        diff_cmd = ["diff", "--name-only", base_ref, "HEAD"]
+        if pathspec:
+            diff_cmd += ["--", *pathspec]
+        rc, diff_out = self._git(*diff_cmd)
+        if rc != 0:
+            raise PipelineStop(f"{label}: git diff failed: {diff_out}")
+        committed = sorted(ln.strip() for ln in diff_out.splitlines() if ln.strip())
+        expected = sorted(recorded.get("files", []))
+        if committed != expected:
+            raise PipelineStop(
+                f"{label}: committed file list differs from checkpoint.\n"
+                f"  expected:  {expected}\n  committed: {committed}"
+            )
+        mismatches: list[str] = []
+        for rel, want_sha in sorted((recorded.get("sha256") or {}).items()):
+            p = self.root / rel
+            if want_sha is None:
+                if p.exists():
+                    mismatches.append(f"{rel} (expected deleted, still exists)")
+            elif not p.is_file() or sha256_file(p) != want_sha:
+                mismatches.append(f"{rel} (sha256 mismatch)")
+        if mismatches:
+            raise PipelineStop(f"{label}: file contents changed after gate: {', '.join(mismatches)}")
+
+    def step_pre_p1(self) -> None:
+        self._must_py("gate_phase.py", "pre-p1", self.unit_id)
+        carry_links = self._must_py("unit_backlog.py", "--unit", self.unit_id)
+        carry_nolinks = self._must_py("unit_backlog.py", "--unit", self.unit_id, "--no-links")
+        self.state.data["carry_over_links"] = carry_links
+        self.state.data["carry_over_nolinks"] = carry_nolinks
+        self.state.save(self.dry_run)
+
+    def step_p1_tables(self) -> None:
+        self._must_py("audit_stage.py", "--tables", "--unit", self.unit_id)
+
+    def _run_wave(self, wave: int) -> None:
+        passes = [p for p in load_pack_passes(self.root) if int(p.get("wave", 0)) == wave]
+        for p in passes:
+            pid = p["id"]
+            manifest_path = self.audit_dir / "tables" / "passes" / f"{pid}.json"
+            if manifest_path.is_file() and json.loads(manifest_path.read_text(encoding="utf-8")).get("empty"):
+                print(f"[SKIP] pass {pid} (empty manifest)")
+                continue
+            if p.get("batched"):
+                batches_tsv = self.audit_dir / "tables" / "batches.tsv"
+                if not batches_tsv.is_file():
+                    if self.dry_run:
+                        continue
+                    raise PipelineStop(f"missing {batches_tsv}")
+                lines = batches_tsv.read_text(encoding="utf-8").splitlines()[1:]
+                for ln in lines:
+                    if not ln.strip():
+                        continue
+                    k = ln.split("\t")[0]
+                    wname = f"p{wave}-{pid}-{self.unit_id}-b{k}"
+                    task = (
+                        f"Unit: {self.unit_id}. Pass: {pid}. Batch: {k}. "
+                        f"Files: {', '.join(self.unit.get('files', []))}. "
+                        f"Carry-over (unverified): {self.state.data.get('carry_over_nolinks', 'None')}. "
+                        + evidence_brief(self.manager_id, str(self.audit_dir / "evidence"))
+                    )
+                    self._run_worker_with_fallback(wname, p["template"], task)
+                    self._must_py("gate_phase.py", "post-p1-pass", self.unit_id, "--pass", pid, "--batch", k)
+            else:
+                wname = f"p{wave}-{pid}-{self.unit_id}"
+                extra = "Read wave1-summary.md first." if wave == 2 else ""
+                task = (
+                    f"Unit: {self.unit_id}. Pass: {pid}. "
+                    f"Files: {', '.join(self.unit.get('files', []))}. "
+                    f"Carry-over (unverified): {self.state.data.get('carry_over_nolinks', 'None')}. "
+                    + evidence_brief(self.manager_id, str(self.audit_dir / "evidence"), extra=extra)
+                )
+                self._run_worker_with_fallback(wname, p["template"], task)
+                self._must_py("gate_phase.py", "post-p1-pass", self.unit_id, "--pass", pid)
+
+    def step_p1_wave1(self) -> None:
+        self._run_wave(1)
+
+    def step_p1_summary(self) -> None:
+        self._must_py("audit_stage.py", "--summary", "--unit", self.unit_id)
+
+    def step_p1_wave2(self) -> None:
+        self._run_wave(2)
+
+    def step_p1_merge(self) -> None:
+        self._must_py("audit_stage.py", "--merge", "--unit", self.unit_id)
+
+    def step_p1_web(self) -> None:
+        funcs = ", ".join(self.unit.get("functions", []))
+        focus = self.unit.get("focus", "")
+        out_file = self.audit_dir / "research.md"
+        task = (
+            f"Unit: {self.unit_id}. Function family / concepts: {funcs or focus}. "
+            f"Output: {out_file}. Strictly blind web research: do not read nscad/, lessons.md, or audits/. "
+            f"{project_rules_text()} Report with hc send {self.manager_id} when done or stuck; no subagents."
+        )
+        self._run_worker_with_fallback(f"web-{self.unit_id}", "nscad-web-arastirmaci", task, expected_output=out_file)
+
+    def step_post_p1(self) -> None:
+        self._must_py("gate_phase.py", "post-p1", self.unit_id)
+
+    def step_p2_verify(self) -> None:
+        out_file = self.audit_dir / "verify.md"
+        task = (
+            f"Unit: {self.unit_id}. Input dir: {self.audit_dir}. Output: {out_file}. "
+            + evidence_brief(self.manager_id, str(self.audit_dir / "evidence"))
+        )
+        self._run_worker_with_fallback(f"dog-{self.unit_id}", "nscad-dogrulayici", task, expected_output=out_file)
+
+    def step_p2_verdict(self) -> None:
+        fresh_ub = self._must_py("unit_backlog.py", "--unit", self.unit_id, "--no-links")
+        next_line = fresh_ub.strip().splitlines()[-1] if fresh_ub.strip() else ""
+        out_file = self.audit_dir / "verdict.md"
+        task = (
+            f"Unit: {self.unit_id}. Input dir: {self.audit_dir} (internal.md, research.md, verify.md, na-justified.md). "
+            f"Output: {out_file}. {next_line}. "
+            + evidence_brief(self.manager_id, str(self.audit_dir / "evidence"))
+        )
+        self._run_worker_with_fallback(f"kar-{self.unit_id}", "nscad-karsilastirici", task, expected_output=out_file)
+
+    def step_post_p2(self) -> None:
+        self._must_py("gate_phase.py", "post-p2", self.unit_id)
+
+    def step_p12_archive(self) -> None:
+        if not self.args.decisions_file:
+            raise PipelineStop("p12-archive requires --decisions-file FILE (no LLM invents DESIGN_DECISIONs)")
+        sha = self._nscad_head()
+        base_args = [
+            "--mode", "p12", "--unit", self.unit_id, "--sha", sha,
+            "--decisions-file", self.args.decisions_file,
+        ]
+        self._must_py("archive_audit.py", *base_args, "--dry-run")
+        self._must_py("archive_audit.py", *base_args)
+        self._must_py("lint_wiki.py", "--strict")
+
+    def step_p3_plan(self) -> None:
+        next_out = self._must_py("plan_batches.py", "--unit", self.unit_id, "--next")
+        ids, remaining = parse_batch_numbers(next_out)
+        if not ids and not self.dry_run:
+            raise HumanStop(f"No remaining APPROVED rows for unit {self.unit_id}.")
+        start_out = self._must_py("plan_batches.py", "--unit", self.unit_id, "--start", str(self.batch))
+        bstate = self.state.batch_dict(self.batch)
+        bstate["act_ids"] = ids
+        bstate["remaining_approved"] = remaining
+        base_sha = self._nscad_head()
+        bstate["base_commit"] = base_sha
+        self.state.save(self.dry_run)
+
+        ev_dir = str(self.plan_dir / "evidence")
+        ub_out = self._must_py("unit_backlog.py", "--unit", self.unit_id, "--no-links")
+        next_act_line = ub_out.strip().splitlines()[-1] if ub_out.strip() else ""
+
+        for ver in (1, 2):
+            plan_file = self.plan_dir / f"plan-v{ver}.md"
+            review_file = self.plan_dir / f"plan-review-v{ver}.md"
+            suffix = "" if ver == 1 else "-r2"
+            extra = ""
+            if ver == 2:
+                extra = f"Revision round 2: read {self.plan_dir / 'plan-v1.md'} and {self.plan_dir / 'plan-review-v1.md'}."
+            pln_task = (
+                f"Unit: {self.unit_id}. Batch: {self.batch}. Plan version: {ver}. "
+                f"Base commit: {base_sha}. ACT ids: {', '.join(ids)}. "
+                f"Later batches: {start_out.strip()}. {next_act_line}. "
+                f"Output: {plan_file}. "
+                + evidence_brief(self.manager_id, ev_dir, extra=extra)
+            )
+            self._run_worker_with_fallback(
+                f"pln-{self.unit_id}-b{self.batch}{suffix}", "nscad-planlayici", pln_task, expected_output=plan_file
+            )
+            inc_task = (
+                f"Unit: {self.unit_id}. Batch: {self.batch}. Plan version: {ver}. "
+                f"Base commit: {base_sha}. ACT ids: {', '.join(ids)}. "
+                f"Review {plan_file} and write {review_file}. "
+                + evidence_brief(self.manager_id, ev_dir, extra=extra)
+            )
+            self._run_worker_with_fallback(
+                f"inc-{self.unit_id}-b{self.batch}{suffix}",
+                "nscad-plan-inceleyici",
+                inc_task,
+                expected_output=review_file,
+            )
+            if self.dry_run:
+                return
+            first, _, _ = evc.review_header(review_file)
+            if first.startswith("VERDICT: PASS"):
+                bstate["approved_plan"] = plan_file.name
+                self.state.save(self.dry_run)
+                return
+            if not first.startswith("VERDICT: REVISE"):
+                raise PipelineStop(f"{review_file.name}: invalid first line {first!r}")
+            if ver == 2:
+                raise PipelineStop(
+                    f"plan-review-v2.md is still REVISE; max 1 revision round exhausted. "
+                    f"Never starting round 3. Inspect {review_file}."
+                )
+
+    def step_post_p3(self) -> None:
+        self._must_py("gate_phase.py", "post-p3", self.unit_id, "--batch", str(self.batch))
+
+    def step_gate1(self) -> None:
+        if self.args.approve_gate1:
+            return
+        bstate = self.state.batch_dict(self.batch)
+        raise HumanStop(
+            f"GATE 1 - plan approval required for {self.unit_id} batch {self.batch}.\n"
+            f"  ACT ids: {', '.join(bstate.get('act_ids', []))}\n"
+            f"  Remaining APPROVED: {bstate.get('remaining_approved', 'unknown')}\n"
+            f"  Plan folder: {self.plan_dir}\n"
+            f"  Fallbacks used: {self.state.data.get('fallbacks', [])}\n"
+            f"To approve and continue:\n"
+            f"  python3 scripts/run_unit.py --unit {self.unit_id} --batch {self.batch} "
+            f"--from archive-plan --approve-gate1"
+        )
+
+    def step_archive_plan(self) -> None:
+        if not self.args.approve_gate1:
+            raise PipelineStop("archive-plan requires --approve-gate1 (explicit owner Gate 1 approval)")
+        self._must_py("archive_audit.py", "--mode", "plan", "--unit", self.unit_id, "--batch", str(self.batch), "--dry-run")
+        self._must_py("archive_audit.py", "--mode", "plan", "--unit", self.unit_id, "--batch", str(self.batch))
+        pre_sha = self._nscad_head()
+        bstate = self.state.batch_dict(self.batch)
+        bstate["pre_phase4_commit"] = pre_sha
+        self.state.save(self.dry_run)
+        self._must_py("gate_phase.py", "pre-p4", self.unit_id, "--batch", str(self.batch))
+
+    def step_p4_implement(self) -> None:
+        plan_rel = f"actions/plan-{self.unit_id}-{self.batch}.md"
+        ev_rel = f"actions/plan-{self.unit_id}-{self.batch}-history/evidence/"
+        task = (
+            f"Unit: {self.unit_id}. Batch: {self.batch}. "
+            f"Apply ONLY the APPROVED plan {plan_rel} to NSCAD_WIKI/nscad/. "
+            f"Read-only evidence folder: {ev_rel}. "
+            + evidence_brief(self.manager_id, ev_rel)
+        )
+        worker_name = self._run_worker_with_fallback(
+            f"uyg-{self.unit_id}-b{self.batch}",
+            "nscad-uygulayici",
+            task,
+            cleanup_on_success=False,
+        )
+        if not self.dry_run:
+            _, st_out = self._git("status", "--short", "--", "nscad")
+            plan_path = self.root / plan_rel
+            perm = lib.plan_permitted_files(plan_path.read_text(encoding="utf-8")) if plan_path.is_file() else []
+            if not st_out.strip() and perm:
+                raise PipelineStop(
+                    f"nscad-uygulayici ({worker_name}) left 0 changed nscad/ files; "
+                    f"leaving tab open for inspection."
+                )
+        self.hc.cleanup(worker_name)
+
+    def step_post_p4(self) -> None:
+        out = self._must_py("gate_phase.py", "post-p4", self.unit_id, "--batch", str(self.batch), timeout=600)
+        parsed = parse_p4_counts(out)
+        bstate = self.state.batch_dict(self.batch)
+        if self.args.ctest:
+            bstate["ctest"] = self.args.ctest
+        elif parsed["ctest"]:
+            bstate["ctest"] = parsed["ctest"]
+        if self.args.kernel_tests:
+            bstate["kernel_tests"] = self.args.kernel_tests
+        elif parsed["kernel_tests"]:
+            bstate["kernel_tests"] = parsed["kernel_tests"]
+        self.state.save(self.dry_run)
+
+    def step_checkpoint1(self) -> None:
+        bstate = self.state.batch_dict(self.batch)
+        cp = self._capture_checkpoint(["nscad"])
+        cp["base_commit"] = bstate.get("pre_phase4_commit") or cp["head"]
+        bstate["checkpoint1"] = cp
+        self.state.save(self.dry_run)
+        raise HumanStop(
+            f"COMMIT CHECKPOINT 1 - commit and push nscad/ for {self.unit_id} batch {self.batch} in GitHub Desktop.\n"
+            f"  Files recorded ({len(cp['files'])}): {', '.join(cp['files'])}\n"
+            f"  ctest: {bstate.get('ctest', 'not parsed')}, kernel_tests: {bstate.get('kernel_tests', 'not parsed')}\n"
+            f"After pushing, resume with:\n"
+            f"  python3 scripts/run_unit.py --unit {self.unit_id} --batch {self.batch} --from p4b-index"
+        )
+
+    def step_p4b_index(self) -> None:
+        bstate = self.state.batch_dict(self.batch)
+        cp = bstate.get("checkpoint1")
+        if not cp:
+            raise PipelineStop("missing checkpoint1 state; run checkpoint1 first")
+        self._verify_checkpoint_commit("checkpoint1", cp, pathspec=["nscad"])
+        new_sha = self._nscad_head()
+        if not self.dry_run and new_sha == cp.get("base_commit"):
+            raise PipelineStop(f"nscad HEAD ({new_sha}) did not advance past pre-Phase-4 commit")
+        bstate["post_phase4_commit"] = new_sha
+        self.state.save(self.dry_run)
+        self._must_py("build_index.py", "--workers", "6", timeout=900)
+
+    def step_p4b_meta(self) -> None:
+        bstate = self.state.batch_dict(self.batch)
+        new_sha = bstate.get("post_phase4_commit") or self._nscad_head()
+        ctest = self.args.ctest or bstate.get("ctest")
+        ktests = self.args.kernel_tests or bstate.get("kernel_tests")
+        if not ctest or not ktests:
+            raise PipelineStop("p4b-meta requires recorded or CLI --ctest P/T and --kernel-tests P/T")
+        rc, added_out = self._git("show", "--diff-filter=A", "--name-only", "--format=", new_sha, "--", "nscad/include", "nscad/src")
+        added = [ln.strip() for ln in added_out.splitlines() if ln.strip()] if rc == 0 else []
+        cmd = [
+            "--unit", self.unit_id, "--batch", str(self.batch), "--sha", new_sha,
+            "--ctest", ctest, "--kernel-tests", ktests,
+        ]
+        for f in added:
+            cmd += ["--add-file", f]
+        self._must_py("close_audit_meta.py", *cmd, "--dry-run")
+        out = self._must_py("close_audit_meta.py", *cmd)
+        if "NOTE: APPROVED rows remain for this unit:" in out:
+            cp = self._capture_checkpoint()
+            bstate["batch_meta_checkpoint"] = cp
+            self.state.save(self.dry_run)
+            raise HumanStop(
+                f"BATCH META CHECKPOINT - commit and push actions/, wiki/, audits/units.json for batch {self.batch}.\n"
+                f"  Remaining APPROVED rows noted by close_audit_meta.py.\n"
+                f"After pushing, run next batch:\n"
+                f"  python3 scripts/run_unit.py --unit {self.unit_id} --batch {self.batch + 1} --from p3-plan"
+            )
+
+    def step_p5_close(self) -> None:
+        bstate = self.state.batch_dict(self.batch)
+        sha = bstate.get("post_phase4_commit") or self._nscad_head()
+        task = (
+            f"Unit: {self.unit_id}. Last batch: {self.batch}. Commit: {sha}. "
+            + evidence_brief(self.manager_id, str(self.root / str(self.unit.get("archive_dir", ""))))
+        )
+        self._run_worker_with_fallback(f"kap-{self.unit_id}", "nscad-kapanis", task)
+
+    def step_post_p5(self) -> None:
+        self._must_py("gate_phase.py", "post-p5", self.unit_id)
+
+    def step_checkpoint2(self) -> None:
+        cp = self._capture_checkpoint()
+        self.state.data["checkpoint2"] = cp
+        self.state.save(self.dry_run)
+        raise HumanStop(
+            f"COMMIT CHECKPOINT 2 - commit and push final wiki/meta files for {self.unit_id} in GitHub Desktop.\n"
+            f"  Files recorded ({len(cp['files'])}): {', '.join(cp['files'])}"
+        )
+
+    def run_range(self, start_step: str, end_step: str) -> None:
+        i0 = STEPS.index(start_step)
+        i1 = STEPS.index(end_step)
+        if i0 > i1:
+            raise PipelineStop(f"--from {start_step} is after --until {end_step}")
+        for step in STEPS[i0 : i1 + 1]:
+            print(f"=== STEP: {step} ===")
+            fn = getattr(self, "step_" + step.replace("-", "_"))
+            fn()
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description="Deterministic pure-Python NSCAD_WIKI pipeline orchestrator.")
+    ap.add_argument("--list-steps", action="store_true", help="Print ordered pipeline steps and exit")
+    ap.add_argument("--unit", help="Audit unit id from audits/units.json")
+    ap.add_argument("--batch", type=int, default=1, help="Batch number N (default: 1)")
+    ap.add_argument("--from", dest="from_step", choices=STEPS, default=STEPS[0], help="Start step")
+    ap.add_argument("--until", dest="until_step", choices=STEPS, default=STEPS[-1], help="End step")
+    ap.add_argument("--decisions-file", help="JSON decisions file required for p12-archive")
+    ap.add_argument("--approve-gate1", action="store_true", help="Explicit owner approval for Gate 1 / archive-plan")
+    ap.add_argument("--ctest", help="Override recorded ctest P/T count for p4b-meta")
+    ap.add_argument("--kernel-tests", dest="kernel_tests", help="Override recorded kernel_tests P/T count for p4b-meta")
+    ap.add_argument("--root", help="Repository root (default: parent of scripts/)")
+    ap.add_argument("--hc-bin", default=DEFAULT_HC_BIN, help="Path to hc binary")
+    ap.add_argument("--herdr-app-bin", default=DEFAULT_HERDR_APP_BIN, help="Path to herdr-app binary")
+    ap.add_argument("--space", help="Explicit Herdr space ID for visible worker tabs (default: auto-discover)")
+    ap.add_argument("--hidden", action="store_true", help="Do not attach workers to a visible Herdr space tab")
+    ap.add_argument("--launch-tab", action="store_true", help="Open this run_unit.py run inside a new visible Herdr tab")
+    ap.add_argument("--state-dir", help="State directory (default: /tmp/nscad-run)")
+    ap.add_argument("--dry-run", action="store_true", help="Print commands without launching workers or saving state")
+    args = ap.parse_args()
+
+    if args.list_steps:
+        for s in STEPS:
+            print(s)
+        return 0
+    if not args.unit:
+        print("Error: --unit is required unless --list-steps is given", file=sys.stderr)
+        return 2
+    if args.batch < 1:
+        print("Error: --batch must be >= 1", file=sys.stderr)
+        return 2
+
+    try:
+        if args.launch_tab:
+            root = Path(args.root).resolve() if args.root else lib.DEFAULT_ROOT
+            space_id = args.space or discover_herdr_space(args.herdr_app_bin, root, dry_run=args.dry_run)
+            if not space_id:
+                raise PipelineStop("could not discover a Herdr space for --launch-tab; pass --space <id>")
+            launch_manager_tab(args.herdr_app_bin, space_id, args.unit, root, sys.argv[1:], dry_run=args.dry_run)
+            return 0
+        orch = Orchestrator(args)
+        orch.run_range(args.from_step, args.until_step)
+        return 0
+    except HumanStop as exc:
+        print(f"HUMAN_STOP:\n{exc}")
+        return 0
+    except PipelineStop as exc:
+        print(f"PIPELINE_STOP: {exc}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

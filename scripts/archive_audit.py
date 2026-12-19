@@ -472,7 +472,8 @@ def proposed_rows(text: str) -> tuple[list[dict[str, Any]], list[str]]:
                         where = f"plan line {j + 1} ({m.group(1)})"
                         get = {h: cells[k].strip() for k, h in enumerate(header)}
                         kind = lib.unbt(get.get("Kind", ""))
-                        target = get.get("Target", "")
+                        target_col = next((h for h in header if h == "Target" or h.startswith("Target ")), "Target")
+                        target = get.get(target_col, "")
                         summary = get.get("Edit", "")
                         if kind not in lib.KINDS:
                             probs.append(f"{where}: Kind must be one of {', '.join(lib.KINDS)}")

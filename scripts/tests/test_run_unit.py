@@ -1,0 +1,455 @@
+"""
+Unit and mock-integration tests for scripts/run_unit.py (deterministic Python orchestrator).
+
+All Herdr (hc) and git calls run against a temporary mock hc executable and temp git repo.
+The scripts under test come from NSCAD_SCRIPTS_DIR (default: the parent of this folder).
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import shutil
+import stat
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+SCRIPTS = Path(os.environ.get("NSCAD_SCRIPTS_DIR", str(Path(__file__).resolve().parent.parent))).resolve()
+if str(SCRIPTS) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS))
+
+import run_unit  # noqa: E402
+
+
+def write_executable(path: Path, body: str) -> None:
+    path.write_text(body, encoding="utf-8")
+    path.chmod(path.stat().st_mode | stat.S_IEXEC)
+
+
+class RunUnitTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp(prefix="run-unit-test-"))
+        self.repo = self.tmp / "repo"
+        self.state_dir = self.tmp / "state"
+        self.log_file = self.tmp / "hc.log"
+        self.repo.mkdir()
+        (self.repo / "scripts").mkdir()
+        (self.repo / "audits").mkdir()
+        (self.repo / "nscad").mkdir()
+        (self.repo / "actions").mkdir()
+        (self.repo / "nscad" / "a.cpp").write_text("int f() { return 1; }\n", encoding="utf-8")
+        (self.repo / "audits" / "units.json").write_text(json.dumps({
+            "schema_version": "1.0",
+            "source_commit": "init",
+            "vertical_units": [{
+                "id": "demo",
+                "archive_dir": "audits/demo",
+                "card": "wiki/sources/mod-demo.md",
+                "status": "PENDING",
+                "files": ["nscad/a.cpp"],
+            }],
+            "horizontal_units": [],
+        }), encoding="utf-8")
+
+        self.git("init", "-q")
+        self.git("add", "-A")
+        self.git("-c", "user.email=t@t", "-c", "user.name=t", "commit", "-q", "-m", "init")
+
+        self.mock_hc = self.tmp / "mock_hc"
+        write_executable(
+            self.mock_hc,
+            f"""#!/usr/bin/env python3
+import json, sys
+from pathlib import Path
+log = Path({str(self.log_file)!r})
+args = sys.argv[1:]
+with log.open("a", encoding="utf-8") as f:
+    f.write(json.dumps(args) + "\\n")
+if args and args[0] == "get":
+    print(json.dumps({{"status": "idle", "first_message": {{"sent": True}}}}))
+elif args and args[0] == "wait":
+    print("done")
+elif args and args[0] in ("run", "read", "kill", "rm"):
+    print("ok")
+sys.exit(0)
+""",
+        )
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def git(self, *args: str) -> str:
+        p = subprocess.run(["git", *args], cwd=self.repo, capture_output=True, text=True)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        return p.stdout
+
+    def hc_calls(self) -> list[list[str]]:
+        if not self.log_file.is_file():
+            return []
+        return [json.loads(ln) for ln in self.log_file.read_text(encoding="utf-8").splitlines() if ln.strip()]
+
+    def test_list_steps_order(self):
+        p = subprocess.run(
+            [sys.executable, str(SCRIPTS / "run_unit.py"), "--list-steps"],
+            capture_output=True, text=True,
+        )
+        self.assertEqual(p.returncode, 0, p.stderr)
+        lines = [ln.strip() for ln in p.stdout.splitlines() if ln.strip()]
+        self.assertEqual(lines, list(run_unit.STEPS))
+        self.assertIn("gate1", lines)
+        self.assertIn("checkpoint1", lines)
+        self.assertIn("checkpoint2", lines)
+        self.assertLess(lines.index("p3-plan"), lines.index("post-p3"))
+        self.assertLess(lines.index("post-p3"), lines.index("gate1"))
+        self.assertLess(lines.index("gate1"), lines.index("archive-plan"))
+        self.assertLess(lines.index("archive-plan"), lines.index("p4-implement"))
+        self.assertLess(lines.index("p4-implement"), lines.index("post-p4"))
+        self.assertLess(lines.index("post-p4"), lines.index("checkpoint1"))
+        self.assertLess(lines.index("checkpoint1"), lines.index("p4b-index"))
+
+    def test_parse_p4_counts(self):
+        sample = (
+            "[PASS] 0 compiler warnings: 0\n"
+            "[PASS] ctest --output-on-failure: 100% tests passed, 0 tests failed out of 12\n"
+            "kernel_tests: 1743/1743 passed\n"
+        )
+        got = run_unit.parse_p4_counts(sample)
+        self.assertEqual(got["ctest"], "12/12")
+        self.assertEqual(got["kernel_tests"], "1743/1743")
+
+        sample2 = "ctest --output-on-failure: 9/10\n1700 passed, 2 failed\n"
+        got2 = run_unit.parse_p4_counts(sample2)
+        self.assertEqual(got2["ctest"], "9/10")
+        self.assertEqual(got2["kernel_tests"], "1700/1702")
+
+    def test_detect_quota_error(self):
+        self.assertEqual(run_unit.detect_quota_error("nscad-dogrulayici", "err 42212 rate"), "42212")
+        self.assertIsNone(run_unit.detect_quota_error("nscad-dogrulayici", "NON_RETRYABLE_QUOTA_EXCEEDED"))
+        self.assertIsNotNone(run_unit.detect_quota_error("nscad-plan-inceleyici", "NON_RETRYABLE_QUOTA_EXCEEDED"))
+        self.assertIsNotNone(run_unit.detect_quota_error("nscad-karsilastirici", "Quota exhausted for model"))
+        self.assertIsNone(run_unit.detect_quota_error("nscad-uygulayici", "42212 NON_RETRYABLE_QUOTA_EXCEEDED"))
+
+    def test_archive_plan_to_checkpoint1_uses_worker_and_never_edits_repo(self):
+        # Mock archive_audit.py and gate_phase.py in temp repo
+        write_executable(
+            self.repo / "scripts" / "archive_audit.py",
+            "#!/usr/bin/env python3\nimport sys\nprint('archive ok', ' '.join(sys.argv[1:]))\n",
+        )
+        write_executable(
+            self.repo / "scripts" / "gate_phase.py",
+            "#!/usr/bin/env python3\n"
+            "import sys\n"
+            "if 'post-p4' in sys.argv:\n"
+            "    print('[PASS] ctest --output-on-failure: 100% tests passed, 0 tests failed out of 10')\n"
+            "    print('kernel_tests: 500/500 passed')\n"
+            "else:\n"
+            "    print('[PASS] pre-p4 ok')\n",
+        )
+        # Re-commit mocks so nscad/ and scripts/ start clean
+        (self.repo / "actions" / "plan-demo-1.md").write_text(
+            "# Plan\n- **Plan Status:** `APPROVED`\n\n## Files Permitted to Edit\n- `nscad/a.cpp`\n",
+            encoding="utf-8",
+        )
+        self.git("add", "-A")
+        self.git("-c", "user.email=t@t", "-c", "user.name=t", "commit", "-q", "-m", "add mocks")
+        scripts_before = {
+            p.name: p.read_bytes() for p in (self.repo / "scripts").glob("*.py")
+        }
+        # Mock hc simulates the worker editing nscad/a.cpp; run_unit.py itself never edits it
+        sim_hc = self.tmp / "sim_edit_hc"
+        write_executable(
+            sim_hc,
+            f"""#!/usr/bin/env python3
+import json, sys
+from pathlib import Path
+log = Path({str(self.log_file)!r})
+args = sys.argv[1:]
+with log.open("a", encoding="utf-8") as f:
+    f.write(json.dumps(args) + "\\n")
+if args and args[0] == "run":
+    Path({str(self.repo / "nscad" / "a.cpp")!r}).write_text("int f() {{ return 42; }}\\n", encoding="utf-8")
+    print("ok")
+elif args and args[0] == "get":
+    print(json.dumps({{"status": "idle", "first_message": {{"sent": True}}}}))
+elif args and args[0] == "wait":
+    print("done")
+elif args and args[0] == "read":
+    print("worker finished cleanly")
+elif args and args[0] in ("kill", "rm"):
+    print("ok")
+sys.exit(0)
+""",
+        )
+
+        p = subprocess.run(
+            [
+                sys.executable, str(SCRIPTS / "run_unit.py"),
+                "--unit", "demo", "--batch", "1",
+                "--from", "archive-plan", "--until", "checkpoint1",
+                "--approve-gate1", "--hidden",
+                "--root", str(self.repo),
+                "--hc-bin", str(sim_hc),
+                "--state-dir", str(self.state_dir),
+            ],
+            capture_output=True, text=True,
+        )
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertIn("HUMAN_STOP:", p.stdout)
+        self.assertIn("COMMIT CHECKPOINT 1", p.stdout)
+        self.assertIn("worker finished cleanly", p.stdout)
+
+        # Verify nscad-uygulayici was launched via hc
+        runs = [c for c in self.hc_calls() if c and c[0] == "run"]
+        self.assertEqual(len(runs), 1, runs)
+        self.assertIn("nscad-uygulayici", runs[0])
+        self.assertIn("uyg-demo-b1", runs[0])
+
+        # Verify orchestrator itself touched zero scripts/
+        for name, data in scripts_before.items():
+            self.assertEqual((self.repo / "scripts" / name).read_bytes(), data)
+
+        # Verify recorded state JSON
+        state = json.loads((self.state_dir / "demo.state.json").read_text(encoding="utf-8"))
+        b1 = state["batches"]["1"]
+        self.assertEqual(b1["ctest"], "10/10")
+        self.assertEqual(b1["kernel_tests"], "500/500")
+        self.assertIn("checkpoint1", b1)
+        self.assertEqual(b1["checkpoint1"]["files"], ["nscad/a.cpp"])
+        self.assertEqual(b1["checkpoint1"]["base_commit"], b1["pre_phase4_commit"])
+
+    def test_visible_herdr_space_label_passed_to_hc(self):
+        mock_app = self.tmp / "mock_herdr_app"
+        write_executable(
+            mock_app,
+            f"""#!/usr/bin/env python3
+import json
+print(json.dumps({{"spaces": [{{"id": "spAUTO", "folder": {str(self.repo.resolve())!r}, "active": True}}]}}))
+""",
+        )
+        (self.repo / "actions" / "plan-demo-1.md").write_text(
+            "# Plan\n- **Plan Status:** `APPROVED`\n\n## Files Permitted to Edit\n- `nscad/a.cpp`\n",
+            encoding="utf-8",
+        )
+        # Auto-discover space via mock herdr-app (dry-run skips empty-diff stop)
+        p_auto = subprocess.run(
+            [
+                sys.executable, str(SCRIPTS / "run_unit.py"),
+                "--unit", "demo", "--batch", "1",
+                "--from", "p4-implement", "--until", "p4-implement",
+                "--dry-run",
+                "--root", str(self.repo),
+                "--hc-bin", str(self.mock_hc),
+                "--herdr-app-bin", str(mock_app),
+                "--state-dir", str(self.state_dir),
+            ],
+            capture_output=True, text=True,
+        )
+        self.assertEqual(p_auto.returncode, 0, p_auto.stdout + p_auto.stderr)
+        self.assertIn("--label herdr.space=spAUTO", p_auto.stdout)
+
+        # Explicit --space overrides discovery
+        p_exp = subprocess.run(
+            [
+                sys.executable, str(SCRIPTS / "run_unit.py"),
+                "--unit", "demo", "--batch", "1",
+                "--from", "p4-implement", "--until", "p4-implement",
+                "--space", "spTEST123",
+                "--dry-run",
+                "--root", str(self.repo),
+                "--hc-bin", str(self.mock_hc),
+                "--herdr-app-bin", str(mock_app),
+                "--state-dir", str(self.state_dir),
+            ],
+            capture_output=True, text=True,
+        )
+        self.assertEqual(p_exp.returncode, 0, p_exp.stdout + p_exp.stderr)
+        self.assertIn("--label herdr.space=spTEST123", p_exp.stdout)
+
+    def test_p4_implement_stops_when_worker_leaves_zero_nscad_changes(self):
+        (self.repo / "actions" / "plan-demo-1.md").write_text(
+            "# Plan\n- **Plan Status:** `APPROVED`\n\n## Files Permitted to Edit\n- `nscad/a.cpp`\n",
+            encoding="utf-8",
+        )
+        p = subprocess.run(
+            [
+                sys.executable, str(SCRIPTS / "run_unit.py"),
+                "--unit", "demo", "--batch", "1",
+                "--from", "p4-implement", "--until", "post-p4",
+                "--hidden",
+                "--root", str(self.repo),
+                "--hc-bin", str(self.mock_hc),
+                "--state-dir", str(self.state_dir),
+            ],
+            capture_output=True, text=True,
+        )
+        self.assertNotEqual(p.returncode, 0)
+        self.assertIn("left 0 changed nscad/ files", p.stderr)
+        self.assertIn("leaving tab open for inspection", p.stderr)
+        self.assertNotIn("STEP: post-p4", p.stdout)
+        # Worker tab must remain open (no kill/rm cleanup called) on 0-diff stop
+        cleanups = [c for c in self.hc_calls() if c and c[0] in ("kill", "rm")]
+        self.assertEqual(cleanups, [], cleanups)
+
+    def test_p4_implement_cleans_up_worker_when_nscad_changed(self):
+        (self.repo / "actions" / "plan-demo-1.md").write_text(
+            "# Plan\n- **Plan Status:** `APPROVED`\n\n## Files Permitted to Edit\n- `nscad/a.cpp`\n",
+            encoding="utf-8",
+        )
+        sim_hc = self.tmp / "sim_p4_edit_hc"
+        write_executable(
+            sim_hc,
+            f"""#!/usr/bin/env python3
+import json, sys
+from pathlib import Path
+log = Path({str(self.log_file)!r})
+args = sys.argv[1:]
+with log.open("a", encoding="utf-8") as f:
+    f.write(json.dumps(args) + "\\n")
+if args and args[0] == "run":
+    Path({str(self.repo / "nscad" / "a.cpp")!r}).write_text("int f() {{ return 99; }}\\n", encoding="utf-8")
+    print("ok")
+elif args and args[0] == "get":
+    print(json.dumps({{"status": "idle", "first_message": {{"sent": True}}}}))
+elif args and args[0] == "wait":
+    print("done")
+elif args and args[0] == "read":
+    print("ok")
+elif args and args[0] in ("kill", "rm"):
+    print("ok")
+sys.exit(0)
+""",
+        )
+        p = subprocess.run(
+            [
+                sys.executable, str(SCRIPTS / "run_unit.py"),
+                "--unit", "demo", "--batch", "1",
+                "--from", "p4-implement", "--until", "p4-implement",
+                "--hidden",
+                "--root", str(self.repo),
+                "--hc-bin", str(sim_hc),
+                "--state-dir", str(self.state_dir),
+            ],
+            capture_output=True, text=True,
+        )
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        kills = [c for c in self.hc_calls() if c and c[0] == "kill"]
+        rms = [c for c in self.hc_calls() if c and c[0] == "rm"]
+        self.assertEqual(len(kills), 1, kills)
+        self.assertEqual(len(rms), 1, rms)
+        self.assertIn("uyg-demo-b1", kills[0])
+        self.assertIn("uyg-demo-b1", rms[0])
+
+    def test_p4b_index_rejects_mismatched_checkpoint_commit(self):
+        base_sha = self.git("rev-parse", "--short", "HEAD").strip()
+        (self.repo / "nscad" / "a.cpp").write_text("int f() { return 2; }\n", encoding="utf-8")
+        recorded_sha = hashlib.sha256((self.repo / "nscad" / "a.cpp").read_bytes()).hexdigest()
+        # Mutate the file after gate before committing
+        (self.repo / "nscad" / "a.cpp").write_text("int f() { return 999; }\n", encoding="utf-8")
+        self.git("add", "nscad/a.cpp")
+        self.git("-c", "user.email=t@t", "-c", "user.name=t", "commit", "-q", "-m", "tampered")
+
+        self.state_dir.mkdir(parents=True, exist_ok=True)
+        (self.state_dir / "demo.state.json").write_text(json.dumps({
+            "batches": {
+                "1": {
+                    "checkpoint1": {
+                        "base_commit": base_sha,
+                        "head": base_sha,
+                        "files": ["nscad/a.cpp"],
+                        "sha256": {"nscad/a.cpp": recorded_sha},
+                    }
+                }
+            }
+        }), encoding="utf-8")
+
+        p = subprocess.run(
+            [
+                sys.executable, str(SCRIPTS / "run_unit.py"),
+                "--unit", "demo", "--batch", "1",
+                "--from", "p4b-index", "--until", "p4b-index",
+                "--root", str(self.repo),
+                "--hc-bin", str(self.mock_hc),
+                "--state-dir", str(self.state_dir),
+            ],
+            capture_output=True, text=True,
+        )
+        self.assertNotEqual(p.returncode, 0)
+        self.assertIn("sha256 mismatch", p.stderr)
+
+    def test_p3_plan_enforces_max_one_revision_round(self):
+        # Mock plan_batches.py and unit_backlog.py
+        write_executable(
+            self.repo / "scripts" / "plan_batches.py",
+            "#!/usr/bin/env python3\n"
+            "import sys\n"
+            "if '--next' in sys.argv:\n"
+            "    print('Next batch: ACT-DEMO-001')\n"
+            "    print('Remaining APPROVED: 1')\n"
+            "else:\n"
+            "    print('Batch 1: ACT-DEMO-001')\n",
+        )
+        write_executable(
+            self.repo / "scripts" / "unit_backlog.py",
+            "#!/usr/bin/env python3\nprint('Next free ACT id for card mod-demo: ACT-DEMO-002')\n",
+        )
+
+        # Pre-populate both REVISE reviews in a scratch plan dir
+        plan_dir = self.tmp / "plan-demo-1"
+        plan_dir.mkdir()
+        for v in (1, 2):
+            pfile = plan_dir / f"plan-v{v}.md"
+            rfile = plan_dir / f"plan-review-v{v}.md"
+            raw = f"# plan v{v}\n".encode("utf-8")
+            pfile.write_bytes(raw)
+            digest = hashlib.sha256(raw).hexdigest()
+            rfile.write_text(
+                f"VERDICT: REVISE\nPLAN-FILE: plan-v{v}.md\nPLAN-SHA256: {digest}\n",
+                encoding="utf-8",
+            )
+
+        args = argparse.Namespace(
+            unit="demo",
+            batch=1,
+            root=str(self.repo),
+            hc_bin=str(self.mock_hc),
+            herdr_app_bin="/nonexistent/herdr-app",
+            space=None,
+            hidden=True,
+            launch_tab=False,
+            state_dir=str(self.state_dir),
+            dry_run=False,
+            approve_gate1=False,
+            decisions_file=None,
+            ctest=None,
+            kernel_tests=None,
+        )
+        orch = run_unit.Orchestrator(args)
+        orch.plan_dir = plan_dir
+        with self.assertRaises(run_unit.PipelineStop) as ctx:
+            orch.step_p3_plan()
+        self.assertIn("max 1 revision round exhausted", str(ctx.exception))
+        # Exactly 4 launches: pln v1, inc v1, pln v2, inc v2 (never round 3)
+        runs = [c for c in self.hc_calls() if c and c[0] == "run"]
+        self.assertEqual(len(runs), 4, runs)
+
+    def test_new_and_modified_scripts_are_pure_ascii(self):
+        targets = (
+            SCRIPTS / "archive_audit.py",
+            SCRIPTS / "run_unit.py",
+            SCRIPTS / "tests" / "test_archive_audit_target_header.py",
+            SCRIPTS / "tests" / "test_run_unit.py",
+        )
+        for path in targets:
+            with self.subTest(file=path.name):
+                data = path.read_bytes()
+                bad = [(i, b) for i, b in enumerate(data) if b > 0x7E or (b < 0x20 and b not in (9, 10, 13))]
+                self.assertEqual(bad, [], f"{path.name} has non-ASCII/control bytes: {bad[:5]}")
+
+
+if __name__ == "__main__":
+    unittest.main()
