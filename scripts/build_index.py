@@ -445,6 +445,7 @@ def extract_tu_ast(task: tuple[str, str, str]) -> dict[str, Any]:
                         "is_definition": has_body,
                         "layer": layer,
                         "module": mod,
+                        "params": param_list(node),
                     }
                     id_to_sym[node["id"]] = sym_info
                     prev = functions.get(canon_key)
@@ -531,6 +532,22 @@ def extract_tu_ast(task: tuple[str, str, str]) -> dict[str, Any]:
         "indirect_funcs": sorted(indirect_funcs),
         "type_refs": sorted(type_refs_by_tu_module),
     }
+
+
+def param_list(node: dict[str, Any]) -> list[dict[str, str]]:
+    """Parameters of a function AST node, in order: [{"name": ..., "type": ...}].
+
+    Only direct ParmVarDecl children count. An unnamed parameter gets "name": "".
+    The type is the declared qualType, or the desugared type when qualType is absent.
+    """
+    params: list[dict[str, str]] = []
+    for ch in node.get("inner", []) or []:
+        if not isinstance(ch, dict) or ch.get("kind") != "ParmVarDecl":
+            continue
+        tinfo = ch.get("type") or {}
+        ptype = tinfo.get("qualType") or tinfo.get("desugaredQualType") or ""
+        params.append({"name": ch.get("name") or "", "type": normalize_repo_paths(ptype)})
+    return params
 
 
 def strip_cpp_comments_and_strings(source: str) -> str:
@@ -1123,7 +1140,7 @@ def build_all(max_workers: int = 2) -> dict[str, Any]:
         ext_counts[ext] += 1
 
     data: dict[str, Any] = {
-        "schema_version": "1.0",
+        "schema_version": "1.1",
         "source_commit": commit,
         "source_date": source_date,
         "compiler_version": clang_ver,
