@@ -305,9 +305,7 @@ def row_families(it: "Item", units: dict[str, Any], root: Path,
         return None
     fam_units = [u for u in vertical_units(units) if is_scoped(u)]
     fam_ids = [str(u.get("id")) for u in fam_units]
-    family_cards = {str(u.get("card", "")) for u in fam_units}
-    headers = {f for u in vertical_units(units) if str(u.get("card", "")) in family_cards
-               for f in u.get("files", []) if str(f).endswith(HEADER_SUFFIXES)}
+    headers = {f for u in fam_units for f in u.get("files", []) if str(f).endswith(HEADER_SUFFIXES)}
     touched = False
     names_by_file: dict[str, set[str]] = {}
     unresolved: list[str] = []
@@ -326,7 +324,7 @@ def row_families(it: "Item", units: dict[str, Any], root: Path,
                 unresolved.append(f"{rel}:{start}")
             else:
                 names_by_file.setdefault(rel, set()).update(got)
-        elif path.endswith(HEADER_SUFFIXES) or any(ref_matches(path, h) for h in headers):
+        elif any(ref_matches(path, h) for h in headers):
             touched = True
             unresolved.append(path)
     if not touched:

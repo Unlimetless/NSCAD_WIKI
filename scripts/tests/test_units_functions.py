@@ -25,6 +25,7 @@ import verify_audit_units as vau  # noqa: E402
 BT = chr(96)
 CPP = "nscad/src/geometry/Geometry.cpp"
 HPP = "nscad/include/nscad/geometry.hpp"
+FAM_HPP = "nscad/include/nscad/geometry_family.hpp"
 
 # Geometry.cpp fixture: first function starts at line 18 (lines 1-17 hold constants).
 FUNCS = [("fa1", 18), ("fa2", 30), ("fb1", 50), ("fb2", 60), ("fc1", 80), ("fc2", 90)]
@@ -146,7 +147,11 @@ class BacklogCase(unittest.TestCase):
                           (self.root / p).write_text(s, encoding="utf-8"))
         w("wiki/sources/mod-geometry.md", "# card\n")
         w("wiki/_generated/codebase_index.json", json.dumps(index_doc()))
-        w("audits/units.json", json.dumps(units_doc(four()), indent=2) + "\n")
+        doc = units_doc(four())
+        for u in doc["vertical_units"]:
+            if u["id"] == "fam-b":
+                u["files"] = [CPP, FAM_HPP]
+        w("audits/units.json", json.dumps(doc, indent=2) + "\n")
         w("nscad/src/geometry/Geometry.cpp", "// fixture\n")
         verdict = ("# verdict\n\n## Action Items\n\n| ID | Kind | Target | Summary | Source |\n"
                    "|---|---|---|---|---|\n")
@@ -170,7 +175,7 @@ class BacklogCase(unittest.TestCase):
             row("ACT-GEOMETRY-106", "DEFECT", q(HPP + ":310"), "header row", src_b, "APPROVED"),
         ]
         self.row_bad_const = row("ACT-GEOMETRY-107", "DEFECT", q(CPP + ":5"), "constant", src_p, "APPROVED")
-        self.row_bad_header = row("ACT-GEOMETRY-108", "DEFECT", q(HPP + ":320"), "header", src_p, "APPROVED")
+        self.row_bad_header = row("ACT-GEOMETRY-108", "DEFECT", q(FAM_HPP + ":12"), "header", src_p, "APPROVED")
         w("actions/backlog.md", backlog(self.rows_ok))
 
     def tearDown(self):
@@ -205,6 +210,40 @@ class BacklogCase(unittest.TestCase):
         with self.assertRaises(lib.UnitScopeError) as cm:
             self.rows_for("fam-b")
         self.assertIn("ACT-GEOMETRY-108", str(cm.exception))
+
+    def scope_error(self, act, target, summary, source):
+        self.set_rows([row(act, "DEFECT", target, summary, source, "APPROVED")])
+        try:
+            self.rows_for("fam-a")
+        except lib.UnitScopeError as exc:
+            return str(exc)
+        return None
+
+    def test_unrelated_header_row_does_not_raise(self):
+        err = self.scope_error("ACT-POLICY-001", q("nscad/include/nscad/policy.hpp:27"), "policy row",
+                               "[verdict.md](../audits/mod-policy/8b747d5-2/verdict.md)")
+        self.assertIsNone(err)
+
+    def test_same_card_non_family_header_rows_do_not_raise(self):
+        src_p = "[verdict.md](../audits/geometry-primitives/abc1234/verdict.md)"
+        cases = [
+            ("ACT-GEOMETRY-002", q("nscad/include/nscad/policy.hpp:35") + " and "
+             + q("nscad/include/nscad/transform2d.hpp:108-109")),
+            ("ACT-GEOMETRY-012", q(HPP + ":302-319")),
+            ("ACT-POLICY-005", q(CPP + ":515-521") + ", " + q("nscad/include/nscad/policy.hpp:42") + ", "
+             + q(HPP + ":522-523")),
+        ]
+        for act, target in cases:
+            with self.subTest(act=act):
+                self.assertIsNone(self.scope_error(act, target, "header row", src_p))
+
+    def test_family_listed_header_without_unit_id_raises(self):
+        src_p = "[verdict.md](../audits/geometry-primitives/abc1234/verdict.md)"
+        err = self.scope_error("ACT-GEOMETRY-109", q(FAM_HPP + ":20"), "family header", src_p)
+        self.assertIsNotNone(err)
+        self.assertIn("ACT-GEOMETRY-109", err)
+        self.assertIsNone(self.scope_error("ACT-GEOMETRY-110", q(FAM_HPP + ":20"),
+                                           "family header, unit " + q("fam-b"), src_p))
 
     def run_script(self, name, *args):
         return subprocess.run([sys.executable, str(SCRIPTS / name), *args, "--root", str(self.root)],
