@@ -1,0 +1,20 @@
+{
+ "cases": [
+  {
+   "op": "distance",
+   "id": "diagonal",
+   "a": [0, 0],
+   "b": [2, 2],
+   "measured": {"d": "2.8284271247461903"},
+   "tol": {"length": "1e-15"}
+  },
+  {
+   "op": "distance",
+   "id": "foot",
+   "a": [2, 3],
+   "b": [2, 0],
+   "measured": {"d": "3"},
+   "tol": {"length": "1e-6"}
+  }
+ ]
+}

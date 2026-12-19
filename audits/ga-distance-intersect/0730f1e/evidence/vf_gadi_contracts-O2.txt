@@ -1,0 +1,39 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 0730f1edb77cc13ee421e13155bc304918eae9c5
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O2
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/build-O2/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/src/nscad/include -I/tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/build-O2/include -I/tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/src/nscad/src -O2 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver vf_gadi_contracts.cpp sha256=04f7f7e361053f0443c5899048d83dd582f2dbd5dc0a65ddb472da365c0bdb7b
+run: probe-vf_gadi_contracts-O2
+status: EXIT 0
+--- stdout ---
+F01 nan_p1 ok=0 out=(9,8)
+F01 inf_p3 ok=0 out=(9,8)
+F01 finite ok=1 out=(1,1)
+F02 d34 val=5
+F02 dshift val=5
+F02 dbig val=100000000
+F02 dswap val=5
+F02 dnan val=nan
+F02 dinf val=inf
+F03 mid pt=(2,0)
+F03 before pt=(0,0)
+F03 after pt=(4,0)
+F03 degenerate pt=(0,0)
+F04 mid val=3
+F04 before val=5
+F04 degenerate val=5
+F05 diag ok=1 out=(1,1)
+F05 extension ok=1 out=(2,0)
+F05 parallel ok=0 out=(7,6)
+F06 diag ok=1 out=(1,1)
+F06 outside ok=0 out=(7,6)
+F06 collinear_disjoint ok=0 out=(7,6)
+F07 overlap flag=1
+F07 disjoint flag=0
+F07 touch flag=1
+--- stderr ---
+--- end ---

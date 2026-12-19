@@ -1,0 +1,97 @@
+{
+  "cases": [
+    {
+      "op": "distance",
+      "id": "f02_c8_ab",
+      "a": [1.0, 2.0],
+      "b": [4.0, 6.0],
+      "measured": {"d": "0x1.4p+2"},
+      "tol": {"length": "0", "ulp": 0}
+    },
+    {
+      "op": "distance",
+      "id": "f02_a_c4_neg",
+      "a": [-3.0, -4.0],
+      "b": [0.0, 0.0],
+      "measured": {"d": "0x1.4p+2"},
+      "tol": {"length": "0", "ulp": 0}
+    },
+    {
+      "op": "distance",
+      "id": "f02_a_c5_maxc",
+      "a": [1e8, 0.0],
+      "b": [-1e8, 0.0],
+      "measured": {"d": "0x1.7d784p+27"},
+      "tol": {"length": "0", "ulp": 0}
+    },
+    {
+      "op": "distance",
+      "id": "f02_a_c5_dmax",
+      "a": ["0x1.fffffffffffffp+1023", 0.0],
+      "b": [0.0, 0.0],
+      "measured": {"d": "+inf"},
+      "tol": {"length": "0", "ulp": 0}
+    },
+    {
+      "op": "distance",
+      "id": "f02_a_c5_dmin",
+      "a": ["0x1p-1022", 0.0],
+      "b": [0.0, 0.0],
+      "measured": {"d": "0x0p+0"},
+      "tol": {"length": "0", "ulp": 0}
+    },
+    {
+      "op": "distance",
+      "id": "f02_a_c5_denorm",
+      "a": ["0x1p-1074", 0.0],
+      "b": [0.0, 0.0],
+      "measured": {"d": "0x0p+0"},
+      "tol": {"length": "0", "ulp": 0}
+    },
+    {
+      "op": "distance",
+      "id": "f02_c10_same",
+      "a": [7.0, -8.0],
+      "b": [7.0, -8.0],
+      "measured": {"d": "0x0p+0"},
+      "tol": {"length": "0", "ulp": 0}
+    },
+    {
+      "op": "distance",
+      "id": "f02_c11_envelope",
+      "a": [1e8, 1e8],
+      "b": [-1e8, -1e8],
+      "measured": {"d": "0x1.0dbd6587980a2p+28"},
+      "tol": {"ulp": 1}
+    },
+    {
+      "op": "distance",
+      "id": "f02_c11_unit",
+      "a": [0.0, 0.0],
+      "b": [3.0, 4.0],
+      "measured": {"d": "0x1.4p+2"},
+      "tol": {"length": "0", "ulp": 0}
+    },
+    {
+      "op": "distance",
+      "id": "f03_c8_pt_to_closest",
+      "a": [5.0, 10.0],
+      "b": [5.0, 0.0],
+      "tol": {"length": "0", "ulp": 0}
+    },
+    {
+      "op": "distance",
+      "id": "f03_c11_pt_to_segb",
+      "a": [20.0, 4.0],
+      "b": [10.0, 0.0],
+      "tol": {"ulp": 1}
+    },
+    {
+      "op": "distance",
+      "id": "f03_pt_c4_to_closest",
+      "a": [-3.0, -4.0],
+      "b": [-3.0, 0.0],
+      "tol": {"length": "0", "ulp": 0}
+    }
+  ]
+}

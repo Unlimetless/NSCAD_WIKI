@@ -1,0 +1,17 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 0730f1edb77cc13ee421e13155bc304918eae9c5
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O2
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/build-O2/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/src/nscad/include -I/tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/build-O2/include -I/tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/src/nscad/src -O2 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver ga-di-lessons-clamp.cpp sha256=e841b23228a7ccf6bf6d4ab66c08ad674e9f23dbdea45b918185a02ee5b90880
+run: probe-lessons_clamp-O2
+status: EXIT 0
+--- stdout ---
+t_window_x_10_plus_9e-6 ok 1 hit 10 0
+t_window_x_10_plus_2e-5 ok 0 hit 7 7
+closed_ring_one_arc_count 16 closed_polyline_count 60
+--- stderr ---
+--- end ---

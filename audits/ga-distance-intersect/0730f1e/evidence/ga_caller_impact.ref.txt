@@ -1,0 +1,42 @@
+# NSCAD reference evidence (AGENTS.md Section 9, EV:REFERENCE)
+tool: scripts/ref_oracle.py
+arithmetic: exact rationals; sqrt and pi to >= 256 bits; mpmath not used
+input: spec ga_caller_impact.ref.json sha256=9d120349b258eb9ea08e4e9a96dbcdc94673d6241f7078c35f4475af0898eeac
+tolerances: length in kernel coordinate units, area in units^2, angle in rad, ratio unitless
+run: reference
+case 1 id=caller_bulge_arc_unit op=bulge_arc input: p1=[0.0, 0.0] p2=[2.0, 0.0] bulge=1.0
+case 1 class ref arc
+case 1 direction ref ccw
+case 1 chord [length]: ref 2.0 ~ 2.000000000000000000000000000000000000000e+0 (exact)
+case 1 sagitta [length]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (exact)
+case 1 radius [length]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (exact) | measured 0x1p+0 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=0 -> WITHIN
+case 1 center_x [length]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (exact) | measured 0x1p+0 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=0 -> WITHIN
+case 1 center_y [length]: ref 0.0 ~ 0 (exact) | measured 0x0p+0 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=0 -> WITHIN
+case 1 arc_mid_x [length]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (exact) | measured 0x1p+0 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=0 -> WITHIN
+case 1 arc_mid_y [length]: ref -1.0 ~ -1.000000000000000000000000000000000000000e+0 (exact) | measured -0x1p+0 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=0 -> WITHIN
+case 2 id=caller_circle_circle_unit op=circle_circle input: c1=[0.0, 0.0] r1=1.0 c2=[1.0, 0.0] r2=1.0
+case 2 class ref two_points
+case 2 count ref 2
+case 2 d [length]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (exact)
+case 2 h2 [area]: ref 0.75 ~ 7.500000000000000000000000000000000000000e-1 (exact)
+case 2 h [length]: ref 0.8660254037844386 ~ 8.660254037844386467637231707529361834714e-1 (256-bit)
+case 2 left_x [length]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (256-bit) | measured 0x1p-1 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-15, ulp<=1 -> WITHIN
+case 2 left_y [length]: ref 0.8660254037844386 ~ 8.660254037844386467637231707529361834714e-1 (256-bit) | measured 0x1.bb67ae8584caap-1 | abs 5.01754e-17 | rel 5.79376e-17 | ulp 0 | tol length<=1.00000e-15, ulp<=1 -> WITHIN
+case 2 right_x [length]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (256-bit) | measured 0x1p-1 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-15, ulp<=1 -> WITHIN
+case 2 right_y [length]: ref -0.8660254037844386 ~ -8.660254037844386467637231707529361834714e-1 (256-bit) | measured -0x1.bb67ae8584caap-1 | abs 5.01754e-17 | rel 5.79376e-17 | ulp 0 | tol length<=1.00000e-15, ulp<=1 -> WITHIN
+case 3 id=caller_line_circle_hit op=distance input: a=[-1.0, 0.0] b=[0.0, 0.0]
+case 3 d [length]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (exact) | measured 0x1p+0 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=0 -> WITHIN
+case 4 id=caller_dmax_distance op=distance input: a=[1.7976931348623157e+308, 0.0] b=[0.0, 0.0]
+case 4 d [length]: ref 1.7976931348623157e+308 ~ 1.797693134862315708145274237317043567981e+308 (exact) | measured +inf -> OUTSIDE (non-finite measured value)
+case 5 id=caller_bulge_arc_envelope op=bulge_arc input: p1=[0.0, 0.0] p2=[100000000.0, 0.0] bulge=1.0
+case 5 class ref arc
+case 5 direction ref ccw
+case 5 chord [length]: ref 100000000.0 ~ 1.000000000000000000000000000000000000000e+8 (exact)
+case 5 sagitta [length]: ref 50000000.0 ~ 5.000000000000000000000000000000000000000e+7 (exact)
+case 5 radius [length]: ref 50000000.0 ~ 5.000000000000000000000000000000000000000e+7 (exact) | measured 0x1.7d784p+25 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=0 -> WITHIN
+case 5 center_x [length]: ref 50000000.0 ~ 5.000000000000000000000000000000000000000e+7 (exact)
+case 5 center_y [length]: ref 0.0 ~ 0 (exact)
+case 5 arc_mid_x [length]: ref 50000000.0 ~ 5.000000000000000000000000000000000000000e+7 (exact)
+case 5 arc_mid_y [length]: ref -50000000.0 ~ -5.000000000000000000000000000000000000000e+7 (exact)
+result: 5 case(s); 11 WITHIN, 1 OUTSIDE, 0 MATCH, 0 MISMATCH
+--- end ---

@@ -1,0 +1,118 @@
+{
+  "cases": [
+    {
+      "op": "distance",
+      "id": "F02_345",
+      "a": [0, 0],
+      "b": [3, 4],
+      "measured": {"d": "5"},
+      "tol": {"ulp": 0}
+    },
+    {
+      "op": "distance",
+      "id": "F02_shift",
+      "a": [1.5, -2.5],
+      "b": [4.5, 1.5],
+      "measured": {"d": "5"},
+      "tol": {"ulp": 0}
+    },
+    {
+      "op": "distance",
+      "id": "F02_env",
+      "a": [0, 0],
+      "b": [100000000, 0],
+      "measured": {"d": "100000000"},
+      "tol": {"ulp": 0}
+    },
+    {
+      "op": "distance",
+      "id": "F03_perp",
+      "a": [2, 3],
+      "b": [2, 0]
+    },
+    {
+      "op": "distance",
+      "id": "F04_interior",
+      "a": [2, 3],
+      "b": [2, 0],
+      "measured": {"d": "3"},
+      "tol": {"ulp": 0}
+    },
+    {
+      "op": "distance",
+      "id": "F04_end",
+      "a": [-3, 4],
+      "b": [0, 0],
+      "measured": {"d": "5"},
+      "tol": {"ulp": 0}
+    },
+    {
+      "op": "segment_intersection",
+      "id": "F05_cross",
+      "p1": [0, 0],
+      "p2": [2, 2],
+      "p3": [0, 2],
+      "p4": [2, 0],
+      "measured": {"x": "1", "y": "1"},
+      "tol": {"ulp": 0}
+    },
+    {
+      "op": "segment_intersection",
+      "id": "F05_ext",
+      "p1": [0, 0],
+      "p2": [1, 0],
+      "p3": [2, -1],
+      "p4": [2, 1],
+      "measured": {"x": "2", "y": "0"},
+      "tol": {"ulp": 0}
+    },
+    {
+      "op": "segment_intersection",
+      "id": "F06_cross",
+      "p1": [0, 0],
+      "p2": [2, 2],
+      "p3": [0, 2],
+      "p4": [2, 0],
+      "measured": {"x": "1", "y": "1"},
+      "tol": {"ulp": 0}
+    },
+    {
+      "op": "segment_intersection",
+      "id": "F06_disjoint",
+      "p1": [0, 0],
+      "p2": [1, 0],
+      "p3": [2, 0],
+      "p4": [3, 0]
+    },
+    {
+      "op": "segments_overlap",
+      "id": "F07_overlap",
+      "p1": [0, 0],
+      "p2": [4, 0],
+      "p3": [2, 0],
+      "p4": [6, 0]
+    },
+    {
+      "op": "segments_overlap",
+      "id": "F07_disjoint",
+      "p1": [0, 0],
+      "p2": [1, 0],
+      "p3": [2, 0],
+      "p4": [3, 0]
+    },
+    {
+      "op": "segments_overlap",
+      "id": "F07_touch",
+      "p1": [0, 0],
+      "p2": [4, 0],
+      "p3": [4, 0],
+      "p4": [6, 0]
+    },
+    {
+      "op": "distance",
+      "id": "F01_finite_diag",
+      "a": [0, 0],
+      "b": [2, 2]
+    }
+  ]
+}

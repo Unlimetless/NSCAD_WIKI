@@ -1,0 +1,33 @@
+# Wave 1 finding patterns for ga-distance-intersect
+# F-1 distance: sqrt of squared deltas
+return std::sqrt\(distance_to_sq
+return a\.distance_to\(b\)
+std::sqrt\(dx \* dx \+ dy \* dy\)
+std::sqrt\(ex \* ex \+ ey \* ey\)
+# F-2 F-3 closest-point: squared-length zero test and Inf clamp
+if \(c2 <= 0\.0\)
+if \(c1 <= 0\.0\)
+if \(c1 >= c2\)
+if \(len_sq <= 0\.0\)
+if \(!\(len_sq > 0\.0\)\)
+if \(len_sq < policy::MIN_LEN_SQ\)
+# F-4 F-5 distance_to_segment composition
+closest_point_on_segment\(pt, seg_a, seg_b\)
+return distance\(pt, closest\)
+# F-6 F-8 F-9 relative parallel test
+PARALLEL_REL_TOL \* d1\.length\(\) \* d2\.length\(\)
+PARALLEL_REL_TOL \* len1 \* len2
+PARALLEL_REL_TOL \* scale
+# F-7 output written before finite-output check
+out_intersection = p1 \+ d1 \* t
+out_intersection = p1 \+ d1 \* clamped_t
+# F-10 dimensionless segment-parameter window
+t >= -policy::GEOMETRIC_EPS && t <= 1\.0 \+ policy::GEOMETRIC_EPS
+t >= -eps && t <= 1\.0 \+ eps
+# F-11 F-12 F-13 segments_overlap
+policy::is_zero\(len1\) \|\| policy::is_zero\(len2\)
+GEOMETRIC_TOLERANCE / len1
+tlo <= 1\.0 \+ tol && thi >= -tol
+# helper copies of closest-point and line intersection
+closest_on_segment\(
+d31\.cross\(d2\) / det

@@ -1,0 +1,17 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 0730f1edb77cc13ee421e13155bc304918eae9c5
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O2
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/build-O2/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/src/nscad/include -I/tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/build-O2/include -I/tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/src/nscad/src -O2 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver ga_b1_f03_scale.cpp sha256=dee9aee279afde7728376a87858198ccfdcdb39402190d3d05094ab280161753
+run: probe-ga_b1_f03_scale-O2
+status: EXIT 0
+--- stdout ---
+CELL F03.pt.C5 maxc_x=0x1.7d784p+26 maxc_y=0x0p+0 dmin_on_unit_x=0x1p-1022 dmin_on_unit_y=0x0p+0 dmax_x_x=0x1p+0 dmax_x_y=0x0p+0
+CELL F03.seg_a.C5 maxc_x=0x0p+0 maxc_y=0x0p+0 tiny_seg_x=0x0p+0 tiny_seg_y=0x0p+0
+CELL F03.seg_b.C5 maxc_x=0x0p+0 maxc_y=0x0p+0 tiny_seg_x=0x0p+0 tiny_seg_y=0x0p+0
+--- stderr ---
+--- end ---

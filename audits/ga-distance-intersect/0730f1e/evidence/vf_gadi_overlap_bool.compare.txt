@@ -1,0 +1,2 @@
+compare: vf_gadi_overlap_bool-O0.txt vs vf_gadi_overlap_bool-O2.txt (header excluded)
+result: IDENTICAL

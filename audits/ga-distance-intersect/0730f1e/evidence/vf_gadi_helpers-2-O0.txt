@@ -1,0 +1,22 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 0730f1edb77cc13ee421e13155bc304918eae9c5
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O0
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/build-O0/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/src/nscad/include -I/tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/build-O0/include -I/tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/src/nscad/src -O0 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver vf_gadi_helpers.cpp sha256=3d7c19730cf4ee7685831c2e059c5e3378fc489d78c184fcdb5f407edecb83f1
+run: probe-vf_gadi_helpers-2-O0
+status: EXIT 0
+--- stdout ---
+H long_10000 ok=1 out=(0,0) helper=0
+H control_5mm ok=0 out=(7,7) helper=0
+H control_0p5um ok=1 out=(0,0) helper=1
+H geom_nan x_finite=0 y_finite=0 x=nan y=nan
+H helper_nan x_finite=0 y_finite=1 x=nan y=0
+H geom_ctrl x_finite=1 y_finite=1 x=1 y=0
+H helper_ctrl x_finite=1 y_finite=1 x=1 y=0
+H nan_gate lines=0 segs=0 overlap=0 dist_fin=0 closest_fin=0 dseg_fin=0
+--- stderr ---
+--- end ---

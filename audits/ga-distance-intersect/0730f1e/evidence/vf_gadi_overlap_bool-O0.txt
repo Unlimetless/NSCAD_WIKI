@@ -1,0 +1,24 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 0730f1edb77cc13ee421e13155bc304918eae9c5
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O0
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/build-O0/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/src/nscad/include -I/tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/build-O0/include -I/tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/src/nscad/src -O0 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver vf_gadi_overlap_bool.cpp sha256=50394840016514eb3ac4a8813be263a6ec9e729f84b7a48a7cbb297ead54afe3
+run: probe-vf_gadi_overlap_bool-O0
+status: EXIT 0
+--- stdout ---
+O pair_overlap overlap=true
+O pair_disjoint overlap=false
+O pair_touch overlap=true
+O long_gap_5mm overlap=false
+O long_gap_0p5um overlap=true
+O long_gap_2um overlap=false
+O tiny_len overlap=false
+O c8_forward_100 overlap=true
+O c8_swapped_100 overlap=false
+O nan_p4_x overlap=true
+--- stderr ---
+--- end ---

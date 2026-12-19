@@ -1,0 +1,193 @@
+list	id	ref	detail
+HELPER	nscad::kernel::detail::reduce_large_angle	nscad/src/internal/angle_reduce.hpp	nscad/src/internal/angle_reduce.hpp:33 double (double) noexcept
+HELPER	nscad::kernel::detail::to_ascii_upper	nscad/src/internal/ascii_utils.hpp	nscad/src/internal/ascii_utils.hpp:21 unsigned char (unsigned char) noexcept
+HELPER	nscad::kernel::detail::ascii_equals_ci	nscad/src/internal/ascii_utils.hpp	nscad/src/internal/ascii_utils.hpp:29 bool (std::string_view, std::string_view) noexcept
+HELPER	nscad::kernel::detail::to_ascii_upper_string	nscad/src/internal/ascii_utils.hpp	nscad/src/internal/ascii_utils.hpp:41 std::string (std::string_view)
+HELPER	nscad/src/internal/attribute_ids.hpp	nscad/src/internal/attribute_ids.hpp	file (no function definition in index)
+HELPER	nscad/src/internal/attribute_persistence.hpp	nscad/src/internal/attribute_persistence.hpp	file (no function definition in index)
+HELPER	nscad::kernel::detail::inherited_from_insert	nscad/src/internal/block_resolve.hpp	nscad/src/internal/block_resolve.hpp:40 InheritedAttrs (const CadEntity &) noexcept
+HELPER	nscad::kernel::detail::inherit_nested	nscad/src/internal/block_resolve.hpp	nscad/src/internal/block_resolve.hpp:49 InheritedAttrs (const CadEntity &, const InheritedAttrs &) noexcept
+HELPER	nscad::kernel::detail::edit_shape_error	nscad/src/internal/edit_guards.hpp	nscad/src/internal/edit_guards.hpp:27 KernelError (const CadEntity &) noexcept
+HELPER	nscad/src/internal/edit_internal.hpp	nscad/src/internal/edit_internal.hpp	file (no function definition in index)
+HELPER	nscad::kernel::detail::exact::BigInt::trim	nscad/src/internal/exact_crossing.hpp	nscad/src/internal/exact_crossing.hpp:26 void () noexcept
+HELPER	nscad::kernel::detail::exact::big_from_u64	nscad/src/internal/exact_crossing.hpp	nscad/src/internal/exact_crossing.hpp:36 BigInt (std::uint64_t)
+HELPER	nscad::kernel::detail::exact::cmp_abs	nscad/src/internal/exact_crossing.hpp	nscad/src/internal/exact_crossing.hpp:49 int (const BigInt &, const BigInt &) noexcept
+HELPER	nscad::kernel::detail::exact::add_abs	nscad/src/internal/exact_crossing.hpp	nscad/src/internal/exact_crossing.hpp:61 BigInt (BigInt, const BigInt &)
+HELPER	nscad::kernel::detail::exact::sub_abs	nscad/src/internal/exact_crossing.hpp	nscad/src/internal/exact_crossing.hpp:77 BigInt (BigInt, const BigInt &)
+HELPER	nscad::kernel::detail::exact::add_signed	nscad/src/internal/exact_crossing.hpp	nscad/src/internal/exact_crossing.hpp:94 BigInt (BigInt, const BigInt &)
+HELPER	nscad::kernel::detail::exact::shl_bits	nscad/src/internal/exact_crossing.hpp	nscad/src/internal/exact_crossing.hpp:113 BigInt (BigInt, int)
+HELPER	nscad::kernel::detail::exact::shr1_inplace	nscad/src/internal/exact_crossing.hpp	nscad/src/internal/exact_crossing.hpp:136 void (BigInt &) noexcept
+HELPER	nscad::kernel::detail::exact::top_bit	nscad/src/internal/exact_crossing.hpp	nscad/src/internal/exact_crossing.hpp:146 int (const BigInt &) noexcept
+HELPER	nscad::kernel::detail::exact::term_from_double	nscad/src/internal/exact_crossing.hpp	nscad/src/internal/exact_crossing.hpp:164 ExactTerm (double)
+HELPER	nscad::kernel::detail::exact::mul_term	nscad/src/internal/exact_crossing.hpp	nscad/src/internal/exact_crossing.hpp:180 ExactTerm (const ExactTerm &, const ExactTerm &)
+HELPER	nscad::kernel::detail::exact::add_term	nscad/src/internal/exact_crossing.hpp	nscad/src/internal/exact_crossing.hpp:215 ExactTerm (ExactTerm, ExactTerm)
+HELPER	nscad::kernel::detail::exact::sub_term	nscad/src/internal/exact_crossing.hpp	nscad/src/internal/exact_crossing.hpp:231 ExactTerm (ExactTerm, ExactTerm)
+HELPER	nscad::kernel::detail::exact::div_term_to_double	nscad/src/internal/exact_crossing.hpp	nscad/src/internal/exact_crossing.hpp:242 double (const ExactTerm &, const ExactTerm &)
+HELPER	nscad::kernel::detail::exact::exact_proper_crossing	nscad/src/internal/exact_crossing.hpp	nscad/src/internal/exact_crossing.hpp:301 bool (const Point2D &, const Point2D &, const Point2D &, const Point2D &, Point2D &)
+HELPER	nscad::kernel::detail::exact::two_sum	nscad/src/internal/exact_orient.hpp	nscad/src/internal/exact_orient.hpp:27 void (double, double, double &, double &) noexcept
+HELPER	nscad::kernel::detail::exact::two_prod	nscad/src/internal/exact_orient.hpp	nscad/src/internal/exact_orient.hpp:34 void (double, double, double &, double &) noexcept
+HELPER	nscad::kernel::detail::exact::grow	nscad/src/internal/exact_orient.hpp	nscad/src/internal/exact_orient.hpp:41 std::size_t (double *, std::size_t, double) noexcept
+HELPER	nscad::kernel::detail::exact::exact_range_ok	nscad/src/internal/exact_orient.hpp	nscad/src/internal/exact_orient.hpp:59 bool (const Point2D &) noexcept
+HELPER	nscad::kernel::detail::exact::orient_sign	nscad/src/internal/exact_orient.hpp	nscad/src/internal/exact_orient.hpp:71 int (const Point2D &, const Point2D &, const Point2D &) noexcept
+HELPER	nscad::kernel::detail::exact::same_value	nscad/src/internal/exact_orient.hpp	nscad/src/internal/exact_orient.hpp:115 bool (double, double) noexcept
+HELPER	nscad::kernel::detail::exact::same_point	nscad/src/internal/exact_orient.hpp	nscad/src/internal/exact_orient.hpp:123 bool (const Point2D &, const Point2D &) noexcept
+HELPER	nscad::kernel::detail::exact::on_closed_segment	nscad/src/internal/exact_orient.hpp	nscad/src/internal/exact_orient.hpp:129 bool (const Point2D &, const Point2D &, const Point2D &) noexcept
+HELPER	nscad::kernel::detail::exact::segments_meet	nscad/src/internal/exact_orient.hpp	nscad/src/internal/exact_orient.hpp:136 bool (const Point2D &, const Point2D &, const Point2D &, const Point2D &) noexcept
+HELPER	nscad::kernel::detail::spelling_match_steps	nscad/src/internal/json_dom.hpp	nscad/src/internal/json_dom.hpp:56 std::size_t &() noexcept
+HELPER	nscad::kernel::detail::spelling_matches_safe_int	nscad/src/internal/json_dom.hpp	nscad/src/internal/json_dom.hpp:63 bool (std::string_view, double) noexcept
+HELPER	nscad::kernel::detail::json_number_to_int64	nscad/src/internal/json_dom.hpp	nscad/src/internal/json_dom.hpp:171 bool (double, bool, int64_t &) noexcept
+HELPER	nscad::kernel::detail::json_number_to_uint64	nscad/src/internal/json_dom.hpp	nscad/src/internal/json_dom.hpp:180 bool (double, bool, uint64_t &) noexcept
+HELPER	nscad::kernel::detail::checked_int_narrow	nscad/src/internal/json_dom.hpp	nscad/src/internal/json_dom.hpp:193 bool (U, T &) noexcept
+HELPER	nscad::kernel::detail::JsonValue::is_null	nscad/src/internal/json_dom.hpp	nscad/src/internal/json_dom.hpp:232 bool () const noexcept
+HELPER	nscad::kernel::detail::JsonValue::is_bool	nscad/src/internal/json_dom.hpp	nscad/src/internal/json_dom.hpp:233 bool () const noexcept
+HELPER	nscad::kernel::detail::JsonValue::is_number	nscad/src/internal/json_dom.hpp	nscad/src/internal/json_dom.hpp:234 bool () const noexcept
+HELPER	nscad::kernel::detail::JsonValue::is_string	nscad/src/internal/json_dom.hpp	nscad/src/internal/json_dom.hpp:235 bool () const noexcept
+HELPER	nscad::kernel::detail::JsonValue::is_array	nscad/src/internal/json_dom.hpp	nscad/src/internal/json_dom.hpp:236 bool () const noexcept
+HELPER	nscad::kernel::detail::JsonValue::is_object	nscad/src/internal/json_dom.hpp	nscad/src/internal/json_dom.hpp:237 bool () const noexcept
+HELPER	nscad::kernel::detail::JsonValue::as_bool	nscad/src/internal/json_dom.hpp	nscad/src/internal/json_dom.hpp:239 bool (bool) const noexcept
+HELPER	nscad::kernel::detail::JsonValue::as_double	nscad/src/internal/json_dom.hpp	nscad/src/internal/json_dom.hpp:242 double (double) const noexcept
+HELPER	nscad::kernel::detail::JsonValue::as_int64	nscad/src/internal/json_dom.hpp	nscad/src/internal/json_dom.hpp:251 int64_t (int64_t) const noexcept
+HELPER	nscad::kernel::detail::JsonValue::as_uint64	nscad/src/internal/json_dom.hpp	nscad/src/internal/json_dom.hpp:255 uint64_t (uint64_t) const noexcept
+HELPER	nscad::kernel::detail::JsonValue::get_int64	nscad/src/internal/json_dom.hpp	nscad/src/internal/json_dom.hpp:261 bool (int64_t &) const noexcept
+HELPER	nscad::kernel::detail::JsonValue::get_uint64	nscad/src/internal/json_dom.hpp	nscad/src/internal/json_dom.hpp:264 bool (uint64_t &) const noexcept
+HELPER	nscad::kernel::detail::JsonValue::get_uint32	nscad/src/internal/json_dom.hpp	nscad/src/internal/json_dom.hpp:270 bool (uint32_t &) const noexcept
+HELPER	nscad::kernel::detail::JsonValue::get_uint8	nscad/src/internal/json_dom.hpp	nscad/src/internal/json_dom.hpp:275 bool (uint8_t &) const noexcept
+HELPER	nscad::kernel::detail::JsonValue::get_int32	nscad/src/internal/json_dom.hpp	nscad/src/internal/json_dom.hpp:280 bool (int32_t &) const noexcept
+HELPER	nscad::kernel::detail::JsonValue::as_string	nscad/src/internal/json_dom.hpp	nscad/src/internal/json_dom.hpp:292 std::string (std::string_view) const
+HELPER	nscad::kernel::detail::JsonValue::as_array	nscad/src/internal/json_dom.hpp	nscad/src/internal/json_dom.hpp:295 const std::vector<JsonValue> &() const noexcept
+HELPER	nscad::kernel::detail::JsonValue::arr_value	nscad/src/internal/json_dom.hpp	nscad/src/internal/json_dom.hpp:299 const std::vector<JsonValue> &() const noexcept
+HELPER	nscad::kernel::detail::JsonValue::find	nscad/src/internal/json_dom.hpp	nscad/src/internal/json_dom.hpp:303 const JsonValue *(std::string_view) const noexcept
+HELPER	nscad::kernel::detail::JsonValue::get	nscad/src/internal/json_dom.hpp	nscad/src/internal/json_dom.hpp:311 const JsonValue &(std::string_view) const noexcept
+HELPER	nscad::kernel::detail::JsonValue::has	nscad/src/internal/json_dom.hpp	nscad/src/internal/json_dom.hpp:317 bool (std::string_view) const noexcept
+HELPER	nscad::kernel::detail::append_utf8	nscad/src/internal/json_dom.hpp	nscad/src/internal/json_dom.hpp:324 void (JsonValue &, std::uint32_t)
+HELPER	nscad::kernel::detail::JsonParser::JsonParser	nscad/src/internal/json_dom.hpp	nscad/src/internal/json_dom.hpp:338 void (std::string_view, std::size_t)
+HELPER	nscad::kernel::detail::JsonParser::parse	nscad/src/internal/json_dom.hpp	nscad/src/internal/json_dom.hpp:346 bool (JsonValue &)
+HELPER	nscad::kernel::detail::JsonParser::max_values	nscad/src/internal/json_dom.hpp	nscad/src/internal/json_dom.hpp:355 std::size_t () const noexcept
+HELPER	nscad::kernel::detail::JsonParser::limit_exceeded	nscad/src/internal/json_dom.hpp	nscad/src/internal/json_dom.hpp:361 bool () const noexcept
+HELPER	nscad::kernel::detail::JsonParser::skip_whitespace	nscad/src/internal/json_dom.hpp	nscad/src/internal/json_dom.hpp:384 void () noexcept
+HELPER	nscad::kernel::detail::JsonParser::peek	nscad/src/internal/json_dom.hpp	nscad/src/internal/json_dom.hpp:395 char () const noexcept
+HELPER	nscad::kernel::detail::JsonParser::get	nscad/src/internal/json_dom.hpp	nscad/src/internal/json_dom.hpp:399 char () noexcept
+HELPER	nscad::kernel::detail::JsonParser::parse_value	nscad/src/internal/json_dom.hpp	nscad/src/internal/json_dom.hpp:403 bool (JsonValue &)
+HELPER	nscad::kernel::detail::JsonParser::parse_object	nscad/src/internal/json_dom.hpp	nscad/src/internal/json_dom.hpp:427 bool (JsonValue &)
+HELPER	nscad::kernel::detail::JsonParser::parse_array	nscad/src/internal/json_dom.hpp	nscad/src/internal/json_dom.hpp:440 bool (JsonValue &)
+HELPER	nscad::kernel::detail::JsonParser::parse_object_body	nscad/src/internal/json_dom.hpp	nscad/src/internal/json_dom.hpp:453 bool (JsonValue &)
+HELPER	nscad::kernel::detail::JsonParser::keys_unique	nscad/src/internal/json_dom.hpp	nscad/src/internal/json_dom.hpp:492 bool (const std::vector<std::string> &)
+HELPER	nscad::kernel::detail::JsonParser::parse_array_body	nscad/src/internal/json_dom.hpp	nscad/src/internal/json_dom.hpp:502 bool (JsonValue &)
+HELPER	nscad::kernel::detail::JsonParser::parse_string	nscad/src/internal/json_dom.hpp	nscad/src/internal/json_dom.hpp:529 bool (JsonValue &)
+HELPER	nscad::kernel::detail::JsonParser::parse_number	nscad/src/internal/json_dom.hpp	nscad/src/internal/json_dom.hpp:586 bool (JsonValue &)
+HELPER	nscad::kernel::detail::JsonParser::parse_bool	nscad/src/internal/json_dom.hpp	nscad/src/internal/json_dom.hpp:703 bool (JsonValue &)
+HELPER	nscad::kernel::detail::JsonParser::parse_null	nscad/src/internal/json_dom.hpp	nscad/src/internal/json_dom.hpp:719 bool (JsonValue &)
+HELPER	nscad::kernel::detail::escape_json_string	nscad/src/internal/json_dom.hpp	nscad/src/internal/json_dom.hpp:732 void (std::string &, std::string_view)
+HELPER	nscad::kernel::detail::nonfinite_write_count	nscad/src/internal/json_dom.hpp	nscad/src/internal/json_dom.hpp:767 std::size_t &() noexcept
+HELPER	nscad::kernel::detail::write_double	nscad/src/internal/json_dom.hpp	nscad/src/internal/json_dom.hpp:772 void (std::string &, double)
+HELPER	nscad::kernel::detail::write_point	nscad/src/internal/json_dom.hpp	nscad/src/internal/json_dom.hpp:799 void (std::string &, const Point2D &)
+HELPER	nscad::kernel::detail::fail_field	nscad/src/internal/json_dom.hpp	nscad/src/internal/json_dom.hpp:840 bool (FieldError &, const char *, const char *) noexcept
+HELPER	nscad::kernel::detail::read_opt	nscad/src/internal/json_dom.hpp	nscad/src/internal/json_dom.hpp:846 bool (const JsonValue &, const char *, double &, double, FieldError &) noexcept
+HELPER	nscad::kernel::detail::read_opt	nscad/src/internal/json_dom.hpp	nscad/src/internal/json_dom.hpp:856 bool (const JsonValue &, const char *, bool &, bool, FieldError &) noexcept
+HELPER	nscad::kernel::detail::read_opt	nscad/src/internal/json_dom.hpp	nscad/src/internal/json_dom.hpp:867 bool (const JsonValue &, const char *, std::string &, std::string_view, FieldError &)
+HELPER	nscad::kernel::detail::known_keys	nscad/src/internal/json_dom.hpp	nscad/src/internal/json_dom.hpp:883 bool (const JsonValue &, std::span<const std::string_view>, std::span<const std::string_view>, FieldError &) noexcept
+HELPER	nscad::kernel::detail::field_error_message	nscad/src/internal/json_dom.hpp	nscad/src/internal/json_dom.hpp:902 std::string (std::string_view, std::size_t, const FieldError &)
+HELPER	nscad::kernel::detail::parse_point	nscad/src/internal/json_dom.hpp	nscad/src/internal/json_dom.hpp:922 bool (const JsonValue &, Point2D &) noexcept
+HELPER	nscad::kernel::detail::parse_point_array	nscad/src/internal/json_dom.hpp	nscad/src/internal/json_dom.hpp:932 bool (const JsonValue &, std::vector<Point2D> &)
+HELPER	nscad::kernel::detail::parse_double_array	nscad/src/internal/json_dom.hpp	nscad/src/internal/json_dom.hpp:944 bool (const JsonValue &, std::vector<double> &)
+HELPER	nscad::kernel::detail::parse_uint64_array	nscad/src/internal/json_dom.hpp	nscad/src/internal/json_dom.hpp:955 bool (const JsonValue &, std::vector<uint64_t> &)
+HELPER	nscad/src/internal/layer_rules.hpp	nscad/src/internal/layer_rules.hpp	file (no function definition in index)
+HELPER	nscad::kernel::detail::loop_width	nscad/src/internal/loop_width.hpp	nscad/src/internal/loop_width.hpp:21 double (const std::vector<Point2D> &) noexcept
+HELPER	nscad::kernel::detail::placement_ulp	nscad/src/internal/loop_width.hpp	nscad/src/internal/loop_width.hpp:51 double (const std::vector<Point2D> &) noexcept
+HELPER	nscad::kernel::detail::thinner_than_width_cut	nscad/src/internal/loop_width.hpp	nscad/src/internal/loop_width.hpp:64 bool (const std::vector<Point2D> &) noexcept
+HELPER	nscad::kernel::detail::is_control_char	nscad/src/internal/name_checks.hpp	nscad/src/internal/name_checks.hpp:42 bool (char) noexcept
+HELPER	nscad::kernel::detail::has_control_chars	nscad/src/internal/name_checks.hpp	nscad/src/internal/name_checks.hpp:48 bool (std::string_view) noexcept
+HELPER	nscad::kernel::detail::symbol_name_fault	nscad/src/internal/name_checks.hpp	nscad/src/internal/name_checks.hpp:57 NameFault (std::string_view, std::string_view) noexcept
+HELPER	nscad/src/internal/offset_construction.hpp	nscad/src/internal/offset_construction.hpp	file (no function definition in index)
+HELPER	nscad::kernel::detail::quarter_sweep_bulge	nscad/src/internal/partial_bulge.hpp	nscad/src/internal/partial_bulge.hpp:14 double (double, double, double) noexcept
+HELPER	nscad/src/internal/persistence_entities.hpp	nscad/src/internal/persistence_entities.hpp	file (no function definition in index)
+HELPER	nscad::kernel::internal::normalize_ccw	nscad/src/internal/polygon_boolean_internal.hpp	nscad/src/internal/polygon_boolean_internal.hpp:23 std::vector<Point2D> (std::span<const Point2D>)
+HELPER	nscad::kernel::internal::clamp_between	nscad/src/internal/polygon_boolean_internal.hpp	nscad/src/internal/polygon_boolean_internal.hpp:32 double (double, double, double) noexcept
+HELPER	nscad::kernel::internal::closest_on_segment	nscad/src/internal/polygon_boolean_internal.hpp	nscad/src/internal/polygon_boolean_internal.hpp:48 Point2D (const Point2D &, const Point2D &, const Point2D &) noexcept
+HELPER	nscad::kernel::internal::coincident	nscad/src/internal/polygon_boolean_internal.hpp	nscad/src/internal/polygon_boolean_internal.hpp:80 bool (const Point2D &, const Point2D &, const Point2D &) noexcept
+HELPER	nscad::kernel::internal::repeated_vertex	nscad/src/internal/polygon_boolean_internal.hpp	nscad/src/internal/polygon_boolean_internal.hpp:91 bool (const std::vector<Point2D> &)
+HELPER	nscad::kernel::internal::split_repeated_vertices	nscad/src/internal/polygon_boolean_internal.hpp	nscad/src/internal/polygon_boolean_internal.hpp:130 std::vector<std::vector<Point2D>> (std::vector<Point2D>)
+HELPER	nscad::kernel::internal::chain_loops	nscad/src/internal/polygon_boolean_internal.hpp	nscad/src/internal/polygon_boolean_internal.hpp:187 std::vector<std::vector<Point2D>> (std::vector<Edge> &, bool *)
+HELPER	nscad/src/internal/polygon_internal.hpp	nscad/src/internal/polygon_internal.hpp	file (no function definition in index)
+HELPER	nscad::kernel::detail::is_hatch_boundary	nscad/src/internal/refint.hpp	nscad/src/internal/refint.hpp:34 bool (const CadEntity &) noexcept
+HELPER	nscad::kernel::detail::boundary_ids_error	nscad/src/internal/refint.hpp	nscad/src/internal/refint.hpp:55 KernelError (const CadEntity &, Find &&) noexcept
+HELPER	nscad::kernel::detail::boundary_ids_error	nscad/src/internal/refint.hpp	nscad/src/internal/refint.hpp:69 KernelError (const CadDatabase &, const CadEntity &) noexcept
+HELPER	nscad::kernel::detail::hatch_rebuilds_from_selection	nscad/src/internal/refint.hpp	nscad/src/internal/refint.hpp:76 bool (const CadEntity &, const SelectionSet &) noexcept
+HELPER	nscad::kernel::detail::RebuildScope::RebuildScope	nscad/src/internal/refint.hpp	nscad/src/internal/refint.hpp:88 void (const SelectionSet *&, const SelectionSet &) noexcept
+HELPER	nscad::kernel::detail::RebuildScope::~RebuildScope	nscad/src/internal/refint.hpp	nscad/src/internal/refint.hpp:89 void () noexcept
+HELPER	nscad::kernel::detail::dissociate	nscad/src/internal/refint.hpp	nscad/src/internal/refint.hpp:96 void (HatchKernel &) noexcept
+HELPER	nscad::kernel::detail::UsersScope::UsersScope	nscad/src/internal/refint.hpp	nscad/src/internal/refint.hpp:107 void (const std::vector<uint64_t> *&, const std::vector<CadEntity> &)
+HELPER	nscad::kernel::detail::UsersScope::~UsersScope	nscad/src/internal/refint.hpp	nscad/src/internal/refint.hpp:113 void () noexcept
+HELPER	nscad::kernel::detail::hatch_uses	nscad/src/internal/refint.hpp	nscad/src/internal/refint.hpp:119 bool (const CadEntity &, uint64_t) noexcept
+HELPER	nscad::kernel::detail::hatch_loop_vertex_cap_error	nscad/src/internal/refint.hpp	nscad/src/internal/refint.hpp:128 KernelError (const Polygon2D &) noexcept
+HELPER	nscad::kernel::detail::settle_loops	nscad/src/internal/refint.hpp	nscad/src/internal/refint.hpp:150 KernelError (CadEntity &, Find &&)
+HELPER	nscad::kernel::detail::block_graph_error	nscad/src/internal/refint.hpp	nscad/src/internal/refint.hpp:164 KernelError (const CadBlock &, Find &&)
+HELPER	nscad::kernel::detail::block_table_error	nscad/src/internal/refint.hpp	nscad/src/internal/refint.hpp:189 KernelError (const Table &)
+HELPER	nscad::kernel::detail::block_nests	nscad/src/internal/refint.hpp	nscad/src/internal/refint.hpp:218 bool (const CadBlock &, const CadBlock *, Find &&)
+HELPER	nscad::kernel::detail::orphan_value	nscad/src/internal/refint.hpp	nscad/src/internal/refint.hpp:228 bool (const CadEntity &, Find &&)
+HELPER	nscad::kernel::detail::constraint_acts_on	nscad/src/internal/refint.hpp	nscad/src/internal/refint.hpp:240 bool (ConstraintKind, EntityType) noexcept
+HELPER	nscad::kernel::detail::constraint_error	nscad/src/internal/refint.hpp	nscad/src/internal/refint.hpp:264 KernelError (const Constraint &, Find &&) noexcept
+HELPER	nscad::kernel::detail::reserve_extra	nscad/src/internal/reserve.hpp	nscad/src/internal/reserve.hpp:32 void (std::vector<nscad::kernel::Constraint> &, std::size_t)
+HELPER	nscad::kernel::detail::reserve_extra	nscad/src/internal/reserve.hpp	nscad/src/internal/reserve.hpp:32 void (std::vector<nscad::kernel::CadLinetype> &, std::size_t)
+HELPER	nscad::kernel::detail::reserve_extra	nscad/src/internal/reserve.hpp	nscad/src/internal/reserve.hpp:32 void (std::vector<nscad::kernel::CadTextStyle> &, std::size_t)
+HELPER	nscad::kernel::detail::reserve_extra	nscad/src/internal/reserve.hpp	nscad/src/internal/reserve.hpp:32 void (std::vector<nscad::kernel::InverseDelta> &, std::size_t)
+HELPER	nscad::kernel::detail::reserve_extra	nscad/src/internal/reserve.hpp	nscad/src/internal/reserve.hpp:32 void (std::vector<nscad::kernel::CadLayer> &, std::size_t)
+HELPER	nscad::kernel::detail::reserve_extra	nscad/src/internal/reserve.hpp	nscad/src/internal/reserve.hpp:32 void (std::vector<nscad::kernel::DimStyle> &, std::size_t)
+HELPER	nscad::kernel::detail::reserve_extra	nscad/src/internal/reserve.hpp	nscad/src/internal/reserve.hpp:32 void (std::vector<nscad::kernel::CadEntity> &, std::size_t)
+HELPER	nscad::kernel::detail::reserve_extra	nscad/src/internal/reserve.hpp	nscad/src/internal/reserve.hpp:32 void (std::vector<std::__basic_node_handle<std::__hash_node<std::__hash_value_type<unsigned long long, unsigned long>, void *>, std::allocator<std::pair<const unsigned long long, unsigned long>>, std::__map_node_handle_specifics>> &, std::size_t)
+HELPER	nscad::kernel::detail::reserve_extra	nscad/src/internal/reserve.hpp	nscad/src/internal/reserve.hpp:32 void (std::vector<std::__basic_node_handle<std::__tree_node<std::__value_type<std::string, nscad::kernel::CadBlock>, void *>, std::allocator<std::pair<const std::string, nscad::kernel::CadBlock>>, std::__map_node_handle_specifics>> &, std::size_t)
+HELPER	nscad::kernel::detail::reserve_extra	nscad/src/internal/reserve.hpp	nscad/src/internal/reserve.hpp:32 void (std::vector<T> &, std::size_t)
+HELPER	nscad::kernel::detail::reserve_buckets	nscad/src/internal/reserve.hpp	nscad/src/internal/reserve.hpp:49 void (std::unordered_map<unsigned long long, unsigned long> &, std::size_t)
+HELPER	nscad::kernel::detail::reserve_buckets	nscad/src/internal/reserve.hpp	nscad/src/internal/reserve.hpp:49 void (Map &, std::size_t)
+HELPER	nscad::kernel::detail::semantic_key_ok	nscad/src/internal/semantic_check.hpp	nscad/src/internal/semantic_check.hpp:17 bool (std::string_view) noexcept
+HELPER	nscad::kernel::detail::same_key	nscad/src/internal/semantic_check.hpp	nscad/src/internal/semantic_check.hpp:26 bool (const std::string &, const std::string &) noexcept
+HELPER	nscad::kernel::detail::semantic_text_ok	nscad/src/internal/semantic_check.hpp	nscad/src/internal/semantic_check.hpp:32 bool (std::string_view) noexcept
+HELPER	nscad::kernel::detail::semantic_scalar_error	nscad/src/internal/semantic_check.hpp	nscad/src/internal/semantic_check.hpp:60 KernelError (const SemanticValue &) noexcept
+HELPER	nscad::kernel::detail::semantic_text_bytes	nscad/src/internal/semantic_check.hpp	nscad/src/internal/semantic_check.hpp:84 std::size_t (const SemanticValue &) noexcept
+HELPER	nscad::kernel::detail::semantic_stored_bytes	nscad/src/internal/semantic_check.hpp	nscad/src/internal/semantic_check.hpp:90 std::size_t (const SemanticValue &) noexcept
+HELPER	nscad::kernel::detail::semantic_stored_bytes	nscad/src/internal/semantic_check.hpp	nscad/src/internal/semantic_check.hpp:99 std::size_t (const std::vector<SemanticField> &) noexcept
+HELPER	nscad::kernel::detail::semantic_fields_error	nscad/src/internal/semantic_check.hpp	nscad/src/internal/semantic_check.hpp:107 KernelError (const std::vector<SemanticField> &) noexcept
+HELPER	nscad::kernel::detail::key_before	nscad/src/internal/semantic_persistence.hpp	nscad/src/internal/semantic_persistence.hpp:21 bool (std::string_view, std::string_view) noexcept
+HELPER	nscad::kernel::detail::semantic_kind_name	nscad/src/internal/semantic_persistence.hpp	nscad/src/internal/semantic_persistence.hpp:27 const char *(SemanticKind) noexcept
+HELPER	nscad::kernel::detail::write_semantic_payload	nscad/src/internal/semantic_persistence.hpp	nscad/src/internal/semantic_persistence.hpp:38 void (std::string &, const SemanticValue &, const std::string &)
+HELPER	nscad::kernel::detail::write_semantic_fields	nscad/src/internal/semantic_persistence.hpp	nscad/src/internal/semantic_persistence.hpp:77 void (std::string &, const std::vector<SemanticField> &, const std::string &)
+HELPER	nscad::kernel::detail::count_key	nscad/src/internal/semantic_persistence.hpp	nscad/src/internal/semantic_persistence.hpp:107 std::size_t (const JsonValue &, std::string_view) noexcept
+HELPER	nscad::kernel::detail::add_bounded	nscad/src/internal/semantic_persistence.hpp	nscad/src/internal/semantic_persistence.hpp:115 bool (std::size_t &, std::size_t) noexcept
+HELPER	nscad::kernel::detail::payload_name	nscad/src/internal/semantic_persistence.hpp	nscad/src/internal/semantic_persistence.hpp:121 bool (std::string_view, const char *&) noexcept
+HELPER	nscad::kernel::detail::scan_semantic_value	nscad/src/internal/semantic_persistence.hpp	nscad/src/internal/semantic_persistence.hpp:131 bool (const JsonValue &, FieldError &, bool)
+HELPER	nscad::kernel::detail::read_semantic_value	nscad/src/internal/semantic_persistence.hpp	nscad/src/internal/semantic_persistence.hpp:185 bool (const JsonValue &, SemanticValue &)
+HELPER	nscad::kernel::detail::read_semantic_fields	nscad/src/internal/semantic_persistence.hpp	nscad/src/internal/semantic_persistence.hpp:217 bool (const JsonValue &, std::vector<SemanticField> &, FieldError &, bool)
+HELPER	nscad::kernel::detail::readable_text_angle	nscad/src/internal/text_angle.hpp	nscad/src/internal/text_angle.hpp:32 double (double) noexcept
+HELPER	nscad::kernel::detail::param_inside	nscad/src/internal/tolerance.hpp	nscad/src/internal/tolerance.hpp:18 bool (double, double) noexcept
+HELPER	nscad::kernel::detail::param_before_start	nscad/src/internal/tolerance.hpp	nscad/src/internal/tolerance.hpp:23 bool (double, double) noexcept
+HELPER	nscad::kernel::detail::param_after_end	nscad/src/internal/tolerance.hpp	nscad/src/internal/tolerance.hpp:28 bool (double, double) noexcept
+HELPER	nscad::kernel::detail::param_on_segment	nscad/src/internal/tolerance.hpp	nscad/src/internal/tolerance.hpp:33 bool (double, double) noexcept
+HELPER	nscad::kernel::detail::same_param	nscad/src/internal/tolerance.hpp	nscad/src/internal/tolerance.hpp:38 bool (double, double, double) noexcept
+HELPER	nscad::kernel::detail::arc_angle_tol	nscad/src/internal/tolerance.hpp	nscad/src/internal/tolerance.hpp:48 double (double) noexcept
+HELPER	nscad::kernel::detail::length_reaches	nscad/src/internal/tolerance.hpp	nscad/src/internal/tolerance.hpp:60 bool (double, double) noexcept
+LESSONS	LES-POLICY-006	LES-POLICY-006	mentions nscad/src/geometry/Geometry.cpp
+LESSONS	LES-POLICY-007	LES-POLICY-007	mentions nscad/src/geometry/Geometry.cpp
+LESSONS	LES-POLICY-009	LES-POLICY-009	mentions nscad/src/geometry/Geometry.cpp
+LESSONS	LES-POLICY-011	LES-POLICY-011	mentions distance
+LESSONS	LES-MATH-009	LES-MATH-009	mentions nscad/src/geometry/Geometry.cpp
+SIBLINGS	F01	nscad::kernel::(anon)::finite_pt	callees: none
+SIBLINGS	F02	nscad::kernel::distance	callees: nscad::kernel::distance_to
+SIBLINGS	F03	nscad::kernel::closest_point_on_segment	callees: nscad::kernel::Point2D::dot, nscad::kernel::Point2D::operator*, nscad::kernel::Point2D::operator+, nscad::kernel::Point2D::operator-
+SIBLINGS	F04	nscad::kernel::distance_to_segment	callees: nscad::kernel::closest_point_on_segment, nscad::kernel::distance
+SIBLINGS	F05	nscad::kernel::intersect_lines	callees: nscad::kernel::(anon)::finite_pt, nscad::kernel::Point2D::cross, nscad::kernel::Point2D::length, nscad::kernel::Point2D::operator*, nscad::kernel::Point2D::operator+, nscad::kernel::Point2D::operator-
+SIBLINGS	F06	nscad::kernel::intersect_segments	callees: nscad::kernel::(anon)::finite_pt, nscad::kernel::Point2D::cross, nscad::kernel::Point2D::length, nscad::kernel::Point2D::operator*, nscad::kernel::Point2D::operator+, nscad::kernel::Point2D::operator-
+SIBLINGS	F07	nscad::kernel::segments_overlap	callees: nscad::kernel::Point2D::cross, nscad::kernel::Point2D::dot, nscad::kernel::Point2D::length, nscad::kernel::Point2D::operator-, nscad::kernel::policy::is_zero
+ORACLE	F01	nscad::kernel::(anon)::finite_pt	bool (const Point2D &) noexcept
+ORACLE	F02	nscad::kernel::distance	double (const Point2D &, const Point2D &) noexcept
+ORACLE	F03	nscad::kernel::closest_point_on_segment	Point2D (const Point2D &, const Point2D &, const Point2D &) noexcept
+ORACLE	F04	nscad::kernel::distance_to_segment	double (const Point2D &, const Point2D &, const Point2D &) noexcept
+ORACLE	F05	nscad::kernel::intersect_lines	bool (const Point2D &, const Point2D &, const Point2D &, const Point2D &, Point2D &) noexcept
+ORACLE	F06	nscad::kernel::intersect_segments	bool (const Point2D &, const Point2D &, const Point2D &, const Point2D &, Point2D &) noexcept
+ORACLE	F07	nscad::kernel::segments_overlap	bool (const Point2D &, const Point2D &, const Point2D &, const Point2D &) noexcept
+CALLER	nscad::kernel::bulge_kind	nscad::kernel::bulge_kind	caller outside the unit at nscad/src/geometry/Geometry.cpp:300
+CALLER	nscad::kernel::clip_line_to_box	nscad::kernel::clip_line_to_box	caller outside the unit at nscad/src/geometry/Geometry.cpp:209
+CALLER	nscad::kernel::arc_segment_bounds	nscad::kernel::arc_segment_bounds	caller outside the unit at nscad/src/geometry/Geometry.cpp:457
+CALLER	nscad::kernel::intersect_line_circle	nscad::kernel::intersect_line_circle	caller outside the unit at nscad/src/geometry/Geometry.cpp:560
+CALLER	nscad::kernel::intersect_circle_circle	nscad::kernel::intersect_circle_circle	caller outside the unit at nscad/src/geometry/Geometry.cpp:603
+CALLER	nscad::kernel::offset_polygon_variable	nscad::kernel::offset_polygon_variable	caller outside the unit at nscad/src/geometry/Geometry.cpp:271
+CALLER	nscad::kernel::bulge_arc	nscad::kernel::bulge_arc	caller outside the unit at nscad/src/geometry/Geometry.cpp:322

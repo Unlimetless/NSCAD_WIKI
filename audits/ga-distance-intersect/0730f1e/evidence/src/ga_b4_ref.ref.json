@@ -1,0 +1,253 @@
+{
+  "cases": [
+    {
+      "op": "segments_overlap",
+      "id": "f07_unit_overlap",
+      "p1": [0.0, 0.0],
+      "p2": [4.0, 0.0],
+      "p3": [2.0, 0.0],
+      "p4": [3.0, 0.0],
+      "measured": {"overlap": "true"},
+      "tol": {"length": "0", "ulp": 0}
+    },
+    {
+      "op": "segments_overlap",
+      "id": "f07_neg_overlap",
+      "p1": [-4.0, -1.0],
+      "p2": [4.0, -1.0],
+      "p3": [-1.0, -1.0],
+      "p4": [1.0, -1.0],
+      "measured": {"overlap": "true"},
+      "tol": {"length": "0", "ulp": 0}
+    },
+    {
+      "op": "segments_overlap",
+      "id": "f07_c8_ab",
+      "p1": [0.0, 0.0],
+      "p2": [10.0, 0.0],
+      "p3": [5.0, 0.0],
+      "p4": [15.0, 0.0],
+      "measured": {"overlap": "true"},
+      "tol": {"length": "0", "ulp": 0}
+    },
+    {
+      "op": "segments_overlap",
+      "id": "f07_c8_ba",
+      "p1": [5.0, 0.0],
+      "p2": [15.0, 0.0],
+      "p3": [0.0, 0.0],
+      "p4": [10.0, 0.0],
+      "measured": {"overlap": "true"},
+      "tol": {"length": "0", "ulp": 0}
+    },
+    {
+      "op": "segments_overlap",
+      "id": "f07_c8_near_ab",
+      "p1": [0.0, 0.0],
+      "p2": [100.0, 0.0],
+      "p3": [0.0, 0.0],
+      "p4": [1.0, 5.0e-8],
+      "measured": {"overlap": "true"},
+      "tol": {"length": "1e-6", "ulp": 0}
+    },
+    {
+      "op": "segments_overlap",
+      "id": "f07_c8_near_ba",
+      "p1": [0.0, 0.0],
+      "p2": [1.0, 5.0e-8],
+      "p3": [0.0, 0.0],
+      "p4": [100.0, 0.0],
+      "measured": {"overlap": "false"},
+      "tol": {"length": "1e-6", "ulp": 0}
+    },
+    {
+      "op": "segments_overlap",
+      "id": "f07_c9_neg",
+      "p1": [0.0, 0.0],
+      "p2": [-10.0, 0.0],
+      "p3": [-5.0, 0.0],
+      "p4": [-15.0, 0.0],
+      "measured": {"overlap": "true"},
+      "tol": {"length": "0", "ulp": 0}
+    },
+    {
+      "op": "segments_overlap",
+      "id": "f07_c9_hand",
+      "p1": [0.0, 0.0],
+      "p2": [0.0, 10.0],
+      "p3": [0.0, 5.0],
+      "p4": [0.0, 15.0],
+      "measured": {"overlap": "true"},
+      "tol": {"length": "0", "ulp": 0}
+    },
+    {
+      "op": "segments_overlap",
+      "id": "f07_c10_touch",
+      "p1": [0.0, 0.0],
+      "p2": [10.0, 0.0],
+      "p3": [10.0, 0.0],
+      "p4": [20.0, 0.0],
+      "measured": {"overlap": "true"},
+      "tol": {"length": "0", "ulp": 0}
+    },
+    {
+      "op": "segments_overlap",
+      "id": "f07_c10_disjoint",
+      "p1": [0.0, 0.0],
+      "p2": [10.0, 0.0],
+      "p3": [12.0, 0.0],
+      "p4": [20.0, 0.0],
+      "measured": {"overlap": "false"},
+      "tol": {"length": "0", "ulp": 0}
+    },
+    {
+      "op": "segments_overlap",
+      "id": "f07_c10_contained",
+      "p1": [0.0, 0.0],
+      "p2": [10.0, 0.0],
+      "p3": [2.0, 0.0],
+      "p4": [8.0, 0.0],
+      "measured": {"overlap": "true"},
+      "tol": {"length": "0", "ulp": 0}
+    },
+    {
+      "op": "segments_overlap",
+      "id": "f07_c10_parallel",
+      "p1": [0.0, 0.0],
+      "p2": [10.0, 0.0],
+      "p3": [0.0, 5.0],
+      "p4": [10.0, 5.0],
+      "measured": {"overlap": "false"},
+      "tol": {"length": "0", "ulp": 0}
+    },
+    {
+      "op": "segments_overlap",
+      "id": "f07_c10_zero",
+      "p1": [0.0, 0.0],
+      "p2": [0.0, 0.0],
+      "p3": [0.0, 0.0],
+      "p4": [10.0, 0.0],
+      "tol": {"length": "0", "ulp": 0}
+    },
+    {
+      "op": "segments_overlap",
+      "id": "f07_c11_off_in",
+      "p1": [0.0, 0.0],
+      "p2": [10.0, 0.0],
+      "p3": [0.0, 5.0e-7],
+      "p4": [10.0, 5.0e-7],
+      "measured": {"overlap": "true"},
+      "tol": {"length": "1e-6", "ulp": 0}
+    },
+    {
+      "op": "segments_overlap",
+      "id": "f07_c11_off_out",
+      "p1": [0.0, 0.0],
+      "p2": [10.0, 0.0],
+      "p3": [0.0, 2.0e-6],
+      "p4": [10.0, 2.0e-6],
+      "measured": {"overlap": "false"},
+      "tol": {"length": "1e-6", "ulp": 0}
+    },
+    {
+      "op": "segments_overlap",
+      "id": "f07_c11_gap_in",
+      "p1": [0.0, 0.0],
+      "p2": [10.0, 0.0],
+      "p3": [10.0000005, 0.0],
+      "p4": [20.0, 0.0],
+      "measured": {"overlap": "true"},
+      "tol": {"length": "1e-6", "ulp": 0}
+    },
+    {
+      "op": "segments_overlap",
+      "id": "f07_c11_gap_out",
+      "p1": [0.0, 0.0],
+      "p2": [10.0, 0.0],
+      "p3": [10.000002, 0.0],
+      "p4": [20.0, 0.0],
+      "measured": {"overlap": "false"},
+      "tol": {"length": "1e-6", "ulp": 0}
+    },
+    {
+      "op": "segments_overlap",
+      "id": "f07_env_overlap",
+      "p1": [-100000000.0, 0.0],
+      "p2": [100000000.0, 0.0],
+      "p3": [-10.0, 0.0],
+      "p4": [10.0, 0.0],
+      "measured": {"overlap": "true"},
+      "tol": {"length": "0", "ulp": 0}
+    },
+    {
+      "op": "segments_overlap",
+      "id": "f07_env_end",
+      "p1": [-100000000.0, 0.0],
+      "p2": [100000000.0, 0.0],
+      "p3": [99999990.0, 0.0],
+      "p4": [100000000.0, 0.0],
+      "measured": {"overlap": "true"},
+      "tol": {"length": "0", "ulp": 0}
+    },
+    {
+      "op": "segments_overlap",
+      "id": "f07_p1_dmin",
+      "p1": ["0x1p-1022", 0.0],
+      "p2": [1.0, 0.0],
+      "p3": [0.25, 0.0],
+      "p4": [0.75, 0.0],
+      "measured": {"overlap": "true"},
+      "tol": {"length": "1e-6", "ulp": 0}
+    },
+    {
+      "op": "segments_overlap",
+      "id": "f07_p2_dmax",
+      "p1": [-1.0, 0.0],
+      "p2": ["0x1.fffffffffffffp+1023", 0.0],
+      "p3": [0.0, 0.0],
+      "p4": [0.5, 0.0],
+      "measured": {"overlap": "true"},
+      "tol": {"length": "1e-6", "ulp": 0}
+    },
+    {
+      "op": "segments_overlap",
+      "id": "f07_p4_dmax",
+      "p1": [-1.0, 0.0],
+      "p2": [1.0, 0.0],
+      "p3": [0.0, 0.0],
+      "p4": ["0x1.fffffffffffffp+1023", 0.0],
+      "measured": {"overlap": "true"},
+      "tol": {"length": "1e-6", "ulp": 0}
+    },
+    {
+      "op": "segments_overlap",
+      "id": "f07_p1_dmax_v",
+      "p1": ["0x1.fffffffffffffp+1023", 0.0],
+      "p2": ["0x1.fffffffffffffp+1023", 1.0],
+      "p3": ["0x1.fffffffffffffp+1023", 0.25],
+      "p4": ["0x1.fffffffffffffp+1023", 0.75],
+      "measured": {"overlap": "true"},
+      "tol": {"length": "1e-6", "ulp": 0}
+    },
+    {
+      "op": "segments_overlap",
+      "id": "f07_c11_gap_long",
+      "p1": [0.0, 0.0],
+      "p2": [10000.0, 0.0],
+      "p3": [10000.005, 0.0],
+      "p4": [10001.0, 0.0],
+      "measured": {"overlap": "false"},
+      "tol": {"length": "0", "ulp": 0}
+    },
+    {
+      "op": "segments_overlap",
+      "id": "f07_c10_just_over",
+      "p1": [0.0, 0.0],
+      "p2": [2.0e-6, 0.0],
+      "p3": [0.0, 0.0],
+      "p4": [2.0e-6, 0.0],
+      "measured": {"overlap": "true"},
+      "tol": {"length": "0", "ulp": 0}
+    }
+  ]
+}

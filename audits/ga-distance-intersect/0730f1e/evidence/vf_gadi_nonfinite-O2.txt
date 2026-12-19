@@ -1,0 +1,48 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 0730f1edb77cc13ee421e13155bc304918eae9c5
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O2
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/build-O2/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/src/nscad/include -I/tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/build-O2/include -I/tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/src/nscad/src -O2 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver vf_gadi_nonfinite.cpp sha256=0e8c08ef4bd815c619c2b0a4d432f18a0cc8c66596c62f7c3bbad0bd0dec760f
+run: probe-vf_gadi_nonfinite-O2
+status: EXIT 0
+--- stdout ---
+N ov_p4_nan_x flag=1
+N ov_p4_nan_y flag=1
+N ov_p4_inf_x flag=1
+N ov_p4_ninf_x flag=1
+N ov_p4_inf_y0 flag=0
+N ov_p4_ninf_y0 flag=0
+N ov_p4_inf_y3 flag=0
+N ov_p4_ninf_y3 flag=0
+N dis_p4_nan_x flag=0
+N dis_p4_inf_x flag=0
+N ov_p1_nan_x flag=0
+N ov_p1_inf_x flag=0
+N ov_p2_nan_x flag=0
+N ov_p2_inf_x flag=0
+N ov_p3_nan_x flag=0
+N ov_p3_inf_x flag=0
+N ov_p3_inf_y flag=0
+N lines_p4_nan ok=0 out=(7,7)
+N segs_p4_nan ok=0 out=(7,7)
+N lines_p4_inf ok=0 out=(7,7)
+N segs_p4_inf ok=0 out=(7,7)
+N lines_overflow_out ok=0 out=(nan,nan)
+N segs_overflow_out ok=0 out=(7,7)
+N lines_zero_second ok=0 out=(7,7)
+N segs_zero_second ok=0 out=(7,7)
+N segs_endpoint_touch ok=1 out=(4,0)
+N segs_zero_second_seg ok=0 out=(7,7)
+N segs_zero_first_seg ok=0 out=(7,7)
+N sym_forward flag=1
+N sym_swapped flag=1
+N sym_forward_rev flag=1
+N sym_swapped_rev flag=1
+N sym_finite_forward flag=1
+N sym_finite_swapped flag=1
+--- stderr ---
+--- end ---

@@ -1,0 +1,50 @@
+# NSCAD reference evidence (AGENTS.md Section 9, EV:REFERENCE)
+tool: scripts/ref_oracle.py
+arithmetic: exact rationals; sqrt and pi to >= 256 bits; mpmath not used
+input: spec ga_di_copy.ref.json sha256=126429e6a93cdfd70ec1f6d3ecd24d9545f41174008748ae8c3e09b9b4d380b6
+tolerances: length in kernel coordinate units, area in units^2, angle in rad, ratio unitless
+run: reference
+case 1 id=copy_distance_to_dmax op=distance input: a=[1.7976931348623157e+308, 0.0] b=[0.0, 0.0]
+case 1 d [length]: ref 1.7976931348623157e+308 ~ 1.797693134862315708145274237317043567981e+308 (exact) | measured +inf -> OUTSIDE (non-finite measured value)
+case 2 id=copy_distance_to_dmin op=distance input: a=[2.2250738585072014e-308, 0.0] b=[0.0, 0.0]
+case 2 d [length]: ref 2.2250738585072014e-308 ~ 2.225073858507201383090232717332404064219e-308 (exact) | measured 0x0p+0 | abs 2.22507e-308 | rel 1.00000e+0 | ulp 4503599627370496 | tol length<=0, ulp<=0 -> OUTSIDE
+case 3 id=calculate_ok_3_4 op=distance input: a=[3.0, 0.0] b=[0.0, 4.0]
+case 3 d [length]: ref 5.0 ~ 5.000000000000000000000000000000000000000e+0 (exact) | measured 0x1.4p+2 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=0 -> WITHIN
+case 4 id=calculate_dmin op=distance input: a=[2.2250738585072014e-308, 0.0] b=[0.0, 0.0]
+case 4 d [length]: ref 2.2250738585072014e-308 ~ 2.225073858507201383090232717332404064219e-308 (exact) | measured 0x0p+0 | abs 2.22507e-308 | rel 1.00000e+0 | ulp 4503599627370496 | tol length<=0, ulp<=0 -> OUTSIDE
+case 5 id=tiny_query_to_true_closest op=distance input: a=[2.2250738585072014e-308, 1.0] b=[2.2250738585072014e-308, 0.0]
+case 5 d [length]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (exact)
+case 6 id=tiny_query_to_returned_origin op=distance input: a=[2.2250738585072014e-308, 1.0] b=[0.0, 0.0]
+case 6 d [length]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (256-bit) | measured 0x1p+0 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-6, ulp<=1 -> WITHIN
+case 7 id=chord_end_dmin op=distance input: a=[-2.2250738585072014e-308, 0.0] b=[0.0, 0.0]
+case 7 d [length]: ref 2.2250738585072014e-308 ~ 2.225073858507201383090232717332404064219e-308 (exact)
+case 8 id=chord_end_mm op=distance input: a=[-0.001, 0.0] b=[0.0, 0.0]
+case 8 d [length]: ref 0.001 ~ 1.000000000000000020816681711721685132943e-3 (exact)
+case 9 id=dmax_cross op=segment_intersection input: p1=[-1.7976931348623157e+308, 0.0] p2=[1.7976931348623157e+308, 0.0] p3=[0.0, -1.0] p4=[0.0, 1.0]
+case 9 class ref intersect
+case 9 x [length]: ref 0.0 ~ 0 (exact)
+case 9 y [length]: ref 0.0 ~ 0 (exact)
+case 9 t [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 9 u [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 10 id=long_0p5m_miss op=segment_intersection input: p1=[0.0, 0.0] p2=[1000000.0, 0.0] p3=[1000000.5, -1.0] p4=[1000000.5, 1.0]
+case 10 class ref cross_outside
+case 10 x [length]: ref 1000000.5 ~ 1.000000500000000000000000000000000000000e+6 (exact)
+case 10 y [length]: ref 0.0 ~ 0 (exact)
+case 10 t [ratio]: ref 1.0000005 ~ 1.000000500000000000000000000000000000000e+0 (exact)
+case 10 u [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 11 id=maxc_cross op=segment_intersection input: p1=[-100000000.0, 0.0] p2=[100000000.0, 0.0] p3=[0.0, -1.0] p4=[0.0, 1.0]
+case 11 class ref intersect
+case 11 x [length]: ref 0.0 ~ 0 (exact)
+case 11 y [length]: ref 0.0 ~ 0 (exact)
+case 11 t [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 11 u [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 12 id=overlap_nan_p4_finite_pair op=segments_overlap input: p1=[0.0, 0.0] p2=[4.0, 0.0] p3=[2.0, 0.0] p4=[3.0, 0.0]
+case 12 collinear ref true
+case 12 overlap ref true | measured 1 -> MISMATCH
+case 12 dist3 [length]: ref 0.0 ~ 0 (exact)
+case 12 dist4 [length]: ref 0.0 ~ 0 (exact)
+case 12 t3 [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 12 t4 [ratio]: ref 0.75 ~ 7.500000000000000000000000000000000000000e-1 (exact)
+case 12 overlap_length [length]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (exact)
+result: 12 case(s); 2 WITHIN, 3 OUTSIDE, 0 MATCH, 1 MISMATCH
+--- end ---

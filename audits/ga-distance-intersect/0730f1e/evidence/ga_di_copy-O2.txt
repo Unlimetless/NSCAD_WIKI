@@ -1,0 +1,45 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 0730f1edb77cc13ee421e13155bc304918eae9c5
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O2
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/build-O2/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/src/nscad/include -I/tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/build-O2/include -I/tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/src/nscad/src -O2 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver ga_di_copy.cpp sha256=4228a2d1205e2d8b9840a575fc283e5a1141455bf0dc9e227bb6583bf5be3f06
+run: probe-ga_di_copy-O2
+status: EXIT 0
+--- stdout ---
+unit_distance dmax=+inf dmin=0x0p+0
+copy_distance_to dmax=+inf dmin=0x0p+0 same_dmax=1 same_dmin=1
+copy_calculate dmax_err=2 dmax_len=0x0p+0 dmin_err=8 dmin_len=0x0p+0 ok_err=0 ok_len=0x1.4p+2
+copy_measure_points dmax_id=0 dmax_err=2 dmin_id=0 dmin_err=8 ok_id=1 ok_err=0
+copy_measure_stacked_tiers dmax_n=0 dmax_err=2 dmin_n=0 dmin_err=8 ok_n=1 ok_err=0
+unit_closest tiny_x=0x0p+0 tiny_y=0x0p+0 inf_x=0x1.4p+3 inf_y=0x0p+0 nan_x=nan nan_y=nan ok_x=0x1p+0 ok_y=0x0p+0
+copy_internal_closest tiny_x=0x0p+0 tiny_y=0x0p+0 inf_x=0x1.4p+3 inf_y=0x0p+0 nan_x=nan nan_y=0x0p+0 ok_x=0x1p+0 ok_y=0x0p+0 tiny_eq=1 inf_eq=1
+copy_coincident on=1 tiny=0 inf=0 nan=0
+unit_distance_to_segment inf=+inf tiny=0x1p+0 dmax=+inf ok=0x1p+1
+copy_chord_distance tiny_err=0 tiny_n=2 dmax_err=0 dmax_n=2 dmin_err=0 dmin_n=2 inf_err=1 inf_n=0 ok_err=0 ok_n=3
+copy_chord_distance_dmax p0_x=0x0p+0 p0_y=0x0p+0 p1_x=0x1.fffffffffffffp+1023 p1_y=0x0p+0
+copy_chord_distance_dmin n=2 p0_x=0x0p+0 p0_y=0x0p+0 p1_x=0x1p+0 p1_y=0x0p+0
+copy_snap_nearest ok=1 ok_x=0x1.4p+2 ok_y=0x0p+0 inf_err=1 inf_snapped=0
+copy_snap_perp ok=1 ok_x=0x1.4p+2 ok_y=0x0p+0 inf_err=1 inf_snapped=0
+copy_snap_nearest_tiny snapped=1 pt_x=0x0p+0 pt_y=0x0p+0 dist=0x1p+0
+copy_snap_nearest_dmax snapped=1 pt_x=nan pt_y=nan dist=nan
+copy_point_on_segment long_miss snapped=0 pt_x=0x0p+0 pt_y=0x0p+0 mode=0
+copy_point_on_segment dmax_cross snapped=0 pt_x=0x0p+0 pt_y=0x0p+0
+unit_intersect_lines dmax=0 out_x=0x1.cp+2 out_y=0x1.8p+2
+unit_intersect_lines overflow=0 out_x=0x1.cp+2 out_y=0x1.8p+2
+unit_intersect_segments long_miss=1 out_x=0x1.e848p+19 out_y=0x0p+0
+unit_intersect_segments dmax=0 out_x=0x1.cp+2 out_y=0x1.8p+2
+unit_segments_overlap nan_p4=1 inf_p4=1 long_short=1 short_long=1
+copy_add_line_hit dmax_id=0 dmax_err=2 trim_ok=1 end_x=0x1.8p+2 end_y=0x0p+0
+copy_add_line_hit long_ids=1 2 trim=0 err=51
+copy_edges_parallel rect_n=4
+copy_edges_parallel env_n=4
+copy_edges_parallel dmax_n=0
+copy_snapped_position union_err=0 loops=1
+copy_snapped_position tiny_err=26 loops=0
+copy_snapped_position inf_err=1 loops=0
+--- stderr ---
+--- end ---

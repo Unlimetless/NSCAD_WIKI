@@ -1,0 +1,39 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 0730f1edb77cc13ee421e13155bc304918eae9c5
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O2
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/build-O2/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/src/nscad/include -I/tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/build-O2/include -I/tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/src/nscad/src -O2 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver vf_gadi_sib.cpp sha256=26fa8bd8b2ea793fe72225fd2b9578e6bf418b4fc4d54f3402030047c3212336
+run: probe-vf_gadi_sib-O2
+status: EXIT 0
+--- stdout ---
+B nan_p1 lines_ok=0 lines_out=(9,8) segs_ok=0 segs_out=(9,8)
+B inf_p1 lines_ok=0 lines_out=(9,8) segs_ok=0 segs_out=(9,8)
+B finite lines_ok=1 lines_out=(1,1) segs_ok=1 segs_out=(1,1)
+B swapped lines_ok=1 lines_out=(1,1) segs_ok=1 segs_out=(1,1)
+B reversed lines_ok=1 lines_out=(1,1) segs_ok=1 segs_out=(1,1)
+B dist_34 val=5
+B dist_to_34 val=5
+B dist_swap val=5
+B dist_span val=200000000
+B zero_len pt=(1,1)
+B vertical pt=(0,4)
+B swapped_ends pt=(4,0)
+B dts_mid val=3
+B dts_closest val=3
+B dts_on_seg val=0
+B dts_zero_len val=5
+B near_parallel lines_ok=1 lines_out=(-9999999.9941613283,0) segs_ok=0 segs_out=(7,6)
+B ov_gap_1m flag=0
+B ov_offset_1m flag=0
+B ov_crossing flag=0
+B ov_overlap flag=1
+B ov_overlap_swapped flag=1
+B ov_overlap_reversed flag=1
+B ov_offset_2um flag=0
+B ov_offset_0p5um flag=1
+--- stderr ---
+--- end ---

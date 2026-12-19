@@ -1,0 +1,26 @@
+{
+  "cases": [
+    {"op": "distance", "id": "d_3_4", "a": [0, 0], "b": [3, 4]},
+    {"op": "distance", "id": "d_neg", "a": [-3, -4], "b": [0, 0]},
+    {"op": "distance", "id": "d_1e8", "a": [100000000, 0], "b": [-100000000, 0]},
+    {"op": "distance", "id": "d_on_point", "a": [3, 4], "b": [3, 4]},
+    {"op": "segment_intersection", "id": "cross", "p1": [0, 0], "p2": [2, 0], "p3": [1, -1], "p4": [1, 1]},
+    {"op": "segment_intersection", "id": "parallel", "p1": [0, 0], "p2": [2, 0], "p3": [0, 1], "p4": [2, 1]},
+    {"op": "segment_intersection", "id": "outside", "p1": [0, 0], "p2": [1, 0], "p3": [2, -1], "p4": [2, 1]},
+    {"op": "segment_intersection", "id": "shared_end", "p1": [0, 0], "p2": [1, 0], "p3": [1, 0], "p4": [1, 1]},
+    {"op": "segment_intersection", "id": "collinear", "p1": [0, 0], "p2": [4, 0], "p3": [2, 0], "p4": [6, 0]},
+    {"op": "segment_intersection", "id": "envelope", "p1": [-100000000, -100000000], "p2": [100000000, 100000000], "p3": [-100000000, 100000000], "p4": [100000000, -100000000]},
+    {"op": "segment_intersection", "id": "slack_1m", "p1": [0, 0], "p2": [1, 0], "p3": [-5e-7, -1], "p4": [-5e-7, 1]},
+    {"op": "segment_intersection", "id": "slack_long", "p1": [0, 0], "p2": [1000000, 0], "p3": [-0.5, -1], "p4": [-0.5, 1]},
+    {"op": "segment_intersection", "id": "um_long", "p1": [0, 0], "p2": [1000000, 0], "p3": [-5e-7, -1], "p4": [-5e-7, 1]},
+    {"op": "segments_overlap", "id": "ov_yes", "p1": [0, 0], "p2": [4, 0], "p3": [2, 0], "p4": [6, 0]},
+    {"op": "segments_overlap", "id": "ov_touch", "p1": [0, 0], "p2": [2, 0], "p3": [2, 0], "p4": [4, 0]},
+    {"op": "segments_overlap", "id": "ov_gap", "p1": [0, 0], "p2": [2, 0], "p3": [3, 0], "p4": [5, 0]},
+    {"op": "segments_overlap", "id": "ov_par", "p1": [0, 0], "p2": [4, 0], "p3": [0, 1], "p4": [4, 1]},
+    {"op": "segments_overlap", "id": "ov_cross", "p1": [0, 0], "p2": [2, 0], "p3": [1, -1], "p4": [1, 1]},
+    {"op": "segments_overlap", "id": "ov_off2um", "p1": [0, 0], "p2": [4, 0], "p3": [2, 2e-6], "p4": [6, 2e-6]},
+    {"op": "segments_overlap", "id": "ov_off05um", "p1": [0, 0], "p2": [4, 0], "p3": [2, 5e-7], "p4": [6, 5e-7]},
+    {"op": "segments_overlap", "id": "ov_long_gap", "p1": [0, 0], "p2": [1000000, 0], "p3": [1000000.5, 0], "p4": [1000002, 0]},
+    {"op": "segments_overlap", "id": "ov_long_um", "p1": [0, 0], "p2": [1000000, 0], "p3": [1000000.0000005, 0], "p4": [1000002, 0]}
+  ]
+}

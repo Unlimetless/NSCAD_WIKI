@@ -1,0 +1,2 @@
+compare: ga_caller_impact-O0.txt vs ga_caller_impact-O2.txt (header excluded)
+result: IDENTICAL

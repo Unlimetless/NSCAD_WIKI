@@ -1,0 +1,14 @@
+# NSCAD reference evidence (AGENTS.md Section 9, EV:REFERENCE)
+tool: scripts/ref_oracle.py
+arithmetic: exact rationals; sqrt and pi to >= 256 bits; mpmath not used
+input: spec vf_ref_scale.ref.json sha256=a7cf4d467c83977458d8b3a6a96dd0c4c87b26e604aa1e272b6f84f50eaf217f
+tolerances: length in kernel coordinate units, area in units^2, angle in rad, ratio unitless
+run: reference
+case 1 id=dmax op=distance input: a=[1.7976931348623157e+308, 0.0] b=[0.0, 0.0]
+case 1 d [length]: ref 1.7976931348623157e+308 ~ 1.797693134862315708145274237317043567981e+308 (exact) | measured inf -> OUTSIDE (non-finite measured value)
+case 2 id=dmin op=distance input: a=[2.2250738585072014e-308, 0.0] b=[0.0, 0.0]
+case 2 d [length]: ref 2.2250738585072014e-308 ~ 2.225073858507201383090232717332404064219e-308 (exact) | measured 0 | abs 2.22507e-308 | rel 1.00000e+0 | ulp 4503599627370496 | tol length<=1.00000e-6 -> WITHIN
+case 3 id=maxc op=distance input: a=[0.0, 0.0] b=[100000000.0, 0.0]
+case 3 d [length]: ref 100000000.0 ~ 1.000000000000000000000000000000000000000e+8 (exact) | measured 100000000 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-6 -> WITHIN
+result: 3 case(s); 2 WITHIN, 1 OUTSIDE, 0 MATCH, 0 MISMATCH
+--- end ---

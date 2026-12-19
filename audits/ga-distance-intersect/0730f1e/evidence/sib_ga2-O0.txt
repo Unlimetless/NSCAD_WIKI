@@ -1,0 +1,41 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 0730f1edb77cc13ee421e13155bc304918eae9c5
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O0
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/build-O0/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/src/nscad/include -I/tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/build-O0/include -I/tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/src/nscad/src -O0 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver sib_ga2.cpp sha256=b2f55ae5703d2285fa9488f50d35d98c5f93f974f242b902c5d35e55d089ca11
+run: probe-sib_ga2-O0
+status: EXIT 0
+--- stdout ---
+F05_near_parallel ok=1 x=-9999999.9941613283 y=0
+F06_near_parallel ok=0 out_x=7 out_y=6
+F07_near_parallel 0
+F03_tiny_interior x=4.9999999999999998e-08 y=0
+F03_helper_tiny_interior x=4.9999999999999998e-08 y=0
+F04_tiny_interior 1
+F06_len_below_eps ok=1 x=2.4999999999999999e-07 y=0
+F07_len_below_eps 0
+F03_len_below_eps x=2.4999999999999999e-07 y=0
+F05_len_below_eps ok=1 x=2.4999999999999999e-07 y=0
+F07_nan_p1 0
+F07_nan_p2 0
+F07_nan_p3 0
+F07_nan_p4 1
+F07_nany_p1 0
+F07_inf_p1 0
+F07_inf_p2 0
+F07_inf_p3 0
+F07_inf_p4 1
+F02_nan_b nan finite=0
+F03_nan_seg_b x=nan y=nan
+F04_nan_seg_b nan finite=0
+F06_clamp_1m ok=1 x=0 y=0
+F06_clamp_1e6_half_m ok=1 x=0 y=0
+F06_clamp_1e6_half_um ok=1 x=0 y=0
+F07_half_m_before_start 1
+F07_half_um_before_start 1
+--- stderr ---
+--- end ---

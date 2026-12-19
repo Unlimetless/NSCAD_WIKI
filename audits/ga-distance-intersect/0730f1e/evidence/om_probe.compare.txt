@@ -1,0 +1,2 @@
+compare: om_probe-O0.txt vs om_probe-O2.txt (header excluded)
+result: IDENTICAL

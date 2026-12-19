@@ -1,0 +1,66 @@
+# NSCAD reference evidence (AGENTS.md Section 9, EV:REFERENCE)
+tool: scripts/ref_oracle.py
+arithmetic: exact rationals; sqrt and pi to >= 256 bits; mpmath not used
+input: spec om_ref.ref.json sha256=015ac76ce1a9d26630ab1b923d33b86cc0d8fc29f498d676997c305235c21774
+tolerances: length in kernel coordinate units, area in units^2, angle in rad, ratio unitless
+run: reference
+case 1 id=F02_345 op=distance input: a=[0.0, 0.0] b=[3.0, 4.0]
+case 1 d [length]: ref 5.0 ~ 5.000000000000000000000000000000000000000e+0 (exact) | measured 5 | abs 0 | rel 0 | ulp 0 | tol ulp<=0 -> WITHIN
+case 2 id=F02_shift op=distance input: a=[1.5, -2.5] b=[4.5, 1.5]
+case 2 d [length]: ref 5.0 ~ 5.000000000000000000000000000000000000000e+0 (exact) | measured 5 | abs 0 | rel 0 | ulp 0 | tol ulp<=0 -> WITHIN
+case 3 id=F02_env op=distance input: a=[0.0, 0.0] b=[100000000.0, 0.0]
+case 3 d [length]: ref 100000000.0 ~ 1.000000000000000000000000000000000000000e+8 (exact) | measured 100000000 | abs 0 | rel 0 | ulp 0 | tol ulp<=0 -> WITHIN
+case 4 id=F03_perp op=distance input: a=[2.0, 3.0] b=[2.0, 0.0]
+case 4 d [length]: ref 3.0 ~ 3.000000000000000000000000000000000000000e+0 (exact)
+case 5 id=F04_interior op=distance input: a=[2.0, 3.0] b=[2.0, 0.0]
+case 5 d [length]: ref 3.0 ~ 3.000000000000000000000000000000000000000e+0 (exact) | measured 3 | abs 0 | rel 0 | ulp 0 | tol ulp<=0 -> WITHIN
+case 6 id=F04_end op=distance input: a=[-3.0, 4.0] b=[0.0, 0.0]
+case 6 d [length]: ref 5.0 ~ 5.000000000000000000000000000000000000000e+0 (exact) | measured 5 | abs 0 | rel 0 | ulp 0 | tol ulp<=0 -> WITHIN
+case 7 id=F05_cross op=segment_intersection input: p1=[0.0, 0.0] p2=[2.0, 2.0] p3=[0.0, 2.0] p4=[2.0, 0.0]
+case 7 class ref intersect
+case 7 x [length]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (exact) | measured 1 | abs 0 | rel 0 | ulp 0 | tol ulp<=0 -> WITHIN
+case 7 y [length]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (exact) | measured 1 | abs 0 | rel 0 | ulp 0 | tol ulp<=0 -> WITHIN
+case 7 t [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 7 u [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 8 id=F05_ext op=segment_intersection input: p1=[0.0, 0.0] p2=[1.0, 0.0] p3=[2.0, -1.0] p4=[2.0, 1.0]
+case 8 class ref cross_outside
+case 8 x [length]: ref 2.0 ~ 2.000000000000000000000000000000000000000e+0 (exact) | measured 2 | abs 0 | rel 0 | ulp 0 | tol ulp<=0 -> WITHIN
+case 8 y [length]: ref 0.0 ~ 0 (exact) | measured 0 | abs 0 | rel 0 | ulp 0 | tol ulp<=0 -> WITHIN
+case 8 t [ratio]: ref 2.0 ~ 2.000000000000000000000000000000000000000e+0 (exact)
+case 8 u [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 9 id=F06_cross op=segment_intersection input: p1=[0.0, 0.0] p2=[2.0, 2.0] p3=[0.0, 2.0] p4=[2.0, 0.0]
+case 9 class ref intersect
+case 9 x [length]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (exact) | measured 1 | abs 0 | rel 0 | ulp 0 | tol ulp<=0 -> WITHIN
+case 9 y [length]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (exact) | measured 1 | abs 0 | rel 0 | ulp 0 | tol ulp<=0 -> WITHIN
+case 9 t [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 9 u [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 10 id=F06_disjoint op=segment_intersection input: p1=[0.0, 0.0] p2=[1.0, 0.0] p3=[2.0, 0.0] p4=[3.0, 0.0]
+case 10 class ref collinear_disjoint
+case 11 id=F07_overlap op=segments_overlap input: p1=[0.0, 0.0] p2=[4.0, 0.0] p3=[2.0, 0.0] p4=[6.0, 0.0]
+case 11 collinear ref true
+case 11 overlap ref true
+case 11 dist3 [length]: ref 0.0 ~ 0 (exact)
+case 11 dist4 [length]: ref 0.0 ~ 0 (exact)
+case 11 t3 [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 11 t4 [ratio]: ref 1.5 ~ 1.500000000000000000000000000000000000000e+0 (exact)
+case 11 overlap_length [length]: ref 2.0 ~ 2.000000000000000000000000000000000000000e+0 (exact)
+case 12 id=F07_disjoint op=segments_overlap input: p1=[0.0, 0.0] p2=[1.0, 0.0] p3=[2.0, 0.0] p4=[3.0, 0.0]
+case 12 collinear ref true
+case 12 overlap ref false
+case 12 dist3 [length]: ref 0.0 ~ 0 (exact)
+case 12 dist4 [length]: ref 0.0 ~ 0 (exact)
+case 12 t3 [ratio]: ref 2.0 ~ 2.000000000000000000000000000000000000000e+0 (exact)
+case 12 t4 [ratio]: ref 3.0 ~ 3.000000000000000000000000000000000000000e+0 (exact)
+case 12 overlap_length [length]: ref 0.0 ~ 0 (exact)
+case 13 id=F07_touch op=segments_overlap input: p1=[0.0, 0.0] p2=[4.0, 0.0] p3=[4.0, 0.0] p4=[6.0, 0.0]
+case 13 collinear ref true
+case 13 overlap ref true
+case 13 dist3 [length]: ref 0.0 ~ 0 (exact)
+case 13 dist4 [length]: ref 0.0 ~ 0 (exact)
+case 13 t3 [ratio]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (exact)
+case 13 t4 [ratio]: ref 1.5 ~ 1.500000000000000000000000000000000000000e+0 (exact)
+case 13 overlap_length [length]: ref 0.0 ~ 0 (exact)
+case 14 id=F01_finite_diag op=distance input: a=[0.0, 0.0] b=[2.0, 2.0]
+case 14 d [length]: ref 2.8284271247461903 ~ 2.828427124746190097603377448419396157139e+0 (256-bit)
+result: 14 case(s); 11 WITHIN, 0 OUTSIDE, 0 MATCH, 0 MISMATCH
+--- end ---

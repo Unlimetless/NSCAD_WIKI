@@ -1,0 +1,38 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 0730f1edb77cc13ee421e13155bc304918eae9c5
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O0
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/build-O0/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/src/nscad/include -I/tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/build-O0/include -I/tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/src/nscad/src -O0 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver ga_b4_matrix.cpp sha256=bb617c5ea795b17da904a1a18e22e46a68d5a2e9def1a4651862cc68a318912c
+run: probe-ga_b4_matrix-O0
+status: EXIT 0
+--- stdout ---
+CELL F07.p1.C1 nan_x=0 nan_y=0
+CELL F07.p1.C2 pinf_x=0 ninf_x=0 pinf_y=0 ninf_y=0
+CELL F07.p1.C3 pz=1 nz=1 same=1
+CELL F07.p1.C4 ok=1
+CELL F07.p1.C5 maxc=1 unit=1 dmax=1 dmin=1 denorm=1
+CELL F07.p2.C1 nan_x=0 nan_y=0
+CELL F07.p2.C2 pinf_x=0 ninf_x=0 pinf_y=0 ninf_y=0
+CELL F07.p2.C3 pz=1 nz=1 same=1
+CELL F07.p2.C4 ok=1
+CELL F07.p2.C5 maxc=1 dmax=1 dmin=0 denorm=0
+CELL F07.p3.C1 nan_x=0 nan_y=0
+CELL F07.p3.C2 pinf_x=1 ninf_x=1 pinf_y=0 ninf_y=0
+CELL F07.p3.C3 pz=1 nz=1 same=1
+CELL F07.p3.C4 ok=1
+CELL F07.p3.C5 maxc=1 dmax=0 dmin=1 denorm=1
+CELL F07.p4.C1 nan_x=1 nan_y=1 nan_x_disjoint=0
+CELL F07.p4.C2 pinf_x=1 ninf_x=1 pinf_y=0 ninf_y=0
+CELL F07.p4.C3 pz=1 nz=1 same=1
+CELL F07.p4.C4 ok=1
+CELL F07.p4.C5 maxc=1 dmax=1 dmin=1 denorm=1
+CELL F07.C8 ab=1 ba=1 rev1=1 rev2=1 swap_eq=1 rev_eq=1 long_short=1 short_long=0 near_swap_eq=0 gap_short=1 gap_long=1 gap_swap_eq=1
+CELL F07.C9 pos=1 neg=1 hand=1 refl=1 miss_pos=0 miss_neg=0 sign_eq=1 hand_eq=1 miss_eq=1
+CELL F07.C10 zero1=0 zero2=0 short_len=0 just_over=1 corner=0 touch=1 disjoint=0 parallel=0 contained=1
+CELL F07.C11 off_in=1 off_out=0 gap_in=1 gap_out=0 gap_long=0 env_touch_perp=0 env_off=0 eps=0x1.0c6f7a0b5ed8dp-20
+--- stderr ---
+--- end ---

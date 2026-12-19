@@ -1,0 +1,202 @@
+# NSCAD reference evidence (AGENTS.md Section 9, EV:REFERENCE)
+tool: scripts/ref_oracle.py
+arithmetic: exact rationals; sqrt and pi to >= 256 bits; mpmath not used
+input: spec ga_b4_ref.ref.json sha256=54f6bf1851700d3df83a702198d4ecbdeb6f6a09279d4bc0eb4cb5402a252e23
+tolerances: length in kernel coordinate units, area in units^2, angle in rad, ratio unitless
+run: reference
+case 1 id=f07_unit_overlap op=segments_overlap input: p1=[0.0, 0.0] p2=[4.0, 0.0] p3=[2.0, 0.0] p4=[3.0, 0.0]
+case 1 collinear ref true
+case 1 overlap ref true | measured true -> MATCH
+case 1 dist3 [length]: ref 0.0 ~ 0 (exact)
+case 1 dist4 [length]: ref 0.0 ~ 0 (exact)
+case 1 t3 [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 1 t4 [ratio]: ref 0.75 ~ 7.500000000000000000000000000000000000000e-1 (exact)
+case 1 overlap_length [length]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (exact)
+case 2 id=f07_neg_overlap op=segments_overlap input: p1=[-4.0, -1.0] p2=[4.0, -1.0] p3=[-1.0, -1.0] p4=[1.0, -1.0]
+case 2 collinear ref true
+case 2 overlap ref true | measured true -> MATCH
+case 2 dist3 [length]: ref 0.0 ~ 0 (exact)
+case 2 dist4 [length]: ref 0.0 ~ 0 (exact)
+case 2 t3 [ratio]: ref 0.375 ~ 3.750000000000000000000000000000000000000e-1 (exact)
+case 2 t4 [ratio]: ref 0.625 ~ 6.250000000000000000000000000000000000000e-1 (exact)
+case 2 overlap_length [length]: ref 2.0 ~ 2.000000000000000000000000000000000000000e+0 (exact)
+case 3 id=f07_c8_ab op=segments_overlap input: p1=[0.0, 0.0] p2=[10.0, 0.0] p3=[5.0, 0.0] p4=[15.0, 0.0]
+case 3 collinear ref true
+case 3 overlap ref true | measured true -> MATCH
+case 3 dist3 [length]: ref 0.0 ~ 0 (exact)
+case 3 dist4 [length]: ref 0.0 ~ 0 (exact)
+case 3 t3 [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 3 t4 [ratio]: ref 1.5 ~ 1.500000000000000000000000000000000000000e+0 (exact)
+case 3 overlap_length [length]: ref 5.0 ~ 5.000000000000000000000000000000000000000e+0 (exact)
+case 4 id=f07_c8_ba op=segments_overlap input: p1=[5.0, 0.0] p2=[15.0, 0.0] p3=[0.0, 0.0] p4=[10.0, 0.0]
+case 4 collinear ref true
+case 4 overlap ref true | measured true -> MATCH
+case 4 dist3 [length]: ref 0.0 ~ 0 (exact)
+case 4 dist4 [length]: ref 0.0 ~ 0 (exact)
+case 4 t3 [ratio]: ref -0.5 ~ -5.000000000000000000000000000000000000000e-1 (exact)
+case 4 t4 [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 4 overlap_length [length]: ref 5.0 ~ 5.000000000000000000000000000000000000000e+0 (exact)
+case 5 id=f07_c8_near_ab op=segments_overlap input: p1=[0.0, 0.0] p2=[100.0, 0.0] p3=[0.0, 0.0] p4=[1.0, 5e-08]
+case 5 collinear ref false
+case 5 overlap ref false | measured true -> MISMATCH
+case 5 dist3 [length]: ref 0.0 ~ 0 (exact)
+case 5 dist4 [length]: ref 5e-08 ~ 4.999999999999999773740559129431293428070e-8 (exact)
+case 5 t3 [ratio]: ref 0.0 ~ 0 (exact)
+case 5 t4 [ratio]: ref 0.01 ~ 1.000000000000000000000000000000000000000e-2 (exact)
+case 5 overlap_length [length]: ref 0.0 ~ 0 (exact)
+case 6 id=f07_c8_near_ba op=segments_overlap input: p1=[0.0, 0.0] p2=[1.0, 5e-08] p3=[0.0, 0.0] p4=[100.0, 0.0]
+case 6 collinear ref false
+case 6 overlap ref false | measured false -> MATCH
+case 6 dist3 [length]: ref 0.0 ~ 0 (exact)
+case 6 dist4 [length]: ref 4.999999999999994e-06 ~ 4.999999999999993523740559129443860650973e-6 (256-bit)
+case 6 t3 [ratio]: ref 0.0 ~ 0 (exact)
+case 6 t4 [ratio]: ref 99.99999999999974 ~ 9.999999999999975000000000000064762594409e+1 (exact)
+case 6 overlap_length [length]: ref 0.0 ~ 0 (exact)
+case 7 id=f07_c9_neg op=segments_overlap input: p1=[0.0, 0.0] p2=[-10.0, 0.0] p3=[-5.0, 0.0] p4=[-15.0, 0.0]
+case 7 collinear ref true
+case 7 overlap ref true | measured true -> MATCH
+case 7 dist3 [length]: ref 0.0 ~ 0 (exact)
+case 7 dist4 [length]: ref 0.0 ~ 0 (exact)
+case 7 t3 [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 7 t4 [ratio]: ref 1.5 ~ 1.500000000000000000000000000000000000000e+0 (exact)
+case 7 overlap_length [length]: ref 5.0 ~ 5.000000000000000000000000000000000000000e+0 (exact)
+case 8 id=f07_c9_hand op=segments_overlap input: p1=[0.0, 0.0] p2=[0.0, 10.0] p3=[0.0, 5.0] p4=[0.0, 15.0]
+case 8 collinear ref true
+case 8 overlap ref true | measured true -> MATCH
+case 8 dist3 [length]: ref 0.0 ~ 0 (exact)
+case 8 dist4 [length]: ref 0.0 ~ 0 (exact)
+case 8 t3 [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 8 t4 [ratio]: ref 1.5 ~ 1.500000000000000000000000000000000000000e+0 (exact)
+case 8 overlap_length [length]: ref 5.0 ~ 5.000000000000000000000000000000000000000e+0 (exact)
+case 9 id=f07_c10_touch op=segments_overlap input: p1=[0.0, 0.0] p2=[10.0, 0.0] p3=[10.0, 0.0] p4=[20.0, 0.0]
+case 9 collinear ref true
+case 9 overlap ref true | measured true -> MATCH
+case 9 dist3 [length]: ref 0.0 ~ 0 (exact)
+case 9 dist4 [length]: ref 0.0 ~ 0 (exact)
+case 9 t3 [ratio]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (exact)
+case 9 t4 [ratio]: ref 2.0 ~ 2.000000000000000000000000000000000000000e+0 (exact)
+case 9 overlap_length [length]: ref 0.0 ~ 0 (exact)
+case 10 id=f07_c10_disjoint op=segments_overlap input: p1=[0.0, 0.0] p2=[10.0, 0.0] p3=[12.0, 0.0] p4=[20.0, 0.0]
+case 10 collinear ref true
+case 10 overlap ref false | measured false -> MATCH
+case 10 dist3 [length]: ref 0.0 ~ 0 (exact)
+case 10 dist4 [length]: ref 0.0 ~ 0 (exact)
+case 10 t3 [ratio]: ref 1.2 ~ 1.200000000000000000000000000000000000000e+0 (exact)
+case 10 t4 [ratio]: ref 2.0 ~ 2.000000000000000000000000000000000000000e+0 (exact)
+case 10 overlap_length [length]: ref 0.0 ~ 0 (exact)
+case 11 id=f07_c10_contained op=segments_overlap input: p1=[0.0, 0.0] p2=[10.0, 0.0] p3=[2.0, 0.0] p4=[8.0, 0.0]
+case 11 collinear ref true
+case 11 overlap ref true | measured true -> MATCH
+case 11 dist3 [length]: ref 0.0 ~ 0 (exact)
+case 11 dist4 [length]: ref 0.0 ~ 0 (exact)
+case 11 t3 [ratio]: ref 0.2 ~ 2.000000000000000000000000000000000000000e-1 (exact)
+case 11 t4 [ratio]: ref 0.8 ~ 8.000000000000000000000000000000000000000e-1 (exact)
+case 11 overlap_length [length]: ref 6.0 ~ 6.000000000000000000000000000000000000000e+0 (exact)
+case 12 id=f07_c10_parallel op=segments_overlap input: p1=[0.0, 0.0] p2=[10.0, 0.0] p3=[0.0, 5.0] p4=[10.0, 5.0]
+case 12 collinear ref false
+case 12 overlap ref false | measured false -> MATCH
+case 12 dist3 [length]: ref 5.0 ~ 5.000000000000000000000000000000000000000e+0 (exact)
+case 12 dist4 [length]: ref 5.0 ~ 5.000000000000000000000000000000000000000e+0 (exact)
+case 12 t3 [ratio]: ref 0.0 ~ 0 (exact)
+case 12 t4 [ratio]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (exact)
+case 12 overlap_length [length]: ref 0.0 ~ 0 (exact)
+case 13 id=f07_c10_zero op=segments_overlap input: p1=[0.0, 0.0] p2=[0.0, 0.0] p3=[0.0, 0.0] p4=[10.0, 0.0]
+case 13 class ref degenerate_segment
+case 14 id=f07_c11_off_in op=segments_overlap input: p1=[0.0, 0.0] p2=[10.0, 0.0] p3=[0.0, 5e-07] p4=[10.0, 5e-07]
+case 14 collinear ref false
+case 14 overlap ref false | measured true -> MISMATCH
+case 14 dist3 [length]: ref 5e-07 ~ 4.999999999999999773740559129431293428070e-7 (exact)
+case 14 dist4 [length]: ref 5e-07 ~ 4.999999999999999773740559129431293428070e-7 (exact)
+case 14 t3 [ratio]: ref 0.0 ~ 0 (exact)
+case 14 t4 [ratio]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (exact)
+case 14 overlap_length [length]: ref 0.0 ~ 0 (exact)
+case 15 id=f07_c11_off_out op=segments_overlap input: p1=[0.0, 0.0] p2=[10.0, 0.0] p3=[0.0, 2e-06] p4=[10.0, 2e-06]
+case 15 collinear ref false
+case 15 overlap ref false | measured false -> MATCH
+case 15 dist3 [length]: ref 2e-06 ~ 1.999999999999999909496223651772517371228e-6 (exact)
+case 15 dist4 [length]: ref 2e-06 ~ 1.999999999999999909496223651772517371228e-6 (exact)
+case 15 t3 [ratio]: ref 0.0 ~ 0 (exact)
+case 15 t4 [ratio]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (exact)
+case 15 overlap_length [length]: ref 0.0 ~ 0 (exact)
+case 16 id=f07_c11_gap_in op=segments_overlap input: p1=[0.0, 0.0] p2=[10.0, 0.0] p3=[10.0000005, 0.0] p4=[20.0, 0.0]
+case 16 collinear ref true
+case 16 overlap ref false | measured true -> MISMATCH
+case 16 dist3 [length]: ref 0.0 ~ 0 (exact)
+case 16 dist4 [length]: ref 0.0 ~ 0 (exact)
+case 16 t3 [ratio]: ref 1.0000000500000001 ~ 1.000000050000000051397819333942607045174e+0 (exact)
+case 16 t4 [ratio]: ref 2.0 ~ 2.000000000000000000000000000000000000000e+0 (exact)
+case 16 overlap_length [length]: ref 0.0 ~ 0 (exact)
+case 17 id=f07_c11_gap_out op=segments_overlap input: p1=[0.0, 0.0] p2=[10.0, 0.0] p3=[10.000002, 0.0] p4=[20.0, 0.0]
+case 17 collinear ref true
+case 17 overlap ref false | measured false -> MATCH
+case 17 dist3 [length]: ref 0.0 ~ 0 (exact)
+case 17 dist4 [length]: ref 0.0 ~ 0 (exact)
+case 17 t3 [ratio]: ref 1.0000002000000001 ~ 1.000000200000000027955593395745381712914e+0 (exact)
+case 17 t4 [ratio]: ref 2.0 ~ 2.000000000000000000000000000000000000000e+0 (exact)
+case 17 overlap_length [length]: ref 0.0 ~ 0 (exact)
+case 18 id=f07_env_overlap op=segments_overlap input: p1=[-100000000.0, 0.0] p2=[100000000.0, 0.0] p3=[-10.0, 0.0] p4=[10.0, 0.0]
+case 18 collinear ref true
+case 18 overlap ref true | measured true -> MATCH
+case 18 dist3 [length]: ref 0.0 ~ 0 (exact)
+case 18 dist4 [length]: ref 0.0 ~ 0 (exact)
+case 18 t3 [ratio]: ref 0.49999995 ~ 4.999999500000000000000000000000000000000e-1 (exact)
+case 18 t4 [ratio]: ref 0.50000005 ~ 5.000000500000000000000000000000000000000e-1 (exact)
+case 18 overlap_length [length]: ref 20.0 ~ 2.000000000000000000000000000000000000000e+1 (exact)
+case 19 id=f07_env_end op=segments_overlap input: p1=[-100000000.0, 0.0] p2=[100000000.0, 0.0] p3=[99999990.0, 0.0] p4=[100000000.0, 0.0]
+case 19 collinear ref true
+case 19 overlap ref true | measured true -> MATCH
+case 19 dist3 [length]: ref 0.0 ~ 0 (exact)
+case 19 dist4 [length]: ref 0.0 ~ 0 (exact)
+case 19 t3 [ratio]: ref 0.99999995 ~ 9.999999500000000000000000000000000000000e-1 (exact)
+case 19 t4 [ratio]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (exact)
+case 19 overlap_length [length]: ref 10.0 ~ 1.000000000000000000000000000000000000000e+1 (exact)
+case 20 id=f07_p1_dmin op=segments_overlap input: p1=[2.2250738585072014e-308, 0.0] p2=[1.0, 0.0] p3=[0.25, 0.0] p4=[0.75, 0.0]
+case 20 collinear ref true
+case 20 overlap ref true | measured true -> MATCH
+case 20 dist3 [length]: ref 0.0 ~ 0 (exact)
+case 20 dist4 [length]: ref 0.0 ~ 0 (exact)
+case 20 t3 [ratio]: ref 0.25 ~ 2.500000000000000000000000000000000000000e-1 (exact)
+case 20 t4 [ratio]: ref 0.75 ~ 7.500000000000000000000000000000000000000e-1 (exact)
+case 20 overlap_length [length]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 21 id=f07_p2_dmax op=segments_overlap input: p1=[-1.0, 0.0] p2=[1.7976931348623157e+308, 0.0] p3=[0.0, 0.0] p4=[0.5, 0.0]
+case 21 collinear ref true
+case 21 overlap ref true | measured true -> MATCH
+case 21 dist3 [length]: ref 0.0 ~ 0 (exact)
+case 21 dist4 [length]: ref 0.0 ~ 0 (exact)
+case 21 t3 [ratio]: ref 5.562684646268003e-309 ~ 5.562684646268004075307639094889258946641e-309 (exact)
+case 21 t4 [ratio]: ref 8.344026969402005e-309 ~ 8.344026969402006112961458642333888419961e-309 (exact)
+case 21 overlap_length [length]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 22 id=f07_p4_dmax op=segments_overlap input: p1=[-1.0, 0.0] p2=[1.0, 0.0] p3=[0.0, 0.0] p4=[1.7976931348623157e+308, 0.0]
+case 22 collinear ref true
+case 22 overlap ref true | measured true -> MATCH
+case 22 dist3 [length]: ref 0.0 ~ 0 (exact)
+case 22 dist4 [length]: ref 0.0 ~ 0 (exact)
+case 22 t3 [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 22 t4 [ratio]: ref 8.988465674311579e+307 ~ 8.988465674311578540726371186585217839904e+307 (exact)
+case 22 overlap_length [length]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (exact)
+case 23 id=f07_p1_dmax_v op=segments_overlap input: p1=[1.7976931348623157e+308, 0.0] p2=[1.7976931348623157e+308, 1.0] p3=[1.7976931348623157e+308, 0.25] p4=[1.7976931348623157e+308, 0.75]
+case 23 collinear ref true
+case 23 overlap ref true | measured true -> MATCH
+case 23 dist3 [length]: ref 0.0 ~ 0 (exact)
+case 23 dist4 [length]: ref 0.0 ~ 0 (exact)
+case 23 t3 [ratio]: ref 0.25 ~ 2.500000000000000000000000000000000000000e-1 (exact)
+case 23 t4 [ratio]: ref 0.75 ~ 7.500000000000000000000000000000000000000e-1 (exact)
+case 23 overlap_length [length]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 24 id=f07_c11_gap_long op=segments_overlap input: p1=[0.0, 0.0] p2=[10000.0, 0.0] p3=[10000.005, 0.0] p4=[10001.0, 0.0]
+case 24 collinear ref true
+case 24 overlap ref false | measured false -> MATCH
+case 24 dist3 [length]: ref 0.0 ~ 0 (exact)
+case 24 dist4 [length]: ref 0.0 ~ 0 (exact)
+case 24 t3 [ratio]: ref 1.0000004999999998 ~ 1.000000499999999919964466243982315063477e+0 (exact)
+case 24 t4 [ratio]: ref 1.0001 ~ 1.000100000000000000000000000000000000000e+0 (exact)
+case 24 overlap_length [length]: ref 0.0 ~ 0 (exact)
+case 25 id=f07_c10_just_over op=segments_overlap input: p1=[0.0, 0.0] p2=[2e-06, 0.0] p3=[0.0, 0.0] p4=[2e-06, 0.0]
+case 25 collinear ref true
+case 25 overlap ref true | measured true -> MATCH
+case 25 dist3 [length]: ref 0.0 ~ 0 (exact)
+case 25 dist4 [length]: ref 0.0 ~ 0 (exact)
+case 25 t3 [ratio]: ref 0.0 ~ 0 (exact)
+case 25 t4 [ratio]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (exact)
+case 25 overlap_length [length]: ref 2e-06 ~ 1.999999999999999909496223651772517371228e-6 (exact)
+result: 25 case(s); 0 WITHIN, 0 OUTSIDE, 21 MATCH, 3 MISMATCH
+--- end ---

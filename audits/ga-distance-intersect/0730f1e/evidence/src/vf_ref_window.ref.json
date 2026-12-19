@@ -1,0 +1,8 @@
+{
+ "cases": [
+  {"op": "segment_intersection", "id": "long_start_miss", "p1": [0, 0], "p2": [1000000, 0], "p3": [-0.5, -1], "p4": [-0.5, 1], "measured": {"x": "0", "y": "0"}, "tol": {"length": "1e-6"}},
+  {"op": "segment_intersection", "id": "short_start_miss", "p1": [0, 0], "p2": [1, 0], "p3": [-5e-7, -1], "p4": [-5e-7, 1], "measured": {"x": "0", "y": "0"}, "tol": {"length": "1e-6"}},
+  {"op": "segment_intersection", "id": "long_end_miss", "p1": [0, 0], "p2": [1000000, 0], "p3": [1000000.5, -1], "p4": [1000000.5, 1], "measured": {"x": "1000000", "y": "0"}, "tol": {"length": "1e-6"}},
+  {"op": "segment_intersection", "id": "tiny_len", "p1": [0, 0], "p2": [5e-7, 0], "p3": [2.5e-7, -1], "p4": [2.5e-7, 1], "measured": {"x": "2.4999999999999999e-07", "y": "0"}, "tol": {"length": "1e-6"}}
+ ]
+}

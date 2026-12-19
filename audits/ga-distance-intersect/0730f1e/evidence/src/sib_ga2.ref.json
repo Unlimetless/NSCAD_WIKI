@@ -1,0 +1,13 @@
+{
+  "cases": [
+    {"op": "segment_intersection", "id": "near_par", "p1": [0, 0], "p2": [1, 0], "p3": [0, 1], "p4": [1, 1.0000001]},
+    {"op": "segment_intersection", "id": "short_cross", "p1": [0, 0], "p2": [5e-7, 0], "p3": [2.5e-7, -1], "p4": [2.5e-7, 1]},
+    {"op": "segment_intersection", "id": "clamp_1m", "p1": [0, 0], "p2": [1, 0], "p3": [-5e-7, -1], "p4": [-5e-7, 1]},
+    {"op": "segment_intersection", "id": "clamp_1e6_m", "p1": [0, 0], "p2": [1000000, 0], "p3": [-0.5, -1], "p4": [-0.5, 1]},
+    {"op": "segment_intersection", "id": "clamp_1e6_um", "p1": [0, 0], "p2": [1000000, 0], "p3": [-5e-7, -1], "p4": [-5e-7, 1]},
+    {"op": "segments_overlap", "id": "near_par", "p1": [0, 0], "p2": [1, 0], "p3": [0, 1], "p4": [1, 1.0000001]},
+    {"op": "segments_overlap", "id": "half_m_before", "p1": [0, 0], "p2": [1000000, 0], "p3": [-0.5, 0], "p4": [0.5, 0]},
+    {"op": "segments_overlap", "id": "half_um_before", "p1": [0, 0], "p2": [1000000, 0], "p3": [-5e-7, 0], "p4": [0.5, 0]},
+    {"op": "distance", "id": "tiny_foot", "a": [5e-8, 1], "b": [5e-8, 0]}
+  ]
+}

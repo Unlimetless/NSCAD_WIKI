@@ -1,0 +1,38 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 0730f1edb77cc13ee421e13155bc304918eae9c5
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O0
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/build-O0/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/src/nscad/include -I/tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/build-O0/include -I/tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/src/nscad/src -O0 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver vf_gadi_scale.cpp sha256=d8cc145349c31fc3ab240647172d31c8a05d099e5f72b6af9cd1673aed1c7738
+run: probe-vf_gadi_scale-O0
+status: EXIT 0
+--- stdout ---
+F02 dmax_origin val=inf
+F02 origin_dmax val=inf
+F02 dmin_origin val=0
+F02 denorm_origin val=0
+F02 maxc_origin val=100000000
+F03 maxc_pt pt=(4,0)
+F03 tiny_seg pt=(0,0)
+F03 denorm_seg pt=(0,0)
+F03 inf_pt_x pt=(10,0)
+F03 ninf_pt_x pt=(0,0)
+F03 inf_pt_y pt=(nan,nan)
+F03 nan_pt_x pt=(nan,nan)
+F03 inf_seg_a pt=(10,0)
+F03 inf_seg_b pt=(nan,nan)
+F04 dmax_pt val=inf
+F04 dmin_pt val=0
+F04 inf_pt val=inf
+F04 inf_seg_a val=10
+F04 tiny_seg val=1
+F05 opp_dmax ok=0 out=(7,6)
+F06 opp_dmax ok=0 out=(7,6)
+F05 envelope ok=1 out=(0,0)
+F06 envelope ok=1 out=(0,0)
+F05 dmax_p4 ok=0 out=(7,6)
+--- stderr ---
+--- end ---

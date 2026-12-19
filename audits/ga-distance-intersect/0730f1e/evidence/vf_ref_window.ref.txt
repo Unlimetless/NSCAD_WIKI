@@ -1,0 +1,32 @@
+# NSCAD reference evidence (AGENTS.md Section 9, EV:REFERENCE)
+tool: scripts/ref_oracle.py
+arithmetic: exact rationals; sqrt and pi to >= 256 bits; mpmath not used
+input: spec vf_ref_window.ref.json sha256=5ae8f0370ac6d22e24f0d54249e9f9363c2cd7d7a3cdccf3af7ef4a6d46428f1
+tolerances: length in kernel coordinate units, area in units^2, angle in rad, ratio unitless
+run: reference
+case 1 id=long_start_miss op=segment_intersection input: p1=[0.0, 0.0] p2=[1000000.0, 0.0] p3=[-0.5, -1.0] p4=[-0.5, 1.0]
+case 1 class ref cross_outside
+case 1 x [length]: ref -0.5 ~ -5.000000000000000000000000000000000000000e-1 (exact) | measured 0 | abs 5.00000e-1 | rel 1.00000e+0 | ulp 4602678819172646912 | tol length<=1.00000e-6 -> OUTSIDE
+case 1 y [length]: ref 0.0 ~ 0 (exact) | measured 0 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-6 -> WITHIN
+case 1 t [ratio]: ref -5e-07 ~ -5.000000000000000000000000000000000000000e-7 (exact)
+case 1 u [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 2 id=short_start_miss op=segment_intersection input: p1=[0.0, 0.0] p2=[1.0, 0.0] p3=[-5e-07, -1.0] p4=[-5e-07, 1.0]
+case 2 class ref cross_outside
+case 2 x [length]: ref -5e-07 ~ -4.999999999999999773740559129431293428070e-7 (exact) | measured 0 | abs 5.00000e-7 | rel 1.00000e+0 | ulp 4512825593480736141 | tol length<=1.00000e-6 -> WITHIN
+case 2 y [length]: ref 0.0 ~ 0 (exact) | measured 0 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-6 -> WITHIN
+case 2 t [ratio]: ref -5e-07 ~ -4.999999999999999773740559129431293428070e-7 (exact)
+case 2 u [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 3 id=long_end_miss op=segment_intersection input: p1=[0.0, 0.0] p2=[1000000.0, 0.0] p3=[1000000.5, -1.0] p4=[1000000.5, 1.0]
+case 3 class ref cross_outside
+case 3 x [length]: ref 1000000.5 ~ 1.000000500000000000000000000000000000000e+6 (exact) | measured 1000000 | abs 5.00000e-1 | rel 5.00000e-7 | ulp 4294967296 | tol length<=1.00000e-6 -> OUTSIDE
+case 3 y [length]: ref 0.0 ~ 0 (exact) | measured 0 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-6 -> WITHIN
+case 3 t [ratio]: ref 1.0000005 ~ 1.000000500000000000000000000000000000000e+0 (exact)
+case 3 u [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 4 id=tiny_len op=segment_intersection input: p1=[0.0, 0.0] p2=[5e-07, 0.0] p3=[2.5e-07, -1.0] p4=[2.5e-07, 1.0]
+case 4 class ref intersect
+case 4 x [length]: ref 2.5e-07 ~ 2.499999999999999886870279564715646714035e-7 (exact) | measured 2.4999999999999999e-07 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-6 -> WITHIN
+case 4 y [length]: ref 0.0 ~ 0 (exact) | measured 0 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-6 -> WITHIN
+case 4 t [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 4 u [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+result: 4 case(s); 6 WITHIN, 2 OUTSIDE, 0 MATCH, 0 MISMATCH
+--- end ---

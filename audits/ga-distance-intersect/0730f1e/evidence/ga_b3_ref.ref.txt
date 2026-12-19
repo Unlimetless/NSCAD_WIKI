@@ -1,0 +1,124 @@
+# NSCAD reference evidence (AGENTS.md Section 9, EV:REFERENCE)
+tool: scripts/ref_oracle.py
+arithmetic: exact rationals; sqrt and pi to >= 256 bits; mpmath not used
+input: spec ga_b3_ref.ref.json sha256=85956445bc6678a17ed7f76d9830c99fc9caf3d7e33e067ea50cc561a81c5f69
+tolerances: length in kernel coordinate units, area in units^2, angle in rad, ratio unitless
+run: reference
+case 1 id=f06_unit_cross op=segment_intersection input: p1=[0.0, 0.0] p2=[2.0, 2.0] p3=[0.0, 2.0] p4=[2.0, 0.0]
+case 1 class ref intersect
+case 1 x [length]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (exact) | measured 0x1p+0 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=0 -> WITHIN
+case 1 y [length]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (exact) | measured 0x1p+0 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=0 -> WITHIN
+case 1 t [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 1 u [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 2 id=f06_neg_cross op=segment_intersection input: p1=[-2.0, -2.0] p2=[2.0, 2.0] p3=[-2.0, 2.0] p4=[2.0, -2.0]
+case 2 class ref intersect
+case 2 x [length]: ref 0.0 ~ 0 (exact) | measured 0x0p+0 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=0 -> WITHIN
+case 2 y [length]: ref 0.0 ~ 0 (exact) | measured 0x0p+0 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=0 -> WITHIN
+case 2 t [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 2 u [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 3 id=f06_envelope_cross op=segment_intersection input: p1=[-100000000.0, 0.0] p2=[100000000.0, 0.0] p3=[0.0, -100000000.0] p4=[0.0, 100000000.0]
+case 3 class ref intersect
+case 3 x [length]: ref 0.0 ~ 0 (exact) | measured 0x0p+0 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=0 -> WITHIN
+case 3 y [length]: ref 0.0 ~ 0 (exact) | measured 0x0p+0 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=0 -> WITHIN
+case 3 t [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 3 u [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 4 id=f06_c8_swap op=segment_intersection input: p1=[0.0, 2.0] p2=[2.0, 0.0] p3=[0.0, 0.0] p4=[2.0, 2.0]
+case 4 class ref intersect
+case 4 x [length]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (exact) | measured 0x1p+0 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=0 -> WITHIN
+case 4 y [length]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (exact) | measured 0x1p+0 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=0 -> WITHIN
+case 4 t [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 4 u [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 5 id=f06_c9_neg op=segment_intersection input: p1=[0.0, 0.0] p2=[-2.0, -2.0] p3=[0.0, -2.0] p4=[-2.0, 0.0]
+case 5 class ref intersect
+case 5 x [length]: ref -1.0 ~ -1.000000000000000000000000000000000000000e+0 (exact) | measured -0x1p+0 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=0 -> WITHIN
+case 5 y [length]: ref -1.0 ~ -1.000000000000000000000000000000000000000e+0 (exact) | measured -0x1p+0 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=0 -> WITHIN
+case 5 t [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 5 u [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 6 id=f06_c9_hand op=segment_intersection input: p1=[0.0, 0.0] p2=[2.0, -2.0] p3=[0.0, -2.0] p4=[2.0, 0.0]
+case 6 class ref intersect
+case 6 x [length]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (exact) | measured 0x1p+0 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=0 -> WITHIN
+case 6 y [length]: ref -1.0 ~ -1.000000000000000000000000000000000000000e+0 (exact) | measured -0x1p+0 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=0 -> WITHIN
+case 6 t [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 6 u [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 7 id=f06_c10_touch op=segment_intersection input: p1=[0.0, 0.0] p2=[2.0, 0.0] p3=[2.0, 0.0] p4=[2.0, 2.0]
+case 7 class ref intersect
+case 7 x [length]: ref 2.0 ~ 2.000000000000000000000000000000000000000e+0 (exact) | measured 0x1p+1 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=0 -> WITHIN
+case 7 y [length]: ref 0.0 ~ 0 (exact) | measured 0x0p+0 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=0 -> WITHIN
+case 7 t [ratio]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (exact)
+case 7 u [ratio]: ref 0.0 ~ 0 (exact)
+case 8 id=f06_c10_tjun op=segment_intersection input: p1=[0.0, 0.0] p2=[10.0, 0.0] p3=[5.0, 0.0] p4=[5.0, 4.0]
+case 8 class ref intersect
+case 8 x [length]: ref 5.0 ~ 5.000000000000000000000000000000000000000e+0 (exact) | measured 0x1.4p+2 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=0 -> WITHIN
+case 8 y [length]: ref 0.0 ~ 0 (exact) | measured 0x0p+0 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=0 -> WITHIN
+case 8 t [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 8 u [ratio]: ref 0.0 ~ 0 (exact)
+case 9 id=f06_c10_collinear op=segment_intersection input: p1=[0.0, 0.0] p2=[10.0, 0.0] p3=[2.0, 0.0] p4=[8.0, 0.0]
+case 9 class ref collinear_overlap
+case 9 overlap_t_lo [ratio]: ref 0.2 ~ 2.000000000000000000000000000000000000000e-1 (exact)
+case 9 overlap_t_hi [ratio]: ref 0.8 ~ 8.000000000000000000000000000000000000000e-1 (exact)
+case 10 id=f06_c11_outside op=segment_intersection input: p1=[0.0, 0.0] p2=[2.0, 2.0] p3=[0.0, 10.0] p4=[2.0, 8.0]
+case 10 class ref cross_outside
+case 10 x [length]: ref 5.0 ~ 5.000000000000000000000000000000000000000e+0 (exact)
+case 10 y [length]: ref 5.0 ~ 5.000000000000000000000000000000000000000e+0 (exact)
+case 10 t [ratio]: ref 2.5 ~ 2.500000000000000000000000000000000000000e+0 (exact)
+case 10 u [ratio]: ref 2.5 ~ 2.500000000000000000000000000000000000000e+0 (exact)
+case 11 id=f06_c11_long_miss op=segment_intersection input: p1=[0.0, 0.0] p2=[1000000.0, 0.0] p3=[1000000.5, -1.0] p4=[1000000.5, 1.0]
+case 11 class ref cross_outside
+case 11 x [length]: ref 1000000.5 ~ 1.000000500000000000000000000000000000000e+6 (exact) | measured 0x1.e848p+19 | abs 5.00000e-1 | rel 5.00000e-7 | ulp 4294967296 | tol length<=0, ulp<=0 -> OUTSIDE
+case 11 y [length]: ref 0.0 ~ 0 (exact) | measured 0x0p+0 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=0 -> WITHIN
+case 11 t [ratio]: ref 1.0000005 ~ 1.000000500000000000000000000000000000000e+0 (exact)
+case 11 u [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 12 id=f06_c11_short_miss op=segment_intersection input: p1=[0.0, 0.0] p2=[0.1, 0.0] p3=[0.1000005, -1.0] p4=[0.1000005, 1.0]
+case 12 class ref cross_outside
+case 12 x [length]: ref 0.1000005 ~ 1.000005000000000060511595734169532079250e-1 (exact)
+case 12 y [length]: ref 0.0 ~ 0 (exact)
+case 12 t [ratio]: ref 1.000005 ~ 1.000005000000000005000166947155548491368e+0 (exact)
+case 12 u [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 13 id=f06_c11_win_eps op=segment_intersection input: p1=[0.0, 0.0] p2=[1.0, 0.0] p3=[1.000001, -1.0] p4=[1.000001, 1.0]
+case 13 class ref cross_outside
+case 13 x [length]: ref 1.000001 ~ 1.000000999999999917733362053695600479841e+0 (exact) | measured 0x1p+0 | abs 1.00000e-6 | rel 9.99999e-7 | ulp 4503599627 | tol length<=1.00000e-6, ulp<=0 -> OUTSIDE
+case 13 y [length]: ref 0.0 ~ 0 (exact) | measured 0x0p+0 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-6, ulp<=0 -> WITHIN
+case 13 t [ratio]: ref 1.000001 ~ 1.000000999999999917733362053695600479841e+0 (exact)
+case 13 u [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 14 id=f06_p2_dmax_cross op=segment_intersection input: p1=[-1.0, 0.0] p2=[1.7976931348623157e+308, 0.0] p3=[0.0, -1.0] p4=[0.0, 1.0]
+case 14 class ref intersect
+case 14 x [length]: ref 0.0 ~ 0 (exact)
+case 14 y [length]: ref 0.0 ~ 0 (exact)
+case 14 t [ratio]: ref 5.562684646268003e-309 ~ 5.562684646268004075307639094889258946641e-309 (exact)
+case 14 u [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 15 id=f06_p1_opp_dmax op=segment_intersection input: p1=[-1.7976931348623157e+308, 0.0] p2=[1.7976931348623157e+308, 0.0] p3=[0.0, -1.0] p4=[0.0, 1.0]
+case 15 class ref intersect
+case 15 x [length]: ref 0.0 ~ 0 (exact)
+case 15 y [length]: ref 0.0 ~ 0 (exact)
+case 15 t [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 15 u [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 16 id=f06_p4_dmax_cross op=segment_intersection input: p1=[0.0, -1.0] p2=[0.0, 1.0] p3=[-1.0, 0.0] p4=[1.7976931348623157e+308, 0.0]
+case 16 class ref intersect
+case 16 x [length]: ref 0.0 ~ 0 (exact)
+case 16 y [length]: ref 0.0 ~ 0 (exact)
+case 16 t [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 16 u [ratio]: ref 5.562684646268003e-309 ~ 5.562684646268004075307639094889258946641e-309 (exact)
+case 17 id=f06_p1_dmin_cross op=segment_intersection input: p1=[2.2250738585072014e-308, 0.0] p2=[1.0, 0.0] p3=[0.0, -1.0] p4=[0.0, 1.0]
+case 17 class ref cross_outside
+case 17 x [length]: ref 0.0 ~ 0 (exact) | measured 0x1p-1022 | abs 2.22507e-308 | rel n/a (ref is 0) | ulp 4503599627370496 | tol length<=1.00000e-6, ulp<=0 -> OUTSIDE
+case 17 y [length]: ref 0.0 ~ 0 (exact) | measured 0x0p+0 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-6, ulp<=0 -> WITHIN
+case 17 t [ratio]: ref -2.2250738585072014e-308 ~ -2.225073858507201383090232717332404064219e-308 (exact)
+case 17 u [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 18 id=f06_p4_dmin_cross op=segment_intersection input: p1=[-1.0, 0.0] p2=[1.0, 0.0] p3=[0.0, -1.0] p4=[2.2250738585072014e-308, 1.0]
+case 18 class ref intersect
+case 18 x [length]: ref 1.1125369292536007e-308 ~ 1.112536929253600691545116358666202032110e-308 (exact) | measured 0x0p+0 | abs 1.11254e-308 | rel 1.00000e+0 | ulp 2251799813685248 | tol length<=1.00000e-6, ulp<=0 -> OUTSIDE
+case 18 y [length]: ref 0.0 ~ 0 (exact) | measured 0x0p+0 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-6, ulp<=0 -> WITHIN
+case 18 t [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 18 u [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 19 id=f06_c10_zero_on op=segment_intersection input: p1=[1.0, 1.0] p2=[1.0, 1.0] p3=[0.0, 0.0] p4=[2.0, 2.0]
+case 19 class ref degenerate_segment
+case 20 id=f06_c11_long_gap op=distance input: a=[1000000.0, 0.0] b=[1000000.5, 0.0]
+case 20 d [length]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 21 id=f06_c11_maxc_miss op=segment_intersection input: p1=[-100000000.0, 0.0] p2=[100000000.0, 0.0] p3=[100000000.5, -1.0] p4=[100000000.5, 1.0]
+case 21 class ref cross_outside
+case 21 x [length]: ref 100000000.5 ~ 1.000000005000000000000000000000000000000e+8 (exact) | measured 0x1.7d784p+26 | abs 5.00000e-1 | rel 5.00000e-9 | ulp 33554432 | tol length<=0, ulp<=0 -> OUTSIDE
+case 21 y [length]: ref 0.0 ~ 0 (exact) | measured 0x0p+0 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=0 -> WITHIN
+case 21 t [ratio]: ref 1.0000000025 ~ 1.000000002500000000000000000000000000000e+0 (exact)
+case 21 u [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+result: 21 case(s); 21 WITHIN, 5 OUTSIDE, 0 MATCH, 0 MISMATCH
+--- end ---

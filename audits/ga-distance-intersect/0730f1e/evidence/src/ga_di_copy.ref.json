@@ -1,0 +1,99 @@
+{
+  "cases": [
+    {
+      "op": "distance",
+      "id": "copy_distance_to_dmax",
+      "a": ["0x1.fffffffffffffp+1023", 0.0],
+      "b": [0.0, 0.0],
+      "measured": {"d": "+inf"},
+      "tol": {"length": "0", "ulp": 0}
+    },
+    {
+      "op": "distance",
+      "id": "copy_distance_to_dmin",
+      "a": ["0x1p-1022", 0.0],
+      "b": [0.0, 0.0],
+      "measured": {"d": "0x0p+0"},
+      "tol": {"length": "0", "ulp": 0}
+    },
+    {
+      "op": "distance",
+      "id": "calculate_ok_3_4",
+      "a": [3.0, 0.0],
+      "b": [0.0, 4.0],
+      "measured": {"d": "0x1.4p+2"},
+      "tol": {"length": "0", "ulp": 0}
+    },
+    {
+      "op": "distance",
+      "id": "calculate_dmin",
+      "a": ["0x1p-1022", 0.0],
+      "b": [0.0, 0.0],
+      "measured": {"d": "0x0p+0"},
+      "tol": {"length": "0", "ulp": 0}
+    },
+    {
+      "op": "distance",
+      "id": "tiny_query_to_true_closest",
+      "a": ["0x1p-1022", 1.0],
+      "b": ["0x1p-1022", 0.0],
+      "tol": {"length": "0", "ulp": 0}
+    },
+    {
+      "op": "distance",
+      "id": "tiny_query_to_returned_origin",
+      "a": ["0x1p-1022", 1.0],
+      "b": [0.0, 0.0],
+      "measured": {"d": "0x1p+0"},
+      "tol": {"length": "1e-6", "ulp": 1}
+    },
+    {
+      "op": "distance",
+      "id": "chord_end_dmin",
+      "a": ["-0x1p-1022", 0.0],
+      "b": [0.0, 0.0],
+      "tol": {"length": "0", "ulp": 0}
+    },
+    {
+      "op": "distance",
+      "id": "chord_end_mm",
+      "a": [-0.001, 0.0],
+      "b": [0.0, 0.0],
+      "tol": {"length": "0", "ulp": 0}
+    },
+    {
+      "op": "segment_intersection",
+      "id": "dmax_cross",
+      "p1": ["-0x1.fffffffffffffp+1023", 0.0],
+      "p2": ["0x1.fffffffffffffp+1023", 0.0],
+      "p3": [0.0, -1.0],
+      "p4": [0.0, 1.0]
+    },
+    {
+      "op": "segment_intersection",
+      "id": "long_0p5m_miss",
+      "p1": [0.0, 0.0],
+      "p2": [1000000.0, 0.0],
+      "p3": [1000000.5, -1.0],
+      "p4": [1000000.5, 1.0]
+    },
+    {
+      "op": "segment_intersection",
+      "id": "maxc_cross",
+      "p1": [-100000000.0, 0.0],
+      "p2": [100000000.0, 0.0],
+      "p3": [0.0, -1.0],
+      "p4": [0.0, 1.0]
+    },
+    {
+      "op": "segments_overlap",
+      "id": "overlap_nan_p4_finite_pair",
+      "p1": [0.0, 0.0],
+      "p2": [4.0, 0.0],
+      "p3": [2.0, 0.0],
+      "p4": [3.0, 0.0],
+      "measured": {"overlap": "1"},
+      "tol": {"length": "1e-6"}
+    }
+  ]
+}

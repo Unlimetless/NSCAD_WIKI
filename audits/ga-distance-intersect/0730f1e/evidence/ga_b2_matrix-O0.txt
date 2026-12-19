@@ -1,0 +1,64 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 0730f1edb77cc13ee421e13155bc304918eae9c5
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O0
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/build-O0/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/src/nscad/include -I/tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/build-O0/include -I/tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/src/nscad/src -O0 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver ga_b2_matrix.cpp sha256=ed228347736b6551007a4ddad45c28dd499c2d07d46153659f400587727f2f6b
+run: probe-ga_b2_matrix-O0
+status: EXIT 0
+--- stdout ---
+CELL F04.pt.C1 nan_x=nan nan_y=nan
+CELL F04.pt.C2 pinf_x=+inf ninf_x=+inf pinf_y=nan ninf_y=nan
+CELL F04.pt.C3 pz=0x0p+0 nz=0x0p+0
+CELL F04.pt.C4 neg=0x1p+2 mixed=0x1p+2
+CELL F04.pt.C5 maxc=0x1.7d784p+26 dmax=+inf dmin=0x0p+0 denorm=0x0p+0
+CELL F04.seg_a.C1 nan_x=nan nan_y=nan
+CELL F04.seg_a.C2 pinf_x=0x1.65c55827df1d2p+3 ninf_x=0x1.65c55827df1d2p+3 pinf_y=0x1.65c55827df1d2p+3 ninf_y=0x1.65c55827df1d2p+3
+CELL F04.seg_a.C3 pz=0x1.4p+3 nz=0x1.4p+3
+CELL F04.seg_a.C4 neg=0x1.4p+2
+CELL F04.seg_a.C5 maxc=0x1p+0 dmax=0x1.6a09e667f3bcdp+0 dmin=0x1p+0 denorm=0x1p+0
+CELL F04.seg_b.C1 nan_x=nan nan_y=nan
+CELL F04.seg_b.C2 pinf_x=+inf ninf_x=0x1.65c55827df1d2p+3 pinf_y=+inf ninf_y=0x1.65c55827df1d2p+3
+CELL F04.seg_b.C3 pz=0x1.4p+3 nz=0x1.4p+3
+CELL F04.seg_b.C4 neg=0x1.465655f122ff6p+2
+CELL F04.seg_b.C5 maxc=0x1p+0 dmax=0x1p+0 dmin=0x1p+0 denorm=0x1p+0
+CELL F04.C8 ab=0x1.4p+3 ba=0x1.4p+3 swap_eq=1
+CELL F04.C9 pos=0x1.4p+3 neg=0x1.4p+3 refl_y=0x1.4p+3 sign_eq=1 hand_eq=1
+CELL F04.C10 zero_len=0x1.2706821902e9ap+3 on_a=0x0p+0 on_b=0x0p+0 on_mid=0x0p+0
+CELL F04.C11 beyond_b=0x1.58a68a4a8d9f3p+3 beyond_a=0x1.99ccc999fffp+2 envelope=0x1p+0 unit=0x1.4p+3
+CELL F05.p1.C1 nan_x=0 nan_x_out_x=0x1.cp+2 nan_x_out_y=0x1.cp+2 nan_y=0 nan_y_out_x=0x1.cp+2 nan_y_out_y=0x1.cp+2
+CELL F05.p1.C2 pinf_x=0 pinf_x_out_x=0x1.cp+2 pinf_x_out_y=0x1.cp+2 ninf_x=0 ninf_x_out_x=0x1.cp+2 ninf_x_out_y=0x1.cp+2 pinf_y=0 pinf_y_out_x=0x1.cp+2 pinf_y_out_y=0x1.cp+2 ninf_y=0 ninf_y_out_x=0x1.cp+2 ninf_y_out_y=0x1.cp+2
+CELL F05.p1.C3 pz=1 pz_out_x=0x1p+0 pz_out_y=0x1p+0 nz=1 nz_out_x=0x1p+0 nz_out_y=0x1p+0 same=1
+CELL F05.p1.C4 ok=1 out_x=0x0p+0 out_y=0x0p+0
+CELL F05.p1.C5 maxc=1 maxc_out_x=0x0p+0 maxc_out_y=0x0p+0 dmax=0 dmax_out_x=nan dmax_out_y=+inf dmin=1 dmin_out_x=0x0p+0 dmin_out_y=0x0p+0 denorm=1 denorm_out_x=0x0p+0 denorm_out_y=0x0p+0
+CELL F05.p2.C1 nan_x=0 nan_x_out_x=0x1.cp+2 nan_x_out_y=0x1.cp+2 nan_y=0 nan_y_out_x=0x1.cp+2 nan_y_out_y=0x1.cp+2
+CELL F05.p2.C2 pinf_x=0 pinf_x_out_x=0x1.cp+2 pinf_x_out_y=0x1.cp+2 ninf_x=0 ninf_x_out_x=0x1.cp+2 ninf_x_out_y=0x1.cp+2 pinf_y=0 pinf_y_out_x=0x1.cp+2 pinf_y_out_y=0x1.cp+2 ninf_y=0 ninf_y_out_x=0x1.cp+2 ninf_y_out_y=0x1.cp+2
+CELL F05.p2.C3 pz=1 pz_out_x=0x0p+0 pz_out_y=0x0p+0 nz=1 nz_out_x=0x0p+0 nz_out_y=0x0p+0 same=1
+CELL F05.p2.C4 ok=1 out_x=0x0p+0 out_y=0x0p+0
+CELL F05.p2.C5 maxc=1 maxc_out_x=0x0p+0 maxc_out_y=0x0p+0 dmax=0 dmax_out_x=0x1.cp+2 dmax_out_y=0x1.cp+2 dmin=1 dmin_out_x=0x0p+0 dmin_out_y=0x0p+0 denorm=1 denorm_out_x=0x0p+0 denorm_out_y=0x0p+0
+CELL F05.p3.C1 nan_x=0 nan_x_out_x=0x1.cp+2 nan_x_out_y=0x1.cp+2 nan_y=0 nan_y_out_x=0x1.cp+2 nan_y_out_y=0x1.cp+2
+CELL F05.p3.C2 pinf_x=0 pinf_x_out_x=0x1.cp+2 pinf_x_out_y=0x1.cp+2 ninf_x=0 ninf_x_out_x=0x1.cp+2 ninf_x_out_y=0x1.cp+2 pinf_y=0 pinf_y_out_x=0x1.cp+2 pinf_y_out_y=0x1.cp+2 ninf_y=0 ninf_y_out_x=0x1.cp+2 ninf_y_out_y=0x1.cp+2
+CELL F05.p3.C3 pz=1 pz_out_x=0x0p+0 pz_out_y=0x0p+0 nz=1 nz_out_x=0x0p+0 nz_out_y=0x0p+0 same=1
+CELL F05.p3.C4 ok=1 out_x=0x0p+0 out_y=0x0p+0
+CELL F05.p3.C5 maxc=1 maxc_out_x=0x0p+0 maxc_out_y=0x0p+0 dmax=0 dmax_out_x=0x1.cp+2 dmax_out_y=0x1.cp+2 dmin=1 dmin_out_x=0x0p+0 dmin_out_y=0x0p+0 denorm=1 denorm_out_x=0x0p+0 denorm_out_y=0x0p+0
+CELL F05.p4.C1 nan_x=0 nan_x_out_x=0x1.cp+2 nan_x_out_y=0x1.cp+2 nan_y=0 nan_y_out_x=0x1.cp+2 nan_y_out_y=0x1.cp+2
+CELL F05.p4.C2 pinf_x=0 pinf_x_out_x=0x1.cp+2 pinf_x_out_y=0x1.cp+2 ninf_x=0 ninf_x_out_x=0x1.cp+2 ninf_x_out_y=0x1.cp+2 pinf_y=0 pinf_y_out_x=0x1.cp+2 pinf_y_out_y=0x1.cp+2 ninf_y=0 ninf_y_out_x=0x1.cp+2 ninf_y_out_y=0x1.cp+2
+CELL F05.p4.C3 pz=1 pz_out_x=0x0p+0 pz_out_y=0x0p+0 nz=1 nz_out_x=0x0p+0 nz_out_y=0x0p+0 same=1
+CELL F05.p4.C4 ok=1 out_x=0x0p+0 out_y=0x0p+0
+CELL F05.p4.C5 maxc=1 maxc_out_x=0x0p+0 maxc_out_y=0x0p+0 dmax=0 dmax_out_x=0x1.cp+2 dmax_out_y=0x1.cp+2 dmin=0 dmin_out_x=0x1.cp+2 dmin_out_y=0x1.cp+2 denorm=0 denorm_out_x=0x1.cp+2 denorm_out_y=0x1.cp+2
+CELL F05.out_intersection.C1 ok=1 out_x=0x1p+0 out_y=0x1p+0
+CELL F05.out_intersection.C2 pinf=1 pinf_out_x=0x1p+0 pinf_out_y=0x1p+0 ninf=1 ninf_out_x=0x1p+0 ninf_out_y=0x1p+0
+CELL F05.out_intersection.C3 pz=1 pz_out_x=0x1p+0 pz_out_y=0x1p+0 nz=1 nz_out_x=0x1p+0 nz_out_y=0x1p+0 same=1
+CELL F05.out_intersection.C4 ok=1 out_x=0x1p+0 out_y=0x1p+0
+CELL F05.out_intersection.C5 maxc=1 maxc_out_x=0x1p+0 maxc_out_y=0x1p+0 dmax=1 dmax_out_x=0x1p+0 dmax_out_y=0x1p+0 tiny=1 tiny_out_x=0x1p+0 tiny_out_y=0x1p+0
+CELL F05.C8 ok12=1 hit12_x=0x1p+0 hit12_y=0x1p+0 ok21=1 hit21_x=0x1p+0 hit21_y=0x1p+0 ok_rev=1 hit_rev_x=0x1p+0 hit_rev_y=0x1p+0 swap_lines_eq=1 rev_p1p2_eq=1
+CELL F05.C9 pos=1 pos_out_x=0x1p+0 pos_out_y=0x1p+0 neg=1 neg_out_x=-0x1p+0 neg_out_y=-0x1p+0 hand=1 hand_out_x=0x1p+0 hand_out_y=-0x1p+0 sign_eq=1 hand_eq=1
+CELL F05.C10 parallel=0 parallel_out_x=0x1.cp+2 parallel_out_y=0x1.cp+2 coincident=0 coincident_out_x=0x1.cp+2 coincident_out_y=0x1.cp+2 zero_len=0 zero_len_out_x=0x1.cp+2 zero_len_out_y=0x1.cp+2
+CELL F05.C11 outside_segs=1 outside_out_x=0x1.4p+2 outside_out_y=0x1.4p+2 envelope=1 envelope_out_x=0x0p+0 envelope_out_y=0x0p+0 near_parallel_1e8=0 near_parallel_out_x=0x1.cp+2 near_parallel_out_y=0x1.cp+2
+CELL F05.C12 nan_ok=0 nan_out_x=0x1.cp+2 nan_out_y=0x1.cp+2 nan_preserved=1 par_ok=0 par_out_x=0x1.cp+2 par_out_y=0x1.cp+2 par_preserved=1 ov_ok=0 ov_out_x=nan ov_out_y=+inf ov_preserved=0 hit_ok=1 hit_out_x=0x1p+0 hit_out_y=0x1p+0
+CELL F05.C13 alias_p1=1 hit_p1_x=0x1p+0 hit_p1_y=0x1p+0 alias_p2=1 hit_p2_x=0x1p+0 hit_p2_y=0x1p+0 alias_p3=1 hit_p3_x=0x1p+0 hit_p3_y=0x1p+0 alias_p4=1 hit_p4_x=0x1p+0 hit_p4_y=0x1p+0 indep=1 hit_ind_x=0x1p+0 hit_ind_y=0x1p+0 p1_eq=1 p2_eq=1 p3_eq=1 p4_eq=1
+--- stderr ---
+--- end ---

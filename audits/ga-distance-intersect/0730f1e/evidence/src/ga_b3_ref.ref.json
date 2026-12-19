@@ -1,0 +1,204 @@
+{
+  "cases": [
+    {
+      "op": "segment_intersection",
+      "id": "f06_unit_cross",
+      "p1": [0.0, 0.0],
+      "p2": [2.0, 2.0],
+      "p3": [0.0, 2.0],
+      "p4": [2.0, 0.0],
+      "measured": {"x": "0x1p+0", "y": "0x1p+0"},
+      "tol": {"length": "0", "ulp": 0}
+    },
+    {
+      "op": "segment_intersection",
+      "id": "f06_neg_cross",
+      "p1": [-2.0, -2.0],
+      "p2": [2.0, 2.0],
+      "p3": [-2.0, 2.0],
+      "p4": [2.0, -2.0],
+      "measured": {"x": "0x0p+0", "y": "0x0p+0"},
+      "tol": {"length": "0", "ulp": 0}
+    },
+    {
+      "op": "segment_intersection",
+      "id": "f06_envelope_cross",
+      "p1": [-100000000.0, 0.0],
+      "p2": [100000000.0, 0.0],
+      "p3": [0.0, -100000000.0],
+      "p4": [0.0, 100000000.0],
+      "measured": {"x": "0x0p+0", "y": "0x0p+0"},
+      "tol": {"length": "0", "ulp": 0}
+    },
+    {
+      "op": "segment_intersection",
+      "id": "f06_c8_swap",
+      "p1": [0.0, 2.0],
+      "p2": [2.0, 0.0],
+      "p3": [0.0, 0.0],
+      "p4": [2.0, 2.0],
+      "measured": {"x": "0x1p+0", "y": "0x1p+0"},
+      "tol": {"length": "0", "ulp": 0}
+    },
+    {
+      "op": "segment_intersection",
+      "id": "f06_c9_neg",
+      "p1": [0.0, 0.0],
+      "p2": [-2.0, -2.0],
+      "p3": [0.0, -2.0],
+      "p4": [-2.0, 0.0],
+      "measured": {"x": "-0x1p+0", "y": "-0x1p+0"},
+      "tol": {"length": "0", "ulp": 0}
+    },
+    {
+      "op": "segment_intersection",
+      "id": "f06_c9_hand",
+      "p1": [0.0, 0.0],
+      "p2": [2.0, -2.0],
+      "p3": [0.0, -2.0],
+      "p4": [2.0, 0.0],
+      "measured": {"x": "0x1p+0", "y": "-0x1p+0"},
+      "tol": {"length": "0", "ulp": 0}
+    },
+    {
+      "op": "segment_intersection",
+      "id": "f06_c10_touch",
+      "p1": [0.0, 0.0],
+      "p2": [2.0, 0.0],
+      "p3": [2.0, 0.0],
+      "p4": [2.0, 2.0],
+      "measured": {"x": "0x1p+1", "y": "0x0p+0"},
+      "tol": {"length": "0", "ulp": 0}
+    },
+    {
+      "op": "segment_intersection",
+      "id": "f06_c10_tjun",
+      "p1": [0.0, 0.0],
+      "p2": [10.0, 0.0],
+      "p3": [5.0, 0.0],
+      "p4": [5.0, 4.0],
+      "measured": {"x": "0x1.4p+2", "y": "0x0p+0"},
+      "tol": {"length": "0", "ulp": 0}
+    },
+    {
+      "op": "segment_intersection",
+      "id": "f06_c10_collinear",
+      "p1": [0.0, 0.0],
+      "p2": [10.0, 0.0],
+      "p3": [2.0, 0.0],
+      "p4": [8.0, 0.0],
+      "tol": {"length": "0", "ulp": 0}
+    },
+    {
+      "op": "segment_intersection",
+      "id": "f06_c11_outside",
+      "p1": [0.0, 0.0],
+      "p2": [2.0, 2.0],
+      "p3": [0.0, 10.0],
+      "p4": [2.0, 8.0],
+      "tol": {"length": "0", "ulp": 0}
+    },
+    {
+      "op": "segment_intersection",
+      "id": "f06_c11_long_miss",
+      "p1": [0.0, 0.0],
+      "p2": [1000000.0, 0.0],
+      "p3": [1000000.5, -1.0],
+      "p4": [1000000.5, 1.0],
+      "measured": {"x": "0x1.e848p+19", "y": "0x0p+0"},
+      "tol": {"length": "0", "ulp": 0}
+    },
+    {
+      "op": "segment_intersection",
+      "id": "f06_c11_short_miss",
+      "p1": [0.0, 0.0],
+      "p2": [0.1, 0.0],
+      "p3": [0.1000005, -1.0],
+      "p4": [0.1000005, 1.0],
+      "tol": {"length": "1e-6", "ulp": 0}
+    },
+    {
+      "op": "segment_intersection",
+      "id": "f06_c11_win_eps",
+      "p1": [0.0, 0.0],
+      "p2": [1.0, 0.0],
+      "p3": [1.000001, -1.0],
+      "p4": [1.000001, 1.0],
+      "measured": {"x": "0x1p+0", "y": "0x0p+0"},
+      "tol": {"length": "1e-6", "ulp": 0}
+    },
+    {
+      "op": "segment_intersection",
+      "id": "f06_p2_dmax_cross",
+      "p1": [-1.0, 0.0],
+      "p2": ["0x1.fffffffffffffp+1023", 0.0],
+      "p3": [0.0, -1.0],
+      "p4": [0.0, 1.0],
+      "tol": {"length": "0", "ulp": 0}
+    },
+    {
+      "op": "segment_intersection",
+      "id": "f06_p1_opp_dmax",
+      "p1": ["-0x1.fffffffffffffp+1023", 0.0],
+      "p2": ["0x1.fffffffffffffp+1023", 0.0],
+      "p3": [0.0, -1.0],
+      "p4": [0.0, 1.0],
+      "tol": {"length": "0", "ulp": 0}
+    },
+    {
+      "op": "segment_intersection",
+      "id": "f06_p4_dmax_cross",
+      "p1": [0.0, -1.0],
+      "p2": [0.0, 1.0],
+      "p3": [-1.0, 0.0],
+      "p4": ["0x1.fffffffffffffp+1023", 0.0],
+      "tol": {"length": "0", "ulp": 0}
+    },
+    {
+      "op": "segment_intersection",
+      "id": "f06_p1_dmin_cross",
+      "p1": ["0x1p-1022", 0.0],
+      "p2": [1.0, 0.0],
+      "p3": [0.0, -1.0],
+      "p4": [0.0, 1.0],
+      "measured": {"x": "0x1p-1022", "y": "0x0p+0"},
+      "tol": {"length": "1e-6", "ulp": 0}
+    },
+    {
+      "op": "segment_intersection",
+      "id": "f06_p4_dmin_cross",
+      "p1": [-1.0, 0.0],
+      "p2": [1.0, 0.0],
+      "p3": [0.0, -1.0],
+      "p4": ["0x1p-1022", 1.0],
+      "measured": {"x": "0x0p+0", "y": "0x0p+0"},
+      "tol": {"length": "1e-6", "ulp": 0}
+    },
+    {
+      "op": "segment_intersection",
+      "id": "f06_c10_zero_on",
+      "p1": [1.0, 1.0],
+      "p2": [1.0, 1.0],
+      "p3": [0.0, 0.0],
+      "p4": [2.0, 2.0],
+      "tol": {"length": "0", "ulp": 0}
+    },
+    {
+      "op": "distance",
+      "id": "f06_c11_long_gap",
+      "a": [1000000.0, 0.0],
+      "b": [1000000.5, 0.0],
+      "tol": {"length": "0", "ulp": 0}
+    },
+    {
+      "op": "segment_intersection",
+      "id": "f06_c11_maxc_miss",
+      "p1": [-100000000.0, 0.0],
+      "p2": [100000000.0, 0.0],
+      "p3": [100000000.5, -1.0],
+      "p4": [100000000.5, 1.0],
+      "measured": {"x": "0x1.7d784p+26", "y": "0x0p+0"},
+      "tol": {"length": "0", "ulp": 0}
+    }
+  ]
+}

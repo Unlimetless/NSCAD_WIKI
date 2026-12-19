@@ -1,0 +1,17 @@
+{
+  "pass": "copy-sweep",
+  "wave": 2,
+  "unit": "ga-distance-intersect",
+  "batched": false,
+  "skip_if_empty": true,
+  "empty": false,
+  "inputs": [
+    "nscad::kernel::(anon)::finite_pt",
+    "nscad::kernel::distance",
+    "nscad::kernel::closest_point_on_segment",
+    "nscad::kernel::distance_to_segment",
+    "nscad::kernel::intersect_lines",
+    "nscad::kernel::intersect_segments",
+    "nscad::kernel::segments_overlap"
+  ]
+}

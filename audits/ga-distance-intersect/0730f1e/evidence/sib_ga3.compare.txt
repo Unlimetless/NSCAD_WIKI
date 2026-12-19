@@ -1,0 +1,2 @@
+compare: sib_ga3-O0.txt vs sib_ga3-O2.txt (header excluded)
+result: IDENTICAL

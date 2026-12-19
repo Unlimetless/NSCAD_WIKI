@@ -1,0 +1,2 @@
+compare: lessons_unit-O0.txt vs lessons_unit-O2.txt (header excluded)
+result: IDENTICAL

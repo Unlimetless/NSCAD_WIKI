@@ -1,0 +1,15 @@
+{
+  "pass": "lessons",
+  "wave": 1,
+  "unit": "ga-distance-intersect",
+  "batched": false,
+  "skip_if_empty": true,
+  "empty": false,
+  "inputs": [
+    "LES-POLICY-006",
+    "LES-POLICY-007",
+    "LES-POLICY-009",
+    "LES-POLICY-011",
+    "LES-MATH-009"
+  ]
+}

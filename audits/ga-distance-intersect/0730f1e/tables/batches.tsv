@@ -1,0 +1,5 @@
+batch	function_ids	active_cells	functions
+1	F01,F02,F03	42	nscad::kernel::(anon)::finite_pt,nscad::kernel::distance,nscad::kernel::closest_point_on_segment
+2	F04,F05	50	nscad::kernel::distance_to_segment,nscad::kernel::intersect_lines
+3	F06	31	nscad::kernel::intersect_segments
+4	F07	24	nscad::kernel::segments_overlap

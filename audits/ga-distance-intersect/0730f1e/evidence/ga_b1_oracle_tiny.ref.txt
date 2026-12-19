@@ -1,0 +1,16 @@
+# NSCAD reference evidence (AGENTS.md Section 9, EV:REFERENCE)
+tool: scripts/ref_oracle.py
+arithmetic: exact rationals; sqrt and pi to >= 256 bits; mpmath not used
+input: spec ga_b1_oracle_tiny.ref.json sha256=b289c1ebe96252dd0078d4523f47d6088b7302adf6f7afdb7bc95fc0134adabf
+tolerances: length in kernel coordinate units, area in units^2, angle in rad, ratio unitless
+run: reference
+case 1 id=tiny_expected_to_origin op=distance input: a=[2.2250738585072014e-308, 0.0] b=[0.0, 0.0]
+case 1 d [length]: ref 2.2250738585072014e-308 ~ 2.225073858507201383090232717332404064219e-308 (exact)
+case 2 id=tiny_pt_to_expected op=distance input: a=[2.2250738585072014e-308, 1.0] b=[2.2250738585072014e-308, 0.0]
+case 2 d [length]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (exact)
+case 3 id=f02_b_c5_dmin op=distance input: a=[0.0, 0.0] b=[2.2250738585072014e-308, 0.0]
+case 3 d [length]: ref 2.2250738585072014e-308 ~ 2.225073858507201383090232717332404064219e-308 (exact) | measured 0x0p+0 | abs 2.22507e-308 | rel 1.00000e+0 | ulp 4503599627370496 | tol length<=0, ulp<=0 -> OUTSIDE
+case 4 id=f02_b_c5_dmax op=distance input: a=[0.0, 0.0] b=[1.7976931348623157e+308, 0.0]
+case 4 d [length]: ref 1.7976931348623157e+308 ~ 1.797693134862315708145274237317043567981e+308 (exact) | measured +inf -> OUTSIDE (non-finite measured value)
+result: 4 case(s); 0 WITHIN, 2 OUTSIDE, 0 MATCH, 0 MISMATCH
+--- end ---

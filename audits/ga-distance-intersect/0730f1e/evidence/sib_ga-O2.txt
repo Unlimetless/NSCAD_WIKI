@@ -1,0 +1,106 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 0730f1edb77cc13ee421e13155bc304918eae9c5
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O2
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/build-O2/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/src/nscad/include -I/tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/build-O2/include -I/tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/src/nscad/src -O2 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver sib_ga.cpp sha256=6949d451b479072c35d00fb101e99f55e2a62ec20122751913dd2ced89886e08
+run: probe-sib_ga-O2
+status: EXIT 0
+--- stdout ---
+F01_via_lines_nan ok=0 out_x=9 out_y=8
+F01_via_lines_inf ok=0 out_x=9 out_y=8
+F01_via_segs_ninf ok=0 out_x=9 out_y=8
+F01_via_lines_finite ok=1 out_x=1 out_y=0
+F01_via_segs_nan ok=0 out_x=9 out_y=8
+F02_distance_3_4 5 finite=1
+F02_distance_to_3_4 5 finite=1
+F02_distance_swap 5 finite=1
+F02_distance_nan nan finite=0
+F02_distance_inf inf finite=0
+F02_distance_signed0 0 finite=1
+F02_distance_neg 5 finite=1
+F02_distance_1e8 200000000 finite=1
+F04_on_point_equals_distance 0 finite=1
+F03_mid x=4 y=0 finite=1
+F03_helper_mid x=4 y=0 finite=1
+F03_before x=0 y=0 finite=1
+F03_helper_before x=0 y=0 finite=1
+F03_after x=10 y=0 finite=1
+F03_helper_after x=10 y=0 finite=1
+F03_swap_ends x=4 y=0 finite=1
+F03_zero_len x=1 y=1 finite=1
+F03_helper_zero_len x=1 y=1 finite=1
+F03_nan_pt x=nan y=nan finite=0
+F03_helper_nan_pt x=nan y=0 finite=0
+F03_nan_seg x=nan y=nan finite=0
+F03_helper_nan_seg x=nan y=0 finite=0
+F03_inf_seg x=10 y=0 finite=1
+F03_helper_inf_seg x=10 y=0 finite=1
+F03_tiny_seg x=0 y=0 finite=1
+F03_helper_tiny_seg x=0 y=0 finite=1
+F03_tiny_len_sq 9.9999999999999984e-15 finite=1
+F03_MIN_LEN_SQ 9.9999999999999998e-13 finite=1
+F03_GEOMETRIC_EPS 9.9999999999999995e-07 finite=1
+F03_signed0_seg x=0 y=0 finite=1
+F03_helper_signed0_seg x=0 y=0 finite=1
+F03_vert_axis x=0 y=4 finite=1
+F03_helper_vert_axis x=0 y=4 finite=1
+F04_dist_seg 3 finite=1
+F04_dist_of_closest 3 finite=1
+F04_swap_ends 3 finite=1
+F04_nan_pt nan finite=0
+F04_nan_seg nan finite=0
+F04_inf_pt inf finite=0
+F04_zero_len 5 finite=1
+F04_on_seg 0 finite=1
+F05_cross ok=1 x=1 y=0
+F06_cross ok=1 x=1 y=0
+F05_parallel ok=0 out_x=7 out_y=6
+F06_parallel ok=0 out_x=7 out_y=6
+F05_extend ok=1 x=2 y=0
+F06_outside ok=0 out_x=7 out_y=6
+F05_nan ok=0 out_x=7 out_y=6
+F06_nan ok=0 out_x=7 out_y=6
+F05_inf ok=0 out_x=7 out_y=6
+F06_inf ok=0 out_x=7 out_y=6
+F05_swap ok=1 x=1 y=0
+F06_swap ok=1 x=1 y=0
+F06_rev ok=1 x=1 y=0
+F06_shared_end ok=1 x=1 y=0
+F05_zero_len ok=0 out_x=7 out_y=6
+F06_zero_len ok=0 out_x=7 out_y=6
+F06_t_slack_1m ok=1 x=0 y=0 t_implied=0
+F06_t_slack_1e6 ok=1 x=0 y=0
+F06_um_miss_1e6 ok=1 x=0 y=0
+F05_near_parallel ok=1 det=1.0000000005838672e-07 thresh=1.0000000000000049e-07
+F06_near_parallel ok=0 det=1.0000000005838672e-07 thresh=1.0000000000000049e-07
+F05_envelope_cross ok=1 x=0 y=0 finite=1
+F06_envelope_cross ok=1 x=0 y=0 finite=1
+F07_overlap 1
+F07_touch 1
+F07_gap 0
+F07_parallel_offset 0
+F07_crossing 0
+F07_zero_len 0
+F07_len_below_eps 0
+F07_nan 0
+F07_inf 0
+F07_swap 1
+F07_rev 1
+F07_offset_2um 0
+F07_offset_0p5um 1
+F06_collinear_overlap ok=0 out_x=7 out_y=6
+F05_collinear_overlap ok=0 out_x=7 out_y=6
+F07_vs_F06_nan overlap=0 segs_ok=0
+F07_long_gap_0p5m 0
+F07_long_gap_0p5um 1
+F06_nan_collinear ok=0
+F05_nan_collinear ok=0
+F02_no_finite_gate_nan nan finite=0
+F03_no_finite_gate_nan x=nan y=nan finite=0
+F04_no_finite_gate_nan nan finite=0
+--- stderr ---
+--- end ---

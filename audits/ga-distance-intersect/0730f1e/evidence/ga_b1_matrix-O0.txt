@@ -1,0 +1,56 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 0730f1edb77cc13ee421e13155bc304918eae9c5
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O0
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/build-O0/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/src/nscad/include -I/tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/build-O0/include -I/tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/src/nscad/src -O0 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver ga_b1_matrix.cpp sha256=22cc8385f38bd7444bb444ab14d5ac5780960adb2c5669f0d03a3d343b6f58d1
+run: probe-ga_b1_matrix-O0
+status: EXIT 0
+--- stdout ---
+CELL F01.p.C1 nan_x=0 nan_y=0 snan_x=0
+CELL F01.p.C2 pinf_x=0 ninf_x=0 pinf_y=0 ninf_y=0
+CELL F01.p.C3 pp=1 np=1 pn=1 nn=1
+CELL F01.p.C4 neg=1 mixed=1
+CELL F01.p.C5 maxc=1 dmax=1 dmin=1 denorm=1
+CELL F01.C8 xy=1 yx=1 nan_x=0 nan_y=0 finite_swap_eq=1 nan_swap_eq=1
+CELL F01.C9 pos=1 neg=1 sign_eq=1
+CELL F01.C10 origin=1 nan_inf=0
+CELL F01.C11 x_ok_y_nan=0 x_inf_y_ok=0 envelope=1
+CELL F02.a.C1 nan_x=nan nan_y=nan
+CELL F02.a.C2 pinf_x=+inf ninf_x=+inf pinf_y=+inf ninf_y=+inf
+CELL F02.a.C3 pz_pz=0x0p+0 nz_to_pz=0x0p+0 nz_nz=0x0p+0
+CELL F02.a.C4 neg=0x1.4p+2 mixed=0x1.4p+2
+CELL F02.a.C5 maxc=0x1.7d784p+27 dmax=+inf dmin=0x0p+0 denorm=0x0p+0
+CELL F02.b.C1 nan_x=nan nan_y=nan
+CELL F02.b.C2 pinf_x=+inf ninf_x=+inf pinf_y=+inf ninf_y=+inf
+CELL F02.b.C3 pz_pz=0x0p+0 pz_to_nz=0x0p+0 nz_nz=0x0p+0
+CELL F02.b.C4 neg=0x1.4p+2 mixed=0x1.4p+2
+CELL F02.b.C5 maxc=0x1.7d784p+27 dmax=+inf dmin=0x0p+0 denorm=0x0p+0
+CELL F02.C8 ab=0x1.4p+2 ba=0x1.4p+2 swap_eq=1
+CELL F02.C9 pos=0x1.4p+2 neg=0x1.4p+2 sign_eq=1
+CELL F02.C10 same=0x0p+0 origin=0x0p+0
+CELL F02.C11 envelope=0x1.0dbd6587980a2p+28 unit=0x1.4p+2
+CELL F03.pt.C1 nan_x_x=nan nan_x_y=nan nan_y_x=nan nan_y_y=nan
+CELL F03.pt.C2 pinf_x_x=0x1.4p+3 pinf_x_y=0x0p+0 ninf_x_x=0x0p+0 ninf_x_y=0x0p+0 pinf_y_x=nan pinf_y_y=nan ninf_y_x=nan ninf_y_y=nan
+CELL F03.pt.C3 pz_x=0x0p+0 pz_y=0x0p+0 nz_x=0x0p+0 nz_y=0x0p+0
+CELL F03.pt.C4 neg_x=-0x1.8p+1 neg_y=0x0p+0
+CELL F03.pt.C5 maxc_x=0x1.7d784p+26 maxc_y=0x0p+0 dmin_x=0x1p-1022 dmin_y=0x0p+0
+CELL F03.seg_a.C1 nan_x_x=nan nan_x_y=nan nan_y_x=nan nan_y_y=nan
+CELL F03.seg_a.C2 pinf_x_x=0x1.4p+3 pinf_x_y=0x0p+0 ninf_x_x=0x1.4p+3 ninf_x_y=0x0p+0 pinf_y_x=0x1.4p+3 pinf_y_y=0x0p+0 ninf_y_x=0x1.4p+3 ninf_y_y=0x0p+0
+CELL F03.seg_a.C3 pz_x=0x1.4p+2 pz_y=0x0p+0 nz_x=0x1.4p+2 nz_y=0x0p+0
+CELL F03.seg_a.C4 neg_x=0x0p+0 neg_y=0x0p+0
+CELL F03.seg_a.C5 maxc_x=0x0p+0 maxc_y=0x0p+0 dmin_x=0x1p-1022 dmin_y=0x0p+0
+CELL F03.seg_b.C1 nan_x_x=nan nan_x_y=nan nan_y_x=nan nan_y_y=nan
+CELL F03.seg_b.C2 pinf_x_x=+inf pinf_x_y=0x0p+0 ninf_x_x=0x0p+0 ninf_x_y=0x0p+0 pinf_y_x=0x1.4p+3 pinf_y_y=+inf ninf_y_x=0x0p+0 ninf_y_y=0x0p+0
+CELL F03.seg_b.C3 pz_x=0x1.4p+2 pz_y=0x0p+0 nz_x=0x1.4p+2 nz_y=0x0p+0
+CELL F03.seg_b.C4 neg_x=-0x1p+0 neg_y=0x0p+0
+CELL F03.seg_b.C5 maxc_x=0x0p+0 maxc_y=0x0p+0 dmin_x=0x0p+0 dmin_y=0x0p+0
+CELL F03.C8 ab_x=0x1.4p+2 ab_y=0x0p+0 ba_x=0x1.4p+2 ba_y=0x0p+0 swap_eq=1
+CELL F03.C9 pos_x=0x1.4p+2 pos_y=0x0p+0 neg_x=-0x1.4p+2 neg_y=0x0p+0 hand_eq=1
+CELL F03.C10 zero_len_x=0x1p+1 zero_len_y=0x1.8p+1 on_a_x=0x1p+1 on_a_y=0x1.8p+1 on_b_x=0x1.8p+3 on_b_y=0x1.8p+1
+CELL F03.C11 beyond_b_x=0x1.4p+3 beyond_b_y=0x0p+0 beyond_a_x=0x0p+0 beyond_a_y=0x0p+0 envelope_x=0x0p+0 envelope_y=0x0p+0
+--- stderr ---
+--- end ---

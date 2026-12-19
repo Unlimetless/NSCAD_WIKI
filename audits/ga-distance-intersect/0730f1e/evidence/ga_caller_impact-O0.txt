@@ -1,0 +1,30 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 0730f1edb77cc13ee421e13155bc304918eae9c5
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O0
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/build-O0/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/src/nscad/include -I/tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/build-O0/include -I/tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/src/nscad/src -O0 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver ga_caller_impact.cpp sha256=2448a851b9b2f5267832d01cf16e5b8ed49c15e29eb00892b0dd8a1eca63c776
+run: probe-ga_caller_impact-O0
+status: EXIT 0
+--- stdout ---
+clip_finite hit=1 ex=0x0p+0 ey=0x1p-1 xx=0x1p+0 xy=0x1p-1
+bulge_kind_finite kind=1
+bulge_arc_finite ok=1 r=0x1p+0 cx=0x1p+0 cy=0x0p+0 mx=0x1p+0 my=-0x1p+0
+arc_bounds_finite empty=0 minx=0x0p+0 miny=-0x1p+0 maxx=0x1p+1 maxy=0x0p+0
+offset_finite n=4 x0=0x0p+0 y0=0x0p+0
+line_circle_finite ok=1 count=2 i1x=-0x1p+0 i1y=0x0p+0 i2x=0x1p+0 i2y=0x0p+0
+circle_circle_finite ok=1 count=2 i1x=0x1p-1 i1y=0x1.bb67ae8584caap-1 i2x=0x1p-1 i2y=-0x1.bb67ae8584caap-1
+CELL F01.p.C1 clip=0 bulge_kind=2 bulge_arc=0 bulge_arc_r=0x1.2p+3 arc_empty=1 offset_n=0 line_circle=0 line_count=0 circle_circle=0 circle_count=0
+CELL F01.p.C2 clip_p=0 clip_n=0 bulge_kind_p=2 bulge_kind_n=2 bulge_arc=0 bulge_arc_r=0x1.2p+3 arc_empty=1 offset_n=0 line_circle=0 line_count=0 circle_circle=0 circle_count=0
+CELL F01.p.C3 clip=1 bulge_kind=1 bulge_arc=1 arc_empty=0 offset_n=4 line_circle=1 line_count=2 circle_circle=1 circle_count=2
+CELL F01.p.C4 clip=1 bulge_kind=1 bulge_arc=1 arc_empty=0 offset_n=4 line_circle=1 line_count=2 circle_circle=1 circle_count=2
+neg_clip ex=-0x1p+2 ey=-0x1p+1 xx=-0x1p+0 xy=-0x1p+1
+CELL F01.p.C5 clip_env=1 clip_dmax=1 bulge_kind_env=1 bulge_kind_dmax=2 bulge_arc_env=1 bulge_arc_dmax=0 bulge_arc_dmax_r=0x1.2p+3 arc_env_empty=0 arc_dmax_empty=0 offset_env_n=4 offset_dmax_n=0 line_circle_env=1 line_env_count=2 line_circle_dmax=0 line_dmax_count=0 circle_circle_env=1 circle_env_count=2 circle_circle_dmax=0 circle_dmax_count=0 dist_dmax=+inf
+scale_clip_env ex=-0x1.7d784p+26 xx=0x1.7d784p+26
+scale_bulge_env r=0x1.7d784p+25
+inf_endpoint clip=0 bulge_kind=2 arc_empty=1
+--- stderr ---
+--- end ---

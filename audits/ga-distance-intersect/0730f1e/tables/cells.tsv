@@ -1,0 +1,204 @@
+cell_id	function	location	param	class	status	rule
+F01.p.C1	nscad::kernel::(anon)::finite_pt	nscad/src/geometry/Geometry.cpp:18	p: const Point2D &	1	ACTIVE	C1: non-integral parameter
+F01.p.C2	nscad::kernel::(anon)::finite_pt	nscad/src/geometry/Geometry.cpp:18	p: const Point2D &	2	ACTIVE	C2: non-integral parameter
+F01.p.C3	nscad::kernel::(anon)::finite_pt	nscad/src/geometry/Geometry.cpp:18	p: const Point2D &	3	ACTIVE	C3: non-integral parameter
+F01.p.C4	nscad::kernel::(anon)::finite_pt	nscad/src/geometry/Geometry.cpp:18	p: const Point2D &	4	ACTIVE	C4: signed, floating or other parameter
+F01.p.C5	nscad::kernel::(anon)::finite_pt	nscad/src/geometry/Geometry.cpp:18	p: const Point2D &	5	ACTIVE	C5: non-integral parameter
+F01.p.C6	nscad::kernel::(anon)::finite_pt	nscad/src/geometry/Geometry.cpp:18	p: const Point2D &	6	NA_SCRIPT	C6: not a container or pointer+count
+F01.p.C7	nscad::kernel::(anon)::finite_pt	nscad/src/geometry/Geometry.cpp:18	p: const Point2D &	7	NA_SCRIPT	C7: not a pointer
+F01.C8	nscad::kernel::(anon)::finite_pt	nscad/src/geometry/Geometry.cpp:18	-	8	ACTIVE	C8: same-type inputs, container or geometry struct
+F01.C9	nscad::kernel::(anon)::finite_pt	nscad/src/geometry/Geometry.cpp:18	-	9	ACTIVE	C9: floating input or struct with floating fields
+F01.C10	nscad::kernel::(anon)::finite_pt	nscad/src/geometry/Geometry.cpp:18	-	10	ACTIVE	C10: same-type inputs, container or geometry struct
+F01.C11	nscad::kernel::(anon)::finite_pt	nscad/src/geometry/Geometry.cpp:18	-	11	ACTIVE	C11: container, pointer+count, container struct or >= 2 numeric inputs
+F01.C12	nscad::kernel::(anon)::finite_pt	nscad/src/geometry/Geometry.cpp:18	-	12	NA_SCRIPT	C12: no output parameter
+F01.C13	nscad::kernel::(anon)::finite_pt	nscad/src/geometry/Geometry.cpp:18	-	13	NA_SCRIPT	C13: no compatible input/output types
+F02.a.C1	nscad::kernel::distance	nscad/src/geometry/Geometry.cpp:58	a: const Point2D &	1	ACTIVE	C1: non-integral parameter
+F02.a.C2	nscad::kernel::distance	nscad/src/geometry/Geometry.cpp:58	a: const Point2D &	2	ACTIVE	C2: non-integral parameter
+F02.a.C3	nscad::kernel::distance	nscad/src/geometry/Geometry.cpp:58	a: const Point2D &	3	ACTIVE	C3: non-integral parameter
+F02.a.C4	nscad::kernel::distance	nscad/src/geometry/Geometry.cpp:58	a: const Point2D &	4	ACTIVE	C4: signed, floating or other parameter
+F02.a.C5	nscad::kernel::distance	nscad/src/geometry/Geometry.cpp:58	a: const Point2D &	5	ACTIVE	C5: non-integral parameter
+F02.a.C6	nscad::kernel::distance	nscad/src/geometry/Geometry.cpp:58	a: const Point2D &	6	NA_SCRIPT	C6: not a container or pointer+count
+F02.a.C7	nscad::kernel::distance	nscad/src/geometry/Geometry.cpp:58	a: const Point2D &	7	NA_SCRIPT	C7: not a pointer
+F02.b.C1	nscad::kernel::distance	nscad/src/geometry/Geometry.cpp:58	b: const Point2D &	1	ACTIVE	C1: non-integral parameter
+F02.b.C2	nscad::kernel::distance	nscad/src/geometry/Geometry.cpp:58	b: const Point2D &	2	ACTIVE	C2: non-integral parameter
+F02.b.C3	nscad::kernel::distance	nscad/src/geometry/Geometry.cpp:58	b: const Point2D &	3	ACTIVE	C3: non-integral parameter
+F02.b.C4	nscad::kernel::distance	nscad/src/geometry/Geometry.cpp:58	b: const Point2D &	4	ACTIVE	C4: signed, floating or other parameter
+F02.b.C5	nscad::kernel::distance	nscad/src/geometry/Geometry.cpp:58	b: const Point2D &	5	ACTIVE	C5: non-integral parameter
+F02.b.C6	nscad::kernel::distance	nscad/src/geometry/Geometry.cpp:58	b: const Point2D &	6	NA_SCRIPT	C6: not a container or pointer+count
+F02.b.C7	nscad::kernel::distance	nscad/src/geometry/Geometry.cpp:58	b: const Point2D &	7	NA_SCRIPT	C7: not a pointer
+F02.C8	nscad::kernel::distance	nscad/src/geometry/Geometry.cpp:58	-	8	ACTIVE	C8: same-type inputs, container or geometry struct
+F02.C9	nscad::kernel::distance	nscad/src/geometry/Geometry.cpp:58	-	9	ACTIVE	C9: floating input or struct with floating fields
+F02.C10	nscad::kernel::distance	nscad/src/geometry/Geometry.cpp:58	-	10	ACTIVE	C10: same-type inputs, container or geometry struct
+F02.C11	nscad::kernel::distance	nscad/src/geometry/Geometry.cpp:58	-	11	ACTIVE	C11: container, pointer+count, container struct or >= 2 numeric inputs
+F02.C12	nscad::kernel::distance	nscad/src/geometry/Geometry.cpp:58	-	12	NA_SCRIPT	C12: no output parameter
+F02.C13	nscad::kernel::distance	nscad/src/geometry/Geometry.cpp:58	-	13	NA_SCRIPT	C13: no compatible input/output types
+F03.pt.C1	nscad::kernel::closest_point_on_segment	nscad/src/geometry/Geometry.cpp:62	pt: const Point2D &	1	ACTIVE	C1: non-integral parameter
+F03.pt.C2	nscad::kernel::closest_point_on_segment	nscad/src/geometry/Geometry.cpp:62	pt: const Point2D &	2	ACTIVE	C2: non-integral parameter
+F03.pt.C3	nscad::kernel::closest_point_on_segment	nscad/src/geometry/Geometry.cpp:62	pt: const Point2D &	3	ACTIVE	C3: non-integral parameter
+F03.pt.C4	nscad::kernel::closest_point_on_segment	nscad/src/geometry/Geometry.cpp:62	pt: const Point2D &	4	ACTIVE	C4: signed, floating or other parameter
+F03.pt.C5	nscad::kernel::closest_point_on_segment	nscad/src/geometry/Geometry.cpp:62	pt: const Point2D &	5	ACTIVE	C5: non-integral parameter
+F03.pt.C6	nscad::kernel::closest_point_on_segment	nscad/src/geometry/Geometry.cpp:62	pt: const Point2D &	6	NA_SCRIPT	C6: not a container or pointer+count
+F03.pt.C7	nscad::kernel::closest_point_on_segment	nscad/src/geometry/Geometry.cpp:62	pt: const Point2D &	7	NA_SCRIPT	C7: not a pointer
+F03.seg_a.C1	nscad::kernel::closest_point_on_segment	nscad/src/geometry/Geometry.cpp:62	seg_a: const Point2D &	1	ACTIVE	C1: non-integral parameter
+F03.seg_a.C2	nscad::kernel::closest_point_on_segment	nscad/src/geometry/Geometry.cpp:62	seg_a: const Point2D &	2	ACTIVE	C2: non-integral parameter
+F03.seg_a.C3	nscad::kernel::closest_point_on_segment	nscad/src/geometry/Geometry.cpp:62	seg_a: const Point2D &	3	ACTIVE	C3: non-integral parameter
+F03.seg_a.C4	nscad::kernel::closest_point_on_segment	nscad/src/geometry/Geometry.cpp:62	seg_a: const Point2D &	4	ACTIVE	C4: signed, floating or other parameter
+F03.seg_a.C5	nscad::kernel::closest_point_on_segment	nscad/src/geometry/Geometry.cpp:62	seg_a: const Point2D &	5	ACTIVE	C5: non-integral parameter
+F03.seg_a.C6	nscad::kernel::closest_point_on_segment	nscad/src/geometry/Geometry.cpp:62	seg_a: const Point2D &	6	NA_SCRIPT	C6: not a container or pointer+count
+F03.seg_a.C7	nscad::kernel::closest_point_on_segment	nscad/src/geometry/Geometry.cpp:62	seg_a: const Point2D &	7	NA_SCRIPT	C7: not a pointer
+F03.seg_b.C1	nscad::kernel::closest_point_on_segment	nscad/src/geometry/Geometry.cpp:62	seg_b: const Point2D &	1	ACTIVE	C1: non-integral parameter
+F03.seg_b.C2	nscad::kernel::closest_point_on_segment	nscad/src/geometry/Geometry.cpp:62	seg_b: const Point2D &	2	ACTIVE	C2: non-integral parameter
+F03.seg_b.C3	nscad::kernel::closest_point_on_segment	nscad/src/geometry/Geometry.cpp:62	seg_b: const Point2D &	3	ACTIVE	C3: non-integral parameter
+F03.seg_b.C4	nscad::kernel::closest_point_on_segment	nscad/src/geometry/Geometry.cpp:62	seg_b: const Point2D &	4	ACTIVE	C4: signed, floating or other parameter
+F03.seg_b.C5	nscad::kernel::closest_point_on_segment	nscad/src/geometry/Geometry.cpp:62	seg_b: const Point2D &	5	ACTIVE	C5: non-integral parameter
+F03.seg_b.C6	nscad::kernel::closest_point_on_segment	nscad/src/geometry/Geometry.cpp:62	seg_b: const Point2D &	6	NA_SCRIPT	C6: not a container or pointer+count
+F03.seg_b.C7	nscad::kernel::closest_point_on_segment	nscad/src/geometry/Geometry.cpp:62	seg_b: const Point2D &	7	NA_SCRIPT	C7: not a pointer
+F03.C8	nscad::kernel::closest_point_on_segment	nscad/src/geometry/Geometry.cpp:62	-	8	ACTIVE	C8: same-type inputs, container or geometry struct
+F03.C9	nscad::kernel::closest_point_on_segment	nscad/src/geometry/Geometry.cpp:62	-	9	ACTIVE	C9: floating input or struct with floating fields
+F03.C10	nscad::kernel::closest_point_on_segment	nscad/src/geometry/Geometry.cpp:62	-	10	ACTIVE	C10: same-type inputs, container or geometry struct
+F03.C11	nscad::kernel::closest_point_on_segment	nscad/src/geometry/Geometry.cpp:62	-	11	ACTIVE	C11: container, pointer+count, container struct or >= 2 numeric inputs
+F03.C12	nscad::kernel::closest_point_on_segment	nscad/src/geometry/Geometry.cpp:62	-	12	NA_SCRIPT	C12: no output parameter
+F03.C13	nscad::kernel::closest_point_on_segment	nscad/src/geometry/Geometry.cpp:62	-	13	NA_SCRIPT	C13: no compatible input/output types
+F04.pt.C1	nscad::kernel::distance_to_segment	nscad/src/geometry/Geometry.cpp:82	pt: const Point2D &	1	ACTIVE	C1: non-integral parameter
+F04.pt.C2	nscad::kernel::distance_to_segment	nscad/src/geometry/Geometry.cpp:82	pt: const Point2D &	2	ACTIVE	C2: non-integral parameter
+F04.pt.C3	nscad::kernel::distance_to_segment	nscad/src/geometry/Geometry.cpp:82	pt: const Point2D &	3	ACTIVE	C3: non-integral parameter
+F04.pt.C4	nscad::kernel::distance_to_segment	nscad/src/geometry/Geometry.cpp:82	pt: const Point2D &	4	ACTIVE	C4: signed, floating or other parameter
+F04.pt.C5	nscad::kernel::distance_to_segment	nscad/src/geometry/Geometry.cpp:82	pt: const Point2D &	5	ACTIVE	C5: non-integral parameter
+F04.pt.C6	nscad::kernel::distance_to_segment	nscad/src/geometry/Geometry.cpp:82	pt: const Point2D &	6	NA_SCRIPT	C6: not a container or pointer+count
+F04.pt.C7	nscad::kernel::distance_to_segment	nscad/src/geometry/Geometry.cpp:82	pt: const Point2D &	7	NA_SCRIPT	C7: not a pointer
+F04.seg_a.C1	nscad::kernel::distance_to_segment	nscad/src/geometry/Geometry.cpp:82	seg_a: const Point2D &	1	ACTIVE	C1: non-integral parameter
+F04.seg_a.C2	nscad::kernel::distance_to_segment	nscad/src/geometry/Geometry.cpp:82	seg_a: const Point2D &	2	ACTIVE	C2: non-integral parameter
+F04.seg_a.C3	nscad::kernel::distance_to_segment	nscad/src/geometry/Geometry.cpp:82	seg_a: const Point2D &	3	ACTIVE	C3: non-integral parameter
+F04.seg_a.C4	nscad::kernel::distance_to_segment	nscad/src/geometry/Geometry.cpp:82	seg_a: const Point2D &	4	ACTIVE	C4: signed, floating or other parameter
+F04.seg_a.C5	nscad::kernel::distance_to_segment	nscad/src/geometry/Geometry.cpp:82	seg_a: const Point2D &	5	ACTIVE	C5: non-integral parameter
+F04.seg_a.C6	nscad::kernel::distance_to_segment	nscad/src/geometry/Geometry.cpp:82	seg_a: const Point2D &	6	NA_SCRIPT	C6: not a container or pointer+count
+F04.seg_a.C7	nscad::kernel::distance_to_segment	nscad/src/geometry/Geometry.cpp:82	seg_a: const Point2D &	7	NA_SCRIPT	C7: not a pointer
+F04.seg_b.C1	nscad::kernel::distance_to_segment	nscad/src/geometry/Geometry.cpp:82	seg_b: const Point2D &	1	ACTIVE	C1: non-integral parameter
+F04.seg_b.C2	nscad::kernel::distance_to_segment	nscad/src/geometry/Geometry.cpp:82	seg_b: const Point2D &	2	ACTIVE	C2: non-integral parameter
+F04.seg_b.C3	nscad::kernel::distance_to_segment	nscad/src/geometry/Geometry.cpp:82	seg_b: const Point2D &	3	ACTIVE	C3: non-integral parameter
+F04.seg_b.C4	nscad::kernel::distance_to_segment	nscad/src/geometry/Geometry.cpp:82	seg_b: const Point2D &	4	ACTIVE	C4: signed, floating or other parameter
+F04.seg_b.C5	nscad::kernel::distance_to_segment	nscad/src/geometry/Geometry.cpp:82	seg_b: const Point2D &	5	ACTIVE	C5: non-integral parameter
+F04.seg_b.C6	nscad::kernel::distance_to_segment	nscad/src/geometry/Geometry.cpp:82	seg_b: const Point2D &	6	NA_SCRIPT	C6: not a container or pointer+count
+F04.seg_b.C7	nscad::kernel::distance_to_segment	nscad/src/geometry/Geometry.cpp:82	seg_b: const Point2D &	7	NA_SCRIPT	C7: not a pointer
+F04.C8	nscad::kernel::distance_to_segment	nscad/src/geometry/Geometry.cpp:82	-	8	ACTIVE	C8: same-type inputs, container or geometry struct
+F04.C9	nscad::kernel::distance_to_segment	nscad/src/geometry/Geometry.cpp:82	-	9	ACTIVE	C9: floating input or struct with floating fields
+F04.C10	nscad::kernel::distance_to_segment	nscad/src/geometry/Geometry.cpp:82	-	10	ACTIVE	C10: same-type inputs, container or geometry struct
+F04.C11	nscad::kernel::distance_to_segment	nscad/src/geometry/Geometry.cpp:82	-	11	ACTIVE	C11: container, pointer+count, container struct or >= 2 numeric inputs
+F04.C12	nscad::kernel::distance_to_segment	nscad/src/geometry/Geometry.cpp:82	-	12	NA_SCRIPT	C12: no output parameter
+F04.C13	nscad::kernel::distance_to_segment	nscad/src/geometry/Geometry.cpp:82	-	13	NA_SCRIPT	C13: no compatible input/output types
+F05.p1.C1	nscad::kernel::intersect_lines	nscad/src/geometry/Geometry.cpp:87	p1: const Point2D &	1	ACTIVE	C1: non-integral parameter
+F05.p1.C2	nscad::kernel::intersect_lines	nscad/src/geometry/Geometry.cpp:87	p1: const Point2D &	2	ACTIVE	C2: non-integral parameter
+F05.p1.C3	nscad::kernel::intersect_lines	nscad/src/geometry/Geometry.cpp:87	p1: const Point2D &	3	ACTIVE	C3: non-integral parameter
+F05.p1.C4	nscad::kernel::intersect_lines	nscad/src/geometry/Geometry.cpp:87	p1: const Point2D &	4	ACTIVE	C4: signed, floating or other parameter
+F05.p1.C5	nscad::kernel::intersect_lines	nscad/src/geometry/Geometry.cpp:87	p1: const Point2D &	5	ACTIVE	C5: non-integral parameter
+F05.p1.C6	nscad::kernel::intersect_lines	nscad/src/geometry/Geometry.cpp:87	p1: const Point2D &	6	NA_SCRIPT	C6: not a container or pointer+count
+F05.p1.C7	nscad::kernel::intersect_lines	nscad/src/geometry/Geometry.cpp:87	p1: const Point2D &	7	NA_SCRIPT	C7: not a pointer
+F05.p2.C1	nscad::kernel::intersect_lines	nscad/src/geometry/Geometry.cpp:87	p2: const Point2D &	1	ACTIVE	C1: non-integral parameter
+F05.p2.C2	nscad::kernel::intersect_lines	nscad/src/geometry/Geometry.cpp:87	p2: const Point2D &	2	ACTIVE	C2: non-integral parameter
+F05.p2.C3	nscad::kernel::intersect_lines	nscad/src/geometry/Geometry.cpp:87	p2: const Point2D &	3	ACTIVE	C3: non-integral parameter
+F05.p2.C4	nscad::kernel::intersect_lines	nscad/src/geometry/Geometry.cpp:87	p2: const Point2D &	4	ACTIVE	C4: signed, floating or other parameter
+F05.p2.C5	nscad::kernel::intersect_lines	nscad/src/geometry/Geometry.cpp:87	p2: const Point2D &	5	ACTIVE	C5: non-integral parameter
+F05.p2.C6	nscad::kernel::intersect_lines	nscad/src/geometry/Geometry.cpp:87	p2: const Point2D &	6	NA_SCRIPT	C6: not a container or pointer+count
+F05.p2.C7	nscad::kernel::intersect_lines	nscad/src/geometry/Geometry.cpp:87	p2: const Point2D &	7	NA_SCRIPT	C7: not a pointer
+F05.p3.C1	nscad::kernel::intersect_lines	nscad/src/geometry/Geometry.cpp:87	p3: const Point2D &	1	ACTIVE	C1: non-integral parameter
+F05.p3.C2	nscad::kernel::intersect_lines	nscad/src/geometry/Geometry.cpp:87	p3: const Point2D &	2	ACTIVE	C2: non-integral parameter
+F05.p3.C3	nscad::kernel::intersect_lines	nscad/src/geometry/Geometry.cpp:87	p3: const Point2D &	3	ACTIVE	C3: non-integral parameter
+F05.p3.C4	nscad::kernel::intersect_lines	nscad/src/geometry/Geometry.cpp:87	p3: const Point2D &	4	ACTIVE	C4: signed, floating or other parameter
+F05.p3.C5	nscad::kernel::intersect_lines	nscad/src/geometry/Geometry.cpp:87	p3: const Point2D &	5	ACTIVE	C5: non-integral parameter
+F05.p3.C6	nscad::kernel::intersect_lines	nscad/src/geometry/Geometry.cpp:87	p3: const Point2D &	6	NA_SCRIPT	C6: not a container or pointer+count
+F05.p3.C7	nscad::kernel::intersect_lines	nscad/src/geometry/Geometry.cpp:87	p3: const Point2D &	7	NA_SCRIPT	C7: not a pointer
+F05.p4.C1	nscad::kernel::intersect_lines	nscad/src/geometry/Geometry.cpp:87	p4: const Point2D &	1	ACTIVE	C1: non-integral parameter
+F05.p4.C2	nscad::kernel::intersect_lines	nscad/src/geometry/Geometry.cpp:87	p4: const Point2D &	2	ACTIVE	C2: non-integral parameter
+F05.p4.C3	nscad::kernel::intersect_lines	nscad/src/geometry/Geometry.cpp:87	p4: const Point2D &	3	ACTIVE	C3: non-integral parameter
+F05.p4.C4	nscad::kernel::intersect_lines	nscad/src/geometry/Geometry.cpp:87	p4: const Point2D &	4	ACTIVE	C4: signed, floating or other parameter
+F05.p4.C5	nscad::kernel::intersect_lines	nscad/src/geometry/Geometry.cpp:87	p4: const Point2D &	5	ACTIVE	C5: non-integral parameter
+F05.p4.C6	nscad::kernel::intersect_lines	nscad/src/geometry/Geometry.cpp:87	p4: const Point2D &	6	NA_SCRIPT	C6: not a container or pointer+count
+F05.p4.C7	nscad::kernel::intersect_lines	nscad/src/geometry/Geometry.cpp:87	p4: const Point2D &	7	NA_SCRIPT	C7: not a pointer
+F05.out_intersection.C1	nscad::kernel::intersect_lines	nscad/src/geometry/Geometry.cpp:87	out_intersection: Point2D &	1	ACTIVE	C1: non-integral parameter
+F05.out_intersection.C2	nscad::kernel::intersect_lines	nscad/src/geometry/Geometry.cpp:87	out_intersection: Point2D &	2	ACTIVE	C2: non-integral parameter
+F05.out_intersection.C3	nscad::kernel::intersect_lines	nscad/src/geometry/Geometry.cpp:87	out_intersection: Point2D &	3	ACTIVE	C3: non-integral parameter
+F05.out_intersection.C4	nscad::kernel::intersect_lines	nscad/src/geometry/Geometry.cpp:87	out_intersection: Point2D &	4	ACTIVE	C4: signed, floating or other parameter
+F05.out_intersection.C5	nscad::kernel::intersect_lines	nscad/src/geometry/Geometry.cpp:87	out_intersection: Point2D &	5	ACTIVE	C5: non-integral parameter
+F05.out_intersection.C6	nscad::kernel::intersect_lines	nscad/src/geometry/Geometry.cpp:87	out_intersection: Point2D &	6	NA_SCRIPT	C6: not a container or pointer+count
+F05.out_intersection.C7	nscad::kernel::intersect_lines	nscad/src/geometry/Geometry.cpp:87	out_intersection: Point2D &	7	NA_SCRIPT	C7: not a pointer
+F05.C8	nscad::kernel::intersect_lines	nscad/src/geometry/Geometry.cpp:87	-	8	ACTIVE	C8: same-type inputs, container or geometry struct
+F05.C9	nscad::kernel::intersect_lines	nscad/src/geometry/Geometry.cpp:87	-	9	ACTIVE	C9: floating input or struct with floating fields
+F05.C10	nscad::kernel::intersect_lines	nscad/src/geometry/Geometry.cpp:87	-	10	ACTIVE	C10: same-type inputs, container or geometry struct
+F05.C11	nscad::kernel::intersect_lines	nscad/src/geometry/Geometry.cpp:87	-	11	ACTIVE	C11: container, pointer+count, container struct or >= 2 numeric inputs
+F05.C12	nscad::kernel::intersect_lines	nscad/src/geometry/Geometry.cpp:87	-	12	ACTIVE	C12: non-const reference or pointer parameter
+F05.C13	nscad::kernel::intersect_lines	nscad/src/geometry/Geometry.cpp:87	-	13	ACTIVE	C13: output type matches an input type
+F06.p1.C1	nscad::kernel::intersect_segments	nscad/src/geometry/Geometry.cpp:112	p1: const Point2D &	1	ACTIVE	C1: non-integral parameter
+F06.p1.C2	nscad::kernel::intersect_segments	nscad/src/geometry/Geometry.cpp:112	p1: const Point2D &	2	ACTIVE	C2: non-integral parameter
+F06.p1.C3	nscad::kernel::intersect_segments	nscad/src/geometry/Geometry.cpp:112	p1: const Point2D &	3	ACTIVE	C3: non-integral parameter
+F06.p1.C4	nscad::kernel::intersect_segments	nscad/src/geometry/Geometry.cpp:112	p1: const Point2D &	4	ACTIVE	C4: signed, floating or other parameter
+F06.p1.C5	nscad::kernel::intersect_segments	nscad/src/geometry/Geometry.cpp:112	p1: const Point2D &	5	ACTIVE	C5: non-integral parameter
+F06.p1.C6	nscad::kernel::intersect_segments	nscad/src/geometry/Geometry.cpp:112	p1: const Point2D &	6	NA_SCRIPT	C6: not a container or pointer+count
+F06.p1.C7	nscad::kernel::intersect_segments	nscad/src/geometry/Geometry.cpp:112	p1: const Point2D &	7	NA_SCRIPT	C7: not a pointer
+F06.p2.C1	nscad::kernel::intersect_segments	nscad/src/geometry/Geometry.cpp:112	p2: const Point2D &	1	ACTIVE	C1: non-integral parameter
+F06.p2.C2	nscad::kernel::intersect_segments	nscad/src/geometry/Geometry.cpp:112	p2: const Point2D &	2	ACTIVE	C2: non-integral parameter
+F06.p2.C3	nscad::kernel::intersect_segments	nscad/src/geometry/Geometry.cpp:112	p2: const Point2D &	3	ACTIVE	C3: non-integral parameter
+F06.p2.C4	nscad::kernel::intersect_segments	nscad/src/geometry/Geometry.cpp:112	p2: const Point2D &	4	ACTIVE	C4: signed, floating or other parameter
+F06.p2.C5	nscad::kernel::intersect_segments	nscad/src/geometry/Geometry.cpp:112	p2: const Point2D &	5	ACTIVE	C5: non-integral parameter
+F06.p2.C6	nscad::kernel::intersect_segments	nscad/src/geometry/Geometry.cpp:112	p2: const Point2D &	6	NA_SCRIPT	C6: not a container or pointer+count
+F06.p2.C7	nscad::kernel::intersect_segments	nscad/src/geometry/Geometry.cpp:112	p2: const Point2D &	7	NA_SCRIPT	C7: not a pointer
+F06.p3.C1	nscad::kernel::intersect_segments	nscad/src/geometry/Geometry.cpp:112	p3: const Point2D &	1	ACTIVE	C1: non-integral parameter
+F06.p3.C2	nscad::kernel::intersect_segments	nscad/src/geometry/Geometry.cpp:112	p3: const Point2D &	2	ACTIVE	C2: non-integral parameter
+F06.p3.C3	nscad::kernel::intersect_segments	nscad/src/geometry/Geometry.cpp:112	p3: const Point2D &	3	ACTIVE	C3: non-integral parameter
+F06.p3.C4	nscad::kernel::intersect_segments	nscad/src/geometry/Geometry.cpp:112	p3: const Point2D &	4	ACTIVE	C4: signed, floating or other parameter
+F06.p3.C5	nscad::kernel::intersect_segments	nscad/src/geometry/Geometry.cpp:112	p3: const Point2D &	5	ACTIVE	C5: non-integral parameter
+F06.p3.C6	nscad::kernel::intersect_segments	nscad/src/geometry/Geometry.cpp:112	p3: const Point2D &	6	NA_SCRIPT	C6: not a container or pointer+count
+F06.p3.C7	nscad::kernel::intersect_segments	nscad/src/geometry/Geometry.cpp:112	p3: const Point2D &	7	NA_SCRIPT	C7: not a pointer
+F06.p4.C1	nscad::kernel::intersect_segments	nscad/src/geometry/Geometry.cpp:112	p4: const Point2D &	1	ACTIVE	C1: non-integral parameter
+F06.p4.C2	nscad::kernel::intersect_segments	nscad/src/geometry/Geometry.cpp:112	p4: const Point2D &	2	ACTIVE	C2: non-integral parameter
+F06.p4.C3	nscad::kernel::intersect_segments	nscad/src/geometry/Geometry.cpp:112	p4: const Point2D &	3	ACTIVE	C3: non-integral parameter
+F06.p4.C4	nscad::kernel::intersect_segments	nscad/src/geometry/Geometry.cpp:112	p4: const Point2D &	4	ACTIVE	C4: signed, floating or other parameter
+F06.p4.C5	nscad::kernel::intersect_segments	nscad/src/geometry/Geometry.cpp:112	p4: const Point2D &	5	ACTIVE	C5: non-integral parameter
+F06.p4.C6	nscad::kernel::intersect_segments	nscad/src/geometry/Geometry.cpp:112	p4: const Point2D &	6	NA_SCRIPT	C6: not a container or pointer+count
+F06.p4.C7	nscad::kernel::intersect_segments	nscad/src/geometry/Geometry.cpp:112	p4: const Point2D &	7	NA_SCRIPT	C7: not a pointer
+F06.out_intersection.C1	nscad::kernel::intersect_segments	nscad/src/geometry/Geometry.cpp:112	out_intersection: Point2D &	1	ACTIVE	C1: non-integral parameter
+F06.out_intersection.C2	nscad::kernel::intersect_segments	nscad/src/geometry/Geometry.cpp:112	out_intersection: Point2D &	2	ACTIVE	C2: non-integral parameter
+F06.out_intersection.C3	nscad::kernel::intersect_segments	nscad/src/geometry/Geometry.cpp:112	out_intersection: Point2D &	3	ACTIVE	C3: non-integral parameter
+F06.out_intersection.C4	nscad::kernel::intersect_segments	nscad/src/geometry/Geometry.cpp:112	out_intersection: Point2D &	4	ACTIVE	C4: signed, floating or other parameter
+F06.out_intersection.C5	nscad::kernel::intersect_segments	nscad/src/geometry/Geometry.cpp:112	out_intersection: Point2D &	5	ACTIVE	C5: non-integral parameter
+F06.out_intersection.C6	nscad::kernel::intersect_segments	nscad/src/geometry/Geometry.cpp:112	out_intersection: Point2D &	6	NA_SCRIPT	C6: not a container or pointer+count
+F06.out_intersection.C7	nscad::kernel::intersect_segments	nscad/src/geometry/Geometry.cpp:112	out_intersection: Point2D &	7	NA_SCRIPT	C7: not a pointer
+F06.C8	nscad::kernel::intersect_segments	nscad/src/geometry/Geometry.cpp:112	-	8	ACTIVE	C8: same-type inputs, container or geometry struct
+F06.C9	nscad::kernel::intersect_segments	nscad/src/geometry/Geometry.cpp:112	-	9	ACTIVE	C9: floating input or struct with floating fields
+F06.C10	nscad::kernel::intersect_segments	nscad/src/geometry/Geometry.cpp:112	-	10	ACTIVE	C10: same-type inputs, container or geometry struct
+F06.C11	nscad::kernel::intersect_segments	nscad/src/geometry/Geometry.cpp:112	-	11	ACTIVE	C11: container, pointer+count, container struct or >= 2 numeric inputs
+F06.C12	nscad::kernel::intersect_segments	nscad/src/geometry/Geometry.cpp:112	-	12	ACTIVE	C12: non-const reference or pointer parameter
+F06.C13	nscad::kernel::intersect_segments	nscad/src/geometry/Geometry.cpp:112	-	13	ACTIVE	C13: output type matches an input type
+F07.p1.C1	nscad::kernel::segments_overlap	nscad/src/geometry/Geometry.cpp:146	p1: const Point2D &	1	ACTIVE	C1: non-integral parameter
+F07.p1.C2	nscad::kernel::segments_overlap	nscad/src/geometry/Geometry.cpp:146	p1: const Point2D &	2	ACTIVE	C2: non-integral parameter
+F07.p1.C3	nscad::kernel::segments_overlap	nscad/src/geometry/Geometry.cpp:146	p1: const Point2D &	3	ACTIVE	C3: non-integral parameter
+F07.p1.C4	nscad::kernel::segments_overlap	nscad/src/geometry/Geometry.cpp:146	p1: const Point2D &	4	ACTIVE	C4: signed, floating or other parameter
+F07.p1.C5	nscad::kernel::segments_overlap	nscad/src/geometry/Geometry.cpp:146	p1: const Point2D &	5	ACTIVE	C5: non-integral parameter
+F07.p1.C6	nscad::kernel::segments_overlap	nscad/src/geometry/Geometry.cpp:146	p1: const Point2D &	6	NA_SCRIPT	C6: not a container or pointer+count
+F07.p1.C7	nscad::kernel::segments_overlap	nscad/src/geometry/Geometry.cpp:146	p1: const Point2D &	7	NA_SCRIPT	C7: not a pointer
+F07.p2.C1	nscad::kernel::segments_overlap	nscad/src/geometry/Geometry.cpp:146	p2: const Point2D &	1	ACTIVE	C1: non-integral parameter
+F07.p2.C2	nscad::kernel::segments_overlap	nscad/src/geometry/Geometry.cpp:146	p2: const Point2D &	2	ACTIVE	C2: non-integral parameter
+F07.p2.C3	nscad::kernel::segments_overlap	nscad/src/geometry/Geometry.cpp:146	p2: const Point2D &	3	ACTIVE	C3: non-integral parameter
+F07.p2.C4	nscad::kernel::segments_overlap	nscad/src/geometry/Geometry.cpp:146	p2: const Point2D &	4	ACTIVE	C4: signed, floating or other parameter
+F07.p2.C5	nscad::kernel::segments_overlap	nscad/src/geometry/Geometry.cpp:146	p2: const Point2D &	5	ACTIVE	C5: non-integral parameter
+F07.p2.C6	nscad::kernel::segments_overlap	nscad/src/geometry/Geometry.cpp:146	p2: const Point2D &	6	NA_SCRIPT	C6: not a container or pointer+count
+F07.p2.C7	nscad::kernel::segments_overlap	nscad/src/geometry/Geometry.cpp:146	p2: const Point2D &	7	NA_SCRIPT	C7: not a pointer
+F07.p3.C1	nscad::kernel::segments_overlap	nscad/src/geometry/Geometry.cpp:146	p3: const Point2D &	1	ACTIVE	C1: non-integral parameter
+F07.p3.C2	nscad::kernel::segments_overlap	nscad/src/geometry/Geometry.cpp:146	p3: const Point2D &	2	ACTIVE	C2: non-integral parameter
+F07.p3.C3	nscad::kernel::segments_overlap	nscad/src/geometry/Geometry.cpp:146	p3: const Point2D &	3	ACTIVE	C3: non-integral parameter
+F07.p3.C4	nscad::kernel::segments_overlap	nscad/src/geometry/Geometry.cpp:146	p3: const Point2D &	4	ACTIVE	C4: signed, floating or other parameter
+F07.p3.C5	nscad::kernel::segments_overlap	nscad/src/geometry/Geometry.cpp:146	p3: const Point2D &	5	ACTIVE	C5: non-integral parameter
+F07.p3.C6	nscad::kernel::segments_overlap	nscad/src/geometry/Geometry.cpp:146	p3: const Point2D &	6	NA_SCRIPT	C6: not a container or pointer+count
+F07.p3.C7	nscad::kernel::segments_overlap	nscad/src/geometry/Geometry.cpp:146	p3: const Point2D &	7	NA_SCRIPT	C7: not a pointer
+F07.p4.C1	nscad::kernel::segments_overlap	nscad/src/geometry/Geometry.cpp:146	p4: const Point2D &	1	ACTIVE	C1: non-integral parameter
+F07.p4.C2	nscad::kernel::segments_overlap	nscad/src/geometry/Geometry.cpp:146	p4: const Point2D &	2	ACTIVE	C2: non-integral parameter
+F07.p4.C3	nscad::kernel::segments_overlap	nscad/src/geometry/Geometry.cpp:146	p4: const Point2D &	3	ACTIVE	C3: non-integral parameter
+F07.p4.C4	nscad::kernel::segments_overlap	nscad/src/geometry/Geometry.cpp:146	p4: const Point2D &	4	ACTIVE	C4: signed, floating or other parameter
+F07.p4.C5	nscad::kernel::segments_overlap	nscad/src/geometry/Geometry.cpp:146	p4: const Point2D &	5	ACTIVE	C5: non-integral parameter
+F07.p4.C6	nscad::kernel::segments_overlap	nscad/src/geometry/Geometry.cpp:146	p4: const Point2D &	6	NA_SCRIPT	C6: not a container or pointer+count
+F07.p4.C7	nscad::kernel::segments_overlap	nscad/src/geometry/Geometry.cpp:146	p4: const Point2D &	7	NA_SCRIPT	C7: not a pointer
+F07.C8	nscad::kernel::segments_overlap	nscad/src/geometry/Geometry.cpp:146	-	8	ACTIVE	C8: same-type inputs, container or geometry struct
+F07.C9	nscad::kernel::segments_overlap	nscad/src/geometry/Geometry.cpp:146	-	9	ACTIVE	C9: floating input or struct with floating fields
+F07.C10	nscad::kernel::segments_overlap	nscad/src/geometry/Geometry.cpp:146	-	10	ACTIVE	C10: same-type inputs, container or geometry struct
+F07.C11	nscad::kernel::segments_overlap	nscad/src/geometry/Geometry.cpp:146	-	11	ACTIVE	C11: container, pointer+count, container struct or >= 2 numeric inputs
+F07.C12	nscad::kernel::segments_overlap	nscad/src/geometry/Geometry.cpp:146	-	12	NA_SCRIPT	C12: no output parameter
+F07.C13	nscad::kernel::segments_overlap	nscad/src/geometry/Geometry.cpp:146	-	13	NA_SCRIPT	C13: no compatible input/output types

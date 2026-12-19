@@ -1,0 +1,2 @@
+compare: lessons_clamp-O0.txt vs lessons_clamp-O2.txt (header excluded)
+result: IDENTICAL

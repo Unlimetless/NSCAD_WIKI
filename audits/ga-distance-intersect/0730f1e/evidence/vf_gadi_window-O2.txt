@@ -1,0 +1,27 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 0730f1edb77cc13ee421e13155bc304918eae9c5
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O2
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/build-O2/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/src/nscad/include -I/tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/build-O2/include -I/tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/src/nscad/src -O2 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver vf_gadi_window.cpp sha256=602c326ad21eea597e4a6e12c4b566ee7d1c8aff7990367cc212a819cc9bf5f8
+run: probe-vf_gadi_window-O2
+status: EXIT 0
+--- stdout ---
+W long_start_miss ok=1 out=(0,0)
+W long_start_helper param_on_segment=0
+W short_start_miss ok=1 out=(0,0)
+W short_start_helper param_on_segment=1
+W short_far_miss ok=0 out=(7,6)
+W short_far_helper param_on_segment=0
+W long_end_miss ok=1 out=(1000000,0)
+W long_end_helper param_on_segment=0
+W ov_gap_5mm flag=0 helper=0
+W ov_gap_0p5um flag=1 helper=1
+W ov_gap_2um flag=0 helper=0
+W ov_tiny_len flag=0 helper=1
+W seg_tiny_len ok=1 out=(2.4999999999999999e-07,0)
+--- stderr ---
+--- end ---

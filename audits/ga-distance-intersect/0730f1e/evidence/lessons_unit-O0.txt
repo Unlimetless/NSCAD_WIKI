@@ -1,0 +1,50 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 0730f1edb77cc13ee421e13155bc304918eae9c5
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O0
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/build-O0/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/src/nscad/include -I/tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/build-O0/include -I/tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/src/nscad/src -O0 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver ga-di-lessons.cpp sha256=d38ee980b73308bf0fc1425b7e39daa3dfbf9e68c2b8c42af5b4411079285e8f
+run: probe-lessons_unit-O0
+status: EXIT 0
+--- stdout ---
+distance_3_4 5 0x1.4p+2
+distance_to_3_4 5 0x1.4p+2
+sqrt_25 5 0x1.4p+2
+closest_q_on_x10 5 0 0x1.4p+2 0x0p+0
+distance_to_segment_q 10 0x1.4p+3
+intersect_lines_cross 1
+intersect_lines_hit 1 1 0x1p+0 0x1p+0
+intersect_segments_cross 1
+intersect_segments_hit 5 5 0x1.4p+2 0x1.4p+2
+intersect_segments_clamp_window 1
+intersect_segments_clamp_hit 10 0 0x1.4p+3 0x0p+0
+clamp_hit_minus_p2x 0 0x0p+0
+unclamped_x 10.000000500000001 0x1.4000010c6f7a1p+3
+intersect_segments_beyond_eps 1
+intersect_segments_beyond_hit_preserved 10 0 0x1.4p+3 0x0p+0
+segments_overlap_touch 1
+segments_overlap_disjoint 0
+tessellate_tiny_sagitta_count 46
+bulge_arc_quarter 1
+bulge_arc_radius 707.10678118654744 0x1.618dab0184065p+9
+bulge_arc_center 0 707.10678118654744 0x0p+0 0x1.618dab0184065p+9
+tessellate_r1000_count 149
+tessellate_r1000_max_sagitta 0.0099565830181518322 0x1.4641df38bp-7
+tessellate_r1000_bound 0.01 0x1.47ae147ae147bp-7
+bulge_arc_r1e8 1
+bulge_arc_r1e8_radius 70710678.118654743 0x1.0dbd6587980a1p+26
+tessellate_r1e8_count 257
+tessellate_r1e8_max_sagitta 332.77791623771191 0x1.4cc72584cp+8
+tessellate_polyline_open_count 149
+tessellate_bulge_vs_polyline_open 149 149
+tessellate_nan_tol_count 2
+tessellate_zero_tol_count 2
+tessellate_ok_tol_count 9
+normalize_angle_neg_half_pi 4.7123889803846897 0x1.2d97c7f3321d2p+2
+fmod_neg_half_pi -1.5707963267948966 -0x1.921fb54442d18p+0
+geometric_eps 9.9999999999999995e-07 0x1.0c6f7a0b5ed8dp-20
+--- stderr ---
+--- end ---

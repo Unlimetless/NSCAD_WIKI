@@ -1,0 +1,21 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 0730f1edb77cc13ee421e13155bc304918eae9c5
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O2
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/build-O2/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/src/nscad/include -I/tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/build-O2/include -I/tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/src/nscad/src -O2 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver ga_di_helpers.cpp sha256=8b00f6b2bc88da9231288c3cce8354b07f23b01ea645a18b7446ffaf32ee4a61
+run: probe-ga_di_helpers-O2
+status: EXIT 0
+--- stdout ---
+long_iseg 1 pos 0 inline 1 t -4.9999999999999998e-07 hitx 0 hity 0
+short_iseg 0 pos 0 t -0.0050000000000000001
+um_iseg 1 pos 1 t -4.9999999999999998e-07 hitx 0
+long_overlap 0 pos_end 0 t 1.0000004999999998
+closest_nan geom_fin 0 0 helper_fin 0 1 helper_x nan
+closest_h geom 1 0 helper 1 0
+nan_gate lines 0 segs 0 overlap 0 dist_fin 0 closest_fin 0 dseg_fin 0
+--- stderr ---
+--- end ---

@@ -1,0 +1,34 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 0730f1edb77cc13ee421e13155bc304918eae9c5
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O0
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/build-O0/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/src/nscad/include -I/tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/build-O0/include -I/tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/src/nscad/src -O0 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver vf_gadi_inf_cells.cpp sha256=6908c78d330d902d9793dbaccb578ac96c59e64cc1447dbd06174e3f1f76af1f
+run: probe-vf_gadi_inf_cells-O0
+status: EXIT 0
+--- stdout ---
+C F03pt pinf_x pt=(10,0) finite=1
+C F03pt ninf_x pt=(0,0) finite=1
+C F03pt pinf_y pt=(nan,nan) finite=0
+C F03pt ninf_y pt=(nan,nan) finite=0
+C F03a pinf_x pt=(10,0) finite=1
+C F03a ninf_x pt=(10,0) finite=1
+C F03a pinf_y pt=(10,0) finite=1
+C F03a ninf_y pt=(10,0) finite=1
+C F03b pinf_x pt=(inf,0) finite=0
+C F03b ninf_x pt=(0,0) finite=1
+C F03b pinf_y pt=(10,inf) finite=0
+C F03b ninf_y pt=(0,0) finite=1
+C F04a pinf_x val=11.180339887498949 finite=1
+C F04a ninf_x val=11.180339887498949 finite=1
+C F04a pinf_y val=11.180339887498949 finite=1
+C F04a ninf_y val=11.180339887498949 finite=1
+C F04b pinf_x val=inf finite=0
+C F04b ninf_x val=11.180339887498949 finite=1
+C F04b pinf_y val=inf finite=0
+C F04b ninf_y val=11.180339887498949 finite=1
+--- stderr ---
+--- end ---

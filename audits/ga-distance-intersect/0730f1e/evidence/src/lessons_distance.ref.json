@@ -1,0 +1,12 @@
+{
+  "cases": [
+    {
+      "op": "distance",
+      "id": "d34",
+      "a": [0, 0],
+      "b": [3, 4],
+      "measured": {"d": "5"},
+      "tol": {"length": "0", "ulp": 0}
+    }
+  ]
+}

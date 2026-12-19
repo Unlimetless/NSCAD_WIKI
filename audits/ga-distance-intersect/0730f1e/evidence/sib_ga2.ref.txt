@@ -1,0 +1,64 @@
+# NSCAD reference evidence (AGENTS.md Section 9, EV:REFERENCE)
+tool: scripts/ref_oracle.py
+arithmetic: exact rationals; sqrt and pi to >= 256 bits; mpmath not used
+input: spec sib_ga2.ref.json sha256=fdd4aad254ef8d0d6d3d16f41784033f573a9ef09a7ad7c5284b18ad34fcc523
+tolerances: length in kernel coordinate units, area in units^2, angle in rad, ratio unitless
+run: reference
+case 1 id=near_par op=segment_intersection input: p1=[0.0, 0.0] p2=[1.0, 0.0] p3=[0.0, 1.0] p4=[1.0, 1.0000001]
+case 1 class ref cross_outside
+case 1 x [length]: ref -9999999.994161328 ~ -9.999999994161328235121113552449599077705e+6 (exact)
+case 1 y [length]: ref 0.0 ~ 0 (exact)
+case 1 t [ratio]: ref -9999999.994161328 ~ -9.999999994161328235121113552449599077705e+6 (exact)
+case 1 u [ratio]: ref -9999999.994161328 ~ -9.999999994161328235121113552449599077705e+6 (exact)
+case 2 id=short_cross op=segment_intersection input: p1=[0.0, 0.0] p2=[5e-07, 0.0] p3=[2.5e-07, -1.0] p4=[2.5e-07, 1.0]
+case 2 class ref intersect
+case 2 x [length]: ref 2.5e-07 ~ 2.499999999999999886870279564715646714035e-7 (exact)
+case 2 y [length]: ref 0.0 ~ 0 (exact)
+case 2 t [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 2 u [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 3 id=clamp_1m op=segment_intersection input: p1=[0.0, 0.0] p2=[1.0, 0.0] p3=[-5e-07, -1.0] p4=[-5e-07, 1.0]
+case 3 class ref cross_outside
+case 3 x [length]: ref -5e-07 ~ -4.999999999999999773740559129431293428070e-7 (exact)
+case 3 y [length]: ref 0.0 ~ 0 (exact)
+case 3 t [ratio]: ref -5e-07 ~ -4.999999999999999773740559129431293428070e-7 (exact)
+case 3 u [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 4 id=clamp_1e6_m op=segment_intersection input: p1=[0.0, 0.0] p2=[1000000.0, 0.0] p3=[-0.5, -1.0] p4=[-0.5, 1.0]
+case 4 class ref cross_outside
+case 4 x [length]: ref -0.5 ~ -5.000000000000000000000000000000000000000e-1 (exact)
+case 4 y [length]: ref 0.0 ~ 0 (exact)
+case 4 t [ratio]: ref -5e-07 ~ -5.000000000000000000000000000000000000000e-7 (exact)
+case 4 u [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 5 id=clamp_1e6_um op=segment_intersection input: p1=[0.0, 0.0] p2=[1000000.0, 0.0] p3=[-5e-07, -1.0] p4=[-5e-07, 1.0]
+case 5 class ref cross_outside
+case 5 x [length]: ref -5e-07 ~ -4.999999999999999773740559129431293428070e-7 (exact)
+case 5 y [length]: ref 0.0 ~ 0 (exact)
+case 5 t [ratio]: ref -5e-13 ~ -4.999999999999999773740559129431293428070e-13 (exact)
+case 5 u [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 6 id=near_par op=segments_overlap input: p1=[0.0, 0.0] p2=[1.0, 0.0] p3=[0.0, 1.0] p4=[1.0, 1.0000001]
+case 6 collinear ref false
+case 6 overlap ref false
+case 6 dist3 [length]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (exact)
+case 6 dist4 [length]: ref 1.0000001 ~ 1.000000100000000058386717682878952473402e+0 (exact)
+case 6 t3 [ratio]: ref 0.0 ~ 0 (exact)
+case 6 t4 [ratio]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (exact)
+case 6 overlap_length [length]: ref 0.0 ~ 0 (exact)
+case 7 id=half_m_before op=segments_overlap input: p1=[0.0, 0.0] p2=[1000000.0, 0.0] p3=[-0.5, 0.0] p4=[0.5, 0.0]
+case 7 collinear ref true
+case 7 overlap ref true
+case 7 dist3 [length]: ref 0.0 ~ 0 (exact)
+case 7 dist4 [length]: ref 0.0 ~ 0 (exact)
+case 7 t3 [ratio]: ref -5e-07 ~ -5.000000000000000000000000000000000000000e-7 (exact)
+case 7 t4 [ratio]: ref 5e-07 ~ 5.000000000000000000000000000000000000000e-7 (exact)
+case 7 overlap_length [length]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 8 id=half_um_before op=segments_overlap input: p1=[0.0, 0.0] p2=[1000000.0, 0.0] p3=[-5e-07, 0.0] p4=[0.5, 0.0]
+case 8 collinear ref true
+case 8 overlap ref true
+case 8 dist3 [length]: ref 0.0 ~ 0 (exact)
+case 8 dist4 [length]: ref 0.0 ~ 0 (exact)
+case 8 t3 [ratio]: ref -5e-13 ~ -4.999999999999999773740559129431293428070e-13 (exact)
+case 8 t4 [ratio]: ref 5e-07 ~ 5.000000000000000000000000000000000000000e-7 (exact)
+case 8 overlap_length [length]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 9 id=tiny_foot op=distance input: a=[5e-08, 1.0] b=[5e-08, 0.0]
+case 9 d [length]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (exact)
+result: 9 case(s); 0 WITHIN, 0 OUTSIDE, 0 MATCH, 0 MISMATCH
+--- end ---

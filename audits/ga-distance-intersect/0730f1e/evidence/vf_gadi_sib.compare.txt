@@ -1,0 +1,2 @@
+compare: vf_gadi_sib-O0.txt vs vf_gadi_sib-O2.txt (header excluded)
+result: IDENTICAL

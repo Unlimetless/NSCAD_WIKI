@@ -1,0 +1,2 @@
+compare: vf_gadi_scale-O0.txt vs vf_gadi_scale-O2.txt (header excluded)
+result: IDENTICAL

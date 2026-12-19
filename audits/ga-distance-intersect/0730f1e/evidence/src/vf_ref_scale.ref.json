@@ -1,0 +1,7 @@
+{
+ "cases": [
+  {"op": "distance", "id": "dmax", "a": [1.7976931348623157e+308, 0], "b": [0, 0], "measured": {"d": "inf"}, "tol": {"length": "1e-6"}},
+  {"op": "distance", "id": "dmin", "a": [2.2250738585072014e-308, 0], "b": [0, 0], "measured": {"d": "0"}, "tol": {"length": "1e-6"}},
+  {"op": "distance", "id": "maxc", "a": [0, 0], "b": [100000000, 0], "measured": {"d": "100000000"}, "tol": {"length": "1e-6"}}
+ ]
+}

@@ -1,0 +1,44 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 0730f1edb77cc13ee421e13155bc304918eae9c5
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O2
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/build-O2/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/src/nscad/include -I/tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/build-O2/include -I/tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/src/nscad/src -O2 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver vf_gadi_f07.cpp sha256=402ee56a3053293dcabc299d2ad7fdde5400c9d5dd4574f009d1401b1b3a33f5
+run: probe-vf_gadi_f07-O2
+status: EXIT 0
+--- stdout ---
+V p1_pinf_x flag=0
+V p1_ninf_x flag=0
+V p1_pinf_y flag=0
+V p1_ninf_y flag=0
+V p2_pinf_x flag=0
+V p2_ninf_x flag=0
+V p2_pinf_y flag=0
+V p2_ninf_y flag=0
+V p3_pinf_x flag=1
+V p3_ninf_x flag=1
+V p3_pinf_y flag=0
+V p3_ninf_y flag=0
+V p1_maxc flag=1
+V p1_unit flag=1
+V p1_dmax_var flag=1
+V p1_dmin flag=1
+V p1_denorm flag=1
+V p2_maxc flag=1
+V p2_dmax_var flag=1
+V p2_dmin flag=0
+V p2_denorm flag=0
+V p3_maxc flag=1
+V p3_dmax_var flag=1
+V p3_dmin flag=1
+V p3_denorm flag=1
+V opp_dmax flag=0
+V zero_on_seg_second ok=0 out=(7,7)
+V zero_on_seg_first ok=0 out=(7,7)
+V zero_at_end ok=0 out=(7,7)
+V t_junction ok=1 out=(2,0)
+--- stderr ---
+--- end ---

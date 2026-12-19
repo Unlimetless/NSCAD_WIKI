@@ -1,0 +1,24 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 0730f1edb77cc13ee421e13155bc304918eae9c5
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O2
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/build-O2/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/src/nscad/include -I/tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/build-O2/include -I/tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/src/nscad/src -O2 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver vf_gadi_tiny.cpp sha256=149607a668954bc068c987596675ae5765b82a50f6eb8382d7d76960d53a476d
+run: probe-vf_gadi_tiny-O2
+status: EXIT 0
+--- stdout ---
+T c5_maxc_seg_a pt=(0,0)
+T c5_dmin_seg_a pt=(2.2250738585072014e-308,0)
+T c5_tiny_seg_a pt=(4.4501477170144028e-308,0)
+T c5_tiny_seg_b pt=(0,0)
+T c5_denorm_seg_a pt=(9.8813129168249309e-324,0)
+T d4_maxc val=1
+T d4_dmax_seg_a val=1
+T d4_dmin_seg_a val=1
+T d4_dmax_seg_b val=1
+T d4_dmin_seg_b val=1
+--- stderr ---
+--- end ---

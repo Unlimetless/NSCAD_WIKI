@@ -1,0 +1,9 @@
+{
+  "pass": "existing-tests",
+  "wave": 2,
+  "unit": "ga-distance-intersect",
+  "batched": false,
+  "skip_if_empty": true,
+  "empty": true,
+  "inputs": []
+}

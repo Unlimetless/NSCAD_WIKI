@@ -1,0 +1,32 @@
+# NSCAD reference evidence (AGENTS.md Section 9, EV:REFERENCE)
+tool: scripts/ref_oracle.py
+arithmetic: exact rationals; sqrt and pi to >= 256 bits; mpmath not used
+input: spec ga_b1_oracle.ref.json sha256=20a7462fdcff2b49953de63b0a7895c0a80c4ea6e78d706e89886273da766e5d
+tolerances: length in kernel coordinate units, area in units^2, angle in rad, ratio unitless
+run: reference
+case 1 id=f02_c8_ab op=distance input: a=[1.0, 2.0] b=[4.0, 6.0]
+case 1 d [length]: ref 5.0 ~ 5.000000000000000000000000000000000000000e+0 (exact) | measured 0x1.4p+2 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=0 -> WITHIN
+case 2 id=f02_a_c4_neg op=distance input: a=[-3.0, -4.0] b=[0.0, 0.0]
+case 2 d [length]: ref 5.0 ~ 5.000000000000000000000000000000000000000e+0 (exact) | measured 0x1.4p+2 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=0 -> WITHIN
+case 3 id=f02_a_c5_maxc op=distance input: a=[100000000.0, 0.0] b=[-100000000.0, 0.0]
+case 3 d [length]: ref 200000000.0 ~ 2.000000000000000000000000000000000000000e+8 (exact) | measured 0x1.7d784p+27 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=0 -> WITHIN
+case 4 id=f02_a_c5_dmax op=distance input: a=[1.7976931348623157e+308, 0.0] b=[0.0, 0.0]
+case 4 d [length]: ref 1.7976931348623157e+308 ~ 1.797693134862315708145274237317043567981e+308 (exact) | measured +inf -> OUTSIDE (non-finite measured value)
+case 5 id=f02_a_c5_dmin op=distance input: a=[2.2250738585072014e-308, 0.0] b=[0.0, 0.0]
+case 5 d [length]: ref 2.2250738585072014e-308 ~ 2.225073858507201383090232717332404064219e-308 (exact) | measured 0x0p+0 | abs 2.22507e-308 | rel 1.00000e+0 | ulp 4503599627370496 | tol length<=0, ulp<=0 -> OUTSIDE
+case 6 id=f02_a_c5_denorm op=distance input: a=[5e-324, 0.0] b=[0.0, 0.0]
+case 6 d [length]: ref 5e-324 ~ 4.940656458412465441765687928682213723651e-324 (exact) | measured 0x0p+0 | abs 4.94066e-324 | rel 1.00000e+0 | ulp 1 | tol length<=0, ulp<=0 -> OUTSIDE
+case 7 id=f02_c10_same op=distance input: a=[7.0, -8.0] b=[7.0, -8.0]
+case 7 d [length]: ref 0.0 ~ 0 (exact) | measured 0x0p+0 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=0 -> WITHIN
+case 8 id=f02_c11_envelope op=distance input: a=[100000000.0, 100000000.0] b=[-100000000.0, -100000000.0]
+case 8 d [length]: ref 282842712.47461903 ~ 2.828427124746190097603377448419396157139e+8 (256-bit) | measured 0x1.0dbd6587980a2p+28 | abs 2.11921e-8 | rel 7.49254e-17 | ulp 0 | tol ulp<=1 -> WITHIN
+case 9 id=f02_c11_unit op=distance input: a=[0.0, 0.0] b=[3.0, 4.0]
+case 9 d [length]: ref 5.0 ~ 5.000000000000000000000000000000000000000e+0 (exact) | measured 0x1.4p+2 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=0 -> WITHIN
+case 10 id=f03_c8_pt_to_closest op=distance input: a=[5.0, 10.0] b=[5.0, 0.0]
+case 10 d [length]: ref 10.0 ~ 1.000000000000000000000000000000000000000e+1 (exact)
+case 11 id=f03_c11_pt_to_segb op=distance input: a=[20.0, 4.0] b=[10.0, 0.0]
+case 11 d [length]: ref 10.770329614269007 ~ 1.077032961426900806250142098308065911259e+1 (256-bit)
+case 12 id=f03_pt_c4_to_closest op=distance input: a=[-3.0, -4.0] b=[-3.0, 0.0]
+case 12 d [length]: ref 4.0 ~ 4.000000000000000000000000000000000000000e+0 (exact)
+result: 12 case(s); 6 WITHIN, 3 OUTSIDE, 0 MATCH, 0 MISMATCH
+--- end ---

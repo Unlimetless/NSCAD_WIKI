@@ -1,0 +1,67 @@
+{
+ "cases": [
+  {
+   "op": "distance",
+   "id": "d34",
+   "a": [0, 0],
+   "b": [3, 4],
+   "measured": {"d": "5"},
+   "tol": {"length": "1e-6"}
+  },
+  {
+   "op": "distance",
+   "id": "dshift",
+   "a": [1.5, -2.5],
+   "b": [4.5, 1.5],
+   "measured": {"d": "5"},
+   "tol": {"length": "1e-6"}
+  },
+  {
+   "op": "distance",
+   "id": "dbig",
+   "a": [0, 0],
+   "b": [100000000, 0],
+   "measured": {"d": "100000000"},
+   "tol": {"length": "1e-6"}
+  },
+  {
+   "op": "segment_intersection",
+   "id": "lines_diag",
+   "p1": [0, 0],
+   "p2": [2, 2],
+   "p3": [0, 2],
+   "p4": [2, 0],
+   "measured": {"x": "1", "y": "1"},
+   "tol": {"length": "1e-6"}
+  },
+  {
+   "op": "segment_intersection",
+   "id": "lines_extension",
+   "p1": [0, 0],
+   "p2": [1, 0],
+   "p3": [2, -1],
+   "p4": [2, 1],
+   "measured": {"x": "2", "y": "0"},
+   "tol": {"length": "1e-6"}
+  },
+  {
+   "op": "segment_intersection",
+   "id": "segs_diag",
+   "p1": [0, 0],
+   "p2": [2, 2],
+   "p3": [0, 2],
+   "p4": [2, 0],
+   "measured": {"x": "1", "y": "1"},
+   "tol": {"length": "1e-6"}
+  },
+  {
+   "op": "segment_intersection",
+   "id": "segs_collinear_disjoint",
+   "p1": [0, 0],
+   "p2": [1, 0],
+   "p3": [2, 0],
+   "p4": [3, 0],
+   "tol": {"length": "1e-6"}
+  }
+ ]
+}

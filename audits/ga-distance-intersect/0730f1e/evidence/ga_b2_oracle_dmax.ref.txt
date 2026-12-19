@@ -1,0 +1,28 @@
+# NSCAD reference evidence (AGENTS.md Section 9, EV:REFERENCE)
+tool: scripts/ref_oracle.py
+arithmetic: exact rationals; sqrt and pi to >= 256 bits; mpmath not used
+input: spec ga_b2_oracle_dmax.ref.json sha256=774403b47940b290c1578f60c927c858d31e4f0be683b876c1ee2b9934e70d69
+tolerances: length in kernel coordinate units, area in units^2, angle in rad, ratio unitless
+run: reference
+case 1 id=f05_p1_opp_dmax op=segment_intersection input: p1=[-1.7976931348623157e+308, 0.0] p2=[1.7976931348623157e+308, 0.0] p3=[0.0, -1.0] p4=[0.0, 1.0]
+case 1 class ref intersect
+case 1 x [length]: ref 0.0 ~ 0 (exact)
+case 1 y [length]: ref 0.0 ~ 0 (exact)
+case 1 t [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 1 u [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 2 id=f05_p3_dmax_cross op=segment_intersection input: p1=[0.0, -1.0] p2=[0.0, 1.0] p3=[1.7976931348623157e+308, 0.0] p4=[-1.0, 0.0]
+case 2 class ref intersect
+case 2 x [length]: ref 0.0 ~ 0 (exact)
+case 2 y [length]: ref 0.0 ~ 0 (exact)
+case 2 t [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 2 u [ratio]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (exact)
+case 3 id=f05_p4_dmax_cross op=segment_intersection input: p1=[0.0, -1.0] p2=[0.0, 1.0] p3=[-1.0, 0.0] p4=[1.7976931348623157e+308, 0.0]
+case 3 class ref intersect
+case 3 x [length]: ref 0.0 ~ 0 (exact)
+case 3 y [length]: ref 0.0 ~ 0 (exact)
+case 3 t [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 3 u [ratio]: ref 5.562684646268003e-309 ~ 5.562684646268004075307639094889258946641e-309 (exact)
+case 4 id=f04_pt_c5_tiny op=distance input: a=[2.2250738585072014e-308, 2.2250738585072014e-308] b=[2.2250738585072014e-308, 0.0]
+case 4 d [length]: ref 2.2250738585072014e-308 ~ 2.225073858507201383090232717332404064219e-308 (exact) | measured 0x0p+0 | abs 2.22507e-308 | rel 1.00000e+0 | ulp 4503599627370496 | tol length<=0, ulp<=0 -> OUTSIDE
+result: 4 case(s); 0 WITHIN, 1 OUTSIDE, 0 MATCH, 0 MISMATCH
+--- end ---

@@ -1,0 +1,39 @@
+{
+  "cases": [
+    {
+      "op": "segment_intersection",
+      "id": "f05_p1_opp_dmax",
+      "p1": ["-0x1.fffffffffffffp+1023", 0.0],
+      "p2": ["0x1.fffffffffffffp+1023", 0.0],
+      "p3": [0.0, -1.0],
+      "p4": [0.0, 1.0],
+      "tol": {"length": "0", "ulp": 0}
+    },
+    {
+      "op": "segment_intersection",
+      "id": "f05_p3_dmax_cross",
+      "p1": [0.0, -1.0],
+      "p2": [0.0, 1.0],
+      "p3": ["0x1.fffffffffffffp+1023", 0.0],
+      "p4": [-1.0, 0.0],
+      "tol": {"length": "0", "ulp": 0}
+    },
+    {
+      "op": "segment_intersection",
+      "id": "f05_p4_dmax_cross",
+      "p1": [0.0, -1.0],
+      "p2": [0.0, 1.0],
+      "p3": [-1.0, 0.0],
+      "p4": ["0x1.fffffffffffffp+1023", 0.0],
+      "tol": {"length": "0", "ulp": 0}
+    },
+    {
+      "op": "distance",
+      "id": "f04_pt_c5_tiny",
+      "a": ["0x1p-1022", "0x1p-1022"],
+      "b": ["0x1p-1022", 0.0],
+      "measured": {"d": "0x0p+0"},
+      "tol": {"length": "0", "ulp": 0}
+    }
+  ]
+}

@@ -1,0 +1,2 @@
+compare: ga_di_copy-O0.txt vs ga_di_copy-O2.txt (header excluded)
+result: IDENTICAL

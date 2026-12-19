@@ -1,0 +1,23 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 0730f1edb77cc13ee421e13155bc304918eae9c5
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O2
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/build-O2/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/src/nscad/include -I/tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/build-O2/include -I/tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/src/nscad/src -O2 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver ga_di_copy2.cpp sha256=5a4e6f870e3edf81d5866b79013d70e143bb272505d9c6c0370686c8a34258b6
+run: probe-ga_di_copy2-O2
+status: EXIT 0
+--- stdout ---
+snap_ix_control snapped=1 lines=1 pt_x=0x1p+0 pt_y=0x0p+0 hit_x=0x1p+0 hit_y=0x0p+0
+snap_ix_long_0p5m snapped=0 lines=1 pt_x=0x0p+0 pt_y=0x0p+0 hit_x=0x1.e848100000001p+19 hit_y=0x0p+0
+snap_ix_long_0p5um snapped=1 lines=1 pt_x=0x1.e8480000010c7p+19 pt_y=0x0p+0 hit_x=0x1.e8480000010c7p+19 hit_y=0x0p+0
+snap_ix_dmax snapped=0 lines=0 err=0 pt_x=0x0p+0 pt_y=0x0p+0
+chord_dmin_off err=0 n=3
+chord_tiny_eps0 err=0 n=3
+trim_1m_0p5um ids=1 2 trim=0 err=51
+trim_maxc ids=1 2 trim=1 err=0 end_x=0x0p+0 end_y=0x0p+0
+lines_maxc ok=1 hit_x=0x0p+0 hit_y=0x0p+0
+--- stderr ---
+--- end ---

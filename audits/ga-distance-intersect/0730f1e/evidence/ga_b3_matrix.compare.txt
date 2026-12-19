@@ -1,0 +1,2 @@
+compare: ga_b3_matrix-O0.txt vs ga_b3_matrix-O2.txt (header excluded)
+result: IDENTICAL

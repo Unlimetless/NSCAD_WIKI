@@ -1,0 +1,17 @@
+{
+  "pass": "caller-impact",
+  "wave": 2,
+  "unit": "ga-distance-intersect",
+  "batched": false,
+  "skip_if_empty": true,
+  "empty": false,
+  "inputs": [
+    "nscad::kernel::bulge_kind",
+    "nscad::kernel::clip_line_to_box",
+    "nscad::kernel::arc_segment_bounds",
+    "nscad::kernel::intersect_line_circle",
+    "nscad::kernel::intersect_circle_circle",
+    "nscad::kernel::offset_polygon_variable",
+    "nscad::kernel::bulge_arc"
+  ]
+}

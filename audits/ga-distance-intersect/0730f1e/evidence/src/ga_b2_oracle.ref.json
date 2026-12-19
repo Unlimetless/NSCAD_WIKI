@@ -1,0 +1,159 @@
+{
+  "cases": [
+    {
+      "op": "distance",
+      "id": "f04_pt_c4_neg",
+      "a": [-3.0, -4.0],
+      "b": [-3.0, 0.0],
+      "measured": {"d": "0x1p+2"},
+      "tol": {"length": "0", "ulp": 0}
+    },
+    {
+      "op": "distance",
+      "id": "f04_pt_c5_maxc",
+      "a": [0.0, 100000000.0],
+      "b": [0.0, 0.0],
+      "measured": {"d": "0x1.7d784p+26"},
+      "tol": {"length": "0", "ulp": 0}
+    },
+    {
+      "op": "distance",
+      "id": "f04_pt_c5_dmax",
+      "a": ["0x1.fffffffffffffp+1023", 0.0],
+      "b": [1.0, 0.0],
+      "measured": {"d": "+inf"},
+      "tol": {"length": "0", "ulp": 0}
+    },
+    {
+      "op": "distance",
+      "id": "f04_pt_c5_dmin",
+      "a": ["0x1p-1022", "0x1p-1022"],
+      "b": ["0x1p-1022", 0.0],
+      "measured": {"d": "0x0p+0"},
+      "tol": {"length": "0", "ulp": 0}
+    },
+    {
+      "op": "distance",
+      "id": "f04_seg_a_c4_neg",
+      "a": [0.0, 5.0],
+      "b": [0.0, 0.0],
+      "measured": {"d": "0x1.4p+2"},
+      "tol": {"length": "0", "ulp": 0}
+    },
+    {
+      "op": "distance",
+      "id": "f04_seg_b_c4_neg",
+      "a": [0.0, 5.0],
+      "b": [-1.0, 0.0],
+      "measured": {"d": "0x1.465655f122ff6p+2"},
+      "tol": {"ulp": 1}
+    },
+    {
+      "op": "distance",
+      "id": "f04_c8_unit",
+      "a": [5.0, 10.0],
+      "b": [5.0, 0.0],
+      "measured": {"d": "0x1.4p+3"},
+      "tol": {"length": "0", "ulp": 0}
+    },
+    {
+      "op": "distance",
+      "id": "f04_c10_zero_len",
+      "a": [9.0, 9.0],
+      "b": [2.0, 3.0],
+      "measured": {"d": "0x1.2706821902e9ap+3"},
+      "tol": {"ulp": 1}
+    },
+    {
+      "op": "distance",
+      "id": "f04_c11_beyond_b",
+      "a": [20.0, 4.0],
+      "b": [10.0, 0.0],
+      "measured": {"d": "0x1.58a68a4a8d9f3p+3"},
+      "tol": {"ulp": 1}
+    },
+    {
+      "op": "distance",
+      "id": "f04_c11_beyond_a",
+      "a": [-5.0, 4.0],
+      "b": [0.0, 0.0],
+      "measured": {"d": "0x1.99ccc999fffp+2"},
+      "tol": {"ulp": 1}
+    },
+    {
+      "op": "distance",
+      "id": "f04_c11_envelope",
+      "a": [0.0, 1.0],
+      "b": [0.0, 0.0],
+      "measured": {"d": "0x1p+0"},
+      "tol": {"length": "0", "ulp": 0}
+    },
+    {
+      "op": "distance",
+      "id": "f04_seg_a_c2_silent",
+      "a": [5.0, 10.0],
+      "b": [10.0, 0.0],
+      "measured": {"d": "0x1.65c55827df1d2p+3"},
+      "tol": {"ulp": 1}
+    },
+    {
+      "op": "segment_intersection",
+      "id": "f05_unit_cross",
+      "p1": [0.0, 0.0],
+      "p2": [2.0, 2.0],
+      "p3": [0.0, 2.0],
+      "p4": [2.0, 0.0],
+      "measured": {"x": "0x1p+0", "y": "0x1p+0"},
+      "tol": {"length": "0", "ulp": 0}
+    },
+    {
+      "op": "segment_intersection",
+      "id": "f05_neg_cross",
+      "p1": [-2.0, -2.0],
+      "p2": [2.0, 2.0],
+      "p3": [-2.0, 2.0],
+      "p4": [2.0, -2.0],
+      "measured": {"x": "0x0p+0", "y": "0x0p+0"},
+      "tol": {"length": "0", "ulp": 0}
+    },
+    {
+      "op": "segment_intersection",
+      "id": "f05_envelope_cross",
+      "p1": [-100000000.0, 0.0],
+      "p2": [100000000.0, 0.0],
+      "p3": [0.0, -100000000.0],
+      "p4": [0.0, 100000000.0],
+      "measured": {"x": "0x0p+0", "y": "0x0p+0"},
+      "tol": {"length": "0", "ulp": 0}
+    },
+    {
+      "op": "segment_intersection",
+      "id": "f05_c11_outside",
+      "p1": [0.0, 0.0],
+      "p2": [2.0, 2.0],
+      "p3": [0.0, 10.0],
+      "p4": [2.0, 8.0],
+      "measured": {"x": "0x1.4p+2", "y": "0x1.4p+2"},
+      "tol": {"length": "0", "ulp": 0}
+    },
+    {
+      "op": "segment_intersection",
+      "id": "f05_c9_neg",
+      "p1": [0.0, 0.0],
+      "p2": [-2.0, -2.0],
+      "p3": [0.0, -2.0],
+      "p4": [-2.0, 0.0],
+      "measured": {"x": "-0x1p+0", "y": "-0x1p+0"},
+      "tol": {"length": "0", "ulp": 0}
+    },
+    {
+      "op": "segment_intersection",
+      "id": "f05_p2_dmax_cross",
+      "p1": [-1.0, 0.0],
+      "p2": ["0x1.fffffffffffffp+1023", 0.0],
+      "p3": [0.0, -1.0],
+      "p4": [0.0, 1.0],
+      "tol": {"length": "0", "ulp": 0}
+    }
+  ]
+}
