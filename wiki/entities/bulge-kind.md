@@ -1,13 +1,13 @@
 ---
 type: entity
 title: "Entity: BulgeKind"
-description: "nscad::kernel::BulgeKind (enum): referenced by 2 core modules, cross-module C++ type (nscad/include/nscad/geometry.hpp:415)."
+description: "nscad::kernel::BulgeKind (enum): referenced by 2 core modules, cross-module C++ type (nscad/include/nscad/geometry.hpp:423)."
 resource: "nscad/include/nscad/geometry.hpp"
 tags: [entity, geometry, bulge-kind, core-type]
 authored_by: "build_index.py"
-created: "2026-12-13"
-updated: "2026-12-13"
-source_commit: "0730f1e"
+created: "2026-12-20"
+updated: "2026-12-20"
+source_commit: "335f131"
 human_approved: false
 ---
 
@@ -18,11 +18,11 @@ Parent: [Main Index](../../index.md) | Source Module: [mod-geometry](../sources/
 
 ## Summary
 
-`nscad::kernel::BulgeKind` (`enum`) is a C++ entity defined at `nscad/include/nscad/geometry.hpp:415` and referenced by `2` core modules.
+`nscad::kernel::BulgeKind` (`enum`) is a C++ entity defined at `nscad/include/nscad/geometry.hpp:423` and referenced by `2` core modules.
 
 ## Main Claims
 
-- `nscad::kernel::BulgeKind` (`enum`) type is defined at `nscad/include/nscad/geometry.hpp:415` and is referenced by `2` core modules.
+- `nscad::kernel::BulgeKind` (`enum`) type is defined at `nscad/include/nscad/geometry.hpp:423` and is referenced by `2` core modules.
 - The defining header `nscad/include/nscad/geometry.hpp:1` is `#include`d by `56` core files in total.
 
 ## Used By Modules

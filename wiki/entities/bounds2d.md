@@ -1,13 +1,13 @@
 ---
 type: entity
 title: "Entity: Bounds2D"
-description: "nscad::kernel::Bounds2D (struct): referenced by 7 core modules, cross-module C++ type (nscad/include/nscad/geometry.hpp:366)."
+description: "nscad::kernel::Bounds2D (struct): referenced by 7 core modules, cross-module C++ type (nscad/include/nscad/geometry.hpp:374)."
 resource: "nscad/include/nscad/geometry.hpp"
 tags: [entity, geometry, bounds2d, core-type]
 authored_by: "build_index.py"
-created: "2026-12-13"
-updated: "2026-12-13"
-source_commit: "0730f1e"
+created: "2026-12-20"
+updated: "2026-12-20"
+source_commit: "335f131"
 human_approved: false
 ---
 
@@ -18,19 +18,19 @@ Parent: [Main Index](../../index.md) | Source Module: [mod-geometry](../sources/
 
 ## Summary
 
-`nscad::kernel::Bounds2D` (`struct`) is a C++ entity defined at `nscad/include/nscad/geometry.hpp:366` and referenced by `7` core modules.
+`nscad::kernel::Bounds2D` (`struct`) is a C++ entity defined at `nscad/include/nscad/geometry.hpp:374` and referenced by `7` core modules.
 
 ## Main Claims
 
-- `nscad::kernel::Bounds2D` (`struct`) type is defined at `nscad/include/nscad/geometry.hpp:366` and is referenced by `7` core modules.
+- `nscad::kernel::Bounds2D` (`struct`) type is defined at `nscad/include/nscad/geometry.hpp:374` and is referenced by `7` core modules.
 - The defining header `nscad/include/nscad/geometry.hpp:1` is `#include`d by `56` core files in total.
-- `nscad::kernel::Bounds2D::Bounds2D` method (`nscad/include/nscad/geometry.hpp:371`) has `0` direct callers and `0` direct AST tests.
-- `nscad::kernel::Bounds2D::is_empty` method (`nscad/include/nscad/geometry.hpp:375`) has `4` direct callers and `18` direct AST tests.
-- `nscad::kernel::Bounds2D::width` method (`nscad/include/nscad/geometry.hpp:376`) has `0` direct callers and `5` direct AST tests.
-- `nscad::kernel::Bounds2D::height` method (`nscad/include/nscad/geometry.hpp:377`) has `0` direct callers and `5` direct AST tests.
-- `nscad::kernel::Bounds2D::area` method (`nscad/include/nscad/geometry.hpp:378`) has `0` direct callers and `1` direct AST tests.
-- `nscad::kernel::Bounds2D::center` method (`nscad/include/nscad/geometry.hpp:381`) has `0` direct callers and `1` direct AST tests.
-- `nscad::kernel::Bounds2D::reset` method (`nscad/include/nscad/geometry.hpp:385`) has `3` direct callers and `0` direct AST tests.
+- `nscad::kernel::Bounds2D::Bounds2D` method (`nscad/include/nscad/geometry.hpp:379`) has `0` direct callers and `0` direct AST tests.
+- `nscad::kernel::Bounds2D::is_empty` method (`nscad/include/nscad/geometry.hpp:383`) has `4` direct callers and `18` direct AST tests.
+- `nscad::kernel::Bounds2D::width` method (`nscad/include/nscad/geometry.hpp:384`) has `0` direct callers and `5` direct AST tests.
+- `nscad::kernel::Bounds2D::height` method (`nscad/include/nscad/geometry.hpp:385`) has `0` direct callers and `5` direct AST tests.
+- `nscad::kernel::Bounds2D::area` method (`nscad/include/nscad/geometry.hpp:386`) has `0` direct callers and `1` direct AST tests.
+- `nscad::kernel::Bounds2D::center` method (`nscad/include/nscad/geometry.hpp:389`) has `0` direct callers and `1` direct AST tests.
+- `nscad::kernel::Bounds2D::reset` method (`nscad/include/nscad/geometry.hpp:393`) has `3` direct callers and `0` direct AST tests.
 
 ## Used By Modules
 

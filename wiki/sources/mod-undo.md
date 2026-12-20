@@ -5,9 +5,9 @@ description: "Inverse-delta transaction journal and bounded undo stack (`UndoSta
 resource: "nscad/include/nscad/transaction.hpp"
 tags: [module, undo, nscad]
 authored_by: "build_index.py"
-created: "2026-12-13"
-updated: "2026-12-13"
-source_commit: "0730f1e"
+created: "2026-12-20"
+updated: "2026-12-20"
+source_commit: "335f131"
 human_approved: false
 ---
 

@@ -5,9 +5,9 @@ description: "Linetype, text style and dimension style symbol tables. (2 files, 
 resource: "nscad/include/nscad/styles.hpp"
 tags: [module, tables, nscad]
 authored_by: "build_index.py"
-created: "2026-12-13"
-updated: "2026-12-13"
-source_commit: "0730f1e"
+created: "2026-12-20"
+updated: "2026-12-20"
+source_commit: "335f131"
 human_approved: false
 ---
 

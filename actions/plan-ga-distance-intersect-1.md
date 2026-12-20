@@ -7,7 +7,7 @@
 - **Backlog:** [backlog.md](backlog.md) rows `ACT-GEOMETRY-019` (`:105`) through `ACT-GEOMETRY-023` (`:109`) and `ACT-GEOMETRY-031` (`:117`).
 - **Module Card:** [mod-geometry.md](../wiki/sources/mod-geometry.md)
 - **Index:** `python3 scripts/query_index.py` on `wiki/_generated/codebase_index.json` at `source_commit 0730f1e`. Static AST is a lower bound. Unqualified names also match other overloads; each section names the overload in scope.
-- **Plan Status:** `APPROVED` (approved by Ibrahim at the plan gate; nothing modified in `nscad/` yet)
+- **Plan Status:** `COMPLETED (335f131)` (applied to local twin `NSCAD_WIKI/nscad/` by owner push, verified via `ctest` 10/10 + `kernel_tests` 1755/1755 + `build_index.py` + `lint_wiki.py --strict`)
 - **Revision:** `plan-v2.md` addresses every Required Fix of `plan-review-v1.md`. `plan-v1.md` is unchanged.
 
 Owner decisions applied from [backlog.md](backlog.md): keep unscaled `std::sqrt(dx*dx + dy*dy)` in `Geometry::distance`, `Point2D::distance_to`, and `Point2D::length` inside `[-MAX_COORDINATE, MAX_COORDINATE]` (`ACT-GEOMETRY-019`); keep unscaled dot-product projection in `closest_point_on_segment` without a `DBL_MIN` scaled fallback (`ACT-GEOMETRY-021`); keep unscaled composition `distance(pt, closest_point_on_segment(...))` with the finite-input gates from `ACT-GEOMETRY-020`/`022` (`ACT-GEOMETRY-023`).

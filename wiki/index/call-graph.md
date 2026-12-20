@@ -5,9 +5,9 @@ description: "Clang AST based call graph summary and function change blast radiu
 resource: "nscad/src/"
 tags: [index, call-graph, ast, blast-radius]
 authored_by: "build_index.py"
-created: "2026-12-13"
-updated: "2026-12-13"
-source_commit: "0730f1e"
+created: "2026-12-20"
+updated: "2026-12-20"
+source_commit: "335f131"
 human_approved: false
 ---
 
@@ -26,7 +26,7 @@ Parent: [Main Index](../../index.md) | Symbol Index: [symbol-index.md](symbol-in
 | `nscad::kernel::Point2D::length_sq` | [geometry](../sources/mod-geometry.md) | `nscad/include/nscad/geometry.hpp:318` | 19 | 176 | 188 | no |
 | `nscad::kernel::Point2D::operator*` | [geometry](../sources/mod-geometry.md) | `nscad/include/nscad/geometry.hpp:300` | 45 | 163 | 181 | no |
 | `nscad::kernel::Point2D::operator+` | [geometry](../sources/mod-geometry.md) | `nscad/include/nscad/geometry.hpp:297` | 45 | 157 | 182 | no |
-| `nscad::kernel::Point2D::length` | [geometry](../sources/mod-geometry.md) | `nscad/include/nscad/geometry.hpp:319` | 42 | 155 | 187 | no |
+| `nscad::kernel::Point2D::length` | [geometry](../sources/mod-geometry.md) | `nscad/include/nscad/geometry.hpp:326` | 42 | 155 | 187 | no |
 | `nscad::kernel::Point2D::cross` | [geometry](../sources/mod-geometry.md) | `nscad/include/nscad/geometry.hpp:317` | 21 | 143 | 186 | no |
 | `nscad::kernel::CadEntity::type` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:210` | 53 | 138 | 155 | no |
 | `nscad::kernel::detail::to_ascii_upper` | [internal](../sources/mod-internal.md) | `nscad/src/internal/ascii_utils.hpp:21` | 3 | 119 | 149 | no |
@@ -41,7 +41,7 @@ Parent: [Main Index](../../index.md) | Symbol Index: [symbol-index.md](symbol-in
 | `nscad::kernel::CadEntity::one` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:486` | 2 | 94 | 149 | no |
 | `nscad::kernel::CadEntity::is_closed` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:267` | 11 | 92 | 149 | no |
 | `nscad::kernel::CadEntity::one` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:486` | 2 | 92 | 149 | no |
-| `nscad::kernel::Geometry::normalize_angle` | [geometry](../sources/mod-geometry.md) | `nscad/include/nscad/geometry.hpp:453` | 15 | 91 | 153 | no |
+| `nscad::kernel::Geometry::normalize_angle` | [geometry](../sources/mod-geometry.md) | `nscad/include/nscad/geometry.hpp:485` | 15 | 91 | 153 | no |
 | `nscad::kernel::CadEntity::end_pt` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:265` | 18 | 90 | 149 | no |
 | `nscad::kernel::CadEntity::start_pt` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:263` | 18 | 90 | 149 | no |
 | `nscad::kernel::CadEntity::center_pt` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:288` | 16 | 90 | 149 | no |

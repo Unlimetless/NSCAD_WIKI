@@ -5,9 +5,9 @@ description: "Closed-form 2D geometric constraint solver. (2 files, 681 LOC)."
 resource: "nscad/include/nscad/constraint.hpp"
 tags: [module, constraint, nscad]
 authored_by: "build_index.py"
-created: "2026-12-13"
-updated: "2026-12-13"
-source_commit: "0730f1e"
+created: "2026-12-20"
+updated: "2026-12-20"
+source_commit: "335f131"
 human_approved: false
 ---
 

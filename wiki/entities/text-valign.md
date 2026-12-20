@@ -5,9 +5,9 @@ description: "nscad::kernel::TextVAlign (enum): referenced by 6 core modules, cr
 resource: "nscad/include/nscad/geometry.hpp"
 tags: [entity, geometry, text-valign, core-type]
 authored_by: "build_index.py"
-created: "2026-12-13"
-updated: "2026-12-13"
-source_commit: "0730f1e"
+created: "2026-12-20"
+updated: "2026-12-20"
+source_commit: "335f131"
 human_approved: false
 ---
 

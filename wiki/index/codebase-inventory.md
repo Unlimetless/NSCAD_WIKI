@@ -5,15 +5,15 @@ description: "nscad/ file inventory, line counts, SHA-256 digests and compile st
 resource: "nscad/"
 tags: [index, inventory, nscad]
 authored_by: "build_index.py"
-created: "2026-12-13"
-updated: "2026-12-13"
-source_commit: "0730f1e"
+created: "2026-12-20"
+updated: "2026-12-20"
+source_commit: "335f131"
 human_approved: false
 ---
 
 # Codebase Inventory (`nscad/`)
 
-Parent: [Main Index](../../index.md) | Overview: [overview.md](../../overview.md) | Commit: `0730f1e` (`2026-12-13`)
+Parent: [Main Index](../../index.md) | Overview: [overview.md](../../overview.md) | Commit: `335f131` (`2026-12-20`)
 
 ## Summary Metrics
 
@@ -24,8 +24,8 @@ Parent: [Main Index](../../index.md) | Overview: [overview.md](../../overview.md
 | `src/` (Implementation) | 74 |
 | `tests/` | 232 |
 | `tools/` | 18 |
-| Core Line Count (`include` + `src`) | 28581 |
-| Test Line Count (`tests/`) | 53048 |
+| Core Line Count (`include` + `src`) | 28621 |
+| Test Line Count (`tests/`) | 53137 |
 | Compiled `.cpp` (`compiled`) | 271 |
 | Build-disabled `.cpp` (`disabled_by_option`) | 1 |
 | Uncompiled `.cpp` (`uncompiled`) | 8 |
@@ -41,7 +41,7 @@ Parent: [Main Index](../../index.md) | Overview: [overview.md](../../overview.md
 | `dimension` | [mod-dimension](../sources/mod-dimension.md) | 1 | 1 | 1189 | Aligned, radius, diameter, angular and ordinate dimension geometry. |
 | `edit` | [mod-edit](../sources/mod-edit.md) | 1 | 4 | 2259 | `Line`/`Polyline`/`Arc`/`Circle` on Trim, Extend, Offset, Fillet, Chamfer and Grip. |
 | `format` | [mod-format](../sources/mod-format.md) | 1 | 3 | 2112 | Streaming `.nscad` JSON save/load and schema validation. |
-| `geometry` | [mod-geometry](../sources/mod-geometry.md) | 2 | 5 | 2143 | `Point2D`, `Bounds2D`, analytic geometry helpers, `KernelError` and `Transform2D`. |
+| `geometry` | [mod-geometry](../sources/mod-geometry.md) | 2 | 5 | 2183 | `Point2D`, `Bounds2D`, analytic geometry helpers, `KernelError` and `Transform2D`. |
 | `hatch` | [mod-hatch](../sources/mod-hatch.md) | 1 | 2 | 719 | Hatch boundary loops and scanline fill generation. |
 | `internal` | [mod-internal](../sources/mod-internal.md) | 0 | 24 | 3263 | Shewchuk `exact_orient`/`exact_crossing`, scaled tolerances, `angle_reduce` and internal helpers. |
 | `math` | [mod-math](../sources/mod-math.md) | 1 | 7 | 1188 | Platform-independent, `<= 1 ULP` deterministic trigonometry and `hypot` engine. |
@@ -77,7 +77,7 @@ Parent: [Main Index](../../index.md) | Overview: [overview.md](../../overview.md
 | [database](../sources/mod-database.md) | `nscad/include/nscad/database.hpp` | `n/a` | 960 | `f5aa2f85d92d37351f73e3d3b8b6ff7c73872d4c2a19ecb7761f1ae80fc8c617` |
 | [dimension](../sources/mod-dimension.md) | `nscad/include/nscad/dimensions.hpp` | `n/a` | 214 | `094e49d5cbb15626359a8262e9ed6daca0ea5be2b14a4006a472b638bde47cb5` |
 | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp` | `n/a` | 563 | `b409b7c98d9d2e80f91b26227820beb35afd3ac1cc4960903a2be3fa22687ccc` |
-| [geometry](../sources/mod-geometry.md) | `nscad/include/nscad/geometry.hpp` | `n/a` | 593 | `e6f1870930c572aff2a0d85b35790205a8dadb786e4ebb0b8c9f48bdb7e05a8b` |
+| [geometry](../sources/mod-geometry.md) | `nscad/include/nscad/geometry.hpp` | `n/a` | 625 | `2e6c2eac2519206cdd3d98f7fdf490ccff53f7e5161791fe8e699fa9256b6bee` |
 | [edit](../sources/mod-edit.md) | `nscad/include/nscad/grip.hpp` | `n/a` | 83 | `3ac8f4e22b62668907b90d7583003d4a05b9a47bc05004e8303c2b5244d62284` |
 | [hatch](../sources/mod-hatch.md) | `nscad/include/nscad/hatch.hpp` | `n/a` | 164 | `b626fc0497fb34fd3c77b7512fdc3dd69ea021f252a95056d9caac4c25ab07f6` |
 | [text](../sources/mod-text.md) | `nscad/include/nscad/leader.hpp` | `n/a` | 22 | `5ff9686bc818e0c691dc103f5cad13cbc1d096887d244feec459bf7f8c92736a` |
@@ -121,7 +121,7 @@ Parent: [Main Index](../../index.md) | Overview: [overview.md](../../overview.md
 | [format](../sources/mod-format.md) | `nscad/src/format/PersistenceEntity.cpp` | `compiled` | 617 | `27294f23739a6a5adb5c67985506d5994fbddb292b5bf891f75f03f7cd5bb766` |
 | [geometry](../sources/mod-geometry.md) | `nscad/src/geometry/Bounds.cpp` | `compiled` | 92 | `7e76c8d2b749e816222648e6e3d46b1a4512b332ca4ddb420574a400d7631fc5` |
 | [geometry](../sources/mod-geometry.md) | `nscad/src/geometry/Entity.cpp` | `compiled` | 310 | `7c12509a737d774e168ae4a2540bd1f08156c2fa7be8e99db6176e00cc500295` |
-| [geometry](../sources/mod-geometry.md) | `nscad/src/geometry/Geometry.cpp` | `compiled` | 686 | `31bf7ee2f0223d6516123c2c31a9009afea28945ea6c4d78b73853903bbfb6a0` |
+| [geometry](../sources/mod-geometry.md) | `nscad/src/geometry/Geometry.cpp` | `compiled` | 694 | `c5fffdc713907811a6c4f3f664c7aeda120cfa99676c18b07e06cd841de9aad5` |
 | [geometry](../sources/mod-geometry.md) | `nscad/src/geometry/Point.cpp` | `compiled` | 45 | `fc23a2bd8c667eb4f5cef745476790f8bbd91b2613c16870d3a72d9813ebc83b` |
 | [geometry](../sources/mod-geometry.md) | `nscad/src/geometry/Transform2D.cpp` | `compiled` | 228 | `7be1b6718c42bbae859871a2ca5f823753d978daf9c72048e9218939f97858aa` |
 | [hatch](../sources/mod-hatch.md) | `nscad/src/hatch/HatchEngine.cpp` | `compiled` | 411 | `b529a2e3e3dd46de5b353ca04061f106de872f4db75e47f8aad4840dbe8a1894` |
