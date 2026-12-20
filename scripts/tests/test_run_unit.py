@@ -132,7 +132,34 @@ sys.exit(0)
         self.assertIsNone(run_unit.detect_quota_error("nscad-dogrulayici", "NON_RETRYABLE_QUOTA_EXCEEDED"))
         self.assertIsNotNone(run_unit.detect_quota_error("nscad-plan-inceleyici", "NON_RETRYABLE_QUOTA_EXCEEDED"))
         self.assertIsNotNone(run_unit.detect_quota_error("nscad-karsilastirici", "Quota exhausted for model"))
+        self.assertIsNotNone(
+            run_unit.detect_quota_error(
+                "nscad-plan-inceleyici", "You've reached your Google AI Pro quota limit."
+            )
+        )
+        self.assertIsNotNone(
+            run_unit.detect_quota_error(
+                "nscad-plan-inceleyici", "Quota limit reached  (Google AI Pro)"
+            )
+        )
         self.assertIsNone(run_unit.detect_quota_error("nscad-uygulayici", "42212 NON_RETRYABLE_QUOTA_EXCEEDED"))
+
+    def test_fallback_worker_name_caps_at_32_chars(self):
+        self.assertEqual(run_unit.fallback_worker_name("inc-demo-b1"), "inc-demo-b1-fb")
+        got = run_unit.fallback_worker_name("inc-ga-distance-intersect-b1-r2")
+        self.assertLessEqual(len(got), 32)
+        self.assertTrue(got.endswith("-fb"))
+        self.assertFalse(got.endswith("--fb"))
+
+    def test_launch_fallback_passes_double_dash_before_command(self):
+        client = run_unit.HerdrClient(str(self.mock_hc), self.repo)
+        info = client.launch_fallback("w-fb", "nscad-dogrulayici", "task")
+        self.assertEqual(info["name"], "w-fb")
+        runs = [c for c in self.hc_calls() if c and c[0] == "run"]
+        self.assertEqual(len(runs), 1, runs)
+        cmd = runs[0]
+        idx = cmd.index("--")
+        self.assertEqual(cmd[idx + 1], run_unit.GROK_BIN)
 
     def test_archive_plan_to_checkpoint1_uses_worker_and_never_edits_repo(self):
         # Mock archive_audit.py and gate_phase.py in temp repo
@@ -568,6 +595,96 @@ sys.exit(0)
         self.assertEqual(len(runs), 1, runs)
         self.assertIn("inc-demo-b1", runs[0])
         self.assertEqual(orch.state.batch_dict(1)["approved_plan"], "plan-v1.md")
+
+    def test_p3_plan_reuses_verified_revise_round1_and_runs_round2(self):
+        write_executable(
+            self.repo / "scripts" / "plan_batches.py",
+            "#!/usr/bin/env python3\n"
+            "import sys\n"
+            "if '--next' in sys.argv:\n"
+            "    print('Next batch: ACT-DEMO-001')\n"
+            "    print('Remaining APPROVED: 1')\n"
+            "else:\n"
+            "    print('Batch 1: ACT-DEMO-001')\n",
+        )
+        write_executable(
+            self.repo / "scripts" / "unit_backlog.py",
+            "#!/usr/bin/env python3\nprint('Next free ACT id for card mod-demo: ACT-DEMO-002')\n",
+        )
+        write_executable(
+            self.repo / "scripts" / "evidence_check.py",
+            "#!/usr/bin/env python3\nimport sys\nprint('Problems: 0')\nsys.exit(0)\n",
+        )
+        plan_dir = self.tmp / "plan-demo-round2"
+        plan_dir.mkdir()
+        p1 = plan_dir / "plan-v1.md"
+        r1 = plan_dir / "plan-review-v1.md"
+        p1_raw = b"# plan v1\n"
+        p1.write_bytes(p1_raw)
+        p1_sha = hashlib.sha256(p1_raw).hexdigest()
+        r1.write_text(
+            f"VERDICT: REVISE\nPLAN-FILE: plan-v1.md\nPLAN-SHA256: {p1_sha}\n",
+            encoding="utf-8",
+        )
+
+        p2 = plan_dir / "plan-v2.md"
+        r2 = plan_dir / "plan-review-v2.md"
+        p2_raw = b"# plan v2\n"
+        p2_sha = hashlib.sha256(p2_raw).hexdigest()
+
+        r2_hc = self.tmp / "round2_hc"
+        write_executable(
+            r2_hc,
+            f"""#!/usr/bin/env python3
+import json, sys
+from pathlib import Path
+log = Path({str(self.log_file)!r})
+args = sys.argv[1:]
+with log.open("a", encoding="utf-8") as f:
+    f.write(json.dumps(args) + "\\n")
+if args and args[0] == "run":
+    if "pln-demo-b1-r2" in args:
+        Path({str(p2)!r}).write_bytes({p2_raw!r})
+    elif "inc-demo-b1-r2" in args:
+        Path({str(r2)!r}).write_text(
+            "VERDICT: PASS\\nPLAN-FILE: plan-v2.md\\nPLAN-SHA256: {p2_sha}\\n",
+            encoding="utf-8",
+        )
+    print("ok")
+elif args and args[0] == "get":
+    print(json.dumps({{"state": "live", "status": {{"app": "grok", "state": "idle"}}, "first_message": {{"sent": True}}}}))
+elif args and args[0] == "wait":
+    print("done")
+elif args and args[0] in ("read", "kill", "rm"):
+    print("ok")
+sys.exit(0)
+""",
+        )
+
+        args = argparse.Namespace(
+            unit="demo",
+            batch=1,
+            root=str(self.repo),
+            hc_bin=str(r2_hc),
+            herdr_app_bin="/nonexistent/herdr-app",
+            space=None,
+            hidden=True,
+            launch_tab=False,
+            state_dir=str(self.state_dir),
+            dry_run=False,
+            approve_gate1=False,
+            decisions_file=None,
+            ctest=None,
+            kernel_tests=None,
+        )
+        orch = run_unit.Orchestrator(args)
+        orch.plan_dir = plan_dir
+        orch.step_p3_plan()
+        runs = [c for c in self.hc_calls() if c and c[0] == "run"]
+        self.assertEqual(len(runs), 2, runs)
+        self.assertIn("pln-demo-b1-r2", runs[0])
+        self.assertIn("inc-demo-b1-r2", runs[1])
+        self.assertEqual(orch.state.batch_dict(1)["approved_plan"], "plan-v2.md")
 
     def test_new_and_modified_scripts_are_pure_ascii(self):
         targets = (

@@ -147,11 +147,24 @@ def detect_quota_error(template: str, screen_text: str) -> str | None:
             return "42212"
         return None
     if spec["kind"] == "agy":
-        for pat in ("NON_RETRYABLE_QUOTA_EXCEEDED", "quota exceeded", "Quota exhausted"):
+        for pat in (
+            "NON_RETRYABLE_QUOTA_EXCEEDED",
+            "quota exceeded",
+            "Quota exhausted",
+            "quota limit reached",
+            "quota limit",
+        ):
             if pat.lower() in screen_text.lower():
                 return pat
         return None
     return None
+
+
+def fallback_worker_name(name: str) -> str:
+    """Build a valid Herdr terminal name (<= 32 chars) for a quota fallback worker."""
+    if len(name) + 3 <= 32:
+        return f"{name}-fb"
+    return f"{name[:29].rstrip('-')}-fb"
 
 
 def parse_p4_counts(text: str) -> dict[str, str | None]:
@@ -414,7 +427,7 @@ class HerdrClient:
         space_tag = f" (space={self.space_id})" if self.space_id else " (hidden)"
         print(f"[hc] launching fallback {name} ({spec['model']}){space_tag}", flush=True)
         rc, out = self._run(
-            ["run", "--bg", "--name", name, "--cwd", str(self.cwd), *self._space_args(), *cmd],
+            ["run", "--bg", "--name", name, "--cwd", str(self.cwd), *self._space_args(), "--", *cmd],
             timeout=90,
         )
         if rc != 0:
@@ -533,7 +546,7 @@ class Orchestrator:
             qerr = detect_quota_error(template, screen)
             if qerr is not None:
                 self.hc.cleanup(name)
-                fb_name = f"{name}-fb"
+                fb_name = fallback_worker_name(name)
                 fb_info = self.hc.launch_fallback(fb_name, template, task)
                 self._record_fallback(fb_info)
                 fb_res = self.hc.wait_done([fb_name])[fb_name]
@@ -755,34 +768,59 @@ class Orchestrator:
                 f"Output: {plan_file}. "
                 + evidence_brief(self.manager_id, ev_dir, extra=extra)
             )
-            reuse_plan = False
-            if not self.dry_run and plan_file.is_file() and not review_file.is_file():
-                ec_rc, _ = self._py(
-                    "evidence_check.py", "--kind", "plan", "--base-commit", base_sha, str(plan_file)
-                )
-                if ec_rc == 0:
-                    print(
-                        f"[resume] reusing verified existing {plan_file.name} (evidence_check exit 0); "
-                        f"skipping planner and launching reviewer.",
-                        flush=True,
-                    )
-                    reuse_plan = True
-            if not reuse_plan:
-                self._run_worker_with_fallback(
-                    f"pln-{self.unit_id}-b{self.batch}{suffix}", "nscad-planlayici", pln_task, expected_output=plan_file
-                )
             inc_task = (
                 f"Unit: {self.unit_id}. Batch: {self.batch}. Plan version: {ver}. "
                 f"Base commit: {base_sha}. ACT ids: {', '.join(ids)}. "
                 f"Review {plan_file} and write {review_file}. "
                 + evidence_brief(self.manager_id, ev_dir, extra=extra)
             )
-            self._run_worker_with_fallback(
-                f"inc-{self.unit_id}-b{self.batch}{suffix}",
-                "nscad-plan-inceleyici",
-                inc_task,
-                expected_output=review_file,
-            )
+            reuse_round = False
+            if not self.dry_run and plan_file.is_file() and review_file.is_file():
+                first_existing, pfile_existing, psha_existing = evc.review_header(review_file)
+                if (
+                    pfile_existing == plan_file.name
+                    and psha_existing == sha256_file(plan_file)
+                    and (first_existing.startswith("VERDICT: PASS") or first_existing.startswith("VERDICT: REVISE"))
+                ):
+                    p_rc, _ = self._py(
+                        "evidence_check.py", "--kind", "plan", "--base-commit", base_sha, str(plan_file)
+                    )
+                    r_rc, _ = self._py(
+                        "evidence_check.py", "--kind", "review", "--base-commit", base_sha, str(review_file)
+                    )
+                    if p_rc == 0 and r_rc == 0:
+                        print(
+                            f"[resume] reusing verified existing {plan_file.name} and {review_file.name} "
+                            f"({first_existing}); skipping round {ver}.",
+                            flush=True,
+                        )
+                        reuse_round = True
+            if not reuse_round:
+                reuse_plan = False
+                if not self.dry_run and plan_file.is_file() and not review_file.is_file():
+                    ec_rc, _ = self._py(
+                        "evidence_check.py", "--kind", "plan", "--base-commit", base_sha, str(plan_file)
+                    )
+                    if ec_rc == 0:
+                        print(
+                            f"[resume] reusing verified existing {plan_file.name} (evidence_check exit 0); "
+                            f"skipping planner and launching reviewer.",
+                            flush=True,
+                        )
+                        reuse_plan = True
+                if not reuse_plan:
+                    self._run_worker_with_fallback(
+                        f"pln-{self.unit_id}-b{self.batch}{suffix}",
+                        "nscad-planlayici",
+                        pln_task,
+                        expected_output=plan_file,
+                    )
+                self._run_worker_with_fallback(
+                    f"inc-{self.unit_id}-b{self.batch}{suffix}",
+                    "nscad-plan-inceleyici",
+                    inc_task,
+                    expected_output=review_file,
+                )
             if self.dry_run:
                 return
             first, _, _ = evc.review_header(review_file)
