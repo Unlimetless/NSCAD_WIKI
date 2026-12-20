@@ -316,6 +316,13 @@ struct Point2D {
     constexpr double dot(const Point2D& o)   const noexcept { return x * o.x + y * o.y; }
     constexpr double cross(const Point2D& o) const noexcept { return x * o.y - y * o.x; }
     constexpr double length_sq()             const noexcept { return x * x + y * y; }
+    // Unscaled sqrt(x*x + y*y). Defined for finite coordinates inside
+    // [-MAX_COORDINATE, MAX_COORDINATE]. A coordinate delta whose absolute
+    // value exceeds about 1.4e154 (outside that envelope) can overflow the
+    // square to +Inf. Tiny non-zero magnitudes below about 1.49e-154, still
+    // inside the envelope and far below GEOMETRIC_EPS, can underflow the
+    // square to 0. Unscaled arithmetic is accurate across CAD scale
+    // [GEOMETRIC_EPS, MAX_COORDINATE].
     double length()                          const noexcept { return std::sqrt(length_sq()); }
 
     // Named exact_equal for bit-exact identity
@@ -337,6 +344,7 @@ struct Point2D {
     // {+0,+0} only for policy::is_zero(length()). A non-finite length returns {NaN,NaN}.
     [[nodiscard]] Point2D normalized()        const noexcept;
     [[nodiscard]] Point2D perpendicular()     const noexcept { return {-y, x}; }
+    // Unscaled Euclidean distance. Same envelope precondition as length().
     [[nodiscard]] double distance_to(const Point2D& other) const noexcept;
     [[nodiscard]] double distance_to_sq(const Point2D& other) const noexcept;
 
@@ -418,10 +426,34 @@ enum class BulgeKind { Straight, Arc, Degenerate };
 // 8-digit grid coordinates; audit 0.2.0).
 class Geometry {
 public:
+    /// Unscaled Euclidean distance, equal to a.distance_to(b).
+    /// Precondition: finite coordinates inside [-MAX_COORDINATE, MAX_COORDINATE].
+    /// A coordinate delta whose absolute value exceeds about 1.4e154 (outside
+    /// that envelope) can overflow dx*dx+dy*dy to +Inf. Tiny non-zero
+    /// magnitudes below about 1.49e-154, still inside the envelope and far
+    /// below GEOMETRIC_EPS, can underflow the square to 0. Unscaled
+    /// arithmetic is accurate across CAD scale [GEOMETRIC_EPS, MAX_COORDINATE].
     [[nodiscard]] static double distance(const Point2D& a, const Point2D& b) noexcept;
+    /// Closest point on the closed segment [seg_a, seg_b].
+    /// Any non-finite coordinate of pt, seg_a, or seg_b returns {NaN, NaN}.
+    /// Unscaled dot-product projection. Precondition: finite coordinates
+    /// inside [-MAX_COORDINATE, MAX_COORDINATE]. Tiny non-zero segment
+    /// lengths below about 1.49e-154, still inside that envelope and far
+    /// below GEOMETRIC_EPS, can underflow |v|^2 to 0 and return seg_a.
+    /// A zero-length segment returns seg_a. Unscaled arithmetic is accurate
+    /// across CAD scale [GEOMETRIC_EPS, MAX_COORDINATE].
     [[nodiscard]] static Point2D closest_point_on_segment(const Point2D& pt,
                                                            const Point2D& seg_a,
                                                            const Point2D& seg_b) noexcept;
+    /// Euclidean distance from pt to the closed segment [seg_a, seg_b].
+    /// Equal to distance(pt, closest_point_on_segment(pt, seg_a, seg_b)).
+    /// Any non-finite coordinate of pt, seg_a, or seg_b returns quiet NaN.
+    /// Precondition: finite coordinates inside [-MAX_COORDINATE, MAX_COORDINATE].
+    /// A coordinate delta whose absolute value exceeds about 1.4e154 (outside
+    /// that envelope) can overflow the unscaled square to +Inf. Tiny non-zero
+    /// magnitudes below about 1.49e-154, still inside the envelope and far
+    /// below GEOMETRIC_EPS, can underflow the square to 0. Unscaled
+    /// arithmetic is accurate across CAD scale [GEOMETRIC_EPS, MAX_COORDINATE].
     [[nodiscard]] static double distance_to_segment(const Point2D& pt,
                                                     const Point2D& seg_a,
                                                     const Point2D& seg_b) noexcept;

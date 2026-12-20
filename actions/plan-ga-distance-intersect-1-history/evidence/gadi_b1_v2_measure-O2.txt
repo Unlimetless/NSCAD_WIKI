@@ -1,0 +1,101 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 0730f1edb77cc13ee421e13155bc304918eae9c5
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O2
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/build-O2/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/src/nscad/include -I/tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/build-O2/include -I/tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/src/nscad/src -O2 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver gadi_b1_v2_measure.cpp sha256=5189447895c01056c7742c16e51993bf4239e702a519c429944bbf702765ac0d
+run: probe-gadi_b1_v2_measure-O2
+status: EXIT 0
+--- stdout ---
+dist_3_4 5 finite=1 nan=0 inf=0
+dist_swap 5 finite=1 nan=0 inf=0
+dist_1e8 100000000 finite=1 nan=0 inf=0
+dist_span 200000000 finite=1 nan=0 inf=0
+dist_diag 282842712.47461903 finite=1 nan=0 inf=0
+dist_signed0 0 finite=1 nan=0 inf=0
+dist_nan nan finite=0 nan=1 inf=0
+dist_nan_y nan finite=0 nan=1 inf=0
+dist_inf inf finite=0 nan=0 inf=1
+dist_ninf inf finite=0 nan=0 inf=1
+dist_pinf_pinf nan finite=0 nan=1 inf=0
+dist_ninf_ninf nan finite=0 nan=1 inf=0
+dist_dmax inf finite=0 nan=0 inf=1
+dist_dmin 0 finite=1 nan=0 inf=0
+dist_denorm 0 finite=1 nan=0 inf=0
+len_3_4 5 finite=1 nan=0 inf=0
+len_dmax inf finite=0 nan=0 inf=1
+len_dmin 0 finite=1 nan=0 inf=0
+dto_3_4 5 finite=1 nan=0 inf=0
+dto_34_12 2.8284271247461903 finite=1 nan=0 inf=0
+dto_dmax inf finite=0 nan=0 inf=1
+dto_dmin 0 finite=1 nan=0 inf=0
+sq_dmin 0 finite=1 nan=0 inf=0
+sq_1e154 1e+308 finite=1 nan=0 inf=0
+sq_1p4e154 inf finite=0 nan=0 inf=1
+sqrt_dmin 1.4916681462400413e-154 finite=1 nan=0 inf=0
+max_coord 100000000 finite=1 nan=0 inf=0
+geom_eps 9.9999999999999995e-07 finite=1 nan=0 inf=0
+nan_le_eps 0 finite=1 nan=0 inf=0
+nan_lt_need 0 finite=1 nan=0 inf=0
+cp_interior x=5 y=0 xnan=0 ynan=0 xfin=1 yfin=1
+cp_before x=0 y=0 xnan=0 ynan=0 xfin=1 yfin=1
+cp_after x=10 y=0 xnan=0 ynan=0 xfin=1 yfin=1
+cp_zero x=0 y=0 xnan=0 ynan=0 xfin=1 yfin=1
+cp_zero_34 x=3 y=4 xnan=0 ynan=0 xfin=1 yfin=1
+cp_swap x=5 y=0 xnan=0 ynan=0 xfin=1 yfin=1
+cp_nan_pt x=nan y=nan xnan=1 ynan=1 xfin=0 yfin=0
+cp_nan_pty x=nan y=nan xnan=1 ynan=1 xfin=0 yfin=0
+cp_inf_ptx x=10 y=0 xnan=0 ynan=0 xfin=1 yfin=1
+cp_ninf_ptx x=0 y=0 xnan=0 ynan=0 xfin=1 yfin=1
+cp_inf_pty x=nan y=nan xnan=1 ynan=1 xfin=0 yfin=0
+cp_ninf_pty x=nan y=nan xnan=1 ynan=1 xfin=0 yfin=0
+cp_inf_ax x=10 y=0 xnan=0 ynan=0 xfin=1 yfin=1
+cp_ninf_ax x=10 y=0 xnan=0 ynan=0 xfin=1 yfin=1
+cp_inf_ay x=10 y=0 xnan=0 ynan=0 xfin=1 yfin=1
+cp_ninf_ay x=10 y=0 xnan=0 ynan=0 xfin=1 yfin=1
+cp_inf_bx x=inf y=0 xnan=0 ynan=0 xfin=0 yfin=1
+cp_ninf_bx x=0 y=0 xnan=0 ynan=0 xfin=1 yfin=1
+cp_inf_by x=10 y=inf xnan=0 ynan=0 xfin=1 yfin=0
+cp_ninf_by x=0 y=0 xnan=0 ynan=0 xfin=1 yfin=1
+cp_nan_a x=nan y=nan xnan=1 ynan=1 xfin=0 yfin=0
+cp_nan_ay x=nan y=nan xnan=1 ynan=1 xfin=0 yfin=0
+cp_nan_b x=nan y=nan xnan=1 ynan=1 xfin=0 yfin=0
+cp_nan_by x=nan y=nan xnan=1 ynan=1 xfin=0 yfin=0
+cp_nan_pt_zeroseg x=0 y=0 xnan=0 ynan=0 xfin=1 yfin=1
+cp_nan_pty_zeroseg x=0 y=0 xnan=0 ynan=0 xfin=1 yfin=1
+cp_inf_pt_zeroseg x=0 y=0 xnan=0 ynan=0 xfin=1 yfin=1
+cp_ninf_pt_zeroseg x=0 y=0 xnan=0 ynan=0 xfin=1 yfin=1
+cp_dmin_seg x=0 y=0 xnan=0 ynan=0 xfin=1 yfin=1
+cp_denorm_seg x=0 y=0 xnan=0 ynan=0 xfin=1 yfin=1
+cp_env x=0 y=0 xnan=0 ynan=0 xfin=1 yfin=1
+ds_interior 10 finite=1 nan=0 inf=0
+ds_before 5 finite=1 nan=0 inf=0
+ds_on 0 finite=1 nan=0 inf=0
+ds_zero 5 finite=1 nan=0 inf=0
+ds_swap 10 finite=1 nan=0 inf=0
+ds_nan_pt nan finite=0 nan=1 inf=0
+ds_nan_pty nan finite=0 nan=1 inf=0
+ds_inf_ptx inf finite=0 nan=0 inf=1
+ds_inf_pty nan finite=0 nan=1 inf=0
+ds_ninf_ptx inf finite=0 nan=0 inf=1
+ds_ninf_pty nan finite=0 nan=1 inf=0
+ds_inf_ax 11.180339887498949 finite=1 nan=0 inf=0
+ds_ninf_ax 11.180339887498949 finite=1 nan=0 inf=0
+ds_inf_ay 11.180339887498949 finite=1 nan=0 inf=0
+ds_ninf_ay 11.180339887498949 finite=1 nan=0 inf=0
+ds_inf_bx inf finite=0 nan=0 inf=1
+ds_ninf_bx 11.180339887498949 finite=1 nan=0 inf=0
+ds_inf_by inf finite=0 nan=0 inf=1
+ds_ninf_by 11.180339887498949 finite=1 nan=0 inf=0
+ds_nan_a nan finite=0 nan=1 inf=0
+ds_nan_ay nan finite=0 nan=1 inf=0
+ds_nan_b nan finite=0 nan=1 inf=0
+ds_nan_by nan finite=0 nan=1 inf=0
+ds_dmax inf finite=0 nan=0 inf=1
+ds_dmin 0 finite=1 nan=0 inf=0
+sqrt125 11.180339887498949 finite=1 nan=0 inf=0
+--- stderr ---
+--- end ---

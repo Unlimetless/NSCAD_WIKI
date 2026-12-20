@@ -1,0 +1,38 @@
+# NSCAD reference evidence (AGENTS.md Section 9, EV:REFERENCE)
+tool: scripts/ref_oracle.py
+arithmetic: exact rationals; sqrt and pi to >= 256 bits; mpmath not used
+input: spec gadi_b1_v2_oracle.ref.json sha256=c94a024dad7bf4777955784387bea0f35f060837ac975296a4f70aaad7c210e7
+tolerances: length in kernel coordinate units, area in units^2, angle in rad, ratio unitless
+run: reference
+case 1 id=dist_3_4 op=distance input: a=[0.0, 0.0] b=[3.0, 4.0]
+case 1 measured_from: evidence/gadi_b1_v2_measure-O0.txt:13 (every measured value found in that line)
+case 1 d [length]: ref 5.0 ~ 5.000000000000000000000000000000000000000e+0 (exact) | measured 5 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=0 -> WITHIN
+case 2 id=dto_34_12 op=distance input: a=[3.0, 4.0] b=[1.0, 2.0]
+case 2 measured_from: evidence/gadi_b1_v2_measure-O0.txt:32 (every measured value found in that line)
+case 2 d [length]: ref 2.8284271247461903 ~ 2.828427124746190097603377448419396157139e+0 (256-bit) | measured 2.8284271247461903 | abs 1.93346e-16 | rel 6.83581e-17 | ulp 0 | tol length<=1.00000e-15, ulp<=1 -> WITHIN
+case 3 id=dist_1e8 op=distance input: a=[0.0, 0.0] b=[100000000.0, 0.0]
+case 3 measured_from: evidence/gadi_b1_v2_measure-O0.txt:15 (every measured value found in that line)
+case 3 d [length]: ref 100000000.0 ~ 1.000000000000000000000000000000000000000e+8 (exact) | measured 100000000 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=0 -> WITHIN
+case 4 id=dist_span op=distance input: a=[-100000000.0, 0.0] b=[100000000.0, 0.0]
+case 4 measured_from: evidence/gadi_b1_v2_measure-O0.txt:16 (every measured value found in that line)
+case 4 d [length]: ref 200000000.0 ~ 2.000000000000000000000000000000000000000e+8 (exact) | measured 200000000 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=0 -> WITHIN
+case 5 id=dist_diag op=distance input: a=[-100000000.0, -100000000.0] b=[100000000.0, 100000000.0]
+case 5 measured_from: evidence/gadi_b1_v2_measure-O0.txt:17 (every measured value found in that line)
+case 5 d [length]: ref 282842712.47461903 ~ 2.828427124746190097603377448419396157139e+8 (256-bit) | measured 282842712.47461903 | abs 2.11921e-8 | rel 7.49254e-17 | ulp 0 | tol length<=1.00000e-6, ulp<=1 -> WITHIN
+case 6 id=ds_interior_as_dist op=distance input: a=[5.0, 10.0] b=[5.0, 0.0]
+case 6 measured_from: evidence/gadi_b1_v2_measure-O0.txt:74 (every measured value found in that line)
+case 6 d [length]: ref 10.0 ~ 1.000000000000000000000000000000000000000e+1 (exact) | measured 10 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=0 -> WITHIN
+case 7 id=ds_before_as_dist op=distance input: a=[-3.0, 4.0] b=[0.0, 0.0]
+case 7 measured_from: evidence/gadi_b1_v2_measure-O0.txt:75 (every measured value found in that line)
+case 7 d [length]: ref 5.0 ~ 5.000000000000000000000000000000000000000e+0 (exact) | measured 5 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=0 -> WITHIN
+case 8 id=sqrt125_as_dist op=distance input: a=[5.0, 10.0] b=[0.0, 0.0]
+case 8 measured_from: evidence/gadi_b1_v2_measure-O0.txt:99 (every measured value found in that line)
+case 8 d [length]: ref 11.180339887498949 ~ 1.118033988749894848204586834365638117720e+1 (256-bit) | measured 11.180339887498949 | abs 5.43212e-16 | rel 4.85863e-17 | ulp 0 | tol length<=1.00000e-15, ulp<=1 -> WITHIN
+case 9 id=dist_dmax op=distance input: a=[1.7976931348623157e+308, 0.0] b=[0.0, 0.0]
+case 9 measured_from: evidence/gadi_b1_v2_measure-O0.txt:25 (every measured value found in that line)
+case 9 d [length]: ref 1.7976931348623157e+308 ~ 1.797693134862315708145274237317043567981e+308 (exact) | measured inf -> OUTSIDE (non-finite measured value)
+case 10 id=dist_dmin op=distance input: a=[2.2250738585072014e-308, 0.0] b=[0.0, 0.0]
+case 10 measured_from: evidence/gadi_b1_v2_measure-O0.txt:26 (every measured value found in that line)
+case 10 d [length]: ref 2.2250738585072014e-308 ~ 2.225073858507201383090232717332404064219e-308 (exact) | measured 0 | abs 2.22507e-308 | rel 1.00000e+0 | ulp 4503599627370496 | tol length<=0, ulp<=0 -> OUTSIDE
+result: 10 case(s); 8 WITHIN, 2 OUTSIDE, 0 MATCH, 0 MISMATCH
+--- end ---

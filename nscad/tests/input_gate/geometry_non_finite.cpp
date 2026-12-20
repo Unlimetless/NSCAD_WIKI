@@ -131,3 +131,92 @@ TEST_CASE(BoundsIgnoresNaN) {
     ASSERT_NEAR(b.max_pt.y, 2.0, 0.0);
     return true;
 }
+
+TEST_CASE(ClosestPoint_NonFiniteReturnsNaN) {
+    const Point2D a{0.0, 0.0};
+    const Point2D b{10.0, 0.0};
+    const Point2D q{5.0, 10.0};
+    const double ninf = -Inf;
+
+    const Point2D finite = Geometry::closest_point_on_segment(q, a, b);
+    ASSERT_NEAR(finite.x, 5.0, 1e-9);
+    ASSERT_NEAR(finite.y, 0.0, 1e-9);
+
+    const Point2D nan_ptx = Geometry::closest_point_on_segment(Point2D{NaN, 0.0}, a, b);
+    ASSERT_TRUE(std::isnan(nan_ptx.x) && std::isnan(nan_ptx.y));
+    const Point2D nan_pty = Geometry::closest_point_on_segment(Point2D{0.0, NaN}, a, b);
+    ASSERT_TRUE(std::isnan(nan_pty.x) && std::isnan(nan_pty.y));
+
+    const Point2D inf_ptx = Geometry::closest_point_on_segment(Point2D{Inf, 0.0}, a, b);
+    ASSERT_TRUE(std::isnan(inf_ptx.x) && std::isnan(inf_ptx.y));
+    const Point2D ninf_ptx = Geometry::closest_point_on_segment(Point2D{ninf, 0.0}, a, b);
+    ASSERT_TRUE(std::isnan(ninf_ptx.x) && std::isnan(ninf_ptx.y));
+    const Point2D inf_pty = Geometry::closest_point_on_segment(Point2D{0.0, Inf}, a, b);
+    ASSERT_TRUE(std::isnan(inf_pty.x) && std::isnan(inf_pty.y));
+    const Point2D ninf_pty = Geometry::closest_point_on_segment(Point2D{0.0, ninf}, a, b);
+    ASSERT_TRUE(std::isnan(ninf_pty.x) && std::isnan(ninf_pty.y));
+
+    const Point2D inf_ax = Geometry::closest_point_on_segment(q, Point2D{Inf, 0.0}, b);
+    ASSERT_TRUE(std::isnan(inf_ax.x) && std::isnan(inf_ax.y));
+    const Point2D ninf_ax = Geometry::closest_point_on_segment(q, Point2D{ninf, 0.0}, b);
+    ASSERT_TRUE(std::isnan(ninf_ax.x) && std::isnan(ninf_ax.y));
+    const Point2D inf_ay = Geometry::closest_point_on_segment(q, Point2D{0.0, Inf}, b);
+    ASSERT_TRUE(std::isnan(inf_ay.x) && std::isnan(inf_ay.y));
+    const Point2D ninf_ay = Geometry::closest_point_on_segment(q, Point2D{0.0, ninf}, b);
+    ASSERT_TRUE(std::isnan(ninf_ay.x) && std::isnan(ninf_ay.y));
+
+    const Point2D inf_bx = Geometry::closest_point_on_segment(q, a, Point2D{Inf, 0.0});
+    ASSERT_TRUE(std::isnan(inf_bx.x) && std::isnan(inf_bx.y));
+    const Point2D ninf_bx = Geometry::closest_point_on_segment(q, a, Point2D{ninf, 0.0});
+    ASSERT_TRUE(std::isnan(ninf_bx.x) && std::isnan(ninf_bx.y));
+    const Point2D inf_by = Geometry::closest_point_on_segment(q, a, Point2D{10.0, Inf});
+    ASSERT_TRUE(std::isnan(inf_by.x) && std::isnan(inf_by.y));
+    const Point2D ninf_by = Geometry::closest_point_on_segment(q, a, Point2D{10.0, ninf});
+    ASSERT_TRUE(std::isnan(ninf_by.x) && std::isnan(ninf_by.y));
+
+    const Point2D nan_ax = Geometry::closest_point_on_segment(q, Point2D{NaN, 0.0}, b);
+    ASSERT_TRUE(std::isnan(nan_ax.x) && std::isnan(nan_ax.y));
+    const Point2D nan_ay = Geometry::closest_point_on_segment(q, Point2D{0.0, NaN}, b);
+    ASSERT_TRUE(std::isnan(nan_ay.x) && std::isnan(nan_ay.y));
+    const Point2D nan_bx = Geometry::closest_point_on_segment(q, a, Point2D{NaN, 0.0});
+    ASSERT_TRUE(std::isnan(nan_bx.x) && std::isnan(nan_bx.y));
+    const Point2D nan_by = Geometry::closest_point_on_segment(q, a, Point2D{10.0, NaN});
+    ASSERT_TRUE(std::isnan(nan_by.x) && std::isnan(nan_by.y));
+
+    const Point2D nan_zero = Geometry::closest_point_on_segment(Point2D{NaN, 0.0}, a, a);
+    ASSERT_TRUE(std::isnan(nan_zero.x) && std::isnan(nan_zero.y));
+    const Point2D inf_zero = Geometry::closest_point_on_segment(Point2D{Inf, 0.0}, a, a);
+    ASSERT_TRUE(std::isnan(inf_zero.x) && std::isnan(inf_zero.y));
+    return true;
+}
+
+TEST_CASE(DistanceToSegment_NonFiniteReturnsNaN) {
+    const Point2D a{0.0, 0.0};
+    const Point2D b{10.0, 0.0};
+    const Point2D q{5.0, 10.0};
+    const double ninf = -Inf;
+
+    ASSERT_NEAR(Geometry::distance_to_segment(q, a, b), 10.0, 1e-9);
+
+    ASSERT_TRUE(std::isnan(Geometry::distance_to_segment(Point2D{NaN, 0.0}, a, b)));
+    ASSERT_TRUE(std::isnan(Geometry::distance_to_segment(Point2D{0.0, NaN}, a, b)));
+    ASSERT_TRUE(std::isnan(Geometry::distance_to_segment(Point2D{Inf, 0.0}, a, b)));
+    ASSERT_TRUE(std::isnan(Geometry::distance_to_segment(Point2D{ninf, 0.0}, a, b)));
+    ASSERT_TRUE(std::isnan(Geometry::distance_to_segment(Point2D{0.0, Inf}, a, b)));
+    ASSERT_TRUE(std::isnan(Geometry::distance_to_segment(Point2D{0.0, ninf}, a, b)));
+
+    ASSERT_TRUE(std::isnan(Geometry::distance_to_segment(q, Point2D{NaN, 0.0}, b)));
+    ASSERT_TRUE(std::isnan(Geometry::distance_to_segment(q, Point2D{0.0, NaN}, b)));
+    ASSERT_TRUE(std::isnan(Geometry::distance_to_segment(q, Point2D{Inf, 0.0}, b)));
+    ASSERT_TRUE(std::isnan(Geometry::distance_to_segment(q, Point2D{ninf, 0.0}, b)));
+    ASSERT_TRUE(std::isnan(Geometry::distance_to_segment(q, Point2D{0.0, Inf}, b)));
+    ASSERT_TRUE(std::isnan(Geometry::distance_to_segment(q, Point2D{0.0, ninf}, b)));
+
+    ASSERT_TRUE(std::isnan(Geometry::distance_to_segment(q, a, Point2D{NaN, 0.0})));
+    ASSERT_TRUE(std::isnan(Geometry::distance_to_segment(q, a, Point2D{10.0, NaN})));
+    ASSERT_TRUE(std::isnan(Geometry::distance_to_segment(q, a, Point2D{Inf, 0.0})));
+    ASSERT_TRUE(std::isnan(Geometry::distance_to_segment(q, a, Point2D{ninf, 0.0})));
+    ASSERT_TRUE(std::isnan(Geometry::distance_to_segment(q, a, Point2D{10.0, Inf})));
+    ASSERT_TRUE(std::isnan(Geometry::distance_to_segment(q, a, Point2D{10.0, ninf})));
+    return true;
+}

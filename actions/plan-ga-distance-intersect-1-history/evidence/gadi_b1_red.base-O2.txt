@@ -1,0 +1,51 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_red_test.py
+commit: 0730f1edb77cc13ee421e13155bc304918eae9c5
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O2
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/build-O2/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/src/nscad/include -I/tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/build-O2/include -I/tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/src/nscad/src -O2 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: overlay nscad/tests/input_gate/geometry_non_finite.cpp sha256=1d0205b7981a9ba7f1461a0aa0558c006260b69470c2d0b0d880a7c1849be76d
+phase: base
+run: redtest-gadi_b1_red-base-O2
+status: EXIT 1
+--- stdout ---
+
+=======================================================
+  NSCAD Kernel Unit Tests (C++20 Standalone)
+=======================================================
+
+[ RUN      ] IntersectLines
+[       OK ] IntersectLines
+[ RUN      ] IntersectSegments
+[       OK ] IntersectSegments
+[ RUN      ] IntersectSegments_TheOtherPoints
+[       OK ] IntersectSegments_TheOtherPoints
+[ RUN      ] IntersectLineCircle
+[       OK ] IntersectLineCircle
+[ RUN      ] IntersectCircleCircle
+[       OK ] IntersectCircleCircle
+[ RUN      ] BulgeToArc
+[       OK ] BulgeToArc
+[ RUN      ] ArcSegmentBounds
+[       OK ] ArcSegmentBounds
+[ RUN      ] ClipLine
+[       OK ] ClipLine
+[ RUN      ] OffsetPolygonVariable
+[       OK ] OffsetPolygonVariable
+[ RUN      ] BoundsIgnoresNaN
+[       OK ] BoundsIgnoresNaN
+[ RUN      ] ClosestPoint_NonFiniteReturnsNaN
+[  FAILED  ] ClosestPoint_NonFiniteReturnsNaN
+[ RUN      ] DistanceToSegment_NonFiniteReturnsNaN
+[  FAILED  ] DistanceToSegment_NonFiniteReturnsNaN
+
+-------------------------------------------------------
+Total Tests: 12 | Passed: 10 | Failed: 2
+=======================================================
+
+--- stderr ---
+  Assertion failed: (std::isnan(inf_ptx.x) && std::isnan(inf_ptx.y)) at /tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/runs/efa57384d79f64cf/nscad/tests/input_gate/geometry_non_finite.cpp:149
+  Assertion failed: (std::isnan(Geometry::distance_to_segment(Point2D{Inf, 0.0}, a, b))) at /tmp/nscad-evidence/0730f1edb77cc13ee421e13155bc304918eae9c5/runs/efa57384d79f64cf/nscad/tests/input_gate/geometry_non_finite.cpp:191
+--- end ---

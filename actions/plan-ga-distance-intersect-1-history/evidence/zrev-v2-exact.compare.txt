@@ -1,0 +1,2 @@
+compare: zrev-v2-exact-O0.txt vs zrev-v2-exact-O2.txt (header excluded)
+result: IDENTICAL

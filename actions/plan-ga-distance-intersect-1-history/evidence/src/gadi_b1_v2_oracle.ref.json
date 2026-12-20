@@ -1,0 +1,94 @@
+{
+  "cases": [
+    {
+      "op": "distance",
+      "id": "dist_3_4",
+      "a": [0.0, 0.0],
+      "b": [3.0, 4.0],
+      "measured": {"d": "5"},
+      "measured_from": "evidence/gadi_b1_v2_measure-O0.txt:13",
+      "tol": {"length": "0", "ulp": 0}
+    },
+    {
+      "op": "distance",
+      "id": "dto_34_12",
+      "a": [3.0, 4.0],
+      "b": [1.0, 2.0],
+      "measured": {"d": "2.8284271247461903"},
+      "measured_from": "evidence/gadi_b1_v2_measure-O0.txt:32",
+      "tol": {"length": "1e-15", "ulp": 1}
+    },
+    {
+      "op": "distance",
+      "id": "dist_1e8",
+      "a": [0.0, 0.0],
+      "b": [100000000.0, 0.0],
+      "measured": {"d": "100000000"},
+      "measured_from": "evidence/gadi_b1_v2_measure-O0.txt:15",
+      "tol": {"length": "0", "ulp": 0}
+    },
+    {
+      "op": "distance",
+      "id": "dist_span",
+      "a": [-100000000.0, 0.0],
+      "b": [100000000.0, 0.0],
+      "measured": {"d": "200000000"},
+      "measured_from": "evidence/gadi_b1_v2_measure-O0.txt:16",
+      "tol": {"length": "0", "ulp": 0}
+    },
+    {
+      "op": "distance",
+      "id": "dist_diag",
+      "a": [-100000000.0, -100000000.0],
+      "b": [100000000.0, 100000000.0],
+      "measured": {"d": "282842712.47461903"},
+      "measured_from": "evidence/gadi_b1_v2_measure-O0.txt:17",
+      "tol": {"length": "1e-6", "ulp": 1}
+    },
+    {
+      "op": "distance",
+      "id": "ds_interior_as_dist",
+      "a": [5.0, 10.0],
+      "b": [5.0, 0.0],
+      "measured": {"d": "10"},
+      "measured_from": "evidence/gadi_b1_v2_measure-O0.txt:74",
+      "tol": {"length": "0", "ulp": 0}
+    },
+    {
+      "op": "distance",
+      "id": "ds_before_as_dist",
+      "a": [-3.0, 4.0],
+      "b": [0.0, 0.0],
+      "measured": {"d": "5"},
+      "measured_from": "evidence/gadi_b1_v2_measure-O0.txt:75",
+      "tol": {"length": "0", "ulp": 0}
+    },
+    {
+      "op": "distance",
+      "id": "sqrt125_as_dist",
+      "a": [5.0, 10.0],
+      "b": [0.0, 0.0],
+      "measured": {"d": "11.180339887498949"},
+      "measured_from": "evidence/gadi_b1_v2_measure-O0.txt:99",
+      "tol": {"length": "1e-15", "ulp": 1}
+    },
+    {
+      "op": "distance",
+      "id": "dist_dmax",
+      "a": [1.7976931348623157e308, 0.0],
+      "b": [0.0, 0.0],
+      "measured": {"d": "inf"},
+      "measured_from": "evidence/gadi_b1_v2_measure-O0.txt:25",
+      "tol": {"length": "0", "ulp": 0}
+    },
+    {
+      "op": "distance",
+      "id": "dist_dmin",
+      "a": [2.2250738585072014e-308, 0.0],
+      "b": [0.0, 0.0],
+      "measured": {"d": "0"},
+      "measured_from": "evidence/gadi_b1_v2_measure-O0.txt:26",
+      "tol": {"length": "0", "ulp": 0}
+    }
+  ]
+}

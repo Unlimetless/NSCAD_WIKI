@@ -1,0 +1,94 @@
+{
+  "cases": [
+    {
+      "id": "dist_3_4",
+      "op": "distance",
+      "a": [0.0, 0.0],
+      "b": [3.0, 4.0],
+      "measured": {"d": "5"},
+      "measured_from": "evidence/zrev-v2-measure-O0.txt:13",
+      "tol": {"length": "0", "ulp": 0}
+    },
+    {
+      "id": "dto_34_12",
+      "op": "distance",
+      "a": [3.0, 4.0],
+      "b": [1.0, 2.0],
+      "measured": {"d": "2.8284271247461903"},
+      "measured_from": "evidence/zrev-v2-measure-O0.txt:30",
+      "tol": {"length": "1e-15", "ulp": 1}
+    },
+    {
+      "id": "dist_1e8",
+      "op": "distance",
+      "a": [0.0, 0.0],
+      "b": [100000000.0, 0.0],
+      "measured": {"d": "100000000"},
+      "measured_from": "evidence/zrev-v2-measure-O0.txt:15",
+      "tol": {"length": "0", "ulp": 0}
+    },
+    {
+      "id": "dist_span",
+      "op": "distance",
+      "a": [-100000000.0, 0.0],
+      "b": [100000000.0, 0.0],
+      "measured": {"d": "200000000"},
+      "measured_from": "evidence/zrev-v2-measure-O0.txt:16",
+      "tol": {"length": "0", "ulp": 0}
+    },
+    {
+      "id": "dist_diag",
+      "op": "distance",
+      "a": [-100000000.0, -100000000.0],
+      "b": [100000000.0, 100000000.0],
+      "measured": {"d": "282842712.47461903"},
+      "measured_from": "evidence/zrev-v2-measure-O0.txt:17",
+      "tol": {"length": "1e-6", "ulp": 1}
+    },
+    {
+      "id": "ds_interior",
+      "op": "distance",
+      "a": [5.0, 10.0],
+      "b": [5.0, 0.0],
+      "measured": {"d": "10"},
+      "measured_from": "evidence/zrev-v2-measure-O0.txt:76",
+      "tol": {"length": "0", "ulp": 0}
+    },
+    {
+      "id": "ds_before",
+      "op": "distance",
+      "a": [-3.0, 4.0],
+      "b": [0.0, 0.0],
+      "measured": {"d": "5"},
+      "measured_from": "evidence/zrev-v2-measure-O0.txt:77",
+      "tol": {"length": "0", "ulp": 0}
+    },
+    {
+      "id": "sqrt125",
+      "op": "distance",
+      "a": [5.0, 10.0],
+      "b": [0.0, 0.0],
+      "measured": {"d": "11.180339887498949"},
+      "measured_from": "evidence/zrev-v2-measure-O0.txt:101",
+      "tol": {"length": "1e-15", "ulp": 1}
+    },
+    {
+      "id": "dist_dmax",
+      "op": "distance",
+      "a": [1.7976931348623157e+308, 0.0],
+      "b": [0.0, 0.0],
+      "measured": {"d": "inf"},
+      "measured_from": "evidence/zrev-v2-measure-O0.txt:24",
+      "tol": {"length": "0", "ulp": 0}
+    },
+    {
+      "id": "dist_dmin",
+      "op": "distance",
+      "a": [2.2250738585072014e-308, 0.0],
+      "b": [0.0, 0.0],
+      "measured": {"d": "0"},
+      "measured_from": "evidence/zrev-v2-measure-O0.txt:25",
+      "tol": {"length": "0", "ulp": 0}
+    }
+  ]
+}

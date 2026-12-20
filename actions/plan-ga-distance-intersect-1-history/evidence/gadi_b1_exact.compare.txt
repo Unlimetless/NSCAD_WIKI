@@ -1,0 +1,2 @@
+compare: gadi_b1_exact-O0.txt vs gadi_b1_exact-O2.txt (header excluded)
+result: IDENTICAL

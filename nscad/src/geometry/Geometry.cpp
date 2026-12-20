@@ -9,6 +9,7 @@
 #include "nscad/policy.hpp"
 #include <algorithm>
 #include <cmath>
+#include <limits>
 
 namespace nscad::kernel {
 
@@ -60,6 +61,10 @@ double Geometry::distance(const Point2D& a, const Point2D& b) noexcept {
 }
 
 Point2D Geometry::closest_point_on_segment(const Point2D& pt, const Point2D& seg_a, const Point2D& seg_b) noexcept {
+    if (!finite_pt(pt) || !finite_pt(seg_a) || !finite_pt(seg_b)) {
+        const double nan = std::numeric_limits<double>::quiet_NaN();
+        return {nan, nan};
+    }
     const Point2D v = seg_b - seg_a;
     const Point2D w = pt - seg_a;
 
@@ -80,6 +85,9 @@ Point2D Geometry::closest_point_on_segment(const Point2D& pt, const Point2D& seg
 }
 
 double Geometry::distance_to_segment(const Point2D& pt, const Point2D& seg_a, const Point2D& seg_b) noexcept {
+    if (!finite_pt(pt) || !finite_pt(seg_a) || !finite_pt(seg_b)) {
+        return std::numeric_limits<double>::quiet_NaN();
+    }
     const Point2D closest = closest_point_on_segment(pt, seg_a, seg_b);
     return distance(pt, closest);
 }
