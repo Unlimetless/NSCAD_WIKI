@@ -132,18 +132,8 @@ sys.exit(0)
         self.assertIsNone(run_unit.detect_quota_error("nscad-dogrulayici", "NON_RETRYABLE_QUOTA_EXCEEDED"))
         self.assertEqual(run_unit.detect_quota_error("nscad-plan-inceleyici", "err 42212 rate"), "42212")
         self.assertIsNone(run_unit.detect_quota_error("nscad-plan-inceleyici", "NON_RETRYABLE_QUOTA_EXCEEDED"))
-        self.assertIsNotNone(run_unit.detect_quota_error("nscad-karsilastirici", "NON_RETRYABLE_QUOTA_EXCEEDED"))
-        self.assertIsNotNone(run_unit.detect_quota_error("nscad-karsilastirici", "Quota exhausted for model"))
-        self.assertIsNotNone(
-            run_unit.detect_quota_error(
-                "nscad-karsilastirici", "You've reached your Google AI Pro quota limit."
-            )
-        )
-        self.assertIsNotNone(
-            run_unit.detect_quota_error(
-                "nscad-karsilastirici", "Quota limit reached  (Google AI Pro)"
-            )
-        )
+        self.assertEqual(run_unit.detect_quota_error("nscad-karsilastirici", "err 42212 rate"), "42212")
+        self.assertIsNone(run_unit.detect_quota_error("nscad-karsilastirici", "NON_RETRYABLE_QUOTA_EXCEEDED"))
         self.assertIsNone(run_unit.detect_quota_error("nscad-uygulayici", "42212 NON_RETRYABLE_QUOTA_EXCEEDED"))
 
     def test_fallback_worker_name_caps_at_32_chars(self):

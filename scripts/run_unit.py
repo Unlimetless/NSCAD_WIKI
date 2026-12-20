@@ -82,15 +82,15 @@ QUOTA_FALLBACKS: dict[str, dict[str, str]] = {
         "template": "nscad-web-arastirmaci",
     },
     "nscad-karsilastirici": {
-        "kind": "agy",
-        "tool": "agy",
-        "model": "claude-opus-5-5-high",
+        "kind": "minimax",
+        "tool": "grok",
+        "model": "grok-4.7",
         "template": "nscad-karsilastirici",
     },
     "nscad-plan-inceleyici": {
         "kind": "minimax",
-        "tool": "agy",
-        "model": "gemini-4-neon-xhigh",
+        "tool": "grok",
+        "model": "grok-4.7",
         "template": "nscad-plan-inceleyici",
     },
 }
