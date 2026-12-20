@@ -7,7 +7,7 @@ tags: [index, math, determinism, exact-predicates]
 authored_by: "build_index.py"
 created: "2026-12-20"
 updated: "2026-12-20"
-source_commit: "335f131"
+source_commit: "0a2ff18"
 human_approved: false
 ---
 
@@ -33,9 +33,9 @@ Parent: [Main Index](../../index.md) | Concepts: [deterministic-math](../concept
 - `nscad/src/geometry/Entity.cpp:94` ([geometry](../sources/mod-geometry.md)) - `math::sincos`: `math::sincos(c, sin_c, cos_c);`
 - `nscad/src/geometry/Entity.cpp:191` ([geometry](../sources/mod-geometry.md)) - `math::sincos`: `math::sincos(phi, ss, cc);`
 - `nscad/src/geometry/Entity.cpp:238` ([geometry](../sources/mod-geometry.md)) - `math::sincos`: `math::sincos(c, sin_c, cos_c);`
-- `nscad/src/geometry/Geometry.cpp:43` ([geometry](../sources/mod-geometry.md)) - `math::sin`: `const double h = math::sin(0.5 * phi);`
-- `nscad/src/geometry/Geometry.cpp:44` ([geometry](../sources/mod-geometry.md)) - `math::sin`: `return mid + t * (r * math::sin(phi)) + n * (s - 2.0 * r * h * h);`
-- `nscad/src/geometry/Geometry.cpp:413` ([geometry](../sources/mod-geometry.md)) - `math::sin`: `double t_minus_sin = t - math::sin(t);`
+- `nscad/src/geometry/Geometry.cpp:44` ([geometry](../sources/mod-geometry.md)) - `math::sin`: `const double h = math::sin(0.5 * phi);`
+- `nscad/src/geometry/Geometry.cpp:45` ([geometry](../sources/mod-geometry.md)) - `math::sin`: `return mid + t * (r * math::sin(phi)) + n * (s - 2.0 * r * h * h);`
+- `nscad/src/geometry/Geometry.cpp:465` ([geometry](../sources/mod-geometry.md)) - `math::sin`: `double t_minus_sin = t - math::sin(t);`
 - `nscad/src/hatch/HatchEngine.cpp:225` ([hatch](../sources/mod-hatch.md)) - `math::sincos`: `math::sincos(-eff_angle, sin_neg, cos_neg);`
 - `nscad/src/hatch/HatchEngine.cpp:301` ([hatch](../sources/mod-hatch.md)) - `math::sincos`: `math::sincos(eff_angle, sin_back, cos_back);`
 - `nscad/src/internal/partial_bulge.hpp:18` ([internal](../sources/mod-internal.md)) - `math::tan`: `return math::tan((f1 - f0) * sweep * 0.25);`
@@ -45,7 +45,7 @@ Parent: [Main Index](../../index.md) | Concepts: [deterministic-math](../concept
 ## 3. `math::acos` / `math::asin` Calls Sensitive to the `[-1, 1]` Domain
 
 - `nscad/src/edit/EditFillet.cpp:71` ([edit](../sources/mod-edit.md)) - `math::acos`: `const double phi = math::acos(dot);`
-- `nscad/src/geometry/Geometry.cpp:526` ([geometry](../sources/mod-geometry.md)) - `math::acos`: `dtheta = 2.0 * math::acos(cos_half);`
+- `nscad/src/geometry/Geometry.cpp:578` ([geometry](../sources/mod-geometry.md)) - `math::acos`: `dtheta = 2.0 * math::acos(cos_half);`
 - `nscad/src/snap/SnapEngine.cpp:668` ([snap](../sources/mod-snap.md)) - `math::acos`: `const double alpha = math::acos(entity.radius() / d);`
 
 ## 4. Raw Integer `static_cast` Points Outside `policy::checked_*`
@@ -117,12 +117,12 @@ Parent: [Main Index](../../index.md) | Concepts: [deterministic-math](../concept
 ### `math::acos` (3 calls)
 
 - `nscad/src/edit/EditFillet.cpp:71` ([edit](../sources/mod-edit.md)): `const double phi = math::acos(dot);`
-- `nscad/src/geometry/Geometry.cpp:526` ([geometry](../sources/mod-geometry.md)): `dtheta = 2.0 * math::acos(cos_half);`
+- `nscad/src/geometry/Geometry.cpp:578` ([geometry](../sources/mod-geometry.md)): `dtheta = 2.0 * math::acos(cos_half);`
 - `nscad/src/snap/SnapEngine.cpp:668` ([snap](../sources/mod-snap.md)): `const double alpha = math::acos(entity.radius() / d);`
 
 ### `math::atan` (1 calls)
 
-- `nscad/src/geometry/Geometry.cpp:357` ([geometry](../sources/mod-geometry.md)): `arc.sweep = 4.0 * math::atan(b);`
+- `nscad/src/geometry/Geometry.cpp:409` ([geometry](../sources/mod-geometry.md)): `arc.sweep = 4.0 * math::atan(b);`
 
 ### `math::atan2` (40 calls)
 
@@ -146,11 +146,11 @@ Parent: [Main Index](../../index.md) | Concepts: [deterministic-math](../concept
 - `nscad/src/geometry/Entity.cpp:188` ([geometry](../sources/mod-geometry.md)): `const double phi = math::atan2(major_axis().y, major_axis().x);`
 - `nscad/src/geometry/Entity.cpp:224` ([geometry](../sources/mod-geometry.md)): `const double tx1 = math::atan2(minor_vec.x, major_axis().x);`
 - `nscad/src/geometry/Entity.cpp:226` ([geometry](../sources/mod-geometry.md)): `const double ty1 = math::atan2(minor_vec.y, major_axis().y);`
-- `nscad/src/geometry/Geometry.cpp:205` ([geometry](../sources/mod-geometry.md)): `return math::atan2(to.y - from.y, to.x - from.x);`
-- `nscad/src/geometry/Geometry.cpp:358` ([geometry](../sources/mod-geometry.md)): `arc.start_angle = normalize_angle(math::atan2(p1.y - arc.center.y, p1.x - arc.center.x));`
-- `nscad/src/geometry/Geometry.cpp:485` ([geometry](../sources/mod-geometry.md)): `const double phi = math::atan2(d.dot(f.t), d.dot(f.n));`
-- `nscad/src/geometry/Geometry.cpp:676` ([geometry](../sources/mod-geometry.md)): `const double a1 = math::atan2(c1.y - center.y, c1.x - center.x);`
-- `nscad/src/geometry/Geometry.cpp:682` ([geometry](../sources/mod-geometry.md)): `const double a2 = math::atan2(c2.y - center.y, c2.x - center.x);`
+- `nscad/src/geometry/Geometry.cpp:257` ([geometry](../sources/mod-geometry.md)): `return math::atan2(to.y - from.y, to.x - from.x);`
+- `nscad/src/geometry/Geometry.cpp:410` ([geometry](../sources/mod-geometry.md)): `arc.start_angle = normalize_angle(math::atan2(p1.y - arc.center.y, p1.x - arc.center.x));`
+- `nscad/src/geometry/Geometry.cpp:537` ([geometry](../sources/mod-geometry.md)): `const double phi = math::atan2(d.dot(f.t), d.dot(f.n));`
+- `nscad/src/geometry/Geometry.cpp:728` ([geometry](../sources/mod-geometry.md)): `const double a1 = math::atan2(c1.y - center.y, c1.x - center.x);`
+- `nscad/src/geometry/Geometry.cpp:734` ([geometry](../sources/mod-geometry.md)): `const double a2 = math::atan2(c2.y - center.y, c2.x - center.x);`
 - `nscad/src/internal/polygon_boolean_internal.hpp:212` ([internal](../sources/mod-internal.md)): `double ang = math::atan2(reversed.cross(out), reversed.dot(out));`
 - `nscad/src/selection/Selection.cpp:420` ([selection](../sources/mod-selection.md)): `const double theta = math::atan2(neg_x ? -b : b, neg_x ? -a : a);`
 - `nscad/src/selection/Selection.cpp:468` ([selection](../sources/mod-selection.md)): `out.rotation_rad() = detail::readable_text_angle(math::atan2(dy, dx));`
@@ -181,9 +181,9 @@ Parent: [Main Index](../../index.md) | Concepts: [deterministic-math](../concept
 ### `math::sin` (4 calls)
 
 - `nscad/src/edit/EditFillet.cpp:83` ([edit](../sources/mod-edit.md)): `out_center = corner + (sum / sum.length()) * (radius / math::sin(phi * 0.5));`
-- `nscad/src/geometry/Geometry.cpp:43` ([geometry](../sources/mod-geometry.md)): `const double h = math::sin(0.5 * phi);`
-- `nscad/src/geometry/Geometry.cpp:44` ([geometry](../sources/mod-geometry.md)): `return mid + t * (r * math::sin(phi)) + n * (s - 2.0 * r * h * h);`
-- `nscad/src/geometry/Geometry.cpp:413` ([geometry](../sources/mod-geometry.md)): `double t_minus_sin = t - math::sin(t);`
+- `nscad/src/geometry/Geometry.cpp:44` ([geometry](../sources/mod-geometry.md)): `const double h = math::sin(0.5 * phi);`
+- `nscad/src/geometry/Geometry.cpp:45` ([geometry](../sources/mod-geometry.md)): `return mid + t * (r * math::sin(phi)) + n * (s - 2.0 * r * h * h);`
+- `nscad/src/geometry/Geometry.cpp:465` ([geometry](../sources/mod-geometry.md)): `double t_minus_sin = t - math::sin(t);`
 
 ### `math::sincos` (12 calls)
 

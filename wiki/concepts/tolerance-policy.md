@@ -6,8 +6,8 @@ resource: "nscad/include/nscad/policy.hpp"
 tags: [concept, tolerance, floating-point, policy]
 authored_by: "setup"
 created: "2026-12-07"
-updated: "2026-12-13"
-source_commit: "3a57002"
+updated: "2026-12-20"
+source_commit: "0a2ff18"
 human_approved: false
 ---
 
@@ -34,4 +34,4 @@ The NSCAD kernel forbids magic numeric thresholds; all constant tolerances are c
 
 ## Synthesis
 
-- The parametric segment checks (`param_inside`, `param_before_start`, `param_after_end`, `param_on_segment`, `same_param`) multiply the parameter difference by the segment length `len` and compare it with `policy::GEOMETRIC_EPS` (`nscad/src/internal/tolerance.hpp:17-39`); the coordinate upper bound is defined as `policy::MAX_COORDINATE = 1e8` (`nscad/include/nscad/policy.hpp:17`).
+- The parametric segment checks (`param_inside`, `param_before_start`, `param_after_end`, `param_on_segment`, `same_param`) multiply the parameter difference by the segment length `len` and compare it with `policy::GEOMETRIC_EPS` (`nscad/src/internal/tolerance.hpp:17-39`); `Geometry::intersect_segments` uses `detail::param_on_segment` on both segment parameters (`nscad/src/geometry/Geometry.cpp:165-166`); the coordinate upper bound is defined as `policy::MAX_COORDINATE = 1e8` (`nscad/include/nscad/policy.hpp:17`).

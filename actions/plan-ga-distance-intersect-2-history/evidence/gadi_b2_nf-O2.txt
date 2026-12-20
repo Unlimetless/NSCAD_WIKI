@@ -1,0 +1,58 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 335f1318404819e3985d51f366e9defc1bad1ee3
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O2
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/335f1318404819e3985d51f366e9defc1bad1ee3/build-O2/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/335f1318404819e3985d51f366e9defc1bad1ee3/src/nscad/include -I/tmp/nscad-evidence/335f1318404819e3985d51f366e9defc1bad1ee3/build-O2/include -I/tmp/nscad-evidence/335f1318404819e3985d51f366e9defc1bad1ee3/src/nscad/src -O2 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver gadi_b2_nf.cpp sha256=dfd8ff78f9c3cb1f14f666b85a9e3e81852bb11a7b5d27a35796a1075d86219b
+run: probe-gadi_b2_nf-O2
+status: EXIT 0
+--- stdout ---
+il_nan_p1x ok=0 hit=(7,7) preserved=1
+il_nan_p1y ok=0 hit=(7,7) preserved=1
+il_nan_p2x ok=0 hit=(7,7) preserved=1
+il_nan_p2y ok=0 hit=(7,7) preserved=1
+il_nan_p3x ok=0 hit=(7,7) preserved=1
+il_nan_p3y ok=0 hit=(7,7) preserved=1
+il_nan_p4x ok=0 hit=(7,7) preserved=1
+il_nan_p4y ok=0 hit=(7,7) preserved=1
+il_inf_p1x ok=0 hit=(7,7) preserved=1
+il_ninf_p1x ok=0 hit=(7,7) preserved=1
+il_inf_p1y ok=0 hit=(7,7) preserved=1
+il_ninf_p1y ok=0 hit=(7,7) preserved=1
+il_inf_p2x ok=0 hit=(7,7) preserved=1
+il_ninf_p2x ok=0 hit=(7,7) preserved=1
+il_inf_p2y ok=0 hit=(7,7) preserved=1
+il_ninf_p2y ok=0 hit=(7,7) preserved=1
+il_inf_p3x ok=0 hit=(7,7) preserved=1
+il_ninf_p3x ok=0 hit=(7,7) preserved=1
+il_inf_p3y ok=0 hit=(7,7) preserved=1
+il_ninf_p3y ok=0 hit=(7,7) preserved=1
+il_inf_p4x ok=0 hit=(7,7) preserved=1
+il_ninf_p4x ok=0 hit=(7,7) preserved=1
+il_inf_p4y ok=0 hit=(7,7) preserved=1
+il_ninf_p4y ok=0 hit=(7,7) preserved=1
+is_nan_p1x ok=0 hit=(7,7) preserved=1
+is_nan_p1y ok=0 hit=(7,7) preserved=1
+is_nan_p2x ok=0 hit=(7,7) preserved=1
+is_nan_p2y ok=0 hit=(7,7) preserved=1
+is_nan_p3x ok=0 hit=(7,7) preserved=1
+is_nan_p3y ok=0 hit=(7,7) preserved=1
+is_nan_p4x ok=0 hit=(7,7) preserved=1
+is_nan_p4y ok=0 hit=(7,7) preserved=1
+is_inf_p1x ok=0 hit=(7,7) preserved=1
+is_ninf_p1x ok=0 hit=(7,7) preserved=1
+is_inf_p2y ok=0 hit=(7,7) preserved=1
+is_ninf_p2y ok=0 hit=(7,7) preserved=1
+is_inf_p3x ok=0 hit=(7,7) preserved=1
+is_ninf_p3x ok=0 hit=(7,7) preserved=1
+is_inf_p4y ok=0 hit=(7,7) preserved=1
+is_ninf_p4y ok=0 hit=(7,7) preserved=1
+ov_inf_p1y 0
+ov_inf_p2y 0
+ov_ninf_p1x 0
+ov_ninf_p2x 0
+--- stderr ---
+--- end ---

@@ -1,13 +1,13 @@
 ---
 type: source
 title: "Module: geometry (Geometry Primitives & Transform2D)"
-description: "`Point2D`, `Bounds2D`, analytic geometry helpers, `KernelError` and `Transform2D`. (7 files, 2183 LOC)."
+description: "`Point2D`, `Bounds2D`, analytic geometry helpers, `KernelError` and `Transform2D`. (7 files, 2268 LOC)."
 resource: "nscad/include/nscad/geometry.hpp"
 tags: [module, geometry, nscad]
 authored_by: "build_index.py"
 created: "2026-12-20"
 updated: "2026-12-20"
-source_commit: "335f131"
+source_commit: "0a2ff18"
 human_approved: false
 ---
 
@@ -22,31 +22,31 @@ Parent: [Main Index](../../index.md) | Inventory: [codebase-inventory.md](../ind
 
 ## File & Symbol Inventory
 
-- **Total Files**: 7 (`include/`: 2, `src/`: 5), total **2183** LOC (`nscad/include/nscad/geometry.hpp:1`).
+- **Total Files**: 7 (`include/`: 2, `src/`: 5), total **2268** LOC (`nscad/include/nscad/geometry.hpp:1`).
 - **Depends On Modules**: [database](mod-database.md), [dimension](mod-dimension.md), [internal](mod-internal.md), [math](mod-math.md), [policy](mod-policy.md), [polygon](mod-polygon.md), [text](mod-text.md)
 - **Used By Modules**: [block](mod-block.md), [boolean](mod-boolean.md), [constraint](mod-constraint.md), [database](mod-database.md), [dimension](mod-dimension.md), [edit](mod-edit.md), [hatch](mod-hatch.md), [internal](mod-internal.md), [polygon](mod-polygon.md), [selection](mod-selection.md), [snap](mod-snap.md), [text](mod-text.md)
 
 | Layer | File | Lines | SHA-256 |
 |---|---|---|---|
-| `include` | `nscad/include/nscad/geometry.hpp` | 625 | `2e6c2eac2519206cdd3d98f7fdf490ccff53f7e5161791fe8e699fa9256b6bee` |
+| `include` | `nscad/include/nscad/geometry.hpp` | 658 | `ac64277b7ed6dc4226cb0049b7c3068529774014f3ecd9c0870fc825a72dbf51` |
 | `include` | `nscad/include/nscad/transform2d.hpp` | 189 | `5c5371aea2f1e279625942e0ff8debbac3f9691669830aed5ac6840c3e890eb3` |
 | `src` | `nscad/src/geometry/Bounds.cpp` | 92 | `7e76c8d2b749e816222648e6e3d46b1a4512b332ca4ddb420574a400d7631fc5` |
 | `src` | `nscad/src/geometry/Entity.cpp` | 310 | `7c12509a737d774e168ae4a2540bd1f08156c2fa7be8e99db6176e00cc500295` |
-| `src` | `nscad/src/geometry/Geometry.cpp` | 694 | `c5fffdc713907811a6c4f3f664c7aeda120cfa99676c18b07e06cd841de9aad5` |
+| `src` | `nscad/src/geometry/Geometry.cpp` | 746 | `85d099acfbf815dfc3bed33000bdb495ba8c2975f20c27451d53841d95a59b43` |
 | `src` | `nscad/src/geometry/Point.cpp` | 45 | `fc23a2bd8c667eb4f5cef745476790f8bbd91b2613c16870d3a72d9813ebc83b` |
 | `src` | `nscad/src/geometry/Transform2D.cpp` | 228 | `7be1b6718c42bbae859871a2ca5f823753d978daf9c72048e9218939f97858aa` |
 
 ## Main Claims
 
-- `struct` `nscad::kernel::(anon)::ChordFrame` type is defined in this module (`nscad/src/geometry/Geometry.cpp:34`).
+- `struct` `nscad::kernel::(anon)::ChordFrame` type is defined in this module (`nscad/src/geometry/Geometry.cpp:35`).
 - `struct` `nscad::kernel::Bounds2D` type is defined in this module (`nscad/include/nscad/geometry.hpp:374`).
 - `struct` `nscad::kernel::BulgeArc` type is defined in this module (`nscad/include/nscad/geometry.hpp:408`).
 - `enum` `nscad::kernel::BulgeKind` type is defined in this module (`nscad/include/nscad/geometry.hpp:423`).
-- `struct` `nscad::kernel::Geometry::ClipLineResult` type is defined in this module (`nscad/include/nscad/geometry.hpp:472`).
+- `struct` `nscad::kernel::Geometry::ClipLineResult` type is defined in this module (`nscad/include/nscad/geometry.hpp:505`).
 - `class` `nscad::kernel::Geometry` type is defined in this module (`nscad/include/nscad/geometry.hpp:427`).
 - `enum` `nscad::kernel::KernelError` type is defined in this module (`nscad/include/nscad/geometry.hpp:58`).
 - `struct` `nscad::kernel::Point2D` type is defined in this module (`nscad/include/nscad/geometry.hpp:293`).
-- `class` `nscad::kernel::Polygon2D` type is defined in this module (`nscad/include/nscad/geometry.hpp:574`).
+- `class` `nscad::kernel::Polygon2D` type is defined in this module (`nscad/include/nscad/geometry.hpp:607`).
 - `struct` `nscad::kernel::ResolveBudget` type is defined in this module (`nscad/include/nscad/geometry.hpp:44`).
 - `enum` `nscad::kernel::TextHAlign` type is defined in this module (`nscad/include/nscad/geometry.hpp:278`).
 - `enum` `nscad::kernel::TextVAlign` type is defined in this module (`nscad/include/nscad/geometry.hpp:284`).
@@ -62,11 +62,11 @@ Parent: [Main Index](../../index.md) | Inventory: [codebase-inventory.md](../ind
 - `nscad::kernel::Point2D::operator+=` API entry (`nscad/include/nscad/geometry.hpp:306`) 3 direct callers / 3 transitive (including direct) and 0 direct tests.
 - `nscad::kernel::Bounds2D::reset` API entry (`nscad/include/nscad/geometry.hpp:393`) 3 direct callers / 17 transitive (including direct) and 0 direct tests.
 - `nscad::kernel::Bounds2D::Bounds2D` API entry (`nscad/include/nscad/geometry.hpp:379`) 0 direct callers / 0 transitive (including direct) and 0 direct tests.
-- `nscad::kernel::Polygon2D::add_vertex` API entry (`nscad/include/nscad/geometry.hpp:588`) 1 direct callers / 8 transitive (including direct) and 1 direct tests.
-- `nscad::kernel::Polygon2D::Polygon2D` API entry (`nscad/include/nscad/geometry.hpp:580`) 0 direct callers / 0 transitive (including direct) and 0 direct tests.
-- `nscad::kernel::Polygon2D::Polygon2D` API entry (`nscad/include/nscad/geometry.hpp:579`) 0 direct callers / 0 transitive (including direct) and 0 direct tests.
-- `nscad::kernel::Polygon2D::Polygon2D` API entry (`nscad/include/nscad/geometry.hpp:578`) 0 direct callers / 0 transitive (including direct) and 0 direct tests.
-- `nscad::kernel::Polygon2D::operator[]` API entry (`nscad/include/nscad/geometry.hpp:587`) 3 direct callers / 11 transitive (including direct) and 1 direct tests.
+- `nscad::kernel::Polygon2D::add_vertex` API entry (`nscad/include/nscad/geometry.hpp:621`) 1 direct callers / 8 transitive (including direct) and 1 direct tests.
+- `nscad::kernel::Polygon2D::Polygon2D` API entry (`nscad/include/nscad/geometry.hpp:613`) 0 direct callers / 0 transitive (including direct) and 0 direct tests.
+- `nscad::kernel::Polygon2D::Polygon2D` API entry (`nscad/include/nscad/geometry.hpp:612`) 0 direct callers / 0 transitive (including direct) and 0 direct tests.
+- `nscad::kernel::Polygon2D::Polygon2D` API entry (`nscad/include/nscad/geometry.hpp:611`) 0 direct callers / 0 transitive (including direct) and 0 direct tests.
+- `nscad::kernel::Polygon2D::operator[]` API entry (`nscad/include/nscad/geometry.hpp:620`) 3 direct callers / 11 transitive (including direct) and 1 direct tests.
 - `nscad::kernel::to_string` API entry (`nscad/include/nscad/geometry.hpp:178`) 2 direct callers / 5 transitive (including direct) and 22 direct tests.
 - `nscad::kernel::operator*` API entry (`nscad/include/nscad/geometry.hpp:368`) 0 direct callers / 0 transitive (including direct) and 1 direct tests.
 - `nscad::kernel::Transform2D::determinant` API entry (`nscad/include/nscad/transform2d.hpp:107`) 4 direct callers / 12 transitive (including direct) and 2 direct tests.
@@ -74,16 +74,16 @@ Parent: [Main Index](../../index.md) | Inventory: [codebase-inventory.md](../ind
 - `nscad::kernel::Transform2D::transform_vector` API entry (`nscad/include/nscad/transform2d.hpp:164`) 2 direct callers / 11 transitive (including direct) and 1 direct tests.
 - The module uses the `policy::ANGLE_EPS` constant directly at 3 points (e.g. `nscad/src/geometry/Entity.cpp:63`) and defines 1 aliases (e.g. `nscad/include/nscad/geometry.hpp:30`).
 - The module uses the `policy::DET_EPS` constant at 1 points (e.g. `nscad/include/nscad/transform2d.hpp:114`).
-- The module uses the `policy::GEOMETRIC_EPS` constant directly at 11 points (e.g. `nscad/src/geometry/Entity.cpp:260`) and defines 1 aliases (e.g. `nscad/include/nscad/geometry.hpp:31`).
+- The module uses the `policy::GEOMETRIC_EPS` constant directly at 9 points (e.g. `nscad/src/geometry/Entity.cpp:260`) and defines 1 aliases (e.g. `nscad/include/nscad/geometry.hpp:31`).
 - For the `policy::MAX_COORDINATE` constant, the module defines 1 aliases (e.g. `nscad/include/nscad/geometry.hpp:32`).
-- The module uses the `policy::MIN_LEN_SQ` constant at 1 points (e.g. `nscad/src/geometry/Geometry.cpp:578`).
-- The module uses the `policy::PARALLEL_REL_TOL` constant directly at 3 points (e.g. `nscad/src/geometry/Geometry.cpp:107`) and defines 1 aliases (e.g. `nscad/src/geometry/Geometry.cpp:24`).
-- The module uses the `policy::TESSELLATION_CHORD_ERROR` constant at 2 points (e.g. `nscad/include/nscad/geometry.hpp:545`).
+- The module uses the `policy::MIN_LEN_SQ` constant at 1 points (e.g. `nscad/src/geometry/Geometry.cpp:630`).
+- The module uses the `policy::PARALLEL_REL_TOL` constant directly at 3 points (e.g. `nscad/src/geometry/Geometry.cpp:112`) and defines 1 aliases (e.g. `nscad/src/geometry/Geometry.cpp:25`).
+- The module uses the `policy::TESSELLATION_CHORD_ERROR` constant at 2 points (e.g. `nscad/include/nscad/geometry.hpp:578`).
 - The module uses the `policy::TEXT_WIDTH_FACTOR` constant at 2 points (e.g. `nscad/src/geometry/Entity.cpp:113`).
-- Deterministic `math::acos` is called at 1 points (e.g. `nscad/src/geometry/Geometry.cpp:526`).
-- Deterministic `math::atan` is called at 1 points (e.g. `nscad/src/geometry/Geometry.cpp:357`).
+- Deterministic `math::acos` is called at 1 points (e.g. `nscad/src/geometry/Geometry.cpp:578`).
+- Deterministic `math::atan` is called at 1 points (e.g. `nscad/src/geometry/Geometry.cpp:409`).
 - Deterministic `math::atan2` is called at 8 points (e.g. `nscad/src/geometry/Entity.cpp:188`).
-- Deterministic `math::sin` is called at 3 points (e.g. `nscad/src/geometry/Geometry.cpp:43`).
+- Deterministic `math::sin` is called at 3 points (e.g. `nscad/src/geometry/Geometry.cpp:44`).
 - Deterministic `math::sincos` is called at 3 points (e.g. `nscad/src/geometry/Entity.cpp:94`).
 
 ## Direct AST Test Coverage
@@ -135,6 +135,20 @@ Phase 4 `geometry-primitives` landed on the local twin at `0730f1e` ([plan-geome
 - `Point2D::normalized()` returns `{NaN,NaN}` for a non-finite `length()`; short vectors still map to `{+0,+0}` via `policy::is_zero` (`nscad/src/geometry/Point.cpp:23-32`).
 - `Bounds2D::expand(Bounds)`, `intersects`, and `contains` fail closed when any corner is non-finite (`nscad/src/geometry/Bounds.cpp:48-51`, `nscad/src/geometry/Bounds.cpp:63-88`).
 - Regression cases: `Point_DivideZeroSentinelAndIeeeSiblings`, `Point_NearlyEqualsRejectsNonFinite`, `Point_NormalizedNonFiniteLengthIsNaN` (`nscad/tests/geometry/geometry_primitives.cpp:704`, `:783`, `:807`); `Bounds_ExpandNaNBoxIntersectsNothing` (`nscad/tests/input_gate/bounds_non_finite.cpp:71`).
+
+Phase 4 `ga-distance-intersect` batch 1 landed on the local twin at `335f131` ([plan-ga-distance-intersect-1.md](../../actions/plan-ga-distance-intersect-1.md), [backlog.md](../../actions/backlog.md): `ACT-GEOMETRY-019` .. `ACT-GEOMETRY-023`, `ACT-GEOMETRY-031`).
+
+- `Geometry::distance`, `closest_point_on_segment`, and `distance_to_segment` document the `[-MAX_COORDINATE, MAX_COORDINATE]` unscaled envelope in `geometry.hpp`; unscaled arithmetic is kept inside that contract (`nscad/include/nscad/geometry.hpp:429-457`).
+- `finite_pt` gates `closest_point_on_segment` and `distance_to_segment`; any non-finite coordinate returns `{NaN, NaN}` or quiet NaN instead of clamping or composing a finite distance (`nscad/src/geometry/Geometry.cpp:64-93`, `nscad/include/nscad/geometry.hpp:437-450`).
+- Regression cases: `ClosestPoint_NonFiniteReturnsNaN`, `DistanceToSegment_NonFiniteReturnsNaN` (`nscad/tests/input_gate/geometry_non_finite.cpp:200`, `:258`).
+
+Phase 4 `ga-distance-intersect` batch 2 landed on the local twin at `0a2ff18` ([plan-ga-distance-intersect-2.md](../../actions/plan-ga-distance-intersect-2.md), [backlog.md](../../actions/backlog.md): `ACT-GEOMETRY-024` .. `ACT-GEOMETRY-030`; closes the unit).
+
+- `intersect_lines` and `intersect_segments` compute the hit in a local `Point2D`, reject non-finite `det`, lengths, parameters, and hits with `std::isfinite`, use `!(std::abs(det) > PARALLEL_REL_TOL * len1 * len2)` for the parallel test, and write `out_intersection` only on success (`nscad/src/geometry/Geometry.cpp:96-177`, `nscad/include/nscad/geometry.hpp:461-492`).
+- `intersect_segments` accepts crossings within `GEOMETRIC_EPS` of an endpoint via `detail::param_on_segment(t, len1) && detail::param_on_segment(u, len2)`, not a dimensionless band on `t` and `u` (`nscad/src/geometry/Geometry.cpp:165-166`, `nscad/src/internal/tolerance.hpp:33-34`).
+- `intersect_segments` rejects zero-length segments; `segments_overlap` rejects `policy::is_zero` lengths and uses length-scaled interval slack `GEOMETRIC_TOLERANCE / len` on both axes (`nscad/src/geometry/Geometry.cpp:147-151`, `nscad/src/geometry/Geometry.cpp:191-235`).
+- `segments_overlap` gates all four endpoints with `finite_pt`, checks perpendicular distance of both segments against both supporting lines, and returns false when any intermediate length, distance, or parameter is non-finite (`nscad/src/geometry/Geometry.cpp:179-235`, `nscad/include/nscad/geometry.hpp:493-503`).
+- Regression cases: `IntersectLines_PreserveOutputOnFailure`, `SegmentsOverlap_NonFiniteReturnsFalse`, `SegmentsOverlap_DmaxIntermediateRejected` (`nscad/tests/input_gate/geometry_non_finite.cpp:14`, `:38`, `:68`); `IntersectSegments_LengthScaledWindow`, `SegmentsOverlap_SwapSymmetric` (`nscad/tests/geometry/geometry_primitives.cpp:188`, `:217`); `Boolean_NearCollinear_PerpDistanceMatchesSegmentsOverlap` (`nscad/tests/boolean/near_collinear_contract.cpp:534`).
 
 ## Approved Audits
 

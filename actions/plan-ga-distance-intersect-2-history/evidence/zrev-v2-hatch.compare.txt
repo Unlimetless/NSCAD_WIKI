@@ -1,0 +1,2 @@
+compare: zrev-v2-hatch-O0.txt vs zrev-v2-hatch-O2.txt (header excluded)
+result: IDENTICAL

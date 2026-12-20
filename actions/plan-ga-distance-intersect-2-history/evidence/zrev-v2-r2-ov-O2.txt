@@ -1,0 +1,41 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 335f1318404819e3985d51f366e9defc1bad1ee3
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O2
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/335f1318404819e3985d51f366e9defc1bad1ee3/build-O2/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/335f1318404819e3985d51f366e9defc1bad1ee3/src/nscad/include -I/tmp/nscad-evidence/335f1318404819e3985d51f366e9defc1bad1ee3/build-O2/include -I/tmp/nscad-evidence/335f1318404819e3985d51f366e9defc1bad1ee3/src/nscad/src -O2 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver zrev_ov.cpp sha256=a6ae4ed9da76dffcadd55b80e8db392ac7129dc1fe1ce3d9f214e5eba236d8a2
+run: probe-zrev-v2-r2-ov-O2
+status: EXIT 0
+--- stdout ---
+si_diag ok=1 x=1 y=1
+si_unit_cross ok=1 x=5 y=5
+si_endpoint_touch ok=1 x=2 y=0
+si_t_junction ok=1 x=5 y=0
+si_miss_1e6_start ok=1 x=0 y=0
+si_miss_1e6_end ok=1 x=1000000 y=0
+si_miss_0p1_half_um ok=0 x=7 y=7
+si_miss_1e8_end ok=1 x=100000000 y=0
+si_miss_10km_5mm ok=1 x=0 y=0
+si_miss_1m_half_um ok=1 x=0 y=0
+si_short_5e7 ok=1 x=2.4999999999999999e-07 y=0
+si_env_cross ok=1 x=0 y=0
+so_ov_finite overlap=true
+so_ov_100_1_ab overlap=true
+so_ov_100_1_ba overlap=false
+so_ov_1e6_1_ab overlap=true
+so_ov_1e6_1_ba overlap=false
+so_ov_touch overlap=true
+so_ov_disjoint overlap=false
+so_ov_gap_5mm overlap=false
+so_ov_gap_half_um overlap=true
+so_ov_env overlap=true
+so_ov_dmax_end overlap=true
+dist_hatch_0p5_d_p1 d=0.5
+dist_hatch_0p5_d_q1 d=1.1180339887498949
+dist_hatch_end_only_d_q1 d=10.04987562112089
+dist_hatch_end_only_d_q2 d=4.9999999999999998e-07
+--- stderr ---
+--- end ---

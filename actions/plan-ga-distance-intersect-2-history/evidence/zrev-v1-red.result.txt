@@ -1,0 +1,19 @@
+# NSCAD red-test result (AGENTS.md Section 9)
+tool: scripts/run_red_test.py
+base_commit: 335f1318404819e3985d51f366e9defc1bad1ee3
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+overlay: nscad/tests/input_gate/geometry_non_finite.cpp
+overlay: nscad/tests/geometry/geometry_primitives.cpp
+overlay: nscad/tests/boolean/near_collinear_contract.cpp
+
+| Test | base -O0 | base -O2 |
+|---|---|---|
+| IntersectLines_PreserveOutputOnFailure | RED | RED |
+| IntersectSegments_LengthScaledWindow | RED | RED |
+| SegmentsOverlap_NonFiniteReturnsFalse | RED | RED |
+| SegmentsOverlap_SwapSymmetric | RED | RED |
+| SegmentsOverlap_DmaxIntermediateRejected | RED | RED |
+| Boolean_NearCollinear_PerpDistanceMatchesSegmentsOverlap | RED | RED |
+
+verdict: ALL RED ON BASE
+exit: 0

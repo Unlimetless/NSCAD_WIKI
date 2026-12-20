@@ -1,0 +1,19 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 335f1318404819e3985d51f366e9defc1bad1ee3
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O0
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/335f1318404819e3985d51f366e9defc1bad1ee3/build-O0/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/335f1318404819e3985d51f366e9defc1bad1ee3/src/nscad/include -I/tmp/nscad-evidence/335f1318404819e3985d51f366e9defc1bad1ee3/build-O0/include -I/tmp/nscad-evidence/335f1318404819e3985d51f366e9defc1bad1ee3/src/nscad/src -O0 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver zrev_v2_len.cpp sha256=4ebce6daad3639141fcec0ffd0c43147428dc5582af6c8813506dd4017eafb18
+run: probe-zrev-v2-len-O0
+status: EXIT 0
+--- stdout ---
+dmax_end len1=inf isfinite_len1=0 len2=0.5
+dmax_end len1*len1=inf
+dmax_end t3=0 t4=nan
+dmax_end u1=-2 u2=inf
+dmax_opposite len1=inf isfinite_len1=0
+--- stderr ---
+--- end ---

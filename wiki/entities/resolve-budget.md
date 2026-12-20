@@ -7,7 +7,7 @@ tags: [entity, geometry, resolve-budget, core-type]
 authored_by: "build_index.py"
 created: "2026-12-20"
 updated: "2026-12-20"
-source_commit: "335f131"
+source_commit: "0a2ff18"
 human_approved: false
 ---
 

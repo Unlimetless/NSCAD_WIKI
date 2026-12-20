@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "source_commit": "335f131",
+  "source_commit": "0a2ff18",
   "vertical_units": [
     {
       "id": "policy",
@@ -70,7 +70,7 @@
       "id": "ga-distance-intersect",
       "archive_dir": "audits/ga-distance-intersect",
       "card": "wiki/sources/mod-geometry.md",
-      "status": "PENDING",
+      "status": "AUDITED (0a2ff18)",
       "focus": "Point finiteness gate, distances, closest point, line and segment intersection, segment overlap.",
       "files": [
         "nscad/src/geometry/Geometry.cpp"

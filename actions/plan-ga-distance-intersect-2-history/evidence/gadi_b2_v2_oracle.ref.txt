@@ -1,0 +1,207 @@
+# NSCAD reference evidence (AGENTS.md Section 9, EV:REFERENCE)
+tool: scripts/ref_oracle.py
+arithmetic: exact rationals; sqrt and pi to >= 256 bits; mpmath not used
+input: spec gadi_b2_v2_oracle.ref.json sha256=20f882183b27cc21b6106c0fd86c92b930bb0ab65204cc4974db29d3ff57847f
+tolerances: length in kernel coordinate units, area in units^2, angle in rad, ratio unitless
+run: reference
+case 1 id=diag op=segment_intersection input: p1=[0.0, 0.0] p2=[2.0, 2.0] p3=[0.0, 2.0] p4=[2.0, 0.0]
+case 1 measured_from: evidence/gadi_b2_v2_vals-O0.txt:13 (every measured value found in that line)
+case 1 class ref intersect
+case 1 x [length]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (exact) | measured 1 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-6 -> WITHIN
+case 1 y [length]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (exact) | measured 1 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-6 -> WITHIN
+case 1 t [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 1 u [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 2 id=unit_cross op=segment_intersection input: p1=[0.0, 5.0] p2=[10.0, 5.0] p3=[5.0, 0.0] p4=[5.0, 10.0]
+case 2 measured_from: evidence/gadi_b2_v2_vals-O0.txt:14 (every measured value found in that line)
+case 2 class ref intersect
+case 2 x [length]: ref 5.0 ~ 5.000000000000000000000000000000000000000e+0 (exact) | measured 5 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-6 -> WITHIN
+case 2 y [length]: ref 5.0 ~ 5.000000000000000000000000000000000000000e+0 (exact) | measured 5 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-6 -> WITHIN
+case 2 t [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 2 u [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 3 id=endpoint_touch op=segment_intersection input: p1=[0.0, 0.0] p2=[2.0, 0.0] p3=[2.0, 0.0] p4=[2.0, 2.0]
+case 3 measured_from: evidence/gadi_b2_v2_vals-O0.txt:15 (every measured value found in that line)
+case 3 class ref intersect
+case 3 x [length]: ref 2.0 ~ 2.000000000000000000000000000000000000000e+0 (exact) | measured 2 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-6 -> WITHIN
+case 3 y [length]: ref 0.0 ~ 0 (exact) | measured 0 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-6 -> WITHIN
+case 3 t [ratio]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (exact)
+case 3 u [ratio]: ref 0.0 ~ 0 (exact)
+case 4 id=t_junction op=segment_intersection input: p1=[0.0, 0.0] p2=[10.0, 0.0] p3=[5.0, 0.0] p4=[5.0, 5.0]
+case 4 measured_from: evidence/gadi_b2_v2_vals-O0.txt:16 (every measured value found in that line)
+case 4 class ref intersect
+case 4 x [length]: ref 5.0 ~ 5.000000000000000000000000000000000000000e+0 (exact) | measured 5 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-6 -> WITHIN
+case 4 y [length]: ref 0.0 ~ 0 (exact) | measured 0 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-6 -> WITHIN
+case 4 t [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 4 u [ratio]: ref 0.0 ~ 0 (exact)
+case 5 id=miss_1e6_start op=segment_intersection input: p1=[0.0, 0.0] p2=[1000000.0, 0.0] p3=[-0.5, -1.0] p4=[-0.5, 1.0]
+case 5 measured_from: evidence/gadi_b2_v2_vals-O0.txt:17 (every measured value found in that line)
+case 5 class ref cross_outside
+case 5 x [length]: ref -0.5 ~ -5.000000000000000000000000000000000000000e-1 (exact) | measured 0 | abs 5.00000e-1 | rel 1.00000e+0 | ulp 4602678819172646912 | tol length<=1.00000e-6 -> OUTSIDE
+case 5 y [length]: ref 0.0 ~ 0 (exact) | measured 0 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-6 -> WITHIN
+case 5 t [ratio]: ref -5e-07 ~ -5.000000000000000000000000000000000000000e-7 (exact)
+case 5 u [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 6 id=miss_1e6_end op=segment_intersection input: p1=[0.0, 0.0] p2=[1000000.0, 0.0] p3=[1000000.5, -1.0] p4=[1000000.5, 1.0]
+case 6 measured_from: evidence/gadi_b2_v2_vals-O0.txt:18 (every measured value found in that line)
+case 6 class ref cross_outside
+case 6 x [length]: ref 1000000.5 ~ 1.000000500000000000000000000000000000000e+6 (exact) | measured 1000000 | abs 5.00000e-1 | rel 5.00000e-7 | ulp 4294967296 | tol length<=1.00000e-6 -> OUTSIDE
+case 6 y [length]: ref 0.0 ~ 0 (exact) | measured 0 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-6 -> WITHIN
+case 6 t [ratio]: ref 1.0000005 ~ 1.000000500000000000000000000000000000000e+0 (exact)
+case 6 u [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 7 id=miss_0p1_half_um op=segment_intersection input: p1=[0.0, 0.0] p2=[0.1, 0.0] p3=[0.1000005, -1.0] p4=[0.1000005, 1.0]
+case 7 class ref cross_outside
+case 7 x [length]: ref 0.1000005 ~ 1.000005000000000060511595734169532079250e-1 (exact)
+case 7 y [length]: ref 0.0 ~ 0 (exact)
+case 7 t [ratio]: ref 1.000005 ~ 1.000005000000000005000166947155548491368e+0 (exact)
+case 7 u [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 8 id=miss_1e8_end op=segment_intersection input: p1=[-100000000.0, 0.0] p2=[100000000.0, 0.0] p3=[100000000.5, -1.0] p4=[100000000.5, 1.0]
+case 8 measured_from: evidence/gadi_b2_v2_vals-O0.txt:20 (every measured value found in that line)
+case 8 class ref cross_outside
+case 8 x [length]: ref 100000000.5 ~ 1.000000005000000000000000000000000000000e+8 (exact) | measured 100000000 | abs 5.00000e-1 | rel 5.00000e-9 | ulp 33554432 | tol length<=1.00000e-6 -> OUTSIDE
+case 8 y [length]: ref 0.0 ~ 0 (exact) | measured 0 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-6 -> WITHIN
+case 8 t [ratio]: ref 1.0000000025 ~ 1.000000002500000000000000000000000000000e+0 (exact)
+case 8 u [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 9 id=miss_10km_5mm op=segment_intersection input: p1=[0.0, 0.0] p2=[10000.0, 0.0] p3=[-0.005, -1.0] p4=[-0.005, 1.0]
+case 9 measured_from: evidence/gadi_b2_v2_vals-O0.txt:21 (every measured value found in that line)
+case 9 class ref cross_outside
+case 9 x [length]: ref -0.005 ~ -5.000000000000000104083408558608425664715e-3 (exact) | measured 0 | abs 5.00000e-3 | rel 1.00000e+0 | ulp 4572414629676717179 | tol length<=1.00000e-6 -> OUTSIDE
+case 9 y [length]: ref 0.0 ~ 0 (exact) | measured 0 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-6 -> WITHIN
+case 9 t [ratio]: ref -5e-07 ~ -5.000000000000000104083408558608425664715e-7 (exact)
+case 9 u [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 10 id=miss_1m_half_um op=segment_intersection input: p1=[0.0, 0.0] p2=[1.0, 0.0] p3=[-5e-07, -1.0] p4=[-5e-07, 1.0]
+case 10 measured_from: evidence/gadi_b2_v2_vals-O0.txt:22 (every measured value found in that line)
+case 10 class ref cross_outside
+case 10 x [length]: ref -5e-07 ~ -4.999999999999999773740559129431293428070e-7 (exact) | measured 0 | abs 5.00000e-7 | rel 1.00000e+0 | ulp 4512825593480736141 | tol length<=1.00000e-6 -> WITHIN
+case 10 y [length]: ref 0.0 ~ 0 (exact) | measured 0 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-6 -> WITHIN
+case 10 t [ratio]: ref -5e-07 ~ -4.999999999999999773740559129431293428070e-7 (exact)
+case 10 u [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 11 id=short_5e7 op=segment_intersection input: p1=[0.0, 0.0] p2=[5e-07, 0.0] p3=[2.5e-07, -1.0] p4=[2.5e-07, 1.0]
+case 11 measured_from: evidence/gadi_b2_v2_vals-O0.txt:23 (every measured value found in that line)
+case 11 class ref intersect
+case 11 x [length]: ref 2.5e-07 ~ 2.499999999999999886870279564715646714035e-7 (exact) | measured 2.4999999999999999e-07 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-6 -> WITHIN
+case 11 y [length]: ref 0.0 ~ 0 (exact) | measured 0 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-6 -> WITHIN
+case 11 t [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 11 u [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 12 id=env_cross op=segment_intersection input: p1=[-100000000.0, 0.0] p2=[100000000.0, 0.0] p3=[0.0, -1.0] p4=[0.0, 1.0]
+case 12 measured_from: evidence/gadi_b2_v2_vals-O0.txt:24 (every measured value found in that line)
+case 12 class ref intersect
+case 12 x [length]: ref 0.0 ~ 0 (exact) | measured 0 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-6 -> WITHIN
+case 12 y [length]: ref 0.0 ~ 0 (exact) | measured 0 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-6 -> WITHIN
+case 12 t [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 12 u [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 13 id=dmax_cross op=segment_intersection input: p1=[-1.7976931348623157e+308, 0.0] p2=[1.7976931348623157e+308, 0.0] p3=[0.0, -1.0] p4=[0.0, 1.0]
+case 13 class ref intersect
+case 13 x [length]: ref 0.0 ~ 0 (exact)
+case 13 y [length]: ref 0.0 ~ 0 (exact)
+case 13 t [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 13 u [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 14 id=ov_finite op=segments_overlap input: p1=[0.0, 0.0] p2=[4.0, 0.0] p3=[2.0, 0.0] p4=[3.0, 0.0]
+case 14 measured_from: evidence/gadi_b2_v2_vals-O0.txt:25 (every measured value found in that line)
+case 14 collinear ref true
+case 14 overlap ref true | measured true -> MATCH
+case 14 dist3 [length]: ref 0.0 ~ 0 (exact)
+case 14 dist4 [length]: ref 0.0 ~ 0 (exact)
+case 14 t3 [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 14 t4 [ratio]: ref 0.75 ~ 7.500000000000000000000000000000000000000e-1 (exact)
+case 14 overlap_length [length]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (exact)
+case 15 id=ov_100_1_ab op=segments_overlap input: p1=[0.0, 0.0] p2=[100.0, 0.0] p3=[0.0, 0.0] p4=[1.0, 5e-08]
+case 15 measured_from: evidence/gadi_b2_v2_vals-O0.txt:26 (every measured value found in that line)
+case 15 collinear ref false
+case 15 overlap ref false | measured true -> MISMATCH
+case 15 dist3 [length]: ref 0.0 ~ 0 (exact)
+case 15 dist4 [length]: ref 5e-08 ~ 4.999999999999999773740559129431293428070e-8 (exact)
+case 15 t3 [ratio]: ref 0.0 ~ 0 (exact)
+case 15 t4 [ratio]: ref 0.01 ~ 1.000000000000000000000000000000000000000e-2 (exact)
+case 15 overlap_length [length]: ref 0.0 ~ 0 (exact)
+case 16 id=ov_100_1_ba op=segments_overlap input: p1=[0.0, 0.0] p2=[1.0, 5e-08] p3=[0.0, 0.0] p4=[100.0, 0.0]
+case 16 measured_from: evidence/gadi_b2_v2_vals-O0.txt:27 (every measured value found in that line)
+case 16 collinear ref false
+case 16 overlap ref false | measured false -> MATCH
+case 16 dist3 [length]: ref 0.0 ~ 0 (exact)
+case 16 dist4 [length]: ref 4.999999999999994e-06 ~ 4.999999999999993523740559129443860650973e-6 (256-bit)
+case 16 t3 [ratio]: ref 0.0 ~ 0 (exact)
+case 16 t4 [ratio]: ref 99.99999999999974 ~ 9.999999999999975000000000000064762594409e+1 (exact)
+case 16 overlap_length [length]: ref 0.0 ~ 0 (exact)
+case 17 id=ov_1e6_1_ab op=segments_overlap input: p1=[0.0, 0.0] p2=[1000000.0, 0.0] p3=[0.0, 0.0] p4=[1.0, 5e-08]
+case 17 measured_from: evidence/gadi_b2_v2_vals-O0.txt:28 (every measured value found in that line)
+case 17 collinear ref false
+case 17 overlap ref false | measured true -> MISMATCH
+case 17 dist3 [length]: ref 0.0 ~ 0 (exact)
+case 17 dist4 [length]: ref 5e-08 ~ 4.999999999999999773740559129431293428070e-8 (exact)
+case 17 t3 [ratio]: ref 0.0 ~ 0 (exact)
+case 17 t4 [ratio]: ref 1e-06 ~ 1.000000000000000000000000000000000000000e-6 (exact)
+case 17 overlap_length [length]: ref 0.0 ~ 0 (exact)
+case 18 id=ov_1e6_1_ba op=segments_overlap input: p1=[0.0, 0.0] p2=[1.0, 5e-08] p3=[0.0, 0.0] p4=[1000000.0, 0.0]
+case 18 measured_from: evidence/gadi_b2_v2_vals-O0.txt:29 (every measured value found in that line)
+case 18 collinear ref false
+case 18 overlap ref false | measured false -> MATCH
+case 18 dist3 [length]: ref 0.0 ~ 0 (exact)
+case 18 dist4 [length]: ref 0.04999999999999993 ~ 4.999999999999993523740559129443860650973e-2 (256-bit)
+case 18 t3 [ratio]: ref 0.0 ~ 0 (exact)
+case 18 t4 [ratio]: ref 999999.9999999976 ~ 9.999999999999975000000000000064762594409e+5 (exact)
+case 18 overlap_length [length]: ref 0.0 ~ 0 (exact)
+case 19 id=ov_touch op=segments_overlap input: p1=[0.0, 0.0] p2=[10.0, 0.0] p3=[10.0, 0.0] p4=[20.0, 0.0]
+case 19 measured_from: evidence/gadi_b2_v2_vals-O0.txt:30 (every measured value found in that line)
+case 19 collinear ref true
+case 19 overlap ref true | measured true -> MATCH
+case 19 dist3 [length]: ref 0.0 ~ 0 (exact)
+case 19 dist4 [length]: ref 0.0 ~ 0 (exact)
+case 19 t3 [ratio]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (exact)
+case 19 t4 [ratio]: ref 2.0 ~ 2.000000000000000000000000000000000000000e+0 (exact)
+case 19 overlap_length [length]: ref 0.0 ~ 0 (exact)
+case 20 id=ov_disjoint op=segments_overlap input: p1=[0.0, 0.0] p2=[10.0, 0.0] p3=[12.0, 0.0] p4=[20.0, 0.0]
+case 20 measured_from: evidence/gadi_b2_v2_vals-O0.txt:31 (every measured value found in that line)
+case 20 collinear ref true
+case 20 overlap ref false | measured false -> MATCH
+case 20 dist3 [length]: ref 0.0 ~ 0 (exact)
+case 20 dist4 [length]: ref 0.0 ~ 0 (exact)
+case 20 t3 [ratio]: ref 1.2 ~ 1.200000000000000000000000000000000000000e+0 (exact)
+case 20 t4 [ratio]: ref 2.0 ~ 2.000000000000000000000000000000000000000e+0 (exact)
+case 20 overlap_length [length]: ref 0.0 ~ 0 (exact)
+case 21 id=ov_gap_5mm op=segments_overlap input: p1=[0.0, 0.0] p2=[10000.0, 0.0] p3=[10000.005, 0.0] p4=[20000.0, 0.0]
+case 21 measured_from: evidence/gadi_b2_v2_vals-O0.txt:32 (every measured value found in that line)
+case 21 collinear ref true
+case 21 overlap ref false | measured false -> MATCH
+case 21 dist3 [length]: ref 0.0 ~ 0 (exact)
+case 21 dist4 [length]: ref 0.0 ~ 0 (exact)
+case 21 t3 [ratio]: ref 1.0000004999999998 ~ 1.000000499999999919964466243982315063477e+0 (exact)
+case 21 t4 [ratio]: ref 2.0 ~ 2.000000000000000000000000000000000000000e+0 (exact)
+case 21 overlap_length [length]: ref 0.0 ~ 0 (exact)
+case 22 id=ov_gap_half_um op=segments_overlap input: p1=[0.0, 0.0] p2=[10000.0, 0.0] p3=[10000.0000005, 0.0] p4=[20000.0, 0.0]
+case 22 measured_from: evidence/gadi_b2_v2_vals-O0.txt:33 (every measured value found in that line)
+case 22 collinear ref true
+case 22 overlap ref false | measured true -> MISMATCH
+case 22 dist3 [length]: ref 0.0 ~ 0 (exact)
+case 22 dist4 [length]: ref 0.0 ~ 0 (exact)
+case 22 t3 [ratio]: ref 1.00000000005 ~ 1.000000000050000016926787793636322021484e+0 (exact)
+case 22 t4 [ratio]: ref 2.0 ~ 2.000000000000000000000000000000000000000e+0 (exact)
+case 22 overlap_length [length]: ref 0.0 ~ 0 (exact)
+case 23 id=ov_env op=segments_overlap input: p1=[-100000000.0, 0.0] p2=[100000000.0, 0.0] p3=[-1.0, 0.0] p4=[1.0, 0.0]
+case 23 measured_from: evidence/gadi_b2_v2_vals-O0.txt:34 (every measured value found in that line)
+case 23 collinear ref true
+case 23 overlap ref true | measured true -> MATCH
+case 23 dist3 [length]: ref 0.0 ~ 0 (exact)
+case 23 dist4 [length]: ref 0.0 ~ 0 (exact)
+case 23 t3 [ratio]: ref 0.499999995 ~ 4.999999950000000000000000000000000000000e-1 (exact)
+case 23 t4 [ratio]: ref 0.500000005 ~ 5.000000050000000000000000000000000000000e-1 (exact)
+case 23 overlap_length [length]: ref 2.0 ~ 2.000000000000000000000000000000000000000e+0 (exact)
+case 24 id=ov_dmax_end op=segments_overlap input: p1=[-1.0, 0.0] p2=[1.7976931348623157e+308, 0.0] p3=[0.0, 0.0] p4=[0.5, 0.0]
+case 24 collinear ref true
+case 24 overlap ref true
+case 24 dist3 [length]: ref 0.0 ~ 0 (exact)
+case 24 dist4 [length]: ref 0.0 ~ 0 (exact)
+case 24 t3 [ratio]: ref 5.562684646268003e-309 ~ 5.562684646268004075307639094889258946641e-309 (exact)
+case 24 t4 [ratio]: ref 8.344026969402005e-309 ~ 8.344026969402006112961458642333888419961e-309 (exact)
+case 24 overlap_length [length]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 25 id=hatch_0p5_d_p1 op=distance input: a=[0.0, 0.0] b=[-0.5, 0.0]
+case 25 measured_from: evidence/gadi_b2_v2_vals-O0.txt:35 (every measured value found in that line)
+case 25 d [length]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact) | measured 0.5 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-6 -> WITHIN
+case 26 id=hatch_0p5_d_q1 op=distance input: a=[-0.5, -1.0] b=[0.0, 0.0]
+case 26 measured_from: evidence/gadi_b2_v2_vals-O0.txt:36 (every measured value found in that line)
+case 26 d [length]: ref 1.118033988749895 ~ 1.118033988749894848204586834365638117720e+0 (256-bit) | measured 1.1180339887498949 | abs 5.43212e-17 | rel 4.85863e-17 | ulp 0 | tol length<=1.00000e-6 -> WITHIN
+case 27 id=hatch_end_only_d_q1 op=distance input: a=[20.0, 1.0] b=[10.0, 0.0]
+case 27 measured_from: evidence/gadi_b2_v2_vals-O0.txt:37 (every measured value found in that line)
+case 27 d [length]: ref 10.04987562112089 ~ 1.004987562112089027021926491275957618695e+1 (256-bit) | measured 10.04987562112089 | abs 3.24405e-16 | rel 3.22795e-17 | ulp 0 | tol length<=1.00000e-6 -> WITHIN
+case 28 id=hatch_end_only_d_q2 op=distance input: a=[10.0, 5e-07] b=[10.0, 0.0]
+case 28 measured_from: evidence/gadi_b2_v2_vals-O0.txt:38 (every measured value found in that line)
+case 28 d [length]: ref 5e-07 ~ 4.999999999999999773740559129431293428070e-7 (exact) | measured 4.9999999999999998e-07 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-6 -> WITHIN
+result: 28 case(s); 22 WITHIN, 4 OUTSIDE, 7 MATCH, 3 MISMATCH
+--- end ---

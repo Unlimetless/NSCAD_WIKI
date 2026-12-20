@@ -7,7 +7,7 @@ tags: [index, tolerance, policy, math]
 authored_by: "build_index.py"
 created: "2026-12-20"
 updated: "2026-12-20"
-source_commit: "335f131"
+source_commit: "0a2ff18"
 human_approved: false
 ---
 
@@ -21,7 +21,7 @@ Parent: [Main Index](../../index.md) | Concept: [tolerance-policy](../concepts/t
 |---|---|---|---|---|---|
 | `MAX_COORDINATE` | `double` | `1e8` | `nscad/include/nscad/policy.hpp:17` | 19 | Coordinate envelope, inclusive. A finite coordinate is in range when \|x\| <= MAX_COORDINATE and \|y\| <= MAX_COORDINATE. The next representable value past either side is CoordinateOutOfRange. 1e8 lies... |
 | `MAX_DIM_PRECISION` | `std::uint8_t` | `6` | `nscad/include/nscad/policy.hpp:22` | 4 | Most decimals a dimension text may show. A 7th decimal is a 0.1 um digit, below the 1 um resolution (GEOMETRIC_EPS) under which the kernel calls two points the same, so it is not a digit of the geo... |
-| `GEOMETRIC_EPS` | `double` | `1e-6` | `nscad/include/nscad/policy.hpp:26` | 160 | Spatial and Geometric Tolerances: Physical CAD tolerance floor is 1 micrometer (1e-6 m), safely above floating-point noise. |
+| `GEOMETRIC_EPS` | `double` | `1e-6` | `nscad/include/nscad/policy.hpp:26` | 158 | Spatial and Geometric Tolerances: Physical CAD tolerance floor is 1 micrometer (1e-6 m), safely above floating-point noise. |
 | `ANGLE_EPS` | `double` | `1e-9` | `nscad/include/nscad/policy.hpp:27` | 20 |  |
 | `ANGLE_ABS` | `double` | `GEOMETRIC_EPS / MAX_COORDINATE` | `nscad/include/nscad/policy.hpp:32` | 2 | Floor of the angle tolerance on an arc: GEOMETRIC_EPS over the largest radius the envelope holds (MAX_COORDINATE), so DIST / r never goes below it for an arc inside the envelope. The quotient is 1e... |
 | `PARALLEL_REL_TOL` | `double` | `1e-7` | `nscad/include/nscad/policy.hpp:33` | 12 |  |
@@ -60,7 +60,7 @@ Parent: [Main Index](../../index.md) | Concept: [tolerance-policy](../concepts/t
 | `detail::param_inside` | 1 | `nscad/src/edit/EditTrim.cpp:901` |
 | `detail::param_before_start` | 1 | `nscad/src/edit/EditTrim.cpp:977` |
 | `detail::param_after_end` | 1 | `nscad/src/edit/EditTrim.cpp:978` |
-| `detail::param_on_segment` | 3 | `nscad/src/edit/EditTrim.cpp:119`, `nscad/src/edit/EditTrim.cpp:222`, `nscad/src/edit/EditTrim.cpp:458` |
+| `detail::param_on_segment` | 5 | `nscad/src/edit/EditTrim.cpp:119`, `nscad/src/edit/EditTrim.cpp:222`, `nscad/src/edit/EditTrim.cpp:458`, `nscad/src/geometry/Geometry.cpp:166` *(+1)* |
 | `detail::same_param` | 2 | `nscad/src/edit/EditTrim.cpp:301`, `nscad/src/edit/EditTrim.cpp:735` |
 | `detail::arc_angle_tol` | 3 | `nscad/src/edit/EditTrim.cpp:139`, `nscad/src/edit/EditTrim.cpp:161`, `nscad/src/edit/EditTrim.cpp:864` |
 | `detail::length_reaches` | 2 | `nscad/src/edit/EditFillet.cpp:57`, `nscad/src/edit/EditFillet.cpp:57` |
@@ -120,7 +120,7 @@ Parent: [Main Index](../../index.md) | Concept: [tolerance-policy](../concepts/t
 - `nscad/src/dimension/Dimension.cpp:71` ([dimension](../sources/mod-dimension.md)) *(unqualified/local)*: `if (precision > policy::MAX_DIM_PRECISION || detail::has_control_chars(unit_suffix)) {`
 - `nscad/src/dimension/Dimension.cpp:93` ([dimension](../sources/mod-dimension.md)) *(unqualified/local)*: `const int prec = static_cast<int>(precision > policy::MAX_DIM_PRECISION ? policy::MAX_DIM_PRECISION : precision);`
 
-### `GEOMETRIC_EPS` (`1e-6`) - 160 references
+### `GEOMETRIC_EPS` (`1e-6`) - 158 references
 
 - `nscad/include/nscad/geometry.hpp:31` ([geometry](../sources/mod-geometry.md)) *(unqualified/local)*: `inline constexpr double GEOMETRIC_TOLERANCE = policy::GEOMETRIC_EPS;`
 - `nscad/include/nscad/hatch.hpp:160` ([hatch](../sources/mod-hatch.md)) *(unqualified/local)*: `double tolerance = policy::GEOMETRIC_EPS) noexcept;`
@@ -207,16 +207,14 @@ Parent: [Main Index](../../index.md) | Concept: [tolerance-policy](../concepts/t
 - `nscad/src/edit/Grip.cpp:417` ([edit](../sources/mod-edit.md)) *(unqualified/local)*: `if (policy::is_zero(maj_len) || dist <= policy::GEOMETRIC_EPS) {`
 - `nscad/src/edit/Grip.cpp:420` ([edit](../sources/mod-edit.md)) *(unqualified/local)*: `ent->axis_ratio() = std::clamp(dist / maj_len, policy::GEOMETRIC_EPS, 1.0);`
 - `nscad/src/geometry/Entity.cpp:260` ([geometry](../sources/mod-geometry.md)) *(unqualified/local)*: `if (len <= policy::GEOMETRIC_EPS || arrow_size() <= policy::GEOMETRIC_EPS) return;`
-- `nscad/src/geometry/Geometry.cpp:141` ([geometry](../sources/mod-geometry.md)) *(unqualified/local)*: `if (t >= -policy::GEOMETRIC_EPS && t <= 1.0 + policy::GEOMETRIC_EPS &&`
-- `nscad/src/geometry/Geometry.cpp:142` ([geometry](../sources/mod-geometry.md)) *(unqualified/local)*: `u >= -policy::GEOMETRIC_EPS && u <= 1.0 + policy::GEOMETRIC_EPS) {`
-- `nscad/src/geometry/Geometry.cpp:317` ([geometry](../sources/mod-geometry.md)) *(unqualified/local)*: `if (sagitta <= policy::GEOMETRIC_EPS) {`
-- `nscad/src/geometry/Geometry.cpp:320` ([geometry](../sources/mod-geometry.md)) *(unqualified/local)*: `if (chord <= policy::GEOMETRIC_EPS) {`
-- `nscad/src/geometry/Geometry.cpp:588` ([geometry](../sources/mod-geometry.md)) *(unqualified/local)*: `if (h > radius + policy::GEOMETRIC_EPS) {`
-- `nscad/src/geometry/Geometry.cpp:592` ([geometry](../sources/mod-geometry.md)) *(unqualified/local)*: `if (2.0 * w <= policy::GEOMETRIC_EPS) {`
-- `nscad/src/geometry/Geometry.cpp:621` ([geometry](../sources/mod-geometry.md)) *(unqualified/local)*: `if (dist < policy::GEOMETRIC_EPS) {`
-- `nscad/src/geometry/Geometry.cpp:624` ([geometry](../sources/mod-geometry.md)) *(unqualified/local)*: `if (dist > r1 + r2 + policy::GEOMETRIC_EPS) {`
-- `nscad/src/geometry/Geometry.cpp:627` ([geometry](../sources/mod-geometry.md)) *(unqualified/local)*: `if (dist < std::abs(r1 - r2) - policy::GEOMETRIC_EPS) {`
-- `nscad/src/geometry/Geometry.cpp:639` ([geometry](../sources/mod-geometry.md)) *(unqualified/local)*: `if (2.0 * h <= policy::GEOMETRIC_EPS) {`
+- `nscad/src/geometry/Geometry.cpp:369` ([geometry](../sources/mod-geometry.md)) *(unqualified/local)*: `if (sagitta <= policy::GEOMETRIC_EPS) {`
+- `nscad/src/geometry/Geometry.cpp:372` ([geometry](../sources/mod-geometry.md)) *(unqualified/local)*: `if (chord <= policy::GEOMETRIC_EPS) {`
+- `nscad/src/geometry/Geometry.cpp:640` ([geometry](../sources/mod-geometry.md)) *(unqualified/local)*: `if (h > radius + policy::GEOMETRIC_EPS) {`
+- `nscad/src/geometry/Geometry.cpp:644` ([geometry](../sources/mod-geometry.md)) *(unqualified/local)*: `if (2.0 * w <= policy::GEOMETRIC_EPS) {`
+- `nscad/src/geometry/Geometry.cpp:673` ([geometry](../sources/mod-geometry.md)) *(unqualified/local)*: `if (dist < policy::GEOMETRIC_EPS) {`
+- `nscad/src/geometry/Geometry.cpp:676` ([geometry](../sources/mod-geometry.md)) *(unqualified/local)*: `if (dist > r1 + r2 + policy::GEOMETRIC_EPS) {`
+- `nscad/src/geometry/Geometry.cpp:679` ([geometry](../sources/mod-geometry.md)) *(unqualified/local)*: `if (dist < std::abs(r1 - r2) - policy::GEOMETRIC_EPS) {`
+- `nscad/src/geometry/Geometry.cpp:691` ([geometry](../sources/mod-geometry.md)) *(unqualified/local)*: `if (2.0 * h <= policy::GEOMETRIC_EPS) {`
 - `nscad/src/hatch/HatchEngine.cpp:185` ([hatch](../sources/mod-hatch.md)) *(unqualified/local)*: `if (!std::isfinite(hk.scale) || hk.scale <= policy::GEOMETRIC_EPS) {`
 - `nscad/src/hatch/HatchEngine.cpp:219` ([hatch](../sources/mod-hatch.md)) *(unqualified/local)*: `if (spacing <= policy::GEOMETRIC_EPS) {`
 - `nscad/src/hatch/HatchEngine.cpp:274` ([hatch](../sources/mod-hatch.md)) *(unqualified/local)*: `if (!policy::checked_ceil_to_int64((y_min - policy::GEOMETRIC_EPS - base_y) / spacing, k_start) ||`
@@ -294,7 +292,7 @@ Parent: [Main Index](../../index.md) | Concept: [tolerance-policy](../concepts/t
 - `nscad/src/edit/EditOffset.cpp:98` ([edit](../sources/mod-edit.md)) *(unqualified/local)*: `const double slack = std::max(policy::ANGLE_EPS,`
 - `nscad/src/geometry/Entity.cpp:63` ([geometry](../sources/mod-geometry.md)) *(unqualified/local)*: `if (span < policy::ANGLE_EPS) {`
 - `nscad/src/geometry/Entity.cpp:203` ([geometry](../sources/mod-geometry.md)) *(unqualified/local)*: `if (span < policy::ANGLE_EPS || span >= TWO_PI - policy::ANGLE_EPS) {`
-- `nscad/src/geometry/Geometry.cpp:565` ([geometry](../sources/mod-geometry.md)) *(unqualified/local)*: `return cur <= span + policy::ANGLE_EPS || cur >= TWO_PI - policy::ANGLE_EPS;`
+- `nscad/src/geometry/Geometry.cpp:617` ([geometry](../sources/mod-geometry.md)) *(unqualified/local)*: `return cur <= span + policy::ANGLE_EPS || cur >= TWO_PI - policy::ANGLE_EPS;`
 - `nscad/src/internal/text_angle.hpp:33` ([internal](../sources/mod-internal.md)) *(unqualified/local)*: `if (theta > PI * 0.5 + policy::ANGLE_EPS) {`
 - `nscad/src/internal/text_angle.hpp:36` ([internal](../sources/mod-internal.md)) *(unqualified/local)*: `if (theta <= -PI * 0.5 + policy::ANGLE_EPS) {`
 - `nscad/src/polygon/OffsetRings.cpp:78` ([polygon](../sources/mod-polygon.md)) *(unqualified/local)*: `return std::max(policy::ANGLE_EPS,`
@@ -317,10 +315,10 @@ Parent: [Main Index](../../index.md) | Concept: [tolerance-policy](../concepts/t
 - `nscad/src/block/BlockMath.cpp:79` ([block](../sources/mod-block.md)) *(unqualified/local)*: `std::abs(s1 - s2) <= policy::PARALLEL_REL_TOL * s1;`
 - `nscad/src/block/BlockMath.cpp:99` ([block](../sources/mod-block.md)) *(unqualified/local)*: `return sv.s1 <= policy::GEOMETRIC_EPS || std::abs(sv.s1 - sv.s2) <= policy::PARALLEL_REL_TOL * sv.s1;`
 - `nscad/src/edit/EditTrim.cpp:112` ([edit](../sources/mod-edit.md)) *(unqualified/local)*: `if (std::abs(det) <= policy::PARALLEL_REL_TOL * d1.length() * d2.length()) {`
-- `nscad/src/geometry/Geometry.cpp:24` ([geometry](../sources/mod-geometry.md)) *(unqualified/local)*: `inline constexpr double PARALLEL_REL_TOL = policy::PARALLEL_REL_TOL;`
-- `nscad/src/geometry/Geometry.cpp:107` ([geometry](../sources/mod-geometry.md)) *(unqualified/local)*: `if (std::abs(det) <= PARALLEL_REL_TOL * d1.length() * d2.length()) {`
-- `nscad/src/geometry/Geometry.cpp:133` ([geometry](../sources/mod-geometry.md)) *(unqualified/local)*: `if (std::abs(det) <= PARALLEL_REL_TOL * d1.length() * d2.length()) {`
-- `nscad/src/geometry/Geometry.cpp:165` ([geometry](../sources/mod-geometry.md)) *(unqualified/local)*: `if (std::abs(d1.cross(d2)) > PARALLEL_REL_TOL * len1 * len2) {`
+- `nscad/src/geometry/Geometry.cpp:25` ([geometry](../sources/mod-geometry.md)) *(unqualified/local)*: `inline constexpr double PARALLEL_REL_TOL = policy::PARALLEL_REL_TOL;`
+- `nscad/src/geometry/Geometry.cpp:112` ([geometry](../sources/mod-geometry.md)) *(unqualified/local)*: `!(std::abs(det) > PARALLEL_REL_TOL * len1 * len2)) {`
+- `nscad/src/geometry/Geometry.cpp:150` ([geometry](../sources/mod-geometry.md)) *(unqualified/local)*: `!(std::abs(det) > PARALLEL_REL_TOL * len1 * len2)) {`
+- `nscad/src/geometry/Geometry.cpp:198` ([geometry](../sources/mod-geometry.md)) *(unqualified/local)*: `!(std::abs(cross) <= PARALLEL_REL_TOL * len1 * len2)) {`
 - `nscad/src/polygon/OffsetRings.cpp:523` ([polygon](../sources/mod-polygon.md)) *(unqualified/local)*: `if (!(u.dot(su) > 0.0) || std::abs(u.cross(su)) > policy::PARALLEL_REL_TOL) {`
 - `nscad/src/polygon/PolygonOffset.cpp:63` ([polygon](../sources/mod-polygon.md)) *(unqualified/local)*: `return std::abs(a.cross(b)) <= policy::PARALLEL_REL_TOL * scale;`
 - `nscad/src/polygon/PolygonOffset.cpp:69` ([polygon](../sources/mod-polygon.md)) *(unqualified/local)*: `return policy::GEOMETRIC_EPS * (1.0 + policy::PARALLEL_REL_TOL);`
@@ -344,7 +342,7 @@ Parent: [Main Index](../../index.md) | Concept: [tolerance-policy](../concepts/t
 - `nscad/src/edit/EditOffset.cpp:256` ([edit](../sources/mod-edit.md)) *(unqualified/local)*: `if (dot <= 0.0 || off.length_sq() < policy::MIN_LEN_SQ) {`
 - `nscad/src/edit/EditTrim.cpp:98` ([edit](../sources/mod-edit.md)) *(unqualified/local)*: `if (len2 < policy::MIN_LEN_SQ) return 0.0;`
 - `nscad/src/edit/EditTrim.cpp:966` ([edit](../sources/mod-edit.md)) *(unqualified/local)*: `if ((b - a).length_sq() < policy::MIN_LEN_SQ) {`
-- `nscad/src/geometry/Geometry.cpp:578` ([geometry](../sources/mod-geometry.md)) *(unqualified/local)*: `if (a < policy::MIN_LEN_SQ) return false;`
+- `nscad/src/geometry/Geometry.cpp:630` ([geometry](../sources/mod-geometry.md)) *(unqualified/local)*: `if (a < policy::MIN_LEN_SQ) return false;`
 - `nscad/src/polygon/Polygon.cpp:79` ([polygon](../sources/mod-polygon.md)) *(unqualified/local)*: `return signed_area() > policy::MIN_LEN_SQ;`
 - `nscad/src/polygon/Polygon.cpp:83` ([polygon](../sources/mod-polygon.md)) *(unqualified/local)*: `if (signed_area() < -policy::MIN_LEN_SQ) {`
 - `nscad/src/polygon/Polygon.cpp:97` ([polygon](../sources/mod-polygon.md)) *(unqualified/local)*: `if (policy::is_zero(sa, policy::MIN_LEN_SQ)) {`
@@ -388,8 +386,8 @@ Parent: [Main Index](../../index.md) | Concept: [tolerance-policy](../concepts/t
 
 ### `TESSELLATION_CHORD_ERROR` (`0.01`) - 3 references
 
-- `nscad/include/nscad/geometry.hpp:545` ([geometry](../sources/mod-geometry.md)) *(unqualified/local)*: `double max_chord_error = policy::TESSELLATION_CHORD_ERROR);`
-- `nscad/include/nscad/geometry.hpp:561` ([geometry](../sources/mod-geometry.md)) *(unqualified/local)*: `double max_chord_error = policy::TESSELLATION_CHORD_ERROR) noexcept;`
+- `nscad/include/nscad/geometry.hpp:578` ([geometry](../sources/mod-geometry.md)) *(unqualified/local)*: `double max_chord_error = policy::TESSELLATION_CHORD_ERROR);`
+- `nscad/include/nscad/geometry.hpp:594` ([geometry](../sources/mod-geometry.md)) *(unqualified/local)*: `double max_chord_error = policy::TESSELLATION_CHORD_ERROR) noexcept;`
 - `nscad/include/nscad/policy.hpp:48` ([policy](../sources/mod-policy.md)) *(unqualified/local)*: `inline constexpr double TESSELLATION_CHORD_ERROR = 0.01;`
 
 ### `TEXT_WIDTH_FACTOR` (`0.6`) - 6 references

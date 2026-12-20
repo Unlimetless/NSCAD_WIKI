@@ -1,0 +1,93 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 335f1318404819e3985d51f366e9defc1bad1ee3
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O2
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/335f1318404819e3985d51f366e9defc1bad1ee3/build-O2/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/335f1318404819e3985d51f366e9defc1bad1ee3/src/nscad/include -I/tmp/nscad-evidence/335f1318404819e3985d51f366e9defc1bad1ee3/build-O2/include -I/tmp/nscad-evidence/335f1318404819e3985d51f366e9defc1bad1ee3/src/nscad/src -O2 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver gadi_b2_v2_measure.cpp sha256=f2063316ca541bb37b0fefb892b60d268b0a4a2ace0c2910df9480e786590b75
+run: probe-gadi_b2_v2_measure-O2
+status: EXIT 0
+--- stdout ---
+il_nan_bypass ok=0 hit=(nan,nan) preserved=0 finite=0
+il_overflow_write ok=0 hit=(nan,inf) preserved=0 finite=0
+il_nan_p1 ok=0 hit=(7,7) preserved=1 finite=1
+il_parallel ok=0 hit=(7,7) preserved=1 finite=1
+is_nan_bypass ok=0 hit=(7,7) preserved=1 finite=1
+il_diag ok=1 hit=(1,1) preserved=0 finite=1
+il_alias_p1 ok=1 hit=(1,1) preserved=0 finite=1
+il_dmax_cross ok=0 hit=(7,7) preserved=1 finite=1
+is_dmax_cross ok=0 hit=(7,7) preserved=1 finite=1
+il_env_cross ok=1 hit=(0,0) preserved=0 finite=1
+is_env_cross ok=1 hit=(0,0) preserved=0 finite=1
+is_dmax_p2 ok=0 hit=(7,7) preserved=1 finite=1
+is_1e6_miss_start ok=1 hit=(0,0) preserved=0 finite=1
+param_1e6_miss_start t=-4.9999999999999998e-07 on=0
+is_1e6_miss_end ok=1 hit=(1000000,0) preserved=0 finite=1
+is_0p1_half_um ok=0 hit=(7,7) preserved=1 finite=1
+param_0p1_half_um t=1.000005 on=1
+is_1e8_miss_end ok=1 hit=(100000000,0) preserved=0 finite=1
+is_10km_5mm ok=1 hit=(0,0) preserved=0 finite=1
+is_1m_half_um ok=1 hit=(0,0) preserved=0 finite=1
+is_unit_cross ok=1 hit=(5,5) preserved=0 finite=1
+is_endpoint_touch ok=1 hit=(2,0) preserved=0 finite=1
+is_t_junction ok=1 hit=(5,0) preserved=0 finite=1
+is_zero_on_seg ok=0 hit=(7,7) preserved=1 finite=1
+is_zero_on_horiz ok=0 hit=(7,7) preserved=1 finite=1
+is_zero_at_end ok=0 hit=(7,7) preserved=1 finite=1
+is_short_5e7_cross ok=1 hit=(2.4999999999999999e-07,0) preserved=0 finite=1
+ov_short_5e7 0
+is_collinear_overlap ok=0 hit=(7,7) preserved=1 finite=1
+ov_collinear_overlap 1
+ov_finite 1
+ov_nan_p1x 0
+ov_nan_p1y 0
+ov_nan_p2x 0
+ov_nan_p2y 0
+ov_nan_p3x 0
+ov_nan_p3y 0
+ov_nan_p4x 1
+ov_nan_p4y 1
+ov_inf_p1x 0
+ov_ninf_p1x 0
+ov_inf_p2x 0
+ov_ninf_p2x 0
+ov_inf_p3x 1
+ov_ninf_p3x 1
+ov_inf_p4x 1
+ov_ninf_p4x 1
+ov_inf_p3y 0
+ov_inf_p4y 0
+ov_ninf_p1y 0
+ov_ninf_p2y 0
+ov_ninf_p3y 0
+ov_ninf_p4y 0
+ov_100_1_ab 1
+ov_100_1_ba 0
+ov_1e6_1_ab 1
+ov_1e6_1_ba 0
+ov_10m_near_ab 1
+ov_10m_near_ba 1
+ov_touch 1
+ov_touch_rev 1
+ov_disjoint 0
+ov_parallel_sep 0
+ov_corner 0
+ov_gap_5mm_10km 0
+ov_gap_half_um_10km 1
+ov_opp_dmax 0
+ov_dmax_far 0
+ov_dmax_end 1
+ov_env_span 1
+ov_signed_zero 1
+ov_neg 1
+hatch_0p5_cross ok=1 hit=(0,0) preserved=0 finite=1
+hatch_0p5_d_p1=0.5 hatch_0p5_d_q1=1.1180339887498949
+hatch_0p5_d_p2=1000000.5 hatch_0p5_d_q2=1.1180339887498949
+hatch_end_only_cross ok=1 hit=(9.9999949999975009,0) preserved=0 finite=1
+hatch_end_only_d_p1=10.000000000000012 hatch_end_only_d_q1=10.04987562112089
+hatch_end_only_d_p2=4.9999999999999998e-07 hatch_end_only_d_q2=4.9999999999999998e-07
+GEOMETRIC_EPS=9.9999999999999995e-07 MAX_COORDINATE=100000000
+--- stderr ---
+--- end ---

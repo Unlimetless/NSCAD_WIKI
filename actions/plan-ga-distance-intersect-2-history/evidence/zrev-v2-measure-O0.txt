@@ -1,0 +1,87 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 335f1318404819e3985d51f366e9defc1bad1ee3
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O0
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/335f1318404819e3985d51f366e9defc1bad1ee3/build-O0/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/335f1318404819e3985d51f366e9defc1bad1ee3/src/nscad/include -I/tmp/nscad-evidence/335f1318404819e3985d51f366e9defc1bad1ee3/build-O0/include -I/tmp/nscad-evidence/335f1318404819e3985d51f366e9defc1bad1ee3/src/nscad/src -O0 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver zrev_v2_measure.cpp sha256=4c6532762192d8a778a1d397dc2d5e478a68df0dc0c65afd52f161201216f419
+run: probe-zrev-v2-measure-O0
+status: EXIT 0
+--- stdout ---
+il_overflow_a ret=0 hit=(nan, nan)
+il_overflow_b ret=0 hit=(nan, inf)
+il_nan_p1x ret=0 hit=(7, 7)
+il_parallel ret=0 hit=(7, 7)
+is_nanbypass ret=0 hit=(7, 7)
+il_diagonal ret=1 hit=(1, 1)
+il_alias_p1 ret=1 hit=(1, 1)
+il_dmax_cross ret=0 hit=(7, 7)
+is_dmax_cross ret=0 hit=(7, 7)
+is_dmax_start ret=0 hit=(7, 7)
+il_env_cross ret=1 hit=(0, 0)
+is_env_cross ret=1 hit=(0, 0)
+is_miss_1e6_start ret=1 hit=(0, 0)
+  t=-4.9999999999999998e-07 u=0.5 len1=1000000 len2=2 on_t=0 on_u=1
+is_miss_1e6_end ret=1 hit=(1000000, 0)
+  t=1.0000005000000001 u=0.5 len1=1000000 len2=2 on_t=0 on_u=1
+is_miss_env_end ret=1 hit=(100000000, 0)
+  t=1.0000000025 u=0.5 len1=200000000 len2=2 on_t=0 on_u=1
+is_miss_10km ret=1 hit=(0, 0)
+  t=-4.9999999999999998e-07 u=0.5 len1=10000 len2=2 on_t=0 on_u=1
+is_miss_0p1 ret=0 hit=(7, 7)
+  t=1.000005 u=0.5 len1=0.10000000000000001 len2=2 on_t=1 on_u=1
+is_miss_1m ret=1 hit=(0, 0)
+  t=-4.9999999999999998e-07 u=0.5 len1=1 len2=2 on_t=1 on_u=1
+is_unit_cross ret=1 hit=(5, 5)
+  t=0.5 u=0.5 len1=10 len2=10 on_t=1 on_u=1
+param_on_segment(0.5, 0.0)=1
+param_on_segment(1.000005, 0.1)=1
+param_on_segment(-5e-7, 1.0)=1
+is_zero_len ret=0 hit=(7, 7)
+is_short_cross ret=1 hit=(2.4999999999999999e-07, 0)
+  t=0.5 u=0.5 len1=4.9999999999999998e-07 len2=2 on_t=1 on_u=1
+ovl_short_pair fwd=0 rev=0
+ovl_collinear_overlap fwd=1 rev=1
+ovl_finite=1
+ovl_nan_p1x=0
+ovl_nan_p1y=0
+ovl_nan_p2x=0
+ovl_nan_p2y=0
+ovl_nan_p3x=0
+ovl_nan_p3y=0
+ovl_nan_p4x=1
+ovl_nan_p4y=1
+ovl_pinf_p1x=0
+ovl_ninf_p1x=0
+ovl_pinf_p2x=0
+ovl_ninf_p2x=0
+ovl_pinf_p3x=1
+ovl_ninf_p3x=1
+ovl_pinf_p4x=1
+ovl_ninf_p4x=1
+ovl_pinf_p1y=0
+ovl_pinf_p2y=0
+ovl_pinf_p3y=0
+ovl_pinf_p4y=0
+ovl_ninf_p1y=0
+ovl_ninf_p4y=0
+ovl_100_1 fwd=1 rev=0
+  dist4_fwd=4.9999999999999998e-08 dist4_rev=4.9999999999999936e-06
+ovl_1e6_1 fwd=1 rev=0
+  dist4_fwd=4.9999999999999998e-08 dist4_rev=0.04999999999999994
+ovl_10m_collinear fwd=1 rev=1
+ovl_endpoint_touch fwd=1 rev=1
+ovl_disjoint fwd=0 rev=0
+ovl_10km_gap5mm fwd=0 rev=0
+ovl_10km_gap0p5um fwd=1 rev=1
+ovl_dmax_end=1
+ovl_dmax_opposite=0
+ovl_env_span=1
+hatch_dist_p1_q=0.5 hatch_dist_q1_p=1.1180339887498949
+is_out_of_envelope_cutter_crossing ret=1 hit=(5, 0)
+  t=0.5 u=0.5 len1=10 len2=2000000000 on_t=1 on_u=1
+il_out_of_envelope_cutter_crossing ret=1 hit=(5, 0)
+--- stderr ---
+--- end ---

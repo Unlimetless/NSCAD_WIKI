@@ -1,0 +1,34 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 335f1318404819e3985d51f366e9defc1bad1ee3
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O2
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/335f1318404819e3985d51f366e9defc1bad1ee3/build-O2/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/335f1318404819e3985d51f366e9defc1bad1ee3/src/nscad/include -I/tmp/nscad-evidence/335f1318404819e3985d51f366e9defc1bad1ee3/build-O2/include -I/tmp/nscad-evidence/335f1318404819e3985d51f366e9defc1bad1ee3/src/nscad/src -O2 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver zrev_ov2.cpp sha256=8eb69125957320ada187c5bd15901f0a169771f898acab1b1f8a8329572d97e2
+run: probe-zrev-v1-ov2-O2
+status: EXIT 0
+--- stdout ---
+ov_10m_near_ab overlap=true
+ov_10m_near_ba overlap=true
+ov_10m_exact_ab overlap=true
+ov_10m_exact_ba overlap=true
+ov_10m_above_ab overlap=false
+ov_10m_above_ba overlap=false
+ov_10m_cross_ab overlap=true
+ov_10m_cross_ba overlap=true
+ov_ninf_p1x overlap=false
+ov_ninf_p2x overlap=false
+ov_ninf_p3x overlap=true
+ov_ninf_p4x overlap=true
+ov_ninf_p1y overlap=false
+ov_ninf_p2y overlap=false
+ov_ninf_p3y overlap=false
+ov_ninf_p4y overlap=false
+ov_inf_p1y overlap=false
+ov_inf_p2y overlap=false
+ov_signed_zero overlap=true
+ov_neg overlap=true
+--- stderr ---
+--- end ---

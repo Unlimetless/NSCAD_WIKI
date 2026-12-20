@@ -1,0 +1,21 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 335f1318404819e3985d51f366e9defc1bad1ee3
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O0
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/335f1318404819e3985d51f366e9defc1bad1ee3/build-O0/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/335f1318404819e3985d51f366e9defc1bad1ee3/src/nscad/include -I/tmp/nscad-evidence/335f1318404819e3985d51f366e9defc1bad1ee3/build-O0/include -I/tmp/nscad-evidence/335f1318404819e3985d51f366e9defc1bad1ee3/src/nscad/src -O0 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver gadi_b2_param.cpp sha256=34ae50f7d544ae5e3dc81a5b355fe8dceb1eaa5b562905598adca9b8d002ca22
+run: probe-gadi_b2_param-O0
+status: EXIT 0
+--- stdout ---
+param_1e6_miss_end t=1.0000005000000001 on=0
+param_1e8_miss_end t=1.0000000025 on=0
+param_10km_5mm t=-4.9999999999999998e-07 on=0
+param_1m_half_um t=-4.9999999999999998e-07 on=1
+param_unit_mid t=0.5 on=1
+param_endpoint t=1 on=1
+param_zero_len t=0.5 on=1
+--- stderr ---
+--- end ---

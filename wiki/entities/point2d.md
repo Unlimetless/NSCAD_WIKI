@@ -7,7 +7,7 @@ tags: [entity, geometry, point2d, core-type]
 authored_by: "build_index.py"
 created: "2026-12-20"
 updated: "2026-12-20"
-source_commit: "335f131"
+source_commit: "0a2ff18"
 human_approved: false
 ---
 
@@ -36,7 +36,7 @@ Parent: [Main Index](../../index.md) | Source Module: [mod-geometry](../sources/
 - `nscad::kernel::Point2D::dot` method (`nscad/include/nscad/geometry.hpp:316`) has `30` direct callers and `4` direct AST tests.
 - `nscad::kernel::Point2D::cross` method (`nscad/include/nscad/geometry.hpp:317`) has `21` direct callers and `7` direct AST tests.
 - `nscad::kernel::Point2D::length_sq` method (`nscad/include/nscad/geometry.hpp:318`) has `19` direct callers and `1` direct AST tests.
-- `nscad::kernel::Point2D::length` method (`nscad/include/nscad/geometry.hpp:326`) has `42` direct callers and `9` direct AST tests.
+- `nscad::kernel::Point2D::length` method (`nscad/include/nscad/geometry.hpp:326`) has `42` direct callers and `10` direct AST tests.
 - `nscad::kernel::Point2D::exact_equal` method (`nscad/include/nscad/geometry.hpp:332`) has `7` direct callers and `18` direct AST tests.
 - `nscad::kernel::Point2D::perpendicular` method (`nscad/include/nscad/geometry.hpp:346`) has `2` direct callers and `1` direct AST tests.
 

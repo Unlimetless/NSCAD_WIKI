@@ -1,0 +1,32 @@
+{
+  "cases": [
+    {"op": "segment_intersection", "id": "diag", "p1": [0, 0], "p2": [2, 2], "p3": [0, 2], "p4": [2, 0], "measured": {"x": "1", "y": "1"}, "measured_from": "evidence/gadi_b2_v2_vals-O0.txt:13", "tol": {"length": "1e-6"}},
+    {"op": "segment_intersection", "id": "unit_cross", "p1": [0, 5], "p2": [10, 5], "p3": [5, 0], "p4": [5, 10], "measured": {"x": "5", "y": "5"}, "measured_from": "evidence/gadi_b2_v2_vals-O0.txt:14", "tol": {"length": "1e-6"}},
+    {"op": "segment_intersection", "id": "endpoint_touch", "p1": [0, 0], "p2": [2, 0], "p3": [2, 0], "p4": [2, 2], "measured": {"x": "2", "y": "0"}, "measured_from": "evidence/gadi_b2_v2_vals-O0.txt:15", "tol": {"length": "1e-6"}},
+    {"op": "segment_intersection", "id": "t_junction", "p1": [0, 0], "p2": [10, 0], "p3": [5, 0], "p4": [5, 5], "measured": {"x": "5", "y": "0"}, "measured_from": "evidence/gadi_b2_v2_vals-O0.txt:16", "tol": {"length": "1e-6"}},
+    {"op": "segment_intersection", "id": "miss_1e6_start", "p1": [0, 0], "p2": [1000000, 0], "p3": [-0.5, -1], "p4": [-0.5, 1], "measured": {"x": "0", "y": "0"}, "measured_from": "evidence/gadi_b2_v2_vals-O0.txt:17", "tol": {"length": "1e-6"}},
+    {"op": "segment_intersection", "id": "miss_1e6_end", "p1": [0, 0], "p2": [1000000, 0], "p3": [1000000.5, -1], "p4": [1000000.5, 1], "measured": {"x": "1000000", "y": "0"}, "measured_from": "evidence/gadi_b2_v2_vals-O0.txt:18", "tol": {"length": "1e-6"}},
+    {"op": "segment_intersection", "id": "miss_0p1_half_um", "p1": [0, 0], "p2": [0.1, 0], "p3": [0.1000005, -1], "p4": [0.1000005, 1], "tol": {"length": "1e-6"}},
+    {"op": "segment_intersection", "id": "miss_1e8_end", "p1": [-100000000, 0], "p2": [100000000, 0], "p3": [100000000.5, -1], "p4": [100000000.5, 1], "measured": {"x": "100000000", "y": "0"}, "measured_from": "evidence/gadi_b2_v2_vals-O0.txt:20", "tol": {"length": "1e-6"}},
+    {"op": "segment_intersection", "id": "miss_10km_5mm", "p1": [0, 0], "p2": [10000, 0], "p3": [-0.005, -1], "p4": [-0.005, 1], "measured": {"x": "0", "y": "0"}, "measured_from": "evidence/gadi_b2_v2_vals-O0.txt:21", "tol": {"length": "1e-6"}},
+    {"op": "segment_intersection", "id": "miss_1m_half_um", "p1": [0, 0], "p2": [1, 0], "p3": [-5e-7, -1], "p4": [-5e-7, 1], "measured": {"x": "0", "y": "0"}, "measured_from": "evidence/gadi_b2_v2_vals-O0.txt:22", "tol": {"length": "1e-6"}},
+    {"op": "segment_intersection", "id": "short_5e7", "p1": [0, 0], "p2": [5e-7, 0], "p3": [2.5e-7, -1], "p4": [2.5e-7, 1], "measured": {"x": "2.4999999999999999e-07", "y": "0"}, "measured_from": "evidence/gadi_b2_v2_vals-O0.txt:23", "tol": {"length": "1e-6"}},
+    {"op": "segment_intersection", "id": "env_cross", "p1": [-100000000, 0], "p2": [100000000, 0], "p3": [0, -1], "p4": [0, 1], "measured": {"x": "0", "y": "0"}, "measured_from": "evidence/gadi_b2_v2_vals-O0.txt:24", "tol": {"length": "1e-6"}},
+    {"op": "segment_intersection", "id": "dmax_cross", "p1": ["-0x1.fffffffffffffp+1023", 0], "p2": ["0x1.fffffffffffffp+1023", 0], "p3": [0, -1], "p4": [0, 1], "tol": {"length": "1e-6"}},
+    {"op": "segments_overlap", "id": "ov_finite", "p1": [0, 0], "p2": [4, 0], "p3": [2, 0], "p4": [3, 0], "measured": {"overlap": "true"}, "measured_from": "evidence/gadi_b2_v2_vals-O0.txt:25"},
+    {"op": "segments_overlap", "id": "ov_100_1_ab", "p1": [0, 0], "p2": [100, 0], "p3": [0, 0], "p4": [1, 5e-8], "measured": {"overlap": "true"}, "measured_from": "evidence/gadi_b2_v2_vals-O0.txt:26"},
+    {"op": "segments_overlap", "id": "ov_100_1_ba", "p1": [0, 0], "p2": [1, 5e-8], "p3": [0, 0], "p4": [100, 0], "measured": {"overlap": "false"}, "measured_from": "evidence/gadi_b2_v2_vals-O0.txt:27"},
+    {"op": "segments_overlap", "id": "ov_1e6_1_ab", "p1": [0, 0], "p2": [1000000, 0], "p3": [0, 0], "p4": [1, 5e-8], "measured": {"overlap": "true"}, "measured_from": "evidence/gadi_b2_v2_vals-O0.txt:28"},
+    {"op": "segments_overlap", "id": "ov_1e6_1_ba", "p1": [0, 0], "p2": [1, 5e-8], "p3": [0, 0], "p4": [1000000, 0], "measured": {"overlap": "false"}, "measured_from": "evidence/gadi_b2_v2_vals-O0.txt:29"},
+    {"op": "segments_overlap", "id": "ov_touch", "p1": [0, 0], "p2": [10, 0], "p3": [10, 0], "p4": [20, 0], "measured": {"overlap": "true"}, "measured_from": "evidence/gadi_b2_v2_vals-O0.txt:30"},
+    {"op": "segments_overlap", "id": "ov_disjoint", "p1": [0, 0], "p2": [10, 0], "p3": [12, 0], "p4": [20, 0], "measured": {"overlap": "false"}, "measured_from": "evidence/gadi_b2_v2_vals-O0.txt:31"},
+    {"op": "segments_overlap", "id": "ov_gap_5mm", "p1": [0, 0], "p2": [10000, 0], "p3": [10000.005, 0], "p4": [20000, 0], "measured": {"overlap": "false"}, "measured_from": "evidence/gadi_b2_v2_vals-O0.txt:32"},
+    {"op": "segments_overlap", "id": "ov_gap_half_um", "p1": [0, 0], "p2": [10000, 0], "p3": [10000.0000005, 0], "p4": [20000, 0], "measured": {"overlap": "true"}, "measured_from": "evidence/gadi_b2_v2_vals-O0.txt:33"},
+    {"op": "segments_overlap", "id": "ov_env", "p1": [-100000000, 0], "p2": [100000000, 0], "p3": [-1, 0], "p4": [1, 0], "measured": {"overlap": "true"}, "measured_from": "evidence/gadi_b2_v2_vals-O0.txt:34"},
+    {"op": "segments_overlap", "id": "ov_dmax_end", "p1": [-1, 0], "p2": ["0x1.fffffffffffffp+1023", 0], "p3": [0, 0], "p4": [0.5, 0]},
+    {"op": "distance", "id": "hatch_0p5_d_p1", "a": [0, 0], "b": [-0.5, 0], "measured": {"d": "0.5"}, "measured_from": "evidence/gadi_b2_v2_vals-O0.txt:35", "tol": {"length": "1e-6"}},
+    {"op": "distance", "id": "hatch_0p5_d_q1", "a": [-0.5, -1], "b": [0, 0], "measured": {"d": "1.1180339887498949"}, "measured_from": "evidence/gadi_b2_v2_vals-O0.txt:36", "tol": {"length": "1e-6"}},
+    {"op": "distance", "id": "hatch_end_only_d_q1", "a": [20, 1], "b": [10, 0], "measured": {"d": "10.04987562112089"}, "measured_from": "evidence/gadi_b2_v2_vals-O0.txt:37", "tol": {"length": "1e-6"}},
+    {"op": "distance", "id": "hatch_end_only_d_q2", "a": [10, 5e-7], "b": [10, 0], "measured": {"d": "4.9999999999999998e-07"}, "measured_from": "evidence/gadi_b2_v2_vals-O0.txt:38", "tol": {"length": "1e-6"}}
+  ]
+}

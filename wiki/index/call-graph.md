@@ -7,7 +7,7 @@ tags: [index, call-graph, ast, blast-radius]
 authored_by: "build_index.py"
 created: "2026-12-20"
 updated: "2026-12-20"
-source_commit: "335f131"
+source_commit: "0a2ff18"
 human_approved: false
 ---
 
@@ -41,7 +41,7 @@ Parent: [Main Index](../../index.md) | Symbol Index: [symbol-index.md](symbol-in
 | `nscad::kernel::CadEntity::one` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:486` | 2 | 94 | 149 | no |
 | `nscad::kernel::CadEntity::is_closed` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:267` | 11 | 92 | 149 | no |
 | `nscad::kernel::CadEntity::one` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:486` | 2 | 92 | 149 | no |
-| `nscad::kernel::Geometry::normalize_angle` | [geometry](../sources/mod-geometry.md) | `nscad/include/nscad/geometry.hpp:485` | 15 | 91 | 153 | no |
+| `nscad::kernel::Geometry::normalize_angle` | [geometry](../sources/mod-geometry.md) | `nscad/include/nscad/geometry.hpp:518` | 15 | 91 | 153 | no |
 | `nscad::kernel::CadEntity::end_pt` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:265` | 18 | 90 | 149 | no |
 | `nscad::kernel::CadEntity::start_pt` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:263` | 18 | 90 | 149 | no |
 | `nscad::kernel::CadEntity::center_pt` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:288` | 16 | 90 | 149 | no |

@@ -1,0 +1,19 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 335f1318404819e3985d51f366e9defc1bad1ee3
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O2
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/335f1318404819e3985d51f366e9defc1bad1ee3/build-O2/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/335f1318404819e3985d51f366e9defc1bad1ee3/src/nscad/include -I/tmp/nscad-evidence/335f1318404819e3985d51f366e9defc1bad1ee3/build-O2/include -I/tmp/nscad-evidence/335f1318404819e3985d51f366e9defc1bad1ee3/src/nscad/src -O2 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver zrev_v2_hatch.cpp sha256=0a33271a6f4320a243374db6090f4e243e652e78e0bab3288d07d455e98b88fb
+run: probe-zrev-v2-hatch-O2
+status: EXIT 0
+--- stdout ---
+hatch_end_only ok=1 hit=(9.9999949999975009, 0)
+hatch_end_only d_p1=10.000000000000012 d_q1=10.04987562112089
+hatch_end_only d_p2=4.9999999999999998e-07 d_q2=4.9999999999999998e-07
+ov_signed_zero=1
+ov_neg=1
+--- stderr ---
+--- end ---

@@ -1,0 +1,153 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_red_test.py
+commit: 335f1318404819e3985d51f366e9defc1bad1ee3
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O0
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/335f1318404819e3985d51f366e9defc1bad1ee3/build-O0/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/335f1318404819e3985d51f366e9defc1bad1ee3/src/nscad/include -I/tmp/nscad-evidence/335f1318404819e3985d51f366e9defc1bad1ee3/build-O0/include -I/tmp/nscad-evidence/335f1318404819e3985d51f366e9defc1bad1ee3/src/nscad/src -O0 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: overlay nscad/tests/input_gate/geometry_non_finite.cpp sha256=2ed71d5818e204cfe750b2376cd8ff0500ca26ec0f9d716f806e066358618594
+input: overlay nscad/tests/geometry/geometry_primitives.cpp sha256=0f5ae8e60e98d2663c7268793ecbb732ff8dd7fa45538e7ae54fab69a77e139e
+input: overlay nscad/tests/boolean/near_collinear_contract.cpp sha256=fdede8c0cd13ff8eb8ab71425363f7c2cba9953c832e3dd5c62ebd678dad7db6
+phase: base
+run: redtest-gadi_b2_red-base-O0
+status: EXIT 1
+--- stdout ---
+
+=======================================================
+  NSCAD Kernel Unit Tests (C++20 Standalone)
+=======================================================
+
+[ RUN      ] IntersectLines
+[       OK ] IntersectLines
+[ RUN      ] IntersectSegments
+[       OK ] IntersectSegments
+[ RUN      ] IntersectSegments_TheOtherPoints
+[       OK ] IntersectSegments_TheOtherPoints
+[ RUN      ] IntersectLineCircle
+[       OK ] IntersectLineCircle
+[ RUN      ] IntersectCircleCircle
+[       OK ] IntersectCircleCircle
+[ RUN      ] BulgeToArc
+[       OK ] BulgeToArc
+[ RUN      ] ArcSegmentBounds
+[       OK ] ArcSegmentBounds
+[ RUN      ] ClipLine
+[       OK ] ClipLine
+[ RUN      ] OffsetPolygonVariable
+[       OK ] OffsetPolygonVariable
+[ RUN      ] BoundsIgnoresNaN
+[       OK ] BoundsIgnoresNaN
+[ RUN      ] ClosestPoint_NonFiniteReturnsNaN
+[       OK ] ClosestPoint_NonFiniteReturnsNaN
+[ RUN      ] DistanceToSegment_NonFiniteReturnsNaN
+[       OK ] DistanceToSegment_NonFiniteReturnsNaN
+[ RUN      ] IntersectLines_PreserveOutputOnFailure
+[  FAILED  ] IntersectLines_PreserveOutputOnFailure
+[ RUN      ] SegmentsOverlap_NonFiniteReturnsFalse
+[  FAILED  ] SegmentsOverlap_NonFiniteReturnsFalse
+[ RUN      ] SegmentsOverlap_DmaxIntermediateRejected
+[  FAILED  ] SegmentsOverlap_DmaxIntermediateRejected
+[ RUN      ] Point_ArithmeticAndVectorOps
+[       OK ] Point_ArithmeticAndVectorOps
+[ RUN      ] Bounds_ExpansionAndContainment
+[       OK ] Bounds_ExpansionAndContainment
+[ RUN      ] Geometry_SegmentAndLineIntersections
+[       OK ] Geometry_SegmentAndLineIntersections
+[ RUN      ] Point_ExactAndNearEquality
+[       OK ] Point_ExactAndNearEquality
+[ RUN      ] Geometry_AngleConversions
+[       OK ] Geometry_AngleConversions
+[ RUN      ] Geometry_CollinearOverlapDetection
+[       OK ] Geometry_CollinearOverlapDetection
+[ RUN      ] Geometry_ACornerAndAPointAreNotAnOverlap
+[       OK ] Geometry_ACornerAndAPointAreNotAnOverlap
+[ RUN      ] Geometry_ParallelDetectionAtLargeCoordinates
+[       OK ] Geometry_ParallelDetectionAtLargeCoordinates
+[ RUN      ] Geometry_ClosestPointOnDegenerateSegment
+[       OK ] Geometry_ClosestPointOnDegenerateSegment
+[ RUN      ] Point2D_UnaryNegationReturnsFlipped
+[       OK ] Point2D_UnaryNegationReturnsFlipped
+[ RUN      ] Point2D_ScalarMultCommutative
+[       OK ] Point2D_ScalarMultCommutative
+[ RUN      ] Geometry_ClipLineToBox_CrossingBothEdges
+[       OK ] Geometry_ClipLineToBox_CrossingBothEdges
+[ RUN      ] Geometry_ClipLineToBox_FullyInside
+[       OK ] Geometry_ClipLineToBox_FullyInside
+[ RUN      ] Geometry_ClipLineToBox_FullyOutside
+[       OK ] Geometry_ClipLineToBox_FullyOutside
+[ RUN      ] Geometry_ClipLineToBox_DiagonalCrossing
+[       OK ] Geometry_ClipLineToBox_DiagonalCrossing
+[ RUN      ] Geometry_ClipLineToBox_EmptyBoxOrSinglePoint
+[       OK ] Geometry_ClipLineToBox_EmptyBoxOrSinglePoint
+[ RUN      ] Polygon2D_VectorConstructor
+[       OK ] Polygon2D_VectorConstructor
+[ RUN      ] Geometry_ExtendSegment
+[       OK ] Geometry_ExtendSegment
+[ RUN      ] Geometry_OffsetPolygonVariable_Uniform
+[       OK ] Geometry_OffsetPolygonVariable_Uniform
+[ RUN      ] Geometry_OffsetPolygonVariable_ConvexQuadrilateral
+[       OK ] Geometry_OffsetPolygonVariable_ConvexQuadrilateral
+[ RUN      ] Geometry_OffsetPolygonVariable_Concave
+[       OK ] Geometry_OffsetPolygonVariable_Concave
+[ RUN      ] Geometry_OffsetPolygonVariable_MismatchedSizes
+[       OK ] Geometry_OffsetPolygonVariable_MismatchedSizes
+[ RUN      ] Geometry_OffsetPolygonVariable_EmptyOrDegenerate
+[       OK ] Geometry_OffsetPolygonVariable_EmptyOrDegenerate
+[ RUN      ] Geometry_OffsetPolygonVariable_OverInsetCollapseReturnsEmpty
+[       OK ] Geometry_OffsetPolygonVariable_OverInsetCollapseReturnsEmpty
+[ RUN      ] Geometry_OffsetPolygonVariable_AsymmetricCrossingReturnsEmpty
+[       OK ] Geometry_OffsetPolygonVariable_AsymmetricCrossingReturnsEmpty
+[ RUN      ] Geometry_OffsetPolygonVariable_ZeroAreaCollapseReturnsEmpty
+[       OK ] Geometry_OffsetPolygonVariable_ZeroAreaCollapseReturnsEmpty
+[ RUN      ] Policy_CheckedFloatToInt_RejectsNonFiniteValues
+[       OK ] Policy_CheckedFloatToInt_RejectsNonFiniteValues
+[ RUN      ] Policy_CheckedFloatToInt_RejectsValuesBeyondSafeRange
+[       OK ] Policy_CheckedFloatToInt_RejectsValuesBeyondSafeRange
+[ RUN      ] Policy_CheckedFloatToInt_SafeRangeBoundaryIsInclusive
+[       OK ] Policy_CheckedFloatToInt_SafeRangeBoundaryIsInclusive
+[ RUN      ] Policy_CheckedFloatToInt_SizeVariantsRejectNegativeValues
+[       OK ] Policy_CheckedFloatToInt_SizeVariantsRejectNegativeValues
+[ RUN      ] Policy_CheckedFloatToInt_NormalValuesRoundCorrectly
+[       OK ] Policy_CheckedFloatToInt_NormalValuesRoundCorrectly
+[ RUN      ] Policy_IsZero_ContractAndBoundaries
+[       OK ] Policy_IsZero_ContractAndBoundaries
+[ RUN      ] Point_AZeroVectorHasNoDirection
+[       OK ] Point_AZeroVectorHasNoDirection
+[ RUN      ] Point_NormalizedAtGeometricEpsIsZero
+[       OK ] Point_NormalizedAtGeometricEpsIsZero
+[ RUN      ] Bounds_AnEmptyBoxHoldsNothing
+[       OK ] Bounds_AnEmptyBoxHoldsNothing
+[ RUN      ] Point_DivideZeroSentinelAndIeeeSiblings
+[       OK ] Point_DivideZeroSentinelAndIeeeSiblings
+[ RUN      ] Point_NearlyEqualsRejectsNonFinite
+[       OK ] Point_NearlyEqualsRejectsNonFinite
+[ RUN      ] Point_NormalizedNonFiniteLengthIsNaN
+[       OK ] Point_NormalizedNonFiniteLengthIsNaN
+[ RUN      ] IntersectSegments_LengthScaledWindow
+[  FAILED  ] IntersectSegments_LengthScaledWindow
+[ RUN      ] SegmentsOverlap_SwapSymmetric
+[  FAILED  ] SegmentsOverlap_SwapSymmetric
+[ RUN      ] Boolean_Gap1e-4_AxisAligned_StableThrough1e8
+[       OK ] Boolean_Gap1e-4_AxisAligned_StableThrough1e8
+[ RUN      ] Boolean_Opening_Angle1e-6_Length10_NoSplit
+[       OK ] Boolean_Opening_Angle1e-6_Length10_NoSplit
+[ RUN      ] Boolean_EndpointTouch_Angle1e-6_TwoPieces
+[       OK ] Boolean_EndpointTouch_Angle1e-6_TwoPieces
+[ RUN      ] Boolean_UTilt1e-9_OutputStableWhenRiseVanishes
+[       OK ] Boolean_UTilt1e-9_OutputStableWhenRiseVanishes
+[ RUN      ] Boolean_NearCollinear_PerpDistanceMatchesSegmentsOverlap
+[  FAILED  ] Boolean_NearCollinear_PerpDistanceMatchesSegmentsOverlap
+
+-------------------------------------------------------
+Total Tests: 60 | Passed: 54 | Failed: 6
+=======================================================
+
+--- stderr ---
+  Assertion failed: |hit.y - 7.0| <= 0.0 (diff: inf vs 0) at /tmp/nscad-evidence/335f1318404819e3985d51f366e9defc1bad1ee3/runs/7fc0ac08fd8396e5/nscad/tests/input_gate/geometry_non_finite.cpp:234
+  Assertion failed: !(Geometry::segments_overlap(a1, a2, b1, Point2D{NaN, 0.0})) at /tmp/nscad-evidence/335f1318404819e3985d51f366e9defc1bad1ee3/runs/7fc0ac08fd8396e5/nscad/tests/input_gate/geometry_non_finite.cpp:261
+  Assertion failed: !(Geometry::segments_overlap(Point2D{-1.0, 0.0}, Point2D{dmax, 0.0}, Point2D{0.0, 0.0}, Point2D{0.5, 0.0})) at /tmp/nscad-evidence/335f1318404819e3985d51f366e9defc1bad1ee3/runs/7fc0ac08fd8396e5/nscad/tests/input_gate/geometry_non_finite.cpp:281
+  Assertion failed: !(Geometry::intersect_segments(Point2D{0.0, 0.0}, Point2D{1e6, 0.0}, Point2D{-0.5, -1.0}, Point2D{-0.5, 1.0}, hit)) at /tmp/nscad-evidence/335f1318404819e3985d51f366e9defc1bad1ee3/runs/7fc0ac08fd8396e5/nscad/tests/geometry/geometry_primitives.cpp:842
+  Assertion failed: !(Geometry::segments_overlap(Point2D{0.0, 0.0}, Point2D{100.0, 0.0}, Point2D{0.0, 0.0}, Point2D{1.0, 5e-8})) at /tmp/nscad-evidence/335f1318404819e3985d51f366e9defc1bad1ee3/runs/7fc0ac08fd8396e5/nscad/tests/geometry/geometry_primitives.cpp:870
+  Assertion failed: !(Geometry::segments_overlap(Point2D{0.0, 0.0}, Point2D{100.0, 0.0}, Point2D{0.0, 0.0}, Point2D{1.0, 5e-8})) at /tmp/nscad-evidence/335f1318404819e3985d51f366e9defc1bad1ee3/runs/7fc0ac08fd8396e5/nscad/tests/boolean/near_collinear_contract.cpp:566
+--- end ---

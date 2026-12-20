@@ -1,0 +1,2 @@
+compare: gadi_b2_v2_measure-O0.txt vs gadi_b2_v2_measure-O2.txt (header excluded)
+result: IDENTICAL

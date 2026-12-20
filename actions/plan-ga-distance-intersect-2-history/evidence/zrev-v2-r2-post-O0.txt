@@ -1,0 +1,94 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 335f1318404819e3985d51f366e9defc1bad1ee3
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O0
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/335f1318404819e3985d51f366e9defc1bad1ee3/build-O0/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/335f1318404819e3985d51f366e9defc1bad1ee3/src/nscad/include -I/tmp/nscad-evidence/335f1318404819e3985d51f366e9defc1bad1ee3/build-O0/include -I/tmp/nscad-evidence/335f1318404819e3985d51f366e9defc1bad1ee3/src/nscad/src -O0 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver zrev_post.cpp sha256=02a71285082136e43d2380de58cba1337aecf89060680077a5ac4dce814b8a22
+run: probe-zrev-v2-r2-post-O0
+status: EXIT 0
+--- stdout ---
+t1_a_false OK
+t1_a_preserved OK
+t1_b_false OK
+t1_b_preserved OK
+t1_c_false OK
+t1_c_preserved OK
+t1_d_true OK
+t1_d_hit OK
+t2_1e6_start_false OK
+t2_1e6_start_preserved OK
+t2_1e6_end_false OK
+t2_1e6_end_preserved OK
+t2_1e8_end_false OK
+t2_10km_false OK
+t2_0p1_true OK
+t2_0p1_hit x=0.10000000000000001 y=0
+t2_0p1_clamp OK
+t2_1m_true OK
+t2_1m_hit x=0 y=0
+t2_1m_clamp OK
+t2_unit_true OK
+t2_unit_hit OK
+t2_zero_on_seg_false OK
+t2_short_true OK
+t2_short_hit x=2.4999999999999999e-07
+t2_collinear_false OK
+t3_finite_true OK
+t3_nan_p1x OK
+t3_nan_p1y OK
+t3_nan_p2x OK
+t3_nan_p2y OK
+t3_nan_p3x OK
+t3_nan_p3y OK
+t3_nan_p4x OK
+t3_nan_p4y OK
+t3_inf_p1x OK
+t3_ninf_p1x OK
+t3_inf_p2x OK
+t3_ninf_p2x OK
+t3_inf_p3x OK
+t3_ninf_p3x OK
+t3_inf_p4x OK
+t3_ninf_p4x OK
+t3_inf_p1y OK
+t3_inf_p2y OK
+t3_inf_p3y OK
+t3_inf_p4y OK
+t4_100_ab OK
+t4_100_ba OK
+t4_1e6_ab OK
+t4_1e6_ba OK
+t4_collinear_ab OK
+t4_collinear_ba OK
+t4_touch OK
+t4_disjoint OK
+t5_dmax_end_false OK
+t5_opp_dmax_false OK
+t5_env_true OK
+t6_below collinear=1 overlap=1 overlap_rev=1 far=5.0999999999999999e-07
+t6_match_fwd OK
+t6_match_rev OK
+t6_exact collinear=1 overlap=1 overlap_rev=1 far=9.9999999999999995e-07
+t6_match_fwd OK
+t6_match_rev OK
+t6_above collinear=0 overlap=0 overlap_rev=0 far=1.0100000000000001e-06
+t6_match_fwd OK
+t6_match_rev OK
+t6_cross collinear=1 overlap=1 overlap_rev=1 far=5.0000000000000001e-09
+t6_match_fwd OK
+t6_match_rev OK
+t6_100_ab OK
+t6_100_ba OK
+post_hatch_0p5_cross ok=0
+post_hatch_end_only_cross ok=0 hit=(7,7)
+post_ov_gap_half_um 1
+post_ov_gap_5mm 0
+post_ov_corner 0
+post_ov_short_5e7 0
+post_ov_10m_near_ab 1
+post_ov_10m_near_ba 1
+--- stderr ---
+--- end ---

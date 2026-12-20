@@ -7,7 +7,7 @@ tags: [module, policy, nscad]
 authored_by: "build_index.py"
 created: "2026-12-20"
 updated: "2026-12-20"
-source_commit: "335f131"
+source_commit: "0a2ff18"
 human_approved: false
 ---
 
@@ -46,7 +46,7 @@ Central numeric tolerance contract (`policy.hpp`) and `kernel.h` umbrella header
 - The module defines the `policy::DENOM_EPS` constant (`nscad/include/nscad/policy.hpp:42`); with 2 direct uses across the kernel (e.g. `nscad/src/polygon/PolygonSlice.cpp:78`).
 - The module defines the `policy::DET_EPS` constant (`nscad/include/nscad/policy.hpp:40`); with 1 direct uses across the kernel (e.g. `nscad/include/nscad/transform2d.hpp:114`).
 - The module defines the `policy::DIM_CHAIN_MERGE_DIST` constant (`nscad/include/nscad/policy.hpp:53`); with 1 direct uses across the kernel (e.g. `nscad/src/dimension/Dimension.cpp:771`).
-- The module defines the `policy::GEOMETRIC_EPS` constant (`nscad/include/nscad/policy.hpp:26`); with 158 direct uses across the kernel (e.g. `nscad/include/nscad/hatch.hpp:160`) and 1 aliases (e.g. `nscad/include/nscad/geometry.hpp:31`).
+- The module defines the `policy::GEOMETRIC_EPS` constant (`nscad/include/nscad/policy.hpp:26`); with 156 direct uses across the kernel (e.g. `nscad/include/nscad/hatch.hpp:160`) and 1 aliases (e.g. `nscad/include/nscad/geometry.hpp:31`).
 - The module defines the `policy::INV_SQRT_2` constant (`nscad/include/nscad/policy.hpp:45`); with 3 direct uses across the kernel (e.g. `nscad/src/dimension/Dimension.cpp:159`).
 - The module defines the `policy::MAX_CONSTRAINTS` constant (`nscad/include/nscad/policy.hpp:107`); with 2 direct uses across the kernel (e.g. `nscad/src/constraint/Constraint.cpp:529`).
 - The module defines the `policy::MAX_COORDINATE` constant (`nscad/include/nscad/policy.hpp:17`); with 17 direct uses across the kernel (e.g. `nscad/include/nscad/policy.hpp:32`) and 1 aliases (e.g. `nscad/include/nscad/geometry.hpp:32`).
@@ -69,8 +69,8 @@ Central numeric tolerance contract (`policy.hpp`) and `kernel.h` umbrella header
 - The module defines the `policy::MAX_SNAP_PAIR_TESTS` constant (`nscad/include/nscad/policy.hpp:87`); with 1 direct uses across the kernel (e.g. `nscad/src/snap/SnapEngine.cpp:440`).
 - The module defines the `policy::MAX_UNDO_BYTES` constant (`nscad/include/nscad/policy.hpp:95`); with 1 direct uses across the kernel (e.g. `nscad/include/nscad/undo_stack.hpp:36`).
 - The module defines the `policy::MIN_LEN_SQ` constant (`nscad/include/nscad/policy.hpp:34`); with 27 direct uses across the kernel (e.g. `nscad/src/constraint/Constraint.cpp:127`).
-- The module defines the `policy::PARALLEL_REL_TOL` constant (`nscad/include/nscad/policy.hpp:33`); with 10 direct uses across the kernel (e.g. `nscad/src/block/BlockMath.cpp:79`) and 1 aliases (e.g. `nscad/src/geometry/Geometry.cpp:24`).
-- The module defines the `policy::TESSELLATION_CHORD_ERROR` constant (`nscad/include/nscad/policy.hpp:48`); with 2 direct uses across the kernel (e.g. `nscad/include/nscad/geometry.hpp:545`).
+- The module defines the `policy::PARALLEL_REL_TOL` constant (`nscad/include/nscad/policy.hpp:33`); with 10 direct uses across the kernel (e.g. `nscad/src/block/BlockMath.cpp:79`) and 1 aliases (e.g. `nscad/src/geometry/Geometry.cpp:25`).
+- The module defines the `policy::TESSELLATION_CHORD_ERROR` constant (`nscad/include/nscad/policy.hpp:48`); with 2 direct uses across the kernel (e.g. `nscad/include/nscad/geometry.hpp:578`).
 - The module defines the `policy::TEXT_WIDTH_FACTOR` constant (`nscad/include/nscad/policy.hpp:49`); with 5 direct uses across the kernel (e.g. `nscad/src/dimension/Dimension.cpp:887`).
 - The module defines the `policy::UNDERFLOW_EPS` constant (`nscad/include/nscad/policy.hpp:43`); with 1 direct uses across the kernel (e.g. `nscad/src/block/BlockMath.cpp:53`).
 
