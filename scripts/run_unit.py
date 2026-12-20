@@ -32,6 +32,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 from pathlib import Path
 from typing import Any
 
@@ -347,6 +348,11 @@ def hc_status_state(info: dict[str, Any]) -> str:
     return top
 
 
+def is_transient_signin_screen(screen_text: str) -> bool:
+    """Return True when agy is mid-handshake on its transient 'Signing in...' screen."""
+    return "signing in..." in screen_text.lower()
+
+
 class HerdrClient:
     def __init__(
         self,
@@ -354,11 +360,15 @@ class HerdrClient:
         cwd: Path,
         dry_run: bool = False,
         space_id: str | None = None,
+        signin_poll_sec: float = 2.0,
+        max_signin_retries: int = 15,
     ) -> None:
         self.hc_bin = hc_bin
         self.cwd = cwd
         self.dry_run = dry_run
         self.space_id = space_id
+        self.signin_poll_sec = signin_poll_sec
+        self.max_signin_retries = max_signin_retries
 
     def _space_args(self) -> list[str]:
         if self.space_id:
@@ -443,6 +453,7 @@ class HerdrClient:
         pending = list(names)
         results: dict[str, dict[str, Any]] = {}
         retries = 0
+        signin_retries: dict[str, int] = {}
         while pending:
             if retries >= WAIT_CAP_RETRIES:
                 raise PipelineStop(f"hc wait retry cap exceeded for: {', '.join(pending)}")
@@ -450,15 +461,32 @@ class HerdrClient:
                 rc, out = self._run(["wait", pending[0]], timeout=210)
             else:
                 rc, out = self._run(["wait", "--children", "all"], timeout=210)
-            retries += 1
             still: list[str] = []
+            saw_transient = False
             for n in pending:
                 info = self.get(n)
                 st = hc_status_state(info)
                 if st in ("working", "running", "starting", "live"):
                     still.append(n)
+                elif st == "blocked" and signin_retries.get(n, 0) < self.max_signin_retries:
+                    screen = self.read(n, 25)
+                    if is_transient_signin_screen(screen):
+                        signin_retries[n] = signin_retries.get(n, 0) + 1
+                        print(
+                            f"[hc] {n} is signing in ({signin_retries[n]}/{self.max_signin_retries}); waiting...",
+                            flush=True,
+                        )
+                        saw_transient = True
+                        still.append(n)
+                    else:
+                        results[n] = info
                 else:
                     results[n] = info
+            if saw_transient:
+                if self.signin_poll_sec > 0:
+                    time.sleep(self.signin_poll_sec)
+            else:
+                retries += 1
             if still and rc == 0 and "timeout" in out.lower():
                 pending = still
                 continue

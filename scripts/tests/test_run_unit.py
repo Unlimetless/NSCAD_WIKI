@@ -518,6 +518,66 @@ sys.exit(0)
         self.assertEqual(len(waits), 2, waits)
         self.assertEqual(run_unit.hc_status_state(res["w1"]), "idle")
 
+    def test_wait_done_waits_through_transient_signing_in_blocked(self):
+        count_file = self.tmp / "signin_get_count.txt"
+        count_file.write_text("0", encoding="utf-8")
+        mock_hc = self.tmp / "signin_hc"
+        write_executable(
+            mock_hc,
+            f"""#!/usr/bin/env python3
+import json, sys
+from pathlib import Path
+log = Path({str(self.log_file)!r})
+cnt_path = Path({str(count_file)!r})
+args = sys.argv[1:]
+with log.open("a", encoding="utf-8") as f:
+    f.write(json.dumps(args) + "\\n")
+if args and args[0] == "wait":
+    print("done")
+elif args and args[0] == "read":
+    print("Welcome to the Antigravity CLI.\\nSigning in...")
+elif args and args[0] == "get":
+    c = int(cnt_path.read_text(encoding="utf-8")) + 1
+    cnt_path.write_text(str(c), encoding="utf-8")
+    if c == 1:
+        print(json.dumps({{"state": "live", "status": {{"app": "agy", "state": "blocked"}}}}))
+    else:
+        print(json.dumps({{"state": "live", "status": {{"app": "agy", "state": "idle"}}}}))
+sys.exit(0)
+""",
+        )
+        client = run_unit.HerdrClient(str(mock_hc), self.repo, signin_poll_sec=0.0)
+        res = client.wait_done(["w1"])
+        waits = [c for c in self.hc_calls() if c and c[0] == "wait"]
+        self.assertEqual(len(waits), 2, waits)
+        self.assertEqual(run_unit.hc_status_state(res["w1"]), "idle")
+
+    def test_wait_done_stops_immediately_on_non_signin_blocked(self):
+        mock_hc = self.tmp / "quota_blocked_hc"
+        write_executable(
+            mock_hc,
+            f"""#!/usr/bin/env python3
+import json, sys
+from pathlib import Path
+log = Path({str(self.log_file)!r})
+args = sys.argv[1:]
+with log.open("a", encoding="utf-8") as f:
+    f.write(json.dumps(args) + "\\n")
+if args and args[0] == "wait":
+    print("done")
+elif args and args[0] == "read":
+    print("Quota limit reached (Google AI Pro)")
+elif args and args[0] == "get":
+    print(json.dumps({{"state": "live", "status": {{"app": "agy", "state": "blocked"}}}}))
+sys.exit(0)
+""",
+        )
+        client = run_unit.HerdrClient(str(mock_hc), self.repo, signin_poll_sec=0.0)
+        res = client.wait_done(["w1"])
+        waits = [c for c in self.hc_calls() if c and c[0] == "wait"]
+        self.assertEqual(len(waits), 1, waits)
+        self.assertEqual(run_unit.hc_status_state(res["w1"]), "blocked")
+
     def test_p3_plan_reuses_verified_existing_plan_when_review_missing(self):
         write_executable(
             self.repo / "scripts" / "plan_batches.py",

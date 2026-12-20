@@ -323,8 +323,20 @@ def run_lint(max_age_days: int = 60) -> dict[str, Any]:
                 if nxt not in connected:
                     connected.add(nxt)
                     aq.append(nxt)
+        def v2_audit_subartifact_owner(art_rel: str) -> str | None:
+            parts = art_rel.split("/")
+            if len(parts) < 4 or parts[0] != "audits":
+                return None
+            sub = parts[3:]
+            if sub == ["na-justified.md"] or sub == ["wave1-summary.md"] or (len(sub) >= 2 and sub[0] == "passes"):
+                return "/".join(parts[:3] + ["internal.md"])
+            return None
+
         for art_rel in sorted(artifact_mds.keys()):
             if art_rel not in connected:
+                owner = v2_audit_subartifact_owner(art_rel)
+                if owner and owner in connected:
+                    continue
                 errors.append(
                     f"[artifact-orphan] Unconnected audits/actions file (floating in Obsidian graph): {art_rel}"
                 )
