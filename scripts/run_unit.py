@@ -754,14 +754,26 @@ class Orchestrator:
         self._must_py("gate_phase.py", "post-p2", self.unit_id)
 
     def step_p12_archive(self) -> None:
-        if not self.args.decisions_file:
-            raise PipelineStop("p12-archive requires --decisions-file FILE (no LLM invents DESIGN_DECISIONs)")
         sha = self._nscad_head()
-        base_args = [
-            "--mode", "p12", "--unit", self.unit_id, "--sha", sha,
-            "--decisions-file", self.args.decisions_file,
-        ]
-        self._must_py("archive_audit.py", *base_args, "--dry-run")
+        base_args = ["--mode", "p12", "--unit", self.unit_id, "--sha", sha]
+        if self.args.decisions_file:
+            base_args += ["--decisions-file", self.args.decisions_file]
+            self._must_py("archive_audit.py", *base_args, "--dry-run")
+            self._must_py("archive_audit.py", *base_args)
+            self._must_py("lint_wiki.py", "--strict")
+            return
+        rc, out = self._py("archive_audit.py", *base_args, "--dry-run")
+        if rc != 0:
+            if "in-unit DESIGN_DECISION without a decision" in out:
+                raise HumanStop(
+                    f"DESIGN DECISIONS REQUIRED - {self.unit_id} has undecided in-unit DESIGN_DECISION item(s) in "
+                    f"{self.audit_dir / 'verdict.md'}.\n"
+                    f"{out.strip()}\n"
+                    f"Write a JSON decisions file and resume with:\n"
+                    f"  python3 scripts/run_unit.py --unit {self.unit_id} --from p12-archive "
+                    f"--decisions-file <path/to/decisions.json>"
+                )
+            raise PipelineStop(f"archive_audit.py {' '.join(base_args)} --dry-run failed (exit {rc}):\n{out}")
         self._must_py("archive_audit.py", *base_args)
         self._must_py("lint_wiki.py", "--strict")
 

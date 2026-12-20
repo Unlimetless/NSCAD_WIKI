@@ -748,6 +748,29 @@ sys.exit(0)
         self.assertIn("inc-demo-b1-r2", runs[1])
         self.assertEqual(orch.state.batch_dict(1)["approved_plan"], "plan-v2.md")
 
+    def test_p12_archive_no_decisions_continues_and_undecided_raises_human_stop(self):
+        args = argparse.Namespace(
+            unit="demo", batch=1, root=str(self.repo), hc_bin=str(self.fake_hc),
+            herdr_app_bin="/nonexistent/herdr-app", space=None, hidden=True,
+            launch_tab=False, state_dir=str(self.state_dir), dry_run=False,
+            approve_gate1=False, decisions_file=None, ctest=None, kernel_tests=None,
+        )
+        orch = run_unit.Orchestrator(args)
+        calls = []
+        orch._nscad_head = lambda: "abc1234"
+        def fake_py(script, *extra, timeout=None):
+            calls.append((script, extra))
+            return 0, "ok"
+        orch._py = fake_py
+        orch.step_p12_archive()
+        self.assertEqual([c[0] for c in calls], ["archive_audit.py", "archive_audit.py", "lint_wiki.py"])
+        def fake_py_undecided(script, *extra, timeout=None):
+            return 2, "Refused: in-unit DESIGN_DECISION without a decision: ACT-DEMO-001"
+        orch._py = fake_py_undecided
+        with self.assertRaises(run_unit.HumanStop) as ctx:
+            orch.step_p12_archive()
+        self.assertIn("ACT-DEMO-001", str(ctx.exception))
+
     def test_new_and_modified_scripts_are_pure_ascii(self):
         targets = (
             SCRIPTS / "archive_audit.py",
