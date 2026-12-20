@@ -256,6 +256,19 @@ class StageCase(unittest.TestCase):
         for name in ("cells.tsv", "batches.tsv", "lists.tsv"):
             self.assertEqual((self.out / name).read_bytes(), (other / name).read_bytes())
 
+    def test_merge_links_pass_artifacts_in_scope(self):
+        import audit_stage
+        adir = self.root / "audit_merge"
+        (adir / "passes" / "helpers").mkdir(parents=True)
+        (adir / "passes" / "helpers" / "report.md").write_text("- helper checked EV:SOURCE nscad/src/demo.cpp:1\n", encoding="utf-8")
+        (adir / "wave1-summary.md").write_text("# Wave 1\n", encoding="utf-8")
+        out = audit_stage.merge_outputs(self.root, "demo", adir)
+        internal = out["internal.md"]
+        scope = internal.split("## Scope", 1)[1].split("## Method", 1)[0]
+        self.assertIn("[wave1-summary.md](wave1-summary.md)", scope)
+        self.assertIn("[na-justified.md](na-justified.md)", scope)
+        self.assertIn("[passes/helpers/report.md](passes/helpers/report.md)", scope)
+
 
 if __name__ == "__main__":
     unittest.main()
