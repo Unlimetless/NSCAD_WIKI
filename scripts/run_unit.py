@@ -316,6 +316,24 @@ def launch_manager_tab(herdr_app_bin: str, space_id: str, unit: str, root: Path,
     print(f"[herdr] opened manager tab ork-{unit} in space {space_id}: {out.strip()}", flush=True)
 
 
+def hc_status_state(info: dict[str, Any]) -> str:
+    """Normalize worker state from `hc get` JSON (handles both nested status dict and plain string)."""
+    top = str(info.get("state") or "").lower()
+    if top in ("exited", "finished", "dead", "stopped"):
+        ec = info.get("exit_code")
+        if isinstance(ec, int) and ec != 0:
+            return "error"
+        return top
+    raw = info.get("status")
+    if isinstance(raw, dict):
+        val = raw.get("state")
+        if val:
+            return str(val).lower()
+    elif isinstance(raw, str) and raw:
+        return raw.lower()
+    return top
+
+
 class HerdrClient:
     def __init__(
         self,
@@ -423,8 +441,8 @@ class HerdrClient:
             still: list[str] = []
             for n in pending:
                 info = self.get(n)
-                st = str(info.get("status", ""))
-                if st in ("working", "running", "starting"):
+                st = hc_status_state(info)
+                if st in ("working", "running", "starting", "live"):
                     still.append(n)
                 else:
                     results[n] = info
@@ -508,7 +526,7 @@ class Orchestrator:
     ) -> str:
         self.hc.launch(name, template, task)
         res = self.hc.wait_done([name])[name]
-        st = str(res.get("status", ""))
+        st = hc_status_state(res)
         missing = expected_output is not None and not self.dry_run and not expected_output.is_file()
         if st in ("error", "blocked") or missing:
             screen = self.hc.read(name, 60)
@@ -519,7 +537,7 @@ class Orchestrator:
                 fb_info = self.hc.launch_fallback(fb_name, template, task)
                 self._record_fallback(fb_info)
                 fb_res = self.hc.wait_done([fb_name])[fb_name]
-                fb_st = str(fb_res.get("status", ""))
+                fb_st = hc_status_state(fb_res)
                 fb_missing = expected_output is not None and not self.dry_run and not expected_output.is_file()
                 fb_screen = self.hc.read(fb_name, 40)
                 if fb_screen.strip():
@@ -737,9 +755,22 @@ class Orchestrator:
                 f"Output: {plan_file}. "
                 + evidence_brief(self.manager_id, ev_dir, extra=extra)
             )
-            self._run_worker_with_fallback(
-                f"pln-{self.unit_id}-b{self.batch}{suffix}", "nscad-planlayici", pln_task, expected_output=plan_file
-            )
+            reuse_plan = False
+            if not self.dry_run and plan_file.is_file() and not review_file.is_file():
+                ec_rc, _ = self._py(
+                    "evidence_check.py", "--kind", "plan", "--base-commit", base_sha, str(plan_file)
+                )
+                if ec_rc == 0:
+                    print(
+                        f"[resume] reusing verified existing {plan_file.name} (evidence_check exit 0); "
+                        f"skipping planner and launching reviewer.",
+                        flush=True,
+                    )
+                    reuse_plan = True
+            if not reuse_plan:
+                self._run_worker_with_fallback(
+                    f"pln-{self.unit_id}-b{self.batch}{suffix}", "nscad-planlayici", pln_task, expected_output=plan_file
+                )
             inc_task = (
                 f"Unit: {self.unit_id}. Batch: {self.batch}. Plan version: {ver}. "
                 f"Base commit: {base_sha}. ACT ids: {', '.join(ids)}. "

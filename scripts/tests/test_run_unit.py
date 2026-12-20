@@ -437,6 +437,138 @@ sys.exit(0)
         runs = [c for c in self.hc_calls() if c and c[0] == "run"]
         self.assertEqual(len(runs), 4, runs)
 
+    def test_hc_status_state_handles_dict_string_and_exit_code(self):
+        self.assertEqual(
+            run_unit.hc_status_state(
+                {"state": "live", "status": {"app": "grok", "msg": "Thinking", "state": "working"}}
+            ),
+            "working",
+        )
+        self.assertEqual(
+            run_unit.hc_status_state({"state": "live", "status": {"app": "grok", "state": "idle"}}),
+            "idle",
+        )
+        self.assertEqual(run_unit.hc_status_state({"state": "live", "status": None}), "live")
+        self.assertEqual(
+            run_unit.hc_status_state({"state": "exited", "exit_code": 0, "status": None}),
+            "exited",
+        )
+        self.assertEqual(
+            run_unit.hc_status_state({"state": "exited", "exit_code": 1, "status": None}),
+            "error",
+        )
+        self.assertEqual(run_unit.hc_status_state({"status": "idle"}), "idle")
+
+    def test_wait_done_retries_when_hc_get_returns_nested_working_dict(self):
+        count_file = self.tmp / "get_count.txt"
+        count_file.write_text("0", encoding="utf-8")
+        mock_hc = self.tmp / "nested_status_hc"
+        write_executable(
+            mock_hc,
+            f"""#!/usr/bin/env python3
+import json, sys
+from pathlib import Path
+log = Path({str(self.log_file)!r})
+cnt_path = Path({str(count_file)!r})
+args = sys.argv[1:]
+with log.open("a", encoding="utf-8") as f:
+    f.write(json.dumps(args) + "\\n")
+if args and args[0] == "wait":
+    print("timeout")
+elif args and args[0] == "get":
+    c = int(cnt_path.read_text(encoding="utf-8")) + 1
+    cnt_path.write_text(str(c), encoding="utf-8")
+    if c == 1:
+        print(json.dumps({{"state": "live", "status": {{"app": "grok", "msg": "Thinking", "state": "working"}}}}))
+    else:
+        print(json.dumps({{"state": "live", "status": {{"app": "grok", "state": "idle"}}}}))
+sys.exit(0)
+""",
+        )
+        client = run_unit.HerdrClient(str(mock_hc), self.repo)
+        res = client.wait_done(["w1"])
+        waits = [c for c in self.hc_calls() if c and c[0] == "wait"]
+        self.assertEqual(len(waits), 2, waits)
+        self.assertEqual(run_unit.hc_status_state(res["w1"]), "idle")
+
+    def test_p3_plan_reuses_verified_existing_plan_when_review_missing(self):
+        write_executable(
+            self.repo / "scripts" / "plan_batches.py",
+            "#!/usr/bin/env python3\n"
+            "import sys\n"
+            "if '--next' in sys.argv:\n"
+            "    print('Next batch: ACT-DEMO-001')\n"
+            "    print('Remaining APPROVED: 1')\n"
+            "else:\n"
+            "    print('Batch 1: ACT-DEMO-001')\n",
+        )
+        write_executable(
+            self.repo / "scripts" / "unit_backlog.py",
+            "#!/usr/bin/env python3\nprint('Next free ACT id for card mod-demo: ACT-DEMO-002')\n",
+        )
+        write_executable(
+            self.repo / "scripts" / "evidence_check.py",
+            "#!/usr/bin/env python3\nimport sys\nprint('Problems: 0')\nsys.exit(0)\n",
+        )
+        plan_dir = self.tmp / "plan-demo-resume"
+        plan_dir.mkdir()
+        pfile = plan_dir / "plan-v1.md"
+        raw = b"# plan v1\n"
+        pfile.write_bytes(raw)
+        digest = hashlib.sha256(raw).hexdigest()
+        rfile = plan_dir / "plan-review-v1.md"
+
+        review_hc = self.tmp / "review_pass_hc"
+        write_executable(
+            review_hc,
+            f"""#!/usr/bin/env python3
+import json, sys
+from pathlib import Path
+log = Path({str(self.log_file)!r})
+args = sys.argv[1:]
+with log.open("a", encoding="utf-8") as f:
+    f.write(json.dumps(args) + "\\n")
+if args and args[0] == "run":
+    if "inc-demo-b1" in args:
+        Path({str(rfile)!r}).write_text(
+            "VERDICT: PASS\\nPLAN-FILE: plan-v1.md\\nPLAN-SHA256: {digest}\\n",
+            encoding="utf-8",
+        )
+    print("ok")
+elif args and args[0] == "get":
+    print(json.dumps({{"state": "live", "status": {{"app": "agy", "state": "idle"}}, "first_message": {{"sent": True}}}}))
+elif args and args[0] == "wait":
+    print("done")
+elif args and args[0] in ("read", "kill", "rm"):
+    print("ok")
+sys.exit(0)
+""",
+        )
+
+        args = argparse.Namespace(
+            unit="demo",
+            batch=1,
+            root=str(self.repo),
+            hc_bin=str(review_hc),
+            herdr_app_bin="/nonexistent/herdr-app",
+            space=None,
+            hidden=True,
+            launch_tab=False,
+            state_dir=str(self.state_dir),
+            dry_run=False,
+            approve_gate1=False,
+            decisions_file=None,
+            ctest=None,
+            kernel_tests=None,
+        )
+        orch = run_unit.Orchestrator(args)
+        orch.plan_dir = plan_dir
+        orch.step_p3_plan()
+        runs = [c for c in self.hc_calls() if c and c[0] == "run"]
+        self.assertEqual(len(runs), 1, runs)
+        self.assertIn("inc-demo-b1", runs[0])
+        self.assertEqual(orch.state.batch_dict(1)["approved_plan"], "plan-v1.md")
+
     def test_new_and_modified_scripts_are_pure_ascii(self):
         targets = (
             SCRIPTS / "archive_audit.py",
