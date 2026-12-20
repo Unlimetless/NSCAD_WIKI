@@ -782,11 +782,97 @@ sys.exit(0)
         self.assertLessEqual(len(run_unit.fallback_worker_name(n1)), 32)
         self.assertRegex(n1, run_unit.UNIT_NAME_RE)
 
+    def test_p1_web_reuses_verified_research_and_reruns_partial(self):
+        args = argparse.Namespace(
+            unit="demo",
+            batch=1,
+            from_step="p1-web",
+            to_step="p1-web",
+            root=str(self.repo),
+            hc_bin=str(self.fake_hc),
+            herdr_app_bin="/nonexistent/herdr-app",
+            space=None,
+            hidden=True,
+            launch_tab=False,
+            state_dir=str(self.state_dir),
+            dry_run=False,
+            approve_gate1=False,
+            decisions_file=None,
+            ctest=None,
+            kernel_tests=None,
+        )
+        orch = run_unit.Orchestrator(args)
+        orch.audit_dir = self.tmp / "audit-web-resume"
+        orch.audit_dir.mkdir(parents=True)
+        res = orch.audit_dir / "research.md"
+        res.write_text(
+            "# External Research Report - Unit demo\n\n"
+            "Access date: 2026-12-20.\n"
+            "Source: https://example.org/cad/docs\n"
+            '> "Signed area returns positive for CCW polygons."\n'
+            + ("Additional verified notes for CAD kernels.\n" * 4),
+            encoding="utf-8",
+        )
+        self.assertTrue(run_unit.is_verified_research(res))
+        orch.step_p1_web()
+        runs = [c for c in self.hc_calls() if c and c[0] == "run"]
+        self.assertEqual(runs, [])
+
+        # Partial/truncated research.md must NOT be reused
+        res.write_text("# Partial\n", encoding="utf-8")
+        self.assertFalse(run_unit.is_verified_research(res))
+
+    def test_p1_wave_reuses_gate_verified_pass_and_reruns_failed_pass(self):
+        (self.repo / "packs" / "nscad").mkdir(parents=True, exist_ok=True)
+        (self.repo / "packs" / "nscad" / "passes.json").write_text(
+            json.dumps([
+                {"id": "helpers", "wave": 1, "template": "nscad-pass-helpers", "batched": False},
+            ]),
+            encoding="utf-8",
+        )
+        write_executable(
+            self.repo / "scripts" / "gate_phase.py",
+            "#!/usr/bin/env python3\nimport sys\n"
+            "from pathlib import Path\n"
+            "marker = Path(sys.argv[0]).parent / 'gate_ok.flag'\n"
+            "sys.exit(0 if marker.is_file() else 1)\n",
+        )
+        args = argparse.Namespace(
+            unit="demo",
+            batch=1,
+            from_step="p1-wave1",
+            to_step="p1-wave1",
+            root=str(self.repo),
+            hc_bin=str(self.fake_hc),
+            herdr_app_bin="/nonexistent/herdr-app",
+            space=None,
+            hidden=True,
+            launch_tab=False,
+            state_dir=str(self.state_dir),
+            dry_run=False,
+            approve_gate1=False,
+            decisions_file=None,
+            ctest=None,
+            kernel_tests=None,
+        )
+        orch = run_unit.Orchestrator(args)
+        orch.audit_dir = self.tmp / "audit-wave-resume"
+        rep = orch.audit_dir / "passes" / "helpers" / "report.md"
+        rep.parent.mkdir(parents=True)
+        rep.write_text("- checked\n", encoding="utf-8")
+        (self.repo / "scripts" / "gate_ok.flag").write_text("ok\n", encoding="utf-8")
+        orch.step_p1_wave1()
+        runs = [c for c in self.hc_calls() if c and c[0] == "run"]
+        self.assertEqual(runs, [])
+
     def test_new_and_modified_scripts_are_pure_ascii(self):
         targets = (
             SCRIPTS / "archive_audit.py",
+            SCRIPTS / "audit_stage.py",
+            SCRIPTS / "evidence_check.py",
             SCRIPTS / "run_unit.py",
             SCRIPTS / "tests" / "test_archive_audit_target_header.py",
+            SCRIPTS / "tests" / "test_audit_stage.py",
             SCRIPTS / "tests" / "test_run_unit.py",
         )
         for path in targets:

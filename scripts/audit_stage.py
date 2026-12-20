@@ -713,9 +713,6 @@ def merge_outputs(root: Path, topic: str, adir: Path) -> dict[str, str]:
 
 def run_merge(root: Path, topic: str, adir: Path) -> int:
     files = merge_outputs(root, topic, adir)
-    taken = [n for n in files if (adir / n).exists()]
-    if taken:
-        raise Refused(f"refusing to overwrite in {adir}: " + ", ".join(taken))
     for n, text in files.items():
         (adir / n).write_text(text, encoding="utf-8")
     print(f"merge written: internal.md, reproduce.md, na-justified.md in {adir}")

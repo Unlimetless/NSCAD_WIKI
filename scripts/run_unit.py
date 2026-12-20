@@ -161,6 +161,25 @@ def detect_quota_error(template: str, screen_text: str) -> str | None:
     return None
 
 
+def is_verified_research(path: Path) -> bool:
+    if not path.is_file():
+        return False
+    try:
+        raw = path.read_bytes()
+    except OSError:
+        return False
+    if len(raw) < 200:
+        return False
+    if any(b > 0x7E or (b < 0x20 and b not in (9, 10, 13)) for b in raw):
+        return False
+    text = raw.decode("ascii")
+    has_heading = bool(re.search(r"(?m)^#\s+\S", text))
+    has_url = ("https://" in text) or ("http://" in text)
+    has_date = bool(re.search(r"\b20\d\d-\d\d-\d\d\b", text))
+    has_quote = (">" in text) or ('"' in text)
+    return has_heading and has_url and has_date and has_quote
+
+
 def safe_worker_name(name: str, max_len: int = 29) -> str:
     """Ensure a Herdr worker name fits within max_len (default 29, leaving room for -fb <= 32)."""
     if len(name) <= max_len:
@@ -696,6 +715,12 @@ class Orchestrator:
                     if not ln.strip():
                         continue
                     k = ln.split("\t")[0]
+                    pass_out = self.audit_dir / "passes" / pid / f"b{k}" / "cells.md"
+                    if not self.dry_run and pass_out.is_file():
+                        rc, _ = self._py("gate_phase.py", "post-p1-pass", self.unit_id, "--pass", pid, "--batch", k)
+                        if rc == 0:
+                            print(f"[resume] reusing verified pass {pid} batch {k}: {pass_out}")
+                            continue
                     wname = f"p{wave}-{pid}-{self.unit_id}-b{k}"
                     task = (
                         f"Unit: {self.unit_id}. Pass: {pid}. Batch: {k}. "
@@ -706,6 +731,12 @@ class Orchestrator:
                     self._run_worker_with_fallback(wname, p["template"], task)
                     self._must_py("gate_phase.py", "post-p1-pass", self.unit_id, "--pass", pid, "--batch", k)
             else:
+                pass_out = self.audit_dir / "passes" / pid / "report.md"
+                if not self.dry_run and pass_out.is_file():
+                    rc, _ = self._py("gate_phase.py", "post-p1-pass", self.unit_id, "--pass", pid)
+                    if rc == 0:
+                        print(f"[resume] reusing verified pass {pid}: {pass_out}")
+                        continue
                 wname = f"p{wave}-{pid}-{self.unit_id}"
                 extra = "Read wave1-summary.md first." if wave == 2 else ""
                 task = (
@@ -733,6 +764,9 @@ class Orchestrator:
         funcs = ", ".join(self.unit.get("functions", []))
         focus = self.unit.get("focus", "")
         out_file = self.audit_dir / "research.md"
+        if not self.dry_run and is_verified_research(out_file):
+            print(f"[resume] reusing verified {out_file}")
+            return
         task = (
             f"Unit: {self.unit_id}. Function family / concepts: {funcs or focus}. "
             f"Output: {out_file}. Strictly blind web research: do not read nscad/, lessons.md, or audits/. "

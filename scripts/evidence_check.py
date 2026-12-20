@@ -819,13 +819,26 @@ def check_internal(ctx: Ctx, text: str, label: str = "internal.md") -> tuple[lis
     tags, probs = doc_tags(ctx, text, label)
     claims = 0
     unknown: list[str] = []
-    for b in blocks(text):
+    all_blocks = blocks(text)
+    sec_counts: dict[str, int] = {}
+    for b in all_blocks:
+        sec = b.h2.lower()
+        if sec:
+            sec_counts[sec] = sec_counts.get(sec, 0) + 1
+    for b in all_blocks:
         sec = b.h2.lower()
         if not sec or any(sec.startswith(x) for x in INTERNAL_EXEMPT) or "not executed" in sec:
             continue
         if not any(sec.startswith(x) for x in INTERNAL_CLAIM):
             if b.h2 not in unknown:
                 unknown.append(b.h2)
+            continue
+        if (
+            sec_counts.get(sec, 0) == 1
+            and b.kind == "bullet"
+            and len(b.lines) == 1
+            and b.lines[0].strip() == "- none"
+        ):
             continue
         claims += 1
         bt = tags_in(tags, b)

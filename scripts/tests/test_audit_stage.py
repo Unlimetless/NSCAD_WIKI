@@ -269,6 +269,43 @@ class StageCase(unittest.TestCase):
         self.assertIn("[na-justified.md](na-justified.md)", scope)
         self.assertIn("[passes/helpers/report.md](passes/helpers/report.md)", scope)
 
+    def test_merge_refreshes_derived_files_in_place(self):
+        import audit_stage
+        adir = self.root / "audit_merge_refresh"
+        h_rep = adir / "passes" / "helpers" / "report.md"
+        h_rep.parent.mkdir(parents=True)
+        h_rep.write_text("- first EV:SOURCE nscad/src/demo.cpp:1\n", encoding="utf-8")
+        self.assertEqual(audit_stage.run_merge(self.root, "demo", adir), 0)
+        self.assertIn("- first EV:SOURCE", (adir / "internal.md").read_text(encoding="utf-8"))
+        h_rep.write_text("- updated EV:SOURCE nscad/src/demo.cpp:2\n", encoding="utf-8")
+        self.assertEqual(audit_stage.run_merge(self.root, "demo", adir), 0)
+        merged = (adir / "internal.md").read_text(encoding="utf-8")
+        self.assertIn("- updated EV:SOURCE", merged)
+        self.assertNotIn("- first EV:SOURCE", merged)
+        self.assertTrue(h_rep.is_file())
+
+    def test_evidence_check_exempts_only_sole_none_placeholder(self):
+        import evidence_check
+        ctx = evidence_check.Ctx(self.root, self.root / "audit_none")
+        write(self.root / "nscad" / "src" / "demo" / "Demo.cpp", "int f() { return 0; }\n")
+        ok_doc = (
+            "# Internal audit: demo\n\n"
+            "## Scope\n\nUnit demo.\n\n"
+            "## Tests inspected\n\n- none\n\n"
+            "## Findings\n\n- FINDING F-1 EV:SOURCE nscad/src/demo/Demo.cpp:1\n"
+        )
+        _, probs_ok, _ = evidence_check.check_internal(ctx, ok_doc)
+        self.assertEqual(probs_ok, [])
+        bad_doc = (
+            "# Internal audit: demo\n\n"
+            "## Scope\n\nUnit demo.\n\n"
+            "## Findings\n\n"
+            "- FINDING F-1 EV:SOURCE nscad/src/demo/Demo.cpp:1\n"
+            "- none\n"
+        )
+        _, probs_bad, _ = evidence_check.check_internal(ctx, bad_doc)
+        self.assertTrue(any("has no evidence tag" in p for p in probs_bad), probs_bad)
+
 
 if __name__ == "__main__":
     unittest.main()
