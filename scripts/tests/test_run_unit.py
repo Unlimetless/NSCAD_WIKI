@@ -771,6 +771,17 @@ sys.exit(0)
             orch.step_p12_archive()
         self.assertIn("ACT-DEMO-001", str(ctx.exception))
 
+    def test_safe_worker_name_respects_32_char_limit_and_stays_unique(self):
+        short = "pln-demo-b1-r2"
+        self.assertEqual(run_unit.safe_worker_name(short), short)
+        n1 = run_unit.safe_worker_name("p1-probe-matrix-ga-angle-clip-offset-b1")
+        n2 = run_unit.safe_worker_name("p1-probe-matrix-ga-angle-clip-offset-b2")
+        self.assertLessEqual(len(n1), 29)
+        self.assertLessEqual(len(n2), 29)
+        self.assertNotEqual(n1, n2)
+        self.assertLessEqual(len(run_unit.fallback_worker_name(n1)), 32)
+        self.assertRegex(n1, run_unit.UNIT_NAME_RE)
+
     def test_new_and_modified_scripts_are_pure_ascii(self):
         targets = (
             SCRIPTS / "archive_audit.py",

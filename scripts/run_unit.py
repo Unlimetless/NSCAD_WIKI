@@ -161,11 +161,22 @@ def detect_quota_error(template: str, screen_text: str) -> str | None:
     return None
 
 
+def safe_worker_name(name: str, max_len: int = 29) -> str:
+    """Ensure a Herdr worker name fits within max_len (default 29, leaving room for -fb <= 32)."""
+    if len(name) <= max_len:
+        return name
+    digest = hashlib.sha256(name.encode("utf-8")).hexdigest()[:6]
+    prefix = name[: max_len - 7].rstrip("-_.")
+    if not prefix:
+        prefix = "w"
+    return f"{prefix}-{digest}"
+
+
 def fallback_worker_name(name: str) -> str:
     """Build a valid Herdr terminal name (<= 32 chars) for a quota fallback worker."""
     if len(name) + 3 <= 32:
         return f"{name}-fb"
-    return f"{name[:29].rstrip('-')}-fb"
+    return f"{safe_worker_name(name, 29)}-fb"
 
 
 def parse_p4_counts(text: str) -> dict[str, str | None]:
@@ -396,7 +407,7 @@ class HerdrClient:
         return out if rc == 0 else f"(hc read failed exit {rc}: {out.strip()})"
 
     def launch(self, name: str, template: str, task: str) -> None:
-        if not UNIT_NAME_RE.match(name):
+        if not UNIT_NAME_RE.match(name) or len(name) > 32:
             raise PipelineStop(f"invalid terminal name: {name!r}")
         space_tag = f" (space={self.space_id})" if self.space_id else " (hidden)"
         print(f"[hc] launching {name} ({template}){space_tag}", flush=True)
@@ -565,6 +576,7 @@ class Orchestrator:
         expected_output: Path | None = None,
         cleanup_on_success: bool = True,
     ) -> str:
+        name = safe_worker_name(name)
         self.hc.launch(name, template, task)
         res = self.hc.wait_done([name])[name]
         st = hc_status_state(res)
