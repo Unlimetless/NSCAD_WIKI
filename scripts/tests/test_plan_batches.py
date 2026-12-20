@@ -147,14 +147,13 @@ class PlanBatchesTest(unittest.TestCase):
         before = self.snapshot()
         p = self.run_script("--start", "1")
         self.assertEqual(p.returncode, 0, p.stdout)
-        # Hand derivation (groups see class docstring):
-        # Batch 1 starts with {001,009} (2). {002,004} -> 4. {003} -> 5. {005} -> 6.
-        #   {006} -> 7. {007} -> 8. {008} would make 9 > 8, skip. {050} would make 9, skip.
-        # Batch 2 starts with {008} (1). {050} -> 2. No more groups.
+        # Hand derivation (groups see class docstring, MAX_BATCH = 5):
+        # Batch 1 starts with {001,009} (2). {002,004} -> 4. {003} -> 5. Remaining groups > 5, skip.
+        # Batch 2 starts with {005} (1). {006} -> 2. {007} -> 3. {008} -> 4. {050} -> 5.
         # 10 APPROVED rows: 001..009 and OTHER-050.
         self.assertEqual(self.batches(p.stdout), [
-            "Batch 1: ACT-DEMO-001, ACT-DEMO-002, ACT-DEMO-003, ACT-DEMO-004, ACT-DEMO-005, ACT-DEMO-006, ACT-DEMO-007, ACT-DEMO-009",
-            "Batch 2: ACT-DEMO-008, ACT-OTHER-050",
+            "Batch 1: ACT-DEMO-001, ACT-DEMO-002, ACT-DEMO-003, ACT-DEMO-004, ACT-DEMO-009",
+            "Batch 2: ACT-DEMO-005, ACT-DEMO-006, ACT-DEMO-007, ACT-DEMO-008, ACT-OTHER-050",
         ])
         self.assertIn("Remaining APPROVED: 10", p.stdout)
         self.assertEqual(self.snapshot(), before, "plan_batches.py must not write files")
@@ -165,7 +164,7 @@ class PlanBatchesTest(unittest.TestCase):
         # Hand derivation: --next prints batch 1 of the listing above.
         self.assertEqual(p.stdout.splitlines()[0],
                          "Next batch: ACT-DEMO-001, ACT-DEMO-002, ACT-DEMO-003, ACT-DEMO-004, "
-                         "ACT-DEMO-005, ACT-DEMO-006, ACT-DEMO-007, ACT-DEMO-009")
+                         "ACT-DEMO-009")
         self.assertIn("Remaining APPROVED: 10", p.stdout)
 
     def test_deterministic(self) -> None:
@@ -175,8 +174,8 @@ class PlanBatchesTest(unittest.TestCase):
         self.assertEqual((a.returncode, a.stdout), (b.returncode, b.stdout))
         # Hand derivation: same output as test_listing_groups_and_packing.
         self.assertEqual(self.batches(a.stdout), [
-            "Batch 1: ACT-DEMO-001, ACT-DEMO-002, ACT-DEMO-003, ACT-DEMO-004, ACT-DEMO-005, ACT-DEMO-006, ACT-DEMO-007, ACT-DEMO-009",
-            "Batch 2: ACT-DEMO-008, ACT-OTHER-050",
+            "Batch 1: ACT-DEMO-001, ACT-DEMO-002, ACT-DEMO-003, ACT-DEMO-004, ACT-DEMO-009",
+            "Batch 2: ACT-DEMO-005, ACT-DEMO-006, ACT-DEMO-007, ACT-DEMO-008, ACT-OTHER-050",
         ])
 
     def test_carried_over_row_is_grouped(self) -> None:
@@ -185,7 +184,7 @@ class PlanBatchesTest(unittest.TestCase):
         # Hand derivation: OTHER-050 is APPROVED and targets demo.cpp, so it is a unit
         # row and forms its own group {050}, packed into batch 2 (see listing).
         # OTHER-051 is OPEN and targets other.cpp, so it is not a unit row.
-        self.assertEqual(self.batches(p.stdout)[1], "Batch 2: ACT-DEMO-008, ACT-OTHER-050")
+        self.assertEqual(self.batches(p.stdout)[1], "Batch 2: ACT-DEMO-005, ACT-DEMO-006, ACT-DEMO-007, ACT-DEMO-008, ACT-OTHER-050")
         self.assertNotIn("ACT-OTHER-051", p.stdout)
 
     def eight_cap_rows(self) -> list[str]:
@@ -200,17 +199,16 @@ class PlanBatchesTest(unittest.TestCase):
         # Hand derivation: 010..016 all target f10, so they form one group
         # {010..016} of 7. Groups: {001,009}2 {002,004}2 {003}1 {005}1 {006}1 {007}1
         #   {008}1 {010..016}7 {050}1.
-        # Batch 1: {001,009} 2 + {002,004} 4 + {003} 5 + {005} 6 + {006} 7 + {007} 8.
-        #   {008} -> 9 > 8 skip; {010..016} -> 15 skip; {050} -> 9 skip. Exactly 8.
-        # Batch 2: {008} 1 + {010..016} 8. {050} -> 9 skip.
-        # Batch 3: {050}.
+        # Batch 1: {001,009} 2 + {002,004} 4 + {003} 5. Remaining groups > 5, skip. Exactly 5.
+        # Batch 2: {005} 1 + {006} 2 + {007} 3 + {008} 4; {010..016} -> 11 skip; {050} -> 5.
+        # Batch 3: {010..016} alone (group of 7 > 5).
         got = self.batches(p.stdout)
         self.assertEqual(got, [
-            "Batch 1: ACT-DEMO-001, ACT-DEMO-002, ACT-DEMO-003, ACT-DEMO-004, ACT-DEMO-005, ACT-DEMO-006, ACT-DEMO-007, ACT-DEMO-009",
-            "Batch 2: ACT-DEMO-008, ACT-DEMO-010, ACT-DEMO-011, ACT-DEMO-012, ACT-DEMO-013, ACT-DEMO-014, ACT-DEMO-015, ACT-DEMO-016",
-            "Batch 3: ACT-OTHER-050",
+            "Batch 1: ACT-DEMO-001, ACT-DEMO-002, ACT-DEMO-003, ACT-DEMO-004, ACT-DEMO-009",
+            "Batch 2: ACT-DEMO-005, ACT-DEMO-006, ACT-DEMO-007, ACT-DEMO-008, ACT-OTHER-050",
+            "Batch 3: ACT-DEMO-010, ACT-DEMO-011, ACT-DEMO-012, ACT-DEMO-013, ACT-DEMO-014, ACT-DEMO-015, ACT-DEMO-016",
         ])
-        self.assertEqual(len(got[0].split(": ", 1)[1].split(", ")), 8)
+        self.assertEqual(len(got[0].split(": ", 1)[1].split(", ")), 5)
         self.assertIn("ACT-DEMO-008", got[1])
 
     def test_after_batch_one_fixed(self) -> None:
@@ -219,21 +217,21 @@ class PlanBatchesTest(unittest.TestCase):
         self.assertEqual(first.returncode, 0, first.stdout)
         # Hand derivation before FIXED (same as test_eight_cap), three batches:
         old = [
-            "Batch 1: ACT-DEMO-001, ACT-DEMO-002, ACT-DEMO-003, ACT-DEMO-004, ACT-DEMO-005, ACT-DEMO-006, ACT-DEMO-007, ACT-DEMO-009",
-            "Batch 2: ACT-DEMO-008, ACT-DEMO-010, ACT-DEMO-011, ACT-DEMO-012, ACT-DEMO-013, ACT-DEMO-014, ACT-DEMO-015, ACT-DEMO-016",
-            "Batch 3: ACT-OTHER-050",
+            "Batch 1: ACT-DEMO-001, ACT-DEMO-002, ACT-DEMO-003, ACT-DEMO-004, ACT-DEMO-009",
+            "Batch 2: ACT-DEMO-005, ACT-DEMO-006, ACT-DEMO-007, ACT-DEMO-008, ACT-OTHER-050",
+            "Batch 3: ACT-DEMO-010, ACT-DEMO-011, ACT-DEMO-012, ACT-DEMO-013, ACT-DEMO-014, ACT-DEMO-015, ACT-DEMO-016",
         ]
         self.assertEqual(self.batches(first.stdout), old)
         self.write_backlog({a: "FIXED (def5678)" for a in
                             ["ACT-DEMO-001", "ACT-DEMO-002", "ACT-DEMO-003", "ACT-DEMO-004",
-                             "ACT-DEMO-005", "ACT-DEMO-006", "ACT-DEMO-007", "ACT-DEMO-009"]},
+                             "ACT-DEMO-009"]},
                            self.eight_cap_rows())
-        # Hand derivation after batch 1 is FIXED: remaining groups {008}1 {010..016}7 {050}1.
-        # First remaining batch: {008} + {010..016} = 8 = old batch 2. Then {050} = old batch 3.
+        # Hand derivation after batch 1 is FIXED: remaining groups {005}1 {006}1 {007}1 {008}1 {010..016}7 {050}1.
+        # First remaining batch: {005,006,007,008,050} = 5 = old batch 2. Then {010..016} = old batch 3.
         n = self.run_script("--next")
         self.assertEqual(n.returncode, 0, n.stdout)
         self.assertEqual(n.stdout.splitlines()[0], "Next batch: " + old[1].split(": ", 1)[1])
-        self.assertIn("Remaining APPROVED: 9", n.stdout)
+        self.assertIn("Remaining APPROVED: 12", n.stdout)
         s = self.run_script("--start", "2")
         self.assertEqual(s.returncode, 0, s.stdout)
         self.assertEqual(self.batches(s.stdout), [
@@ -248,12 +246,12 @@ class PlanBatchesTest(unittest.TestCase):
         write(self.root / "actions" / "backlog.md", text + "\n".join(rows) + "\n")
         p = self.run_script("--start", "1")
         self.assertEqual(p.returncode, 0, p.stdout)
-        # Hand derivation: 100..108 all target f10 (line 101), one group of 9 > 8.
+        # Hand derivation: 100..108 all target f10 (line 101), one group of 9 > 5.
         # Batch 1 and batch 2 as in the base listing. Batch 3: the group of 9 alone.
         big = ", ".join(f"ACT-DEMO-{100 + i:03d}" for i in range(9))
         self.assertEqual(self.batches(p.stdout), [
-            "Batch 1: ACT-DEMO-001, ACT-DEMO-002, ACT-DEMO-003, ACT-DEMO-004, ACT-DEMO-005, ACT-DEMO-006, ACT-DEMO-007, ACT-DEMO-009",
-            "Batch 2: ACT-DEMO-008, ACT-OTHER-050",
+            "Batch 1: ACT-DEMO-001, ACT-DEMO-002, ACT-DEMO-003, ACT-DEMO-004, ACT-DEMO-009",
+            "Batch 2: ACT-DEMO-005, ACT-DEMO-006, ACT-DEMO-007, ACT-DEMO-008, ACT-OTHER-050",
             "Batch 3: " + big,
         ])
 
@@ -285,8 +283,8 @@ class PlanBatchesTest(unittest.TestCase):
         # Hand derivation: only APPROVED links count, so only abc1234 is read; the
         # FIXED row is done. Same groups and batches as the base listing.
         self.assertEqual(self.batches(p.stdout), [
-            "Batch 1: ACT-DEMO-001, ACT-DEMO-002, ACT-DEMO-003, ACT-DEMO-004, ACT-DEMO-005, ACT-DEMO-006, ACT-DEMO-007, ACT-DEMO-009",
-            "Batch 2: ACT-DEMO-008, ACT-OTHER-050",
+            "Batch 1: ACT-DEMO-001, ACT-DEMO-002, ACT-DEMO-003, ACT-DEMO-004, ACT-DEMO-009",
+            "Batch 2: ACT-DEMO-005, ACT-DEMO-006, ACT-DEMO-007, ACT-DEMO-008, ACT-OTHER-050",
         ])
 
         # Case B: APPROVED rows link two folders. 020 links abc1234, 021 links bbb5678.
@@ -321,7 +319,7 @@ class PlanBatchesTest(unittest.TestCase):
     def test_range_covers_second_function(self) -> None:
         # ACT ids 101..109 are not in the verdict, so there are no Item links.
         rows = [row(f"ACT-DEMO-{n:03d}", "DEFECT", "nscad/src/demo.cpp:101", "demo", "", "APPROVED")
-                for n in range(101, 108)]
+                for n in range(101, 105)]
         # 108: range 75-95. Function containing 75 is f7@70; starts in (75, 95]: f8@80, f9@90.
         rows.append(row("ACT-DEMO-108", "DEFECT", "nscad/src/demo.cpp:75-95", "demo", "", "APPROVED"))
         # 109: targets f9@90 (line 92) only.
@@ -329,13 +327,13 @@ class PlanBatchesTest(unittest.TestCase):
         write(self.root / "actions" / "backlog.md", backlog(rows))
         p = self.run_script("--start", "1")
         self.assertEqual(p.returncode, 0, p.stdout)
-        # Hand derivation: 101..107 share f10 -> group of 7. 108 symbols f7, f8, f9;
+        # Hand derivation: 101..104 share f10 -> group of 4. 108 symbols f7, f8, f9;
         # 109 symbol f9 -> group {108, 109} (2).
-        # Batch 1: {101..107} 7. {108,109} -> 9 > 8 skip. Batch 2: {108, 109}.
+        # Batch 1: {101..104} 4. {108,109} -> 6 > 5 skip. Batch 2: {108, 109}.
         # Without the range rule 108 would only have f7, giving single groups {108}
-        # and {109}: batch 1 = 101..108 (8 ids), batch 2 = 109.
+        # and {109}: batch 1 = 101..104, 108 (5 ids), batch 2 = 109.
         self.assertEqual(self.batches(p.stdout), [
-            "Batch 1: ACT-DEMO-101, ACT-DEMO-102, ACT-DEMO-103, ACT-DEMO-104, ACT-DEMO-105, ACT-DEMO-106, ACT-DEMO-107",
+            "Batch 1: ACT-DEMO-101, ACT-DEMO-102, ACT-DEMO-103, ACT-DEMO-104",
             "Batch 2: ACT-DEMO-108, ACT-DEMO-109",
         ])
 
@@ -348,24 +346,24 @@ class PlanBatchesTest(unittest.TestCase):
         write(self.root / "audits" / "demo" / "bbb5678" / "verdict.md", verdict(
             [("ACT-DEMO-109", "DEFECT", "Item 5")]))
         rows = [row(f"ACT-DEMO-{n:03d}", "DEFECT", "nscad/src/demo.cpp:101", "demo", "", "APPROVED")
-                for n in range(101, 108)]
+                for n in range(101, 105)]
         rows.append(row("ACT-DEMO-108", "DEFECT", "nscad/src/demo.cpp:81", "demo", "", "APPROVED"))
         rows.append(row("ACT-DEMO-109", "DEFECT", "nscad/src/demo.cpp:111", "demo", "", "APPROVED",
                         sha="bbb5678"))
         write(self.root / "actions" / "backlog.md", backlog(rows))
         p = self.run_script("--start", "1")
         self.assertEqual(p.returncode, 0, p.stdout)
-        # Hand derivation: 101..107 share f10 -> group of 7.
+        # Hand derivation: 101..104 share f10 -> group of 4.
         # 108 targets f8, 109 targets f11. The index has only the f2 -> f1 edge,
         # so there is no caller/callee edge between f8 and f11.
         # 108 is linked to (abc1234, Item 5), 109 to (bbb5678, Item 5): different keys,
         # so {108} and {109} are separate groups.
-        # Groups: {101..107}7 {108}1 {109}1.
-        # Batch 1: {101..107} 7 + {108} 8. {109} -> 9 skip. Batch 2: {109}.
+        # Groups: {101..104}4 {108}1 {109}1.
+        # Batch 1: {101..104} 4 + {108} 5. {109} -> 6 skip. Batch 2: {109}.
         # If Item numbers were merged across folders, {108, 109} would be one group of 2,
-        # giving batch 1 = 101..107 and batch 2 = 108, 109.
+        # giving batch 1 = 101..104 and batch 2 = 108, 109.
         self.assertEqual(self.batches(p.stdout), [
-            "Batch 1: ACT-DEMO-101, ACT-DEMO-102, ACT-DEMO-103, ACT-DEMO-104, ACT-DEMO-105, ACT-DEMO-106, ACT-DEMO-107, ACT-DEMO-108",
+            "Batch 1: ACT-DEMO-101, ACT-DEMO-102, ACT-DEMO-103, ACT-DEMO-104, ACT-DEMO-108",
             "Batch 2: ACT-DEMO-109",
         ])
 

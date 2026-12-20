@@ -51,19 +51,19 @@ All tolerances are centralized in [`nscad/policy.hpp`](include/nscad/policy.hpp)
 |---|---|---|
 | `MAX_COORDINATE` | `1e8` | Inclusive coordinate envelope. One ULP at 1e8 is 2^-26 (1.4901161193847656e-8), below the 1e-6 comparison floor. Not every decimal is exact at that magnitude. |
 | `GEOMETRIC_EPS` | `1e-6` | 1 micrometer coordinate-comparison floor |
-| `ANGLE_EPS` | `1e-9` | ~0.000057 deg angular resolution |
+| `ANGLE_EPS` | `1e-9` | ~5.73e-8 deg (~0.000000057 deg) angular resolution |
 | `PARALLEL_REL_TOL` | `1e-7` | Scale-aware parallelism relative tolerance |
 
 ### 1.5 Contract
 
 - The kernel never returns a wrong result. In rare edge cases it may return an empty result (empty polygon, empty list, or an error code) instead.
 - The caller (upper layer) must handle an empty result.
-- Tolerance: `policy::GEOMETRIC_EPS` = `1e-6` (1 um when units are mm).
+- Tolerance: `policy::GEOMETRIC_EPS` = `1e-6` (1 um when units are metres).
 - Valid coordinate range: `|x|`, `|y| <= policy::MAX_COORDINATE` = `1e8`.
-- Units are the caller's; millimetres are recommended.
+- Kernel units are metres (`1e-6 m` = 1 um).
 - No file import/export formats in the kernel (DXF and other formats live in the separate format layer). The kernel provides only its own `.nscad` JSON save/load format (`include/nscad/persistence.hpp`).
 - No external libraries.
-- Tested at real scale: L/U/T shapes in millimetres at coordinates up to `+/-9.999e7` (`tests/geometry/concave_ortho_real_scale_*.cpp`).
+- Tested at real scale: L/U/T shapes at coordinates up to `+/-9.999e7` (`tests/geometry/concave_ortho_real_scale_*.cpp`).
 
 ### 1.6 Deterministic math
 
@@ -71,7 +71,7 @@ All trigonometric, inverse-trigonometric, and Euclidean norm calls in the kernel
 
 - **Functions**: `sin`, `cos`, `sincos`, `sin_deg`, `cos_deg`, `sincos_deg`, `tan`, `atan`, `atan2`, `asin`, `acos`, and `hypot`.
 - **Algorithms**: fdlibm-based kernels and constants (`std::bit_cast` bit patterns) built from IEEE 754 exact operations without platform libm transcendental calls.
-- **Domain and large-angle guard**: `sin`, `cos`, `sincos`, and `tan` are contracted for `|x| <= 2^20` (`1048576.0`) and return quiet NaN beyond; `sin_deg`, `cos_deg`, and `sincos_deg` accept `|deg| <= 1.0e9` (exact at multiples of 90 degrees); `asin` and `acos` accept `|x| <= 1.0`. Internal call sites with stored or caller-given angles use `detail::reduce_large_angle` ([`src/internal/angle_reduce.hpp`](src/internal/angle_reduce.hpp)), which reduces with `std::fmod(a, TWO_PI)` only when `|a| > 1048576.0`, preserving every bit within `2^20`.
+- **Domain and large-angle guard**: `sin`, `cos`, `sincos`, and `tan` are contracted for `|x| <= 2^20` (`1048576.0`) and return quiet NaN beyond; `sin_deg`, `cos_deg`, and `sincos_deg` accept `|deg| <= 1.0e9` (exact at multiples of 90 degrees); `asin` and `acos` accept `|x| <= 1.0`. Internal call sites with stored or caller-given angles use `detail::sincos_reduced` and `detail::reduce_large_angle` ([`src/internal/angle_reduce.hpp`](src/internal/angle_reduce.hpp)), which use the Payne-Hanek reducer (`math::detail::reduce_pio2_large`) when `|a| > 1048576.0` (never calling libm `std::fmod`) and preserve every bit within `2^20`.
 - **Accuracy**: `<= 1 ULP` within each function's valid range (including `atan2 <= 1 ULP` over all finite pairs), as documented in `include/nscad/math.hpp`.
 - **FP build flags**: FMA contraction is disabled via `-ffp-contract=off` (GNU/Clang) and `/fp:precise` (MSVC), reinforced by `STDC FP_CONTRACT OFF` / `fp_contract(off)` pragmas in the math sources; `-ffast-math` and `-Ofast` are rejected at configure time.
 

@@ -88,7 +88,7 @@ QUOTA_FALLBACKS: dict[str, dict[str, str]] = {
         "template": "nscad-karsilastirici",
     },
     "nscad-plan-inceleyici": {
-        "kind": "agy",
+        "kind": "minimax",
         "tool": "agy",
         "model": "gemini-4-neon-xhigh",
         "template": "nscad-plan-inceleyici",
@@ -421,7 +421,7 @@ class HerdrClient:
         spec = QUOTA_FALLBACKS.get(template)
         if spec is None:
             raise PipelineStop(f"no quota fallback configured for template {template!r}")
-        if spec["kind"] == "agy":
+        if spec["tool"] == "agy":
             rc, out = run_cmd([AGY_BIN, "usage"], cwd=self.cwd, timeout=30, dry_run=self.dry_run)
             if rc != 0:
                 raise PipelineStop(f"agy usage failed before fallback launch (exit {rc}): {out.strip()}")

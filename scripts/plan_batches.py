@@ -3,7 +3,7 @@
 Read-only batch planner for one audit unit (0 tokens). It never writes any file.
 
 It groups the unit's remaining APPROVED backlog rows into sequential fix batches of
-about 6-8 ACT ids.
+about 4-5 ACT ids.
 
 Unit rows are the union of two sets:
   - rows whose Source cell links ../<archive_dir>/<sha>/verdict.md of this unit, and
@@ -32,7 +32,7 @@ Grouping:
 
 Packing: groups are ordered by their smallest ACT number. The next unused group
 starts a batch; then unused groups are added, again in smallest-ACT order, while
-the batch stays at 8 ACT ids or fewer. A group larger than 8 is its own batch.
+the batch stays at 5 ACT ids or fewer. A group larger than 5 is its own batch.
 The packing is repeated over the remaining APPROVED rows only, so batch contents
 stay stable as earlier batches become FIXED.
 
@@ -61,7 +61,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import nscad_wiki_lib as lib  # noqa: E402
 
-MAX_BATCH = 8
+MAX_BATCH = 5
 CODE_PREFIXES = ("nscad/src/", "nscad/include/")
 TARGET_REF_RE = re.compile(
     r"(nscad/[A-Za-z0-9_./+-]+\.(?:hpp|h|cpp|c|cc)):(\d+)(?:-(\d+))?")
