@@ -531,7 +531,7 @@ CONTRACT_TEST(test_u_tilt, "Boolean_UTilt1e-9_OutputStableWhenRiseVanishes") {
     return true;
 }
 
-CONTRACT_TEST(test_perp_distance, "Boolean_NearCollinear_PerpDistanceMatchesSegmentsOverlap") {
+TEST_CASE(Boolean_NearCollinear_PerpDistanceMatchesSegmentsOverlap) {
     // A 10 m edge pair at 1e-9 rad. Collinear means both endpoints of each
     // edge are within GEOMETRIC_EPS of the other line (|cross| / length,
     // closed). That is segments_overlap's perpendicular-distance rule, in
@@ -554,14 +554,18 @@ CONTRACT_TEST(test_perp_distance, "Boolean_NearCollinear_PerpDistanceMatchesSegm
         const double da1 = line_distance(a1, b1, db, len_b);
         const double da2 = line_distance(a2, b1, db, len_b);
         collinear = db1 <= eps && db2 <= eps && da1 <= eps && da2 <= eps;
-        const bool one_way = db1 <= eps && db2 <= eps;
         overlap = Geometry::segments_overlap(a1, a2, b1, b2);
         const bool overlap_rev = Geometry::segments_overlap(b1, b2, a1, a2);
-        ASSERT_EQ(overlap, one_way);
-        ASSERT_EQ(overlap_rev, da1 <= eps && da2 <= eps);
+        ASSERT_EQ(overlap, collinear);
+        ASSERT_EQ(overlap_rev, collinear);
         ASSERT_TRUE(std::abs(da.cross(db)) > policy::MIN_LEN_SQ);
         return true;
     };
+
+    ASSERT_FALSE(Geometry::segments_overlap(Point2D{0.0, 0.0}, Point2D{100.0, 0.0},
+                                            Point2D{0.0, 0.0}, Point2D{1.0, 5e-8}));
+    ASSERT_FALSE(Geometry::segments_overlap(Point2D{0.0, 0.0}, Point2D{1.0, 5e-8},
+                                            Point2D{0.0, 0.0}, Point2D{100.0, 0.0}));
 
     auto edge_pair = [&](double y0, double y1) {
         return std::vector<Point2D>{{0.0, y0}, {10.0, y1}, {10.0, y1 + 2.0}, {0.0, y0 + 2.0}};

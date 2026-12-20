@@ -185,6 +185,55 @@ TEST_CASE(Geometry_ParallelDetectionAtLargeCoordinates) {
     return true;
 }
 
+TEST_CASE(IntersectSegments_LengthScaledWindow) {
+    Point2D hit{7.0, 7.0};
+    ASSERT_FALSE(Geometry::intersect_segments(Point2D{0.0, 0.0}, Point2D{1e6, 0.0},
+                                             Point2D{-0.5, -1.0}, Point2D{-0.5, 1.0}, hit));
+    ASSERT_NEAR(hit.x, 7.0, 0.0);
+    ASSERT_NEAR(hit.y, 7.0, 0.0);
+    ASSERT_FALSE(Geometry::intersect_segments(Point2D{0.0, 0.0}, Point2D{1e6, 0.0},
+                                             Point2D{1000000.5, -1.0}, Point2D{1000000.5, 1.0}, hit));
+    ASSERT_NEAR(hit.x, 7.0, 0.0);
+    ASSERT_FALSE(Geometry::intersect_segments(Point2D{-MAX_COORDINATE, 0.0}, Point2D{MAX_COORDINATE, 0.0},
+                                             Point2D{MAX_COORDINATE + 0.5, -1.0},
+                                             Point2D{MAX_COORDINATE + 0.5, 1.0}, hit));
+    ASSERT_FALSE(Geometry::intersect_segments(Point2D{0.0, 0.0}, Point2D{10000.0, 0.0},
+                                             Point2D{-0.005, -1.0}, Point2D{-0.005, 1.0}, hit));
+    ASSERT_TRUE(Geometry::intersect_segments(Point2D{0.0, 0.0}, Point2D{0.1, 0.0},
+                                            Point2D{0.1 + 5e-7, -1.0}, Point2D{0.1 + 5e-7, 1.0}, hit));
+    ASSERT_NEAR(hit.x, 0.1, 1e-9);
+    ASSERT_NEAR(hit.y, 0.0, 1e-9);
+    ASSERT_TRUE(Geometry::intersect_segments(Point2D{0.0, 0.0}, Point2D{1.0, 0.0},
+                                            Point2D{-5e-7, -1.0}, Point2D{-5e-7, 1.0}, hit));
+    ASSERT_NEAR(hit.x, 0.0, 1e-9);
+    ASSERT_NEAR(hit.y, 0.0, 1e-9);
+    ASSERT_TRUE(Geometry::intersect_segments(Point2D{0.0, 5.0}, Point2D{10.0, 5.0},
+                                            Point2D{5.0, 0.0}, Point2D{5.0, 10.0}, hit));
+    ASSERT_NEAR(hit.x, 5.0, 1e-9);
+    ASSERT_NEAR(hit.y, 5.0, 1e-9);
+    return true;
+}
+
+TEST_CASE(SegmentsOverlap_SwapSymmetric) {
+    ASSERT_FALSE(Geometry::segments_overlap(Point2D{0.0, 0.0}, Point2D{100.0, 0.0},
+                                            Point2D{0.0, 0.0}, Point2D{1.0, 5e-8}));
+    ASSERT_FALSE(Geometry::segments_overlap(Point2D{0.0, 0.0}, Point2D{1.0, 5e-8},
+                                            Point2D{0.0, 0.0}, Point2D{100.0, 0.0}));
+    ASSERT_FALSE(Geometry::segments_overlap(Point2D{0.0, 0.0}, Point2D{1e6, 0.0},
+                                            Point2D{0.0, 0.0}, Point2D{1.0, 5e-8}));
+    ASSERT_FALSE(Geometry::segments_overlap(Point2D{0.0, 0.0}, Point2D{1.0, 5e-8},
+                                            Point2D{0.0, 0.0}, Point2D{1e6, 0.0}));
+    ASSERT_TRUE(Geometry::segments_overlap(Point2D{0.0, 0.0}, Point2D{10.0, 0.0},
+                                           Point2D{5.0, 0.0}, Point2D{15.0, 0.0}));
+    ASSERT_TRUE(Geometry::segments_overlap(Point2D{5.0, 0.0}, Point2D{15.0, 0.0},
+                                           Point2D{0.0, 0.0}, Point2D{10.0, 0.0}));
+    ASSERT_TRUE(Geometry::segments_overlap(Point2D{0.0, 0.0}, Point2D{10.0, 0.0},
+                                           Point2D{10.0, 0.0}, Point2D{20.0, 0.0}));
+    ASSERT_FALSE(Geometry::segments_overlap(Point2D{0.0, 0.0}, Point2D{10.0, 0.0},
+                                            Point2D{12.0, 0.0}, Point2D{20.0, 0.0}));
+    return true;
+}
+
 TEST_CASE(Geometry_ClosestPointOnDegenerateSegment) {
     // Zero-length segment: closest point is the segment itself
     const Point2D a{3.0, 4.0};

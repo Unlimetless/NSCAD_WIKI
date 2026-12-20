@@ -1,12 +1,9 @@
 // NSCAD 2D CAD Kernel - is_simple tolerance tests
 //
-// Polygon2D::is_simple used
-// Geometry::intersect_segments, whose tolerance is PARAMETRIC (t and u in
-// [-GEOMETRIC_EPS, 1 + GEOMETRIC_EPS]). The real distance tolerance was
-// therefore GEOMETRIC_EPS times the edge length: 1 mm-scale on a 1e6 edge,
-// sub-micron on a short edge. is_simple now uses a true Euclidean distance
-// tolerance of GEOMETRIC_EPS between non-adjacent edges and a fold-back
-// test between adjacent edges.
+// Polygon2D::is_simple uses a true Euclidean distance tolerance of
+// GEOMETRIC_EPS between non-adjacent edges and a fold-back test between
+// adjacent edges. Geometry::intersect_segments uses the same physical
+// GEOMETRIC_EPS window through detail::param_on_segment.
 #include "test_framework.h"
 #include "kernel.h"
 
@@ -16,8 +13,7 @@ using namespace nscad::kernel;
 
 // 1) Edge 3 runs parallel to edge 1 at 0.5 units and crosses the
 //    extension of edge 0 just past its end. The real gap is 0.5, far above
-//    GEOMETRIC_EPS: the ring is simple. (Old code: false, because
-//    t = 1 + 5e-7 passed the parametric tolerance.)
+//    GEOMETRIC_EPS: the ring is simple.
 TEST_CASE(IsSimple_HalfUnitGapAtLongEdgeEndIsSimple) {
     const Polygon2D p(std::vector<Point2D>{
         {0.0, 0.0}, {1e6, 0.0}, {1e6, 100.0},

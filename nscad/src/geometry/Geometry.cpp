@@ -7,6 +7,7 @@
 #include "nscad/math.hpp"
 #include "nscad/polygon_offset.hpp"
 #include "nscad/policy.hpp"
+#include "internal/tolerance.hpp"
 #include <algorithm>
 #include <cmath>
 #include <limits>
@@ -102,18 +103,30 @@ bool Geometry::intersect_lines(const Point2D& p1, const Point2D& p2,
     const Point2D d1 = p2 - p1;
     const Point2D d2 = p4 - p3;
     const double det = d1.cross(d2);
+    const double len1 = d1.length();
+    const double len2 = d2.length();
 
-    // Relative parallel test (scale-aware at 8-digit coordinates)
-    if (std::abs(det) <= PARALLEL_REL_TOL * d1.length() * d2.length()) {
+    // Relative parallel test (scale-aware at 8-digit coordinates).
+    // !(abs(det) > rhs) rejects a NaN determinant or a NaN length product.
+    if (!std::isfinite(det) || !std::isfinite(len1) || !std::isfinite(len2) ||
+        !(std::abs(det) > PARALLEL_REL_TOL * len1 * len2)) {
         return false;
     }
 
     const Point2D d31 = p3 - p1;
-    const double t = d31.cross(d2) / det;
-    out_intersection = p1 + d1 * t;
-    if (!finite_pt(out_intersection)) {
+    const double rhs = d31.cross(d2);
+    if (!std::isfinite(rhs)) {
         return false;
     }
+    const double t = rhs / det;
+    if (!std::isfinite(t)) {
+        return false;
+    }
+    const Point2D hit = p1 + d1 * t;
+    if (!finite_pt(hit)) {
+        return false;
+    }
+    out_intersection = hit;
     return true;
 }
 
@@ -128,23 +141,35 @@ bool Geometry::intersect_segments(const Point2D& p1, const Point2D& p2,
     const Point2D d1 = p2 - p1;
     const Point2D d2 = p4 - p3;
     const double det = d1.cross(d2);
+    const double len1 = d1.length();
+    const double len2 = d2.length();
 
-    // Relative parallel test (scale-aware at 8-digit coordinates)
-    if (std::abs(det) <= PARALLEL_REL_TOL * d1.length() * d2.length()) {
+    // Relative parallel test (scale-aware at 8-digit coordinates).
+    // Zero-length segments fail this test. !(abs(det) > rhs) rejects NaN.
+    if (!std::isfinite(det) || !std::isfinite(len1) || !std::isfinite(len2) ||
+        !(std::abs(det) > PARALLEL_REL_TOL * len1 * len2)) {
         return false;
     }
 
     const Point2D d31 = p3 - p1;
-    const double t = d31.cross(d2) / det;
-    const double u = d31.cross(d1) / det;
-    // non-finite input or overflow -> failure, never a NaN success
-    if (t >= -policy::GEOMETRIC_EPS && t <= 1.0 + policy::GEOMETRIC_EPS &&
-        u >= -policy::GEOMETRIC_EPS && u <= 1.0 + policy::GEOMETRIC_EPS) {
+    const double rhs_t = d31.cross(d2);
+    const double rhs_u = d31.cross(d1);
+    if (!std::isfinite(rhs_t) || !std::isfinite(rhs_u)) {
+        return false;
+    }
+    const double t = rhs_t / det;
+    const double u = rhs_u / det;
+    if (!std::isfinite(t) || !std::isfinite(u)) {
+        return false;
+    }
+    // Length-scaled GEOMETRIC_EPS window on both segments.
+    if (detail::param_on_segment(t, len1) && detail::param_on_segment(u, len2)) {
         const double clamped_t = std::clamp(t, 0.0, 1.0);
-        out_intersection = p1 + d1 * clamped_t;
-        if (!finite_pt(out_intersection)) {
+        const Point2D hit = p1 + d1 * clamped_t;
+        if (!finite_pt(hit)) {
             return false;
         }
+        out_intersection = hit;
         return true;
     }
 
@@ -153,35 +178,62 @@ bool Geometry::intersect_segments(const Point2D& p1, const Point2D& p2,
 
 bool Geometry::segments_overlap(const Point2D& p1, const Point2D& p2,
                                 const Point2D& p3, const Point2D& p4) noexcept {
+    if (!finite_pt(p1) || !finite_pt(p2) || !finite_pt(p3) || !finite_pt(p4)) {
+        return false;
+    }
     const Point2D d1 = p2 - p1;
     const Point2D d2 = p4 - p3;
     const double len1 = d1.length();
     const double len2 = d2.length();
+    if (!std::isfinite(len1) || !std::isfinite(len2)) {
+        return false;
+    }
     if (policy::is_zero(len1) || policy::is_zero(len2)) {
-        return false;   // degenerate (zero-length) segment
+        return false;   // degenerate (near-zero) segment
     }
 
-    // Must be (nearly) parallel
-    if (std::abs(d1.cross(d2)) > PARALLEL_REL_TOL * len1 * len2) {
+    // Must be (nearly) parallel. !(abs(cross) <= rhs) rejects NaN.
+    const double cross = d1.cross(d2);
+    if (!std::isfinite(cross) ||
+        !(std::abs(cross) <= PARALLEL_REL_TOL * len1 * len2)) {
         return false;
     }
 
-    // Both endpoints of the second segment must lie on the first segment's
-    // infinite LINE (perpendicular distance = |cross| / length - NOT the
-    // point-to-segment distance, which would reject valid extensions).
+    // Both endpoints of each segment must lie on the other supporting line.
     const double dist3 = std::abs((p3 - p1).cross(d1)) / len1;
     const double dist4 = std::abs((p4 - p1).cross(d1)) / len1;
-    if (dist3 > GEOMETRIC_TOLERANCE || dist4 > GEOMETRIC_TOLERANCE) {
+    const double dist1 = std::abs((p1 - p3).cross(d2)) / len2;
+    const double dist2 = std::abs((p2 - p3).cross(d2)) / len2;
+    if (!std::isfinite(dist3) || !std::isfinite(dist4) ||
+        !std::isfinite(dist1) || !std::isfinite(dist2)) {
+        return false;
+    }
+    if (dist3 > GEOMETRIC_TOLERANCE || dist4 > GEOMETRIC_TOLERANCE ||
+        dist1 > GEOMETRIC_TOLERANCE || dist2 > GEOMETRIC_TOLERANCE) {
         return false;
     }
 
-    // 1D interval overlap along the first segment's axis
+    // 1D interval overlap on both axes, each with length-scaled slack.
     const double t3 = (p3 - p1).dot(d1) / (len1 * len1);
     const double t4 = (p4 - p1).dot(d1) / (len1 * len1);
+    const double u1 = (p1 - p3).dot(d2) / (len2 * len2);
+    const double u2 = (p2 - p3).dot(d2) / (len2 * len2);
+    if (!std::isfinite(t3) || !std::isfinite(t4) ||
+        !std::isfinite(u1) || !std::isfinite(u2)) {
+        return false;
+    }
     const double tlo = std::min(t3, t4);
     const double thi = std::max(t3, t4);
-    const double tol = GEOMETRIC_TOLERANCE / len1;
-    return tlo <= 1.0 + tol && thi >= -tol;
+    const double ulo = std::min(u1, u2);
+    const double uhi = std::max(u1, u2);
+    const double tol1 = GEOMETRIC_TOLERANCE / len1;
+    const double tol2 = GEOMETRIC_TOLERANCE / len2;
+    if (!std::isfinite(tol1) || !std::isfinite(tol2)) {
+        return false;
+    }
+    const bool on1 = tlo <= 1.0 + tol1 && thi >= -tol1;
+    const bool on2 = ulo <= 1.0 + tol2 && uhi >= -tol2;
+    return on1 && on2;
 }
 
 double Geometry::signed_area(std::span<const Point2D> pts) noexcept {

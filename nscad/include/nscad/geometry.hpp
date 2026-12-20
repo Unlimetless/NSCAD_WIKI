@@ -458,14 +458,47 @@ public:
                                                     const Point2D& seg_a,
                                                     const Point2D& seg_b) noexcept;
 
-    /// Returns false (no result) for non-finite input or overflowing output.
+    /// Intersection of the infinite lines through (p1, p2) and (p3, p4).
+    /// Returns false and leaves out_intersection unchanged for non-finite
+    /// input, a parallel or zero-length direction, a non-finite determinant
+    /// or parameter, or a non-finite hit. On success writes the hit.
+    /// Precondition: finite coordinates inside [-MAX_COORDINATE, MAX_COORDINATE].
+    /// DBL_MAX-scale coordinates are out of contract: an intermediate
+    /// difference or length can overflow, and the call then returns false
+    /// without writing out_intersection. Arithmetic is unscaled.
     [[nodiscard]] static bool intersect_lines(const Point2D& p1, const Point2D& p2,
                                                const Point2D& p3, const Point2D& p4,
                                                Point2D& out_intersection) noexcept;
-    /// Returns false (no result) for non-finite input or overflowing output.
+    /// Intersection of the closed segments [p1, p2] and [p3, p4].
+    /// Returns false and leaves out_intersection unchanged for non-finite
+    /// input, a parallel or zero-length segment, a collinear overlap, a miss
+    /// farther than GEOMETRIC_EPS beyond an endpoint, or a non-finite hit.
+    /// A crossing within GEOMETRIC_EPS of an endpoint is accepted and the
+    /// hit is clamped onto the segment. The window is
+    /// detail::param_on_segment on each segment length. Zero-length segments
+    /// are rejected. A non-zero segment shorter than GEOMETRIC_EPS can still
+    /// cross. Collinear overlap is reported by segments_overlap.
+    /// Precondition: the endpoints of the two segments are finite
+    /// coordinates inside [-MAX_COORDINATE, MAX_COORDINATE]. An
+    /// out-of-envelope cutter whose crossing lies farther than
+    /// GEOMETRIC_EPS beyond an endpoint returns false without writing
+    /// out_intersection; any other out-of-envelope input is outside
+    /// the precondition.
+    /// DBL_MAX-scale coordinates are out of contract: an intermediate
+    /// difference or length can overflow, and the call then returns false
+    /// without writing out_intersection. Arithmetic is unscaled.
     [[nodiscard]] static bool intersect_segments(const Point2D& p1, const Point2D& p2,
                                                  const Point2D& p3, const Point2D& p4,
                                                  Point2D& out_intersection) noexcept;
+    /// True when the closed segments overlap on a common supporting line.
+    /// Returns false for any non-finite coordinate, for a length at most
+    /// GEOMETRIC_EPS, when any intermediate length, distance, or parameter
+    /// is non-finite, when either segment is farther than GEOMETRIC_EPS
+    /// from the other supporting line, or when the projected intervals are
+    /// disjoint beyond GEOMETRIC_EPS. The relation is symmetric in the two
+    /// segments. Interval slack is GEOMETRIC_EPS / length on each axis.
+    /// Precondition: finite coordinates inside [-MAX_COORDINATE, MAX_COORDINATE].
+    /// DBL_MAX-scale spans are out of contract. Arithmetic is unscaled.
     [[nodiscard]] static bool segments_overlap(const Point2D& p1, const Point2D& p2,
                                                const Point2D& p3, const Point2D& p4) noexcept;
 

@@ -11,6 +11,71 @@ const double NaN = std::numeric_limits<double>::quiet_NaN();
 const double Inf = std::numeric_limits<double>::infinity();
 } // namespace
 
+TEST_CASE(IntersectLines_PreserveOutputOnFailure) {
+    Point2D hit{7.0, 7.0};
+    ASSERT_FALSE(Geometry::intersect_lines(Point2D{1e308, 0.0}, Point2D{1.7e308, 1e308},
+                                          Point2D{0.0, 0.0}, Point2D{0.0, 0.0}, hit));
+    ASSERT_NEAR(hit.x, 7.0, 0.0);
+    ASSERT_NEAR(hit.y, 7.0, 0.0);
+    hit = Point2D{7.0, 7.0};
+    ASSERT_FALSE(Geometry::intersect_lines(Point2D{1e308, 0.0}, Point2D{1e308, 1.0},
+                                          Point2D{0.0, 0.0}, Point2D{1.0, 2.0}, hit));
+    ASSERT_NEAR(hit.x, 7.0, 0.0);
+    ASSERT_NEAR(hit.y, 7.0, 0.0);
+    hit = Point2D{7.0, 7.0};
+    ASSERT_FALSE(Geometry::intersect_segments(Point2D{1e308, 0.0}, Point2D{1.7e308, 1e308},
+                                             Point2D{0.0, 0.0}, Point2D{0.0, 0.0}, hit));
+    ASSERT_NEAR(hit.x, 7.0, 0.0);
+    ASSERT_NEAR(hit.y, 7.0, 0.0);
+    hit = Point2D{7.0, 7.0};
+    ASSERT_TRUE(Geometry::intersect_lines(Point2D{0.0, 0.0}, Point2D{2.0, 2.0},
+                                         Point2D{0.0, 2.0}, Point2D{2.0, 0.0}, hit));
+    ASSERT_NEAR(hit.x, 1.0, 1e-9);
+    ASSERT_NEAR(hit.y, 1.0, 1e-9);
+    return true;
+}
+
+TEST_CASE(SegmentsOverlap_NonFiniteReturnsFalse) {
+    const Point2D a1{0.0, 0.0};
+    const Point2D a2{4.0, 0.0};
+    const Point2D b1{2.0, 0.0};
+    const Point2D b2{3.0, 0.0};
+    const double ninf = -Inf;
+    ASSERT_TRUE(Geometry::segments_overlap(a1, a2, b1, b2));
+    ASSERT_FALSE(Geometry::segments_overlap(Point2D{NaN, 0.0}, a2, b1, b2));
+    ASSERT_FALSE(Geometry::segments_overlap(Point2D{0.0, NaN}, a2, b1, b2));
+    ASSERT_FALSE(Geometry::segments_overlap(a1, Point2D{NaN, 0.0}, b1, b2));
+    ASSERT_FALSE(Geometry::segments_overlap(a1, Point2D{4.0, NaN}, b1, b2));
+    ASSERT_FALSE(Geometry::segments_overlap(a1, a2, Point2D{NaN, 0.0}, b2));
+    ASSERT_FALSE(Geometry::segments_overlap(a1, a2, Point2D{2.0, NaN}, b2));
+    ASSERT_FALSE(Geometry::segments_overlap(a1, a2, b1, Point2D{NaN, 0.0}));
+    ASSERT_FALSE(Geometry::segments_overlap(a1, a2, b1, Point2D{3.0, NaN}));
+    ASSERT_FALSE(Geometry::segments_overlap(Point2D{Inf, 0.0}, a2, b1, b2));
+    ASSERT_FALSE(Geometry::segments_overlap(Point2D{ninf, 0.0}, a2, b1, b2));
+    ASSERT_FALSE(Geometry::segments_overlap(a1, Point2D{Inf, 0.0}, b1, b2));
+    ASSERT_FALSE(Geometry::segments_overlap(a1, Point2D{ninf, 0.0}, b1, b2));
+    ASSERT_FALSE(Geometry::segments_overlap(a1, a2, Point2D{Inf, 0.0}, b2));
+    ASSERT_FALSE(Geometry::segments_overlap(a1, a2, Point2D{ninf, 0.0}, b2));
+    ASSERT_FALSE(Geometry::segments_overlap(a1, a2, b1, Point2D{Inf, 0.0}));
+    ASSERT_FALSE(Geometry::segments_overlap(a1, a2, b1, Point2D{ninf, 0.0}));
+    ASSERT_FALSE(Geometry::segments_overlap(Point2D{0.0, Inf}, a2, b1, b2));
+    ASSERT_FALSE(Geometry::segments_overlap(a1, Point2D{4.0, Inf}, b1, b2));
+    ASSERT_FALSE(Geometry::segments_overlap(a1, a2, Point2D{2.0, Inf}, b2));
+    ASSERT_FALSE(Geometry::segments_overlap(a1, a2, b1, Point2D{3.0, Inf}));
+    return true;
+}
+
+TEST_CASE(SegmentsOverlap_DmaxIntermediateRejected) {
+    const double dmax = std::numeric_limits<double>::max();
+    ASSERT_FALSE(Geometry::segments_overlap(Point2D{-1.0, 0.0}, Point2D{dmax, 0.0},
+                                            Point2D{0.0, 0.0}, Point2D{0.5, 0.0}));
+    ASSERT_FALSE(Geometry::segments_overlap(Point2D{-dmax, 0.0}, Point2D{dmax, 0.0},
+                                            Point2D{-1.0, 0.0}, Point2D{1.0, 0.0}));
+    ASSERT_TRUE(Geometry::segments_overlap(Point2D{-MAX_COORDINATE, 0.0}, Point2D{MAX_COORDINATE, 0.0},
+                                           Point2D{-1.0, 0.0}, Point2D{1.0, 0.0}));
+    return true;
+}
+
 TEST_CASE(IntersectLines) {
     Point2D hit;
     ASSERT_FALSE(Geometry::intersect_lines(Point2D{NaN, 0.0}, Point2D{2.0, 2.0},
