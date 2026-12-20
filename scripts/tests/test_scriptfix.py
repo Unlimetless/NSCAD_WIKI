@@ -338,5 +338,20 @@ class BatchOptionP12(unittest.TestCase):
             self.assertTrue(tmp.is_dir())
 
 
+class ActIdRegexResidueGrep(unittest.TestCase):
+    """Bracketed residue-grep patterns like ACT-GEOMETRY-03[4] must not match as ACT-GEOMETRY-03."""
+
+    def test_bracketed_digit_not_matched(self) -> None:
+        sys.path.insert(0, str(SCRIPTS))
+        import nscad_wiki_lib as lib
+        sample = (
+            "grep -En 'ACT-GEOMETRY-03[4]' /tmp/plan-v2.md\n"
+            "grep -En 'PROPOSED:ACT-GEOMETRY-03[4]' /tmp/plan-v2.md\n"
+            "Real ids: ACT-GEOMETRY-019, ACT-GEOMETRY-031, PROPOSED:ACT-GEOMETRY-032.\n"
+        )
+        self.assertEqual(lib.ACT_ID_RE.findall(sample), ["ACT-GEOMETRY-019", "ACT-GEOMETRY-031"])
+        self.assertEqual(lib.PROPOSED_ACT_RE.findall(sample), ["ACT-GEOMETRY-032"])
+
+
 if __name__ == "__main__":
     unittest.main()

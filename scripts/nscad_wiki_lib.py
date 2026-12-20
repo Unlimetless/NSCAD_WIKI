@@ -26,8 +26,8 @@ UNIT_ID_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,25}$")
 SHA_RE = re.compile(r"^[0-9a-f]{7,40}$")
 # One ACT id pattern for every script. A "PROPOSED:" prefix marks an id the plan only proposes
 # (not in the backlog yet); the lookbehind keeps such ids out of every ACT_ID_RE match.
-ACT_ID_RE = re.compile(r"(?<!PROPOSED:)ACT-[A-Z0-9]+(?:-[A-Z0-9]+)*-[0-9]+")
-PROPOSED_ACT_RE = re.compile(r"PROPOSED:(ACT-[A-Z0-9]+(?:-[A-Z0-9]+)*-[0-9]+)")
+ACT_ID_RE = re.compile(r"(?<!PROPOSED:)ACT-[A-Z0-9]+(?:-[A-Z0-9]+)*-[0-9]+(?![0-9\[])")
+PROPOSED_ACT_RE = re.compile(r"PROPOSED:(ACT-[A-Z0-9]+(?:-[A-Z0-9]+)*-[0-9]+(?![0-9\[]))")
 KINDS = ("DEFECT", "DESIGN_DECISION", "TEST_GAP")
 STATUS_WORDS = ("OPEN", "APPROVED", "FIXED", "WONTFIX")
 CARD_HEADING = "## Approved Audits"
