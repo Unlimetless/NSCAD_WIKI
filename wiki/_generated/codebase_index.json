@@ -1,6 +1,6 @@
 {
   "schema_version": "1.1",
-  "source_commit": "0a2ff18",
+  "source_commit": "8fc33c5",
   "source_date": "2026-12-20",
   "compiler_version": "Apple clang version 21.0.0 (clang-2100.1.1.101)",
   "static_analysis_note": "Call graph and blast radius are static AST lower bounds ('at least these are affected'); virtual calls, function pointers, std::function/callbacks, and uninstantiated templates may add runtime callers.",
@@ -208915,8 +208915,8 @@
       "layer": "root",
       "module": "build",
       "lines": 586,
-      "bytes": 40430,
-      "sha256": "ca9235dcabc5b5d12fab2ac089c54e49bf7b78707e4bacc52720ad02dec1869e",
+      "bytes": 40513,
+      "sha256": "7e40c9bed8a486f851e8be63918172d1874607a2473f00fd6141b57cfa9e328c",
       "compile_status": "n/a"
     },
     {

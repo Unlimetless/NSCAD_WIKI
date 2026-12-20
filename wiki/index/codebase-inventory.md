@@ -7,13 +7,13 @@ tags: [index, inventory, nscad]
 authored_by: "build_index.py"
 created: "2026-12-20"
 updated: "2026-12-20"
-source_commit: "0a2ff18"
+source_commit: "8fc33c5"
 human_approved: false
 ---
 
 # Codebase Inventory (`nscad/`)
 
-Parent: [Main Index](../../index.md) | Overview: [overview.md](../../overview.md) | Commit: `0a2ff18` (`2026-12-20`)
+Parent: [Main Index](../../index.md) | Overview: [overview.md](../../overview.md) | Commit: `8fc33c5` (`2026-12-20`)
 
 ## Summary Metrics
 
