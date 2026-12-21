@@ -47,6 +47,9 @@ import sys
 from pathlib import Path
 from typing import Any
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import nscad_type_leaves as tl  # noqa: E402
+
 ARG_CLASSES = (1, 2, 3, 4, 5, 6, 7)
 FUNC_CLASSES = (8, 9, 10, 11, 12, 13)
 ACTIVE = "ACTIVE"
@@ -130,6 +133,7 @@ class Types:
         self.floats = set(classes.get("floating_types", []))
         self.signed = set(classes.get("signed_integer_types", []))
         self.unsigned = set(classes.get("unsigned_integer_types", []))
+        self.leaves = tl.Solver(index.get("types", []), classes)
 
     def kind(self, t: str) -> str:
         b = base_type(t)
@@ -173,14 +177,26 @@ def param_label(name: str, i: int) -> str:
     return lab or f"p{i + 1}"
 
 
+def implicit_this(fn: dict[str, Any]) -> tuple[str, str] | None:
+    """Implicit object parameter of a non-static member function (CXXMethodDecl)."""
+    if fn.get("kind") != "CXXMethodDecl" or fn.get("is_static_method") is not False:
+        return None
+    owner = str(fn.get("owner_type") or "")
+    if not owner:
+        return None
+    return ("this", owner)
+
+
 def func_params(fn: dict[str, Any]) -> list[tuple[str, str]]:
+    this = implicit_this(fn)
+    head = [this] if this else []
     if isinstance(fn.get("params"), list):
-        return [(param_label(str(p.get("name", "")), i), str(p.get("type", "")))
-                for i, p in enumerate(fn["params"])]
+        return head + [(param_label(str(p.get("name", "")), i), str(p.get("type", "")))
+                       for i, p in enumerate(fn["params"])]
     sig = str(fn.get("signature", ""))
     m = re.search(r"\((.*)\)", sig)
     if not m or not m.group(1).strip() or m.group(1).strip() == "void":
-        return []
+        return head
     parts, depth, cur = [], 0, ""
     for ch in m.group(1):
         if ch == "<":
@@ -193,7 +209,7 @@ def func_params(fn: dict[str, Any]) -> list[tuple[str, str]]:
         else:
             cur += ch
     parts.append(cur)
-    return [(f"p{i + 1}", norm(p)) for i, p in enumerate(parts)]
+    return head + [(f"p{i + 1}", norm(p)) for i, p in enumerate(parts)]
 
 
 # ---------------------------------------------------------------------------
@@ -202,7 +218,19 @@ def func_params(fn: dict[str, Any]) -> list[tuple[str, str]]:
 
 def arg_status(k: int, ptype: str, params: list[tuple[str, str]], ty: Types) -> tuple[str, str]:
     kind = ty.kind(ptype)
-    if k in (1, 2, 3, 5):
+    if k in (1, 2):
+        shape = ty.leaves.resolve(ptype)
+        sk = shape["kind"]
+        if sk == "opaque_context":
+            return NA, f"C{k}: context object (opaque_context_types)"
+        if sk == "no_floating":
+            return NA, f"C{k}: no floating leaf in parameter type"
+        if kind in ("bool", "enum", "signed", "unsigned"):
+            return NA, f"C{k}: bool, integer or enum parameter"
+        if sk == "unknown":
+            return ACTIVE, f"C{k}: floating leaves not resolved from the index; NA_JUSTIFIED needs EV:SOURCE"
+        return ACTIVE, f"C{k}: floating leaves ({sk})"
+    if k in (3, 5):
         if kind in ("bool", "enum", "signed", "unsigned"):
             return NA, f"C{k}: bool, integer or enum parameter"
         return ACTIVE, f"C{k}: non-integral parameter"

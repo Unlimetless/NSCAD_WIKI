@@ -60,21 +60,21 @@ Main database CRUD, layer rules, draw order, validation and semantic fields.
 - `nscad::kernel::CadDatabase::set_resolve_budget` API entry (`nscad/include/nscad/database.hpp:734`) 0 direct callers / 0 transitive (including direct) and 5 direct tests.
 - `nscad::kernel::CadDatabase::set_undo_byte_budget` API entry (`nscad/include/nscad/database.hpp:600`) 0 direct callers / 0 transitive (including direct) and 4 direct tests.
 - `nscad::kernel::ordinate_value` API entry (`nscad/include/nscad/entities.hpp:76`) 3 direct callers / 13 transitive (including direct) and 0 direct tests.
-- `nscad::kernel::line_weight_is_byblock` API entry (`nscad/include/nscad/entities.hpp:55`) 4 direct callers / 57 transitive (including direct) and 0 direct tests.
-- `nscad::kernel::line_weight_is_bylayer` API entry (`nscad/include/nscad/entities.hpp:52`) 2 direct callers / 51 transitive (including direct) and 0 direct tests.
+- `nscad::kernel::line_weight_is_byblock` API entry (`nscad/include/nscad/entities.hpp:55`) 4 direct callers / 59 transitive (including direct) and 0 direct tests.
+- `nscad::kernel::line_weight_is_bylayer` API entry (`nscad/include/nscad/entities.hpp:52`) 2 direct callers / 53 transitive (including direct) and 0 direct tests.
 - `nscad::kernel::CadBlock::invalidate_bounds` API entry (`nscad/include/nscad/entities.hpp:544`) 3 direct callers / 22 transitive (including direct) and 0 direct tests.
 - `nscad::kernel::CadEntity::arrow_size` API entry (`nscad/include/nscad/entities.hpp:416`) 3 direct callers / 16 transitive (including direct) and 5 direct tests.
 - `nscad::kernel::CadEntity::axis_ratio` API entry (`nscad/include/nscad/entities.hpp:400`) 4 direct callers / 16 transitive (including direct) and 5 direct tests.
 - `nscad::kernel::CadEntity::block_name` API entry (`nscad/include/nscad/entities.hpp:402`) 2 direct callers / 6 transitive (including direct) and 21 direct tests.
 - `nscad::kernel::CadEntity::major_axis` API entry (`nscad/include/nscad/entities.hpp:398`) 4 direct callers / 16 transitive (including direct) and 6 direct tests.
-- `nscad::kernel::CadEntity::text_value` API entry (`nscad/include/nscad/entities.hpp:336`) 8 direct callers / 18 transitive (including direct) and 8 direct tests.
-- `nscad::kernel::CadEntity::leader_tips` API entry (`nscad/include/nscad/entities.hpp:412`) 5 direct callers / 18 transitive (including direct) and 2 direct tests.
+- `nscad::kernel::CadEntity::text_value` API entry (`nscad/include/nscad/entities.hpp:336`) 8 direct callers / 32 transitive (including direct) and 8 direct tests.
+- `nscad::kernel::CadEntity::leader_tips` API entry (`nscad/include/nscad/entities.hpp:412`) 5 direct callers / 20 transitive (including direct) and 2 direct tests.
 - `nscad::kernel::CadEntity::mtext_width` API entry (`nscad/include/nscad/entities.hpp:396`) 3 direct callers / 15 transitive (including direct) and 3 direct tests.
 - `nscad::kernel::CadEntity::start_angle` API entry (`nscad/include/nscad/entities.hpp:304`) 7 direct callers / 19 transitive (including direct) and 11 direct tests.
-- `nscad::kernel::CadEntity::text_halign` API entry (`nscad/include/nscad/entities.hpp:376`) 7 direct callers / 16 transitive (including direct) and 4 direct tests.
-- `nscad::kernel::CadEntity::text_height` API entry (`nscad/include/nscad/entities.hpp:348`) 12 direct callers / 31 transitive (including direct) and 11 direct tests.
-- `nscad::kernel::CadEntity::text_valign` API entry (`nscad/include/nscad/entities.hpp:386`) 7 direct callers / 16 transitive (including direct) and 4 direct tests.
-- `nscad::kernel::CadEntity::rotation_rad` API entry (`nscad/include/nscad/entities.hpp:362`) 12 direct callers / 29 transitive (including direct) and 10 direct tests.
+- `nscad::kernel::CadEntity::text_halign` API entry (`nscad/include/nscad/entities.hpp:376`) 7 direct callers / 30 transitive (including direct) and 4 direct tests.
+- `nscad::kernel::CadEntity::text_height` API entry (`nscad/include/nscad/entities.hpp:348`) 12 direct callers / 45 transitive (including direct) and 11 direct tests.
+- `nscad::kernel::CadEntity::text_valign` API entry (`nscad/include/nscad/entities.hpp:386`) 7 direct callers / 30 transitive (including direct) and 4 direct tests.
+- `nscad::kernel::CadEntity::rotation_rad` API entry (`nscad/include/nscad/entities.hpp:362`) 12 direct callers / 43 transitive (including direct) and 10 direct tests.
 - The module uses the `policy::ANGLE_EPS` constant at 1 points (e.g. `nscad/src/database/DatabaseValidation.cpp:72`).
 - The module uses the `policy::GEOMETRIC_EPS` constant at 4 points (e.g. `nscad/src/database/DatabaseValidation.cpp:207`).
 - The module uses the `policy::MAX_COORDINATE` constant at 4 points (e.g. `nscad/src/database/DatabaseValidation.cpp:38`).

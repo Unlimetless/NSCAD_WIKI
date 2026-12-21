@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -59,6 +60,48 @@ double f_c(double x) {
 """
 
 
+C12_RE = re.compile(r"^F[0-9]+\.[A-Za-z0-9_]+\.C[12]$")
+
+
+def is_c12(cell_id):
+    return bool(C12_RE.match(cell_id))
+
+
+def good_cell_line(c, n=3):
+    """A CELL line that satisfies the C1/C2 full-input-vector schema for the fixture cell."""
+    cid = c["cell_id"]
+    ptype = c["param"].split(":", 1)[1].strip()
+    cls = cid.rsplit(".C", 1)[1]
+    container = "span" in ptype or "vector" in ptype
+    if container:
+        leaves = [f"i{i}" for i in range(n)] if "double>" in ptype else [f"i{i}_{a}" for i in range(n) for a in ("x", "y")]
+    elif "Point2D" in ptype:
+        leaves = ["x", "y"]
+    elif "Bounds2D" in ptype:
+        leaves = ["min_pt_x", "min_pt_y", "max_pt_x", "max_pt_y"]
+    elif "Transform2D" in ptype:
+        leaves = [f"m_{i}" for i in range(6)]
+    else:
+        leaves = None
+    parts = [f"CELL {cid}"]
+    if container:
+        parts.append(f"in_n={n}")
+    if leaves is None:
+        if cls == "1":
+            parts += ["val_in=nan", "val_out=0"]
+        else:
+            parts += ["pinf_in=+inf", "pinf_out=0", "ninf_in=-inf", "ninf_out=0"]
+        return " ".join(parts)
+    drives = ["nan"] if cls == "1" else ["pinf", "ninf"]
+    for d in drives:
+        for k, leaf in enumerate(leaves):
+            vals = ["1"] * len(leaves)
+            vals[k] = {"nan": "nan", "pinf": "+inf", "ninf": "-inf"}[d]
+            parts.append(f"{d}_{leaf}_in=[{','.join(vals)}]")
+            parts.append(f"{d}_{leaf}_out=0")
+    return " ".join(parts)
+
+
 def write(path: Path, text: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text, encoding="utf-8")
@@ -100,6 +143,7 @@ class Stage1Case(unittest.TestCase):
         shutil.copytree(ROOT / "packs", self.root / "packs")
         self.audit = self.root / "audit"
         self.tables = self.audit / "tables"
+        self.cell_lines = {}
         (self.audit / "evidence").mkdir(parents=True)
         p = self.stage("demo", "--tables", "--out", str(self.tables))
         self.assertEqual(p.returncode, 0, p.stderr)
@@ -135,10 +179,26 @@ class Stage1Case(unittest.TestCase):
                     continue
                 if c["status"] == "NA_SCRIPT":
                     rows.append(f"| {c['cell_id']} | NA_SCRIPT | CONTRACT=NA | - |")
+                elif is_c12(c["cell_id"]):
+                    rows.append(f"| {c['cell_id']} | ACTIVE | CONTRACT=OK | EV:CELL {c['cell_id']} evidence/demo_matrix |")
+                    self.cell_lines[c["cell_id"]] = good_cell_line(c)
                 else:
                     rows.append(f"| {c['cell_id']} | ACTIVE | CONTRACT=OK | EV:SOURCE nscad/src/demo/A.cpp:2 |")
             k = b["batch"]
             write(self.audit / "passes" / "probe-matrix" / f"b{k}" / "cells.md", "\n".join(rows) + "\n")
+        self.write_evidence()
+
+    def write_evidence(self):
+        body = ["# NSCAD evidence (AGENTS.md Section 9)", "tool: scripts/run_probe.py", "commit: abc1234",
+                "run: probe-demo_matrix-O0", "status: EXIT 0", "--- stdout ---"]
+        body += [self.cell_lines[k] for k in sorted(self.cell_lines)]
+        body += ["--- end ---"]
+        for lv in ("O0", "O2"):
+            write(self.audit / "evidence" / f"demo_matrix-{lv}.txt", "\n".join(body) + "\n")
+
+    def set_cell_line(self, cid, line):
+        self.cell_lines[cid] = line
+        self.write_evidence()
 
     def cell_file(self, k=1):
         return self.audit / "passes" / "probe-matrix" / f"b{k}" / "cells.md"
@@ -211,7 +271,8 @@ class Stage1Case(unittest.TestCase):
         cid = self.active_cell()
         self.edit_cell(cid, f"| {cid} | ACTIVE | CONTRACT=SILENT_DROP | EV:SOURCE nscad/src/demo/A.cpp:2 |")
         self.assert_fail(self.probe())
-        self.edit_cell(cid, f"| {cid} | ACTIVE | CONTRACT=SILENT_DROP | EV:SOURCE nscad/src/demo/A.cpp:2 | FINDING F-1 |")
+        ev = f"EV:CELL {cid} evidence/demo_matrix" if is_c12(cid) else "EV:SOURCE nscad/src/demo/A.cpp:2"
+        self.edit_cell(cid, f"| {cid} | ACTIVE | CONTRACT=SILENT_DROP | {ev} | FINDING F-1 |")
         self.assert_pass(self.probe())
 
     def test_wrong_needs_finding(self):
@@ -400,3 +461,147 @@ class Stage1Case(unittest.TestCase):
         write(self.audit / "verify.md", f"# verify\n\nVERIFIED\n\n| {cid} | NA_JUSTIFIED accepted | ACCEPTED |\n")
         p = self.gate("post-p2")
         self.assertFalse(any("NA_JUSTIFIED" in ln and "[FAIL]" in ln for ln in p.stdout.splitlines()), p.stdout)
+
+
+TYPE_FIELDS = {
+    "Point2D": [("x", "double"), ("y", "double")],
+    "Bounds2D": [("min_pt", "Point2D"), ("max_pt", "Point2D"), ("empty", "bool")],
+    "Transform2D": [("m_", "std::array<double, 6>")],
+    "Vertex2D": [("pt", "Point2D"), ("bulge", "double")],
+}
+
+
+class C12SchemaCase(Stage1Case):
+    """C1/C2 full input vector schema on the single CELL line (EV:CELL evidence)."""
+
+    def setUp(self):
+        super().setUp()
+        idx_path = self.root / "wiki" / "_generated" / "codebase_index.json"
+        index = json.loads(idx_path.read_text(encoding="utf-8"))
+        index["types"] = [{"qualified_name": "nscad::kernel::" + n, "name": n, "kind": "struct",
+                           "file": "include/nscad/demo.hpp", "line": 1, "module": "demo",
+                           "fields": [{"name": a, "type": b} for a, b in fl]}
+                          for n, fl in TYPE_FIELDS.items()]
+        extra = [
+            fn("f_pt", 20, [("p", "const Point2D &")], "src/demo/B.cpp"),
+            fn("f_box", 30, [("box", "const Bounds2D &")], "src/demo/B.cpp"),
+            fn("f_tf", 40, [("t", "const Transform2D &")], "src/demo/B.cpp"),
+            fn("f_span", 50, [("pts", "std::span<const Point2D>")], "src/demo/B.cpp"),
+        ]
+        index["functions"] += extra
+        write(idx_path, json.dumps(index))
+        shutil.rmtree(self.audit / "tables")
+        shutil.rmtree(self.audit / "passes", ignore_errors=True)
+        self.cell_lines = {}
+        p = self.stage("demo", "--tables", "--out", str(self.tables))
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.build_probe_outputs()
+        self.cells_by_id = {c["cell_id"]: c for c in self.tsv("cells.tsv")}
+
+    def batch_of(self, cid):
+        fid = cid.split(".")[0]
+        for b in self.batches:
+            if fid in b["function_ids"].split(","):
+                return int(b["batch"])
+        raise AssertionError(cid)
+
+    def cell_for(self, fname, param, cls):
+        for c in self.tsv("cells.tsv"):
+            if c["function"].endswith("::" + fname) and c["cell_id"].endswith(f".{param}.C{cls}"):
+                return c["cell_id"]
+        raise AssertionError((fname, param, cls))
+
+    def run_cell(self, cid):
+        return self.probe(self.batch_of(cid))
+
+    def line_of(self, cid):
+        return self.cell_lines[cid]
+
+    def test_fixture_schema_passes(self):
+        for b in self.batches:
+            self.assert_pass(self.probe(int(b["batch"])))
+
+    def test_scalar_c1_c2(self):
+        c1 = self.cell_for("f_b", "x", 1)
+        self.assert_pass(self.run_cell(c1))
+        self.set_cell_line(c1, f"CELL {c1} val_in=1 val_out=0")
+        self.assert_fail(self.run_cell(c1))
+        self.set_cell_line(c1, f"CELL {c1} val_in=nan val_out=0")
+        c2 = self.cell_for("f_b", "x", 2)
+        self.set_cell_line(c2, f"CELL {c2} pinf_in=+inf pinf_out=0")
+        self.assert_fail(self.run_cell(c2))
+        self.set_cell_line(c2, f"CELL {c2} pinf_in=+inf pinf_out=0 ninf_in=-inf ninf_out=0")
+        self.assert_pass(self.run_cell(c2))
+
+    def test_point_full_vector(self):
+        cid = self.cell_for("f_pt", "p", 1)
+        self.assertIn(cid, self.cell_lines)
+        self.assert_pass(self.run_cell(cid))
+        self.set_cell_line(cid, f"CELL {cid} nan_x=nan nan_y=nan nan_x_out=0")
+        self.assert_fail(self.run_cell(cid))
+        self.set_cell_line(cid, f"CELL {cid} nan_x_in=[nan, 0] nan_x_out=0 nan_y_in=[0,nan] nan_y_out=0")
+        self.assert_fail(self.run_cell(cid))
+
+    def test_sibling_not_finite_c1_and_c2(self):
+        cid = self.cell_for("f_box", "box", 1)
+        self.assert_pass(self.run_cell(cid))
+        self.set_cell_line(cid, f"CELL {cid} nan_min_pt_x_in=[nan,nan,10,10] nan_min_pt_x_out=0 "
+                               "nan_min_pt_y_in=[0,nan,10,10] nan_min_pt_y_out=0 "
+                               "nan_max_pt_x_in=[0,0,nan,10] nan_max_pt_x_out=0 "
+                               "nan_max_pt_y_in=[0,0,10,nan] nan_max_pt_y_out=0")
+        self.assert_fail(self.run_cell(cid))
+        self.set_cell_line(cid, good_cell_line(self.cells_by_id[cid]))
+        c2 = self.cell_for("f_box", "box", 2)
+        self.assert_pass(self.run_cell(c2))
+        good = self.line_of(c2)
+        self.set_cell_line(c2, good.replace("pinf_min_pt_x_in=[+inf,1,1,1]", "pinf_min_pt_x_in=[+inf,+inf,1,1]"))
+        self.assertNotEqual(self.line_of(c2), good)
+        self.assert_fail(self.run_cell(c2))
+        self.set_cell_line(c2, good.replace("ninf_max_pt_y_in=[1,1,1,-inf]", "ninf_max_pt_y_in=[1,1,nan,-inf]"))
+        self.assert_fail(self.run_cell(c2))
+
+    def test_missing_negative_inf(self):
+        c2 = self.cell_for("f_pt", "p", 2)
+        good = self.line_of(c2)
+        toks = [t for t in good.split(" ") if not t.startswith("ninf_")]
+        self.set_cell_line(c2, " ".join(toks))
+        self.assert_fail(self.run_cell(c2))
+        self.set_cell_line(c2, good)
+        self.assert_pass(self.run_cell(c2))
+
+    def test_transform_array_leaves(self):
+        cid = self.cell_for("f_tf", "t", 2)
+        self.assertIn("pinf_m_5_in=", self.line_of(cid))
+        self.assertIn("ninf_m_0_in=", self.line_of(cid))
+        self.assert_pass(self.run_cell(cid))
+        toks = [t for t in self.line_of(cid).split(" ") if "m_5" not in t]
+        self.set_cell_line(cid, " ".join(toks))
+        self.assert_fail(self.run_cell(cid))
+
+    def test_container_in_n_expansion(self):
+        cid = self.cell_for("f_span", "pts", 1)
+        self.assertIn("in_n=3", self.line_of(cid))
+        self.assertIn("nan_i2_y_in=", self.line_of(cid))
+        self.assert_pass(self.run_cell(cid))
+        self.set_cell_line(cid, self.line_of(cid).replace("in_n=3 ", ""))
+        self.assert_fail(self.run_cell(cid))
+        c = self.cells_by_id[cid]
+        self.set_cell_line(cid, good_cell_line(c, n=2))
+        self.assert_pass(self.run_cell(cid))
+
+    def test_hit_or_empty_with_contract_reject(self):
+        cid = self.cell_for("f_pt", "p", 1)
+        k = self.batch_of(cid)
+        self.edit_cell(cid, f"| {cid} | ACTIVE | CONTRACT=REJECT | EV:CELL {cid} evidence/demo_matrix |", k)
+        self.assert_pass(self.run_cell(cid))
+        good = self.line_of(cid)
+        self.set_cell_line(cid, good.replace("nan_x_out=0", "nan_x_hit=1"))
+        self.assert_fail(self.run_cell(cid))
+        self.set_cell_line(cid, good.replace("nan_y_out=0", "nan_y_empty=0"))
+        self.assert_fail(self.run_cell(cid))
+
+    def test_active_c1_without_cell_evidence(self):
+        cid = self.cell_for("f_pt", "p", 1)
+        k = self.batch_of(cid)
+        self.edit_cell(cid, f"| {cid} | ACTIVE | CONTRACT=OK | EV:SOURCE nscad/src/demo/B.cpp:20 |", k)
+        self.assert_fail(self.run_cell(cid))

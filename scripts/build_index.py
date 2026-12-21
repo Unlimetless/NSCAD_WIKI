@@ -346,6 +346,27 @@ def normalize_repo_paths(text: str) -> str:
     return text
 
 
+def merge_function_record(prev: dict[str, Any] | None, cur: dict[str, Any]) -> dict[str, Any]:
+    """Merge two records of one function (declaration and definition, any order).
+
+    The definition wins for file, line, signature and body. For CXXMethodDecl the
+    merged record keeps is_static_method = prev OR cur (a class static member
+    function carries storageClass "static" on its in-class declaration, often not
+    on its out-of-line definition) and keeps a non-empty owner_type.
+    """
+    if prev is None:
+        return cur
+    if cur.get("is_definition") and not prev.get("is_definition"):
+        keep, other = dict(cur), prev
+    else:
+        keep, other = dict(prev), cur
+    if prev.get("kind") == "CXXMethodDecl" or cur.get("kind") == "CXXMethodDecl":
+        keep["kind"] = "CXXMethodDecl"
+        keep["is_static_method"] = bool(prev.get("is_static_method")) or bool(cur.get("is_static_method"))
+        keep["owner_type"] = keep.get("owner_type") or other.get("owner_type") or ""
+    return keep
+
+
 def extract_tu_ast(task: tuple[str, str, str]) -> dict[str, Any]:
     rel_src, raw_cmd, abs_file = task
     nscad_real = NSCAD_DIR.resolve()
@@ -358,6 +379,7 @@ def extract_tu_ast(task: tuple[str, str, str]) -> dict[str, Any]:
     id_to_type: dict[str, str] = {}
     functions: dict[str, dict[str, Any]] = {}
     types_found: dict[str, dict[str, Any]] = {}
+    record_ids: dict[str, str] = {}
     # Keep references to definition AST nodes for pass 2
     func_defs: list[tuple[str, dict[str, Any]]] = []
 
@@ -399,6 +421,8 @@ def extract_tu_ast(task: tuple[str, str, str]) -> dict[str, Any]:
                 next_scope = scope + [name]
 
         if rel is not None:
+            if kind in ("CXXRecordDecl", "ClassTemplateSpecializationDecl") and name and "id" in node:
+                record_ids[node["id"]] = "::".join(scope + [name])
             if kind in ("CXXRecordDecl", "EnumDecl", "TypeAliasDecl", "TypedefDecl") and name and not node.get("isImplicit", False):
                 is_enum_def = kind == "EnumDecl" and any(ch.get("kind") == "EnumConstantDecl" for ch in node.get("inner", []))
                 is_def = bool(node.get("completeDefinition", False)) or is_enum_def or kind in ("TypeAliasDecl", "TypedefDecl")
@@ -420,6 +444,22 @@ def extract_tu_ast(task: tuple[str, str, str]) -> dict[str, Any]:
                         "line": line,
                         "module": mod,
                     }
+                    if kind == "CXXRecordDecl":
+                        fields: list[dict[str, str]] = []
+                        for ch in node.get("inner", []):
+                            if ch.get("kind") != "FieldDecl" or ch.get("isImplicit", False):
+                                continue
+                            f_name = ch.get("name", "")
+                            if not f_name:
+                                continue
+                            fields.append({
+                                "name": f_name,
+                                "type": normalize_repo_paths((ch.get("type") or {}).get("qualType", "")),
+                            })
+                        types_found[tkey]["fields"] = fields
+                    elif kind in ("TypeAliasDecl", "TypedefDecl"):
+                        types_found[tkey]["underlying"] = normalize_repo_paths(
+                            (node.get("type") or {}).get("qualType", ""))
                     id_to_type[node["id"]] = qname
 
             elif kind in ("FunctionDecl", "CXXMethodDecl", "CXXConstructorDecl", "CXXDestructorDecl", "CXXConversionDecl"):
@@ -427,8 +467,10 @@ def extract_tu_ast(task: tuple[str, str, str]) -> dict[str, Any]:
                     qname = normalize_repo_paths("::".join(scope + [name]))
                     qual_type = normalize_repo_paths((node.get("type") or {}).get("qualType", ""))
                     mangled = normalize_repo_paths(node.get("mangledName") or "")
-                    is_static = node.get("storageClass") == "static"
-                    if in_anon or is_static or not mangled:
+                    # Only file-local static free functions are file-scoped; a class static
+                    # member function (CXXMethodDecl) merges declaration and definition on mangled.
+                    is_file_static = (kind == "FunctionDecl") and (node.get("storageClass") == "static")
+                    if in_anon or is_file_static or not mangled:
                         canon_key = f"{rel}::{mangled or qname}|{qual_type}"
                     else:
                         canon_key = mangled
@@ -446,11 +488,18 @@ def extract_tu_ast(task: tuple[str, str, str]) -> dict[str, Any]:
                         "layer": layer,
                         "module": mod,
                         "params": param_list(node),
+                        "kind": kind,
                     }
+                    if kind == "CXXMethodDecl":
+                        # In-class declaration: the enclosing scope ends with the owner class.
+                        # Out-of-line definition: the owner comes from parentDeclContextId.
+                        owner = record_ids.get(str(node.get("parentDeclContextId", "")), "")
+                        if not owner and scope:
+                            owner = "::".join(scope)
+                        sym_info["is_static_method"] = node.get("storageClass") == "static"
+                        sym_info["owner_type"] = owner
                     id_to_sym[node["id"]] = sym_info
-                    prev = functions.get(canon_key)
-                    if prev is None or (has_body and not prev["is_definition"]):
-                        functions[canon_key] = sym_info
+                    functions[canon_key] = merge_function_record(functions.get(canon_key), sym_info)
                     if has_body:
                         func_defs.append((canon_key, node))
                     return  # do not treat local types inside func body as top-level
@@ -932,11 +981,13 @@ def build_all(max_workers: int = 2) -> dict[str, Any]:
 
     for tu in tu_results:
         for k, f in tu["functions"].items():
-            prev = merged_funcs.get(k)
-            if prev is None or (f["is_definition"] and not prev["is_definition"]):
-                merged_funcs[k] = f
+            merged_funcs[k] = merge_function_record(merged_funcs.get(k), f)
         for k, t in tu["types"].items():
-            merged_types.setdefault(k, t)
+            prev_t = merged_types.get(k)
+            if prev_t is None:
+                merged_types[k] = t
+            elif "fields" not in prev_t and "fields" in t:
+                merged_types[k] = t
         for caller, callees in tu["call_edges"].items():
             all_call_edges[caller].update(callees)
         all_indirect.update(tu["indirect_funcs"])

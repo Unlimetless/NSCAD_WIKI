@@ -40,11 +40,11 @@ Object snap (`SnapEngine`), orthogonal/polar/grid and intersection pair limit.
 - `struct` `nscad::kernel::SnapResult` type is defined in this module (`nscad/include/nscad/snap_engine.hpp:68`).
 - `nscad::kernel::SnapEngine::set_tolerance` API entry (`nscad/include/nscad/snap_engine.hpp:107`) 0 direct callers / 0 transitive (including direct) and 0 direct tests.
 - `nscad::kernel::SnapEngine::set_active_modes` API entry (`nscad/include/nscad/snap_engine.hpp:103`) 0 direct callers / 0 transitive (including direct) and 1 direct tests.
+- `nscad::kernel::SnapEngine::supports` API entry (`nscad/include/nscad/snap_engine.hpp:99`) 0 direct callers / 0 transitive (including direct) and 1 direct tests.
 - `nscad::kernel::SnapEngine::SnapEngine` API entry (`nscad/include/nscad/snap_engine.hpp:95`) 0 direct callers / 0 transitive (including direct) and 0 direct tests.
 - `nscad::kernel::snap_supports` API entry (`nscad/include/nscad/snap_engine.hpp:42`) 1 direct callers / 1 transitive (including direct) and 1 direct tests.
 - `nscad::kernel::SnapEngine::active_modes` API entry (`nscad/include/nscad/snap_engine.hpp:104`) 0 direct callers / 0 transitive (including direct) and 1 direct tests.
 - `nscad::kernel::SnapEngine::tolerance` API entry (`nscad/include/nscad/snap_engine.hpp:110`) 0 direct callers / 0 transitive (including direct) and 1 direct tests.
-- `nscad::kernel::SnapEngine::supports` API entry (`nscad/include/nscad/snap_engine.hpp:99`) 0 direct callers / 0 transitive (including direct) and 1 direct tests.
 - The module uses the `policy::ANGLE_EPS` constant at 2 points (e.g. `nscad/src/snap/SnapEngine.cpp:591`).
 - The module uses the `policy::GEOMETRIC_EPS` constant at 11 points (e.g. `nscad/src/snap/SnapEngine.cpp:74`).
 - The module uses the `policy::MAX_SNAP_PAIR_TESTS` constant at 1 points (e.g. `nscad/src/snap/SnapEngine.cpp:440`).

@@ -104,5 +104,13 @@
     "std::uint16_t",
     "std::uint32_t",
     "std::uint64_t"
+  ],
+  "opaque_context_types": [
+    "CadDatabase",
+    "CadBlock",
+    "SelectionSet",
+    "SpatialIndex",
+    "ConstraintSolver",
+    "UndoStack"
   ]
 }

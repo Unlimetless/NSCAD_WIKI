@@ -37,9 +37,6 @@ Arrow/line/note (`Leader`) and multi-line text wrapping (`MText`).
 
 - `class` `nscad::kernel::Leader` type is defined in this module (`nscad/include/nscad/leader.hpp:10`).
 - `class` `nscad::kernel::MText` type is defined in this module (`nscad/include/nscad/mtext.hpp:13`).
-- `nscad::kernel::Leader::explode` API entry (`nscad/include/nscad/leader.hpp:17`) 0 direct callers / 0 transitive (including direct) and 2 direct tests.
-- `nscad::kernel::MText::wrap` API entry (`nscad/include/nscad/mtext.hpp:18`) 0 direct callers / 0 transitive (including direct) and 5 direct tests.
-- `nscad::kernel::MText::explode` API entry (`nscad/include/nscad/mtext.hpp:22`) 1 direct callers / 14 transitive (including direct) and 2 direct tests.
 - The module uses the `policy::ANGLE_EPS` constant at 3 points (e.g. `nscad/src/text/Leader.cpp:52`).
 - The module uses the `policy::GEOMETRIC_EPS` constant at 4 points (e.g. `nscad/src/text/Leader.cpp:20`).
 - The module uses the `policy::TEXT_WIDTH_FACTOR` constant at 2 points (e.g. `nscad/src/text/MText.cpp:68`).

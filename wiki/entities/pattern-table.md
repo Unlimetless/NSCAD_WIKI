@@ -24,7 +24,6 @@ Parent: [Main Index](../../index.md) | Source Module: [mod-hatch](../sources/mod
 
 - `nscad::kernel::PatternTable` (`class`) type is defined at `nscad/include/nscad/hatch.hpp:93` and is referenced by `2` core modules.
 - The defining header `nscad/include/nscad/hatch.hpp:1` is `#include`d by `6` core files in total.
-- `nscad::kernel::PatternTable::instance` method (`nscad/include/nscad/hatch.hpp:95`) has `1` direct callers and `1` direct AST tests.
 
 ## Used By Modules
 

@@ -45,7 +45,6 @@ Hatch boundary loops and scanline fill generation.
 - `class` `nscad::kernel::PatternTable` type is defined in this module (`nscad/include/nscad/hatch.hpp:93`).
 - `nscad::kernel::HatchKernel::is_associative` API entry (`nscad/include/nscad/hatch.hpp:84`) 4 direct callers / 24 transitive (including direct) and 8 direct tests.
 - `nscad::kernel::HatchKernel::is_solid` API entry (`nscad/include/nscad/hatch.hpp:80`) 1 direct callers / 1 transitive (including direct) and 2 direct tests.
-- `nscad::kernel::PatternTable::instance` API entry (`nscad/include/nscad/hatch.hpp:95`) 1 direct callers / 48 transitive (including direct) and 1 direct tests.
 - The module uses the `policy::GEOMETRIC_EPS` constant at 10 points (e.g. `nscad/include/nscad/hatch.hpp:160`).
 - The module uses the `policy::MAX_HATCH_EDGE_TESTS` constant at 1 points (e.g. `nscad/src/hatch/HatchEngine.cpp:313`).
 - The module uses the `policy::MAX_HATCH_SCANLINES_PER_PATTERN_LINE` constant at 2 points (e.g. `nscad/src/hatch/HatchEngine.cpp:292`).

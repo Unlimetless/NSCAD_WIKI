@@ -52,26 +52,26 @@ Parent: [Main Index](../../index.md) | Inventory: [codebase-inventory.md](../ind
 - `enum` `nscad::kernel::TextVAlign` type is defined in this module (`nscad/include/nscad/geometry.hpp:284`).
 - `class` `nscad::kernel::Transform2D` type is defined in this module (`nscad/include/nscad/transform2d.hpp:27`).
 - `struct` `nscad::kernel::Vertex2D` type is defined in this module (`nscad/include/nscad/geometry.hpp:361`).
+- `nscad::kernel::Transform2D::translation` API entry (`nscad/include/nscad/transform2d.hpp:48`) 2 direct callers / 3 transitive (including direct) and 7 direct tests.
+- `nscad::kernel::Transform2D::scaling` API entry (`nscad/include/nscad/transform2d.hpp:59`) 0 direct callers / 0 transitive (including direct) and 4 direct tests.
+- `nscad::kernel::Transform2D::identity` API entry (`nscad/include/nscad/transform2d.hpp:43`) 3 direct callers / 4 transitive (including direct) and 2 direct tests.
 - `nscad::kernel::Transform2D::Transform2D` API entry (`nscad/include/nscad/transform2d.hpp:37`) 0 direct callers / 0 transitive (including direct) and 0 direct tests.
 - `nscad::kernel::Transform2D::Transform2D` API entry (`nscad/include/nscad/transform2d.hpp:30`) 0 direct callers / 0 transitive (including direct) and 0 direct tests.
 - `nscad::kernel::Transform2D::operator*=` API entry (`nscad/include/nscad/transform2d.hpp:148`) 0 direct callers / 0 transitive (including direct) and 0 direct tests.
 - `nscad::kernel::ResolveBudget::try_consume` API entry (`nscad/include/nscad/geometry.hpp:49`) 2 direct callers / 18 transitive (including direct) and 0 direct tests.
+- `nscad::kernel::Point2D::is_zero_divisor` API entry (`nscad/include/nscad/geometry.hpp:355`) 2 direct callers / 103 transitive (including direct) and 0 direct tests.
 - `nscad::kernel::Point2D::operator/=` API entry (`nscad/include/nscad/geometry.hpp:309`) 0 direct callers / 0 transitive (including direct) and 1 direct tests.
 - `nscad::kernel::Point2D::operator-=` API entry (`nscad/include/nscad/geometry.hpp:307`) 0 direct callers / 0 transitive (including direct) and 0 direct tests.
 - `nscad::kernel::Point2D::operator*=` API entry (`nscad/include/nscad/geometry.hpp:308`) 0 direct callers / 0 transitive (including direct) and 0 direct tests.
-- `nscad::kernel::Point2D::operator+=` API entry (`nscad/include/nscad/geometry.hpp:306`) 3 direct callers / 3 transitive (including direct) and 0 direct tests.
+- `nscad::kernel::Point2D::operator+=` API entry (`nscad/include/nscad/geometry.hpp:306`) 3 direct callers / 5 transitive (including direct) and 0 direct tests.
 - `nscad::kernel::Bounds2D::reset` API entry (`nscad/include/nscad/geometry.hpp:393`) 3 direct callers / 17 transitive (including direct) and 0 direct tests.
 - `nscad::kernel::Bounds2D::Bounds2D` API entry (`nscad/include/nscad/geometry.hpp:379`) 0 direct callers / 0 transitive (including direct) and 0 direct tests.
+- `nscad::kernel::Geometry::deg_to_rad` API entry (`nscad/include/nscad/geometry.hpp:519`) 0 direct callers / 0 transitive (including direct) and 8 direct tests.
+- `nscad::kernel::Geometry::rad_to_deg` API entry (`nscad/include/nscad/geometry.hpp:520`) 0 direct callers / 0 transitive (including direct) and 1 direct tests.
 - `nscad::kernel::Polygon2D::add_vertex` API entry (`nscad/include/nscad/geometry.hpp:621`) 1 direct callers / 8 transitive (including direct) and 1 direct tests.
 - `nscad::kernel::Polygon2D::Polygon2D` API entry (`nscad/include/nscad/geometry.hpp:613`) 0 direct callers / 0 transitive (including direct) and 0 direct tests.
 - `nscad::kernel::Polygon2D::Polygon2D` API entry (`nscad/include/nscad/geometry.hpp:612`) 0 direct callers / 0 transitive (including direct) and 0 direct tests.
 - `nscad::kernel::Polygon2D::Polygon2D` API entry (`nscad/include/nscad/geometry.hpp:611`) 0 direct callers / 0 transitive (including direct) and 0 direct tests.
-- `nscad::kernel::Polygon2D::operator[]` API entry (`nscad/include/nscad/geometry.hpp:620`) 3 direct callers / 11 transitive (including direct) and 1 direct tests.
-- `nscad::kernel::to_string` API entry (`nscad/include/nscad/geometry.hpp:178`) 2 direct callers / 5 transitive (including direct) and 22 direct tests.
-- `nscad::kernel::operator*` API entry (`nscad/include/nscad/geometry.hpp:368`) 0 direct callers / 0 transitive (including direct) and 1 direct tests.
-- `nscad::kernel::Transform2D::determinant` API entry (`nscad/include/nscad/transform2d.hpp:107`) 4 direct callers / 12 transitive (including direct) and 2 direct tests.
-- `nscad::kernel::Transform2D::is_invertible` API entry (`nscad/include/nscad/transform2d.hpp:114`) 2 direct callers / 3 transitive (including direct) and 1 direct tests.
-- `nscad::kernel::Transform2D::transform_vector` API entry (`nscad/include/nscad/transform2d.hpp:164`) 2 direct callers / 11 transitive (including direct) and 1 direct tests.
 - The module uses the `policy::ANGLE_EPS` constant directly at 3 points (e.g. `nscad/src/geometry/Entity.cpp:63`) and defines 1 aliases (e.g. `nscad/include/nscad/geometry.hpp:30`).
 - The module uses the `policy::DET_EPS` constant at 1 points (e.g. `nscad/include/nscad/transform2d.hpp:114`).
 - The module uses the `policy::GEOMETRIC_EPS` constant directly at 9 points (e.g. `nscad/src/geometry/Entity.cpp:260`) and defines 1 aliases (e.g. `nscad/include/nscad/geometry.hpp:31`).

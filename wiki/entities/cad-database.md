@@ -40,7 +40,7 @@ Parent: [Main Index](../../index.md) | Source Module: [mod-database](../sources/
 - `nscad::kernel::CadDatabase::set_undo_byte_budget` method (`nscad/include/nscad/database.hpp:600`) has `0` direct callers and `4` direct AST tests.
 - `nscad::kernel::CadDatabase::set_entity_limit` method (`nscad/include/nscad/database.hpp:607`) has `0` direct callers and `9` direct AST tests.
 
-*(+13 more methods; full list in [symbol-index.md](../index/symbol-index.md).)*
+*(+11 more methods; full list in [symbol-index.md](../index/symbol-index.md).)*
 
 ## Used By Modules
 

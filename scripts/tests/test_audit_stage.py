@@ -307,5 +307,123 @@ class StageCase(unittest.TestCase):
         self.assertTrue(any("has no evidence tag" in p for p in probs_bad), probs_bad)
 
 
+LEAF_TYPES = {
+    "Point2D": [("x", "double"), ("y", "double")],
+    "Bounds2D": [("min_pt", "Point2D"), ("max_pt", "Point2D"), ("empty", "bool")],
+    "Transform2D": [("m_", "std::array<double, 6>")],
+    "CadEntity": [("id", "uint64_t"), ("layer", "std::string"), ("line_weight", "double"),
+                  ("payload", "Payload")],
+    "LineData": [("start_pt", "Point2D"), ("end_pt", "Point2D")],
+    "HatchKernel": [("pattern_id", "std::string"), ("scale", "double"), ("angle_rad", "double"),
+                    ("boundary_loops", "std::vector<Region>")],
+    "Region": [("outer", "Polygon2D"), ("holes", "std::vector<Polygon2D>")],
+    "Polygon2D": [("vertices", "std::vector<Point2D>")],
+    "CadDatabase": [("entities_", "std::vector<CadEntity>"), ("cached_bounds_", "Bounds2D")],
+    "CadBlock": [("entities", "std::vector<CadEntity>"), ("cached_bounds_", "Bounds2D")],
+    "UndoStack": [("max_bytes_", "std::size_t")],
+    "Plain": [("name", "std::string"), ("count", "int")],
+}
+LEAF_ALIASES = {"Payload": "std::variant<LineData, HatchKernel>"}
+
+
+def method(name, line, params, owner, static, file="src/demo/Demo.cpp"):
+    f = fn(name, line, params, file=file, qn="nscad::kernel::" + name)
+    f["kind"] = "CXXMethodDecl"
+    f["is_static_method"] = static
+    f["owner_type"] = "nscad::kernel::" + owner
+    return f
+
+
+class LeafSolverCase(StageCase):
+    """C1/C2 applicability from the shared recursive leaf solver, and implicit this."""
+
+    def build(self, funcs, unit_files=("nscad/src/demo/Demo.cpp",)):
+        types = [{"qualified_name": "nscad::kernel::" + n, "name": n, "kind": "struct",
+                  "file": "include/nscad/demo.hpp", "line": 1, "module": "demo",
+                  "fields": [{"name": a, "type": b} for a, b in fl]} for n, fl in LEAF_TYPES.items()]
+        types += [{"qualified_name": "nscad::kernel::" + n, "name": n, "kind": "using",
+                   "file": "include/nscad/demo.hpp", "line": 1, "module": "demo", "underlying": u}
+                  for n, u in LEAF_ALIASES.items()]
+        idx_path = self.root / "wiki" / "_generated" / "codebase_index.json"
+        index = json.loads(idx_path.read_text(encoding="utf-8"))
+        index["functions"] = funcs
+        index["types"] = types
+        write(idx_path, json.dumps(index))
+        units = json.loads((self.root / "audits" / "units.json").read_text(encoding="utf-8"))
+        units["vertical_units"][0]["files"] = list(unit_files)
+        write(self.root / "audits" / "units.json", json.dumps(units))
+        if self.out.exists():
+            shutil.rmtree(self.out)
+        p = self.run_tables()
+        self.assertEqual(p.returncode, 0, p.stderr)
+
+    def params_of(self, fid):
+        out = []
+        for c in self.cells():
+            if c["cell_id"].startswith(fid + ".") and c["param"] != "-" and c["class"] == "1":
+                out.append(c["param"])
+        return out
+
+    def test_string_and_plain_are_na_script(self):
+        self.build([fn("f_str", 10, [("s", "const std::string &"), ("p", "const Plain &")])])
+        for pid in ("s", "p"):
+            self.assertEqual(self.status(f"F01.{pid}.C1"), "NA_SCRIPT")
+            self.assertEqual(self.status(f"F01.{pid}.C2"), "NA_SCRIPT")
+
+    def test_optional_point_is_active(self):
+        self.build([fn("f_opt", 10, [("p", "const std::optional<Point2D> &")])])
+        self.assertEqual(self.status("F01.p.C1"), "ACTIVE")
+        self.assertEqual(self.status("F01.p.C2"), "ACTIVE")
+
+    def test_opaque_context_types_are_na_script(self):
+        self.build([fn("f_ctx", 10, [("db", "const CadDatabase *"), ("b", "const CadBlock &"),
+                                     ("u", "UndoStack *")])])
+        for pid in ("db", "b", "u"):
+            self.assertEqual(self.status(f"F01.{pid}.C1"), "NA_SCRIPT", pid)
+            self.assertEqual(self.status(f"F01.{pid}.C2"), "NA_SCRIPT", pid)
+        rule = [c["rule"] for c in self.cells() if c["cell_id"] == "F01.db.C1"][0]
+        self.assertIn("context object", rule)
+
+    def test_hatch_kernel_and_entity_stay_active(self):
+        self.build([fn("f_h", 10, [("h", "const HatchKernel &"), ("e", "const CadEntity &")])])
+        for pid in ("h", "e"):
+            self.assertEqual(self.status(f"F01.{pid}.C1"), "ACTIVE", pid)
+            self.assertEqual(self.status(f"F01.{pid}.C2"), "ACTIVE", pid)
+
+    def test_implicit_this(self):
+        self.build([
+            method("bounds", 10, [], "Polygon2D", False),
+            method("area", 20, [], "Polygon2D", True),
+            method("ent_bounds", 30, [("db", "const CadDatabase *")], "CadEntity", False),
+            fn("free_fn", 40, [("x", "double")]),
+        ])
+        self.assertEqual(self.params_of("F01"), ["this: nscad::kernel::Polygon2D"])
+        self.assertEqual(self.status("F01.this.C1"), "ACTIVE")
+        self.assertEqual(self.params_of("F02"), [])
+        self.assertEqual(self.params_of("F03"), ["this: nscad::kernel::CadEntity", "db: const CadDatabase *"])
+        self.assertEqual(self.status("F03.db.C1"), "NA_SCRIPT")
+        self.assertEqual(self.params_of("F04"), ["x: double"])
+
+    def test_real_polygon_core_slice_this_and_budget(self):
+        repo = ROOT
+        units = json.loads((repo / "audits" / "units.json").read_text(encoding="utf-8"))
+        ids = [u.get("id") for k in ("vertical_units", "horizontal_units") for u in units.get(k, [])]
+        if "polygon-core-slice" not in ids:
+            self.skipTest("polygon-core-slice not in this root")
+        out = self.root / "pcs"
+        p = subprocess.run([sys.executable, str(SCRIPT), "--tables", "--unit", "polygon-core-slice",
+                            "--root", str(repo), "--out", str(out)], capture_output=True, text=True)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        lines = (out / "cells.tsv").read_text(encoding="utf-8").splitlines()
+        head = lines[0].split("\t")
+        cells = [dict(zip(head, ln.split("\t"))) for ln in lines[1:]]
+        self.assertTrue(any(".this." in c["cell_id"] and "Polygon2D" in c["param"] for c in cells))
+        budget = json.loads((repo / "packs" / "nscad" / "classes.json").read_text(encoding="utf-8"))["cell_budget"]
+        blines = (out / "batches.tsv").read_text(encoding="utf-8").splitlines()[1:]
+        self.assertGreater(len(blines), 1)
+        for ln in blines:
+            self.assertLessEqual(int(ln.split("\t")[2]), budget, ln)
+
+
 if __name__ == "__main__":
     unittest.main()

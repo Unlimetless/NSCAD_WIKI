@@ -27,20 +27,20 @@ Parent: [Main Index](../../index.md) | Source Module: [mod-geometry](../sources/
 - `nscad::kernel::Transform2D::Transform2D` method (`nscad/include/nscad/transform2d.hpp:30`) has `0` direct callers and `0` direct AST tests.
 - `nscad::kernel::Transform2D::Transform2D` method (`nscad/include/nscad/transform2d.hpp:37`) has `0` direct callers and `0` direct AST tests.
 - `nscad::kernel::Transform2D::identity` method (`nscad/include/nscad/transform2d.hpp:43`) has `3` direct callers and `2` direct AST tests.
-- `nscad::kernel::Transform2D::translation` method (`nscad/include/nscad/transform2d.hpp:47`) has `1` direct callers and `7` direct AST tests.
 - `nscad::kernel::Transform2D::translation` method (`nscad/include/nscad/transform2d.hpp:48`) has `2` direct callers and `7` direct AST tests.
-- `nscad::kernel::Transform2D::rotation` method (`nscad/include/nscad/transform2d.hpp:56`) has `1` direct callers and `7` direct AST tests.
-- `nscad::kernel::Transform2D::rotation` method (`nscad/include/nscad/transform2d.hpp:57`) has `0` direct callers and `7` direct AST tests.
 - `nscad::kernel::Transform2D::scaling` method (`nscad/include/nscad/transform2d.hpp:59`) has `0` direct callers and `4` direct AST tests.
-- `nscad::kernel::Transform2D::scaling` method (`nscad/include/nscad/transform2d.hpp:62`) has `2` direct callers and `10` direct AST tests.
-- `nscad::kernel::Transform2D::scaling` method (`nscad/include/nscad/transform2d.hpp:63`) has `0` direct callers and `2` direct AST tests.
-- `nscad::kernel::Transform2D::mirror_x` method (`nscad/include/nscad/transform2d.hpp:65`) has `0` direct callers and `2` direct AST tests.
-- `nscad::kernel::Transform2D::mirror_y` method (`nscad/include/nscad/transform2d.hpp:66`) has `0` direct callers and `1` direct AST tests.
-- `nscad::kernel::Transform2D::mirror` method (`nscad/include/nscad/transform2d.hpp:70`) has `0` direct callers and `2` direct AST tests.
-- `nscad::kernel::Transform2D::from_block_insert` method (`nscad/include/nscad/transform2d.hpp:81`) has `4` direct callers and `1` direct AST tests.
-- `nscad::kernel::Transform2D::shear` method (`nscad/include/nscad/transform2d.hpp:83`) has `0` direct callers and `2` direct AST tests.
+- `nscad::kernel::Transform2D::m00` method (`nscad/include/nscad/transform2d.hpp:86`) has `4` direct callers and `1` direct AST tests.
+- `nscad::kernel::Transform2D::m01` method (`nscad/include/nscad/transform2d.hpp:87`) has `2` direct callers and `1` direct AST tests.
+- `nscad::kernel::Transform2D::m02` method (`nscad/include/nscad/transform2d.hpp:88`) has `1` direct callers and `1` direct AST tests.
+- `nscad::kernel::Transform2D::m10` method (`nscad/include/nscad/transform2d.hpp:89`) has `4` direct callers and `1` direct AST tests.
+- `nscad::kernel::Transform2D::m11` method (`nscad/include/nscad/transform2d.hpp:90`) has `2` direct callers and `1` direct AST tests.
+- `nscad::kernel::Transform2D::m12` method (`nscad/include/nscad/transform2d.hpp:91`) has `1` direct callers and `1` direct AST tests.
+- `nscad::kernel::Transform2D::tx` method (`nscad/include/nscad/transform2d.hpp:94`) has `0` direct callers and `1` direct AST tests.
+- `nscad::kernel::Transform2D::ty` method (`nscad/include/nscad/transform2d.hpp:95`) has `0` direct callers and `1` direct AST tests.
+- `nscad::kernel::Transform2D::translation_vector` method (`nscad/include/nscad/transform2d.hpp:96`) has `0` direct callers and `0` direct AST tests.
+- `nscad::kernel::Transform2D::matrix3x3` method (`nscad/include/nscad/transform2d.hpp:100`) has `0` direct callers and `1` direct AST tests.
 
-*(+17 more methods; full list in [symbol-index.md](../index/symbol-index.md).)*
+*(+7 more methods; full list in [symbol-index.md](../index/symbol-index.md).)*
 
 ## Used By Modules
 

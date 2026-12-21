@@ -35,9 +35,9 @@ Central numeric tolerance contract (`policy.hpp`) and `kernel.h` umbrella header
 
 - `nscad::kernel::policy::nearly_equal` API entry (`nscad/include/nscad/policy.hpp:122`) 2 direct callers / 12 transitive (including direct) and 1 direct tests.
 - `nscad::kernel::policy::checked_stream_size` API entry (`nscad/include/nscad/policy.hpp:239`) 1 direct callers / 2 transitive (including direct) and 1 direct tests.
-- `nscad::kernel::policy::checked_ceil_to_size` API entry (`nscad/include/nscad/policy.hpp:200`) 1 direct callers / 1 transitive (including direct) and 2 direct tests.
+- `nscad::kernel::policy::checked_ceil_to_size` API entry (`nscad/include/nscad/policy.hpp:200`) 1 direct callers / 8 transitive (including direct) and 2 direct tests.
 - `nscad::kernel::policy::checked_ceil_to_int64` API entry (`nscad/include/nscad/policy.hpp:162`) 1 direct callers / 1 transitive (including direct) and 1 direct tests.
-- `nscad::kernel::policy::checked_floor_to_size` API entry (`nscad/include/nscad/policy.hpp:189`) 1 direct callers / 2 transitive (including direct) and 2 direct tests.
+- `nscad::kernel::policy::checked_floor_to_size` API entry (`nscad/include/nscad/policy.hpp:189`) 1 direct callers / 16 transitive (including direct) and 2 direct tests.
 - `nscad::kernel::policy::checked_floor_to_int64` API entry (`nscad/include/nscad/policy.hpp:151`) 1 direct callers / 1 transitive (including direct) and 1 direct tests.
 - `nscad::kernel::policy::is_zero` API entry (`nscad/include/nscad/policy.hpp:126`) 14 direct callers / 82 transitive (including direct) and 1 direct tests.
 - The module defines the `policy::ANGLE_ABS` constant (`nscad/include/nscad/policy.hpp:32`); with 1 direct uses across the kernel (e.g. `nscad/src/internal/tolerance.hpp:55`).

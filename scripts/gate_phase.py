@@ -746,6 +746,9 @@ def probe_batch_problems(adir: Path, k: int) -> list[str]:
         if m and m.group(1) == "NA" and row_state == "ACTIVE":
             if not any("CONTRACT=NA" in p for p in probs[-3:]):
                 probs.append(f"{where}: {cid}: CONTRACT=NA is not allowed on a measured ACTIVE cell")
+        if row_state == "ACTIVE" and C12_ID_RE.match(cid):
+            crow = next((c for c in cells if c["cell_id"] == cid), {})
+            probs.extend(c12_row_problems(adir, cid, s, crow, where))
     for cid in sorted(want):
         n = seen.get(cid, 0)
         if n == 0:
@@ -754,6 +757,259 @@ def probe_batch_problems(adir: Path, k: int) -> list[str]:
             probs.append(f"{label}: {cid} appears {n} times")
     return probs
 
+
+
+# ---------------------------------------------------------------------------
+# C1 (NaN) / C2 (+/-Inf) mechanical checks on the probe-matrix CELL lines
+# ---------------------------------------------------------------------------
+
+C12_ID_RE = re.compile(r"^(F[0-9]+)\.([A-Za-z0-9_]+)\.C([12])$")
+EV_CELL_ANY_RE = re.compile(r"EV:CELL[ \t]+(F[0-9]+(?:\.[A-Za-z0-9_]+)?\.C[0-9]+)[ \t]+(evidence/[A-Za-z0-9_./-]+)")
+TOKEN_RE = re.compile(r"^([A-Za-z_][A-Za-z0-9_]*)=(\S+)$")
+COUNT_KEY_RE = re.compile(r"^(?:(.+)_)?in_n$")
+RESULT_SUFFIX_RE = re.compile(r"_(hit|empty|out[A-Za-z0-9_]*)$")
+DRIVE_RESULT_RE = re.compile(r"^(?:val|nan_.+|pinf(?:_.+)?|ninf(?:_.+)?)_(hit|empty)$")
+ALT_NA_RE = re.compile(r"(?:^|[\s;,(])([A-Za-z_][A-Za-z0-9_]*)_NA_JUSTIFIED\b")
+
+_LEAF_CACHE: dict[str, Any] = {}
+
+
+def _leaf_solver():
+    import nscad_type_leaves as tl  # noqa: E402
+    key = str(ROOT_DIR)
+    if key not in _LEAF_CACHE:
+        index = load_json(ROOT_DIR / "wiki" / "_generated" / "codebase_index.json")
+        classes = load_json(ROOT_DIR / "packs" / "nscad" / "classes.json")
+        _LEAF_CACHE[key] = tl.Solver(index.get("types", []), classes)
+    return _LEAF_CACHE[key]
+
+
+def _num_class(v: str) -> str:
+    s = v.strip().lower()
+    if s in ("nan", "+nan", "-nan") or s.startswith("nan(") or s.startswith("+nan(") or s.startswith("-nan("):
+        return "nan"
+    if s in ("inf", "+inf", "infinity", "+infinity"):
+        return "+inf"
+    if s in ("-inf", "-infinity"):
+        return "-inf"
+    try:
+        x = float(s)
+    except ValueError:
+        return "bad"
+    if x != x:
+        return "nan"
+    if x == float("inf"):
+        return "+inf"
+    if x == float("-inf"):
+        return "-inf"
+    return "finite"
+
+
+def _parse_cell_tokens(line: str, cid: str) -> tuple[dict[str, str], list[str]]:
+    rest = line[len("CELL " + cid):].strip()
+    toks: dict[str, str] = {}
+    bad: list[str] = []
+    for t in rest.split(" "):
+        if not t:
+            continue
+        m = TOKEN_RE.match(t)
+        if not m:
+            bad.append(t)
+            continue
+        toks[m.group(1)] = m.group(2)
+    return toks, bad
+
+
+def _counts(toks: dict[str, str]) -> tuple[dict[str, int], list[str]]:
+    counts: dict[str, int] = {}
+    probs: list[str] = []
+    for k, v in toks.items():
+        m = COUNT_KEY_RE.match(k)
+        if not m:
+            continue
+        if not re.fullmatch(r"[0-9]+", v) or int(v) < 1:
+            probs.append(f"{k}={v} must be an integer >= 1")
+            continue
+        counts[k] = int(v)
+    return counts, probs
+
+
+def _shape_leaves(shape: dict[str, Any], counts: dict[str, int], probs: list[str], where: str,
+                  prefix: str = "") -> list[str]:
+    """Canonical leaf names of a shape: fixed leaves plus dynamic parts expanded by in_n."""
+    import nscad_type_leaves as tl  # noqa: E402
+    out: list[str] = []
+    for x in shape.get("fixed", []):
+        out.append(tl.join(prefix, x) if prefix else x)
+    dyn = shape.get("dyn", [])
+    multi = len(dyn) > 1
+    for d in dyn:
+        path = d["path"]
+        n = None
+        if path and prefix:
+            n = counts.get(tl.join(prefix, path) + "_in_n", counts.get(path + "_in_n"))
+        elif path:
+            n = counts.get(path + "_in_n")
+        if n is None and not multi:
+            n = counts.get(prefix + "_in_n") if prefix else None
+            if n is None:
+                n = counts.get("in_n")
+        if n is None:
+            key = (path + "_in_n") if (multi and path) else ((prefix + "_in_n") if prefix else "in_n")
+            probs.append(f"{where}: missing {key}=<N> (N >= 1) for dynamic container {path or '<parameter>'}")
+            continue
+        drop_path = (not multi) and not shape.get("fixed") and not prefix
+        for i in range(n):
+            base = f"i{i}" if drop_path else tl.join(path, f"i{i}")
+            if prefix:
+                base = tl.join(prefix, base)
+            out += _shape_leaves(d["elem"], counts, probs, where, base)
+    return out
+
+
+def _check_vector(toks: dict[str, str], key: str, leaves: list[str], k: int, want: str,
+                  where: str, probs: list[str]) -> None:
+    if key not in toks:
+        probs.append(f"{where}: missing {key}=[v0,v1,...] (full input vector, no spaces)")
+        return
+    v = toks[key]
+    if not (v.startswith("[") and v.endswith("]")):
+        probs.append(f"{where}: {key}={v} must be a bracketed vector [v0,v1,...]")
+        return
+    vals = v[1:-1].split(",")
+    if len(vals) != len(leaves):
+        probs.append(f"{where}: {key}={v} has {len(vals)} value(s), expected {len(leaves)} canonical leaves")
+        return
+    for j, (leaf, val) in enumerate(zip(leaves, vals)):
+        c = _num_class(val)
+        if j == k:
+            if c != want:
+                probs.append(f"{where}: {key}={v}: leaf {leaf} is {val!r}, expected {want}")
+        elif c != "finite":
+            probs.append(f"{where}: {key}={v}: sibling leaf {leaf} is {val!r}, expected a finite number")
+
+
+def _has_result(toks: dict[str, str], prefix: str) -> bool:
+    for key in toks:
+        if key.startswith(prefix + "_") and RESULT_SUFFIX_RE.search(key[len(prefix):]):
+            return True
+    return False
+
+
+def _check_drives(toks: dict[str, str], leaves: list[str], cls: int, scalar: bool, where: str,
+                  probs: list[str], key_prefix: str = "") -> None:
+    drives = [("nan", "nan")] if cls == 1 else [("pinf", "+inf"), ("ninf", "-inf")]
+    if scalar and len(leaves) == 1 and not key_prefix:
+        for d, want in drives:
+            sk = "val_in" if d == "nan" else f"{d}_in"
+            if sk not in toks:
+                probs.append(f"{where}: missing {sk}={want}")
+            elif _num_class(toks[sk]) != want:
+                probs.append(f"{where}: {sk}={toks[sk]} expected {want}")
+            rk = "val" if d == "nan" else d
+            if not _has_result(toks, rk):
+                probs.append(f"{where}: missing result key {rk}_hit / {rk}_empty / {rk}_out")
+        return
+    for d, want in drives:
+        for k, leaf in enumerate(leaves):
+            name = f"{key_prefix}_{leaf}" if key_prefix else leaf
+            key = f"{d}_{name}_in"
+            _check_vector(toks, key, leaves, k, want, where, probs)
+            if not _has_result(toks, f"{d}_{name}"):
+                probs.append(f"{where}: missing result key {d}_{name}_hit / {d}_{name}_empty / {d}_{name}_out")
+
+
+def _cell_evidence_lines(adir: Path, cid: str, row: str) -> list[tuple[str, str | None]]:
+    out: list[tuple[str, str | None]] = []
+    for m in EV_CELL_ANY_RE.finditer(row):
+        if m.group(1) != cid:
+            continue
+        stem = m.group(2)
+        for lv in ("O0", "O2"):
+            f = adir / f"{stem}-{lv}.txt"
+            label = f"{stem}-{lv}.txt"
+            if not f.is_file():
+                out.append((label, None))
+                continue
+            hits = evc.cell_lines(f.read_text(encoding="utf-8", errors="replace").splitlines(), cid)
+            out.append((label, hits[0] if len(hits) == 1 else None))
+    return out
+
+
+def c12_row_problems(adir: Path, cid: str, row: str, cell: dict[str, str], where: str) -> list[str]:
+    """ACTIVE C1/C2 argument rows: full input vector with finite siblings on the CELL line."""
+    m = C12_ID_RE.match(cid)
+    if not m:
+        return []
+    cls = int(m.group(3))
+    if "NA_JUSTIFIED" in row:
+        return []
+    probs: list[str] = []
+    if "CONTRACT=REJECT" in row:
+        pass
+    ev = _cell_evidence_lines(adir, cid, row)
+    if not ev:
+        return [f"{where}: {cid}: ACTIVE C{cls} cell needs EV:CELL {cid} evidence/<stem>"]
+    param = cell.get("param", "")
+    ptype = param.split(":", 1)[1].strip() if ":" in param else param.strip()
+    res = _leaf_solver().resolve(ptype)
+    kind = res["kind"]
+    lines: list[tuple[str, dict[str, str]]] = []
+    for label, ln in ev:
+        w = f"{where}: {cid}: {label}"
+        if ln is None:
+            probs.append(f"{w}: no single 'CELL {cid} ...' line")
+            continue
+        toks, bad = _parse_cell_tokens(ln, cid)
+        if bad:
+            probs.append(f"{w}: unparsed token(s) {' '.join(bad)} (vector values must have no spaces)")
+        lines.append((w, toks))
+        if "CONTRACT=REJECT" in row:
+            for key, val in toks.items():
+                dm = DRIVE_RESULT_RE.match(key)
+                if dm and ((dm.group(1) == "hit" and val.strip() == "1")
+                           or (dm.group(1) == "empty" and val.strip() == "0")):
+                    probs.append(f"{w}: CONTRACT=REJECT but {key}={val} shows a produced result")
+    if kind == "unknown":
+        probs.append(f"{where}: {cid}: floating leaves of {ptype!r} cannot be resolved; "
+                     "use NA_JUSTIFIED (<reason>) with EV:SOURCE")
+        return probs
+    if kind in ("opaque_context", "no_floating"):
+        probs.append(f"{where}: {cid}: {ptype!r} has no drivable floating leaf ({kind})")
+        return probs
+    for w, toks in lines:
+        counts, cp = _counts(toks)
+        probs += [f"{w}: {p}" for p in cp]
+        shape = {"fixed": res.get("leaves", []), "dyn": res.get("dyn", [])}
+        if kind == "variant":
+            leaves = list(res.get("leaves", []))
+            for d in res.get("dyn", []):
+                leaves += _shape_leaves({"fixed": [], "dyn": [d]}, counts, probs, w)
+            if leaves:
+                _check_drives(toks, leaves, cls, False, w, probs)
+            justified = set(ALT_NA_RE.findall(row)) | set(ALT_NA_RE.findall(" ".join(toks.keys())))
+            has_src = bool(re.search(r"EV:SOURCE\s+nscad/", row))
+            for alt, ash in (res.get("alternatives") or {}).items():
+                alt_leaves = _shape_leaves(ash, counts, [], w)
+                if not alt_leaves and not ash.get("dyn"):
+                    continue
+                driven = any(key.startswith(("nan_", "pinf_", "ninf_")) and f"_{alt}_" in key for key in toks)
+                if driven:
+                    if alt_leaves:
+                        _check_drives(toks, leaves + alt_leaves, cls, False, w, probs, key_prefix=alt)
+                    continue
+                if alt in justified and has_src:
+                    continue
+                probs.append(f"{w}: variant alternative {alt} is neither driven ({alt}_<leaf>) nor "
+                             f"covered by {alt}_NA_JUSTIFIED with EV:SOURCE on the row")
+            continue
+        leaves = _shape_leaves(shape, counts, probs, w)
+        if not leaves:
+            if not probs:
+                probs.append(f"{w}: no canonical floating leaf for {ptype!r}")
+            continue
+        _check_drives(toks, leaves, cls, kind == "scalar", w, probs)
+    return probs
 
 def list_pass_problems(adir: Path, pid: str) -> list[str]:
     kind = LIST_OF_PASS[pid]

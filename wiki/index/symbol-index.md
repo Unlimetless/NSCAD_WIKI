@@ -15,7 +15,7 @@ human_approved: false
 
 Parent: [Main Index](../../index.md) | Related: [Call Graph](call-graph.md), [Inventory](codebase-inventory.md)
 
-> Compiler: `Apple clang version 21.0.0 (clang-2100.1.1.101)` | Total AST types: **1986** | Total AST functions/methods: **5430** (full machine-readable catalog: `wiki/_generated/codebase_index.json`).
+> Compiler: `Apple clang version 21.0.0 (clang-2100.1.1.101)` | Total AST types: **1986** | Total AST functions/methods: **5371** (full machine-readable catalog: `wiki/_generated/codebase_index.json`).
 
 ## Module: `block` ([mod-block](../sources/mod-block.md))
 
@@ -262,7 +262,7 @@ Parent: [Main Index](../../index.md) | Related: [Call Graph](call-graph.md), [In
 - `nscad::kernel::CadEntity::axis_ratio` (`double &() noexcept`) - definition (`nscad/include/nscad/entities.hpp:400`)
 - `nscad::kernel::CadEntity::block_name` (`std::string &() noexcept`) - definition (`nscad/include/nscad/entities.hpp:402`)
 - `nscad::kernel::CadEntity::major_axis` (`Point2D &() noexcept`) - definition (`nscad/include/nscad/entities.hpp:398`)
-- *(+192 more functions; to query `python3 scripts/query_index.py --symbol ...`)*
+- *(+190 more functions; to query `python3 scripts/query_index.py --symbol ...`)*
 
 ## Module: `dimension` ([mod-dimension](../sources/mod-dimension.md))
 
@@ -291,22 +291,6 @@ Parent: [Main Index](../../index.md) | Related: [Call Graph](call-graph.md), [In
 - `nscad::kernel::calculate` (`DimensionGeometry (const Point2D &, const Point2D &, const Point2D &, const DimStyle &)`) - definition (`nscad/src/dimension/Dimension.cpp:179`)
 - `nscad::kernel::calculate` (`DimensionGeometry (const Point2D &, const Point2D &, double, const DimStyle &)`) - definition (`nscad/src/dimension/Dimension.cpp:112`)
 - `nscad::kernel::validate` (`KernelError () const noexcept`) - definition (`nscad/src/dimension/Dimension.cpp:58`)
-- `nscad::kernel::Dimension::insert_all` (`std::vector<uint64_t> (CadDatabase &, std::vector<CadEntity> &, const DimStyle &)`) - declaration (`nscad/include/nscad/dimensions.hpp:208`)
-- `nscad::kernel::Dimension::format_length` (`std::string (double, uint8_t, const std::string &)`) - declaration (`nscad/include/nscad/dimensions.hpp:188`)
-- `nscad::kernel::Dimension::measure_chain` (`std::vector<uint64_t> (CadDatabase &, std::span<const Point2D>, double, const DimStyle &, const std::string &)`) - declaration (`nscad/include/nscad/dimensions.hpp:151`)
-- `nscad::kernel::Dimension::measure_points` (`uint64_t (CadDatabase &, const Point2D &, const Point2D &, const Point2D &, const DimStyle &, const std::string &)`) - declaration (`nscad/include/nscad/dimensions.hpp:108`)
-- `nscad::kernel::Dimension::measure_segment` (`uint64_t (CadDatabase &, const Point2D &, const Point2D &, double, const DimStyle &, const std::string &)`) - declaration (`nscad/include/nscad/dimensions.hpp:95`)
-- `nscad::kernel::Dimension::calculate_radial` (`DimensionGeometry (const Point2D &, const Point2D &, const DimStyle &)`) - declaration (`nscad/include/nscad/dimensions.hpp:75`)
-- `nscad::kernel::Dimension::format_auto_text` (`std::string (DimensionType, double, uint8_t, const std::string &)`) - declaration (`nscad/include/nscad/dimensions.hpp:137`)
-- `nscad::kernel::Dimension::measure_diameter` (`uint64_t (CadDatabase &, const Point2D &, const Point2D &, const DimStyle &, const std::string &)`) - declaration (`nscad/include/nscad/dimensions.hpp:120`)
-- `nscad::kernel::Dimension::measure_ordinate` (`uint64_t (CadDatabase &, const Point2D &, const Point2D &, const Point2D &, OrdinateAxis, const DimStyle &, const std::string &)`) - declaration (`nscad/include/nscad/dimensions.hpp:131`)
-- `nscad::kernel::Dimension::calculate_angular` (`DimensionGeometry (const Point2D &, const Point2D &, const Point2D &, double, const DimStyle &)`) - declaration (`nscad/include/nscad/dimensions.hpp:79`)
-- `nscad::kernel::Dimension::calculate_diameter` (`DimensionGeometry (const Point2D &, const Point2D &, const DimStyle &)`) - declaration (`nscad/include/nscad/dimensions.hpp:77`)
-- `nscad::kernel::Dimension::calculate_ordinate` (`DimensionGeometry (const Point2D &, const Point2D &, const Point2D &, OrdinateAxis, const DimStyle &)`) - declaration (`nscad/include/nscad/dimensions.hpp:84`)
-- `nscad::kernel::Dimension::measure_stacked_tiers` (`std::vector<uint64_t> (CadDatabase &, const Point2D &, const Point2D &, std::span<const Point2D>, double, const DimStyle &, const std::string &)`) - declaration (`nscad/include/nscad/dimensions.hpp:177`)
-- `nscad::kernel::Dimension::explode` (`std::vector<CadEntity> (const CadEntity &, const DimStyle &)`) - declaration (`nscad/include/nscad/dimensions.hpp:195`)
-- `nscad::kernel::Dimension::calculate` (`DimensionGeometry (const Point2D &, const Point2D &, const Point2D &, const DimStyle &)`) - declaration (`nscad/include/nscad/dimensions.hpp:72`)
-- `nscad::kernel::Dimension::calculate` (`DimensionGeometry (const Point2D &, const Point2D &, double, const DimStyle &)`) - declaration (`nscad/include/nscad/dimensions.hpp:69`)
 - `nscad::kernel::(anon)::same_value` (`bool (double, double) noexcept`) - definition (`nscad/src/dimension/Dimension.cpp:458`)
 - `nscad::kernel::(anon)::build_chain` (`KernelError (std::span<const Point2D>, double, const DimStyle &, const std::string &, std::vector<CadEntity> &)`) - definition (`nscad/src/dimension/Dimension.cpp:441`)
 - `nscad::kernel::(anon)::same_fields` (`bool (const DimStyle &, const DimStyle &) noexcept`) - definition (`nscad/src/dimension/Dimension.cpp:464`)
@@ -463,12 +447,15 @@ Parent: [Main Index](../../index.md) | Related: [Call Graph](call-graph.md), [In
 
 ### Functions & Methods (First 60)
 
+- `nscad::kernel::Transform2D::translation` (`Transform2D (const Point2D &) noexcept`) - definition (`nscad/include/nscad/transform2d.hpp:48`)
 - `nscad::kernel::translation` (`Transform2D (double, double) noexcept`) - definition (`nscad/src/geometry/Transform2D.cpp:25`)
 - `nscad::kernel::from_block_insert` (`Transform2D (const CadEntity &, const CadBlock &) noexcept`) - definition (`nscad/src/geometry/Transform2D.cpp:12`)
 - `nscad::kernel::shear` (`Transform2D (double, double) noexcept`) - definition (`nscad/src/geometry/Transform2D.cpp:103`)
 - `nscad::kernel::mirror` (`Transform2D (const Point2D &, const Point2D &) noexcept`) - definition (`nscad/src/geometry/Transform2D.cpp:72`)
+- `nscad::kernel::Transform2D::scaling` (`Transform2D (double) noexcept`) - definition (`nscad/include/nscad/transform2d.hpp:59`)
 - `nscad::kernel::scaling` (`Transform2D (double, double) noexcept`) - definition (`nscad/src/geometry/Transform2D.cpp:48`)
 - `nscad::kernel::scaling` (`Transform2D (double, double, const Point2D &) noexcept`) - definition (`nscad/src/geometry/Transform2D.cpp:53`)
+- `nscad::kernel::Transform2D::identity` (`Transform2D () noexcept`) - definition (`nscad/include/nscad/transform2d.hpp:43`)
 - `nscad::kernel::mirror_x` (`Transform2D () noexcept`) - definition (`nscad/src/geometry/Transform2D.cpp:60`)
 - `nscad::kernel::mirror_y` (`Transform2D () noexcept`) - definition (`nscad/src/geometry/Transform2D.cpp:66`)
 - `nscad::kernel::rotation` (`Transform2D (double) noexcept`) - definition (`nscad/src/geometry/Transform2D.cpp:30`)
@@ -477,6 +464,7 @@ Parent: [Main Index](../../index.md) | Related: [Call Graph](call-graph.md), [In
 - `nscad::kernel::Transform2D::Transform2D` (`void () noexcept`) - definition (`nscad/include/nscad/transform2d.hpp:30`)
 - `nscad::kernel::Transform2D::operator*=` (`Transform2D &(const Transform2D &) noexcept`) - definition (`nscad/include/nscad/transform2d.hpp:148`)
 - `nscad::kernel::ResolveBudget::try_consume` (`bool (std::size_t) noexcept`) - definition (`nscad/include/nscad/geometry.hpp:49`)
+- `nscad::kernel::Point2D::is_zero_divisor` (`bool (double) noexcept`) - definition (`nscad/include/nscad/geometry.hpp:355`)
 - `nscad::kernel::Point2D::operator/=` (`Point2D &(double) noexcept`) - definition (`nscad/include/nscad/geometry.hpp:309`)
 - `nscad::kernel::Point2D::operator-=` (`Point2D &(const Point2D &) noexcept`) - definition (`nscad/include/nscad/geometry.hpp:307`)
 - `nscad::kernel::Point2D::operator*=` (`Point2D &(double) noexcept`) - definition (`nscad/include/nscad/geometry.hpp:308`)
@@ -487,6 +475,8 @@ Parent: [Main Index](../../index.md) | Related: [Call Graph](call-graph.md), [In
 - `nscad::kernel::Bounds2D` (`void (const Point2D &, const Point2D &) noexcept`) - definition (`nscad/src/geometry/Bounds.cpp:20`)
 - `nscad::kernel::Bounds2D::Bounds2D` (`void () noexcept`) - definition (`nscad/include/nscad/geometry.hpp:379`)
 - `nscad::kernel::bulge_kind` (`BulgeKind (const Point2D &, const Point2D &, double) noexcept`) - definition (`nscad/src/geometry/Geometry.cpp:360`)
+- `nscad::kernel::Geometry::deg_to_rad` (`double (double) noexcept`) - definition (`nscad/include/nscad/geometry.hpp:519`)
+- `nscad::kernel::Geometry::rad_to_deg` (`double (double) noexcept`) - definition (`nscad/include/nscad/geometry.hpp:520`)
 - `nscad::kernel::signed_area` (`double (std::span<const Point2D>) noexcept`) - definition (`nscad/src/geometry/Geometry.cpp:239`)
 - `nscad::kernel::bulge_to_arc` (`bool (const Point2D &, const Point2D &, double, Point2D &, double &, double &, double &) noexcept`) - definition (`nscad/src/geometry/Geometry.cpp:421`)
 - `nscad::kernel::is_arc_bulge` (`bool (const Point2D &, const Point2D &, double) noexcept`) - definition (`nscad/src/geometry/Geometry.cpp:378`)
@@ -517,13 +507,7 @@ Parent: [Main Index](../../index.md) | Related: [Call Graph](call-graph.md), [In
 - `nscad::kernel::Polygon2D::Polygon2D` (`void (std::vector<Point2D>)`) - definition (`nscad/include/nscad/geometry.hpp:613`)
 - `nscad::kernel::Polygon2D::Polygon2D` (`void (std::initializer_list<Point2D>)`) - definition (`nscad/include/nscad/geometry.hpp:612`)
 - `nscad::kernel::Polygon2D::Polygon2D` (`void () noexcept`) - definition (`nscad/include/nscad/geometry.hpp:611`)
-- `nscad::kernel::Polygon2D::operator[]` (`Point2D &(std::size_t) noexcept`) - definition (`nscad/include/nscad/geometry.hpp:620`)
-- `nscad::kernel::to_string` (`const char *(KernelError) noexcept`) - definition (`nscad/include/nscad/geometry.hpp:178`)
-- `nscad::kernel::operator*` (`Point2D (double, const Point2D &) noexcept`) - definition (`nscad/include/nscad/geometry.hpp:368`)
-- `nscad::kernel::Transform2D::determinant` (`double () const noexcept`) - definition (`nscad/include/nscad/transform2d.hpp:107`)
-- `nscad::kernel::is_identity` (`bool (double) const noexcept`) - definition (`nscad/src/geometry/Transform2D.cpp:167`)
-- `nscad::kernel::Transform2D::is_invertible` (`bool (double) const noexcept`) - definition (`nscad/include/nscad/transform2d.hpp:114`)
-- *(+95 more functions; to query `python3 scripts/query_index.py --symbol ...`)*
+- *(+58 more functions; to query `python3 scripts/query_index.py --symbol ...`)*
 
 ## Module: `hatch` ([mod-hatch](../sources/mod-hatch.md))
 
@@ -551,7 +535,6 @@ Parent: [Main Index](../../index.md) | Related: [Call Graph](call-graph.md), [In
 - `nscad::kernel::HatchKernel::is_solid` (`bool () const noexcept`) - definition (`nscad/include/nscad/hatch.hpp:80`)
 - `nscad::kernel::get` (`const HatchPattern *(const std::string &) const noexcept`) - definition (`nscad/src/hatch/HatchEngine.cpp:123`)
 - `nscad::kernel::has` (`bool (const std::string &) const noexcept`) - definition (`nscad/src/hatch/HatchEngine.cpp:116`)
-- `nscad::kernel::PatternTable::instance` (`const PatternTable &() noexcept`) - declaration (`nscad/include/nscad/hatch.hpp:95`)
 - `nscad::kernel::(anon)::ascii_equals_ci` (`bool (std::string_view, std::string_view) noexcept`) - definition (`nscad/src/hatch/HatchEngine.cpp:14`)
 - `nscad::kernel::detail::(anon)::rings_meet` (`bool (const std::vector<Point2D> &, const std::vector<Point2D> &) noexcept`) - definition (`nscad/src/hatch/HatchLoops.cpp:27`)
 - `nscad::kernel::detail::(anon)::matched` (`bool (const std::vector<nscad::kernel::Region> &, const std::vector<nscad::kernel::Region> &, (lambda at nscad/src/hatch/HatchLoops.cpp:136:29))`) - definition (`nscad/src/hatch/HatchLoops.cpp:62`)
@@ -580,6 +563,7 @@ Parent: [Main Index](../../index.md) | Related: [Call Graph](call-graph.md), [In
 
 - `nscad::kernel::detail::JsonParser::parse_bool` (`bool (JsonValue &)`) - definition (`nscad/src/internal/json_dom.hpp:703`)
 - `nscad::kernel::detail::JsonParser::parse_null` (`bool (JsonValue &)`) - definition (`nscad/src/internal/json_dom.hpp:719`)
+- `nscad::kernel::detail::JsonParser::keys_unique` (`bool (const std::vector<std::string> &)`) - definition (`nscad/src/internal/json_dom.hpp:492`)
 - `nscad::kernel::detail::JsonParser::parse_array` (`bool (JsonValue &)`) - definition (`nscad/src/internal/json_dom.hpp:440`)
 - `nscad::kernel::detail::JsonParser::parse_value` (`bool (JsonValue &)`) - definition (`nscad/src/internal/json_dom.hpp:403`)
 - `nscad::kernel::detail::JsonParser::parse_number` (`bool (JsonValue &)`) - definition (`nscad/src/internal/json_dom.hpp:586`)
@@ -637,7 +621,6 @@ Parent: [Main Index](../../index.md) | Related: [Call Graph](call-graph.md), [In
 - `nscad::kernel::detail::semantic_text_ok` (`bool (std::string_view) noexcept`) - definition (`nscad/src/internal/semantic_check.hpp:32`)
 - `nscad::kernel::detail::has_control_chars` (`bool (std::string_view) noexcept`) - definition (`nscad/src/internal/name_checks.hpp:48`)
 - `nscad::kernel::detail::is_hatch_boundary` (`bool (const CadEntity &) noexcept`) - definition (`nscad/src/internal/refint.hpp:34`)
-- `nscad::kernel::detail::parse_point_array` (`bool (const JsonValue &, std::vector<Point2D> &)`) - definition (`nscad/src/internal/json_dom.hpp:932`)
 - *(+103 more functions; to query `python3 scripts/query_index.py --symbol ...`)*
 
 ## Module: `math` ([mod-math](../sources/mod-math.md))
@@ -853,6 +836,7 @@ Parent: [Main Index](../../index.md) | Related: [Call Graph](call-graph.md), [In
 
 - `nscad::kernel::SnapEngine::set_tolerance` (`void (double) noexcept`) - definition (`nscad/include/nscad/snap_engine.hpp:107`)
 - `nscad::kernel::SnapEngine::set_active_modes` (`void (SnapFlags) noexcept`) - definition (`nscad/include/nscad/snap_engine.hpp:103`)
+- `nscad::kernel::SnapEngine::supports` (`bool (EntityType, SnapMode) noexcept`) - definition (`nscad/include/nscad/snap_engine.hpp:99`)
 - `nscad::kernel::SnapEngine::SnapEngine` (`void (SnapFlags, double) noexcept`) - definition (`nscad/include/nscad/snap_engine.hpp:95`)
 - `nscad::kernel::snap_ortho` (`Point2D (const Point2D &, const Point2D &) noexcept`) - definition (`nscad/src/snap/SnapEngine.cpp:604`)
 - `nscad::kernel::snap_polar` (`Point2D (const Point2D &, const Point2D &, double) noexcept`) - definition (`nscad/src/snap/SnapEngine.cpp:614`)
@@ -863,7 +847,6 @@ Parent: [Main Index](../../index.md) | Related: [Call Graph](call-graph.md), [In
 - `nscad::kernel::snap` (`SnapResult (const Point2D &, std::span<const CadEntity *const>) const noexcept`) - definition (`nscad/src/snap/SnapEngine.cpp:225`)
 - `nscad::kernel::snap` (`SnapResult (const Point2D &, const CadDatabase &) const`) - definition (`nscad/src/snap/SnapEngine.cpp:549`)
 - `nscad::kernel::SnapEngine::tolerance` (`double () const noexcept`) - definition (`nscad/include/nscad/snap_engine.hpp:110`)
-- `nscad::kernel::SnapEngine::supports` (`bool (EntityType, SnapMode) noexcept`) - definition (`nscad/include/nscad/snap_engine.hpp:99`)
 - `nscad::kernel::(anon)::is_discrete` (`bool (SnapMode) noexcept`) - definition (`nscad/src/snap/SnapEngine.cpp:29`)
 - `nscad::kernel::(anon)::finite_point` (`bool (const Point2D &) noexcept`) - definition (`nscad/src/snap/SnapEngine.cpp:579`)
 - `nscad::kernel::(anon)::mode_priority` (`int (SnapMode) noexcept`) - definition (`nscad/src/snap/SnapEngine.cpp:16`)
@@ -918,9 +901,6 @@ Parent: [Main Index](../../index.md) | Related: [Call Graph](call-graph.md), [In
 - `nscad::kernel::wrap` (`std::vector<std::string> (const std::string &, double, double)`) - definition (`nscad/src/text/MText.cpp:66`)
 - `nscad::kernel::explode` (`std::vector<CadEntity> (const CadEntity &)`) - definition (`nscad/src/text/MText.cpp:104`)
 - `nscad::kernel::explode` (`std::vector<CadEntity> (const CadEntity &)`) - definition (`nscad/src/text/Leader.cpp:70`)
-- `nscad::kernel::Leader::explode` (`std::vector<CadEntity> (const CadEntity &)`) - declaration (`nscad/include/nscad/leader.hpp:17`)
-- `nscad::kernel::MText::wrap` (`std::vector<std::string> (const std::string &, double, double)`) - declaration (`nscad/include/nscad/mtext.hpp:18`)
-- `nscad::kernel::MText::explode` (`std::vector<CadEntity> (const CadEntity &)`) - declaration (`nscad/include/nscad/mtext.hpp:22`)
 - `nscad::kernel::(anon)::copy_style` (`void (CadEntity &, const CadEntity &)`) - definition (`nscad/src/text/Leader.cpp:10`)
 - `nscad::kernel::(anon)::add_line` (`void (std::vector<CadEntity> &, const CadEntity &, const Point2D &, const Point2D &)`) - definition (`nscad/src/text/Leader.cpp:18`)
 - `nscad::kernel::(anon)::add_note` (`void (std::vector<CadEntity> &, const CadEntity &)`) - definition (`nscad/src/text/Leader.cpp:47`)
@@ -984,6 +964,7 @@ Parent: [Main Index](../../index.md) | Related: [Call Graph](call-graph.md), [In
 - `nscad::kernel::UndoStack::push` (`bool (CadTransaction)`) - definition (`nscad/include/nscad/undo_stack.hpp:45`)
 - `nscad::kernel::UndoStack::clear` (`void () noexcept`) - definition (`nscad/include/nscad/undo_stack.hpp:92`)
 - `nscad::kernel::UndoStack::journal` (`bool (Ring &, CadTransaction)`) - definition (`nscad/include/nscad/undo_stack.hpp:192`)
+- `nscad::kernel::UndoStack::pop_back` (`std::optional<CadTransaction> (Ring &)`) - definition (`nscad/include/nscad/undo_stack.hpp:210`)
 - `nscad::kernel::UndoStack::pop_redo` (`std::optional<CadTransaction> ()`) - definition (`nscad/include/nscad/undo_stack.hpp:72`)
 - `nscad::kernel::UndoStack::pop_undo` (`std::optional<CadTransaction> ()`) - definition (`nscad/include/nscad/undo_stack.hpp:67`)
 - `nscad::kernel::UndoStack::push_redo` (`bool (CadTransaction)`) - definition (`nscad/include/nscad/undo_stack.hpp:54`)
@@ -1004,6 +985,5 @@ Parent: [Main Index](../../index.md) | Related: [Call Graph](call-graph.md), [In
 - `nscad::kernel::UndoStack::max_bytes` (`std::size_t () const noexcept`) - definition (`nscad/include/nscad/undo_stack.hpp:104`)
 - `nscad::kernel::UndoStack::peek_redo` (`const CadTransaction *() const noexcept`) - definition (`nscad/include/nscad/undo_stack.hpp:85`)
 - `nscad::kernel::UndoStack::peek_undo` (`const CadTransaction *() const noexcept`) - definition (`nscad/include/nscad/undo_stack.hpp:79`)
-- `nscad::kernel::UndoStack::pop_back` (`std::optional<CadTransaction> (Ring &)`) - definition (`nscad/include/nscad/undo_stack.hpp:210`)
 - *(+13 more functions; to query `python3 scripts/query_index.py --symbol ...`)*
 
