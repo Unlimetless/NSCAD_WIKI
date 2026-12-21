@@ -80,7 +80,20 @@ class StageCase(unittest.TestCase):
         funcs.append({"key": "k_help", "qualified_name": "nscad::kernel::detail::tol_eq", "name": "tol_eq",
                       "signature": "bool (double, double)", "file": "src/internal/tolerance.hpp", "line": 12,
                       "is_definition": True, "layer": "src", "module": "internal", "params": []})
+        funcs.append({"key": "k_ang", "qualified_name": "nscad::kernel::detail::reduce_large_angle", "name": "reduce_large_angle",
+                      "signature": "double (double)", "file": "src/internal/angle_reduce.hpp", "line": 33,
+                      "is_definition": True, "layer": "src", "module": "internal", "params": []})
+        funcs.append({"key": "k_fin", "qualified_name": "nscad::kernel::internal::all_finite", "name": "all_finite",
+                      "signature": "bool (double)", "file": "src/internal/polygon_internal.hpp", "line": 17,
+                      "is_definition": True, "layer": "src", "module": "internal", "params": []})
+        funcs.append({"key": "k_json", "qualified_name": "nscad::kernel::detail::json_parse", "name": "json_parse",
+                      "signature": "bool ()", "file": "src/internal/json_dom.hpp", "line": 40,
+                      "is_definition": True, "layer": "src", "module": "internal", "params": []})
         files = [{"path": "src/internal/" + n, "layer": "src", "lines": 10, "module": "internal"} for n in INTERNAL]
+        write(self.root / "nscad" / "src" / "demo" / "Demo.cpp",
+              '#include "internal/tolerance.hpp"\n// #include "internal/refint.hpp"\nvoid f_vec() {}\n')
+        write(self.root / "nscad" / "src" / "demo" / "Other.cpp",
+              'void g_other() {}\n')
         index = {"schema_version": "1.1", "source_commit": "abc1234", "functions": funcs, "files": files,
                  "types": [{"qualified_name": "nscad::kernel::Mode", "name": "Mode", "kind": "enum",
                             "file": "include/nscad/demo.hpp", "line": 9, "module": "demo"}]}
@@ -94,6 +107,18 @@ class StageCase(unittest.TestCase):
         write(self.root / "audits" / "units.json", json.dumps(units))
         write(self.root / "lessons.md", "\n".join([
             "# lessons", "",
+            "## Kernel Design Tree", "",
+            "- **1. Numeric Foundation**",
+            "  - **1.4 Trig**",
+            "    - Helper: `detail::reduce_large_angle` (`nscad/src/internal/angle_reduce.hpp:33`).",
+            "- **2. Failure Channels**",
+            "  - **2.1 NaN Rejection**",
+            "    - Helper: `all_finite` (`nscad/src/internal/polygon_internal.hpp:17`).",
+            "- **4. Unit-Group Layers**",
+            "  - **4.4 Persistence**",
+            "    - Helper: `json_parse` (`nscad/src/internal/json_dom.hpp:40`).",
+            "",
+            "## Records", "",
             "### LES-DEMO-001 demo lesson", "",
             "- Mentions nscad/src/demo/Demo.cpp:10.", "",
             "### LES-DEMO-002 other lesson", "",
@@ -175,12 +200,75 @@ class StageCase(unittest.TestCase):
         self.assertEqual(self.status("F06.C12"), "ACTIVE")
         self.assertEqual(self.status("F06.C13"), "NA_SCRIPT")      # out double& vs input Point2D
 
-    def test_helpers_all_24_files(self):
+    def test_helpers_narrowed_five_sources(self):
         self.assertEqual(self.run_tables().returncode, 0)
         rows = [ln.split("\t") for ln in (self.out / "lists.tsv").read_text(encoding="utf-8").splitlines()[1:]]
         helper_files = {r[2] for r in rows if r[0] == "HELPER"}
-        self.assertEqual(helper_files, {"nscad/src/internal/" + n for n in INTERNAL})
-        self.assertEqual(len(INTERNAL), 24)
+        self.assertEqual(helper_files, {
+            "nscad/src/internal/tolerance.hpp",
+            "nscad/src/internal/angle_reduce.hpp",
+            "nscad/src/internal/polygon_internal.hpp",
+        })
+        self.assertNotIn("nscad/src/internal/json_dom.hpp", helper_files)
+        self.assertNotIn("nscad/src/internal/refint.hpp", helper_files)
+
+    def test_existing_tests_text_fallback(self):
+        write(self.root / "nscad" / "tests" / "demo" / "fallback.cpp", "void t() { f_scalar(1.0, 2.0); }\n")
+        write(self.root / "nscad" / "tests" / "demo" / "comment_only.cpp", "// f_scalar(1.0, 2.0);\n")
+        self.assertEqual(self.run_tables().returncode, 0)
+        rows = [ln.split("\t") for ln in (self.out / "lists.tsv").read_text(encoding="utf-8").splitlines()[1:]]
+        tests = {r[2]: r[3] for r in rows if r[0] == "TESTS"}
+        self.assertEqual(tests.get("nscad/tests/demo/vec.cpp"), "direct AST test")
+        self.assertEqual(tests.get("nscad/tests/demo/fallback.cpp"), "text ref in nscad/tests")
+        self.assertNotIn("nscad/tests/demo/comment_only.cpp", tests)
+        self.assertFalse(self.manifest("existing-tests")["empty"])
+
+    def test_existing_tests_static_method_requires_owner_qualification(self):
+        idx_path = self.root / "wiki" / "_generated" / "codebase_index.json"
+        index = json.loads(idx_path.read_text(encoding="utf-8"))
+        sa = fn("signed_area", 99, [("pts", "const Point2D &")], file="src/demo/Demo.cpp")
+        sa["kind"] = "CXXMethodDecl"
+        sa["is_static_method"] = True
+        sa["owner_type"] = "nscad::kernel::Geometry"
+        index["functions"] = [sa]
+        write(idx_path, json.dumps(index))
+        write(self.root / "nscad" / "tests" / "demo" / "geom_hit.cpp", "void t() { Geometry::signed_area(p); }\n")
+        write(self.root / "nscad" / "tests" / "demo" / "member_miss.cpp", "void t() { loop.signed_area(); }\n")
+        write(self.root / "nscad" / "tests" / "demo" / "other_owner.cpp", "void t() { Polygon2D::signed_area(); }\n")
+        write(self.root / "nscad" / "tests" / "demo" / "free_miss.cpp", "void t() { signed_area(region); }\n")
+        self.assertEqual(self.run_tables().returncode, 0)
+        rows = [ln.split("\t") for ln in (self.out / "lists.tsv").read_text(encoding="utf-8").splitlines()[1:]]
+        tests = {r[2] for r in rows if r[0] == "TESTS"}
+        self.assertIn("nscad/tests/demo/geom_hit.cpp", tests)
+        self.assertNotIn("nscad/tests/demo/member_miss.cpp", tests)
+        self.assertNotIn("nscad/tests/demo/other_owner.cpp", tests)
+        self.assertNotIn("nscad/tests/demo/free_miss.cpp", tests)
+
+    def test_parallel_containers_c11_and_threshold_straddle_c10_rules(self):
+        idx_path = self.root / "wiki" / "_generated" / "codebase_index.json"
+        index = json.loads(idx_path.read_text(encoding="utf-8"))
+        f_par = fn("par_fn", 1, [("poly", "const std::vector<Point2D> &"), ("insets", "std::span<const double>")],
+                   file="src/demo/Rules.cpp")
+        f_thr = fn("thr_fn", 4, [("dx", "double")], file="src/demo/Rules.cpp")
+        index["functions"] = [f_par, f_thr]
+        write(idx_path, json.dumps(index))
+        write(self.root / "nscad" / "src" / "demo" / "Rules.cpp", "\n".join([
+            "void par_fn(const std::vector<Point2D>&, std::span<const double>) {",
+            "}",
+            "",
+            "bool thr_fn(double dx) {",
+            "    return policy::is_zero(dx);",
+            "}",
+        ]) + "\n")
+        units = json.loads((self.root / "audits" / "units.json").read_text(encoding="utf-8"))
+        units["vertical_units"][0]["files"] = ["nscad/src/demo/Rules.cpp"]
+        write(self.root / "audits" / "units.json", json.dumps(units))
+        self.assertEqual(self.run_tables().returncode, 0)
+        by_id = {c["cell_id"]: c for c in self.cells()}
+        self.assertEqual(by_id["F01.C11"]["status"], "ACTIVE")
+        self.assertIn("parallel_containers", by_id["F01.C11"]["rule"])
+        self.assertEqual(by_id["F02.C10"]["status"], "ACTIVE")
+        self.assertIn("threshold_straddle:is_zero", by_id["F02.C10"]["rule"])
 
     def test_lists(self):
         self.assertEqual(self.run_tables().returncode, 0)
@@ -260,28 +348,46 @@ class StageCase(unittest.TestCase):
         import audit_stage
         adir = self.root / "audit_merge"
         (adir / "passes" / "helpers").mkdir(parents=True)
-        (adir / "passes" / "helpers" / "report.md").write_text("- helper checked EV:SOURCE nscad/src/demo.cpp:1\n", encoding="utf-8")
+        (adir / "passes" / "helpers" / "report.md").write_text(
+            "- helper checked FINDING F-1 USED_BY=none CONTRACT=WRONG EV:SOURCE nscad/src/demo.cpp:1\n",
+            encoding="utf-8",
+        )
+        (adir / "passes" / "siblings").mkdir(parents=True)
+        (adir / "passes" / "siblings" / "report.md").write_text(
+            "- sibling body text FINDING F-1 CONTRACT=WRONG EV:SOURCE nscad/src/demo.cpp:2\n",
+            encoding="utf-8",
+        )
         (adir / "wave1-summary.md").write_text("# Wave 1\n", encoding="utf-8")
         out = audit_stage.merge_outputs(self.root, "demo", adir)
         internal = out["internal.md"]
-        scope = internal.split("## Scope", 1)[1].split("## Method", 1)[0]
+        scope = internal.split("## Scope", 1)[1].split("## Findings", 1)[0]
+        self.assertIn("Format: staged-index-v2", scope)
+        self.assertIn("### Pass index", scope)
+        self.assertIn("### NA_JUSTIFIED", scope)
         self.assertIn("[wave1-summary.md](wave1-summary.md)", scope)
         self.assertIn("[na-justified.md](na-justified.md)", scope)
         self.assertIn("[passes/helpers/report.md](passes/helpers/report.md)", scope)
+        self.assertIn("helpers:F-1", internal)
+        self.assertIn("siblings:F-1", internal)
+        self.assertNotIn("sibling body text FINDING F-1", internal)
+        self.assertEqual(internal.count("EV:SOURCE nscad/src/demo.cpp:1"), 1)
 
     def test_merge_refreshes_derived_files_in_place(self):
         import audit_stage
         adir = self.root / "audit_merge_refresh"
         h_rep = adir / "passes" / "helpers" / "report.md"
         h_rep.parent.mkdir(parents=True)
-        h_rep.write_text("- first EV:SOURCE nscad/src/demo.cpp:1\n", encoding="utf-8")
+        h_rep.write_text("- first FINDING F-1 USED_BY=none CONTRACT=WRONG EV:SOURCE nscad/src/demo.cpp:1\n",
+                         encoding="utf-8")
         self.assertEqual(audit_stage.run_merge(self.root, "demo", adir), 0)
-        self.assertIn("- first EV:SOURCE", (adir / "internal.md").read_text(encoding="utf-8"))
-        h_rep.write_text("- updated EV:SOURCE nscad/src/demo.cpp:2\n", encoding="utf-8")
+        self.assertIn("first", (adir / "internal.md").read_text(encoding="utf-8"))
+        self.assertIn("helpers:F-1", (adir / "internal.md").read_text(encoding="utf-8"))
+        h_rep.write_text("- updated FINDING F-1 USED_BY=none CONTRACT=WRONG EV:SOURCE nscad/src/demo.cpp:2\n",
+                         encoding="utf-8")
         self.assertEqual(audit_stage.run_merge(self.root, "demo", adir), 0)
         merged = (adir / "internal.md").read_text(encoding="utf-8")
-        self.assertIn("- updated EV:SOURCE", merged)
-        self.assertNotIn("- first EV:SOURCE", merged)
+        self.assertIn("updated", merged)
+        self.assertNotIn("first", merged)
         self.assertTrue(h_rep.is_file())
 
     def test_evidence_check_exempts_only_sole_none_placeholder(self):

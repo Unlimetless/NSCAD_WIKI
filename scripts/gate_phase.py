@@ -390,8 +390,10 @@ def gate_post_p1(rep: Report, a: argparse.Namespace) -> None:
     rep.add("internal.md, research.md, reproduce.md exist and are non-empty", not bad,
             "ok" if not bad else "missing or empty: " + ", ".join(bad))
     check_ascii_files(rep, "all .md files in audit dir are pure ASCII", sorted(adir.rglob("*.md")))
-    check_refs(rep, "nscad refs in internal.md and reproduce.md resolve",
-               [adir / "internal.md", adir / "reproduce.md"])
+    ref_files = [adir / "internal.md", adir / "reproduce.md"]
+    if staged_audit(adir):
+        ref_files.extend(evc.pass_report_files(adir))
+    check_refs(rep, "nscad refs in internal.md, reproduce.md and pass reports resolve", ref_files)
     found: list[str] = []
     for f in sorted(adir.rglob("*")):
         if f.is_file() and not f.is_symlink():
@@ -484,7 +486,11 @@ def gate_post_p2(rep: Report, a: argparse.Namespace) -> None:
             rep.add(f"{name} claims carry valid evidence tags", not probs,
                     summarize(probs, 40) if probs else f"{claims} claim(s) ok")
     if "internal.md" in reports and "verify.md" in reports:
-        probs = evc.independence_problems(ctx, reports["internal.md"], reports["verify.md"])
+        internal_tags = list(reports["internal.md"])
+        for pf in evc.pass_report_files(adir):
+            ptags, _ = evc.doc_tags(ctx, read_text(pf), pf.relative_to(adir).as_posix())
+            internal_tags.extend(ptags)
+        probs = evc.independence_problems(ctx, internal_tags, reports["verify.md"])
         rep.add("verifier probe drivers differ from the internal auditor's", not probs,
                 summarize(probs, 40) if probs else "no shared driver sha256")
     check_rerun(rep, ctx, sets)
@@ -749,6 +755,12 @@ def probe_batch_problems(adir: Path, k: int) -> list[str]:
         if row_state == "ACTIVE" and C12_ID_RE.match(cid):
             crow = next((c for c in cells if c["cell_id"] == cid), {})
             probs.extend(c12_row_problems(adir, cid, s, crow, where))
+        elif row_state == "ACTIVE" and cid.endswith(".C11"):
+            crow = next((c for c in cells if c["cell_id"] == cid), {})
+            probs.extend(c11_parallel_container_problems(adir, cid, s, crow, where))
+        elif row_state == "ACTIVE" and cid.endswith(".C10"):
+            crow = next((c for c in cells if c["cell_id"] == cid), {})
+            probs.extend(c10_threshold_straddle_problems(adir, cid, s, crow, where))
     for cid in sorted(want):
         n = seen.get(cid, 0)
         if n == 0:
@@ -1011,12 +1023,170 @@ def c12_row_problems(adir: Path, cid: str, row: str, cell: dict[str, str], where
         _check_drives(toks, leaves, cls, kind == "scalar", w, probs)
     return probs
 
+
+KNOWN_THRESHOLDS: dict[str, float] = {
+    "is_zero": 1e-6,
+    "nearly_equal": 1e-6,
+    "GEOMETRIC_EPS": 1e-6,
+    "ANGLE_EPS": 1e-9,
+    "ANGLE_ABS": 1e-14,
+    "PARALLEL_REL_TOL": 1e-7,
+    "MIN_LEN_SQ": 1e-12,
+    "DET_EPS": 1e-12,
+    "AREA_EPS": 1e-5,
+    "DENOM_EPS": 1e-15,
+    "UNDERFLOW_EPS": 1e-300,
+    "TESSELLATION_CHORD_ERROR": 0.01,
+    "DIM_CHAIN_MERGE_DIST": 1e-3,
+}
+THRESHOLD_STRADDLE_RE = re.compile(r"threshold_straddle:([A-Za-z0-9_,]+)")
+
+
+def _check_excess_vector(toks: dict[str, str], key: str, want: str, base_n: int, where: str, probs: list[str]) -> None:
+    if key not in toks:
+        probs.append(f"{where}: missing {key}=[v0,...,{want}] (excess element {want})")
+        return
+    v = toks[key]
+    if not (v.startswith("[") and v.endswith("]")):
+        probs.append(f"{where}: {key}={v} must be a bracketed vector [v0,...,{want}]")
+        return
+    vals = v[1:-1].split(",")
+    if len(vals) <= base_n:
+        probs.append(
+            f"{where}: {key}={v} has {len(vals)} element(s), must be strictly longer than base_n={base_n} "
+            f"so {want} sits at an excess index >= {base_n}"
+        )
+        return
+    for j, val in enumerate(vals[:-1]):
+        if _num_class(val) != "finite":
+            probs.append(f"{where}: {key}={v}: leading element {j} is {val!r}, expected a finite number")
+    if _num_class(vals[-1]) != want:
+        probs.append(f"{where}: {key}={v}: excess element is {vals[-1]!r}, expected {want}")
+
+
+def c11_parallel_container_problems(adir: Path, cid: str, row: str, cell: dict[str, str], where: str) -> list[str]:
+    """ACTIVE C11 parallel_containers row: base_n=<N> plus excess-element NaN, +Inf and -Inf drives."""
+    if "NA_JUSTIFIED" in row or "parallel_containers" not in cell.get("rule", ""):
+        return []
+    ev = _cell_evidence_lines(adir, cid, row)
+    if not ev:
+        return [f"{where}: {cid}: parallel_containers C11 cell needs EV:CELL {cid} evidence/<stem>"]
+    probs: list[str] = []
+    for label, ln in ev:
+        w = f"{where}: {cid}: {label}"
+        if ln is None:
+            probs.append(f"{w}: no single 'CELL {cid} ...' line")
+            continue
+        toks, bad = _parse_cell_tokens(ln, cid)
+        if bad:
+            probs.append(f"{w}: unparsed token(s) {' '.join(bad)} (vector values must have no spaces)")
+        raw_bn = toks.get("base_n", "")
+        if not re.fullmatch(r"[0-9]+", raw_bn) or int(raw_bn) < 1:
+            probs.append(f"{w}: missing or invalid base_n=<N> (primary container length, integer >= 1)")
+            continue
+        base_n = int(raw_bn)
+        for prefix, want in (("over_nan", "nan"), ("over_pinf", "+inf"), ("over_ninf", "-inf")):
+            _check_excess_vector(toks, f"{prefix}_in", want, base_n, w, probs)
+            if not _has_result(toks, prefix):
+                probs.append(f"{w}: missing result key {prefix}_hit / {prefix}_empty / {prefix}_out")
+            if "CONTRACT=REJECT" in row:
+                for suf, bad_val in (("hit", "1"), ("empty", "0")):
+                    rk = f"{prefix}_{suf}"
+                    if rk in toks and toks[rk].strip() == bad_val:
+                        probs.append(f"{w}: CONTRACT=REJECT but {rk}={toks[rk]} shows a produced result")
+    return probs
+
+
+def _parse_finite_float(val: str) -> float | None:
+    if _num_class(val) != "finite":
+        return None
+    try:
+        return float(val)
+    except ValueError:
+        return None
+
+
+def c10_threshold_straddle_problems(adir: Path, cid: str, row: str, cell: dict[str, str], where: str) -> list[str]:
+    """ACTIVE C10 threshold_straddle row: eps_val plus finite below_eps and above_eps bracketing eps_val."""
+    rule = cell.get("rule", "")
+    if "NA_JUSTIFIED" in row or "threshold_straddle:" not in rule:
+        return []
+    ev = _cell_evidence_lines(adir, cid, row)
+    if not ev:
+        return [f"{where}: {cid}: threshold_straddle C10 cell needs EV:CELL {cid} evidence/<stem>"]
+    m = THRESHOLD_STRADDLE_RE.search(rule)
+    names = [n for n in m.group(1).split(",") if n] if m else []
+    expected_eps = (
+        {KNOWN_THRESHOLDS[n] for n in names}
+        if names and all(n in KNOWN_THRESHOLDS for n in names)
+        else None
+    )
+    probs: list[str] = []
+    for label, ln in ev:
+        w = f"{where}: {cid}: {label}"
+        if ln is None:
+            probs.append(f"{w}: no single 'CELL {cid} ...' line")
+            continue
+        toks, bad = _parse_cell_tokens(ln, cid)
+        if bad:
+            probs.append(f"{w}: unparsed token(s) {' '.join(bad)} (vector values must have no spaces)")
+        eps = _parse_finite_float(toks.get("eps_val", ""))
+        if eps is None or eps <= 0.0:
+            probs.append(f"{w}: missing or invalid eps_val=<positive finite float>")
+            eps = None
+        elif expected_eps is not None:
+            if not any(abs(eps - e) <= max(1e-9 * e, 0.0) for e in expected_eps):
+                allowed = ", ".join(f"{e:g}" for e in sorted(expected_eps))
+                probs.append(f"{w}: eps_val={toks['eps_val']} does not match threshold(s) [{', '.join(names)}] ({allowed})")
+        for prefix in ("below_eps", "above_eps"):
+            ik = f"{prefix}_in"
+            if ik not in toks:
+                probs.append(f"{w}: missing {ik}=<finite scalar>")
+            elif _parse_finite_float(toks[ik]) is None:
+                probs.append(f"{w}: {ik}={toks[ik]} must be a finite scalar")
+            if not _has_result(toks, prefix):
+                probs.append(f"{w}: missing result key {prefix}_hit / {prefix}_empty / {prefix}_out")
+        if eps is not None:
+            bv = _parse_finite_float(toks.get("below_eps_in", ""))
+            av = _parse_finite_float(toks.get("above_eps_in", ""))
+            if bv is not None and not (0.0 < abs(bv) < eps):
+                probs.append(f"{w}: below_eps_in={toks['below_eps_in']} must satisfy 0 < |below_eps_in| < eps_val ({eps:g})")
+            if av is not None and not (eps < abs(av) <= 100.0 * eps):
+                probs.append(
+                    f"{w}: above_eps_in={toks['above_eps_in']} must satisfy eps_val ({eps:g}) < |above_eps_in| <= {100.0 * eps:g}"
+                )
+    return probs
+
+CONTRACT_TOK_RE = re.compile(r"\bCONTRACT=(OK|REJECT|CLAMP|SILENT_DROP|WRONG|NA)\b")
+USED_BY_RE = re.compile(r"\bUSED_BY=\S+")
+TEST_STATUS_RE = re.compile(r"\bSTATUS=(COVERS|PINS_BUG|UNRELATED)\b")
+LESSON_APPLIES_RE = re.compile(r"\bAPPLIES=(YES|NO)\b")
+
+
+def _check_pass_tokens(pid: str, hits: list[str], label: str, where_item: str, probs: list[str]) -> None:
+    if pid == "helpers":
+        if not any(USED_BY_RE.search(ln) for ln in hits):
+            probs.append(f"{label}: answer for {where_item} needs USED_BY=<func|none>")
+        if not any(CONTRACT_TOK_RE.search(ln) for ln in hits):
+            probs.append(f"{label}: answer for {where_item} needs CONTRACT=<OK|REJECT|CLAMP|SILENT_DROP|WRONG|NA>")
+    elif pid == "existing-tests":
+        if not any(TEST_STATUS_RE.search(ln) for ln in hits):
+            probs.append(f"{label}: answer for {where_item} needs STATUS=<COVERS|PINS_BUG|UNRELATED>")
+    elif pid == "lessons":
+        if not any(LESSON_APPLIES_RE.search(ln) for ln in hits):
+            probs.append(f"{label}: answer for {where_item} needs APPLIES=<YES|NO>")
+    elif pid in ("siblings", "oracle-math", "caller-impact", "copy-sweep"):
+        if not any(CONTRACT_TOK_RE.search(ln) for ln in hits):
+            probs.append(f"{label}: answer for {where_item} needs CONTRACT=<OK|REJECT|CLAMP|SILENT_DROP|WRONG|NA>")
+
+
 def list_pass_problems(adir: Path, pid: str) -> list[str]:
     kind = LIST_OF_PASS[pid]
     rows = [r for r in _tsv(adir / "tables" / "lists.tsv") if r["list"] == kind]
     path = adir / "passes" / pid / "report.md"
     if not path.is_file():
         return [f"passes/{pid}/report.md missing"]
+    label = f"passes/{pid}/report.md"
     lines = path.read_text(encoding="utf-8").splitlines()
     probs: list[str] = []
     for r in rows:
@@ -1024,20 +1194,22 @@ def list_pass_problems(adir: Path, pid: str) -> list[str]:
         hits = [ln for ln in lines if any(re.search(r"(?<![A-Za-z0-9_./-])" + re.escape(key) + r"(?![A-Za-z0-9_/-])", ln)
                                           for key in keys)]
         if not hits:
-            probs.append(f"passes/{pid}/report.md: no answer line for {kind} {r['id']} {r['ref']}")
-        elif not any(_row_has_tag(ln) for ln in hits):
-            probs.append(f"passes/{pid}/report.md: answer for {kind} {r['id']} {r['ref']} has no evidence tag")
+            probs.append(f"{label}: no answer line for {kind} {r['id']} {r['ref']}")
+            continue
+        if not any(_row_has_tag(ln) for ln in hits):
+            probs.append(f"{label}: answer for {kind} {r['id']} {r['ref']} has no evidence tag")
+        _check_pass_tokens(pid, hits, label, f"{kind} {r['id']} {r['ref']}", probs)
     if pid == "oracle-math":
         for r in rows:
             keys = {r["id"], r["ref"]}
             hits = [ln for ln in lines if any(key in ln for key in keys)]
             if hits and not any("EV:REFERENCE" in ln for ln in hits):
-                probs.append(f"passes/{pid}/report.md: {r['id']} needs EV:REFERENCE to a ref_oracle output "
+                probs.append(f"{label}: {r['id']} needs EV:REFERENCE to a ref_oracle output "
                              "or a closed form recorded as EV:REFERENCE")
     if pid == "caller-impact":
         for lno, ln in enumerate(lines, start=1):
             if re.search(r"\bFINDING F-[0-9]+\b", ln) and "EV:CELL" not in ln:
-                probs.append(f"passes/{pid}/report.md:{lno}: finding needs EV:CELL through a real caller")
+                probs.append(f"{label}:{lno}: finding needs EV:CELL through a real caller")
     return probs
 
 
@@ -1054,14 +1226,17 @@ def copy_sweep_problems(adir: Path) -> list[str]:
     rep = d / "report.md"
     if not rep.is_file():
         return probs + ["passes/copy-sweep/report.md missing"]
+    label = "passes/copy-sweep/report.md"
     lines = rep.read_text(encoding="utf-8").splitlines()
     for r in _tsv(sw):
         name = r["function"]
         hits = [ln for ln in lines if name in ln]
         if not hits:
-            probs.append(f"passes/copy-sweep/report.md: no answer line for candidate {name}")
-        elif not any(_row_has_tag(ln) for ln in hits):
-            probs.append(f"passes/copy-sweep/report.md: answer for {name} has no evidence tag")
+            probs.append(f"{label}: no answer line for candidate {name}")
+            continue
+        if not any(_row_has_tag(ln) for ln in hits):
+            probs.append(f"{label}: answer for {name} has no evidence tag")
+        _check_pass_tokens("copy-sweep", hits, label, f"candidate {name}", probs)
     return probs
 
 
@@ -1071,6 +1246,21 @@ def pass_result(adir: Path, pid: str, batch: int | None) -> tuple[str, list[str]
     if man.is_file():
         m = load_json(man)
         if m.get("empty") and m.get("skip_if_empty"):
+            if pid == "existing-tests":
+                st = _stage_mod()
+                try:
+                    units = load_json(UNITS_JSON)
+                    index = load_json(INDEX_JSON)
+                    unit = find_unit(units, str(m.get("unit", "")))
+                    if unit is not None:
+                        hits = st.test_files_for_unit(ROOT_DIR, st.unit_functions(unit, index))
+                        if hits:
+                            return "FAIL", [
+                                f"existing-tests manifest is empty, but nscad/tests/ references unit functions "
+                                f"({len(hits)} file(s), e.g. {hits[0][0]})"
+                            ]
+                except Exception as exc:
+                    return "FAIL", [f"existing-tests fallback check failed: {exc}"]
             return "SKIP", []
     if pid == "probe-matrix":
         if batch is None:
@@ -1104,6 +1294,20 @@ def gate_post_p1_pass(rep: Report, a: argparse.Namespace) -> None:
         return
     rep.add(f"pass {pid}" + (f" batch {a.batch}" if a.batch is not None else ""), not probs,
             summarize(probs, 40) if probs else "ok")
+    pfiles = _stage_mod().pass_output_files(adir, pid)
+    if pid == "probe-matrix" and a.batch is not None:
+        pf = adir / "passes" / "probe-matrix" / f"b{a.batch}" / "cells.md"
+        pfiles = [pf] if pf.is_file() else []
+    if pfiles:
+        check_refs(rep, f"nscad refs in pass {pid} resolve", pfiles)
+        ctx = audit_ctx(adir, a.unit_id)
+        eprobs: list[str] = []
+        for pf in pfiles:
+            prel = pf.relative_to(adir).as_posix()
+            _, pp, _ = evc.check_pass_report(ctx, read_text(pf), prel)
+            eprobs.extend(pp)
+        rep.add(f"pass {pid} report carries valid evidence tags", not eprobs,
+                summarize(eprobs, 40) if eprobs else f"{len(pfiles)} file(s) ok")
     if (adir / "evidence").is_dir():
         ctx = audit_ctx(adir, a.unit_id)
         sets, _ = evc.evidence_sets(ctx)
@@ -1137,6 +1341,23 @@ def staged_post_p1(rep: Report, adir: Path, unit: str) -> None:
             bad.append(f"{pid}: " + summarize(pr, 3))
     rep.add("every pass in packs/nscad/passes.json is PASS or SKIP", not bad,
             summarize(bad, 10) if bad else ", ".join(states))
+    pfiles = evc.pass_report_files(adir)
+    ctx = audit_ctx(adir, unit)
+    pprobs: list[str] = []
+    for pf in pfiles:
+        prel = pf.relative_to(adir).as_posix()
+        _, pp, _ = evc.check_pass_report(ctx, read_text(pf), prel)
+        pprobs.extend(pp)
+    rep.add("pass reports carry valid evidence tags", not pprobs,
+            summarize(pprobs, 40) if pprobs else f"{len(pfiles)} pass file(s) ok")
+    try:
+        want_sum = _stage_mod().summary_text(ROOT_DIR, unit, adir)
+        sum_path = adir / "wave1-summary.md"
+        ok_sum = sum_path.is_file() and sum_path.read_text(encoding="utf-8") == want_sum
+        rep.add("wave1-summary.md equals the audit_stage.py --summary output byte for byte", ok_sum,
+                "ok" if ok_sum else "wave1-summary.md missing or edited by hand")
+    except Exception as exc:
+        rep.add("wave1-summary.md equals the audit_stage.py --summary output byte for byte", False, str(exc))
     try:
         want = _stage_mod().merge_outputs(ROOT_DIR, unit, adir)
     except Exception as exc:  # missing tables
@@ -1164,6 +1385,33 @@ def na_justified_ids(adir: Path) -> list[str]:
     return ids
 
 
+STAGED_FINDING_LINE_RE = re.compile(r"^\s*-\s+([a-z0-9-]+:F-[0-9]+)\b")
+NON_SOURCE_EV_RE = re.compile(r"EV:(?:MEASURED|CELL|REFERENCE|PROPERTY)\b")
+
+
+def staged_findings(adir: Path) -> list[tuple[str, bool]]:
+    """Return ordered unique (pass:F-n, is_runtime) pairs from internal.md ## Findings."""
+    f = adir / "internal.md"
+    if not f.is_file():
+        return []
+    text = f.read_text(encoding="utf-8", errors="replace")
+    if not evc.is_staged_index_v2(text):
+        return []
+    sec = section_lines(text, "Findings") or []
+    out: list[tuple[str, bool]] = []
+    seen: set[str] = set()
+    for ln in sec:
+        m = STAGED_FINDING_LINE_RE.match(ln)
+        if m and m.group(1) not in seen:
+            seen.add(m.group(1))
+            out.append((m.group(1), bool(NON_SOURCE_EV_RE.search(ln))))
+    return out
+
+
+def staged_finding_ids(adir: Path) -> list[str]:
+    return [fid for fid, _ in staged_findings(adir)]
+
+
 def staged_post_p2(rep: Report, adir: Path) -> None:
     ids = na_justified_ids(adir)
     v = adir / "verify.md"
@@ -1172,6 +1420,34 @@ def staged_post_p2(rep: Report, adir: Path) -> None:
                if not any(ln.strip().startswith("|") and cid in CELL_ROW_RE.findall(ln) for ln in lines)]
     rep.add("every NA_JUSTIFIED cell in na-justified.md has a row in verify.md", not missing,
             ("missing: " + ", ".join(missing)) if missing else f"{len(ids)} NA_JUSTIFIED cell(s) reviewed")
+    findings = staged_findings(adir)
+    if findings:
+        covered: set[str] = set()
+        needs_runtime: set[str] = set()
+        for ln in lines:
+            if not ln.strip().startswith("|"):
+                continue
+            tok = evc.token_of_row(lib.split_cells(ln))
+            if tok not in ("VERIFIED", "CONTRADICTED"):
+                continue
+            has_ns = bool(NON_SOURCE_EV_RE.search(ln))
+            for fid, is_runtime in findings:
+                if fid in covered:
+                    continue
+                if re.search(r"(?<![A-Za-z0-9_-])" + re.escape(fid) + r"(?![A-Za-z0-9_-])", ln):
+                    if is_runtime and not has_ns:
+                        needs_runtime.add(fid)
+                    else:
+                        covered.add(fid)
+                        needs_runtime.discard(fid)
+        missing_fids = [fid for fid, _ in findings if fid not in covered]
+        bad_parts = [f"{fid} (needs non-SOURCE EV tag)" if fid in needs_runtime else fid for fid in missing_fids]
+        rep.add(
+            "every <pass>:<F-n> finding in internal.md has a VERIFIED or CONTRADICTED row in verify.md",
+            not missing_fids,
+            ("missing or INSUFFICIENT_EVIDENCE: " + ", ".join(bad_parts))
+            if missing_fids else f"{len(findings)} finding(s) verified or contradicted",
+        )
 
 
 GATES = {

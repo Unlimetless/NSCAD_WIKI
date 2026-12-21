@@ -303,13 +303,29 @@ def run_lint(max_age_days: int = 60) -> dict[str, Any]:
         for art_rel, art_path in sorted(artifact_mds.items()):
             art_text = art_path.read_text(encoding="utf-8", errors="replace")
             art_dir = art_path.parent
-            for _, lkind, tgt in extract_links(art_rel, art_text):
+            parts = art_rel.split("/")
+            in_plan_history = (
+                len(parts) >= 3
+                and parts[0] == "actions"
+                and parts[1].startswith("plan-")
+                and parts[1].endswith("-history")
+            )
+            for lno, lkind, tgt in extract_links(art_rel, art_text):
                 if lkind != "md":
                     continue
                 cand = (art_dir / tgt).resolve()
+                resolved = cand if cand.exists() else None
+                if resolved is None and in_plan_history:
+                    alt = (ROOT_DIR / "actions" / tgt).resolve()
+                    if alt.exists():
+                        resolved = alt
                 try:
-                    c_rel = cand.relative_to(ROOT_DIR.resolve()).as_posix()
+                    c_rel = resolved.relative_to(ROOT_DIR.resolve()).as_posix() if resolved is not None else ""
                 except ValueError:
+                    c_rel = ""
+                if not c_rel:
+                    if art_rel != "lessons.md":
+                        errors.append(f"[broken-links] Broken markdown link '({tgt})' at {art_rel}:{lno}")
                     continue
                 if c_rel in all_nodes and c_rel != art_rel:
                     undirected[art_rel].add(c_rel)
@@ -329,7 +345,13 @@ def run_lint(max_age_days: int = 60) -> dict[str, Any]:
                 return None
             sub = parts[3:]
             if sub == ["na-justified.md"] or sub == ["wave1-summary.md"] or (len(sub) >= 2 and sub[0] == "passes"):
-                return "/".join(parts[:3] + ["internal.md"])
+                owner = "/".join(parts[:3] + ["internal.md"])
+                owner_path = ROOT_DIR / owner
+                if owner_path.is_file():
+                    owner_text = owner_path.read_text(encoding="utf-8", errors="replace")
+                    if "Pass artifacts:" in owner_text:
+                        return None
+                return owner
             return None
 
         for art_rel in sorted(artifact_mds.keys()):

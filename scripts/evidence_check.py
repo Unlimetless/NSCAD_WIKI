@@ -815,6 +815,69 @@ def non_source(tags: list[Tag]) -> bool:
     return any(t.kind != "SOURCE" for t in tags)
 
 
+STAGED_INDEX_FORMAT = "Format: staged-index-v2"
+
+
+def is_staged_index_v2(text: str) -> bool:
+    """True when internal.md declares the thin staged-index-v2 format."""
+    return any(ln.strip() == STAGED_INDEX_FORMAT for ln in text.splitlines()[:30])
+
+
+def pass_report_files(adir: Path) -> list[Path]:
+    """Return sorted markdown report files under <adir>/passes/."""
+    pdir = adir / "passes"
+    if not pdir.is_dir():
+        return []
+    return sorted(p for p in pdir.rglob("*.md") if p.is_file())
+
+
+def check_pass_report(ctx: Ctx, text: str, label: str) -> tuple[list[Tag], list[str], int]:
+    """Validate evidence tags and level-pairs inside one pass report."""
+    tags, probs = doc_tags(ctx, text, label)
+    claims = 0
+    is_cells = label.endswith("/cells.md")
+    all_blocks = blocks(text)
+    if is_cells:
+        for b in all_blocks:
+            if b.kind != "row":
+                continue
+            bt = tags_in(tags, b)
+            if bt:
+                claims += 1
+                probs.extend(level_pair_problems(ctx, b, bt, label))
+        return tags, probs, claims
+
+    sec_counts: dict[str, int] = {}
+    for b in all_blocks:
+        sec = b.h2.lower()
+        if sec:
+            sec_counts[sec] = sec_counts.get(sec, 0) + 1
+    for b in all_blocks:
+        sec = b.h2.lower()
+        if sec and (any(sec.startswith(x) for x in INTERNAL_EXEMPT) or "not executed" in sec):
+            continue
+        is_claim = b.kind in ("bullet", "row") or (
+            b.kind == "paragraph" and bool(sec) and any(sec.startswith(x) for x in INTERNAL_CLAIM)
+        )
+        if not is_claim:
+            continue
+        if (
+            sec
+            and sec_counts.get(sec, 0) == 1
+            and b.kind == "bullet"
+            and len(b.lines) == 1
+            and b.lines[0].strip() == "- none"
+        ):
+            continue
+        claims += 1
+        bt = tags_in(tags, b)
+        if not bt:
+            probs.append(f"{label}:{b.start}: claim {b.kind} in '## {b.h2 or 'top'}' has no evidence tag")
+        else:
+            probs.extend(level_pair_problems(ctx, b, bt, label))
+    return tags, probs, claims
+
+
 def check_internal(ctx: Ctx, text: str, label: str = "internal.md") -> tuple[list[Tag], list[str], int]:
     tags, probs = doc_tags(ctx, text, label)
     claims = 0
@@ -1221,16 +1284,31 @@ def check_archive(root: Path, rel_dir: str) -> list[str]:
     if not (adir / "evidence").is_dir():
         probs.append("evidence/ folder missing")
     reports = {}
+    internal_text = ""
     for name, fn in (("internal.md", check_internal), ("verify.md", check_verify), ("verdict.md", check_verdict)):
         f = adir / name
         if not f.is_file():
             probs.append(f"{name} missing")
             continue
-        tags, p, _ = fn(ctx, lib.read_text(f), name)
+        text = lib.read_text(f)
+        if name == "internal.md":
+            internal_text = text
+        tags, p, _ = fn(ctx, text, name)
         reports[name] = tags
         probs.extend(p)
+    internal_tags = list(reports.get("internal.md", []))
+    v2_thin = is_staged_index_v2(internal_text)
+    for pf in pass_report_files(adir):
+        prel = pf.relative_to(adir).as_posix()
+        ptext = lib.read_text(pf)
+        if v2_thin:
+            ptags, pprobs, _ = check_pass_report(ctx, ptext, prel)
+            probs.extend(pprobs)
+        else:
+            ptags, _ = doc_tags(ctx, ptext, prel)
+        internal_tags.extend(ptags)
     if "internal.md" in reports and "verify.md" in reports:
-        probs.extend(independence_problems(ctx, reports["internal.md"], reports["verify.md"]))
+        probs.extend(independence_problems(ctx, internal_tags, reports["verify.md"]))
     return [f"{rel_dir}: {x}" for x in probs]
 
 

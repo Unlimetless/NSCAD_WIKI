@@ -31,7 +31,8 @@ INTERNAL = ["angle_reduce.hpp", "ascii_utils.hpp", "attribute_ids.hpp", "attribu
             "polygon_boolean_internal.hpp", "polygon_internal.hpp", "refint.hpp", "reserve.hpp",
             "semantic_check.hpp", "semantic_persistence.hpp", "text_angle.hpp", "tolerance.hpp"]
 
-SRC_A = """namespace nscad::kernel {
+SRC_A = """#include "internal/tolerance.hpp"
+namespace nscad::kernel {
 double f_a(double a, double b) {
     double s = a + b;
     if (s < 0.0) {
@@ -74,7 +75,7 @@ def good_cell_line(c, n=3):
     cls = cid.rsplit(".C", 1)[1]
     container = "span" in ptype or "vector" in ptype
     if container:
-        leaves = [f"i{i}" for i in range(n)] if "double>" in ptype else [f"i{i}_{a}" for i in range(n) for a in ("x", "y")]
+        leaves = [f"i{i}_val" for i in range(n)] if "double>" in ptype else [f"i{i}_{a}" for i in range(n) for a in ("x", "y")]
     elif "Point2D" in ptype:
         leaves = ["x", "y"]
     elif "Bounds2D" in ptype:
@@ -330,30 +331,58 @@ class Stage1Case(unittest.TestCase):
     def list_lines(self, kind):
         return [r for r in self.tsv("lists.tsv") if r["list"] == kind]
 
+    def pass_tokens(self, pid):
+        return {
+            "helpers": "USED_BY=none CONTRACT=OK",
+            "existing-tests": "STATUS=COVERS",
+            "lessons": "APPLIES=YES",
+            "siblings": "CONTRACT=OK",
+            "oracle-math": "CONTRACT=OK",
+            "caller-impact": "CONTRACT=OK",
+            "copy-sweep": "CONTRACT=OK",
+        }.get(pid, "CONTRACT=OK")
+
     def test_list_passes(self):
         for pid, kind in (("helpers", "HELPER"), ("lessons", "LESSONS"), ("siblings", "SIBLINGS"),
                           ("existing-tests", "TESTS"), ("caller-impact", "CALLER")):
             rows = self.list_lines(kind)
             if not rows:
                 continue
-            self.write_report(pid, [f"- {r['id']} {r['ref']} checked EV:SOURCE nscad/src/demo/A.cpp:2" for r in rows])
+            tok = self.pass_tokens(pid)
+            self.write_report(pid, [f"- {r['id']} {r['ref']} {tok} EV:SOURCE nscad/src/demo/A.cpp:2" for r in rows])
             self.assert_pass(self.gate("post-p1-pass", "--pass", pid))
-            self.write_report(pid, [f"- {r['id']} {r['ref']} checked EV:SOURCE nscad/src/demo/A.cpp:2" for r in rows[1:]])
+            # Missing required per-pass token must FAIL
+            self.write_report(pid, [f"- {r['id']} {r['ref']} checked EV:SOURCE nscad/src/demo/A.cpp:2" for r in rows])
             self.assert_fail(self.gate("post-p1-pass", "--pass", pid))
-            self.write_report(pid, [f"- {r['id']} {r['ref']} checked" for r in rows])
+            # Missing row must FAIL
+            self.write_report(pid, [f"- {r['id']} {r['ref']} {tok} EV:SOURCE nscad/src/demo/A.cpp:2" for r in rows[1:]])
             self.assert_fail(self.gate("post-p1-pass", "--pass", pid))
+            # Missing EV tag must FAIL
+            self.write_report(pid, [f"- {r['id']} {r['ref']} {tok}" for r in rows])
+            self.assert_fail(self.gate("post-p1-pass", "--pass", pid))
+
+    def test_existing_tests_empty_manifest_with_text_ref_fails(self):
+        write(self.root / "nscad" / "tests" / "demo" / "hidden.cpp", "void t() { f_a(1.0, 2.0); }\n")
+        man = self.tables / "passes" / "existing-tests.json"
+        data = json.loads(man.read_text(encoding="utf-8"))
+        data["empty"] = True
+        data["skip_if_empty"] = True
+        man.write_text(json.dumps(data), encoding="utf-8")
+        p = self.gate("post-p1-pass", "--pass", "existing-tests")
+        self.assert_fail(p)
+        self.assertIn("nscad/tests/", p.stdout)
 
     def test_caller_impact_finding_needs_cell(self):
         rows = self.list_lines("CALLER")
         self.assertTrue(rows)
-        base = [f"- {r['id']} {r['ref']} checked EV:SOURCE nscad/src/demo/A.cpp:2" for r in rows]
-        self.write_report("caller-impact", base + ["- FINDING F-1 caller sees wrong value"])
+        base = [f"- {r['id']} {r['ref']} CONTRACT=OK EV:SOURCE nscad/src/demo/A.cpp:2" for r in rows]
+        self.write_report("caller-impact", base + ["- FINDING F-1 CONTRACT=WRONG caller sees wrong value EV:SOURCE nscad/src/demo/A.cpp:2"])
         self.assert_fail(self.gate("post-p1-pass", "--pass", "caller-impact"))
 
     def test_oracle_math(self):
         rows = self.list_lines("ORACLE")
         self.assertTrue(rows)
-        self.write_report("oracle-math", [f"- {r['id']} {r['ref']} closed form EV:SOURCE nscad/src/demo/A.cpp:2"
+        self.write_report("oracle-math", [f"- {r['id']} {r['ref']} CONTRACT=OK closed form EV:SOURCE nscad/src/demo/A.cpp:2"
                                           for r in rows])
         self.assert_fail(self.gate("post-p1-pass", "--pass", "oracle-math"))
 
@@ -376,11 +405,13 @@ class Stage1Case(unittest.TestCase):
     def test_copy_sweep_gate(self):
         text = self.run_sweep()
         names = [ln.split("\t")[0] for ln in text.splitlines()[1:]]
-        self.write_report("copy-sweep", [f"- {n} same pattern, checked EV:SOURCE nscad/src/demo/A.cpp:2" for n in names])
+        self.write_report("copy-sweep", [f"- {n} CONTRACT=OK same pattern EV:SOURCE nscad/src/demo/A.cpp:2" for n in names])
         self.assert_pass(self.gate("post-p1-pass", "--pass", "copy-sweep"))
-        self.write_report("copy-sweep", [f"- {n} same pattern, checked EV:SOURCE nscad/src/demo/A.cpp:2" for n in names[1:]])
+        self.write_report("copy-sweep", [f"- {n} checked EV:SOURCE nscad/src/demo/A.cpp:2" for n in names])
         self.assert_fail(self.gate("post-p1-pass", "--pass", "copy-sweep"))
-        self.write_report("copy-sweep", [f"- {n} same pattern, checked EV:SOURCE nscad/src/demo/A.cpp:2" for n in names])
+        self.write_report("copy-sweep", [f"- {n} CONTRACT=OK same pattern EV:SOURCE nscad/src/demo/A.cpp:2" for n in names[1:]])
+        self.assert_fail(self.gate("post-p1-pass", "--pass", "copy-sweep"))
+        self.write_report("copy-sweep", [f"- {n} CONTRACT=OK same pattern EV:SOURCE nscad/src/demo/A.cpp:2" for n in names])
         sw = self.audit / "passes" / "copy-sweep" / "sweep.tsv"
         sw.write_text(text + "nscad::kernel::fake\tnscad/src/demo/A.cpp\tnscad/src/demo/A.cpp:1\t1\n", encoding="utf-8")
         self.assert_fail(self.gate("post-p1-pass", "--pass", "copy-sweep"))
@@ -397,12 +428,13 @@ class Stage1Case(unittest.TestCase):
         for pid, kind in (("helpers", "HELPER"), ("lessons", "LESSONS"), ("siblings", "SIBLINGS"),
                           ("existing-tests", "TESTS"), ("caller-impact", "CALLER"), ("oracle-math", "ORACLE")):
             rows = self.list_lines(kind)
+            tok = self.pass_tokens(pid)
             tag = "EV:REFERENCE evidence/o.ref.txt:1" if pid == "oracle-math" else "EV:SOURCE nscad/src/demo/A.cpp:2"
-            self.write_report(pid, [f"- {r['id']} {r['ref']} checked {tag}" for r in rows]
-                              or ["- nothing to check"])
+            self.write_report(pid, [f"- {r['id']} {r['ref']} {tok} {tag}" for r in rows]
+                              or ["- none"])
         text = self.run_sweep()
         names = [ln.split("\t")[0] for ln in text.splitlines()[1:]]
-        self.write_report("copy-sweep", [f"- {n} checked EV:SOURCE nscad/src/demo/A.cpp:2" for n in names])
+        self.write_report("copy-sweep", [f"- {n} CONTRACT=OK EV:SOURCE nscad/src/demo/A.cpp:2" for n in names])
 
     def test_summary(self):
         p = self.stage("demo", "--summary")
@@ -415,6 +447,11 @@ class Stage1Case(unittest.TestCase):
     def merged(self):
         self.make_oracle()
         self.finish_passes()
+        sum_path = self.audit / "wave1-summary.md"
+        if sum_path.exists():
+            sum_path.unlink()
+        ps = self.stage("demo", "--summary")
+        self.assertEqual(ps.returncode, 0, ps.stderr)
         p = self.stage("demo", "--merge")
         self.assertEqual(p.returncode, 0, p.stderr)
         for n in ("internal.md", "reproduce.md", "na-justified.md"):
@@ -434,6 +471,109 @@ class Stage1Case(unittest.TestCase):
         f = self.audit / "internal.md"
         f.write_text(f.read_text(encoding="utf-8") + "hand edit\n", encoding="utf-8")
         self.assert_fail(self.gate("post-p1"))
+
+    def test_post_p1_edited_summary(self):
+        self.merged()
+        f = self.audit / "wave1-summary.md"
+        f.write_text(f.read_text(encoding="utf-8") + "hand edit\n", encoding="utf-8")
+        self.assert_fail(self.gate("post-p1"))
+
+    def test_post_p2_independence_scans_pass_reports(self):
+        self.merged()
+        # Write a fake probe output cited ONLY in passes/siblings/report.md (not in thin internal.md)
+        ev_text = "\n".join([
+            "# NSCAD evidence (AGENTS.md Section 9)",
+            "tool: scripts/run_probe.py",
+            "commit: abc1234",
+            "input: driver shared.cpp sha256=" + "a" * 64,
+            "run: probe-shared-O0",
+            "status: EXIT 0",
+            "--- stdout ---",
+            "ok",
+            "--- end ---",
+        ]) + "\n"
+        write(self.audit / "evidence" / "shared-O0.txt", ev_text)
+        write(self.audit / "evidence" / "shared-O2.txt", ev_text)
+        sib = self.audit / "passes" / "siblings" / "report.md"
+        sib.write_text(sib.read_text(encoding="utf-8")
+                       + "- extra EV:MEASURED evidence/shared-O0.txt:8 EV:MEASURED evidence/shared-O2.txt:8\n",
+                       encoding="utf-8")
+        # Re-merge (thin internal.md will NOT contain shared-O0.txt)
+        p = self.stage("demo", "--merge")
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertNotIn("shared-O0.txt", (self.audit / "internal.md").read_text(encoding="utf-8"))
+        # Verifier cites the same driver sha256
+        write(self.audit / "verify.md",
+              "# verify\n\n| claim | verdict |\n|---|---|\n"
+              "| c | VERIFIED EV:MEASURED evidence/shared-O0.txt:8 EV:MEASURED evidence/shared-O2.txt:8 |\n")
+        write(self.audit / "verdict.md", "# verdict\n")
+        gp = self.gate("post-p2")
+        self.assertTrue(any("verifier probe drivers differ" in ln and "[FAIL]" in ln for ln in gp.stdout.splitlines()),
+                        gp.stdout)
+        # Same check via evidence_check.check_archive on a staged-index-v2 archive dir
+        sys.path.insert(0, str(SCRIPTS))
+        import evidence_check as evc
+        arch = self.root / "audits" / "demo" / "abc1234"
+        shutil.copytree(self.audit, arch)
+        probs = evc.check_archive(self.root, "audits/demo/abc1234")
+        self.assertTrue(any("driver sha256" in x for x in probs), probs)
+
+    def test_post_p2_requires_verified_or_contradicted_for_every_pass_finding(self):
+        self.merged()
+        # Write a runtime probe evidence file so we can test runtime vs source-only findings
+        ev_text = "\n".join([
+            "# NSCAD evidence (AGENTS.md Section 9)",
+            "tool: scripts/run_probe.py",
+            "commit: abc1234",
+            "input: driver rt_cs.cpp sha256=" + "b" * 64,
+            "run: probe-rt_cs-O0",
+            "status: EXIT 0",
+            "--- stdout ---",
+            "val=1",
+            "--- end ---",
+        ]) + "\n"
+        ev_v_text = ev_text.replace("b" * 64, "c" * 64)
+        write(self.audit / "evidence" / "rt_cs-O0.txt", ev_text)
+        write(self.audit / "evidence" / "rt_cs-O2.txt", ev_text)
+        write(self.audit / "evidence" / "vf_rt-O0.txt", ev_v_text)
+        write(self.audit / "evidence" / "vf_rt-O2.txt", ev_v_text)
+        cs = self.audit / "passes" / "copy-sweep" / "report.md"
+        cs.write_text(
+            cs.read_text(encoding="utf-8")
+            + "- nscad::kernel::f_c FINDING F-1 CONTRACT=WRONG EV:SOURCE nscad/src/demo/A.cpp:2\n"
+            + "- nscad::kernel::f_c FINDING F-2 CONTRACT=WRONG EV:MEASURED evidence/rt_cs-O0.txt:8 EV:MEASURED evidence/rt_cs-O2.txt:8\n",
+            encoding="utf-8",
+        )
+        self.assertEqual(self.stage("demo", "--merge").returncode, 0)
+        merged_text = (self.audit / "internal.md").read_text(encoding="utf-8")
+        self.assertIn("copy-sweep:F-1", merged_text)
+        self.assertIn("copy-sweep:F-2", merged_text)
+        write(self.audit / "verdict.md", "# verdict\n")
+        # 1) Unmentioned -> FAIL
+        write(self.audit / "verify.md", "# verify\n\n| claim | verdict |\n|---|---|\n| c | VERIFIED EV:SOURCE nscad/src/demo/A.cpp:2 |\n")
+        gp1 = self.gate("post-p2")
+        self.assertTrue(any("copy-sweep:F-1" in ln and "[FAIL]" in ln for ln in gp1.stdout.splitlines()), gp1.stdout)
+        # 2) Marked INSUFFICIENT_EVIDENCE -> FAIL
+        write(self.audit / "verify.md",
+              "# verify\n\n| claim | verdict |\n|---|---|\n"
+              "| copy-sweep:F-1 | INSUFFICIENT_EVIDENCE |\n"
+              "| copy-sweep:F-2 | INSUFFICIENT_EVIDENCE |\n")
+        gp2 = self.gate("post-p2")
+        self.assertTrue(any("copy-sweep:F-1" in ln and "[FAIL]" in ln for ln in gp2.stdout.splitlines()), gp2.stdout)
+        # 3) Runtime finding CONTRADICTED with EV:SOURCE only -> FAIL
+        write(self.audit / "verify.md",
+              "# verify\n\n| claim | verdict |\n|---|---|\n"
+              "| copy-sweep:F-1 | CONTRADICTED EV:SOURCE nscad/src/demo/A.cpp:2 |\n"
+              "| copy-sweep:F-2 | CONTRADICTED EV:SOURCE nscad/src/demo/A.cpp:2 |\n")
+        gp3 = self.gate("post-p2")
+        self.assertTrue(any("needs non-SOURCE EV tag" in ln and "[FAIL]" in ln for ln in gp3.stdout.splitlines()), gp3.stdout)
+        # 4) Source-only finding CONTRADICTED EV:SOURCE + runtime finding CONTRADICTED EV:MEASURED -> PASS for this check
+        write(self.audit / "verify.md",
+              "# verify\n\n| claim | verdict |\n|---|---|\n"
+              "| copy-sweep:F-1 | CONTRADICTED EV:SOURCE nscad/src/demo/A.cpp:2 |\n"
+              "| copy-sweep:F-2 | CONTRADICTED EV:MEASURED evidence/vf_rt-O0.txt:8 EV:MEASURED evidence/vf_rt-O2.txt:8 |\n")
+        gp4 = self.gate("post-p2")
+        self.assertFalse(any("<pass>:<F-n>" in ln and "[FAIL]" in ln for ln in gp4.stdout.splitlines()), gp4.stdout)
 
     def test_post_p1_edited_reproduce(self):
         self.merged()
@@ -605,3 +745,82 @@ class C12SchemaCase(Stage1Case):
         k = self.batch_of(cid)
         self.edit_cell(cid, f"| {cid} | ACTIVE | CONTRACT=OK | EV:SOURCE nscad/src/demo/B.cpp:20 |", k)
         self.assert_fail(self.run_cell(cid))
+
+    def test_c11_parallel_containers_excess_nan_inf_schema(self):
+        idx_path = self.root / "wiki" / "_generated" / "codebase_index.json"
+        index = json.loads(idx_path.read_text(encoding="utf-8"))
+        f_par = fn("f_par", 60, [("poly", "const std::vector<Point2D> &"), ("insets", "std::span<const double>")],
+                   "src/demo/B.cpp")
+        index["functions"].append(f_par)
+        write(idx_path, json.dumps(index))
+        shutil.rmtree(self.audit / "tables")
+        shutil.rmtree(self.audit / "passes", ignore_errors=True)
+        self.cell_lines = {}
+        self.assertEqual(self.stage("demo", "--tables", "--out", str(self.tables)).returncode, 0)
+        self.build_probe_outputs()
+        cid = [c["cell_id"] for c in self.tsv("cells.tsv")
+               if c["function"].endswith("::f_par") and c["cell_id"].endswith(".C11")][0]
+        k = self.batch_of(cid)
+        # Missing EV:CELL -> FAIL
+        self.edit_cell(cid, f"| {cid} | ACTIVE | CONTRACT=OK | EV:SOURCE nscad/src/demo/B.cpp:60 |", k)
+        self.assert_fail(self.probe(k))
+        # Valid excess drives with base_n=4 and length-5 vectors -> PASS
+        good_line = (
+            f"CELL {cid} base_n=4 "
+            "over_nan_in=[1,1,1,1,nan] over_nan_empty=1 "
+            "over_pinf_in=[1,1,1,1,+inf] over_pinf_empty=1 "
+            "over_ninf_in=[1,1,1,1,-inf] over_ninf_empty=1"
+        )
+        self.set_cell_line(cid, good_line)
+        self.edit_cell(cid, f"| {cid} | ACTIVE | CONTRACT=REJECT | EV:CELL {cid} evidence/demo_matrix |", k)
+        self.assert_pass(self.probe(k))
+        # Missing base_n -> FAIL
+        self.set_cell_line(cid, good_line.replace("base_n=4 ", ""))
+        self.assert_fail(self.probe(k))
+        # Vector length <= base_n (no excess index) -> FAIL
+        self.set_cell_line(cid, good_line.replace("over_nan_in=[1,1,1,1,nan]", "over_nan_in=[1,1,nan]"))
+        self.assert_fail(self.probe(k))
+        # Missing over_ninf -> FAIL
+        self.set_cell_line(cid, f"CELL {cid} base_n=4 over_nan_in=[1,1,1,1,nan] over_nan_empty=1 over_pinf_in=[1,1,1,1,+inf] over_pinf_empty=1")
+        self.assert_fail(self.probe(k))
+        # Non-finite leading element -> FAIL
+        self.set_cell_line(cid, good_line.replace("over_nan_in=[1,1,1,1,nan]", "over_nan_in=[nan,1,1,1,nan]"))
+        self.assert_fail(self.probe(k))
+        # CONTRACT=REJECT contradicts over_nan_empty=0 -> FAIL
+        self.set_cell_line(cid, good_line.replace("over_nan_empty=1", "over_nan_empty=0"))
+        self.assert_fail(self.probe(k))
+
+    def test_c10_threshold_straddle_schema(self):
+        idx_path = self.root / "wiki" / "_generated" / "codebase_index.json"
+        index = json.loads(idx_path.read_text(encoding="utf-8"))
+        index["functions"].append(fn("f_thr", 70, [("dx", "double")], "src/demo/B.cpp"))
+        write(idx_path, json.dumps(index))
+        b_path = self.root / "nscad" / "src" / "demo" / "B.cpp"
+        write(b_path, b_path.read_text(encoding="utf-8") + "\n" * 60 + "bool f_thr(double dx) { return policy::is_zero(dx); }\n")
+        shutil.rmtree(self.audit / "tables")
+        shutil.rmtree(self.audit / "passes", ignore_errors=True)
+        self.cell_lines = {}
+        self.assertEqual(self.stage("demo", "--tables", "--out", str(self.tables)).returncode, 0)
+        self.build_probe_outputs()
+        cid = [c["cell_id"] for c in self.tsv("cells.tsv")
+               if c["function"].endswith("::f_thr") and c["cell_id"].endswith(".C10")][0]
+        k = self.batch_of(cid)
+        # Missing EV:CELL -> FAIL
+        self.assert_fail(self.probe(k))
+        # Valid straddle around is_zero (1e-6) -> PASS
+        good_line = f"CELL {cid} eps_val=1e-6 below_eps_in=5e-7 below_eps_out=1 above_eps_in=1.5e-6 above_eps_out=0"
+        self.set_cell_line(cid, good_line)
+        self.edit_cell(cid, f"| {cid} | ACTIVE | CONTRACT=OK | EV:CELL {cid} evidence/demo_matrix |", k)
+        self.assert_pass(self.probe(k))
+        # Wrong eps_val -> FAIL
+        self.set_cell_line(cid, good_line.replace("eps_val=1e-6", "eps_val=1.5"))
+        self.assert_fail(self.probe(k))
+        # Dummy 1 and 2 far from eps_val=1e-6 -> FAIL
+        self.set_cell_line(cid, f"CELL {cid} eps_val=1e-6 below_eps_in=1 below_eps_out=1 above_eps_in=2 above_eps_out=0")
+        self.assert_fail(self.probe(k))
+        # Zero below_eps_in -> FAIL
+        self.set_cell_line(cid, good_line.replace("below_eps_in=5e-7", "below_eps_in=0"))
+        self.assert_fail(self.probe(k))
+        # Non-finite input -> FAIL
+        self.set_cell_line(cid, good_line.replace("below_eps_in=5e-7", "below_eps_in=nan"))
+        self.assert_fail(self.probe(k))

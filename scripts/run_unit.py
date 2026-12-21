@@ -781,6 +781,8 @@ class Orchestrator:
         out_file = self.audit_dir / "verify.md"
         task = (
             f"Unit: {self.unit_id}. Input dir: {self.audit_dir}. Output: {out_file}. "
+            "Read internal.md (index) and passes/<id>/report.md + passes/probe-matrix/b*/cells.md; "
+            "also independently verify concrete Wave 2 (caller-impact, copy-sweep) FINDING rows. "
             + evidence_brief(self.manager_id, str(self.audit_dir / "evidence"))
         )
         self._run_worker_with_fallback(f"dog-{self.unit_id}", "nscad-dogrulayici", task, expected_output=out_file)
@@ -790,7 +792,8 @@ class Orchestrator:
         next_line = fresh_ub.strip().splitlines()[-1] if fresh_ub.strip() else ""
         out_file = self.audit_dir / "verdict.md"
         task = (
-            f"Unit: {self.unit_id}. Input dir: {self.audit_dir} (internal.md, research.md, verify.md, na-justified.md). "
+            f"Unit: {self.unit_id}. Input dir: {self.audit_dir} "
+            "(internal.md, passes/, research.md, verify.md, na-justified.md). "
             f"Output: {out_file}. {next_line}. "
             + evidence_brief(self.manager_id, str(self.audit_dir / "evidence"))
         )

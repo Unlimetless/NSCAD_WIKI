@@ -740,7 +740,7 @@ sys.exit(0)
 
     def test_p12_archive_no_decisions_continues_and_undecided_raises_human_stop(self):
         args = argparse.Namespace(
-            unit="demo", batch=1, root=str(self.repo), hc_bin=str(self.fake_hc),
+            unit="demo", batch=1, root=str(self.repo), hc_bin=str(self.mock_hc),
             herdr_app_bin="/nonexistent/herdr-app", space=None, hidden=True,
             launch_tab=False, state_dir=str(self.state_dir), dry_run=False,
             approve_gate1=False, decisions_file=None, ctest=None, kernel_tests=None,
@@ -779,7 +779,7 @@ sys.exit(0)
             from_step="p1-web",
             to_step="p1-web",
             root=str(self.repo),
-            hc_bin=str(self.fake_hc),
+            hc_bin=str(self.mock_hc),
             herdr_app_bin="/nonexistent/herdr-app",
             space=None,
             hidden=True,
@@ -814,6 +814,10 @@ sys.exit(0)
 
     def test_p1_wave_reuses_gate_verified_pass_and_reruns_failed_pass(self):
         (self.repo / "packs" / "nscad").mkdir(parents=True, exist_ok=True)
+        (self.repo / "packs" / "nscad" / "pack.json").write_text(
+            json.dumps({"paths": {"passes": "packs/nscad/passes.json"}}),
+            encoding="utf-8",
+        )
         (self.repo / "packs" / "nscad" / "passes.json").write_text(
             json.dumps([
                 {"id": "helpers", "wave": 1, "template": "nscad-pass-helpers", "batched": False},
@@ -833,7 +837,7 @@ sys.exit(0)
             from_step="p1-wave1",
             to_step="p1-wave1",
             root=str(self.repo),
-            hc_bin=str(self.fake_hc),
+            hc_bin=str(self.mock_hc),
             herdr_app_bin="/nonexistent/herdr-app",
             space=None,
             hidden=True,

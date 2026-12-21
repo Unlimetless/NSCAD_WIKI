@@ -251,11 +251,61 @@ def arg_status(k: int, ptype: str, params: list[tuple[str, str]], ty: Types) -> 
     raise ValueError(k)
 
 
+THRESHOLD_TOKEN_RE = re.compile(
+    r"\b(?:is_zero|nearly_equal|GEOMETRIC_EPS|ANGLE_EPS|ANGLE_ABS|DENOM_EPS|MIN_LEN_SQ|DET_EPS|PARALLEL_REL_TOL)\b"
+)
+
+
+def _is_container_input(t: str, ty: Types) -> bool:
+    return ty.kind(t) == "container" or short_name(base_type(t)) == "Polygon2D"
+
+
+def function_thresholds(root: Path, fn: dict[str, Any], index: dict[str, Any]) -> list[str]:
+    """Return sorted tolerance constants/predicates/helpers referenced inside fn's body range."""
+    rel_file = str(fn.get("file", ""))
+    start_line = int(fn.get("line", 0))
+    if not rel_file or start_line <= 0:
+        return []
+    end_line = 10**9
+    for other in index.get("functions", []):
+        if other.get("file") != rel_file or not other.get("is_definition"):
+            continue
+        ol = int(other.get("line", 0))
+        if ol <= start_line:
+            continue
+        oqn = str(other.get("qualified_name", ""))
+        oname = str(other.get("name", ""))
+        if "lambda" in oqn.lower() or "lambda" in oname.lower():
+            continue
+        if ol < end_line:
+            end_line = ol
+    hits: set[str] = set()
+    for section in ("tolerance_usage", "tolerance_helper_usage"):
+        table = index.get(section, {})
+        if not isinstance(table, dict):
+            continue
+        for name, entries in table.items():
+            for entry in entries or []:
+                if entry.get("file") == rel_file and start_line <= int(entry.get("line", 0)) < end_line:
+                    hits.add(str(name))
+                    break
+    src_path = root / "nscad" / rel_file
+    if src_path.is_file():
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import build_index  # noqa: E402
+        cleaned = build_index.strip_cpp_comments_and_strings(src_path.read_text(encoding="utf-8", errors="replace"))
+        lines = cleaned.splitlines()
+        snippet = "\n".join(lines[start_line - 1:min(end_line - 1, len(lines))])
+        hits.update(THRESHOLD_TOKEN_RE.findall(snippet))
+    return sorted(hits)
+
+
 def func_status(k: int, params: list[tuple[str, str]], ty: Types) -> tuple[str, str]:
     inputs = [t for _, t in params if is_input(t)]
     outs = [t for _, t in params if is_out(t)]
     kinds_in = [ty.kind(t) for t in inputs]
     has_container = "container" in kinds_in
+    n_containers = sum(1 for t in inputs if _is_container_input(t, ty))
     has_ptr_count = any(is_ptr(t) for t in inputs) and any(ty.numeric(t) for t in inputs)
     has_geom = "geometry" in kinds_in
     counts: dict[str, int] = {}
@@ -271,6 +321,8 @@ def func_status(k: int, params: list[tuple[str, str]], ty: Types) -> tuple[str, 
             return ACTIVE, "C9: floating input or struct with floating fields"
         return NA, "C9: no floating input"
     if k == 11:
+        if n_containers >= 2:
+            return ACTIVE, "C11: parallel_containers (excess-element NaN/Inf required)"
         numeric = sum(1 for t in inputs if ty.numeric(t))
         if has_container or has_ptr_count or has_geom or numeric >= 2:
             return ACTIVE, "C11: container, pointer+count, container struct or >= 2 numeric inputs"
@@ -330,10 +382,162 @@ def owner_group(fn: dict[str, Any]) -> tuple[str, str]:
 # Lists
 # ---------------------------------------------------------------------------
 
-def helper_rows(index: dict[str, Any], helpers_dir: str) -> list[list[str]]:
-    prefix = helpers_dir[len("nscad/"):] if helpers_dir.startswith("nscad/") else helpers_dir
-    files = sorted("nscad/" + str(f.get("path")) for f in index.get("files", [])
-                   if str(f.get("path", "")).startswith(prefix.rstrip("/") + "/"))
+def strip_cpp_comments_keep_strings(source: str) -> str:
+    """Strip C++ // and /* */ comments while keeping string literals intact."""
+    out: list[str] = []
+    i = 0
+    n = len(source)
+    state = "code"
+    while i < n:
+        ch = source[i]
+        nxt = source[i + 1] if i + 1 < n else ""
+        if state == "code":
+            if ch == "/" and nxt == "/":
+                out.append("  ")
+                i += 2
+                state = "line_comment"
+            elif ch == "/" and nxt == "*":
+                out.append("  ")
+                i += 2
+                state = "block_comment"
+            elif ch == '"':
+                out.append(ch)
+                i += 1
+                state = "string"
+            elif ch == "'":
+                out.append(ch)
+                i += 1
+                state = "char"
+            else:
+                out.append(ch)
+                i += 1
+        elif state == "line_comment":
+            if ch == "\n":
+                out.append("\n")
+                state = "code"
+            else:
+                out.append(" ")
+            i += 1
+        elif state == "block_comment":
+            if ch == "*" and nxt == "/":
+                out.append("  ")
+                i += 2
+                state = "code"
+            else:
+                out.append("\n" if ch == "\n" else " ")
+                i += 1
+        elif state == "string":
+            out.append(ch)
+            if ch == "\\" and i + 1 < n:
+                out.append(source[i + 1])
+                i += 2
+                continue
+            if ch == '"':
+                state = "code"
+            i += 1
+        elif state == "char":
+            out.append(ch)
+            if ch == "\\" and i + 1 < n:
+                out.append(source[i + 1])
+                i += 2
+                continue
+            if ch == "'":
+                state = "code"
+            i += 1
+    return "".join(out)
+
+
+def tree_core_helper_files(root: Path, lessons_rel: str, prefix: str) -> set[str]:
+    """Return nscad/<prefix>*.{hpp,h} files named on Helper: lines in Tree branches 1-3 only."""
+    path = root / lessons_rel
+    if not path.is_file():
+        return set()
+    lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+    in_tree = False
+    branch: int | None = None
+    found: set[str] = set()
+    pat = re.compile(r"\bnscad/" + re.escape(prefix) + r"[A-Za-z0-9_./-]+\.(?:hpp|h)\b")
+    for ln in lines:
+        if ln.startswith("## "):
+            if in_tree:
+                break
+            in_tree = ln.strip().lower() == "## kernel design tree"
+            branch = None
+            continue
+        if not in_tree:
+            continue
+        bm = re.match(r"^-\s*\*\*(\d+)\.", ln)
+        if bm:
+            branch = int(bm.group(1))
+            continue
+        if branch not in (1, 2, 3):
+            continue
+        if re.match(r"^\s*-\s*Helper:", ln):
+            found.update(pat.findall(ln))
+    return found
+
+
+def helper_rows(root: Path, index: dict[str, Any], helpers_dir: str,
+                unit: dict[str, Any], funcs: list[dict[str, Any]],
+                lessons_rel: str) -> list[list[str]]:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import build_index  # noqa: E402
+
+    prefix = (helpers_dir[len("nscad/"):] if helpers_dir.startswith("nscad/") else helpers_dir).rstrip("/") + "/"
+    all_helper_files = {
+        "nscad/" + str(f.get("path"))
+        for f in index.get("files", [])
+        if str(f.get("path", "")).startswith(prefix)
+    }
+    by_key = key_index(index)
+    unit_files = set(unit.get("files", []))
+    candidates: set[str] = set()
+
+    # 1. Unit AST callees pointing into helpers_dir
+    for f in funcs:
+        for c in f.get("callees", []):
+            g = by_key.get(str(c))
+            if g and str(g.get("file", "")).startswith(prefix):
+                candidates.add("nscad/" + str(g["file"]))
+
+    # 2. Same-file sibling AST callees pointing into helpers_dir
+    for s in index.get("functions", []):
+        if "nscad/" + str(s.get("file", "")) not in unit_files:
+            continue
+        for c in s.get("callees", []):
+            g = by_key.get(str(c))
+            if g and str(g.get("file", "")).startswith(prefix):
+                candidates.add("nscad/" + str(g["file"]))
+
+    # 3. Direct #include of internal/ headers & 4. identifier mentions in unit source files
+    inc_re = re.compile(r'#\s*include\s*["<](?:[^">]*/)?internal/([^">]+)[">]')
+    ident_tokens: set[str] = set()
+    for rel in sorted(unit_files):
+        fpath = root / rel
+        if not fpath.is_file():
+            continue
+        raw = fpath.read_text(encoding="utf-8", errors="replace")
+        no_comments = strip_cpp_comments_keep_strings(raw)
+        for m in inc_re.finditer(no_comments):
+            candidates.add("nscad/" + prefix + m.group(1))
+        cleaned = build_index.strip_cpp_comments_and_strings(raw)
+        ident_tokens.update(re.findall(r"[A-Za-z_][A-Za-z0-9_]*", cleaned))
+
+    if ident_tokens:
+        for h in index.get("functions", []):
+            if not h.get("is_definition"):
+                continue
+            hfile = str(h.get("file", ""))
+            if not hfile.startswith(prefix):
+                continue
+            hname = str(h.get("name", ""))
+            if len(hname) >= 3 and not hname.startswith(("~", "operator")) and hname in ident_tokens:
+                candidates.add("nscad/" + hfile)
+
+    # 5. Core Kernel Design Tree branches 1-3 Helper: files only (Tree 4 excluded)
+    candidates.update(tree_core_helper_files(root, lessons_rel, prefix))
+
+    files = sorted(candidates & all_helper_files)
     rows = []
     for rel in files:
         defs = [f for f in index.get("functions", [])
@@ -345,6 +549,48 @@ def helper_rows(index: dict[str, Any], helpers_dir: str) -> list[list[str]]:
             rows.append(["HELPER", str(f.get("qualified_name")), rel,
                          f"{rel}:{f.get('line')} {f.get('signature', '')}"])
     return rows
+
+
+def test_files_for_unit(root: Path, funcs: list[dict[str, Any]]) -> list[tuple[str, str]]:
+    """Return sorted (nscad/tests/... path, origin) combining AST direct_tests and owner-aware text call refs."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import build_index  # noqa: E402
+
+    ast_set = {"nscad/" + str(t) for f in funcs for t in f.get("direct_tests", [])}
+    all_tests = set(ast_set)
+    patterns: list[str] = []
+    seen_pats: set[str] = set()
+    for f in funcs:
+        name = str(f.get("name", ""))
+        if len(name) < 3 or name.startswith(("~", "operator")):
+            continue
+        esc = re.escape(name)
+        kind = f.get("kind")
+        is_static = f.get("is_static_method")
+        owner = str(f.get("owner_type") or "")
+        owner_short = owner.split("::")[-1] if owner else ""
+        if kind == "CXXMethodDecl" and is_static is True and owner_short:
+            pat_s = rf"(?<![A-Za-z0-9_]){re.escape(owner_short)}\s*::\s*{esc}\s*\("
+        elif kind == "CXXMethodDecl" and is_static is False and owner_short:
+            pat_s = rf"(?:(?:\.|->)\s*|{re.escape(owner_short)}\s*::\s*){esc}\s*\("
+        else:
+            pat_s = (
+                rf"(?:(?<![A-Za-z0-9_.>:])|"
+                rf"(?<![A-Za-z0-9_])(?:nscad|kernel|detail|internal|policy|math)\s*::\s*){esc}\s*\("
+            )
+        if pat_s not in seen_pats:
+            seen_pats.add(pat_s)
+            patterns.append(pat_s)
+    tests_dir = root / "nscad" / "tests"
+    if patterns and tests_dir.is_dir():
+        pat = re.compile("|".join(f"(?:{p})" for p in patterns))
+        for p in sorted(tests_dir.rglob("*")):
+            if not p.is_file() or p.suffix not in (".cpp", ".hpp", ".h", ".c", ".cc"):
+                continue
+            cleaned = build_index.strip_cpp_comments_and_strings(p.read_text(encoding="utf-8", errors="replace"))
+            if pat.search(cleaned):
+                all_tests.add("nscad/" + p.relative_to(root / "nscad").as_posix())
+    return [(t, "direct AST test" if t in ast_set else "text ref in nscad/tests") for t in sorted(all_tests)]
 
 
 def lesson_blocks(text: str) -> list[tuple[str, str]]:
@@ -426,6 +672,12 @@ def build_tables(root: Path, topic: str) -> dict[str, str]:
                 cell_rows.append([f"{fid}.{pname}.C{k}", qn, loc, f"{pname}: {norm(ptype)}", str(k), st, rule])
         for k in FUNC_CLASSES:
             st, rule = func_status(k, params, ty)
+            if k == 10:
+                th = function_thresholds(root, f, index)
+                if th:
+                    st = ACTIVE
+                    marker = "threshold_straddle:" + ",".join(th)
+                    rule = f"C10: {marker}" if rule.startswith("C10: no ") else f"{rule}; {marker}"
             active += st == ACTIVE
             cell_rows.append([f"{fid}.C{k}", qn, loc, "-", str(k), st, rule])
         active_by_fn.append(active)
@@ -453,7 +705,8 @@ def build_tables(root: Path, topic: str) -> dict[str, str]:
 
     unit_keys = {str(f.get("key")) for f in funcs}
     lists: list[list[str]] = []
-    helpers = helper_rows(index, str(paths.get("helpers_dir", "nscad/src/internal")))
+    helpers = helper_rows(root, index, str(paths.get("helpers_dir", "nscad/src/internal")),
+                          unit, funcs, str(paths.get("lessons", "lessons.md")))
     lists += helpers
     lessons = lesson_rows(root, str(paths.get("lessons", "lessons.md")), unit, funcs)
     lists += lessons
@@ -465,8 +718,7 @@ def build_tables(root: Path, topic: str) -> dict[str, str]:
         siblings.append(["SIBLINGS", fid, qn, "callees: " + (", ".join(callees) if callees else "none")])
         oracle.append(["ORACLE", fid, qn, str(f.get("signature", ""))])
     lists += siblings + oracle
-    tests = sorted({"nscad/" + str(t) for f in funcs for t in f.get("direct_tests", [])})
-    test_rows = [["TESTS", t, t, "direct AST test"] for t in tests]
+    test_rows = [["TESTS", t, t, detail] for t, detail in test_files_for_unit(root, funcs)]
     lists += test_rows
     caller_keys = sorted({str(c) for f in funcs for c in f.get("callers", [])} - unit_keys)
     caller_rows = []
@@ -541,9 +793,50 @@ def manifest_of(adir: Path, pid: str) -> dict[str, Any]:
     return load_json(adir / "tables" / "passes" / f"{pid}.json")
 
 
+STAGED_INDEX_FORMAT = "Format: staged-index-v2"
 FINDING_LINE_RE = re.compile(r"\bFINDING (F-[0-9]+)\b")
 CELL_TOKEN_RE = re.compile(r"(?<![A-Za-z0-9_.])(F[0-9]+(?:\.[A-Za-z0-9_]+)?\.C[0-9]+)(?![A-Za-z0-9_])")
-EV_TOKEN_RE = re.compile(r"EV:[A-Z]+ [^\s|]+")
+EV_TAG_RE = re.compile(r"EV:(?:CELL\s+[^\s|]+\s+[^\s|]+|[A-Z]+\s+[^\s|]+)")
+EV_TOKEN_RE = EV_TAG_RE
+
+
+def _unique_evs(line: str) -> str:
+    seen: list[str] = []
+    for tok in EV_TAG_RE.findall(line):
+        norm_tok = re.sub(r"\s+", " ", tok.strip())
+        if norm_tok not in seen:
+            seen.append(norm_tok)
+    return " ".join(seen)
+
+
+def _short_summary(line: str, limit: int = 160) -> str:
+    s = line.strip()
+    if s.startswith("|") and s.endswith("|"):
+        s = " ".join(c.strip() for c in s[1:-1].split("|") if c.strip())
+    s = re.sub(r"^\s*(?:[-*+]|\d+\.)\s+", "", s)
+    s = EV_TAG_RE.sub("", s)
+    s = re.sub(r"\bFINDING F-[0-9]+\b\.?", "", s)
+    s = re.sub(r"\b(?:CONTRACT|USED_BY|STATUS|APPLIES)=[^\s|]+\.?", "", s)
+    s = s.replace("|", " ")
+    s = re.sub(r"\s+", " ", s).strip(" .-")
+    if not s:
+        return "(see pass report)"
+    dot = s.find(". ")
+    if 0 < dot <= limit:
+        s = s[:dot + 1]
+    elif len(s) > limit:
+        s = s[:limit - 3].rstrip() + "..."
+    return s
+
+
+def _format_finding_line(pid: str, fid: str, rel: str, lno: int, raw_line: str, link: bool = False) -> str:
+    short = _short_summary(raw_line)
+    evs = _unique_evs(raw_line)
+    loc = f"[{rel}:{lno}]({rel}#L{lno})" if link else f"{rel}:{lno}"
+    parts = [f"- {pid}:{fid}", loc, short]
+    if evs:
+        parts.append(evs)
+    return " | ".join(parts)
 
 
 def table_rows(text: str) -> list[list[str]]:
@@ -566,6 +859,7 @@ def summary_text(root: Path, topic: str, adir: Path) -> str:
     passes = load_json(root / "packs" / "nscad" / "passes.json")
     out = [f"# Wave 1 summary for {topic}", ""]
     findings: list[str] = []
+    seen_f: set[tuple[str, str, str, int]] = set()
     naj: list[str] = []
     per_fn: dict[str, list[str]] = {}
     for p in passes:
@@ -575,20 +869,27 @@ def summary_text(root: Path, topic: str, adir: Path) -> str:
         for f in pass_output_files(adir, pid):
             rel = f.relative_to(adir).as_posix()
             for lno, ln in enumerate(f.read_text(encoding="utf-8").splitlines(), start=1):
-                evs = " ".join(EV_TOKEN_RE.findall(ln))
                 for fid in FINDING_LINE_RE.findall(ln):
-                    findings.append(f"- {fid} ({pid}) {rel}:{lno}: {ln.strip()} {evs}".rstrip())
+                    key = (pid, fid, rel, lno)
+                    if key not in seen_f:
+                        seen_f.add(key)
+                        findings.append(_format_finding_line(pid, fid, rel, lno, ln, link=False))
                 if "NA_JUSTIFIED" in ln:
                     for cid in CELL_TOKEN_RE.findall(ln)[:1]:
-                        naj.append(f"- {cid} ({pid}) {rel}:{lno}: {ln.strip()}")
+                        evs = _unique_evs(ln)
+                        short = _short_summary(ln)
+                        parts = [f"- {cid} ({pid})", f"{rel}:{lno}", short]
+                        if evs:
+                            parts.append(evs)
+                        naj.append(" | ".join(parts))
                 m = re.search(r"CONTRACT=([A-Z_]+)", ln)
                 ids = CELL_TOKEN_RE.findall(ln)
                 if m and ids:
                     fn = ids[0].split(".")[0]
-                    per_fn.setdefault(fn, []).append(f"- {ids[0]} CONTRACT={m.group(1)} {rel}:{lno} {evs}".rstrip())
+                    per_fn.setdefault(fn, []).append(f"- {ids[0]} CONTRACT={m.group(1)} | {rel}:{lno}")
     out += ["## Findings", ""] + (findings or ["- none"]) + [""]
     out += ["## NA_JUSTIFIED cells", ""] + (naj or ["- none"]) + [""]
-    out += ["## Per-function contract and formula summary", ""]
+    out += ["## Per-function contract summary", ""]
     for fn in sorted(per_fn):
         out += [f"### {fn}", ""] + per_fn[fn] + [""]
     if not per_fn:
@@ -677,51 +978,59 @@ def run_sweep(root: Path, topic: str, adir: Path, patterns: Path) -> int:
 
 def merge_outputs(root: Path, topic: str, adir: Path) -> dict[str, str]:
     passes = load_json(root / "packs" / "nscad" / "passes.json")
-    tables = adir / "tables"
-    probe_parts: list[str] = []
-    for f in pass_output_files(adir, "probe-matrix"):
-        probe_parts += [f"### {f.parent.name}", ""] + f.read_text(encoding="utf-8").rstrip("\n").splitlines() + [""]
-    contracts: list[str] = []
     findings: list[str] = []
-    lessons: list[str] = []
-    tests: list[str] = []
+    seen_f: set[tuple[str, str, str, int]] = set()
     naj: list[str] = []
     pass_links: list[str] = []
+    pass_index_rows: list[str] = []
     for p in passes:
         pid = str(p["id"])
         for f in pass_output_files(adir, pid):
             rel = f.relative_to(adir).as_posix()
             pass_links.append(rel)
             body = f.read_text(encoding="utf-8").rstrip("\n").splitlines()
-            for ln in body:
+            fcount = 0
+            for lno, ln in enumerate(body, start=1):
                 if "NA_JUSTIFIED" in ln:
                     ids = CELL_TOKEN_RE.findall(ln)
                     if ids:
                         naj.append(f"| {ids[0]} | {pid} | {rel} |")
-                if FINDING_LINE_RE.search(ln) and ln.strip() not in [x.split("  ")[0] for x in findings]:
-                    findings.append(ln.strip())
-            if pid in ("helpers", "oracle-math", "siblings"):
-                contracts += [f"### {pid}", ""] + body + [""]
-            elif pid == "lessons":
-                lessons += body + [""]
-            elif pid in ("existing-tests",):
-                tests += body + [""]
-            elif pid in ("copy-sweep", "caller-impact"):
-                findings += [f"### {pid}", ""] + body + [""]
+                for fid in FINDING_LINE_RE.findall(ln):
+                    key = (pid, fid, rel, lno)
+                    if key not in seen_f:
+                        seen_f.add(key)
+                        fcount += 1
+                        findings.append(_format_finding_line(pid, fid, rel, lno, ln, link=True))
+            pass_index_rows.append(f"| {pid} | [{rel}]({rel}) | {fcount} |")
     artifact_rels = (
         (["wave1-summary.md"] if (adir / "wave1-summary.md").is_file() else [])
         + ["na-justified.md"]
         + sorted(set(pass_links))
     )
     scope_links = ", ".join(f"[{rel}]({rel})" for rel in artifact_rels)
-    internal = [f"# Internal audit: {topic}", "", "## Scope", "",
-                f"Unit {topic}; tables generated by scripts/audit_stage.py --tables.", "",
-                f"Pass artifacts: {scope_links}.", "",
-                "## Method", "", "### Probe matrix", ""] + probe_parts
-    internal += ["## Contracts", ""] + (contracts or ["- none", ""])
-    internal += ["## Lessons checked", ""] + (lessons or ["- none", ""])
-    internal += ["## Tests inspected", ""] + (tests or ["- none", ""])
-    internal += ["## Findings", ""] + (findings or ["- none", ""])
+    naj_rows = sorted(set(naj))
+    internal = [
+        f"# Internal audit: {topic}",
+        "",
+        "## Scope",
+        "",
+        f"Unit {topic}; tables generated by scripts/audit_stage.py --tables.",
+        STAGED_INDEX_FORMAT,
+        "",
+        f"Pass artifacts: {scope_links}.",
+        "",
+        "### Pass index",
+        "",
+        "| pass | file | findings |",
+        "|---|---|---|",
+    ]
+    internal += pass_index_rows or ["| - | - | 0 |"]
+    internal += ["", "### NA_JUSTIFIED", ""]
+    if naj_rows:
+        internal += ["See [na-justified.md](na-justified.md).", "", "| cell_id | pass | file |", "|---|---|---|"] + naj_rows
+    else:
+        internal += ["- none"]
+    internal += ["", "## Findings", ""] + (findings or ["- none"]) + [""]
     ev = adir / "evidence"
     stems: list[str] = []
     if ev.is_dir():
@@ -733,7 +1042,7 @@ def merge_outputs(root: Path, topic: str, adir: Path) -> dict[str, str]:
     repro += [f"- {s}" for s in stems] or ["- none"]
     repro += ["", "Probe command: python3 scripts/run_probe.py --driver <file.cpp> --evidence-dir <dir>",
               "Oracle command: python3 scripts/ref_oracle.py --spec <file.json> --evidence-dir <dir>", ""]
-    naj_text = ["# NA_JUSTIFIED cells: " + topic, "", "| cell_id | pass | file |", "|---|---|---|"] + sorted(set(naj))
+    naj_text = ["# NA_JUSTIFIED cells: " + topic, "", "| cell_id | pass | file |", "|---|---|---|"] + naj_rows
     return {"internal.md": "\n".join(internal).rstrip("\n") + "\n",
             "reproduce.md": "\n".join(repro).rstrip("\n") + "\n",
             "na-justified.md": "\n".join(naj_text).rstrip("\n") + "\n"}
