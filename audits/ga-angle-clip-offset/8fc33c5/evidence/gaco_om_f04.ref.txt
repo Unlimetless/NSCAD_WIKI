@@ -1,0 +1,50 @@
+# NSCAD reference evidence (AGENTS.md Section 9, EV:REFERENCE)
+tool: scripts/ref_oracle.py
+arithmetic: exact rationals; sqrt and pi to >= 256 bits; mpmath not used
+input: spec gaco_om_f04.ref.json sha256=a227d1f19033f6ae10a88caa9eac1cf79f826dfd5a41a291ec662963afc92c62
+tolerances: length in kernel coordinate units, area in units^2, angle in rad, ratio unitless
+run: reference
+case 1 id=F04_horiz_left op=segment_intersection input: p1=[0.0, 2.0] p2=[5.0, 2.0] p3=[1.0, 1.0] p4=[1.0, 3.0]
+case 1 class ref intersect
+case 1 x [length]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (exact) | measured 1 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=0 -> WITHIN
+case 1 y [length]: ref 2.0 ~ 2.000000000000000000000000000000000000000e+0 (exact) | measured 2 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=0 -> WITHIN
+case 1 t [ratio]: ref 0.2 ~ 2.000000000000000000000000000000000000000e-1 (exact)
+case 1 u [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 2 id=F04_horiz_right op=segment_intersection input: p1=[0.0, 2.0] p2=[5.0, 2.0] p3=[4.0, 1.0] p4=[4.0, 3.0]
+case 2 class ref intersect
+case 2 x [length]: ref 4.0 ~ 4.000000000000000000000000000000000000000e+0 (exact) | measured 4 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=0 -> WITHIN
+case 2 y [length]: ref 2.0 ~ 2.000000000000000000000000000000000000000e+0 (exact) | measured 2 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=0 -> WITHIN
+case 2 t [ratio]: ref 0.8 ~ 8.000000000000000000000000000000000000000e-1 (exact)
+case 2 u [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 3 id=F04_diag_enter op=segment_intersection input: p1=[0.0, 0.0] p2=[5.0, 5.0] p3=[1.0, 1.0] p4=[4.0, 1.0]
+case 3 class ref intersect
+case 3 x [length]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (exact) | measured 1 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=0 -> WITHIN
+case 3 y [length]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (exact) | measured 1 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=0 -> WITHIN
+case 3 t [ratio]: ref 0.2 ~ 2.000000000000000000000000000000000000000e-1 (exact)
+case 3 u [ratio]: ref 0.0 ~ 0 (exact)
+case 4 id=F04_diag_exit op=segment_intersection input: p1=[0.0, 0.0] p2=[5.0, 5.0] p3=[1.0, 3.0] p4=[4.0, 3.0]
+case 4 class ref intersect
+case 4 x [length]: ref 3.0 ~ 3.000000000000000000000000000000000000000e+0 (exact) | measured 3 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=0 -> WITHIN
+case 4 y [length]: ref 3.0 ~ 3.000000000000000000000000000000000000000e+0 (exact) | measured 3 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=0 -> WITHIN
+case 4 t [ratio]: ref 0.6 ~ 6.000000000000000000000000000000000000000e-1 (exact)
+case 4 u [ratio]: ref 0.6666666666666666 ~ 6.666666666666666666666666666666666666667e-1 (exact)
+case 5 id=F04_inside_enter op=segment_intersection input: p1=[1.5, 1.5] p2=[3.5, 2.5] p3=[1.5, 1.5] p4=[1.5, 2.5]
+case 5 class ref intersect
+case 5 x [length]: ref 1.5 ~ 1.500000000000000000000000000000000000000e+0 (exact) | measured 1.5 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=0 -> WITHIN
+case 5 y [length]: ref 1.5 ~ 1.500000000000000000000000000000000000000e+0 (exact) | measured 1.5 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=0 -> WITHIN
+case 5 t [ratio]: ref 0.0 ~ 0 (exact)
+case 5 u [ratio]: ref 0.0 ~ 0 (exact)
+case 6 id=F04_huge_left op=segment_intersection input: p1=[-1.7976931348623157e+308, 0.0] p2=[1.7976931348623157e+308, 0.0] p3=[-1.0, -1.0] p4=[-1.0, 1.0]
+case 6 class ref intersect
+case 6 x [length]: ref -1.0 ~ -1.000000000000000000000000000000000000000e+0 (exact) | measured nan -> OUTSIDE (non-finite measured value)
+case 6 y [length]: ref 0.0 ~ 0 (exact) | measured 0 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=0 -> WITHIN
+case 6 t [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 6 u [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 7 id=F04_huge_right op=segment_intersection input: p1=[-1.7976931348623157e+308, 0.0] p2=[1.7976931348623157e+308, 0.0] p3=[1.0, -1.0] p4=[1.0, 1.0]
+case 7 class ref intersect
+case 7 x [length]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (exact) | measured nan -> OUTSIDE (non-finite measured value)
+case 7 y [length]: ref 0.0 ~ 0 (exact) | measured 0 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=0 -> WITHIN
+case 7 t [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 7 u [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+result: 7 case(s); 12 WITHIN, 2 OUTSIDE, 0 MATCH, 0 MISMATCH
+--- end ---

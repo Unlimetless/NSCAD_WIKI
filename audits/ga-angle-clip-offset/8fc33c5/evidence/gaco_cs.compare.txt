@@ -1,0 +1,2 @@
+compare: gaco_cs-O0.txt vs gaco_cs-O2.txt (header excluded)
+result: IDENTICAL

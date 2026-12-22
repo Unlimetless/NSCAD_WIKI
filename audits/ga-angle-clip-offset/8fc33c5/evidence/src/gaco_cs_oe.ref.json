@@ -1,0 +1,14 @@
+{
+  "cases": [
+    {
+      "op": "offset_edges_miter",
+      "id": "CS_sq_in1",
+      "points": [[0.0, 0.0], [10.0, 0.0], [10.0, 10.0], [0.0, 10.0]],
+      "distances": [1.0, 1.0, 1.0, 1.0],
+      "measured": {
+        "v0_x": "1"
+      },
+      "tol": {"length": "1e-12", "ulp": 2}
+    }
+  ]
+}

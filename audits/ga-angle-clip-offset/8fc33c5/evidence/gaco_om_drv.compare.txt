@@ -1,0 +1,2 @@
+compare: gaco_om_drv-O0.txt vs gaco_om_drv-O2.txt (header excluded)
+result: IDENTICAL

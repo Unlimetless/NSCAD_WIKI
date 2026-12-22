@@ -1,0 +1,18 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 8fc33c51f252636e5f4cd4167f5174f526ff78a2
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O2
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/8fc33c51f252636e5f4cd4167f5174f526ff78a2/build-O2/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/8fc33c51f252636e5f4cd4167f5174f526ff78a2/src/nscad/include -I/tmp/nscad-evidence/8fc33c51f252636e5f4cd4167f5174f526ff78a2/build-O2/include -I/tmp/nscad-evidence/8fc33c51f252636e5f4cd4167f5174f526ff78a2/src/nscad/src -O2 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver gaco_b1_extra.cpp sha256=75d71ae4ccbd9432513ef14be1f842fb2a96915a563cc3d9981e95d76311eb6c
+run: probe-gaco_b1_extra-O2
+status: EXIT 0
+--- stdout ---
+CELL F04.p2.C5 dmax_hit=1 dmax_out_enter_x=0 dmax_out_exit_x=0.99999999999999989 dmax_out_enter_y=0 dmax_out_exit_y=0
+EXTRA p1_dmax_hit=1 enter_x=nan exit_x=nan enter_y=0 exit_y=0 finite_enter=0 finite_exit=0
+EXTRA p2_y_posz_hit=1 p2_y_negz_hit=1 p2_y_posz_exit_y=0.41666666666666696 p2_y_negz_exit_y=0.41666666666666696
+EXTRA box_dmax_hit=1 enter_x=-1 exit_x=1
+--- stderr ---
+--- end ---

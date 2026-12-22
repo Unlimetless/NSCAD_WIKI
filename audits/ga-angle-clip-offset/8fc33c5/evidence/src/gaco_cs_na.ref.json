@@ -1,0 +1,18 @@
+{
+  "cases": [
+    {
+      "op": "normalize_angle",
+      "id": "CS_n1e7",
+      "x": 10000000,
+      "measured": {"mod_2pi": "2.7075436367120531", "mod_double_2pi": "2.7075436367120531"},
+      "tol": {"angle": "1e-15", "ulp": 1}
+    },
+    {
+      "op": "normalize_angle",
+      "id": "CS_n0",
+      "x": 0.0,
+      "measured": {"mod_2pi": "0", "mod_double_2pi": "0"},
+      "tol": {"angle": "0", "ulp": 0}
+    }
+  ]
+}

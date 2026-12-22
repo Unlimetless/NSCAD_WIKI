@@ -1,0 +1,42 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 8fc33c51f252636e5f4cd4167f5174f526ff78a2
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O0
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/8fc33c51f252636e5f4cd4167f5174f526ff78a2/build-O0/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/8fc33c51f252636e5f4cd4167f5174f526ff78a2/src/nscad/include -I/tmp/nscad-evidence/8fc33c51f252636e5f4cd4167f5174f526ff78a2/build-O0/include -I/tmp/nscad-evidence/8fc33c51f252636e5f4cd4167f5174f526ff78a2/src/nscad/src -O0 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver gaco_ci_drv.cpp sha256=44ee424f8c19fb5218b2f0c564e8b9614ef8166bcfc1f743393db26b5a7e35e2
+run: probe-gaco_ci-O0
+status: EXIT 0
+--- stdout ---
+direct_normalize large=2.7075436367120531 zero=0 one=1 atan_east=0
+bulge_ring_signed_area ccw=100 cw=-100
+normalize_ccw n=4 first_x=10 first_y=0 area=100
+split_repeated_vertices ccw_loops=1 degen_loops=0 ccw_area=100
+chain_loops closed=1 loops=1 area=100
+polygon_boolean union_err=0 union_n=1 union_area=175 union_first_x=0 inter_err=0 inter_n=1 inter_area=25
+is_angle_on_arc small=1 large=1 large_as_norm=1 out=0
+bulge_arc ok=1 start=0 sweep=3.1415926535897931
+bulge_to_arc ok=1 start=0 end=3.1415926535897931
+arc_angles_error small=1 small_err=0 large=1 large_err=0 nan=0 nan_err=1
+add_arc small=1 large=1
+bounds small_minx=5.4030230586813977 small_maxx=10 small_miny=0 small_maxy=8.4147098480789655 large_minx=-10 large_maxx=-8.4407904739490682 large_miny=-5.3621876295865167 large_maxy=4.2054779319078248 true_minx=-10 true_maxx=-8.4407904718587954 true_miny=-5.3621876328768803 true_maxy=4.2054779283711303
+grip_points small_n=4 large_n=4 small_mid_x=8.7758256189037276 small_mid_y=4.7942553860420301 large_mid_x=-9.9782602209193865 large_mid_y=-0.65903183809114207 true_mid_x=-9.9782602206624844 true_mid_y=-0.65903184198083831
+snap small=1 small_x=8.7758256189037276 small_y=4.7942553860420301 large=0 large_x=0 large_y=0
+snap_tangent small=0 small_x=0 small_y=0 large=0 large_x=0 large_y=0
+fillet_lines ok=1 start=-1.5707963267948966 end=4.4408920985006262e-16 radius=1
+trim_entity ok=1 err=0
+trim_arc ok=0 err=51 start=0 end=1.5
+trim_large_arc added=1 ok=1 err=0
+stretch_grip res=0 end=1.5707963267948966
+compute_hatch_fill z_err=0 z_n=9 z_p1x=17.960512242138307 z_p1y=0 L_err=0 L_n=8 L_p1x=8.4354483357171421 L_p1y=20.000000000000004 N_err=0 N_n=8 N_p1x=8.4354483143808849 N_p1y=20
+transform_selection added=1 moved=1 angle=2.7075436367120531 direct_norm=2.7075436367120531
+transform_selection_arc added=1 moved=1 start=2.7075436367120531 end=3.7075436367120531
+transform_entity block=1 insert=1 n=1 start=2.7075436367120531 end=3.7075436367120531
+CELL F03.rad.C5 via=is_angle_on_arc in=10000000 norm=2.7075436367120531 on_arc=1 on_norm=1
+CELL F03.C9 via=bounds large_span_from=10000000 large_maxx=-8.4407904739490682 true_maxx=-8.4407904718587954 large_maxy=4.2054779319078248 true_maxy=4.2054779283711303
+CELL F01.C8 via=bulge_ring_signed_area fwd=100 rev=-100
+CELL F01.C9 via=polygon_boolean union_area=175 inter_area=25
+--- stderr ---
+--- end ---

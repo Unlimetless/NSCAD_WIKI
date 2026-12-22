@@ -1,0 +1,16 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 8fc33c51f252636e5f4cd4167f5174f526ff78a2
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O2
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/8fc33c51f252636e5f4cd4167f5174f526ff78a2/build-O2/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/8fc33c51f252636e5f4cd4167f5174f526ff78a2/src/nscad/include -I/tmp/nscad-evidence/8fc33c51f252636e5f4cd4167f5174f526ff78a2/build-O2/include -I/tmp/nscad-evidence/8fc33c51f252636e5f4cd4167f5174f526ff78a2/src/nscad/src -O2 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver gaco_ci8_drv.cpp sha256=7c0e775426d8e99cfe56214e27e890dac8ee13498ba8d900f313fbbf4f342aa4
+run: probe-gaco_ci8-O2
+status: EXIT 0
+--- stdout ---
+nearest_mixed L=1 L_x=27921403.314043202 L_y=-96022889.130532503 T=1 T_x=27921403.314043202 T_y=-96022889.130532503 d_x=0 d_y=0
+CELL F03.C12 via=snap nearest_L=1 nearest_T=1 d_x=0
+--- stderr ---
+--- end ---

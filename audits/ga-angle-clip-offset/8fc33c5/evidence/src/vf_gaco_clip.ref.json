@@ -1,0 +1,88 @@
+{
+  "cases": [
+    {
+      "op": "segment_intersection",
+      "id": "finite_left_edge",
+      "p1": [
+        -1,
+        5
+      ],
+      "p2": [
+        11,
+        5
+      ],
+      "p3": [
+        0,
+        0
+      ],
+      "p4": [
+        0,
+        10
+      ],
+      "measured": {
+        "x": "0",
+        "y": "5"
+      },
+      "measured_from": "evidence/vf_gaco_core-O0.txt:14",
+      "tol": {
+        "length": "1e-9"
+      }
+    },
+    {
+      "op": "segment_intersection",
+      "id": "dmax_left_edge",
+      "p1": [
+        -1.7976931348623157e+308,
+        0
+      ],
+      "p2": [
+        1.7976931348623157e+308,
+        0
+      ],
+      "p3": [
+        -1,
+        -1
+      ],
+      "p4": [
+        -1,
+        1
+      ],
+      "measured": {
+        "x": "nan",
+        "y": "0"
+      },
+      "measured_from": "evidence/vf_gaco_core-O0.txt:27",
+      "tol": {
+        "length": "1e-9"
+      }
+    },
+    {
+      "op": "segment_intersection",
+      "id": "dmax_right_edge",
+      "p1": [
+        -1.7976931348623157e+308,
+        0
+      ],
+      "p2": [
+        1.7976931348623157e+308,
+        0
+      ],
+      "p3": [
+        1,
+        -1
+      ],
+      "p4": [
+        1,
+        1
+      ],
+      "measured": {
+        "x": "nan",
+        "y": "0"
+      },
+      "measured_from": "evidence/vf_gaco_core-O0.txt:27",
+      "tol": {
+        "length": "1e-9"
+      }
+    }
+  ]
+}

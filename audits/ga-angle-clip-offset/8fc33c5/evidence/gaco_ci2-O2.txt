@@ -1,0 +1,25 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 8fc33c51f252636e5f4cd4167f5174f526ff78a2
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O2
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/8fc33c51f252636e5f4cd4167f5174f526ff78a2/build-O2/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/8fc33c51f252636e5f4cd4167f5174f526ff78a2/src/nscad/include -I/tmp/nscad-evidence/8fc33c51f252636e5f4cd4167f5174f526ff78a2/build-O2/include -I/tmp/nscad-evidence/8fc33c51f252636e5f4cd4167f5174f526ff78a2/src/nscad/src -O2 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver gaco_ci2_drv.cpp sha256=8fdc341da4015faee26995cf2969238ca8291482358aafd14705649fad2dc5b7
+run: probe-gaco_ci2-O2
+status: EXIT 0
+--- stdout ---
+angles kern_s=2.7075436367120531 kern_e=3.7075436367120531 true_s=2.707543636322236 true_e=3.707543636322236 kern_span=1 true_span=1
+bounds_r1e7 L_minx=-10000000 L_maxx=-8440790.4739490673 L_miny=-5362187.6295865169 L_maxy=4205477.9319078252 T_minx=-10000000 T_maxx=-8440790.4739490673 T_miny=-5362187.6295865169 T_maxy=4205477.9319078252 K_minx=-10000000 K_maxx=-8440790.4718587957 K_miny=-5362187.6328768805 K_maxy=4205477.9283711305
+grip_r1e7 L_sx=-9072703.8618173953 L_sy=4205477.9319078252 L_mx=-9978260.2209193874 L_my=-659031.83809114213 T_sx=-9072703.8618173953 T_sy=4205477.9319078252 T_mx=-9978260.2209193874 T_my=-659031.83809114213 d_mx=0 d_my=0
+snap_r1e7 L=1 L_x=-9978260.2209193874 L_y=-659031.83809114213 T=1 T_x=-9978260.2209193874 T_y=-659031.83809114213 d_x=0 d_y=0
+is_angle_on_arc_bound mid_large=1 end_large=1 past_large=0 before_large=0 mid_true=1
+hatch_r L_err=0 L_n=10000 T_err=0 T_n=10000 K_err=0 K_n=10000 L_p1x=-999992.41696372267 L_p1y=1000000.0000000002 L_p2x=-1000000 L_p2y=999997.22037615126 T_p1x=-999992.41678015166 T_p1y=1000000.0000000001 T_p2x=-1000000.0000000001 T_p2y=999997.22030886076 K_p1x=-999992.41610652476 K_p1y=1000000
+trim_large added=1 ok=1 err=0 start=10000000 end=10000000.434049018
+trim_true added=1 ok=1 err=0 start=2.707543636322236 end=3.1415926535897931
+xform_hatch added=1 moved=1 stored=2.7075436367120531
+env L_maxx=-84407904.739490673 T_maxx=-84407904.739490673 L_maxy=42054779.319078252 T_maxy=42054779.319078252 d_maxx=0 d_maxy=0 d_mx=0 d_my=0
+CELL F03.rad.C4 via=grip_points r=1e7 d_mx=0 d_my=0
+--- stderr ---
+--- end ---

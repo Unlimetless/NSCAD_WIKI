@@ -1,0 +1,16 @@
+# NSCAD reference evidence (AGENTS.md Section 9, EV:REFERENCE)
+tool: scripts/ref_oracle.py
+arithmetic: exact rationals; sqrt and pi to >= 256 bits; mpmath not used
+input: spec gaco_om_f01.ref.json sha256=0d1d568c8e1c992b88bd26f3a8e7cc4755b7d249c6fb66002e242c0596c3cef8
+tolerances: length in kernel coordinate units, area in units^2, angle in rad, ratio unitless
+run: reference
+case 1 id=F01_rect op=signed_area input: points=[[0.0, 0.0], [2.0, 0.0], [2.0, 5.0], [0.0, 5.0]]
+case 1 area [area]: ref 10.0 ~ 1.000000000000000000000000000000000000000e+1 (exact) | measured 10 | abs 0 | rel 0 | ulp 0 | tol area<=0, ulp<=0 -> WITHIN
+case 2 id=F01_cw op=signed_area input: points=[[0.0, 0.0], [0.0, 5.0], [2.0, 5.0], [2.0, 0.0]]
+case 2 area [area]: ref -10.0 ~ -1.000000000000000000000000000000000000000e+1 (exact) | measured -10 | abs 0 | rel 0 | ulp 0 | tol area<=0, ulp<=0 -> WITHIN
+case 3 id=F01_tri op=signed_area input: points=[[1.0, 1.0], [5.0, 1.0], [1.0, 4.0]]
+case 3 area [area]: ref 6.0 ~ 6.000000000000000000000000000000000000000e+0 (exact) | measured 6 | abs 0 | rel 0 | ulp 0 | tol area<=0, ulp<=0 -> WITHIN
+case 4 id=F01_env op=signed_area input: points=[[0.0, 0.0], [100000000.0, 0.0], [100000000.0, 100000000.0], [0.0, 100000000.0]]
+case 4 area [area]: ref 1e+16 ~ 1.000000000000000000000000000000000000000e+16 (exact) | measured 10000000000000000 | abs 0 | rel 0 | ulp 0 | tol area<=0, ulp<=0 -> WITHIN
+result: 4 case(s); 4 WITHIN, 0 OUTSIDE, 0 MATCH, 0 MISMATCH
+--- end ---

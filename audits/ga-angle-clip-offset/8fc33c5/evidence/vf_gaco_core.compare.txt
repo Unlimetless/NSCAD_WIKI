@@ -1,0 +1,2 @@
+compare: vf_gaco_core-O0.txt vs vf_gaco_core-O2.txt (header excluded)
+result: IDENTICAL

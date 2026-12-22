@@ -1,0 +1,16 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 8fc33c51f252636e5f4cd4167f5174f526ff78a2
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O2
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/8fc33c51f252636e5f4cd4167f5174f526ff78a2/build-O2/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/8fc33c51f252636e5f4cd4167f5174f526ff78a2/src/nscad/include -I/tmp/nscad-evidence/8fc33c51f252636e5f4cd4167f5174f526ff78a2/build-O2/include -I/tmp/nscad-evidence/8fc33c51f252636e5f4cd4167f5174f526ff78a2/src/nscad/src -O2 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver vf_gaco_sweep.cpp sha256=0ed8325f22067aacb160c6b634263349bf9751edac406ff8d34c0d7c368ed74d
+run: probe-vf_gaco_sweep-O2
+status: EXIT 0
+--- stdout ---
+S1 ok_id=1 ok_err=0 nan_id=0 nan_err=1 inf_id=0 inf_err=1 arc_empty=0 arc_min_x=0 arc_max_x=10
+S2 ellipse=1 to_six=0 major_after_six=100000000 to_nan=1 to_dmax=1 to_env=0 major_after_env=100000000
+--- stderr ---
+--- end ---

@@ -1,0 +1,20 @@
+# NSCAD reference evidence (AGENTS.md Section 9, EV:REFERENCE)
+tool: scripts/ref_oracle.py
+arithmetic: exact rationals; sqrt and pi to >= 256 bits; mpmath not used
+input: spec gaco_cs_clip.ref.json sha256=be81901d2de7e8d10df9e752e475eea74c24ff3e0ff5f68246ffe2675ad8d70d
+tolerances: length in kernel coordinate units, area in units^2, angle in rad, ratio unitless
+run: reference
+case 1 id=CS_left op=segment_intersection input: p1=[-1.7976931348623157e+308, 0.0] p2=[1.7976931348623157e+308, 0.0] p3=[-1.0, -1.0] p4=[-1.0, 1.0]
+case 1 class ref intersect
+case 1 x [length]: ref -1.0 ~ -1.000000000000000000000000000000000000000e+0 (exact) | measured nan -> OUTSIDE (non-finite measured value)
+case 1 y [length]: ref 0.0 ~ 0 (exact) | measured 0 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-12, ulp<=2 -> WITHIN
+case 1 t [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 1 u [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 2 id=CS_right op=segment_intersection input: p1=[-1.7976931348623157e+308, 0.0] p2=[1.7976931348623157e+308, 0.0] p3=[1.0, -1.0] p4=[1.0, 1.0]
+case 2 class ref intersect
+case 2 x [length]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (exact) | measured nan -> OUTSIDE (non-finite measured value)
+case 2 y [length]: ref 0.0 ~ 0 (exact) | measured 0 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-12, ulp<=2 -> WITHIN
+case 2 t [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 2 u [ratio]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+result: 2 case(s); 2 WITHIN, 2 OUTSIDE, 0 MATCH, 0 MISMATCH
+--- end ---

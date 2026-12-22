@@ -1,0 +1,20 @@
+{
+  "pass": "probe-matrix",
+  "wave": 1,
+  "unit": "ga-angle-clip-offset",
+  "batched": true,
+  "skip_if_empty": false,
+  "empty": false,
+  "inputs": [
+    [
+      "F01",
+      "F02",
+      "F03",
+      "F04"
+    ],
+    [
+      "F05",
+      "F06"
+    ]
+  ]
+}

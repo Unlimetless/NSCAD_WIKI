@@ -1,0 +1,29 @@
+# NSCAD reference evidence (AGENTS.md Section 9, EV:REFERENCE)
+tool: scripts/ref_oracle.py
+arithmetic: exact rationals; sqrt and pi to >= 256 bits; mpmath not used
+input: spec gaco_om_f03.ref.json sha256=1c5b528cab7edf03bf5f823b4d4cb91225662d43cda1b31ff5d83c10ba855be6
+tolerances: length in kernel coordinate units, area in units^2, angle in rad, ratio unitless
+run: reference
+case 1 id=F03_zero op=normalize_angle input: x=0.0
+case 1 mod_2pi [angle]: ref 0.0 ~ 0 (exact) | measured 0 | abs 0 | rel 0 | ulp 0 | tol angle<=0, ulp<=0 -> WITHIN
+case 1 mod_double_2pi [angle]: ref 0.0 ~ 0 (exact) | measured 0 | abs 0 | rel 0 | ulp 0 | tol angle<=0, ulp<=0 -> WITHIN
+case 2 id=F03_pi op=normalize_angle input: x=3.141592653589793
+case 2 mod_2pi [angle]: ref 3.141592653589793 ~ 3.141592653589793115997963468544185161591e+0 (256-bit) | measured 3.1415926535897931 | abs 0 | rel 0 | ulp 0 | tol angle<=1.00000e-15, ulp<=1 -> WITHIN
+case 2 mod_double_2pi [angle]: ref 3.141592653589793 ~ 3.141592653589793115997963468544185161591e+0 (exact) | measured 3.1415926535897931 | abs 0 | rel 0 | ulp 0 | tol angle<=1.00000e-15, ulp<=1 -> WITHIN
+case 3 id=F03_neg_half op=normalize_angle input: x=-1.5707963267948966
+case 3 mod_2pi [angle]: ref 4.71238898038469 ~ 4.712388980384689918926305032286913187599e+0 (256-bit) | measured 4.7123889803846897 | abs 2.44929e-16 | rel 5.19756e-17 | ulp 0 | tol angle<=1.00000e-15, ulp<=1 -> WITHIN
+case 3 mod_double_2pi [angle]: ref 4.71238898038469 ~ 4.712388980384689673996945202816277742386e+0 (exact) | measured 4.7123889803846897 | abs 0 | rel 0 | ulp 0 | tol angle<=1.00000e-15, ulp<=1 -> WITHIN
+case 4 id=F03_three_pi op=normalize_angle input: x=9.42477796076938
+case 4 mod_2pi [angle]: ref 3.1415926535897927 ~ 3.141592653589792871068603639073549716377e+0 (256-bit) | measured 3.1415926535897931 | abs 2.44929e-16 | rel 7.79634e-17 | ulp 1 | tol angle<=1.00000e-15, ulp<=2 -> WITHIN
+case 4 mod_double_2pi [angle]: ref 3.141592653589793 ~ 3.141592653589793115997963468544185161591e+0 (exact) | measured 3.1415926535897931 | abs 0 | rel 0 | ulp 0 | tol angle<=1.00000e-15, ulp<=2 -> WITHIN
+case 5 id=F03_two_pi op=normalize_angle input: x=6.283185307179586
+case 5 mod_2pi [angle]: ref 6.283185307179586 ~ 6.283185307179586231995926937088370323181e+0 (256-bit) | measured 0 | abs 6.28319e+0 | rel 1.00000e+0 | ulp 4618760256179416344 | tol angle<=1.00000e-15, ulp<=1 -> OUTSIDE
+case 5 mod_double_2pi [angle]: ref 0.0 ~ 0 (exact) | measured 0 | abs 0 | rel 0 | ulp 0 | tol angle<=1.00000e-15, ulp<=1 -> WITHIN
+case 6 id=F03_neg_two_pi op=normalize_angle input: x=-6.283185307179586
+case 6 mod_2pi [angle]: ref 2.4492935982947064e-16 ~ 2.449293598294706354452131864550002116419e-16 (256-bit) | measured -0 | abs 2.44929e-16 | rel 1.00000e+0 | ulp 4373459396149402631 | tol angle<=1.00000e-15, ulp<=1 -> OUTSIDE
+case 6 mod_double_2pi [angle]: ref 0.0 ~ 0 (exact) | measured -0 | abs 0 | rel 0 | ulp 0 | tol angle<=1.00000e-15, ulp<=1 -> WITHIN
+case 7 id=F03_large op=normalize_angle input: x=10000000.0
+case 7 mod_2pi [angle]: ref 2.707543636322236 ~ 2.707543636322236036771969780928317758479e+0 (256-bit) | measured 2.7075436367120531 | abs 3.89817e-10 | rel 1.43974e-10 | ulp 877790 | tol angle<=1.00000e-15, ulp<=1 -> OUTSIDE
+case 7 mod_double_2pi [angle]: ref 2.707543636712053 ~ 2.707543636712053114479203941300511360168e+0 (exact) | measured 2.7075436367120531 | abs 0 | rel 0 | ulp 0 | tol angle<=1.00000e-15, ulp<=1 -> WITHIN
+result: 7 case(s); 11 WITHIN, 3 OUTSIDE, 0 MATCH, 0 MISMATCH
+--- end ---

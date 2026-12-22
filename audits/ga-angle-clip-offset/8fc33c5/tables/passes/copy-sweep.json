@@ -1,0 +1,16 @@
+{
+  "pass": "copy-sweep",
+  "wave": 2,
+  "unit": "ga-angle-clip-offset",
+  "batched": false,
+  "skip_if_empty": true,
+  "empty": false,
+  "inputs": [
+    "nscad::kernel::signed_area",
+    "nscad::kernel::angle",
+    "nscad::kernel::normalize_angle",
+    "nscad::kernel::clip_line_to_box",
+    "nscad::kernel::extend_segment",
+    "nscad::kernel::offset_polygon_variable"
+  ]
+}

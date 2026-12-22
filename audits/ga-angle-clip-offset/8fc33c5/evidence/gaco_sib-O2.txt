@@ -1,0 +1,21 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 8fc33c51f252636e5f4cd4167f5174f526ff78a2
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O2
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/8fc33c51f252636e5f4cd4167f5174f526ff78a2/build-O2/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/8fc33c51f252636e5f4cd4167f5174f526ff78a2/src/nscad/include -I/tmp/nscad-evidence/8fc33c51f252636e5f4cd4167f5174f526ff78a2/build-O2/include -I/tmp/nscad-evidence/8fc33c51f252636e5f4cd4167f5174f526ff78a2/src/nscad/src -O2 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver gaco_sib_drv.cpp sha256=0df0e1b375ec76fd4d4b5c5b4b3cb3884fc51d1d3f6deb4b22fceed309439400
+run: probe-gaco_sib-O2
+status: EXIT 0
+--- stdout ---
+F01 tri_g=6 tri_p=6 tri_ring=6 two_g=0 two_p=0 two_ring=6.2831853071795862 nan_g=nan nan_p=0 nan_ring=nan inf_g=nan inf_p=0
+F02 east_a=0 east_n=0 south_a=-1.5707963267948966 south_n=4.7123889803846897 coin=0 nan_a=nan nan_n=nan pinf_a=3.1415926535897931 pinf_n=nan ninf_a=0
+F03 zero=0 neg0=-0 twopi=0 large_n=2.7075436367120531 large_r=2.707543636322236 large_r02=2.707543636322236 nan_n=nan inf_n=nan nan_r=nan inf_r=nan arc_nan=0 arc_ok=1
+F04 ok_hit=1 ok_ex=0 nanbox_hit=1 nanbox_ex=-1 infbox_hit=1 infbox_ex=-1 nanp_hit=0 empty_hit=0 dmax_hit=1 dmax_ex=nan contains_nan=0 intersects_nan=0 contains_inf=0 intersects_inf=0 seg_nan=0 seg_nan_hitx=9 seg_ok=1
+F05 ok0x=-1 ok1x=11 nan0x=nan nan0y=nan zero0x=2 zero0y=3 short0x=0 short1x=4.9999999999999998e-07 above0x=-1 above1x=1.0000015 dmax0x=0 dmax1x=1.7976931348623157e+308 cl_nanx=nan cl_zerox=2 cl_shortx=0 nrm_dmaxx=nan nrm_shortx=0 len_dmax=+inf
+F06 ok_ov=4 ok_oe=4 ok_ov0x=1 ok_oe0x=1 nanin_ov=0 nanin_oe=0 ex_ov=4 ex_oe=4 nanv_ov=0 nanv_oe=0 two_ov=0 two_oe=0 far_ov=0 far_oe=0 bow_ov=0 bow_oe=0
+F06b far_ov0x=na far_ov0y=na bow_ov0x=na bow_ov0y=na bow_n=0
+--- stderr ---
+--- end ---

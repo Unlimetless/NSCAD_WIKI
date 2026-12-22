@@ -1,0 +1,13 @@
+# Wave 1 finding patterns for ga-angle-clip-offset copy-sweep
+# F03 / LES-MATH-001 / LES-MATH-009: reduce by libm fmod
+std::fmod\s*\(
+# F04: clip against a Bounds2D that only tests is_empty
+box\.is_empty\(\)
+# F04: Liang-Barsky reconstruction that can emit a non-finite hit
+clip_edge
+t0 \* dx
+# F05 / LES-GEOMETRY-008: is_zero on a computed length with no isfinite gate
+policy::is_zero\(len\)
+# F06: per-edge span checked only as shorter than the vertex count
+edge_insets\.size\(\)
+distances\.size\(\)

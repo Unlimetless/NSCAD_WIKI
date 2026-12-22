@@ -1,0 +1,17 @@
+# NSCAD reference evidence (AGENTS.md Section 9, EV:REFERENCE)
+tool: scripts/ref_oracle.py
+arithmetic: exact rationals; sqrt and pi to >= 256 bits; mpmath not used
+input: spec gaco_les_na.ref.json sha256=668abae948afc4bbf1ebe6c2cb91ef0dee160e43d50a4796a6fbadf59bda15da
+tolerances: length in kernel coordinate units, area in units^2, angle in rad, ratio unitless
+run: reference
+case 1 id=LES_n1e7 op=normalize_angle input: x=10000000.0
+case 1 mod_2pi [angle]: ref 2.707543636322236 ~ 2.707543636322236036771969780928317758479e+0 (256-bit) | measured 2.7075436367120531 | abs 3.89817e-10 | rel 1.43974e-10 | ulp 877790 | tol angle<=1.00000e-15, ulp<=1 -> OUTSIDE
+case 1 mod_double_2pi [angle]: ref 2.707543636712053 ~ 2.707543636712053114479203941300511360168e+0 (exact) | measured 2.7075436367120531 | abs 0 | rel 0 | ulp 0 | tol angle<=1.00000e-15, ulp<=1 -> WITHIN
+case 2 id=LES_ntwopi op=normalize_angle input: x=6.283185307179586
+case 2 mod_2pi [angle]: ref 6.283185307179586 ~ 6.283185307179586231995926937088370323181e+0 (256-bit) | measured 0 | abs 6.28319e+0 | rel 1.00000e+0 | ulp 4618760256179416344 | tol angle<=1.00000e-15, ulp<=1 -> OUTSIDE
+case 2 mod_double_2pi [angle]: ref 0.0 ~ 0 (exact) | measured 0 | abs 0 | rel 0 | ulp 0 | tol angle<=1.00000e-15, ulp<=1 -> WITHIN
+case 3 id=LES_n0 op=normalize_angle input: x=0.0
+case 3 mod_2pi [angle]: ref 0.0 ~ 0 (exact) | measured 0 | abs 0 | rel 0 | ulp 0 | tol angle<=0, ulp<=0 -> WITHIN
+case 3 mod_double_2pi [angle]: ref 0.0 ~ 0 (exact) | measured 0 | abs 0 | rel 0 | ulp 0 | tol angle<=0, ulp<=0 -> WITHIN
+result: 3 case(s); 4 WITHIN, 2 OUTSIDE, 0 MATCH, 0 MISMATCH
+--- end ---

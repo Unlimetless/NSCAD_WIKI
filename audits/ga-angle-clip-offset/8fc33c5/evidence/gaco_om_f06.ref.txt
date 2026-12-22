@@ -1,0 +1,35 @@
+# NSCAD reference evidence (AGENTS.md Section 9, EV:REFERENCE)
+tool: scripts/ref_oracle.py
+arithmetic: exact rationals; sqrt and pi to >= 256 bits; mpmath not used
+input: spec gaco_om_f06.ref.json sha256=bcc71964ff4bbdba46e59788145c0590fcc1671cfd03b6565fb8aef56f669765
+tolerances: length in kernel coordinate units, area in units^2, angle in rad, ratio unitless
+run: reference
+case 1 id=F06_in op=offset_edges_miter input: points=[[0.0, 0.0], [4.0, 0.0], [4.0, 2.0], [0.0, 2.0]] distances=[0.5, 0.5, 0.5, 0.5]
+case 1 v0_x [length]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (256-bit) | measured 0.5 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=0 -> WITHIN
+case 1 v0_y [length]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (256-bit) | measured 0.5 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=0 -> WITHIN
+case 1 v1_x [length]: ref 3.5 ~ 3.500000000000000000000000000000000000000e+0 (256-bit) | measured 3.5 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=0 -> WITHIN
+case 1 v1_y [length]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (256-bit) | measured 0.5 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=0 -> WITHIN
+case 1 v2_x [length]: ref 3.5 ~ 3.500000000000000000000000000000000000000e+0 (256-bit) | measured 3.5 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=0 -> WITHIN
+case 1 v2_y [length]: ref 1.5 ~ 1.500000000000000000000000000000000000000e+0 (256-bit) | measured 1.5 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=0 -> WITHIN
+case 1 v3_x [length]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (256-bit) | measured 0.5 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=0 -> WITHIN
+case 1 v3_y [length]: ref 1.5 ~ 1.500000000000000000000000000000000000000e+0 (256-bit) | measured 1.5 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=0 -> WITHIN
+case 2 id=F06_out op=offset_edges_miter input: points=[[0.0, 0.0], [4.0, 0.0], [4.0, 2.0], [0.0, 2.0]] distances=[-0.5, -0.5, -0.5, -0.5]
+case 2 v0_x [length]: ref -0.5 ~ -5.000000000000000000000000000000000000000e-1 (256-bit) | measured -0.5 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=0 -> WITHIN
+case 2 v0_y [length]: ref -0.5 ~ -5.000000000000000000000000000000000000000e-1 (256-bit) | measured -0.5 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=0 -> WITHIN
+case 2 v1_x [length]: ref 4.5 ~ 4.500000000000000000000000000000000000000e+0 (256-bit) | measured 4.5 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=0 -> WITHIN
+case 2 v1_y [length]: ref -0.5 ~ -5.000000000000000000000000000000000000000e-1 (256-bit) | measured -0.5 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=0 -> WITHIN
+case 2 v2_x [length]: ref 4.5 ~ 4.500000000000000000000000000000000000000e+0 (256-bit) | measured 4.5 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=0 -> WITHIN
+case 2 v2_y [length]: ref 2.5 ~ 2.500000000000000000000000000000000000000e+0 (256-bit) | measured 2.5 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=0 -> WITHIN
+case 2 v3_x [length]: ref -0.5 ~ -5.000000000000000000000000000000000000000e-1 (256-bit) | measured -0.5 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=0 -> WITHIN
+case 2 v3_y [length]: ref 2.5 ~ 2.500000000000000000000000000000000000000e+0 (256-bit) | measured 2.5 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=0 -> WITHIN
+case 3 id=F06_var op=offset_edges_miter input: points=[[0.0, 0.0], [4.0, 0.0], [4.0, 2.0], [0.0, 2.0]] distances=[0.25, 0.5, 0.75, 0.4]
+case 3 v0_x [length]: ref 0.4 ~ 4.000000000000000222044604925031308084726e-1 (256-bit) | measured 0.40000000000000002 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-15, ulp<=2 -> WITHIN
+case 3 v0_y [length]: ref 0.25 ~ 2.500000000000000000000000000000000000000e-1 (256-bit) | measured 0.25 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-15, ulp<=2 -> WITHIN
+case 3 v1_x [length]: ref 3.5 ~ 3.500000000000000000000000000000000000000e+0 (256-bit) | measured 3.5 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-15, ulp<=2 -> WITHIN
+case 3 v1_y [length]: ref 0.25 ~ 2.500000000000000000000000000000000000000e-1 (256-bit) | measured 0.25 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-15, ulp<=2 -> WITHIN
+case 3 v2_x [length]: ref 3.5 ~ 3.500000000000000000000000000000000000000e+0 (256-bit) | measured 3.5 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-15, ulp<=2 -> WITHIN
+case 3 v2_y [length]: ref 1.25 ~ 1.250000000000000000000000000000000000000e+0 (256-bit) | measured 1.25 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-15, ulp<=2 -> WITHIN
+case 3 v3_x [length]: ref 0.4 ~ 4.000000000000000222044604925031308084726e-1 (256-bit) | measured 0.39999999999999991 | abs 1.11022e-16 | rel 2.77556e-16 | ulp 2 | tol length<=1.00000e-15, ulp<=2 -> WITHIN
+case 3 v3_y [length]: ref 1.25 ~ 1.250000000000000000000000000000000000000e+0 (256-bit) | measured 1.25 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-15, ulp<=2 -> WITHIN
+result: 3 case(s); 24 WITHIN, 0 OUTSIDE, 0 MATCH, 0 MISMATCH
+--- end ---

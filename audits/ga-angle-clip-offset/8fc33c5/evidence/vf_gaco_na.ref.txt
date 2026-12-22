@@ -1,0 +1,24 @@
+# NSCAD reference evidence (AGENTS.md Section 9, EV:REFERENCE)
+tool: scripts/ref_oracle.py
+arithmetic: exact rationals; sqrt and pi to >= 256 bits; mpmath not used
+input: spec vf_gaco_na.ref.json sha256=d2f3951f381a82a599e4e858e52aa9bd4197bb5f83e5f55d823678338881fb74
+tolerances: length in kernel coordinate units, area in units^2, angle in rad, ratio unitless
+run: reference
+case 1 id=large_1e7 op=normalize_angle input: x=10000000.0
+case 1 measured_from: evidence/vf_gaco_core-O0.txt:13 (every measured value found in that line)
+case 1 mod_2pi [angle]: ref 2.707543636322236 ~ 2.707543636322236036771969780928317758479e+0 (256-bit) | measured 2.7075436367120531 | abs 3.89817e-10 | rel 1.43974e-10 | ulp 877790 | tol angle<=1.00000e-12 -> OUTSIDE
+case 1 mod_double_2pi [angle]: ref 2.707543636712053 ~ 2.707543636712053114479203941300511360168e+0 (exact) | measured 2.7075436367120531 | abs 0 | rel 0 | ulp 0 | tol angle<=1.00000e-12 -> WITHIN
+case 2 id=two_pi op=normalize_angle input: x=6.283185307179586
+case 2 measured_from: evidence/vf_gaco_core-O0.txt:13 (every measured value found in that line)
+case 2 mod_2pi [angle]: ref 6.283185307179586 ~ 6.283185307179586231995926937088370323181e+0 (256-bit) | measured 0 | abs 6.28319e+0 | rel 1.00000e+0 | ulp 4618760256179416344 | tol angle<=1.00000e-12 -> OUTSIDE
+case 2 mod_double_2pi [angle]: ref 0.0 ~ 0 (exact) | measured 0 | abs 0 | rel 0 | ulp 0 | tol angle<=1.00000e-12 -> WITHIN
+case 3 id=neg_two_pi op=normalize_angle input: x=-6.283185307179586
+case 3 measured_from: evidence/vf_gaco_core-O0.txt:13 (every measured value found in that line)
+case 3 mod_2pi [angle]: ref 2.4492935982947064e-16 ~ 2.449293598294706354452131864550002116419e-16 (256-bit) | measured -0 | abs 2.44929e-16 | rel 1.00000e+0 | ulp 4373459396149402631 | tol angle<=1.00000e-12 -> WITHIN
+case 3 mod_double_2pi [angle]: ref 0.0 ~ 0 (exact) | measured -0 | abs 0 | rel 0 | ulp 0 | tol angle<=1.00000e-12 -> WITHIN
+case 4 id=zero op=normalize_angle input: x=0.0
+case 4 measured_from: evidence/vf_gaco_core-O0.txt:13 (every measured value found in that line)
+case 4 mod_2pi [angle]: ref 0.0 ~ 0 (exact) | measured 0 | abs 0 | rel 0 | ulp 0 | tol angle<=1.00000e-12 -> WITHIN
+case 4 mod_double_2pi [angle]: ref 0.0 ~ 0 (exact) | measured 0 | abs 0 | rel 0 | ulp 0 | tol angle<=1.00000e-12 -> WITHIN
+result: 4 case(s); 6 WITHIN, 2 OUTSIDE, 0 MATCH, 0 MISMATCH
+--- end ---

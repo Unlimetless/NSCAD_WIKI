@@ -1,0 +1,128 @@
+cell_id	function	location	param	class	status	rule
+F01.pts.C1	nscad::kernel::signed_area	nscad/src/geometry/Geometry.cpp:239	pts: std::span<const Point2D>	1	ACTIVE	C1: floating leaves (container)
+F01.pts.C2	nscad::kernel::signed_area	nscad/src/geometry/Geometry.cpp:239	pts: std::span<const Point2D>	2	ACTIVE	C2: floating leaves (container)
+F01.pts.C3	nscad::kernel::signed_area	nscad/src/geometry/Geometry.cpp:239	pts: std::span<const Point2D>	3	ACTIVE	C3: non-integral parameter
+F01.pts.C4	nscad::kernel::signed_area	nscad/src/geometry/Geometry.cpp:239	pts: std::span<const Point2D>	4	ACTIVE	C4: signed, floating or other parameter
+F01.pts.C5	nscad::kernel::signed_area	nscad/src/geometry/Geometry.cpp:239	pts: std::span<const Point2D>	5	ACTIVE	C5: non-integral parameter
+F01.pts.C6	nscad::kernel::signed_area	nscad/src/geometry/Geometry.cpp:239	pts: std::span<const Point2D>	6	ACTIVE	C6: container parameter
+F01.pts.C7	nscad::kernel::signed_area	nscad/src/geometry/Geometry.cpp:239	pts: std::span<const Point2D>	7	NA_SCRIPT	C7: not a pointer
+F01.C8	nscad::kernel::signed_area	nscad/src/geometry/Geometry.cpp:239	-	8	ACTIVE	C8: same-type inputs, container or geometry struct
+F01.C9	nscad::kernel::signed_area	nscad/src/geometry/Geometry.cpp:239	-	9	ACTIVE	C9: floating input or struct with floating fields
+F01.C10	nscad::kernel::signed_area	nscad/src/geometry/Geometry.cpp:239	-	10	ACTIVE	C10: same-type inputs, container or geometry struct
+F01.C11	nscad::kernel::signed_area	nscad/src/geometry/Geometry.cpp:239	-	11	ACTIVE	C11: container, pointer+count, container struct or >= 2 numeric inputs
+F01.C12	nscad::kernel::signed_area	nscad/src/geometry/Geometry.cpp:239	-	12	NA_SCRIPT	C12: no output parameter
+F01.C13	nscad::kernel::signed_area	nscad/src/geometry/Geometry.cpp:239	-	13	NA_SCRIPT	C13: no compatible input/output types
+F02.from.C1	nscad::kernel::angle	nscad/src/geometry/Geometry.cpp:256	from: const Point2D &	1	ACTIVE	C1: floating leaves (leaves)
+F02.from.C2	nscad::kernel::angle	nscad/src/geometry/Geometry.cpp:256	from: const Point2D &	2	ACTIVE	C2: floating leaves (leaves)
+F02.from.C3	nscad::kernel::angle	nscad/src/geometry/Geometry.cpp:256	from: const Point2D &	3	ACTIVE	C3: non-integral parameter
+F02.from.C4	nscad::kernel::angle	nscad/src/geometry/Geometry.cpp:256	from: const Point2D &	4	ACTIVE	C4: signed, floating or other parameter
+F02.from.C5	nscad::kernel::angle	nscad/src/geometry/Geometry.cpp:256	from: const Point2D &	5	ACTIVE	C5: non-integral parameter
+F02.from.C6	nscad::kernel::angle	nscad/src/geometry/Geometry.cpp:256	from: const Point2D &	6	NA_SCRIPT	C6: not a container or pointer+count
+F02.from.C7	nscad::kernel::angle	nscad/src/geometry/Geometry.cpp:256	from: const Point2D &	7	NA_SCRIPT	C7: not a pointer
+F02.to.C1	nscad::kernel::angle	nscad/src/geometry/Geometry.cpp:256	to: const Point2D &	1	ACTIVE	C1: floating leaves (leaves)
+F02.to.C2	nscad::kernel::angle	nscad/src/geometry/Geometry.cpp:256	to: const Point2D &	2	ACTIVE	C2: floating leaves (leaves)
+F02.to.C3	nscad::kernel::angle	nscad/src/geometry/Geometry.cpp:256	to: const Point2D &	3	ACTIVE	C3: non-integral parameter
+F02.to.C4	nscad::kernel::angle	nscad/src/geometry/Geometry.cpp:256	to: const Point2D &	4	ACTIVE	C4: signed, floating or other parameter
+F02.to.C5	nscad::kernel::angle	nscad/src/geometry/Geometry.cpp:256	to: const Point2D &	5	ACTIVE	C5: non-integral parameter
+F02.to.C6	nscad::kernel::angle	nscad/src/geometry/Geometry.cpp:256	to: const Point2D &	6	NA_SCRIPT	C6: not a container or pointer+count
+F02.to.C7	nscad::kernel::angle	nscad/src/geometry/Geometry.cpp:256	to: const Point2D &	7	NA_SCRIPT	C7: not a pointer
+F02.C8	nscad::kernel::angle	nscad/src/geometry/Geometry.cpp:256	-	8	ACTIVE	C8: same-type inputs, container or geometry struct
+F02.C9	nscad::kernel::angle	nscad/src/geometry/Geometry.cpp:256	-	9	ACTIVE	C9: floating input or struct with floating fields
+F02.C10	nscad::kernel::angle	nscad/src/geometry/Geometry.cpp:256	-	10	ACTIVE	C10: same-type inputs, container or geometry struct
+F02.C11	nscad::kernel::angle	nscad/src/geometry/Geometry.cpp:256	-	11	ACTIVE	C11: container, pointer+count, container struct or >= 2 numeric inputs
+F02.C12	nscad::kernel::angle	nscad/src/geometry/Geometry.cpp:256	-	12	NA_SCRIPT	C12: no output parameter
+F02.C13	nscad::kernel::angle	nscad/src/geometry/Geometry.cpp:256	-	13	NA_SCRIPT	C13: no compatible input/output types
+F03.rad.C1	nscad::kernel::normalize_angle	nscad/src/geometry/Geometry.cpp:260	rad: double	1	ACTIVE	C1: floating leaves (scalar)
+F03.rad.C2	nscad::kernel::normalize_angle	nscad/src/geometry/Geometry.cpp:260	rad: double	2	ACTIVE	C2: floating leaves (scalar)
+F03.rad.C3	nscad::kernel::normalize_angle	nscad/src/geometry/Geometry.cpp:260	rad: double	3	ACTIVE	C3: non-integral parameter
+F03.rad.C4	nscad::kernel::normalize_angle	nscad/src/geometry/Geometry.cpp:260	rad: double	4	ACTIVE	C4: signed, floating or other parameter
+F03.rad.C5	nscad::kernel::normalize_angle	nscad/src/geometry/Geometry.cpp:260	rad: double	5	ACTIVE	C5: non-integral parameter
+F03.rad.C6	nscad::kernel::normalize_angle	nscad/src/geometry/Geometry.cpp:260	rad: double	6	NA_SCRIPT	C6: not a container or pointer+count
+F03.rad.C7	nscad::kernel::normalize_angle	nscad/src/geometry/Geometry.cpp:260	rad: double	7	NA_SCRIPT	C7: not a pointer
+F03.C8	nscad::kernel::normalize_angle	nscad/src/geometry/Geometry.cpp:260	-	8	NA_SCRIPT	C8: no same-type input pair, container or geometry struct
+F03.C9	nscad::kernel::normalize_angle	nscad/src/geometry/Geometry.cpp:260	-	9	ACTIVE	C9: floating input or struct with floating fields
+F03.C10	nscad::kernel::normalize_angle	nscad/src/geometry/Geometry.cpp:260	-	10	NA_SCRIPT	C10: no same-type input pair, container or geometry struct
+F03.C11	nscad::kernel::normalize_angle	nscad/src/geometry/Geometry.cpp:260	-	11	NA_SCRIPT	C11: no cross-argument bound possible by type
+F03.C12	nscad::kernel::normalize_angle	nscad/src/geometry/Geometry.cpp:260	-	12	NA_SCRIPT	C12: no output parameter
+F03.C13	nscad::kernel::normalize_angle	nscad/src/geometry/Geometry.cpp:260	-	13	NA_SCRIPT	C13: no compatible input/output types
+F04.p1.C1	nscad::kernel::clip_line_to_box	nscad/src/geometry/Geometry.cpp:269	p1: const Point2D &	1	ACTIVE	C1: floating leaves (leaves)
+F04.p1.C2	nscad::kernel::clip_line_to_box	nscad/src/geometry/Geometry.cpp:269	p1: const Point2D &	2	ACTIVE	C2: floating leaves (leaves)
+F04.p1.C3	nscad::kernel::clip_line_to_box	nscad/src/geometry/Geometry.cpp:269	p1: const Point2D &	3	ACTIVE	C3: non-integral parameter
+F04.p1.C4	nscad::kernel::clip_line_to_box	nscad/src/geometry/Geometry.cpp:269	p1: const Point2D &	4	ACTIVE	C4: signed, floating or other parameter
+F04.p1.C5	nscad::kernel::clip_line_to_box	nscad/src/geometry/Geometry.cpp:269	p1: const Point2D &	5	ACTIVE	C5: non-integral parameter
+F04.p1.C6	nscad::kernel::clip_line_to_box	nscad/src/geometry/Geometry.cpp:269	p1: const Point2D &	6	NA_SCRIPT	C6: not a container or pointer+count
+F04.p1.C7	nscad::kernel::clip_line_to_box	nscad/src/geometry/Geometry.cpp:269	p1: const Point2D &	7	NA_SCRIPT	C7: not a pointer
+F04.p2.C1	nscad::kernel::clip_line_to_box	nscad/src/geometry/Geometry.cpp:269	p2: const Point2D &	1	ACTIVE	C1: floating leaves (leaves)
+F04.p2.C2	nscad::kernel::clip_line_to_box	nscad/src/geometry/Geometry.cpp:269	p2: const Point2D &	2	ACTIVE	C2: floating leaves (leaves)
+F04.p2.C3	nscad::kernel::clip_line_to_box	nscad/src/geometry/Geometry.cpp:269	p2: const Point2D &	3	ACTIVE	C3: non-integral parameter
+F04.p2.C4	nscad::kernel::clip_line_to_box	nscad/src/geometry/Geometry.cpp:269	p2: const Point2D &	4	ACTIVE	C4: signed, floating or other parameter
+F04.p2.C5	nscad::kernel::clip_line_to_box	nscad/src/geometry/Geometry.cpp:269	p2: const Point2D &	5	ACTIVE	C5: non-integral parameter
+F04.p2.C6	nscad::kernel::clip_line_to_box	nscad/src/geometry/Geometry.cpp:269	p2: const Point2D &	6	NA_SCRIPT	C6: not a container or pointer+count
+F04.p2.C7	nscad::kernel::clip_line_to_box	nscad/src/geometry/Geometry.cpp:269	p2: const Point2D &	7	NA_SCRIPT	C7: not a pointer
+F04.box.C1	nscad::kernel::clip_line_to_box	nscad/src/geometry/Geometry.cpp:269	box: const Bounds2D &	1	ACTIVE	C1: floating leaves (leaves)
+F04.box.C2	nscad::kernel::clip_line_to_box	nscad/src/geometry/Geometry.cpp:269	box: const Bounds2D &	2	ACTIVE	C2: floating leaves (leaves)
+F04.box.C3	nscad::kernel::clip_line_to_box	nscad/src/geometry/Geometry.cpp:269	box: const Bounds2D &	3	ACTIVE	C3: non-integral parameter
+F04.box.C4	nscad::kernel::clip_line_to_box	nscad/src/geometry/Geometry.cpp:269	box: const Bounds2D &	4	ACTIVE	C4: signed, floating or other parameter
+F04.box.C5	nscad::kernel::clip_line_to_box	nscad/src/geometry/Geometry.cpp:269	box: const Bounds2D &	5	ACTIVE	C5: non-integral parameter
+F04.box.C6	nscad::kernel::clip_line_to_box	nscad/src/geometry/Geometry.cpp:269	box: const Bounds2D &	6	NA_SCRIPT	C6: not a container or pointer+count
+F04.box.C7	nscad::kernel::clip_line_to_box	nscad/src/geometry/Geometry.cpp:269	box: const Bounds2D &	7	NA_SCRIPT	C7: not a pointer
+F04.C8	nscad::kernel::clip_line_to_box	nscad/src/geometry/Geometry.cpp:269	-	8	ACTIVE	C8: same-type inputs, container or geometry struct
+F04.C9	nscad::kernel::clip_line_to_box	nscad/src/geometry/Geometry.cpp:269	-	9	ACTIVE	C9: floating input or struct with floating fields
+F04.C10	nscad::kernel::clip_line_to_box	nscad/src/geometry/Geometry.cpp:269	-	10	ACTIVE	C10: same-type inputs, container or geometry struct; threshold_straddle:is_zero
+F04.C11	nscad::kernel::clip_line_to_box	nscad/src/geometry/Geometry.cpp:269	-	11	ACTIVE	C11: container, pointer+count, container struct or >= 2 numeric inputs
+F04.C12	nscad::kernel::clip_line_to_box	nscad/src/geometry/Geometry.cpp:269	-	12	NA_SCRIPT	C12: no output parameter
+F04.C13	nscad::kernel::clip_line_to_box	nscad/src/geometry/Geometry.cpp:269	-	13	NA_SCRIPT	C13: no compatible input/output types
+F05.p1.C1	nscad::kernel::extend_segment	nscad/src/geometry/Geometry.cpp:320	p1: const Point2D &	1	ACTIVE	C1: floating leaves (leaves)
+F05.p1.C2	nscad::kernel::extend_segment	nscad/src/geometry/Geometry.cpp:320	p1: const Point2D &	2	ACTIVE	C2: floating leaves (leaves)
+F05.p1.C3	nscad::kernel::extend_segment	nscad/src/geometry/Geometry.cpp:320	p1: const Point2D &	3	ACTIVE	C3: non-integral parameter
+F05.p1.C4	nscad::kernel::extend_segment	nscad/src/geometry/Geometry.cpp:320	p1: const Point2D &	4	ACTIVE	C4: signed, floating or other parameter
+F05.p1.C5	nscad::kernel::extend_segment	nscad/src/geometry/Geometry.cpp:320	p1: const Point2D &	5	ACTIVE	C5: non-integral parameter
+F05.p1.C6	nscad::kernel::extend_segment	nscad/src/geometry/Geometry.cpp:320	p1: const Point2D &	6	NA_SCRIPT	C6: not a container or pointer+count
+F05.p1.C7	nscad::kernel::extend_segment	nscad/src/geometry/Geometry.cpp:320	p1: const Point2D &	7	NA_SCRIPT	C7: not a pointer
+F05.p2.C1	nscad::kernel::extend_segment	nscad/src/geometry/Geometry.cpp:320	p2: const Point2D &	1	ACTIVE	C1: floating leaves (leaves)
+F05.p2.C2	nscad::kernel::extend_segment	nscad/src/geometry/Geometry.cpp:320	p2: const Point2D &	2	ACTIVE	C2: floating leaves (leaves)
+F05.p2.C3	nscad::kernel::extend_segment	nscad/src/geometry/Geometry.cpp:320	p2: const Point2D &	3	ACTIVE	C3: non-integral parameter
+F05.p2.C4	nscad::kernel::extend_segment	nscad/src/geometry/Geometry.cpp:320	p2: const Point2D &	4	ACTIVE	C4: signed, floating or other parameter
+F05.p2.C5	nscad::kernel::extend_segment	nscad/src/geometry/Geometry.cpp:320	p2: const Point2D &	5	ACTIVE	C5: non-integral parameter
+F05.p2.C6	nscad::kernel::extend_segment	nscad/src/geometry/Geometry.cpp:320	p2: const Point2D &	6	NA_SCRIPT	C6: not a container or pointer+count
+F05.p2.C7	nscad::kernel::extend_segment	nscad/src/geometry/Geometry.cpp:320	p2: const Point2D &	7	NA_SCRIPT	C7: not a pointer
+F05.d1.C1	nscad::kernel::extend_segment	nscad/src/geometry/Geometry.cpp:320	d1: double	1	ACTIVE	C1: floating leaves (scalar)
+F05.d1.C2	nscad::kernel::extend_segment	nscad/src/geometry/Geometry.cpp:320	d1: double	2	ACTIVE	C2: floating leaves (scalar)
+F05.d1.C3	nscad::kernel::extend_segment	nscad/src/geometry/Geometry.cpp:320	d1: double	3	ACTIVE	C3: non-integral parameter
+F05.d1.C4	nscad::kernel::extend_segment	nscad/src/geometry/Geometry.cpp:320	d1: double	4	ACTIVE	C4: signed, floating or other parameter
+F05.d1.C5	nscad::kernel::extend_segment	nscad/src/geometry/Geometry.cpp:320	d1: double	5	ACTIVE	C5: non-integral parameter
+F05.d1.C6	nscad::kernel::extend_segment	nscad/src/geometry/Geometry.cpp:320	d1: double	6	NA_SCRIPT	C6: not a container or pointer+count
+F05.d1.C7	nscad::kernel::extend_segment	nscad/src/geometry/Geometry.cpp:320	d1: double	7	NA_SCRIPT	C7: not a pointer
+F05.d2.C1	nscad::kernel::extend_segment	nscad/src/geometry/Geometry.cpp:320	d2: double	1	ACTIVE	C1: floating leaves (scalar)
+F05.d2.C2	nscad::kernel::extend_segment	nscad/src/geometry/Geometry.cpp:320	d2: double	2	ACTIVE	C2: floating leaves (scalar)
+F05.d2.C3	nscad::kernel::extend_segment	nscad/src/geometry/Geometry.cpp:320	d2: double	3	ACTIVE	C3: non-integral parameter
+F05.d2.C4	nscad::kernel::extend_segment	nscad/src/geometry/Geometry.cpp:320	d2: double	4	ACTIVE	C4: signed, floating or other parameter
+F05.d2.C5	nscad::kernel::extend_segment	nscad/src/geometry/Geometry.cpp:320	d2: double	5	ACTIVE	C5: non-integral parameter
+F05.d2.C6	nscad::kernel::extend_segment	nscad/src/geometry/Geometry.cpp:320	d2: double	6	NA_SCRIPT	C6: not a container or pointer+count
+F05.d2.C7	nscad::kernel::extend_segment	nscad/src/geometry/Geometry.cpp:320	d2: double	7	NA_SCRIPT	C7: not a pointer
+F05.C8	nscad::kernel::extend_segment	nscad/src/geometry/Geometry.cpp:320	-	8	ACTIVE	C8: same-type inputs, container or geometry struct
+F05.C9	nscad::kernel::extend_segment	nscad/src/geometry/Geometry.cpp:320	-	9	ACTIVE	C9: floating input or struct with floating fields
+F05.C10	nscad::kernel::extend_segment	nscad/src/geometry/Geometry.cpp:320	-	10	ACTIVE	C10: same-type inputs, container or geometry struct; threshold_straddle:is_zero
+F05.C11	nscad::kernel::extend_segment	nscad/src/geometry/Geometry.cpp:320	-	11	ACTIVE	C11: container, pointer+count, container struct or >= 2 numeric inputs
+F05.C12	nscad::kernel::extend_segment	nscad/src/geometry/Geometry.cpp:320	-	12	NA_SCRIPT	C12: no output parameter
+F05.C13	nscad::kernel::extend_segment	nscad/src/geometry/Geometry.cpp:320	-	13	NA_SCRIPT	C13: no compatible input/output types
+F06.polygon.C1	nscad::kernel::offset_polygon_variable	nscad/src/geometry/Geometry.cpp:331	polygon: const std::vector<Point2D> &	1	ACTIVE	C1: floating leaves (container)
+F06.polygon.C2	nscad::kernel::offset_polygon_variable	nscad/src/geometry/Geometry.cpp:331	polygon: const std::vector<Point2D> &	2	ACTIVE	C2: floating leaves (container)
+F06.polygon.C3	nscad::kernel::offset_polygon_variable	nscad/src/geometry/Geometry.cpp:331	polygon: const std::vector<Point2D> &	3	ACTIVE	C3: non-integral parameter
+F06.polygon.C4	nscad::kernel::offset_polygon_variable	nscad/src/geometry/Geometry.cpp:331	polygon: const std::vector<Point2D> &	4	ACTIVE	C4: signed, floating or other parameter
+F06.polygon.C5	nscad::kernel::offset_polygon_variable	nscad/src/geometry/Geometry.cpp:331	polygon: const std::vector<Point2D> &	5	ACTIVE	C5: non-integral parameter
+F06.polygon.C6	nscad::kernel::offset_polygon_variable	nscad/src/geometry/Geometry.cpp:331	polygon: const std::vector<Point2D> &	6	ACTIVE	C6: container parameter
+F06.polygon.C7	nscad::kernel::offset_polygon_variable	nscad/src/geometry/Geometry.cpp:331	polygon: const std::vector<Point2D> &	7	NA_SCRIPT	C7: not a pointer
+F06.edge_insets.C1	nscad::kernel::offset_polygon_variable	nscad/src/geometry/Geometry.cpp:331	edge_insets: std::span<const double>	1	ACTIVE	C1: floating leaves (container)
+F06.edge_insets.C2	nscad::kernel::offset_polygon_variable	nscad/src/geometry/Geometry.cpp:331	edge_insets: std::span<const double>	2	ACTIVE	C2: floating leaves (container)
+F06.edge_insets.C3	nscad::kernel::offset_polygon_variable	nscad/src/geometry/Geometry.cpp:331	edge_insets: std::span<const double>	3	ACTIVE	C3: non-integral parameter
+F06.edge_insets.C4	nscad::kernel::offset_polygon_variable	nscad/src/geometry/Geometry.cpp:331	edge_insets: std::span<const double>	4	ACTIVE	C4: signed, floating or other parameter
+F06.edge_insets.C5	nscad::kernel::offset_polygon_variable	nscad/src/geometry/Geometry.cpp:331	edge_insets: std::span<const double>	5	ACTIVE	C5: non-integral parameter
+F06.edge_insets.C6	nscad::kernel::offset_polygon_variable	nscad/src/geometry/Geometry.cpp:331	edge_insets: std::span<const double>	6	ACTIVE	C6: container parameter
+F06.edge_insets.C7	nscad::kernel::offset_polygon_variable	nscad/src/geometry/Geometry.cpp:331	edge_insets: std::span<const double>	7	NA_SCRIPT	C7: not a pointer
+F06.C8	nscad::kernel::offset_polygon_variable	nscad/src/geometry/Geometry.cpp:331	-	8	ACTIVE	C8: same-type inputs, container or geometry struct
+F06.C9	nscad::kernel::offset_polygon_variable	nscad/src/geometry/Geometry.cpp:331	-	9	ACTIVE	C9: floating input or struct with floating fields
+F06.C10	nscad::kernel::offset_polygon_variable	nscad/src/geometry/Geometry.cpp:331	-	10	ACTIVE	C10: same-type inputs, container or geometry struct
+F06.C11	nscad::kernel::offset_polygon_variable	nscad/src/geometry/Geometry.cpp:331	-	11	ACTIVE	C11: parallel_containers (excess-element NaN/Inf required)
+F06.C12	nscad::kernel::offset_polygon_variable	nscad/src/geometry/Geometry.cpp:331	-	12	NA_SCRIPT	C12: no output parameter
+F06.C13	nscad::kernel::offset_polygon_variable	nscad/src/geometry/Geometry.cpp:331	-	13	NA_SCRIPT	C13: no compatible input/output types

@@ -1,0 +1,40 @@
+{
+  "cases": [
+    {
+      "op": "normalize_angle",
+      "id": "large",
+      "x": 10000000.0,
+      "tol": {"angle": "1e-15", "ulp": 1}
+    },
+    {
+      "op": "normalize_angle",
+      "id": "large_plus_1",
+      "x": 10000001.0,
+      "tol": {"angle": "1e-15", "ulp": 1}
+    },
+    {
+      "op": "normalize_angle",
+      "id": "large_plus_15",
+      "x": 10000001.5,
+      "tol": {"angle": "1e-15", "ulp": 1}
+    },
+    {
+      "op": "normalize_angle",
+      "id": "hatch_sum",
+      "x": 10000000.7853981633974483,
+      "tol": {"angle": "1e-15", "ulp": 1}
+    },
+    {
+      "op": "signed_area",
+      "id": "ccw10",
+      "points": [[0.0, 0.0], [10.0, 0.0], [10.0, 10.0], [0.0, 10.0]],
+      "tol": {"area": "0", "ulp": 0}
+    },
+    {
+      "op": "signed_area",
+      "id": "union",
+      "points": [[0.0, 0.0], [10.0, 0.0], [10.0, 5.0], [15.0, 5.0], [15.0, 15.0], [5.0, 15.0], [5.0, 10.0], [0.0, 10.0]],
+      "tol": {"area": "1e-12", "ulp": 2}
+    }
+  ]
+}

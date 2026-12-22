@@ -1,0 +1,32 @@
+{
+  "cases": [
+    {
+      "op": "signed_area",
+      "id": "F01_rect",
+      "points": [[0, 0], [2, 0], [2, 5], [0, 5]],
+      "measured": {"area": "10"},
+      "tol": {"area": "0", "ulp": 0}
+    },
+    {
+      "op": "signed_area",
+      "id": "F01_cw",
+      "points": [[0, 0], [0, 5], [2, 5], [2, 0]],
+      "measured": {"area": "-10"},
+      "tol": {"area": "0", "ulp": 0}
+    },
+    {
+      "op": "signed_area",
+      "id": "F01_tri",
+      "points": [[1, 1], [5, 1], [1, 4]],
+      "measured": {"area": "6"},
+      "tol": {"area": "0", "ulp": 0}
+    },
+    {
+      "op": "signed_area",
+      "id": "F01_env",
+      "points": [[0, 0], [100000000, 0], [100000000, 100000000], [0, 100000000]],
+      "measured": {"area": "10000000000000000"},
+      "tol": {"area": "0", "ulp": 0}
+    }
+  ]
+}

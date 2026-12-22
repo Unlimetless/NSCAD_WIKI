@@ -1,0 +1,40 @@
+{
+  "cases": [
+    {
+      "op": "offset_edges_miter",
+      "id": "square_inset_1",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          10,
+          0
+        ],
+        [
+          10,
+          10
+        ],
+        [
+          0,
+          10
+        ]
+      ],
+      "distances": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "measured": {
+        "v0_x": "1",
+        "v0_y": "1"
+      },
+      "measured_from": "evidence/vf_gaco_core-O0.txt:34",
+      "tol": {
+        "length": "1e-9"
+      }
+    }
+  ]
+}

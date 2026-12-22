@@ -1,0 +1,24 @@
+# NSCAD reference evidence (AGENTS.md Section 9, EV:REFERENCE)
+tool: scripts/ref_oracle.py
+arithmetic: exact rationals; sqrt and pi to >= 256 bits; mpmath not used
+input: spec gaco_ci_na.ref.json sha256=fac49fa2f0a1694a706b6d83e3d65f55e185765b6dd50507686511aee353de0d
+tolerances: length in kernel coordinate units, area in units^2, angle in rad, ratio unitless
+run: reference
+case 1 id=large op=normalize_angle input: x=10000000.0
+case 1 mod_2pi [angle]: ref 2.707543636322236 ~ 2.707543636322236036771969780928317758479e+0 (256-bit)
+case 1 mod_double_2pi [angle]: ref 2.707543636712053 ~ 2.707543636712053114479203941300511360168e+0 (exact)
+case 2 id=large_plus_1 op=normalize_angle input: x=10000001.0
+case 2 mod_2pi [angle]: ref 3.707543636322236 ~ 3.707543636322236036771969780928317758479e+0 (256-bit)
+case 2 mod_double_2pi [angle]: ref 3.707543636712053 ~ 3.707543636712053114479203941300511360168e+0 (exact)
+case 3 id=large_plus_15 op=normalize_angle input: x=10000001.5
+case 3 mod_2pi [angle]: ref 4.207543636322236 ~ 4.207543636322236036771969780928317758479e+0 (256-bit)
+case 3 mod_double_2pi [angle]: ref 4.207543636712053 ~ 4.207543636712053114479203941300511360168e+0 (exact)
+case 4 id=hatch_sum op=normalize_angle input: x=10000000.785398163
+case 4 mod_2pi [angle]: ref 3.4929417992236376 ~ 3.492941799223637556547360405928317758479e+0 (256-bit)
+case 4 mod_double_2pi [angle]: ref 3.4929417996134546 ~ 3.492941799613454634254594566300511360168e+0 (exact)
+case 5 id=ccw10 op=signed_area input: points=[[0.0, 0.0], [10.0, 0.0], [10.0, 10.0], [0.0, 10.0]]
+case 5 area [area]: ref 100.0 ~ 1.000000000000000000000000000000000000000e+2 (exact)
+case 6 id=union op=signed_area input: points=[[0.0, 0.0], [10.0, 0.0], [10.0, 5.0], [15.0, 5.0], [15.0, 15.0], [5.0, 15.0], [5.0, 10.0], [0.0, 10.0]]
+case 6 area [area]: ref 175.0 ~ 1.750000000000000000000000000000000000000e+2 (exact)
+result: 6 case(s); 0 WITHIN, 0 OUTSIDE, 0 MATCH, 0 MISMATCH
+--- end ---

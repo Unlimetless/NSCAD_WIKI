@@ -1,0 +1,53 @@
+{
+  "cases": [
+    {
+      "op": "normalize_angle",
+      "id": "F03_zero",
+      "x": 0,
+      "measured": {"mod_2pi": "0", "mod_double_2pi": "0"},
+      "tol": {"angle": "0", "ulp": 0}
+    },
+    {
+      "op": "normalize_angle",
+      "id": "F03_pi",
+      "x": 3.14159265358979323846,
+      "measured": {"mod_2pi": "3.1415926535897931", "mod_double_2pi": "3.1415926535897931"},
+      "tol": {"angle": "1e-15", "ulp": 1}
+    },
+    {
+      "op": "normalize_angle",
+      "id": "F03_neg_half",
+      "x": -1.57079632679489661923,
+      "measured": {"mod_2pi": "4.7123889803846897", "mod_double_2pi": "4.7123889803846897"},
+      "tol": {"angle": "1e-15", "ulp": 1}
+    },
+    {
+      "op": "normalize_angle",
+      "id": "F03_three_pi",
+      "x": 9.42477796076937971538,
+      "measured": {"mod_2pi": "3.1415926535897931", "mod_double_2pi": "3.1415926535897931"},
+      "tol": {"angle": "1e-15", "ulp": 2}
+    },
+    {
+      "op": "normalize_angle",
+      "id": "F03_two_pi",
+      "x": 6.28318530717958647692,
+      "measured": {"mod_2pi": "0", "mod_double_2pi": "0"},
+      "tol": {"angle": "1e-15", "ulp": 1}
+    },
+    {
+      "op": "normalize_angle",
+      "id": "F03_neg_two_pi",
+      "x": -6.28318530717958647692,
+      "measured": {"mod_2pi": "-0", "mod_double_2pi": "-0"},
+      "tol": {"angle": "1e-15", "ulp": 1}
+    },
+    {
+      "op": "normalize_angle",
+      "id": "F03_large",
+      "x": 10000000,
+      "measured": {"mod_2pi": "2.7075436367120531", "mod_double_2pi": "2.7075436367120531"},
+      "tol": {"angle": "1e-15", "ulp": 1}
+    }
+  ]
+}

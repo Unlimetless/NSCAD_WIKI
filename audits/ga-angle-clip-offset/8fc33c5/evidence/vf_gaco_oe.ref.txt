@@ -1,0 +1,18 @@
+# NSCAD reference evidence (AGENTS.md Section 9, EV:REFERENCE)
+tool: scripts/ref_oracle.py
+arithmetic: exact rationals; sqrt and pi to >= 256 bits; mpmath not used
+input: spec vf_gaco_oe.ref.json sha256=991cefe67c5e6ddb9c2c80993e687b385137da8bf8a04009718a4140c4256aad
+tolerances: length in kernel coordinate units, area in units^2, angle in rad, ratio unitless
+run: reference
+case 1 id=square_inset_1 op=offset_edges_miter input: points=[[0.0, 0.0], [10.0, 0.0], [10.0, 10.0], [0.0, 10.0]] distances=[1.0, 1.0, 1.0, 1.0]
+case 1 measured_from: evidence/vf_gaco_core-O0.txt:34 (every measured value found in that line)
+case 1 v0_x [length]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (256-bit) | measured 1 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-9 -> WITHIN
+case 1 v0_y [length]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (256-bit) | measured 1 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-9 -> WITHIN
+case 1 v1_x [length]: ref 9.0 ~ 9.000000000000000000000000000000000000000e+0 (256-bit)
+case 1 v1_y [length]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (256-bit)
+case 1 v2_x [length]: ref 9.0 ~ 9.000000000000000000000000000000000000000e+0 (256-bit)
+case 1 v2_y [length]: ref 9.0 ~ 9.000000000000000000000000000000000000000e+0 (256-bit)
+case 1 v3_x [length]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (256-bit)
+case 1 v3_y [length]: ref 9.0 ~ 9.000000000000000000000000000000000000000e+0 (256-bit)
+result: 1 case(s); 2 WITHIN, 0 OUTSIDE, 0 MATCH, 0 MISMATCH
+--- end ---

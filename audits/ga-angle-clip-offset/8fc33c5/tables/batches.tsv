@@ -1,0 +1,3 @@
+batch	function_ids	active_cells	functions
+1	F01,F02,F03,F04	49	nscad::kernel::signed_area,nscad::kernel::angle,nscad::kernel::normalize_angle,nscad::kernel::clip_line_to_box
+2	F05,F06	40	nscad::kernel::extend_segment,nscad::kernel::offset_polygon_variable

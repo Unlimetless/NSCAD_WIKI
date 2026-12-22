@@ -1,0 +1,20 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 8fc33c51f252636e5f4cd4167f5174f526ff78a2
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O2
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/8fc33c51f252636e5f4cd4167f5174f526ff78a2/build-O2/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/8fc33c51f252636e5f4cd4167f5174f526ff78a2/src/nscad/include -I/tmp/nscad-evidence/8fc33c51f252636e5f4cd4167f5174f526ff78a2/build-O2/include -I/tmp/nscad-evidence/8fc33c51f252636e5f4cd4167f5174f526ff78a2/src/nscad/src -O2 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver gaco_om_drv.cpp sha256=bd56e491617da69f1e17afd0c100618b8f2e6d3deed5dc0aebf6e371ca2dab20
+run: probe-gaco_om_drv-O2
+status: EXIT 0
+--- stdout ---
+F01 rect=10 cw=-10 tri=6 env=10000000000000000 n2=0
+F02 east=0 north=1.5707963267948966 west=3.1415926535897931 south=-1.5707963267948966 ne=0.78539816339744828 shift=0.92729521800161219 coincide=0
+F03 zero=0 pi=3.1415926535897931 neg_half=4.7123889803846897 three_pi=3.1415926535897931 two_pi=0 neg_two_pi=-0 large=2.7075436367120531
+F04 in_hit=1 in_ex=1.5 in_ey=1.5 in_xx=3.5 in_xy=2.5 hz_hit=1 hz_ex=1 hz_ey=2 hz_xx=4 hz_xy=2 dg_hit=1 dg_ex=1 dg_ey=1 dg_xx=3 dg_xy=3 ms_hit=0 hg_hit=1 hg_ex=nan hg_ey=0 hg_xx=nan hg_xy=0
+F05 ax1x=-1 ax1y=1 ax2x=8 ax2y=1 t1x=-5 t1y=-12 t2x=15 t2y=36 dg1x=2 dg1y=3 dg2x=2 dg2y=3 hg1x=0 hg1y=0 hg2x=1.7976931348623157e+308 hg2y=0
+F06 in_n=4 in0_x=0.5 in0_y=0.5 in1_x=3.5 in1_y=0.5 in2_x=3.5 in2_y=1.5 in3_x=0.5 in3_y=1.5 out_n=4 out0_x=-0.5 out0_y=-0.5 out1_x=4.5 out1_y=-0.5 out2_x=4.5 out2_y=2.5 out3_x=-0.5 out3_y=2.5 var_n=4 var0_x=0.40000000000000002 var0_y=0.25 var1_x=3.5 var1_y=0.25 var2_x=3.5 var2_y=1.25 var3_x=0.39999999999999991 var3_y=1.25
+--- stderr ---
+--- end ---

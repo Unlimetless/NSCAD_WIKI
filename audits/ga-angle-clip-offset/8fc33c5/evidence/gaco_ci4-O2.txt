@@ -1,0 +1,23 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 8fc33c51f252636e5f4cd4167f5174f526ff78a2
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O2
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/8fc33c51f252636e5f4cd4167f5174f526ff78a2/build-O2/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/8fc33c51f252636e5f4cd4167f5174f526ff78a2/src/nscad/include -I/tmp/nscad-evidence/8fc33c51f252636e5f4cd4167f5174f526ff78a2/build-O2/include -I/tmp/nscad-evidence/8fc33c51f252636e5f4cd4167f5174f526ff78a2/src/nscad/src -O2 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver gaco_ci4_drv.cpp sha256=90f5128095deee20fe007c9b07b1ee6374bb6c51e50702edd95661ae11a8c3db
+run: probe-gaco_ci4-O2
+status: EXIT 0
+--- stdout ---
+trim_small ok=1 err=0 start=1.0471975511965979 end=1.5707963267948966
+trim_mixed added=1 ok=0 err=2 start=10000000 end=1 sx=-90727038.618173957 sy=42054779.319078252
+trim_true added=1 ok=0 err=2 start=2.707543636322236 end=1 sx=-90727038.618173957 sy=42054779.319078252
+degen_span small=0 same=0 mix_tiny=0 true_tiny=1 ok=1 mix_err=0 tiny=2.7075436374222361 kern_s=2.7075436367120531 kern_span=7.1018302350012164e-10 true_span=1.1000000910144081e-09
+bounds_tiny mix_minx=-100000000 mix_maxx=100000000 mix_miny=-100000000 mix_maxy=100000000 tru_minx=-90727038.664434209 tru_maxx=-90727038.618173957 tru_miny=42054779.219278499 tru_maxy=42054779.319078252 d_maxx=190727038.61817396 d_maxy=57945220.680921748 d_mx=0.023130133748054504 d_my=0.049899883568286896 d_sx=0 d_sy=0
+on_arc_tiny mix_mid=1 true_mid=1 mix_past=0
+CELL F03.rad.C5 via=add_arc mix_tiny=0 true_tiny=1 kern_span=7.1018302350012164e-10 true_span=1.1000000910144081e-09
+CELL F03.C10 via=bounds mix_maxx=100000000 tru_maxx=-90727038.618173957 mix_maxy=100000000 tru_maxy=42054779.319078252
+CELL F03.C9 via=trim_entity mixed_ok=0 true_ok=0
+--- stderr ---
+--- end ---

@@ -1,0 +1,56 @@
+{
+  "cases": [
+    {
+      "op": "normalize_angle",
+      "id": "large_1e7",
+      "x": 10000000,
+      "measured": {
+        "mod_2pi": "2.7075436367120531",
+        "mod_double_2pi": "2.7075436367120531"
+      },
+      "measured_from": "evidence/vf_gaco_core-O0.txt:13",
+      "tol": {
+        "angle": "1e-12"
+      }
+    },
+    {
+      "op": "normalize_angle",
+      "id": "two_pi",
+      "x": "0x1.921fb54442d18p+2",
+      "measured": {
+        "mod_2pi": "0",
+        "mod_double_2pi": "0"
+      },
+      "measured_from": "evidence/vf_gaco_core-O0.txt:13",
+      "tol": {
+        "angle": "1e-12"
+      }
+    },
+    {
+      "op": "normalize_angle",
+      "id": "neg_two_pi",
+      "x": "-0x1.921fb54442d18p+2",
+      "measured": {
+        "mod_2pi": "-0",
+        "mod_double_2pi": "-0"
+      },
+      "measured_from": "evidence/vf_gaco_core-O0.txt:13",
+      "tol": {
+        "angle": "1e-12"
+      }
+    },
+    {
+      "op": "normalize_angle",
+      "id": "zero",
+      "x": 0,
+      "measured": {
+        "mod_2pi": "0",
+        "mod_double_2pi": "0"
+      },
+      "measured_from": "evidence/vf_gaco_core-O0.txt:13",
+      "tol": {
+        "angle": "1e-12"
+      }
+    }
+  ]
+}

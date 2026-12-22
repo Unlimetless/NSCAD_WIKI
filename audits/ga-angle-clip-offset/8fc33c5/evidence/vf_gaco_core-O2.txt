@@ -1,0 +1,42 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 8fc33c51f252636e5f4cd4167f5174f526ff78a2
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O2
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/8fc33c51f252636e5f4cd4167f5174f526ff78a2/build-O2/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/8fc33c51f252636e5f4cd4167f5174f526ff78a2/src/nscad/include -I/tmp/nscad-evidence/8fc33c51f252636e5f4cd4167f5174f526ff78a2/build-O2/include -I/tmp/nscad-evidence/8fc33c51f252636e5f4cd4167f5174f526ff78a2/src/nscad/src -O2 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver vf_gaco_core.cpp sha256=e9e85fca9b1c05a154bc04223df7136f5c91c493ce7fe73d37fc4e4621a9d550
+run: probe-vf_gaco_core-O2
+status: EXIT 0
+--- stdout ---
+V1 n_zero=0 n_neg_zero=-0 n_two_pi=0 n_neg_two_pi=-0 n_large=2.7075436367120531 n_nan=nan n_pinf=nan n_ninf=nan r_large=2.707543636322236 r_nan=nan
+V2 finite hit=1 enter_x=0 enter_y=5 exit_x=10 exit_y=5
+V2 nan_minx hit=1 enter_x=-1 enter_y=5 exit_x=10 exit_y=5
+V2 nan_miny hit=1 enter_x=0 enter_y=5 exit_x=10 exit_y=5
+V2 nan_maxx hit=1 enter_x=0 enter_y=5 exit_x=11 exit_y=5
+V2 nan_maxy hit=1 enter_x=0 enter_y=5 exit_x=10 exit_y=5
+V2 pinf_minx hit=0 enter_x=0 enter_y=0 exit_x=0 exit_y=0
+V2 ninf_minx hit=1 enter_x=-1 enter_y=5 exit_x=10 exit_y=5
+V2 pinf_miny hit=0 enter_x=0 enter_y=0 exit_x=0 exit_y=0
+V2 ninf_miny hit=1 enter_x=0 enter_y=5 exit_x=10 exit_y=5
+V2 pinf_maxx hit=1 enter_x=0 enter_y=5 exit_x=11 exit_y=5
+V2 ninf_maxx hit=0 enter_x=0 enter_y=0 exit_x=0 exit_y=0
+V2 pinf_maxy hit=1 enter_x=0 enter_y=5 exit_x=10 exit_y=5
+V2 ninf_maxy hit=0 enter_x=0 enter_y=0 exit_x=0 exit_y=0
+V2 dmax_span hit=1 enter_x=nan enter_y=0 exit_x=nan exit_y=0
+V2 dmax_span_reversed hit=1 enter_x=nan enter_y=0 exit_x=nan exit_y=0
+V2B finite empty=0 contains=1 intersects=1
+V2B nan_minx empty=0 contains=0 intersects=0
+V2B ninf_minx empty=0 contains=0 intersects=0
+V2B pinf_maxx empty=0 contains=0 intersects=0
+V3 len_dmax=+inf dmax_out0x=0 dmax_out0y=0 dmax_out1x=1.7976931348623157e+308 dmax_out1y=0 nrm_dmax_x=nan nrm_dmax_y=nan ok_out0x=-1 ok_out1x=11 short_out0x=0 short_out1x=4.9999999999999998e-07
+V4 ov_base_n=4 ov_base_v0x=1 ov_base_v0y=1 ov_nan_n=4 ov_nan_v0x=1 ov_pinf_n=4 ov_ninf_n=4 ov_first_n=0 oe_base_n=4 oe_base_v0x=1 oe_nan_n=4 oe_pinf_n=4 oe_first_n=0
+V5 s90=1 c90=0
+CELL F04.box.C1 nan_min_pt_x_in=[nan,0,10,10] nan_min_pt_x_hit=1 nan_min_pt_x_out_enter_x=-1 nan_min_pt_y_in=[0,nan,10,10] nan_min_pt_y_hit=1 nan_min_pt_y_out_enter_x=0 nan_max_pt_x_in=[0,0,nan,10] nan_max_pt_x_hit=1 nan_max_pt_x_out_enter_x=0 nan_max_pt_y_in=[0,0,10,nan] nan_max_pt_y_hit=1 nan_max_pt_y_out_enter_x=0
+CELL F04.box.C2 pinf_min_pt_x_in=[+inf,0,10,10] pinf_min_pt_x_hit=0 ninf_min_pt_x_in=[-inf,0,10,10] ninf_min_pt_x_hit=1 ninf_min_pt_x_out_enter_x=-1 pinf_max_pt_x_in=[0,0,+inf,10] pinf_max_pt_x_hit=1 pinf_max_pt_x_out_enter_x=0 ninf_max_pt_y_in=[0,0,10,-inf] ninf_max_pt_y_hit=0
+CELL F04.p1.C5 p1_in=[-1.7976931348623157e+308,0] p2_in=[1.7976931348623157e+308,0] box_in=[-1,-1,1,1] dmax_hit=1 dmax_out_enter_x=nan dmax_out_exit_x=nan
+CELL F05.p2.C5 p1_in=[0,0] p2_in=[1.7976931348623157e+308,0] d1_in=1 d2_in=1 dmax_out0x=0 dmax_out0y=0 dmax_out1x=1.7976931348623157e+308 dmax_out1y=0
+CELL F06.C11 base_n=4 over_nan_in=[1,1,1,1,nan] over_nan_empty=0 over_nan_outn=4 over_pinf_in=[1,1,1,1,+inf] over_pinf_empty=0 over_pinf_outn=4 over_ninf_in=[1,1,1,1,-inf] over_ninf_empty=0 over_ninf_outn=4
+--- stderr ---
+--- end ---

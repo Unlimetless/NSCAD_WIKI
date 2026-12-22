@@ -1,0 +1,54 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 8fc33c51f252636e5f4cd4167f5174f526ff78a2
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O0
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/8fc33c51f252636e5f4cd4167f5174f526ff78a2/build-O0/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/8fc33c51f252636e5f4cd4167f5174f526ff78a2/src/nscad/include -I/tmp/nscad-evidence/8fc33c51f252636e5f4cd4167f5174f526ff78a2/build-O0/include -I/tmp/nscad-evidence/8fc33c51f252636e5f4cd4167f5174f526ff78a2/src/nscad/src -O0 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver gaco_b2_matrix.cpp sha256=d784e688a22f3acea1b8707b118702a5f3c0c06b2a832ef7f572084d9a805932
+run: probe-gaco_b2_matrix-O0
+status: EXIT 0
+--- stdout ---
+CELL F05.p1.C1 nan_x_in=[nan,0]  nan_x_out0x=nan nan_x_out0y=nan nan_x_out1x=nan nan_x_out1y=nan nan_y_in=[0,nan]  nan_y_out0x=nan nan_y_out0y=nan nan_y_out1x=nan nan_y_out1y=nan
+CELL F05.p1.C2 pinf_x_in=[+inf,0]  pinf_x_out0x=nan pinf_x_out0y=0 pinf_x_out1x=nan pinf_x_out1y=0 ninf_x_in=[-inf,0]  ninf_x_out0x=nan ninf_x_out0y=0 ninf_x_out1x=nan ninf_x_out1y=0 pinf_y_in=[0,+inf]  pinf_y_out0x=0 pinf_y_out0y=nan pinf_y_out1x=10 pinf_y_out1y=nan ninf_y_in=[0,-inf]  ninf_y_out0x=0 ninf_y_out0y=nan ninf_y_out1x=10 ninf_y_out1y=nan
+CELL F05.p2.C1 nan_x_in=[nan,0]  nan_x_out0x=nan nan_x_out0y=nan nan_x_out1x=nan nan_x_out1y=nan nan_y_in=[10,nan]  nan_y_out0x=nan nan_y_out0y=nan nan_y_out1x=nan nan_y_out1y=nan
+CELL F05.p2.C2 pinf_x_in=[+inf,0]  pinf_x_out0x=nan pinf_x_out0y=0 pinf_x_out1x=nan pinf_x_out1y=0 ninf_x_in=[-inf,0]  ninf_x_out0x=nan ninf_x_out0y=0 ninf_x_out1x=nan ninf_x_out1y=0 pinf_y_in=[10,+inf]  pinf_y_out0x=0 pinf_y_out0y=nan pinf_y_out1x=10 pinf_y_out1y=nan ninf_y_in=[10,-inf]  ninf_y_out0x=0 ninf_y_out0y=nan ninf_y_out1x=10 ninf_y_out1y=nan
+CELL F05.d1.C1 val_in=nan  val_out0x=nan val_out0y=nan val_out1x=11 val_out1y=0
+CELL F05.d1.C2 pinf_in=+inf  pinf_out0x=-inf pinf_out0y=nan pinf_out1x=11 pinf_out1y=0 ninf_in=-inf  ninf_out0x=+inf ninf_out0y=nan ninf_out1x=11 ninf_out1y=0
+CELL F05.d2.C1 val_in=nan  val_out0x=-1 val_out0y=0 val_out1x=nan val_out1y=nan
+CELL F05.d2.C2 pinf_in=+inf  pinf_out0x=-1 pinf_out0y=0 pinf_out1x=+inf pinf_out1y=nan ninf_in=-inf  ninf_out0x=-1 ninf_out0y=0 ninf_out1x=-inf ninf_out1y=nan
+CELL F05.p1.C3  posz_out0x=-1 posz_out0y=0 posz_out1x=11 posz_out1y=0 negz_out0x=-1 negz_out0y=-0 negz_out1x=11 negz_out1y=0
+CELL F05.p2.C3  posz_out0x=-1 posz_out0y=0 posz_out1x=11 posz_out1y=0 negz_out0x=-1 negz_out0y=0 negz_out1x=11 negz_out1y=-0
+CELL F05.d1.C3  posz_out0x=0 posz_out0y=0 posz_out1x=11 posz_out1y=0 negz_out0x=0 negz_out0y=0 negz_out1x=11 negz_out1y=0
+CELL F05.d2.C3  posz_out0x=-1 posz_out0y=0 posz_out1x=10 posz_out1y=0 negz_out0x=-1 negz_out0y=0 negz_out1x=10 negz_out1y=0
+CELL F05.p1.C4  neg_out0x=-5 neg_out0y=-3 neg_out1x=7 neg_out1y=-3
+CELL F05.p2.C4  neg_out0x=1 neg_out0y=0 neg_out1x=-11 neg_out1y=0
+CELL F05.d1.C4  neg_out0x=2 neg_out0y=0 neg_out1x=11 neg_out1y=0
+CELL F05.d2.C4  neg_out0x=-1 neg_out0y=0 neg_out1x=8 neg_out1y=0
+CELL F05.p1.C5  env_out0x=-100000001 env_out0y=0 env_out1x=100000001 env_out1y=0 dmax_out0x=nan dmax_out0y=0 dmax_out1x=nan dmax_out1y=0 dmin_out0x=-1 dmin_out0y=0 dmin_out1x=11 dmin_out1y=0 denorm_out0x=-1 denorm_out0y=0 denorm_out1x=11 denorm_out1y=0
+CELL F05.p2.C5  env_out0x=-1 env_out0y=0 env_out1x=100000001 env_out1y=0 dmax_out0x=0 dmax_out0y=0 dmax_out1x=1.7976931348623157e+308 dmax_out1y=0 dmin_out0x=0 dmin_out0y=0 dmin_out1x=2.2250738585072014e-308 dmin_out1y=0 denorm_out0x=0 denorm_out0y=0 denorm_out1x=4.9406564584124654e-324 denorm_out1y=0
+CELL F05.d1.C5  env_out0x=-100000000 env_out0y=0 env_out1x=11 env_out1y=0 dmax_out0x=-1.7976931348623157e+308 dmax_out0y=0 dmax_out1x=11 dmax_out1y=0 dmin_out0x=-2.2250738585072014e-308 dmin_out0y=0 dmin_out1x=11 dmin_out1y=0 denorm_out0x=-4.9406564584124654e-324 denorm_out0y=0 denorm_out1x=11 denorm_out1y=0
+CELL F05.d2.C5  env_out0x=-1 env_out0y=0 env_out1x=100000010 env_out1y=0 dmax_out0x=-1 dmax_out0y=0 dmax_out1x=1.7976931348623157e+308 dmax_out1y=0 dmin_out0x=-1 dmin_out0y=0 dmin_out1x=10 dmin_out1y=0 denorm_out0x=-1 denorm_out0y=0 denorm_out1x=10 denorm_out1y=0
+CELL F05.C8  fwd_out0x=-2 fwd_out0y=0 fwd_out1x=13 fwd_out1y=0 swap_out0x=13 swap_out0y=0 swap_out1x=-2 swap_out1y=0
+CELL F05.C9  pos_out0x=0.40000000000000002 pos_out0y=1.2 pos_out1x=4.5999999999999996 pos_out1y=6.7999999999999998 neg_out0x=-0.40000000000000002 neg_out0y=-1.2 neg_out1x=-4.5999999999999996 neg_out1y=-6.7999999999999998
+CELL F05.C10 eps_val=9.9999999999999995e-07 below_eps_in=4.9999999999999998e-07 above_eps_in=1.5e-06  deg_out0x=0 deg_out0y=0 deg_out1x=0 deg_out1y=0 below_eps_out0x=0 below_eps_out0y=0 below_eps_out1x=4.9999999999999998e-07 below_eps_out1y=0 above_eps_out0x=-1 above_eps_out0y=0 above_eps_out1x=1.0000015 above_eps_out1y=0
+CELL F05.C11  over_out0x=-20 over_out0y=0 over_out1x=30 over_out1y=0 far_out0x=-100000000.70710678 far_out0y=-100000000.70710678 far_out1x=100000000.70710678 far_out1y=100000000.70710678
+CELL F06.polygon.C1 in_n=4 nan_i0_x_in=[nan,0,10,0,10,10,0,10] nan_i0_x_empty=1 nan_i0_x_outn=0 nan_i0_y_in=[0,nan,10,0,10,10,0,10] nan_i0_y_empty=1 nan_i0_y_outn=0 nan_i1_x_in=[0,0,nan,0,10,10,0,10] nan_i1_x_empty=1 nan_i1_x_outn=0 nan_i1_y_in=[0,0,10,nan,10,10,0,10] nan_i1_y_empty=1 nan_i1_y_outn=0 nan_i2_x_in=[0,0,10,0,nan,10,0,10] nan_i2_x_empty=1 nan_i2_x_outn=0 nan_i2_y_in=[0,0,10,0,10,nan,0,10] nan_i2_y_empty=1 nan_i2_y_outn=0 nan_i3_x_in=[0,0,10,0,10,10,nan,10] nan_i3_x_empty=1 nan_i3_x_outn=0 nan_i3_y_in=[0,0,10,0,10,10,0,nan] nan_i3_y_empty=1 nan_i3_y_outn=0
+CELL F06.polygon.C2 in_n=4 pinf_i0_x_in=[+inf,0,10,0,10,10,0,10] pinf_i0_x_empty=1 pinf_i0_x_outn=0 ninf_i0_x_in=[-inf,0,10,0,10,10,0,10] ninf_i0_x_empty=1 ninf_i0_x_outn=0 pinf_i0_y_in=[0,+inf,10,0,10,10,0,10] pinf_i0_y_empty=1 pinf_i0_y_outn=0 ninf_i0_y_in=[0,-inf,10,0,10,10,0,10] ninf_i0_y_empty=1 ninf_i0_y_outn=0 pinf_i1_x_in=[0,0,+inf,0,10,10,0,10] pinf_i1_x_empty=1 pinf_i1_x_outn=0 ninf_i1_x_in=[0,0,-inf,0,10,10,0,10] ninf_i1_x_empty=1 ninf_i1_x_outn=0 pinf_i1_y_in=[0,0,10,+inf,10,10,0,10] pinf_i1_y_empty=1 pinf_i1_y_outn=0 ninf_i1_y_in=[0,0,10,-inf,10,10,0,10] ninf_i1_y_empty=1 ninf_i1_y_outn=0 pinf_i2_x_in=[0,0,10,0,+inf,10,0,10] pinf_i2_x_empty=1 pinf_i2_x_outn=0 ninf_i2_x_in=[0,0,10,0,-inf,10,0,10] ninf_i2_x_empty=1 ninf_i2_x_outn=0 pinf_i2_y_in=[0,0,10,0,10,+inf,0,10] pinf_i2_y_empty=1 pinf_i2_y_outn=0 ninf_i2_y_in=[0,0,10,0,10,-inf,0,10] ninf_i2_y_empty=1 ninf_i2_y_outn=0 pinf_i3_x_in=[0,0,10,0,10,10,+inf,10] pinf_i3_x_empty=1 pinf_i3_x_outn=0 ninf_i3_x_in=[0,0,10,0,10,10,-inf,10] ninf_i3_x_empty=1 ninf_i3_x_outn=0 pinf_i3_y_in=[0,0,10,0,10,10,0,+inf] pinf_i3_y_empty=1 pinf_i3_y_outn=0 ninf_i3_y_in=[0,0,10,0,10,10,0,-inf] ninf_i3_y_empty=1 ninf_i3_y_outn=0
+CELL F06.edge_insets.C1 in_n=4 nan_i0_in=[nan,1,1,1] nan_i0_empty=1 nan_i0_outn=0 nan_i1_in=[1,nan,1,1] nan_i1_empty=1 nan_i1_outn=0 nan_i2_in=[1,1,nan,1] nan_i2_empty=1 nan_i2_outn=0 nan_i3_in=[1,1,1,nan] nan_i3_empty=1 nan_i3_outn=0
+CELL F06.edge_insets.C2 in_n=4 pinf_i0_in=[+inf,1,1,1] pinf_i0_empty=1 pinf_i0_outn=0 ninf_i0_in=[-inf,1,1,1] ninf_i0_empty=1 ninf_i0_outn=0 pinf_i1_in=[1,+inf,1,1] pinf_i1_empty=1 pinf_i1_outn=0 ninf_i1_in=[1,-inf,1,1] ninf_i1_empty=1 ninf_i1_outn=0 pinf_i2_in=[1,1,+inf,1] pinf_i2_empty=1 pinf_i2_outn=0 ninf_i2_in=[1,1,-inf,1] ninf_i2_empty=1 ninf_i2_outn=0 pinf_i3_in=[1,1,1,+inf] pinf_i3_empty=1 pinf_i3_outn=0 ninf_i3_in=[1,1,1,-inf] ninf_i3_empty=1 ninf_i3_outn=0
+CELL F06.polygon.C3 in_n=4  posz_empty=0 posz_outn=4 posz_out0x=1 posz_out0y=1 negz_empty=0 negz_outn=4 negz_out0x=1 negz_out0y=1
+CELL F06.edge_insets.C3 in_n=4  posz_empty=0 posz_outn=4 posz_out0x=1 posz_out0y=0 negz_empty=0 negz_outn=4 negz_out0x=1 negz_out0y=0
+CELL F06.polygon.C4 in_n=4  neg_empty=0 neg_outn=4 neg_out0x=-9 neg_out0y=-9
+CELL F06.edge_insets.C4 in_n=4  neg_empty=0 neg_outn=4 neg_out0x=-1 neg_out0y=-1
+CELL F06.polygon.C5 in_n=4  env_empty=0 env_outn=4 env_out0x=1 env_out0y=1 dmax_empty=1 dmax_outn=0 dmin_empty=1 dmin_outn=0 denorm_empty=1 denorm_outn=0
+CELL F06.edge_insets.C5 in_n=4  env_empty=1 env_outn=0 dmax_empty=1 dmax_outn=0 dmin_empty=0 dmin_outn=4 dmin_out0x=1 dmin_out0y=0 denorm_empty=0 denorm_outn=4 denorm_out0x=1 denorm_out0y=0
+CELL F06.polygon.C6  n0_empty=1 n0_outn=0 n1_empty=1 n1_outn=0 n2_empty=1 n2_outn=0 n3_empty=0 n3_outn=3 n3_out0x=1 n3_out0y=1 n4_empty=0 n4_outn=4 n4_out0x=1 n4_out0y=1
+CELL F06.edge_insets.C6  n0_empty=1 n0_outn=0 n1_empty=1 n1_outn=0 n2_empty=1 n2_outn=0 n3_empty=1 n3_outn=0 n4_empty=0 n4_outn=4 n4_out0x=1 n4_out0y=1 n5_empty=0 n5_outn=4 n5_out0x=1 n5_out0y=1
+CELL F06.C8 in_n=4  ccw_empty=0 ccw_outn=4 ccw_out0x=1 ccw_out0y=1 cw_empty=0 cw_outn=4 cw_out0x=1 cw_out0y=1
+CELL F06.C9 in_n=4  pos_empty=0 pos_outn=4 pos_out0x=1 pos_out0y=1 mir_empty=0 mir_outn=4 mir_out0x=-1 mir_out0y=1
+CELL F06.C10 in_n=4  col_empty=1 col_outn=0 same_empty=1 same_outn=0
+CELL F06.C11 base_n=4 over_nan_in=[1,1,1,1,nan] over_nan_empty=0 over_nan_outn=4 over_nan_out0x=1 over_nan_out0y=1 over_pinf_in=[1,1,1,1,+inf] over_pinf_empty=0 over_pinf_outn=4 over_pinf_out0x=1 over_pinf_out0y=1 over_ninf_in=[1,1,1,1,-inf] over_ninf_empty=0 over_ninf_outn=4 over_ninf_out0x=1 over_ninf_out0y=1
+--- stderr ---
+--- end ---

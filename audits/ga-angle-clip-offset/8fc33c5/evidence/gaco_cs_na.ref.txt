@@ -1,0 +1,14 @@
+# NSCAD reference evidence (AGENTS.md Section 9, EV:REFERENCE)
+tool: scripts/ref_oracle.py
+arithmetic: exact rationals; sqrt and pi to >= 256 bits; mpmath not used
+input: spec gaco_cs_na.ref.json sha256=13d04ec08f6a59e64de7d6352d2813ea5540d460cdecc8bbca8ba08203d9f310
+tolerances: length in kernel coordinate units, area in units^2, angle in rad, ratio unitless
+run: reference
+case 1 id=CS_n1e7 op=normalize_angle input: x=10000000.0
+case 1 mod_2pi [angle]: ref 2.707543636322236 ~ 2.707543636322236036771969780928317758479e+0 (256-bit) | measured 2.7075436367120531 | abs 3.89817e-10 | rel 1.43974e-10 | ulp 877790 | tol angle<=1.00000e-15, ulp<=1 -> OUTSIDE
+case 1 mod_double_2pi [angle]: ref 2.707543636712053 ~ 2.707543636712053114479203941300511360168e+0 (exact) | measured 2.7075436367120531 | abs 0 | rel 0 | ulp 0 | tol angle<=1.00000e-15, ulp<=1 -> WITHIN
+case 2 id=CS_n0 op=normalize_angle input: x=0.0
+case 2 mod_2pi [angle]: ref 0.0 ~ 0 (exact) | measured 0 | abs 0 | rel 0 | ulp 0 | tol angle<=0, ulp<=0 -> WITHIN
+case 2 mod_double_2pi [angle]: ref 0.0 ~ 0 (exact) | measured 0 | abs 0 | rel 0 | ulp 0 | tol angle<=0, ulp<=0 -> WITHIN
+result: 2 case(s); 3 WITHIN, 1 OUTSIDE, 0 MATCH, 0 MISMATCH
+--- end ---

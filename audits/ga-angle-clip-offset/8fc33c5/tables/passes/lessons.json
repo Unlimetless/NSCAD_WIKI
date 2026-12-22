@@ -1,0 +1,20 @@
+{
+  "pass": "lessons",
+  "wave": 1,
+  "unit": "ga-angle-clip-offset",
+  "batched": false,
+  "skip_if_empty": true,
+  "empty": false,
+  "inputs": [
+    "LES-POLICY-006",
+    "LES-POLICY-007",
+    "LES-POLICY-009",
+    "LES-MATH-001",
+    "LES-MATH-002",
+    "LES-MATH-009",
+    "LES-GEOMETRY-009",
+    "LES-GEOMETRY-010",
+    "LES-GEOMETRY-011",
+    "LES-GEOMETRY-012"
+  ]
+}

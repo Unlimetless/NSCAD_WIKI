@@ -1,0 +1,42 @@
+{
+  "cases": [
+    {
+      "op": "distance",
+      "id": "dmax_returned_first_point",
+      "a": [
+        -1,
+        0
+      ],
+      "b": [
+        0,
+        0
+      ],
+      "measured": {
+        "d": "0"
+      },
+      "measured_from": "evidence/vf_gaco_core-O0.txt:33",
+      "tol": {
+        "length": "1e-9"
+      }
+    },
+    {
+      "op": "distance",
+      "id": "finite_second_point",
+      "a": [
+        0,
+        0
+      ],
+      "b": [
+        11,
+        0
+      ],
+      "measured": {
+        "d": "11"
+      },
+      "measured_from": "evidence/vf_gaco_core-O0.txt:33",
+      "tol": {
+        "length": "1e-9"
+      }
+    }
+  ]
+}

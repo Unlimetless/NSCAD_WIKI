@@ -1,0 +1,58 @@
+{
+  "cases": [
+    {
+      "op": "signed_area",
+      "id": "rect_ccw",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          0,
+          5
+        ]
+      ],
+      "measured": {
+        "area": "10"
+      },
+      "measured_from": "evidence/vf_gaco_area2-O0.txt:13",
+      "tol": {
+        "area": "1e-9"
+      }
+    },
+    {
+      "op": "signed_area",
+      "id": "tri",
+      "points": [
+        [
+          1,
+          1
+        ],
+        [
+          5,
+          1
+        ],
+        [
+          1,
+          4
+        ]
+      ],
+      "measured": {
+        "area": "6"
+      },
+      "measured_from": "evidence/vf_gaco_area2-O0.txt:13",
+      "tol": {
+        "area": "1e-9"
+      }
+    }
+  ]
+}

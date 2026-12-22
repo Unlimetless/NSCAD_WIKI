@@ -1,0 +1,12 @@
+# NSCAD reference evidence (AGENTS.md Section 9, EV:REFERENCE)
+tool: scripts/ref_oracle.py
+arithmetic: exact rationals; sqrt and pi to >= 256 bits; mpmath not used
+input: spec gaco_cs_ext.ref.json sha256=cdf90502c17aafe6d809030ffdc384fb40e2dafd7e2725285394a30300318207
+tolerances: length in kernel coordinate units, area in units^2, angle in rad, ratio unitless
+run: reference
+case 1 id=CS_ext_dmax_first op=distance input: a=[0.0, 0.0] b=[0.0, 0.0]
+case 1 d [length]: ref 0.0 ~ 0 (exact) | measured 0 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=0 -> WITHIN
+case 2 id=CS_ext_closed_first op=distance input: a=[0.0, 0.0] b=[-1.0, 0.0]
+case 2 d [length]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (exact) | measured 1 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=0 -> WITHIN
+result: 2 case(s); 2 WITHIN, 0 OUTSIDE, 0 MATCH, 0 MISMATCH
+--- end ---

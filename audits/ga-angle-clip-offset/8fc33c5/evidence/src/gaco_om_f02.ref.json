@@ -1,0 +1,58 @@
+{
+  "cases": [
+    {
+      "op": "bulge_angles",
+      "id": "F02_east",
+      "p1": [2, 0],
+      "p2": [-2, 0],
+      "bulge": 1,
+      "measured": {"start_angle": "0"},
+      "tol": {"angle": "1e-15", "ulp": 1}
+    },
+    {
+      "op": "bulge_angles",
+      "id": "F02_north",
+      "p1": [0, 3],
+      "p2": [0, -3],
+      "bulge": 1,
+      "measured": {"start_angle": "1.5707963267948966"},
+      "tol": {"angle": "1e-15", "ulp": 1}
+    },
+    {
+      "op": "bulge_angles",
+      "id": "F02_west",
+      "p1": [-4, 0],
+      "p2": [4, 0],
+      "bulge": 1,
+      "measured": {"start_angle": "3.1415926535897931"},
+      "tol": {"angle": "1e-15", "ulp": 1}
+    },
+    {
+      "op": "bulge_angles",
+      "id": "F02_south",
+      "p1": [0, -5],
+      "p2": [0, 5],
+      "bulge": 1,
+      "measured": {"start_angle": "4.7123889803846897"},
+      "tol": {"angle": "1e-15", "ulp": 1}
+    },
+    {
+      "op": "bulge_angles",
+      "id": "F02_ne",
+      "p1": [2, 2],
+      "p2": [-2, -2],
+      "bulge": 1,
+      "measured": {"start_angle": "0.78539816339744828"},
+      "tol": {"angle": "1e-15", "ulp": 1}
+    },
+    {
+      "op": "bulge_angles",
+      "id": "F02_shift",
+      "p1": [3, 4],
+      "p2": [-3, -4],
+      "bulge": 1,
+      "measured": {"start_angle": "0.92729521800161219"},
+      "tol": {"angle": "1e-15", "ulp": 2}
+    }
+  ]
+}

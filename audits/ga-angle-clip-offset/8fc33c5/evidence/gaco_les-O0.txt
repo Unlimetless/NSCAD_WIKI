@@ -1,0 +1,20 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 8fc33c51f252636e5f4cd4167f5174f526ff78a2
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O0
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/8fc33c51f252636e5f4cd4167f5174f526ff78a2/build-O0/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/8fc33c51f252636e5f4cd4167f5174f526ff78a2/src/nscad/include -I/tmp/nscad-evidence/8fc33c51f252636e5f4cd4167f5174f526ff78a2/build-O0/include -I/tmp/nscad-evidence/8fc33c51f252636e5f4cd4167f5174f526ff78a2/src/nscad/src -O0 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver gaco_les.cpp sha256=490684a209bfd6acb7bb723cfa6f669705bd9f8cb659bcbc8dee72ce0626ba87
+run: probe-gaco_les-O0
+status: EXIT 0
+--- stdout ---
+F03 n0=0 nneg0=-0 ntwopi=0 n1e7=2.7075436367120531 nnan=nan npinf=nan nninf=nan r1e7=2.707543636322236 r1e7_02=2.707543636322236
+F02 east=0 nan_from=nan coin=0
+F01 tri=6 nan=nan two=0
+F04 ok_hit=1 ok_en=0,5 ok_ex=10,5 sw_hit=1 sw_en=10,5 sw_ex=0,5 nanp_hit=0 nanp_en=0,0 nanbox_hit=1 nanbox_en=-1,5
+F05 ok0=-1,0 ok1=11,0 nan0=nan,nan inf0=nan,0 inf1=nan,0 zero0=2,3
+F06 ok_n=4 ok0=1,1 nan_n=0
+--- stderr ---
+--- end ---

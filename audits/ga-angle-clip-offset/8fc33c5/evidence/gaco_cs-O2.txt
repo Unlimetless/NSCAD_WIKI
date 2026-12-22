@@ -1,0 +1,21 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 8fc33c51f252636e5f4cd4167f5174f526ff78a2
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O2
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/8fc33c51f252636e5f4cd4167f5174f526ff78a2/build-O2/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/8fc33c51f252636e5f4cd4167f5174f526ff78a2/src/nscad/include -I/tmp/nscad-evidence/8fc33c51f252636e5f4cd4167f5174f526ff78a2/build-O2/include -I/tmp/nscad-evidence/8fc33c51f252636e5f4cd4167f5174f526ff78a2/src/nscad/src -O2 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver gaco_cs_drv.cpp sha256=9d97a868ea5c9b8eb455178e6da187388c56096c8bbc970f0b6fda2bfc55a1c9
+run: probe-gaco_cs-O2
+status: EXIT 0
+--- stdout ---
+normalize_angle zero=0 two_pi=0 large=2.7075436367120531 nan=nan
+sincos_deg s90=1 c90=0 s1e7=-0.98480775301220802 c1e7=0.17364817766693033 snan=nan cnan=nan
+clip_line_to_box ok_hit=1 ok_ex=0 nan_empty=0 nan_hit=1 nan_ex=-1 inf_empty=0 inf_hit=1 inf_ex=-1 dmax_hit=1 dmax_ex=nan dmax_xx=nan contains_nan=0 nan_contains=0 inf_contains=0
+extend_and_normalized ext_ok0x=-1 ext_ok1x=11 ext_dmax0x=0 ext_dmax1x=1.7976931348623157e+308 len_dmax=+inf nrm_dmaxx=nan nrm_dmaxy=nan nrm_okx=0.59999999999999998 nrm_oky=0.80000000000000004 nrm_zerox=0 nrm_zeroy=0
+offset_copies ov4=4 ov4x=1 ov5n=4 ov5nx=1 ov5i=4 ovn=0 oe4=4 oe4x=1 oe5n=4 oe5nx=1 oe5i=4 oen=0
+polyline_bulge_error good=1 good_err=0 nan_pt=0 nan_err=1 inf_pt=0 inf_err=1 arc_empty=0 arc_minx=0 arc_maxx=10 nan_box_empty=0
+stretch_grip id_ok=1 st_ok=0 maj_ok=6 st_nan=1 st_dmax=1 st_env=0 maj_env=100000000
+--- stderr ---
+--- end ---

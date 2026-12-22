@@ -1,0 +1,16 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 8fc33c51f252636e5f4cd4167f5174f526ff78a2
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O2
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/8fc33c51f252636e5f4cd4167f5174f526ff78a2/build-O2/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/8fc33c51f252636e5f4cd4167f5174f526ff78a2/src/nscad/include -I/tmp/nscad-evidence/8fc33c51f252636e5f4cd4167f5174f526ff78a2/build-O2/include -I/tmp/nscad-evidence/8fc33c51f252636e5f4cd4167f5174f526ff78a2/src/nscad/src -O2 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver gaco_ci6_drv.cpp sha256=9b4610050f988fa02ab452bd86390fb1e6dd8f0657ee027bf4af68cad82e5400
+run: probe-gaco_ci6-O2
+status: EXIT 0
+--- stdout ---
+trim_remain L_ok=1 T_ok=1 L_start=10000004.075641671 T_start=6.7831853071795862 L_end=1 T_end=1 d_sx=-0.016217827796936035 d_sy=0.029686518013477325 d_mx=-0.023058205842971802 d_my=0.024751275777816772 d_ex=0 d_ey=0
+CELL F03.C11 via=trim_entity L_ok=1 T_ok=1
+--- stderr ---
+--- end ---

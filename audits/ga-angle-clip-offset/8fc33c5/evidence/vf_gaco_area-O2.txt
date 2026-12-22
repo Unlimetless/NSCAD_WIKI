@@ -1,0 +1,28 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 8fc33c51f252636e5f4cd4167f5174f526ff78a2
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O2
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/8fc33c51f252636e5f4cd4167f5174f526ff78a2/build-O2/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/8fc33c51f252636e5f4cd4167f5174f526ff78a2/src/nscad/include -I/tmp/nscad-evidence/8fc33c51f252636e5f4cd4167f5174f526ff78a2/build-O2/include -I/tmp/nscad-evidence/8fc33c51f252636e5f4cd4167f5174f526ff78a2/src/nscad/src -O2 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver vf_gaco_area.cpp sha256=91ddd65ad8bc7417cbbf0723d3895017c4ca540c2ff06c6c80d32440c5e68e46
+run: probe-vf_gaco_area-O2
+status: EXIT 0
+--- stdout ---
+ccw_side2 geo=4 poly=4
+cw_side2 geo=-4 poly=-4
+tri_5_12 geo=30 poly=30
+env_square geo=10000000000000000 poly=10000000000000000
+dmin_tri geo=0 poly=0
+dmax_tri geo=inf poly=inf
+nan_vertex geo=nan poly=0
+inf_vertex geo=nan poly=0
+n0 geo=0 poly=0
+n1 geo=0 poly=0
+n2 geo=0 poly=0
+n3_collinear geo=0 poly=0
+neg_zero_ring geo=2 poly=2
+thin_rect geo=1.5e-06 poly=1.5e-06
+--- stderr ---
+--- end ---

@@ -1,0 +1,23 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 8fc33c51f252636e5f4cd4167f5174f526ff78a2
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O0
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/8fc33c51f252636e5f4cd4167f5174f526ff78a2/build-O0/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/8fc33c51f252636e5f4cd4167f5174f526ff78a2/src/nscad/include -I/tmp/nscad-evidence/8fc33c51f252636e5f4cd4167f5174f526ff78a2/build-O0/include -I/tmp/nscad-evidence/8fc33c51f252636e5f4cd4167f5174f526ff78a2/src/nscad/src -O0 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver vf_gaco_callers.cpp sha256=34bb7cb5ff1631ecff9556ca671edcc5c4756ebbc1b8f58b946cc96ed34e50fc
+run: probe-vf_gaco_callers-O0
+status: EXIT 0
+--- stdout ---
+W1 mixed_n=4 true_n=4 mixed_mid_x=27921403.240856085 mixed_mid_y=-96022889.151813745 true_mid_x=27921403.314043202 true_mid_y=-96022889.130532503 d_mid_x=-0.073187116533517838 d_mid_y=-0.021281242370605469 d_start_x=0 d_start_y=0
+W2 mixed_snapped=1 mixed_x=27921403.240856085 mixed_y=-96022889.151813745 true_snapped=1 true_x=27921403.314043202 true_y=-96022889.130532503 d_snap_x=-0.073187116533517838 d_snap_y=-0.021281242370605469
+W3 same_d_mid_x=0 same_d_mid_y=0
+W4 added=1 moved=1 stored_start=2.7075436367120531 stored_end=3.7075436367120531 after_sx=-90727038.634567618 after_sy=42054779.283711299 d_sx=-0.016393661499023438 d_sy=-0.035366952419281006
+W5 block=1 insert=1 n=1 start=2.7075436367120531 end=3.7075436367120531 d_sx=-0.016393661499023438 d_sy=-0.035366952419281006
+W6 big_err=0 big_n=10000 true_err=0 true_n=10000 big_p1x=-9999997.9714804366 true_p1x=-9999997.969644703 d_p1x=-0.0018357336521148682
+W7 mixed_added=0 mixed_err=5 true_added=1 true_err=0 kern_span=7.1018302350012164e-10 true_span=1.1000000910144081e-09
+W8 mixed_maxx=100000000 mixed_maxy=100000000 mixed_minx=-100000000 true_maxx=-90727038.618173957 true_maxy=42054779.319078252 true_minx=-90727038.664434209
+W9 big_ok=1 true_ok=1 big_start=10000004.075641671 true_start=6.7831853071795862 big_end=1 true_end=1 big_grips=4 d_start_grip_x=-0.016217827796936035 d_start_grip_y=0.029686518013477325 d_mid_grip_x=-0.023058205842971802 d_mid_grip_y=0.024751275777816772 d_end_grip_x=0 d_end_grip_y=0
+--- stderr ---
+--- end ---

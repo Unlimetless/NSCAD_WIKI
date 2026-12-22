@@ -1,0 +1,62 @@
+{
+  "cases": [
+    {
+      "op": "distance",
+      "id": "F05_axis_d1",
+      "a": [1, 1],
+      "b": [-1, 1],
+      "measured": {"d": "2"},
+      "tol": {"length": "0", "ulp": 0}
+    },
+    {
+      "op": "distance",
+      "id": "F05_axis_d2",
+      "a": [5, 1],
+      "b": [8, 1],
+      "measured": {"d": "3"},
+      "tol": {"length": "0", "ulp": 0}
+    },
+    {
+      "op": "distance",
+      "id": "F05_tri_d1",
+      "a": [0, 0],
+      "b": [-5, -12],
+      "measured": {"d": "13"},
+      "tol": {"length": "1e-15", "ulp": 1}
+    },
+    {
+      "op": "distance",
+      "id": "F05_tri_d2",
+      "a": [5, 12],
+      "b": [15, 36],
+      "measured": {"d": "26"},
+      "tol": {"length": "1e-15", "ulp": 1}
+    },
+    {
+      "op": "orient2d",
+      "id": "F05_axis_col",
+      "a": [1, 1],
+      "b": [5, 1],
+      "c": [-1, 1],
+      "measured": {"value": "0"},
+      "tol": {"area": "0", "ulp": 0}
+    },
+    {
+      "op": "orient2d",
+      "id": "F05_tri_col",
+      "a": [0, 0],
+      "b": [5, 12],
+      "c": [15, 36],
+      "measured": {"value": "0"},
+      "tol": {"area": "0", "ulp": 0}
+    },
+    {
+      "op": "distance",
+      "id": "F05_huge_d1",
+      "a": [0, 0],
+      "b": [-1, 0],
+      "measured": {"d": "0"},
+      "tol": {"length": "0", "ulp": 0}
+    }
+  ]
+}

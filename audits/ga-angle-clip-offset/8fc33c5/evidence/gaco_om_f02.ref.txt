@@ -1,0 +1,44 @@
+# NSCAD reference evidence (AGENTS.md Section 9, EV:REFERENCE)
+tool: scripts/ref_oracle.py
+arithmetic: exact rationals; sqrt and pi to >= 256 bits; mpmath 1.3.0 at 256 bits (bulge_angles)
+input: spec gaco_om_f02.ref.json sha256=50153efe4d476064f3b42b2282c4fd9bf97127e56b06b99094f6933801abf41e
+tolerances: length in kernel coordinate units, area in units^2, angle in rad, ratio unitless
+run: reference
+case 1 id=F02_east op=bulge_angles input: p1=[2.0, 0.0] p2=[-2.0, 0.0] bulge=1.0
+case 1 class ref arc
+case 1 sweep [angle]: ref 3.141592653589793 ~ 3.141592653589793238462643383279502884197e+0 (256-bit)
+case 1 start_angle [angle]: ref 0.0 ~ 0 (256-bit) | measured 0 | abs 0 | rel 0 | ulp 0 | tol angle<=1.00000e-15, ulp<=1 -> WITHIN
+case 1 end_angle [angle]: ref 3.141592653589793 ~ 3.141592653589793238462643383279502884197e+0 (256-bit)
+case 1 arc_length [length]: ref 6.283185307179586 ~ 6.283185307179586476925286766559005768394e+0 (256-bit)
+case 2 id=F02_north op=bulge_angles input: p1=[0.0, 3.0] p2=[0.0, -3.0] bulge=1.0
+case 2 class ref arc
+case 2 sweep [angle]: ref 3.141592653589793 ~ 3.141592653589793238462643383279502884197e+0 (256-bit)
+case 2 start_angle [angle]: ref 1.5707963267948966 ~ 1.570796326794896619231321691639751442099e+0 (256-bit) | measured 1.5707963267948966 | abs 6.12323e-17 | rel 3.89817e-17 | ulp 0 | tol angle<=1.00000e-15, ulp<=1 -> WITHIN
+case 2 end_angle [angle]: ref 4.71238898038469 ~ 4.712388980384689857693965074919254326296e+0 (256-bit)
+case 2 arc_length [length]: ref 9.42477796076938 ~ 9.424777960769379715387930149838508652592e+0 (256-bit)
+case 3 id=F02_west op=bulge_angles input: p1=[-4.0, 0.0] p2=[4.0, 0.0] bulge=1.0
+case 3 class ref arc
+case 3 sweep [angle]: ref 3.141592653589793 ~ 3.141592653589793238462643383279502884197e+0 (256-bit)
+case 3 start_angle [angle]: ref 3.141592653589793 ~ 3.141592653589793238462643383279502884197e+0 (256-bit) | measured 3.1415926535897931 | abs 1.22465e-16 | rel 3.89817e-17 | ulp 0 | tol angle<=1.00000e-15, ulp<=1 -> WITHIN
+case 3 end_angle [angle]: ref 0.0 ~ 0 (256-bit)
+case 3 arc_length [length]: ref 12.566370614359172 ~ 1.256637061435917295385057353311801153679e+1 (256-bit)
+case 4 id=F02_south op=bulge_angles input: p1=[0.0, -5.0] p2=[0.0, 5.0] bulge=1.0
+case 4 class ref arc
+case 4 sweep [angle]: ref 3.141592653589793 ~ 3.141592653589793238462643383279502884197e+0 (256-bit)
+case 4 start_angle [angle]: ref 4.71238898038469 ~ 4.712388980384689857693965074919254326296e+0 (256-bit) | measured 4.7123889803846897 | abs 1.83697e-16 | rel 3.89817e-17 | ulp 0 | tol angle<=1.00000e-15, ulp<=1 -> WITHIN
+case 4 end_angle [angle]: ref 1.5707963267948966 ~ 1.570796326794896619231321691639751442099e+0 (256-bit)
+case 4 arc_length [length]: ref 15.707963267948966 ~ 1.570796326794896619231321691639751442099e+1 (256-bit)
+case 5 id=F02_ne op=bulge_angles input: p1=[2.0, 2.0] p2=[-2.0, -2.0] bulge=1.0
+case 5 class ref arc
+case 5 sweep [angle]: ref 3.141592653589793 ~ 3.141592653589793238462643383279502884197e+0 (256-bit)
+case 5 start_angle [angle]: ref 0.7853981633974483 ~ 7.853981633974483096156608458198757210493e-1 (256-bit) | measured 0.78539816339744828 | abs 3.06162e-17 | rel 3.89817e-17 | ulp 0 | tol angle<=1.00000e-15, ulp<=1 -> WITHIN
+case 5 end_angle [angle]: ref 3.9269908169872414 ~ 3.926990816987241548078304229099378605246e+0 (256-bit)
+case 5 arc_length [length]: ref 8.885765876316732 ~ 8.885765876316732494031761980121387397229e+0 (256-bit)
+case 6 id=F02_shift op=bulge_angles input: p1=[3.0, 4.0] p2=[-3.0, -4.0] bulge=1.0
+case 6 class ref arc
+case 6 sweep [angle]: ref 3.141592653589793 ~ 3.141592653589793238462643383279502884197e+0 (256-bit)
+case 6 start_angle [angle]: ref 0.9272952180016122 ~ 9.272952180016122324285124629224288040571e-1 (256-bit) | measured 0.92729521800161219 | abs 4.53976e-17 | rel 4.89570e-17 | ulp 0 | tol angle<=1.00000e-15, ulp<=2 -> WITHIN
+case 6 end_angle [angle]: ref 4.068887871591405 ~ 4.068887871591405470891155846201931688254e+0 (256-bit)
+case 6 arc_length [length]: ref 15.707963267948966 ~ 1.570796326794896619231321691639751442099e+1 (256-bit)
+result: 6 case(s); 6 WITHIN, 0 OUTSIDE, 0 MATCH, 0 MISMATCH
+--- end ---

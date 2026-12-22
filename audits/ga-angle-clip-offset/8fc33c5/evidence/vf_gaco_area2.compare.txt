@@ -1,0 +1,2 @@
+compare: vf_gaco_area2-O0.txt vs vf_gaco_area2-O2.txt (header excluded)
+result: IDENTICAL

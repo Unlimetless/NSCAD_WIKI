@@ -1,0 +1,63 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 8fc33c51f252636e5f4cd4167f5174f526ff78a2
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O0
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/8fc33c51f252636e5f4cd4167f5174f526ff78a2/build-O0/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/8fc33c51f252636e5f4cd4167f5174f526ff78a2/src/nscad/include -I/tmp/nscad-evidence/8fc33c51f252636e5f4cd4167f5174f526ff78a2/build-O0/include -I/tmp/nscad-evidence/8fc33c51f252636e5f4cd4167f5174f526ff78a2/src/nscad/src -O0 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver gaco_b1_matrix.cpp sha256=e3bd42976e0691e7c4050d7d93f50375c87b034031626278e61f060e72b97a9f
+run: probe-gaco_b1_matrix-O0
+status: EXIT 0
+--- stdout ---
+CELL F01.pts.C1 in_n=3 nan_i0_x_in=[nan,0,4,0,0,3] nan_i0_x_out=nan nan_i0_y_in=[0,nan,4,0,0,3] nan_i0_y_out=nan nan_i1_x_in=[0,0,nan,0,0,3] nan_i1_x_out=nan nan_i1_y_in=[0,0,4,nan,0,3] nan_i1_y_out=nan nan_i2_x_in=[0,0,4,0,nan,3] nan_i2_x_out=nan nan_i2_y_in=[0,0,4,0,0,nan] nan_i2_y_out=nan
+CELL F01.pts.C2 in_n=3 pinf_i0_x_in=[+inf,0,4,0,0,3] pinf_i0_x_out=nan ninf_i0_x_in=[-inf,0,4,0,0,3] ninf_i0_x_out=nan pinf_i0_y_in=[0,+inf,4,0,0,3] pinf_i0_y_out=nan ninf_i0_y_in=[0,-inf,4,0,0,3] ninf_i0_y_out=nan pinf_i1_x_in=[0,0,+inf,0,0,3] pinf_i1_x_out=+inf ninf_i1_x_in=[0,0,-inf,0,0,3] ninf_i1_x_out=-inf pinf_i1_y_in=[0,0,4,+inf,0,3] pinf_i1_y_out=nan ninf_i1_y_in=[0,0,4,-inf,0,3] ninf_i1_y_out=nan pinf_i2_x_in=[0,0,4,0,+inf,3] pinf_i2_x_out=nan ninf_i2_x_in=[0,0,4,0,-inf,3] ninf_i2_x_out=nan pinf_i2_y_in=[0,0,4,0,0,+inf] pinf_i2_y_out=+inf ninf_i2_y_in=[0,0,4,0,0,-inf] ninf_i2_y_out=-inf
+CELL F01.pts.C3 in_n=3 posz_out=6 negz_out=6
+CELL F01.pts.C4 in_n=3 neg_out=6
+CELL F01.pts.C5 in_n=3 env_out=5000000000000000 dmax_out=+inf dmin_out=0 denorm_out=0
+CELL F01.pts.C6 n0_out=0 n1_out=0 n2_out=0 n3_out=6 n4_out=12
+CELL F01.C8 fwd_out=6 rev_out=-6
+CELL F01.C9 ccw_out=6 cw_out=-6
+CELL F01.C10 col_out=0 same_out=0
+CELL F01.C11 in_n=3 local_out=6 far_out=6
+CELL F02.from.C1 nan_x_in=[nan,0] nan_x_out=nan nan_y_in=[0,nan] nan_y_out=nan
+CELL F02.from.C2 pinf_x_in=[+inf,0] pinf_x_out=3.1415926535897931 ninf_x_in=[-inf,0] ninf_x_out=0 pinf_y_in=[0,+inf] pinf_y_out=-1.5707963267948966 ninf_y_in=[0,-inf] ninf_y_out=1.5707963267948966
+CELL F02.from.C3 posz_out=0 negz_out=0
+CELL F02.from.C4 neg_out=0
+CELL F02.from.C5 env_out=0 dmax_out=0 dmin_out=0 denorm_out=0
+CELL F02.to.C1 nan_x_in=[nan,0] nan_x_out=nan nan_y_in=[1,nan] nan_y_out=nan
+CELL F02.to.C2 pinf_x_in=[+inf,0] pinf_x_out=0 ninf_x_in=[-inf,0] ninf_x_out=3.1415926535897931 pinf_y_in=[1,+inf] pinf_y_out=1.5707963267948966 ninf_y_in=[1,-inf] ninf_y_out=-1.5707963267948966
+CELL F02.to.C3 posz_out=0 negz_out=-0
+CELL F02.to.C4 neg_out=3.1415926535897931
+CELL F02.to.C5 env_out=0 dmax_out=0 dmin_out=0 denorm_out=0
+CELL F02.C8 fwd_out=0 swap_out=3.1415926535897931
+CELL F02.C9 up_out=1.5707963267948966 down_out=-1.5707963267948966
+CELL F02.C10 coin_out=0
+CELL F02.C11 far_out=0
+CELL F03.rad.C1 val_in=nan val_out=nan
+CELL F03.rad.C2 pinf_in=+inf pinf_out=nan ninf_in=-inf ninf_out=nan
+CELL F03.rad.C3 posz_out=0 negz_out=-0
+CELL F03.rad.C4 neg_pi_out=3.1415926535897931 neg_half_out=5.7831853071795862
+CELL F03.rad.C5 twopi_out=0 big_out=2.7075436367120531 dmax_out=0.5806531521201137 dmin_out=2.2250738585072014e-308
+CELL F03.C9 pos_out=0.5 neg_out=5.7831853071795862
+CELL F04.p1.C1 nan_x_in=[nan,5] nan_x_hit=0 nan_x_out_enter_x=0 nan_y_in=[-1,nan] nan_y_hit=0 nan_y_out_enter_x=0
+CELL F04.p1.C2 pinf_x_in=[+inf,5] pinf_x_hit=0 ninf_x_in=[-inf,5] ninf_x_hit=0 pinf_y_in=[-1,+inf] pinf_y_hit=0 ninf_y_in=[-1,-inf] ninf_y_hit=0
+CELL F04.p1.C3 posz_hit=1 negz_hit=1
+CELL F04.p1.C4 neg_hit=1 neg_out_enter_x=-20
+CELL F04.p1.C5 env_hit=1 env_out_enter_x=-100000000 dmax_hit=1 dmax_out_enter_x=nan
+CELL F04.p2.C1 nan_x_in=[nan,5] nan_x_hit=0 nan_y_in=[11,nan] nan_y_hit=0
+CELL F04.p2.C2 pinf_x_in=[+inf,5] pinf_x_hit=0 ninf_x_in=[-inf,5] ninf_x_hit=0 pinf_y_in=[11,+inf] pinf_y_hit=0 ninf_y_in=[11,-inf] ninf_y_hit=0
+CELL F04.p2.C3 posz_hit=1 negz_hit=1
+CELL F04.p2.C4 neg_hit=1
+CELL F04.p2.C5 env_hit=1 dmax_hit=1
+CELL F04.box.C1 nan_min_pt_x_in=[nan,0,10,10] nan_min_pt_x_hit=1 nan_min_pt_x_out_enter_x=-1 nan_min_pt_x_out_enter_y=5 nan_min_pt_y_in=[0,nan,10,10] nan_min_pt_y_hit=1 nan_min_pt_y_out_enter_x=0 nan_min_pt_y_out_enter_y=5 nan_max_pt_x_in=[0,0,nan,10] nan_max_pt_x_hit=1 nan_max_pt_x_out_enter_x=0 nan_max_pt_x_out_enter_y=5 nan_max_pt_y_in=[0,0,10,nan] nan_max_pt_y_hit=1 nan_max_pt_y_out_enter_x=0 nan_max_pt_y_out_enter_y=5
+CELL F04.box.C2 pinf_min_pt_x_in=[+inf,0,10,10] pinf_min_pt_x_hit=0 pinf_min_pt_x_out_enter_x=0 ninf_min_pt_x_in=[-inf,0,10,10] ninf_min_pt_x_hit=1 ninf_min_pt_x_out_enter_x=-1 pinf_min_pt_y_in=[0,+inf,10,10] pinf_min_pt_y_hit=0 pinf_min_pt_y_out_enter_x=0 ninf_min_pt_y_in=[0,-inf,10,10] ninf_min_pt_y_hit=1 ninf_min_pt_y_out_enter_x=0 pinf_max_pt_x_in=[0,0,+inf,10] pinf_max_pt_x_hit=1 pinf_max_pt_x_out_enter_x=0 ninf_max_pt_x_in=[0,0,-inf,10] ninf_max_pt_x_hit=0 ninf_max_pt_x_out_enter_x=0 pinf_max_pt_y_in=[0,0,10,+inf] pinf_max_pt_y_hit=1 pinf_max_pt_y_out_enter_x=0 ninf_max_pt_y_in=[0,0,10,-inf] ninf_max_pt_y_hit=0 ninf_max_pt_y_out_enter_x=0
+CELL F04.box.C3 posz_hit=1 negz_hit=1 posz_out_enter_x=0 negz_out_enter_x=0
+CELL F04.box.C4 neg_hit=1 neg_out_enter_x=-20 neg_out_exit_x=-5
+CELL F04.box.C5 env_hit=1 env_out_enter_x=-100000000 dmax_hit=1 dmax_out_enter_x=-1
+CELL F04.C8 fwd_hit=1 fwd_out_enter_x=0 fwd_out_exit_x=10 swap_hit=1 swap_out_enter_x=10 swap_out_exit_x=0
+CELL F04.C9 up_hit=1 up_out_enter_y=0 down_hit=1 down_out_enter_y=10
+CELL F04.C10 eps_val=9.9999999999999995e-07 below_eps_in=4.9999999999999998e-07 below_eps_hit=1 above_eps_in=1.5e-06 above_eps_hit=1 degen_hit=1 miss_hit=0
+CELL F04.C11 in_hit=1 out_hit=0 cross_hit=1 cross_out_enter_x=0 cross_out_exit_x=10
+--- stderr ---
+--- end ---
