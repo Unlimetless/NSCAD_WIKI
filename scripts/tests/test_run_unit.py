@@ -859,11 +859,210 @@ sys.exit(0)
         runs = [c for c in self.hc_calls() if c and c[0] == "run"]
         self.assertEqual(runs, [])
 
+    def test_p3_plan_v2_prep_prereview_dryrun_fix_loop_and_freeze(self):
+        write_executable(
+            self.repo / "scripts" / "plan_batches.py",
+            "#!/usr/bin/env python3\n"
+            "import sys\n"
+            "if '--next' in sys.argv:\n"
+            "    print('Next batch: ACT-DEMO-001')\n"
+            "    print('Remaining APPROVED: 1')\n"
+            "else:\n"
+            "    print('Batch 1: ACT-DEMO-001')\n",
+        )
+        write_executable(
+            self.repo / "scripts" / "unit_backlog.py",
+            "#!/usr/bin/env python3\nprint('Next free ACT id for card mod-demo: ACT-DEMO-002')\n",
+        )
+        write_executable(
+            self.repo / "scripts" / "evidence_check.py",
+            "#!/usr/bin/env python3\nimport sys\nprint('Problems: 0')\nsys.exit(0)\n",
+        )
+        write_executable(
+            self.repo / "scripts" / "plan_prep.py",
+            "#!/usr/bin/env python3\n"
+            "import json, sys\n"
+            "from pathlib import Path\n"
+            "out = Path(sys.argv[sys.argv.index('--out-dir') + 1])\n"
+            "out.mkdir(parents=True, exist_ok=True)\n"
+            "if '--freeze' in sys.argv:\n"
+            "    (out / 'plan-prep-frozen.json').write_text(json.dumps({'schema': 'plan-prep-frozen-v1'}), encoding='utf-8')\n"
+            "    (out / 'plan-prep-frozen.md').write_text('# frozen\\n', encoding='utf-8')\n"
+            "    print('plan_prep_freeze: ok')\n"
+            "else:\n"
+            "    (out / 'plan-prep.json').write_text(json.dumps({'schema': 'plan-prep-v1'}), encoding='utf-8')\n"
+            "    (out / 'plan-prep.md').write_text('# prep\\n', encoding='utf-8')\n"
+            "    print('plan_prep: ok')\n",
+        )
+        dry_count = self.tmp / "dry_count.txt"
+        write_executable(
+            self.repo / "scripts" / "run_plan_dryrun.py",
+            f"#!/usr/bin/env python3\n"
+            f"import sys\nfrom pathlib import Path\n"
+            f"cpath = Path({str(dry_count)!r})\n"
+            f"n = int(cpath.read_text()) + 1 if cpath.exists() else 1\n"
+            f"cpath.write_text(str(n))\n"
+            f"if n == 1:\n"
+            f"    print('dryrun fail: syntax error')\n"
+            f"    sys.exit(4)\n"
+            f"print('verdict: PASS')\nsys.exit(0)\n",
+        )
+        plan_dir = self.tmp / "plan-demo-v2-loop"
+        plan_dir.mkdir()
+        p1 = plan_dir / "plan-v1.md"
+        r1 = plan_dir / "plan-review-v1.md"
+        p2 = plan_dir / "plan-v2.md"
+        r2 = plan_dir / "plan-review-v2.md"
+        p1_txt = "# plan v1\n\n- **Plan Format:** `plan-v2-schema`\n"
+        p2_txt = "# plan v2\n\n- **Plan Format:** `plan-v2-schema`\n"
+        p1_sha = hashlib.sha256(p1_txt.encode("utf-8")).hexdigest()
+        p2_sha = hashlib.sha256(p2_txt.encode("utf-8")).hexdigest()
+
+        v2_hc = self.tmp / "v2_loop_hc"
+        write_executable(
+            v2_hc,
+            f"""#!/usr/bin/env python3
+import json, sys
+from pathlib import Path
+log = Path({str(self.log_file)!r})
+args = sys.argv[1:]
+with log.open("a", encoding="utf-8") as f:
+    f.write(json.dumps(args) + "\\n")
+if args and args[0] == "run":
+    joined = " ".join(args)
+    if "pln-demo-b1-f1" in joined or ("pln-demo-b1 " in joined and "r2" not in joined):
+        Path({str(p1)!r}).write_text({p1_txt!r}, encoding="utf-8")
+    elif "inc-demo-b1 " in joined and "r2" not in joined:
+        Path({str(r1)!r}).write_text(
+            "VERDICT: REVISE\\nPLAN-FILE: plan-v1.md\\nPLAN-SHA256: {p1_sha}\\n",
+            encoding="utf-8",
+        )
+    elif "pln-demo-b1-r2" in joined:
+        Path({str(p2)!r}).write_text({p2_txt!r}, encoding="utf-8")
+    elif "inc-demo-b1-r2" in joined:
+        Path({str(r2)!r}).write_text(
+            "VERDICT: PASS\\nPLAN-FILE: plan-v2.md\\nPLAN-SHA256: {p2_sha}\\n",
+            encoding="utf-8",
+        )
+    print("ok")
+elif args and args[0] == "get":
+    print(json.dumps({{"state": "live", "status": {{"app": "grok", "state": "idle"}}, "first_message": {{"sent": True}}}}))
+elif args and args[0] == "wait":
+    print("done")
+elif args and args[0] in ("read", "kill", "rm"):
+    print("ok")
+sys.exit(0)
+""",
+        )
+
+        args = argparse.Namespace(
+            unit="demo", batch=1, root=str(self.repo), hc_bin=str(v2_hc),
+            herdr_app_bin="/nonexistent/herdr-app", space=None, hidden=True,
+            launch_tab=False, state_dir=str(self.state_dir), dry_run=False,
+            approve_gate1=False, decisions_file=None, ctest=None, kernel_tests=None,
+        )
+        orch = run_unit.Orchestrator(args)
+        orch.plan_dir = plan_dir
+        orch.step_p3_plan()
+        self.assertTrue((plan_dir / "plan-prep.json").is_file())
+        self.assertTrue((plan_dir / "plan-prep-frozen.json").is_file())
+        runs = [" ".join(c) for c in self.hc_calls() if c and c[0] == "run"]
+        # planner v1 -> fix attempt 1 -> reviewer v1 (REVISE) -> freeze -> planner v2 -> reviewer v2 (PASS)
+        self.assertEqual(len(runs), 5, runs)
+        self.assertIn("pln-demo-b1 ", runs[0])
+        self.assertIn("pln-demo-b1-f1", runs[1])
+        self.assertIn("inc-demo-b1 ", runs[2])
+        self.assertIn("pln-demo-b1-r2", runs[3])
+        self.assertIn("inc-demo-b1-r2", runs[4])
+        self.assertEqual(orch.state.batch_dict(1)["approved_plan"], "plan-v2.md")
+        self.assertEqual(orch.state.batch_dict(1)["dryrun_attempts"], {"v1": 2, "v2": 1})
+
+    def test_p3_plan_v2_dryrun_cap_stops_after_3_attempts_without_reviewer(self):
+        write_executable(
+            self.repo / "scripts" / "plan_batches.py",
+            "#!/usr/bin/env python3\n"
+            "import sys\n"
+            "if '--next' in sys.argv:\n"
+            "    print('Next batch: ACT-DEMO-001')\n"
+            "    print('Remaining APPROVED: 1')\n"
+            "else:\n"
+            "    print('Batch 1: ACT-DEMO-001')\n",
+        )
+        write_executable(
+            self.repo / "scripts" / "unit_backlog.py",
+            "#!/usr/bin/env python3\nprint('Next free ACT id for card mod-demo: ACT-DEMO-002')\n",
+        )
+        write_executable(
+            self.repo / "scripts" / "evidence_check.py",
+            "#!/usr/bin/env python3\nimport sys\nprint('Problems: 0')\nsys.exit(0)\n",
+        )
+        write_executable(
+            self.repo / "scripts" / "plan_prep.py",
+            "#!/usr/bin/env python3\n"
+            "import json, sys\nfrom pathlib import Path\n"
+            "out = Path(sys.argv[sys.argv.index('--out-dir') + 1])\n"
+            "out.mkdir(parents=True, exist_ok=True)\n"
+            "(out / 'plan-prep.json').write_text(json.dumps({'schema': 'plan-prep-v1'}), encoding='utf-8')\n"
+            "(out / 'plan-prep.md').write_text('# prep\\n', encoding='utf-8')\n",
+        )
+        write_executable(
+            self.repo / "scripts" / "run_plan_dryrun.py",
+            "#!/usr/bin/env python3\nimport sys\nprint('always fail')\nsys.exit(1)\n",
+        )
+        plan_dir = self.tmp / "plan-demo-cap"
+        plan_dir.mkdir()
+        p1 = plan_dir / "plan-v1.md"
+        p1_txt = "# plan v1\n\n- **Plan Format:** `plan-v2-schema`\n"
+
+        cap_hc = self.tmp / "cap_hc"
+        write_executable(
+            cap_hc,
+            f"""#!/usr/bin/env python3
+import json, sys
+from pathlib import Path
+log = Path({str(self.log_file)!r})
+args = sys.argv[1:]
+with log.open("a", encoding="utf-8") as f:
+    f.write(json.dumps(args) + "\\n")
+if args and args[0] == "run":
+    Path({str(p1)!r}).write_text({p1_txt!r}, encoding="utf-8")
+    print("ok")
+elif args and args[0] == "get":
+    print(json.dumps({{"state": "live", "status": {{"app": "grok", "state": "idle"}}, "first_message": {{"sent": True}}}}))
+elif args and args[0] == "wait":
+    print("done")
+elif args and args[0] in ("read", "kill", "rm"):
+    print("ok")
+sys.exit(0)
+""",
+        )
+
+        args = argparse.Namespace(
+            unit="demo", batch=1, root=str(self.repo), hc_bin=str(cap_hc),
+            herdr_app_bin="/nonexistent/herdr-app", space=None, hidden=True,
+            launch_tab=False, state_dir=str(self.state_dir), dry_run=False,
+            approve_gate1=False, decisions_file=None, ctest=None, kernel_tests=None,
+        )
+        orch = run_unit.Orchestrator(args)
+        orch.plan_dir = plan_dir
+        with self.assertRaises(run_unit.PipelineStop) as ctx:
+            orch.step_p3_plan()
+        self.assertIn("3 time(s)", str(ctx.exception))
+        self.assertTrue(p1.is_file())
+        runs = [" ".join(c) for c in self.hc_calls() if c and c[0] == "run"]
+        # 1 initial planner + 2 fix turns, NO reviewer launched
+        self.assertEqual(len(runs), 3, runs)
+        self.assertFalse(any("inc-demo-b1" in r for r in runs), runs)
+        self.assertEqual(orch.state.batch_dict(1)["dryrun_attempts"]["v1"], 3)
+
     def test_new_and_modified_scripts_are_pure_ascii(self):
         targets = (
             SCRIPTS / "archive_audit.py",
             SCRIPTS / "audit_stage.py",
             SCRIPTS / "evidence_check.py",
+            SCRIPTS / "plan_prep.py",
+            SCRIPTS / "plan_schema.py",
+            SCRIPTS / "run_plan_dryrun.py",
             SCRIPTS / "run_unit.py",
             SCRIPTS / "tests" / "test_archive_audit_target_header.py",
             SCRIPTS / "tests" / "test_audit_stage.py",

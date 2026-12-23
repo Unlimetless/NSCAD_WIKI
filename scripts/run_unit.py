@@ -40,6 +40,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import evidence_check as evc  # noqa: E402
 import nscad_wiki_lib as lib  # noqa: E402
+import plan_schema  # noqa: E402
+
+MAX_P3_DRYRUN_ATTEMPTS = 3
 
 STEPS: tuple[str, ...] = (
     "pre-p1",
@@ -826,6 +829,33 @@ class Orchestrator:
         self._must_py("archive_audit.py", *base_args)
         self._must_py("lint_wiki.py", "--strict")
 
+    def _run_p3_prereview_gate(self, plan_file: Path, base_sha: str, ver: int) -> tuple[bool, str]:
+        if not plan_file.is_file():
+            return False, f"{plan_file.name} was not written"
+        text = plan_file.read_text(encoding="utf-8", errors="replace")
+        if not plan_schema.is_plan_v2_schema(text):
+            return False, f"{plan_file.name} is missing '- **Plan Format:** `plan-v2-schema`' header"
+        ec_rc, ec_out = self._py(
+            "evidence_check.py", "--kind", "plan", "--base-commit", base_sha, str(plan_file)
+        )
+        if ec_rc != 0:
+            tail = "\n".join(ec_out.strip().splitlines()[-30:])
+            return False, f"evidence_check.py --kind plan failed (exit {ec_rc}):\n{tail}"
+        if (self.root / "scripts" / "run_plan_dryrun.py").is_file():
+            dry_rc, dry_out = self._py(
+                "run_plan_dryrun.py",
+                "--plan", str(plan_file),
+                "--out-dir", str(self.plan_dir / "dryrun"),
+                "--commit", base_sha,
+                "--ctest",
+                "--name", f"plan-v{ver}",
+                timeout=1800,
+            )
+            if dry_rc != 0:
+                tail = "\n".join(dry_out.strip().splitlines()[-30:])
+                return False, f"run_plan_dryrun.py --ctest failed (exit {dry_rc}):\n{tail}"
+        return True, "ok"
+
     def step_p3_plan(self) -> None:
         next_out = self._must_py("plan_batches.py", "--unit", self.unit_id, "--next")
         ids, remaining = parse_batch_numbers(next_out)
@@ -843,25 +873,78 @@ class Orchestrator:
         ub_out = self._must_py("unit_backlog.py", "--unit", self.unit_id, "--no-links")
         next_act_line = ub_out.strip().splitlines()[-1] if ub_out.strip() else ""
 
+        has_prep_script = (self.root / "scripts" / "plan_prep.py").is_file()
+        prep_json = self.plan_dir / "plan-prep.json"
+        prep_md = self.plan_dir / "plan-prep.md"
+        if has_prep_script and not self.dry_run:
+            if not prep_json.is_file() or not prep_md.is_file():
+                self._must_py(
+                    "plan_prep.py",
+                    "--unit", self.unit_id,
+                    "--batch", str(self.batch),
+                    "--out-dir", str(self.plan_dir),
+                )
+        v2_mode = has_prep_script or prep_json.is_file()
+
         for ver in (1, 2):
             plan_file = self.plan_dir / f"plan-v{ver}.md"
             review_file = self.plan_dir / f"plan-review-v{ver}.md"
+            frozen_json = self.plan_dir / "plan-prep-frozen.json"
+            frozen_md = self.plan_dir / "plan-prep-frozen.md"
             suffix = "" if ver == 1 else "-r2"
-            extra = ""
+            if ver == 2 and v2_mode and not self.dry_run:
+                if (
+                    not frozen_json.is_file()
+                    and has_prep_script
+                    and prep_json.is_file()
+                    and (self.plan_dir / "plan-review-v1.md").is_file()
+                ):
+                    self._must_py(
+                        "plan_prep.py",
+                        "--freeze",
+                        "--prep", str(prep_json),
+                        "--review", str(self.plan_dir / "plan-review-v1.md"),
+                        "--out-dir", str(self.plan_dir),
+                    )
+
+            extra_parts: list[str] = []
             if ver == 2:
-                extra = f"Revision round 2: read {self.plan_dir / 'plan-v1.md'} and {self.plan_dir / 'plan-review-v1.md'}."
+                extra_parts.append(
+                    f"Revision round 2: read {self.plan_dir / 'plan-v1.md'} and "
+                    f"{self.plan_dir / 'plan-review-v1.md'}."
+                )
+            if v2_mode:
+                active_md = frozen_md if ver >= 2 else prep_md
+                active_json = frozen_json if ver >= 2 else prep_json
+                extra_parts.append(
+                    f"Plan Format: plan-v2-schema. Prep: {active_md} and {active_json}. "
+                    f"Dry-run dir: {self.plan_dir / 'dryrun'}."
+                )
+            pln_extra = " ".join(extra_parts)
+            inc_extra_parts = list(extra_parts)
+            if v2_mode and ver == 1:
+                inc_extra_parts.append(
+                    "Put any extra sweep grep commands under '## Additional Sweep Commands' "
+                    "or 'ROUND1-SWEEP: grep ...' lines so Round 1 freeze locks them."
+                )
+            elif v2_mode and ver >= 2:
+                inc_extra_parts.append(
+                    "Sweep scope is frozen to plan-prep-frozen.json; do not open new sweep regex classes."
+                )
+            inc_extra = " ".join(inc_extra_parts)
+
             pln_task = (
                 f"Unit: {self.unit_id}. Batch: {self.batch}. Plan version: {ver}. "
                 f"Base commit: {base_sha}. ACT ids: {', '.join(ids)}. "
                 f"Later batches: {start_out.strip()}. {next_act_line}. "
                 f"Output: {plan_file}. "
-                + evidence_brief(self.manager_id, ev_dir, extra=extra)
+                + evidence_brief(self.manager_id, ev_dir, extra=pln_extra)
             )
             inc_task = (
                 f"Unit: {self.unit_id}. Batch: {self.batch}. Plan version: {ver}. "
                 f"Base commit: {base_sha}. ACT ids: {', '.join(ids)}. "
                 f"Review {plan_file} and write {review_file}. "
-                + evidence_brief(self.manager_id, ev_dir, extra=extra)
+                + evidence_brief(self.manager_id, ev_dir, extra=inc_extra)
             )
             reuse_round = False
             if not self.dry_run and plan_file.is_file() and review_file.is_file():
@@ -887,12 +970,17 @@ class Orchestrator:
             if not reuse_round:
                 reuse_plan = False
                 if not self.dry_run and plan_file.is_file() and not review_file.is_file():
-                    ec_rc, _ = self._py(
-                        "evidence_check.py", "--kind", "plan", "--base-commit", base_sha, str(plan_file)
-                    )
+                    if v2_mode:
+                        ok, _ = self._run_p3_prereview_gate(plan_file, base_sha, ver)
+                        ec_rc = 0 if ok else 1
+                    else:
+                        ec_rc, _ = self._py(
+                            "evidence_check.py", "--kind", "plan", "--base-commit", base_sha, str(plan_file)
+                        )
                     if ec_rc == 0:
                         print(
-                            f"[resume] reusing verified existing {plan_file.name} (evidence_check exit 0); "
+                            f"[resume] reusing verified existing {plan_file.name} "
+                            f"({'pre-review gate PASS' if v2_mode else 'evidence_check exit 0'}); "
                             f"skipping planner and launching reviewer.",
                             flush=True,
                         )
@@ -904,6 +992,38 @@ class Orchestrator:
                         pln_task,
                         expected_output=plan_file,
                     )
+                    if not self.dry_run:
+                        plan_text_now = (
+                            plan_file.read_text(encoding="utf-8", errors="replace")
+                            if plan_file.is_file()
+                            else ""
+                        )
+                        if v2_mode or plan_schema.is_plan_v2_schema(plan_text_now):
+                            for attempt in range(1, MAX_P3_DRYRUN_ATTEMPTS + 1):
+                                ok, fail_msg = self._run_p3_prereview_gate(plan_file, base_sha, ver)
+                                bstate.setdefault("dryrun_attempts", {})[f"v{ver}"] = attempt
+                                self.state.save(self.dry_run)
+                                if ok:
+                                    break
+                                if attempt >= MAX_P3_DRYRUN_ATTEMPTS:
+                                    raise PipelineStop(
+                                        f"{plan_file.name} failed pre-review gate "
+                                        f"{MAX_P3_DRYRUN_ATTEMPTS} time(s) (1 initial + 2 fixes); "
+                                        f"leaving {self.plan_dir} intact for inspection.\n{fail_msg}"
+                                    )
+                                fix_task = (
+                                    f"Unit: {self.unit_id}. Batch: {self.batch}. Plan version: {ver}. "
+                                    f"Pre-review fix attempt {attempt}/{MAX_P3_DRYRUN_ATTEMPTS - 1}. "
+                                    f"Edit {plan_file} in place to resolve every failure below, then re-verify.\n"
+                                    f"{fail_msg}\n"
+                                    + evidence_brief(self.manager_id, ev_dir, extra=pln_extra)
+                                )
+                                self._run_worker_with_fallback(
+                                    f"pln-{self.unit_id}-b{self.batch}{suffix}-f{attempt}",
+                                    "nscad-planlayici",
+                                    fix_task,
+                                    expected_output=plan_file,
+                                )
                 self._run_worker_with_fallback(
                     f"inc-{self.unit_id}-b{self.batch}{suffix}",
                     "nscad-plan-inceleyici",
@@ -919,6 +1039,14 @@ class Orchestrator:
                 return
             if not first.startswith("VERDICT: REVISE"):
                 raise PipelineStop(f"{review_file.name}: invalid first line {first!r}")
+            if ver == 1 and v2_mode and has_prep_script and prep_json.is_file() and not frozen_json.is_file():
+                self._must_py(
+                    "plan_prep.py",
+                    "--freeze",
+                    "--prep", str(prep_json),
+                    "--review", str(review_file),
+                    "--out-dir", str(self.plan_dir),
+                )
             if ver == 2:
                 raise PipelineStop(
                     f"plan-review-v2.md is still REVISE; max 1 revision round exhausted. "

@@ -28,7 +28,7 @@ class LintWikiArtifactsTest(unittest.TestCase):
         # Copy lint_wiki.py and its imported sibling scripts into tmp/scripts
         sdir = self.tmp / "scripts"
         sdir.mkdir(parents=True)
-        for name in ("lint_wiki.py", "evidence_check.py", "nscad_wiki_lib.py", "evidence_lib.py"):
+        for name in ("lint_wiki.py", "evidence_check.py", "plan_schema.py", "nscad_wiki_lib.py", "evidence_lib.py"):
             shutil.copy2(SCRIPTS / name, sdir / name)
         write(self.tmp / "index.md", "\n".join([
             "---",
@@ -86,6 +86,26 @@ class LintWikiArtifactsTest(unittest.TestCase):
         self.assertIn("[broken-links]", p.stdout, p.stdout)
         self.assertIn("no-such-file.md", p.stdout, p.stdout)
         self.assertNotIn("plan-demo-1-history/plan-v1.md", p.stdout, p.stdout)
+
+
+    def test_plan_history_prep_and_frozen_links_are_not_orphans(self):
+        write(self.tmp / "audits" / "demo" / "abc1234" / "internal.md", "# Internal\n")
+        write(
+            self.tmp / "actions" / "plan-demo-1.md",
+            "\n".join([
+                "# Plan",
+                "",
+                "See [backlog.md](backlog.md), [history](plan-demo-1-history/plan-v1.md), "
+                "[plan-prep.md](plan-demo-1-history/plan-prep.md), and "
+                "[plan-prep-frozen.md](plan-demo-1-history/plan-prep-frozen.md).",
+                "",
+            ]),
+        )
+        write(self.tmp / "actions" / "plan-demo-1-history" / "plan-prep.md", "# Prep\n")
+        write(self.tmp / "actions" / "plan-demo-1-history" / "plan-prep-frozen.md", "# Frozen\n")
+        p = self.run_lint()
+        self.assertNotIn("[artifact-orphan]", p.stdout, p.stdout)
+        self.assertNotIn("[broken-links]", p.stdout, p.stdout)
 
 
 if __name__ == "__main__":

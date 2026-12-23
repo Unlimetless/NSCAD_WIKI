@@ -42,6 +42,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import nscad_wiki_lib as lib  # noqa: E402
+import plan_schema  # noqa: E402
 
 BT = lib.BT
 
@@ -1204,7 +1205,13 @@ def red_rows(ctx: Ctx) -> dict[str, tuple[Path, int, dict[str, str], str]]:
     return {name: runs[-1] for name, runs in red_runs(ctx).items()}
 
 
-def check_plan(ctx: Ctx, text: str, label: str) -> tuple[list[Tag], list[str], int]:
+def check_plan(
+    ctx: Ctx,
+    text: str,
+    label: str,
+    run_v2: bool = True,
+    prep_file: Path | None = None,
+) -> tuple[list[Tag], list[str], int]:
     tags, probs = doc_tags(ctx, text, label)
     claims = 0
     for b in blocks(text):
@@ -1214,7 +1221,8 @@ def check_plan(ctx: Ctx, text: str, label: str) -> tuple[list[Tag], list[str], i
         if not tags_in(tags, b):
             probs.append(f"{label}:{b.start}: claim {b.kind} in '### {b.h3}' has no evidence tag")
     runs = red_runs(ctx)
-    code = fenced_code(text)
+    v2 = plan_schema.is_plan_v2_schema(text)
+    code = plan_schema.post_edit_q5_code(text) if v2 else fenced_code(text)
     for name in new_test_names(text):
         cand = runs.get(name)
         if not cand:
@@ -1247,6 +1255,8 @@ def check_plan(ctx: Ctx, text: str, label: str) -> tuple[list[Tag], list[str], i
             rel_o = overlay[0].relative_to(ctx.report_dir).as_posix()
             probs.append(f"{label}: new test {name}: Q5 code differs from the red-run overlay {rel_o} "
                          "(whitespace-normalised)")
+    if v2 and run_v2:
+        probs.extend(plan_schema.check_plan_v2(ctx, text, label, prep_file=prep_file))
     return tags, probs, claims
 
 
@@ -1356,9 +1366,14 @@ def lessons_problems(root: Path) -> list[str]:
 # Command line
 # ---------------------------------------------------------------------------
 
-def check_plan_cli(ctx: Ctx, text: str, label: str) -> tuple[list[Tag], list[str], int]:
+def check_plan_cli(
+    ctx: Ctx,
+    text: str,
+    label: str,
+    prep_file: Path | None = None,
+) -> tuple[list[Tag], list[str], int]:
     """check_plan plus the PROPOSED:ACT- placement rule (gate_phase.py runs that one separately)."""
-    tags, probs, claims = check_plan(ctx, text, label)
+    tags, probs, claims = check_plan(ctx, text, label, prep_file=prep_file)
     return tags, probs + proposed_problems(text, label), claims
 
 
@@ -1372,6 +1387,7 @@ def main() -> int:
     ap.add_argument("file", nargs="?", help="Report file (its folder holds evidence/)")
     ap.add_argument("--base-commit", metavar="SHA", help="Commit the evidence headers must name")
     ap.add_argument("--source-commit", metavar="SHA", help="Commit for EV:SOURCE nscad lines (default working tree)")
+    ap.add_argument("--prep-file", metavar="PATH", help="Optional plan-prep JSON file for --kind plan (plan-v2-schema)")
     ap.add_argument("--archive", metavar="DIR", help="Check one archived audits/<dir>/<sha> folder")
     ap.add_argument("--lessons", action="store_true", help="Check non-legacy lessons.md entries")
     ap.add_argument("--root", metavar="DIR", help="Repository root (default: parent of scripts/)")
@@ -1394,7 +1410,11 @@ def main() -> int:
             print(f"Error: {f} not found", file=sys.stderr)
             return 2
         ctx = Ctx(root, f.parent, base_commit=a.base_commit, source_commit=a.source_commit)
-        _, probs, claims = CHECKS[a.kind](ctx, lib.read_text(f), f.name)
+        if a.kind == "plan":
+            prep_path = Path(a.prep_file).resolve() if a.prep_file else None
+            _, probs, claims = check_plan_cli(ctx, lib.read_text(f), f.name, prep_file=prep_path)
+        else:
+            _, probs, claims = CHECKS[a.kind](ctx, lib.read_text(f), f.name)
         print(f"evidence_check {a.kind} {f}: {claims} claim block(s)")
     else:
         ap.print_usage(sys.stderr)

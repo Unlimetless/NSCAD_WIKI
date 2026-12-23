@@ -50,6 +50,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import evidence_check as evc  # noqa: E402
 import nscad_wiki_lib as lib  # noqa: E402
+import plan_schema  # noqa: E402
 
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
@@ -550,9 +551,34 @@ def gate_post_p3(rep: Report, a: argparse.Namespace) -> None:
     ctx = evc.Ctx(ROOT_DIR, plan_dir, base_commit=head_nscad_commit(),
                   prefixes=(str(plan_dir), f"/tmp/nscad-plan/{a.unit_id}-{a.batch}"))
     sets = check_evidence_sets(rep, ctx)
-    _, probs, claims = evc.check_plan(ctx, text, plan.name)
+    v2 = plan_schema.is_plan_v2_schema(text)
+    if v2:
+        _, probs, claims = evc.check_plan(ctx, text, plan.name, run_v2=False)
+    else:
+        _, probs, claims = evc.check_plan(ctx, text, plan.name)
     rep.add(f"{plan.name} Q1-Q3 evidence tags, new tests RED on base, Q5 code equals red-run overlay", not probs,
             summarize(probs, 40) if probs else f"{claims} claim block(s) ok, {len(evc.new_test_names(text))} new test(s) ok")
+    if v2:
+        ops, q5_probs = plan_schema.validate_q5_ops(ctx, text, plan.name, permitted=files)
+        rep.add(f"{plan.name} plan-v2-schema Q5 4-op edit blocks", not q5_probs,
+                summarize(q5_probs, 40) if q5_probs else f"{len(ops)} op(s) ok")
+        cov_stats, cov_probs = plan_schema.validate_prep_coverage(ctx, text, plan.name, permitted=files)
+        rep.add(
+            f"{plan.name} plan-prep coverage (callers, tests, constants, verdict hits, undocumented contracts)",
+            not cov_probs,
+            summarize(cov_probs, 40) if cov_probs else (
+                f"callers={cov_stats.get('callers', 0)} tests={cov_stats.get('tests', 0)} "
+                f"consts={cov_stats.get('constants', 0)} verdict_hits={cov_stats.get('verdict_hits', 0)} "
+                f"undoc={cov_stats.get('undoc', 0)} ok"
+            ),
+        )
+        if plan_schema.is_revision_plan(plan.name) or any(
+            ln.startswith("## ") and ln[3:].strip().lower().startswith("residue grep")
+            for ln in text.splitlines()
+        ):
+            rcount, rprobs = plan_schema.validate_residue_grep(text, plan.name)
+            rep.add(f"{plan.name} Residue grep", not rprobs,
+                    summarize(rprobs, 40) if rprobs else f"{rcount} pattern(s), 0 stale hits")
     _, probs, claims = evc.check_review(ctx, read_text(review), review.name)
     rep.add(f"{review.name} findings carry valid evidence tags", not probs,
             summarize(probs, 40) if probs else f"{claims} finding block(s) ok")

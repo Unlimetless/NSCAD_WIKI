@@ -1,0 +1,1299 @@
+#!/usr/bin/env python3
+"""
+Read-only deterministic Phase 3 plan prep generator (0 tokens).
+
+Produces plan-prep.json and plan-prep.md inside --out-dir without editing
+nscad/, actions/, audits/, wiki/, or any existing plan folder.
+
+Four separate coverage lists (per Phase 3 v2 contract):
+  1. callers: AST direct callers + owner-aware text call sites in nscad/src
+     and nscad/include (changed functions only) -> Q1 list.
+  2. existing_tests: ALWAYS ON (independent of LES-POLICY-011), combining AST
+     direct_tests and owner-aware call refs in nscad/tests/ (changed functions
+     only) -> Q3 list.
+  3. policy_constants vs helper_symbols:
+     - policy constants (policy::* constants in codebase_index.json): tolerance
+       usage count + src/include ref list (query_index.py --tolerance <CONST>)
+       and separate nscad/tests/ grep -> summary count sentence ONLY (never
+       dumped into verdict_hits).
+     - helper symbols (e.g. policy::is_zero, detail::*): comment/string-stripped
+       grep over nscad/src, nscad/include, nscad/tests -> verdict_hits.
+  4. lesson_sweeps (exact 5 + 5 category partition from lessons.md):
+     - Selected strictly from batch ACT rows and matched verdict.md ## Item N
+       blocks (never passes/lessons APPLIES=YES).
+     - Unknown or missing lesson category raises Refused (exit 1).
+     - Sweep hits ALWAYS scan nscad/src, nscad/include, and nscad/tests ->
+       verdict_hits.
+
+Every hit in verdict_hits is annotated with owning_unit (using scoped
+functions lists in audits/units.json for shared files such as Geometry.cpp)
+and existing_open_acts from actions/backlog.md.
+
+Usage:
+  python3 scripts/plan_prep.py --unit <slug> --batch <N> --out-dir <dir>
+      [--root DIR] [--act-ids ID1,ID2,...]
+
+Exit codes: 0 ok, 1 refused, 2 usage or catalog error.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import shlex
+import sys
+from pathlib import Path
+from typing import Any
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import audit_stage  # noqa: E402
+import build_index  # noqa: E402
+import nscad_wiki_lib as lib  # noqa: E402
+import plan_batches  # noqa: E402
+
+SWEEP_CATEGORIES: frozenset[str] = frozenset({
+    "API_CONTRACT",
+    "TRIG_REDUCTION",
+    "NUMERIC_POLICY",
+    "CALLSITE_SWEEP",
+    "CPP_BOUNDARY",
+})
+
+REF_ONLY_CATEGORIES: frozenset[str] = frozenset({
+    "DETERMINISM",
+    "AUDIT_PROCESS",
+    "TEST_HYGIENE",
+    "DOC_ACCURACY",
+    "HEADER_HYGIENE",
+})
+
+ALL_CATEGORIES: frozenset[str] = SWEEP_CATEGORIES | REF_ONLY_CATEGORIES
+
+SCAN_TREES: tuple[str, ...] = ("nscad/src", "nscad/include", "nscad/tests")
+CODE_EXTS: frozenset[str] = frozenset({".cpp", ".hpp", ".h", ".c", ".cc"})
+PROXIMITY_LINES = 30
+
+ITEM_HEADING_RE = re.compile(r"^##\s+Item\s+(\d+)\b(?:\s*-\s*(.*))?\s*$")
+ITEM_VERDICT_RE = re.compile(r"^\*\*Verdict:\*\*\s*([A-Z_]+)\b")
+LES_ID_RE = re.compile(r"\bLES-[A-Z]+-[0-9]+\b")
+LESSON_CAT_RE = re.compile(r"^-\s*\*\*Category\*\*:\s*`([^`]+)`")
+LESSON_SWEEP_RE = re.compile(r"^-\s*\*\*Sweep\*\*:\s*(.*)$")
+DECISION_RE = re.compile(r"\bDecision:\s*(.+)$")
+BACKTICK_RE = re.compile(r"`([^`]+)`")
+QUAL_HELPER_RE = re.compile(r"\b(policy|detail)::([A-Za-z_][A-Za-z0-9_]*)\b")
+TARGET_SPAN_RE = re.compile(
+    r"(nscad/[A-Za-z0-9_./+-]+\.(?:hpp|h|cpp|c|cc)):(\d+)(?:-(\d+))?"
+)
+
+
+class Refused(Exception):
+    pass
+
+
+# ---------------------------------------------------------------------------
+# Verdict parsing
+# ---------------------------------------------------------------------------
+
+def parse_verdict_items(text: str) -> dict[int, dict[str, Any]]:
+    """Parse ## Item N sections from verdict.md."""
+    items: dict[int, dict[str, Any]] = {}
+    cur_num: int | None = None
+    cur_title = ""
+    cur_lines: list[str] = []
+
+    def flush() -> None:
+        nonlocal cur_num, cur_title, cur_lines
+        if cur_num is None:
+            return
+        body = "\n".join(cur_lines)
+        verdict = ""
+        for ln in cur_lines:
+            vm = ITEM_VERDICT_RE.match(ln.strip())
+            if vm:
+                verdict = vm.group(1)
+                break
+        les_ids = sorted(set(LES_ID_RE.findall(body)))
+        items[cur_num] = {
+            "number": cur_num,
+            "title": cur_title.strip(),
+            "verdict": verdict,
+            "body": body,
+            "has_undocumented_contract": "undocumented contract" in body.lower(),
+            "les_ids": les_ids,
+        }
+        cur_num = None
+        cur_title = ""
+        cur_lines = []
+
+    for ln in text.splitlines():
+        if ln.startswith("## "):
+            flush()
+            hm = ITEM_HEADING_RE.match(ln)
+            if hm:
+                cur_num = int(hm.group(1))
+                cur_title = hm.group(2) or ""
+                cur_lines = []
+            continue
+        if cur_num is not None:
+            cur_lines.append(ln)
+    flush()
+    return items
+
+
+# ---------------------------------------------------------------------------
+# Lessons parsing (strict 5 + 5 partition)
+# ---------------------------------------------------------------------------
+
+def parse_lessons(lessons_text: str) -> dict[str, dict[str, Any]]:
+    """Parse every ### LES-* record and validate its Category against ALL_CATEGORIES."""
+    records: dict[str, dict[str, Any]] = {}
+    for lid, body in audit_stage.lesson_blocks(lessons_text):
+        lines = body.splitlines()
+        title = lines[0].lstrip("#").strip() if lines else lid
+        if " - " in title:
+            title = title.split(" - ", 1)[1].strip()
+        category = ""
+        sweep = ""
+        for ln in lines[1:]:
+            s = ln.strip()
+            cm = LESSON_CAT_RE.match(s)
+            if cm:
+                category = cm.group(1).strip()
+            sm = LESSON_SWEEP_RE.match(s)
+            if sm:
+                sweep = sm.group(1).strip()
+        if not category:
+            raise Refused(f"lessons.md: {lid} is missing a Category field")
+        if category not in ALL_CATEGORIES:
+            raise Refused(
+                f"lessons.md: {lid} has unknown Category {category!r}; "
+                f"expected one of {sorted(ALL_CATEGORIES)}"
+            )
+        records[lid] = {
+            "id": lid,
+            "title": title,
+            "category": category,
+            "sweep": sweep,
+        }
+    return records
+
+
+def bre_to_ere(pattern: str) -> str:
+    """Convert basic grep regex alternation/grouping to Python ERE when needed."""
+    return pattern.replace(r"\|", "|")
+
+
+def extract_grep_specs(sweep_text: str) -> list[dict[str, Any]]:
+    """Extract backticked grep regex specs from a lesson Sweep field."""
+    specs: list[dict[str, Any]] = []
+    for raw_cmd in BACKTICK_RE.findall(sweep_text):
+        cmd = raw_cmd.strip()
+        if not cmd.startswith("grep "):
+            continue
+        try:
+            tokens = shlex.split(cmd)
+        except ValueError:
+            continue
+        if len(tokens) < 3 or tokens[0] != "grep":
+            continue
+        flags = ""
+        idx = 1
+        while idx < len(tokens) and tokens[idx].startswith("-") and tokens[idx] != "--":
+            flags += tokens[idx][1:]
+            idx += 1
+        if idx < len(tokens) and tokens[idx] == "--":
+            idx += 1
+        if idx >= len(tokens):
+            continue
+        pattern = tokens[idx]
+        if not pattern:
+            continue
+        is_fixed = "F" in flags
+        is_ere = "E" in flags
+        is_icase = "i" in flags
+        specs.append({
+            "original_cmd": cmd,
+            "pattern": pattern,
+            "fixed": is_fixed,
+            "ere": is_ere,
+            "icase": is_icase,
+        })
+    return specs
+
+
+def compile_grep_spec(spec: dict[str, Any]) -> re.Pattern[str]:
+    flags = re.IGNORECASE if spec.get("icase") else 0
+    pat = spec["pattern"]
+    if spec.get("fixed"):
+        return re.compile(re.escape(pat), flags)
+    if not spec.get("ere"):
+        pat = bre_to_ere(pat)
+    return re.compile(pat, flags)
+
+
+def format_grep_cmd(spec: dict[str, Any], trees: tuple[str, ...] = SCAN_TREES) -> str:
+    opt = "-Fn" if spec.get("fixed") else "-En"
+    if spec.get("icase"):
+        opt = opt + "i"
+    pat = spec["pattern"] if spec.get("fixed") or spec.get("ere") else bre_to_ere(spec["pattern"])
+    return f"grep {opt} {shlex.quote(pat)} " + " ".join(trees)
+
+
+def iter_tree_files(root: Path, trees: tuple[str, ...] = SCAN_TREES) -> list[tuple[str, Path]]:
+    out: list[tuple[str, Path]] = []
+    for tree in trees:
+        base = root / tree
+        if not base.is_dir():
+            continue
+        for p in sorted(base.rglob("*")):
+            if not p.is_file() or p.suffix not in CODE_EXTS:
+                continue
+            rel = "nscad/" + p.relative_to(root / "nscad").as_posix()
+            out.append((rel, p))
+    return out
+
+
+# ---------------------------------------------------------------------------
+# Symbol / owning-unit / OPEN ACT helpers
+# ---------------------------------------------------------------------------
+
+def canonical_defs(index_data: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    """Map plan_batches symbol_id -> preferred definition dict in src/include."""
+    best: dict[str, dict[str, Any]] = {}
+    for f in index_data.get("functions", []):
+        if f.get("layer") not in ("src", "include"):
+            continue
+        sid = plan_batches.symbol_id(f)
+        cur = best.get(sid)
+        if cur is None:
+            best[sid] = f
+            continue
+        if f.get("is_definition") and not cur.get("is_definition"):
+            best[sid] = f
+        elif bool(f.get("is_definition")) == bool(cur.get("is_definition")):
+            if (str(f.get("layer")), str(f.get("file")), int(f.get("line", 0))) < (
+                str(cur.get("layer")), str(cur.get("file")), int(cur.get("line", 0))
+            ):
+                best[sid] = f
+    return best
+
+
+def function_call_pattern(fn: dict[str, Any]) -> re.Pattern[str] | None:
+    name = str(fn.get("name", ""))
+    if len(name) < 3 or name.startswith(("~", "operator")):
+        return None
+    esc = re.escape(name)
+    kind = fn.get("kind")
+    is_static = fn.get("is_static_method")
+    owner = str(fn.get("owner_type") or "")
+    owner_short = owner.split("::")[-1] if owner else ""
+    if kind == "CXXMethodDecl" and is_static is True and owner_short:
+        pat = rf"(?:(?<![A-Za-z0-9_]){re.escape(owner_short)}\s*::\s*|(?<![A-Za-z0-9_.>:])){esc}\s*\("
+    elif kind == "CXXMethodDecl" and is_static is False and owner_short:
+        pat = rf"(?:(?:\.|->)\s*|{re.escape(owner_short)}\s*::\s*){esc}\s*\("
+    else:
+        pat = (
+            rf"(?:(?<![A-Za-z0-9_.>:])|"
+            rf"(?<![A-Za-z0-9_])(?:nscad|kernel|detail|internal|policy|math)\s*::\s*){esc}\s*\("
+        )
+    return re.compile(pat)
+
+
+def enclosing_function_at(
+    index_data: dict[str, Any],
+    file_rel: str,
+    line: int,
+) -> dict[str, Any] | None:
+    best: dict[str, Any] | None = None
+    for f in index_data.get("functions", []):
+        if f.get("layer") not in ("src", "include"):
+            continue
+        if "nscad/" + str(f.get("file", "")) != file_rel:
+            continue
+        fl = int(f.get("line", 0))
+        if fl <= line and (
+            best is None
+            or fl > int(best.get("line", 0))
+            or (fl == int(best.get("line", 0)) and f.get("is_definition") and not best.get("is_definition"))
+        ):
+            best = f
+    return best
+
+
+def _fn_matches_unit_entry(fn: dict[str, Any], entry: str) -> bool:
+    qn = str(fn.get("qualified_name", ""))
+    name = str(fn.get("name", ""))
+    if qn == entry:
+        return True
+    norm_entry = entry.replace("::(anon)::", "::")
+    if qn.replace("::(anon)::", "::") == norm_entry:
+        return True
+    entry_tail = entry.split("::")[-1]
+    if entry_tail and name == entry_tail:
+        if "(anon)" in entry and ("(anonymous" in qn or "(anon)" in qn):
+            return True
+        if fn.get("owner_type") and "::" in entry:
+            owner_short = str(fn["owner_type"]).split("::")[-1]
+            entry_parts = entry.split("::")
+            if len(entry_parts) >= 2 and entry_parts[-2] == owner_short:
+                return True
+        if "(anon)" not in entry and qn.endswith("::" + entry_tail):
+            return True
+    return False
+
+
+def owning_unit_for(
+    file_rel: str,
+    line: int,
+    units: dict[str, Any],
+    index_data: dict[str, Any],
+) -> dict[str, Any]:
+    if file_rel.startswith("nscad/tests/"):
+        return {"unit": "tests", "status": "TEST"}
+    candidates = [
+        u for u in lib.all_units(units)
+        if file_rel in list(u.get("files", []))
+    ]
+    if not candidates:
+        return {"unit": "unassigned", "status": "UNKNOWN"}
+    if len(candidates) == 1:
+        u = candidates[0]
+        return {"unit": str(u.get("id")), "status": str(u.get("status", "UNKNOWN"))}
+    fn = enclosing_function_at(index_data, file_rel, line)
+    if fn is not None:
+        matched = [
+            u for u in candidates
+            if isinstance(u.get("functions"), list)
+            and any(_fn_matches_unit_entry(fn, str(entry)) for entry in u["functions"])
+        ]
+        if len(matched) == 1:
+            u = matched[0]
+            return {
+                "unit": str(u.get("id")),
+                "status": str(u.get("status", "UNKNOWN")),
+                "enclosing_function": str(fn.get("qualified_name", "")),
+            }
+    return {
+        "unit": ",".join(str(u.get("id")) for u in candidates),
+        "status": "AMBIGUOUS",
+        "enclosing_function": str(fn.get("qualified_name", "")) if fn else "",
+    }
+
+
+def open_acts_for_hit(
+    file_rel: str,
+    line: int,
+    open_rows: list[lib.Item],
+    index_data: dict[str, Any],
+) -> list[str]:
+    hit_fn = enclosing_function_at(index_data, file_rel, line)
+    hit_qn = str(hit_fn.get("qualified_name", "")) if hit_fn else ""
+    matched: list[str] = []
+    for row in open_rows:
+        t = row.target.replace(lib.BT, " ")
+        span_matches = [m for m in TARGET_SPAN_RE.finditer(t) if m.group(1) == file_rel]
+        if span_matches:
+            for m in span_matches:
+                start = int(m.group(2))
+                end = int(m.group(3)) if m.group(3) else start
+                if start - PROXIMITY_LINES <= line <= end + PROXIMITY_LINES:
+                    if row.act_id not in matched:
+                        matched.append(row.act_id)
+                    break
+                if hit_qn:
+                    row_fn = enclosing_function_at(index_data, file_rel, start)
+                    if row_fn and str(row_fn.get("qualified_name", "")) == hit_qn:
+                        if row.act_id not in matched:
+                            matched.append(row.act_id)
+                        break
+        elif file_rel in lib.file_refs(row.target):
+            if row.act_id not in matched:
+                matched.append(row.act_id)
+    return sorted(matched)
+
+
+def extract_decision(summary: str) -> str:
+    m = DECISION_RE.search(summary)
+    return m.group(1).strip() if m else ""
+
+
+def act_prefix_for_unit(card: str, batch_ids: list[str]) -> str:
+    for aid in batch_ids:
+        m = re.match(r"^(ACT-[A-Z0-9]+(?:-[A-Z0-9]+)*)-\d+$", aid)
+        if m:
+            return m.group(1)
+    stem = Path(card).stem
+    mod = (stem[4:] if stem.startswith("mod-") else stem).upper().replace("_", "-")
+    return f"ACT-{mod}"
+
+
+def next_proposed_for_prefix(items: list[lib.Item], prefix: str) -> str:
+    pat = re.compile(r"^" + re.escape(prefix) + r"-(\d+)$")
+    top = 0
+    for it in items:
+        m = pat.match(it.act_id)
+        if m:
+            top = max(top, int(m.group(1)))
+    return f"PROPOSED:{prefix}-{top + 1:03d}"
+
+
+# ---------------------------------------------------------------------------
+# Scanning helpers
+# ---------------------------------------------------------------------------
+
+def scan_call_sites(
+    root: Path,
+    changed_fns: list[dict[str, Any]],
+    trees: tuple[str, ...],
+    exclude_defs: bool = True,
+) -> list[dict[str, Any]]:
+    compiled: list[tuple[dict[str, Any], re.Pattern[str]]] = []
+    for fn in changed_fns:
+        pat = function_call_pattern(fn)
+        if pat is not None:
+            compiled.append((fn, pat))
+    if not compiled:
+        return []
+    def_locs = {
+        ("nscad/" + str(fn.get("file", "")), int(fn.get("line", 0)))
+        for fn in changed_fns
+    }
+    sites: list[dict[str, Any]] = []
+    for rel, path in iter_tree_files(root, trees):
+        raw = path.read_text(encoding="utf-8", errors="replace")
+        raw_lines = raw.splitlines()
+        clean_lines = build_index.strip_cpp_comments_and_strings(raw).splitlines()
+        for lno, cln in enumerate(clean_lines, start=1):
+            if exclude_defs and (rel, lno) in def_locs:
+                continue
+            matched_names = sorted({
+                str(fn.get("qualified_name", ""))
+                for fn, pat in compiled
+                if pat.search(cln)
+            })
+            if matched_names:
+                snippet = raw_lines[lno - 1].strip() if lno - 1 < len(raw_lines) else cln.strip()
+                sites.append({
+                    "file": rel,
+                    "line": lno,
+                    "functions": matched_names,
+                    "snippet": snippet,
+                })
+    return sites
+
+
+def scan_constant_in_tests(root: Path, const_name: str) -> list[dict[str, Any]]:
+    pat = re.compile(rf"(?<![A-Za-z0-9_]){re.escape(const_name)}(?![A-Za-z0-9_])")
+    hits: list[dict[str, Any]] = []
+    for rel, path in iter_tree_files(root, ("nscad/tests",)):
+        raw = path.read_text(encoding="utf-8", errors="replace")
+        raw_lines = raw.splitlines()
+        clean_lines = build_index.strip_cpp_comments_and_strings(raw).splitlines()
+        for lno, cln in enumerate(clean_lines, start=1):
+            if pat.search(cln):
+                snippet = raw_lines[lno - 1].strip() if lno - 1 < len(raw_lines) else cln.strip()
+                hits.append({"file": rel, "line": lno, "snippet": snippet})
+    return hits
+
+
+def scan_helper_symbol(root: Path, name: str) -> list[dict[str, Any]]:
+    pat = re.compile(rf"(?<![A-Za-z0-9_]){re.escape(name)}\s*\(")
+    hits: list[dict[str, Any]] = []
+    for rel, path in iter_tree_files(root, SCAN_TREES):
+        raw = path.read_text(encoding="utf-8", errors="replace")
+        raw_lines = raw.splitlines()
+        clean_lines = build_index.strip_cpp_comments_and_strings(raw).splitlines()
+        for lno, cln in enumerate(clean_lines, start=1):
+            if pat.search(cln):
+                snippet = raw_lines[lno - 1].strip() if lno - 1 < len(raw_lines) else cln.strip()
+                hits.append({"file": rel, "line": lno, "snippet": snippet})
+    return hits
+
+
+def scan_grep_spec(root: Path, spec: dict[str, Any]) -> list[dict[str, Any]]:
+    rx = compile_grep_spec(spec)
+    hits: list[dict[str, Any]] = []
+    for rel, path in iter_tree_files(root, SCAN_TREES):
+        raw = path.read_text(encoding="utf-8", errors="replace")
+        raw_lines = raw.splitlines()
+        clean_lines = build_index.strip_cpp_comments_and_strings(raw).splitlines()
+        for lno, cln in enumerate(clean_lines, start=1):
+            if rx.search(cln):
+                snippet = raw_lines[lno - 1].strip() if lno - 1 < len(raw_lines) else cln.strip()
+                hits.append({"file": rel, "line": lno, "snippet": snippet})
+    return hits
+
+
+# ---------------------------------------------------------------------------
+# Main builder
+# ---------------------------------------------------------------------------
+
+def build_prep(
+    root: Path,
+    unit_id: str,
+    batch: int,
+    act_ids_override: list[str] | None = None,
+) -> dict[str, Any]:
+    units = lib.load_units(root)
+    unit = lib.find_unit(units, unit_id)
+    if unit is None:
+        raise ValueError(f"unit {unit_id!r} not found in audits/units.json")
+    archive_dir = str(unit.get("archive_dir", "")).rstrip("/")
+    card = str(unit.get("card", ""))
+    if not archive_dir:
+        raise Refused(f"unit {unit_id!r} has no archive_dir in audits/units.json")
+
+    backlog_path = root / "actions" / "backlog.md"
+    if not backlog_path.is_file():
+        raise Refused(f"{backlog_path} not found")
+    backlog = lib.Backlog(lib.read_text(backlog_path))
+    all_backlog_items = backlog.items()
+    open_all_rows = [it for it in all_backlog_items if it.status == "OPEN"]
+    unit_rows = lib.unit_rows_for(backlog, unit, units, root)
+    open_unit_rows = [it for it in unit_rows if it.status == "OPEN"]
+
+    batches, remaining_approved = plan_batches.compute_batches(root, unit_id)
+    if act_ids_override:
+        batch_ids = list(act_ids_override)
+        by_id = {it.act_id: it for it in all_backlog_items}
+        missing_ids = [aid for aid in batch_ids if aid not in by_id]
+        if missing_ids:
+            raise Refused("unknown ACT id(s) in --act-ids: " + ", ".join(missing_ids))
+        batch_rows = [by_id[aid] for aid in batch_ids]
+        later_batches = []
+        k = 1
+        bset = set(batch_ids)
+        for b in batches:
+            rem = [x for x in b if x not in bset]
+            if rem:
+                later_batches.append({"batch": batch + k, "act_ids": rem})
+                k += 1
+    else:
+        if not batches:
+            raise Refused(f"unit {unit_id!r} has no remaining APPROVED rows")
+        batch_ids = list(batches[0])
+        by_id = {it.act_id: it for it in all_backlog_items}
+        batch_rows = [by_id[aid] for aid in batch_ids]
+        later_batches = [
+            {"batch": batch + 1 + k, "act_ids": list(b)}
+            for k, b in enumerate(batches[1:])
+        ]
+
+    index_path = root / "wiki" / "_generated" / "codebase_index.json"
+    if not index_path.is_file():
+        raise Refused(f"{index_path} not found")
+    index_data = json.loads(lib.read_text(index_path))
+    idx = plan_batches.Index(index_data)
+    def_map = canonical_defs(index_data)
+    kmap = {str(f.get("key")): f for f in index_data.get("functions", [])}
+
+    # Verdict mapping (Action Items Source -> ## Item N)
+    folders, linked = plan_batches.verdict_folders(batch_rows, archive_dir, root)
+    if not linked and len(folders) > 1:
+        raise Refused(f"unit {unit_id!r} has multiple verdict folders: " + ", ".join(folders))
+
+    act_to_items: dict[str, list[dict[str, Any]]] = {aid: [] for aid in batch_ids}
+    all_verdict_items: list[dict[str, Any]] = []
+    verdict_paths: list[str] = []
+    for folder in folders:
+        vrel = f"{archive_dir}/{folder}/verdict.md"
+        vpath = root / vrel
+        if not vpath.is_file():
+            raise Refused(f"{vpath} not found")
+        verdict_paths.append(vrel)
+        vtext = lib.read_text(vpath)
+        item_map = plan_batches.item_links(vtext)
+        parsed_items = parse_verdict_items(vtext)
+        for num in sorted(parsed_items):
+            info = dict(parsed_items[num])
+            info["verdict_file"] = vrel
+            all_verdict_items.append(info)
+        for aid in batch_ids:
+            for num in sorted(item_map.get(aid, set())):
+                if num in parsed_items:
+                    info = dict(parsed_items[num])
+                    info["verdict_file"] = vrel
+                    act_to_items[aid].append(info)
+
+    # Changed functions ONLY (this batch's non-TEST_GAP ACT rows)
+    changed_sids: set[str] = set()
+    for row in batch_rows:
+        changed_sids.update(plan_batches.row_symbols(row.target, row.kind, idx))
+    changed_fns: list[dict[str, Any]] = []
+    for sid in sorted(changed_sids):
+        fn = def_map.get(sid)
+        if fn is not None:
+            changed_fns.append(fn)
+    changed_fns.sort(key=lambda f: ("nscad/" + str(f.get("file", "")), int(f.get("line", 0)), str(f.get("qualified_name", ""))))
+    changed_short_names = sorted({str(f.get("name", "")) for f in changed_fns if f.get("name")})
+
+    # Undocumented contract items
+    matched_item_keys = {
+        (it["verdict_file"], int(it["number"]))
+        for items_list in act_to_items.values()
+        for it in items_list
+    }
+    undoc_batch: list[dict[str, Any]] = []
+    for aid in batch_ids:
+        for it in act_to_items[aid]:
+            if it["has_undocumented_contract"]:
+                undoc_batch.append({
+                    "act_id": aid,
+                    "item": int(it["number"]),
+                    "title": it["title"],
+                    "verdict": it["verdict"],
+                    "verdict_file": it["verdict_file"],
+                    "batch_required": True,
+                })
+    undoc_related: list[dict[str, Any]] = []
+    for it in all_verdict_items:
+        key = (it["verdict_file"], int(it["number"]))
+        if key in matched_item_keys:
+            continue
+        if it["verdict"] != "CORRECT":
+            continue
+        if not it["has_undocumented_contract"]:
+            continue
+        blob = it["title"] + "\n" + it["body"]
+        hit_fns = [
+            nm for nm in changed_short_names
+            if re.search(rf"(?<![A-Za-z0-9_]){re.escape(nm)}(?![A-Za-z0-9_])", blob)
+        ]
+        if hit_fns:
+            undoc_related.append({
+                "item": int(it["number"]),
+                "title": it["title"],
+                "verdict": it["verdict"],
+                "verdict_file": it["verdict_file"],
+                "mentions": hit_fns,
+                "batch_required": False,
+            })
+
+    # List 1: Callers (Q1 required list)
+    callers_by_fn: list[dict[str, Any]] = []
+    src_call_sites = scan_call_sites(root, changed_fns, ("nscad/src", "nscad/include"), exclude_defs=True)
+    for fn in changed_fns:
+        direct_callers = []
+        for ck in fn.get("callers", []):
+            cf = kmap.get(str(ck))
+            if cf is not None:
+                direct_callers.append({
+                    "qualified_name": str(cf.get("qualified_name", "")),
+                    "file": "nscad/" + str(cf.get("file", "")),
+                    "line": int(cf.get("line", 0)),
+                    "module": str(cf.get("module", "")),
+                })
+        direct_callers.sort(key=lambda c: (c["file"], c["line"], c["qualified_name"]))
+        affected_mods = sorted(str(m) for m in fn.get("affected_modules", []))
+        callers_by_fn.append({
+            "qualified_name": str(fn.get("qualified_name", "")),
+            "name": str(fn.get("name", "")),
+            "file": "nscad/" + str(fn.get("file", "")),
+            "line": int(fn.get("line", 0)),
+            "signature": str(fn.get("signature", "")),
+            "direct_callers_count": len(direct_callers),
+            "direct_callers": direct_callers,
+            "callees_count": len(fn.get("callees", [])),
+            "affected_modules_count": len(affected_mods),
+            "affected_modules": affected_mods,
+            "transitive_blast_radius_count": len(fn.get("transitive_callers", [])),
+        })
+
+    # List 2: Existing tests (Q3 required list, ALWAYS ON)
+    test_file_pairs = audit_stage.test_files_for_unit(root, changed_fns)
+    test_call_sites = scan_call_sites(root, changed_fns, ("nscad/tests",), exclude_defs=False)
+    existing_tests = {
+        "files": [{"file": f, "origin": orig} for f, orig in test_file_pairs],
+        "call_sites": test_call_sites,
+        "per_function": [
+            {
+                "qualified_name": str(fn.get("qualified_name", "")),
+                "direct_tests": sorted("nscad/" + str(t) for t in fn.get("direct_tests", [])),
+                "transitive_tests_count": len(fn.get("transitive_tests", [])),
+            }
+            for fn in changed_fns
+        ],
+    }
+
+    # Combine text from batch ACT rows + matched ## Item N bodies ONLY
+    combined_chunks: list[str] = []
+    for row in batch_rows:
+        combined_chunks.append(row.summary)
+    for aid in batch_ids:
+        for it in act_to_items[aid]:
+            combined_chunks.append(it["title"])
+            combined_chunks.append(it["body"])
+    combined_text = "\n".join(combined_chunks)
+
+    # List 3: Policy constants (summary count ONLY) vs helper symbols (verdict_hits)
+    known_consts = {str(c.get("name", "")) for c in index_data.get("policy_constants", []) if c.get("name")}
+    policy_constants_out: list[dict[str, Any]] = []
+    for const_name in sorted(known_consts):
+        if re.search(rf"(?<![A-Za-z0-9_]){re.escape(const_name)}(?![A-Za-z0-9_])", combined_text):
+            refs = list(index_data.get("tolerance_usage", {}).get(const_name, []))
+            test_hits = scan_constant_in_tests(root, const_name)
+            policy_constants_out.append({
+                "name": const_name,
+                "command": f"python3 scripts/query_index.py --tolerance {const_name}",
+                "tolerance_refs_count": len(refs),
+                "tolerance_refs": [
+                    {
+                        "file": "nscad/" + str(r.get("file", "")),
+                        "line": int(r.get("line", 0)),
+                        "module": str(r.get("module", "")),
+                        "snippet": str(r.get("snippet", "")).strip(),
+                    }
+                    for r in refs
+                ],
+                "test_grep_command": f"grep -En '\\b{const_name}\\b' nscad/tests",
+                "test_grep_count": len(test_hits),
+                "test_grep_files": sorted({h["file"] for h in test_hits}),
+            })
+
+    helper_symbols: list[str] = []
+    seen_helpers: set[str] = set()
+    for hm in QUAL_HELPER_RE.finditer(combined_text):
+        ns, sym = hm.group(1), hm.group(2)
+        if ns == "policy" and sym in known_consts:
+            continue
+        qual = f"{ns}::{sym}"
+        if qual not in seen_helpers:
+            seen_helpers.add(qual)
+            helper_symbols.append(qual)
+    helper_symbols.sort()
+
+    # List 4: Lessons (strict 5 + 5 partition)
+    lessons_path = root / "lessons.md"
+    if not lessons_path.is_file():
+        raise Refused(f"{lessons_path} not found")
+    all_lessons = parse_lessons(lib.read_text(lessons_path))
+
+    selected_les_ids: set[str] = set()
+    for row in batch_rows:
+        selected_les_ids.update(LES_ID_RE.findall(row.summary))
+        selected_les_ids.update(LES_ID_RE.findall(row.source))
+    for aid in batch_ids:
+        for it in act_to_items[aid]:
+            selected_les_ids.update(it["les_ids"])
+
+    sweep_lessons: list[dict[str, Any]] = []
+    reference_lessons: list[dict[str, Any]] = []
+    for lid in sorted(selected_les_ids):
+        rec = all_lessons.get(lid)
+        if rec is None:
+            raise Refused(f"referenced lesson {lid} not found in lessons.md")
+        is_not_code = rec["sweep"].lower().startswith("not a code search")
+        if rec["category"] in SWEEP_CATEGORIES and not is_not_code:
+            specs = extract_grep_specs(rec["sweep"])
+            entry = dict(rec)
+            entry["commands"] = [format_grep_cmd(sp) for sp in specs]
+            entry["_specs"] = specs
+            sweep_lessons.append(entry)
+        else:
+            reference_lessons.append(dict(rec))
+
+    # Build verdict_hits (helpers + sweep_lessons across src + include + tests)
+    verdict_hits: list[dict[str, Any]] = []
+    seen_verdict_keys: set[tuple[str, str, int]] = set()
+
+    def add_verdict_hit(source: str, command: str, file_rel: str, line: int, snippet: str) -> None:
+        key = (source, file_rel, line)
+        if key in seen_verdict_keys:
+            return
+        seen_verdict_keys.add(key)
+        owner = owning_unit_for(file_rel, line, units, index_data)
+        open_acts = open_acts_for_hit(file_rel, line, open_all_rows, index_data)
+        verdict_hits.append({
+            "source": source,
+            "command": command,
+            "file": file_rel,
+            "line": line,
+            "owning_unit": owner,
+            "existing_open_acts": open_acts,
+            "snippet": snippet,
+        })
+
+    for qual in helper_symbols:
+        sym = qual.split("::", 1)[1]
+        cmd = f"grep -En '(?<![A-Za-z0-9_]){sym}\\s*\\(' nscad/src nscad/include nscad/tests"
+        for h in scan_helper_symbol(root, sym):
+            add_verdict_hit(f"helper:{qual}", cmd, h["file"], h["line"], h["snippet"])
+
+    for entry in sweep_lessons:
+        lid = entry["id"]
+        for sp in entry.pop("_specs"):
+            cmd = format_grep_cmd(sp)
+            for h in scan_grep_spec(root, sp):
+                add_verdict_hit(lid, cmd, h["file"], h["line"], h["snippet"])
+
+    verdict_hits.sort(key=lambda h: (h["source"], h["file"], h["line"]))
+
+    # Relevant internal helpers (compact reference)
+    rel_helpers = audit_stage.helper_rows(
+        root, index_data, "nscad/src/internal", unit, changed_fns, "lessons.md"
+    )
+    helper_files = sorted({r[2] for r in rel_helpers if len(r) >= 3})
+
+    act_prefix = act_prefix_for_unit(card, batch_ids)
+    next_proposed = next_proposed_for_prefix(all_backlog_items, act_prefix)
+
+    return {
+        "schema": "plan-prep-v1",
+        "unit": unit_id,
+        "batch": batch,
+        "archive_dir": archive_dir,
+        "card": card,
+        "base_commit": lib.nscad_head(root) or "",
+        "batch_act_ids": batch_ids,
+        "remaining_approved": remaining_approved,
+        "later_batches": later_batches,
+        "next_proposed_act": next_proposed,
+        "verdict_files": sorted(verdict_paths),
+        "batch_items": [
+            {
+                "id": row.act_id,
+                "kind": row.kind,
+                "target": row.target,
+                "status": row.status,
+                "decision": extract_decision(row.summary),
+                "summary": row.summary,
+                "verdict_items": [
+                    {
+                        "number": int(it["number"]),
+                        "title": it["title"],
+                        "verdict": it["verdict"],
+                        "verdict_file": it["verdict_file"],
+                        "has_undocumented_contract": bool(it["has_undocumented_contract"]),
+                        "les_ids": list(it["les_ids"]),
+                    }
+                    for it in act_to_items[row.act_id]
+                ],
+            }
+            for row in batch_rows
+        ],
+        "open_unit_rows": [
+            {"id": r.act_id, "kind": r.kind, "target": r.target, "summary": r.summary}
+            for r in open_unit_rows
+        ],
+        "changed_functions": [
+            {
+                "qualified_name": str(fn.get("qualified_name", "")),
+                "name": str(fn.get("name", "")),
+                "file": "nscad/" + str(fn.get("file", "")),
+                "line": int(fn.get("line", 0)),
+                "signature": str(fn.get("signature", "")),
+            }
+            for fn in changed_fns
+        ],
+        "undocumented_contracts": {
+            "batch_items": undoc_batch,
+            "related_correct_items": undoc_related,
+        },
+        "callers": {
+            "functions": callers_by_fn,
+            "src_call_sites": src_call_sites,
+        },
+        "existing_tests": existing_tests,
+        "policy_constants": policy_constants_out,
+        "helper_symbols": helper_symbols,
+        "sweep_lessons": sweep_lessons,
+        "reference_lessons": reference_lessons,
+        "verdict_hits": verdict_hits,
+        "internal_helper_files": helper_files,
+        "internal_helpers_count": len(rel_helpers),
+    }
+
+
+def render_markdown(data: dict[str, Any]) -> str:
+    lines: list[str] = [
+        f"# Plan Prep: {data['unit']} batch {data['batch']}",
+        "",
+        f"- **Schema:** `{data['schema']}`",
+        f"- **Unit:** `{data['unit']}` (`{data['card']}`)",
+        f"- **Batch:** `{data['batch']}`",
+        f"- **Base commit:** `{data['base_commit']}`",
+        f"- **Batch ACT IDs:** {', '.join(f'`{i}`' for i in data['batch_act_ids'])}",
+        f"- **Remaining APPROVED:** {data['remaining_approved']}",
+        f"- **Next proposed ACT ID:** `{data['next_proposed_act']}`",
+        "",
+        "## Batch ACT Rows and Verdict Item Mapping",
+        "",
+        "| ACT ID | Kind | Target | Verdict Items | Decision |",
+        "|---|---|---|---|---|",
+    ]
+    for bi in data["batch_items"]:
+        vitems = ", ".join(f"Item {x['number']}" for x in bi["verdict_items"]) or "none"
+        dec = bi["decision"] or "(none)"
+        lines.append(
+            f"| `{bi['id']}` | `{bi['kind']}` | {bi['target']} | {vitems} | {lib.escape_pipes(dec)} |"
+        )
+
+    lines.extend(["", "## Later Batches (APPROVED, not deferred)", ""])
+    if data["later_batches"]:
+        for lb in data["later_batches"]:
+            lines.append(f"- Batch {lb['batch']}: " + ", ".join(f"`{i}`" for i in lb["act_ids"]))
+    else:
+        lines.append("- (none)")
+
+    lines.extend(["", "## Existing OPEN Rows in This Unit", ""])
+    if data["open_unit_rows"]:
+        for r in data["open_unit_rows"]:
+            lines.append(f"- `{r['id']}` (`{r['kind']}`) {r['target']}")
+    else:
+        lines.append("- (none)")
+
+    lines.extend(["", "## Changed Functions (this batch only)", ""])
+    for fn in data["changed_functions"]:
+        lines.append(f"- `{fn['qualified_name']}` @ `{fn['file']}:{fn['line']}` `{fn['signature']}`")
+
+    lines.extend(["", "## Undocumented Contracts", ""])
+    lines.append("### Required (batch items - Q2 must carry DOCUMENT or CHANGE)")
+    lines.append("")
+    if data["undocumented_contracts"]["batch_items"]:
+        for u in data["undocumented_contracts"]["batch_items"]:
+            lines.append(f"- `{u['act_id']}` -> Item {u['item']} ({u['verdict']}): {u['title']}")
+    else:
+        lines.append("- (none)")
+    lines.append("")
+    lines.append("### Related CORRECT items (informational)")
+    lines.append("")
+    if data["undocumented_contracts"]["related_correct_items"]:
+        for u in data["undocumented_contracts"]["related_correct_items"]:
+            lines.append(
+                f"- Item {u['item']} ({u['verdict']}, mentions {', '.join(u['mentions'])}): {u['title']}"
+            )
+    else:
+        lines.append("- (none)")
+
+    lines.extend(["", "## Coverage List 1: Callers (Q1 required)", ""])
+    for fn in data["callers"]["functions"]:
+        lines.append(
+            f"- `{fn['qualified_name']}`: direct_callers={fn['direct_callers_count']}, "
+            f"affected_modules={fn['affected_modules_count']}, "
+            f"transitive_blast_radius={fn['transitive_blast_radius_count']}, "
+            f"callees={fn['callees_count']}"
+        )
+    lines.append("")
+    lines.append(f"Source/include call sites (comment/string-stripped): {len(data['callers']['src_call_sites'])}")
+    for cs in data["callers"]["src_call_sites"]:
+        lines.append(f"- `{cs['file']}:{cs['line']}` ({', '.join(cs['functions'])})")
+
+    lines.extend(["", "## Coverage List 2: Existing Tests (Q3 required, always on)", ""])
+    lines.append(f"Test files: {len(data['existing_tests']['files'])}")
+    for tf in data["existing_tests"]["files"]:
+        lines.append(f"- `{tf['file']}` ({tf['origin']})")
+    lines.append("")
+    lines.append(f"Test call sites: {len(data['existing_tests']['call_sites'])}")
+    for cs in data["existing_tests"]["call_sites"]:
+        lines.append(f"- `{cs['file']}:{cs['line']}` ({', '.join(cs['functions'])})")
+
+    lines.extend(["", "## Coverage List 3: Policy Constants (count summary ONLY)", ""])
+    if data["policy_constants"]:
+        lines.append("| Constant | Tolerance Refs (`src+include`) | Test Grep Hits | Command |")
+        lines.append("|---|---:|---:|---|")
+        for pc in data["policy_constants"]:
+            lines.append(
+                f"| `{pc['name']}` | {pc['tolerance_refs_count']} | {pc['test_grep_count']} | `{pc['command']}` |"
+            )
+    else:
+        lines.append("- (none)")
+
+    lines.extend(["", "## Selected Lessons (5 + 5 partition)", ""])
+    lines.append("### Sweep Lessons")
+    if data["sweep_lessons"]:
+        for rec in data["sweep_lessons"]:
+            lines.append(f"- `{rec['id']}` (`{rec['category']}`): {rec['title']}")
+            for cmd in rec["commands"]:
+                lines.append(f"  - `{cmd}`")
+    else:
+        lines.append("- (none)")
+    lines.append("")
+    lines.append("### Reference-Only Lessons (no verdict table rows)")
+    if data["reference_lessons"]:
+        for rec in data["reference_lessons"]:
+            lines.append(f"- `{rec['id']}` (`{rec['category']}`): {rec['title']}")
+    else:
+        lines.append("- (none)")
+
+    lines.extend([
+        "",
+        f"## Coverage List 4: Verdict Hits (helpers + sweep lessons, {len(data['verdict_hits'])} hits)",
+        "",
+        "| Source | Location | Owning Unit | Status | Existing OPEN ACT | Snippet |",
+        "|---|---|---|---|---|---|",
+    ])
+    for h in data["verdict_hits"]:
+        owner = h["owning_unit"]
+        open_s = ", ".join(f"`{a}`" for a in h["existing_open_acts"]) or "-"
+        snip = lib.escape_pipes(h["snippet"][:100])
+        lines.append(
+            f"| `{h['source']}` | `{h['file']}:{h['line']}` | `{owner['unit']}` | "
+            f"`{owner['status']}` | {open_s} | `{snip}` |"
+        )
+
+    lines.extend([
+        "",
+        f"## Relevant Internal Helpers ({data['internal_helpers_count']} defs in {len(data['internal_helper_files'])} files)",
+        "",
+    ])
+    for hf in data["internal_helper_files"]:
+        lines.append(f"- `{hf}`")
+    lines.append("")
+    return "\n".join(lines)
+
+
+# ---------------------------------------------------------------------------
+# Round 1 review freeze (--freeze)
+# ---------------------------------------------------------------------------
+
+ROUND1_SWEEP_LINE_RE = re.compile(
+    r"^\s*(?:[-*]\s+)?(?:\*\*)?ROUND1-SWEEP(?:\*\*)?:\s*(.+)$",
+    re.I,
+)
+ADDITIONAL_SWEEP_HEAD_RE = re.compile(r"^#{2,3}\s+Additional Sweep Commands\b", re.I)
+
+
+def extract_round1_extra_grep_specs(review_text: str) -> list[dict[str, Any]]:
+    """Extract extra grep sweep commands declared in plan-review-v1.md."""
+    lines = review_text.splitlines()
+    raw_cmds: list[str] = []
+    seen_cmds: set[str] = set()
+
+    def push_cmd(cmd: str) -> None:
+        c = cmd.strip()
+        if c.startswith("grep ") and c not in seen_cmds:
+            seen_cmds.add(c)
+            raw_cmds.append(c)
+
+    in_add_sec = False
+    add_sec_level = 0
+    fence_len = 0
+    for ln in lines:
+        s = ln.strip()
+        fm = re.match(r"^\s*(" + lib.BT + r"{3,})", ln)
+        if fm:
+            flen = len(fm.group(1))
+            if fence_len == 0:
+                fence_len = flen
+                continue
+            if flen >= fence_len and s == lib.BT * flen:
+                fence_len = 0
+                continue
+        if fence_len:
+            if in_add_sec and s.startswith("grep "):
+                push_cmd(s)
+            continue
+
+        hm = re.match(r"^(#{1,6})\s+(.*)$", ln)
+        if hm:
+            lvl = len(hm.group(1))
+            if ADDITIONAL_SWEEP_HEAD_RE.match(ln):
+                in_add_sec = True
+                add_sec_level = lvl
+            elif in_add_sec and lvl <= add_sec_level:
+                in_add_sec = False
+            continue
+
+        if in_add_sec:
+            for bt_cmd in BACKTICK_RE.findall(ln):
+                if bt_cmd.strip().startswith("grep "):
+                    push_cmd(bt_cmd)
+            continue
+
+        rm = ROUND1_SWEEP_LINE_RE.match(ln)
+        if rm:
+            payload = rm.group(1).strip()
+            bt_hits = [b.strip() for b in BACKTICK_RE.findall(payload) if b.strip().startswith("grep ")]
+            if bt_hits:
+                for b in bt_hits:
+                    push_cmd(b)
+            elif payload.startswith("grep "):
+                push_cmd(payload)
+
+    if not raw_cmds:
+        return []
+    return extract_grep_specs("\n".join(f"{lib.BT}{c}{lib.BT}" for c in raw_cmds))
+
+
+def freeze_prep(
+    root: Path,
+    prep_path: Path,
+    review_path: Path,
+    out_dir: Path,
+) -> dict[str, Any]:
+    """Produce plan-prep-frozen.{json,md} from plan-prep.json and plan-review-v1.md."""
+    if not prep_path.is_file():
+        raise Refused(f"prep file {prep_path} not found")
+    if not review_path.is_file():
+        raise Refused(f"review file {review_path} not found")
+    data = json.loads(lib.read_text(prep_path))
+    if not isinstance(data, dict) or data.get("schema") != "plan-prep-v1":
+        raise Refused(
+            f"{prep_path} must have schema 'plan-prep-v1', got "
+            f"{data.get('schema') if isinstance(data, dict) else None!r}"
+        )
+    review_text = lib.read_text(review_path)
+    extra_specs = extract_round1_extra_grep_specs(review_text)
+
+    verdict_hits = list(data.get("verdict_hits", []))
+    seen_keys = {
+        (str(h.get("source", "")), str(h.get("file", "")), int(h.get("line", 0)))
+        for h in verdict_hits
+    }
+    added_count = 0
+    extra_cmds = [format_grep_cmd(sp) for sp in extra_specs]
+
+    if extra_specs:
+        units_path = root / "audits" / "units.json"
+        index_path = root / "wiki" / "_generated" / "codebase_index.json"
+        backlog_path = root / "actions" / "backlog.md"
+        units = lib.load_units(root) if units_path.is_file() else None
+        index_data = json.loads(lib.read_text(index_path)) if index_path.is_file() else None
+        open_all_rows = (
+            [it for it in lib.Backlog(lib.read_text(backlog_path)).items() if it.status == "OPEN"]
+            if backlog_path.is_file()
+            else []
+        )
+        for sp, cmd in zip(extra_specs, extra_cmds):
+            for h in scan_grep_spec(root, sp):
+                key = ("round1-review", h["file"], h["line"])
+                if key in seen_keys:
+                    continue
+                seen_keys.add(key)
+                if units is not None and index_data is not None:
+                    owner = owning_unit_for(h["file"], h["line"], units, index_data)
+                    open_acts = open_acts_for_hit(h["file"], h["line"], open_all_rows, index_data)
+                else:
+                    owner = {"unit": "unknown", "status": "UNKNOWN"}
+                    open_acts = []
+                verdict_hits.append({
+                    "source": "round1-review",
+                    "command": cmd,
+                    "file": h["file"],
+                    "line": h["line"],
+                    "owning_unit": owner,
+                    "existing_open_acts": open_acts,
+                    "snippet": h["snippet"],
+                })
+                added_count += 1
+        verdict_hits.sort(key=lambda h: (h["source"], h["file"], h["line"]))
+
+    frozen = dict(data)
+    frozen["schema"] = "plan-prep-frozen-v1"
+    frozen["frozen_from_review"] = review_path.name
+    frozen["round1_extra_commands"] = extra_cmds
+    frozen["round1_extra_hits_count"] = added_count
+    frozen["verdict_hits"] = verdict_hits
+
+    json_text = json.dumps(frozen, indent=2, sort_keys=False, ensure_ascii=True) + "\n"
+    md_text = render_markdown(frozen)
+    if extra_cmds:
+        add_lines = [
+            "",
+            "## Round 1 Frozen Sweep Additions",
+            "",
+            f"- **Source review:** `{review_path.name}`",
+            f"- **Added verdict hits:** {added_count}",
+            "",
+        ]
+        for cmd in extra_cmds:
+            add_lines.append(f"- `{cmd}`")
+        add_lines.append("")
+        md_text = md_text.rstrip("\n") + "\n" + "\n".join(add_lines)
+
+    for label, text in (("plan-prep-frozen.json", json_text), ("plan-prep-frozen.md", md_text)):
+        probs = lib.ascii_problems(text.encode("utf-8"), label)
+        if probs:
+            raise Refused(f"non-ASCII output in {label}: " + lib.summarize(probs))
+
+    out_dir.mkdir(parents=True, exist_ok=True)
+    lib.write_text(out_dir / "plan-prep-frozen.json", json_text)
+    lib.write_text(out_dir / "plan-prep-frozen.md", md_text)
+    return frozen
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(
+        description="Generate deterministic Phase 3 plan-prep.{json,md} or freeze after Round 1 review."
+    )
+    ap.add_argument("--freeze", action="store_true",
+                    help="Freeze plan-prep.json + plan-review-v1.md into plan-prep-frozen.{json,md}")
+    ap.add_argument("--prep", metavar="FILE", help="Input plan-prep.json (for --freeze)")
+    ap.add_argument("--review", metavar="FILE", help="Input plan-review-v1.md (for --freeze)")
+    ap.add_argument("--unit", help="Audit unit id from audits/units.json")
+    ap.add_argument("--batch", type=int, help="Batch number N (>= 1)")
+    ap.add_argument("--out-dir", required=True, metavar="DIR", help="Output directory")
+    ap.add_argument("--root", metavar="DIR", help="Repository root (default: parent of scripts/)")
+    ap.add_argument("--act-ids", metavar="IDS", help="Optional comma-separated ACT id override")
+    args = ap.parse_args()
+
+    root = Path(args.root).resolve() if args.root else lib.DEFAULT_ROOT
+    out_dir = Path(args.out_dir)
+
+    if args.freeze:
+        if not args.prep or not args.review:
+            print("Error: --freeze requires --prep and --review", file=sys.stderr)
+            return 2
+        try:
+            frozen = freeze_prep(root, Path(args.prep), Path(args.review), out_dir)
+        except Refused as exc:
+            print(f"REFUSED: {exc}", file=sys.stderr)
+            return 1
+        except (ValueError, OSError, json.JSONDecodeError) as exc:
+            print(f"Error: {exc}", file=sys.stderr)
+            return 2
+        print(
+            f"plan_prep_freeze: unit={frozen.get('unit')} batch={frozen.get('batch')} "
+            f"extra_cmds={len(frozen['round1_extra_commands'])} "
+            f"extra_hits={frozen['round1_extra_hits_count']} "
+            f"verdict_hits={len(frozen['verdict_hits'])} out={out_dir}"
+        )
+        return 0
+
+    if not args.unit or args.batch is None:
+        print("Error: --unit and --batch are required (unless --freeze is used)", file=sys.stderr)
+        return 2
+    if not lib.UNIT_ID_RE.match(args.unit):
+        print(f"Error: invalid unit id {args.unit!r}", file=sys.stderr)
+        return 2
+    if args.batch < 1:
+        print("Error: --batch must be >= 1", file=sys.stderr)
+        return 2
+    act_override = [s.strip() for s in args.act_ids.split(",") if s.strip()] if args.act_ids else None
+
+    try:
+        data = build_prep(root, args.unit, args.batch, act_ids_override=act_override)
+    except Refused as exc:
+        print(f"REFUSED: {exc}", file=sys.stderr)
+        return 1
+    except lib.UnitScopeError as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 1
+    except (ValueError, OSError, json.JSONDecodeError) as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 2
+
+    json_text = json.dumps(data, indent=2, sort_keys=False, ensure_ascii=True) + "\n"
+    md_text = render_markdown(data)
+    for label, text in (("plan-prep.json", json_text), ("plan-prep.md", md_text)):
+        probs = lib.ascii_problems(text.encode("utf-8"), label)
+        if probs:
+            print("REFUSED: non-ASCII output: " + lib.summarize(probs), file=sys.stderr)
+            return 1
+
+    out_dir.mkdir(parents=True, exist_ok=True)
+    lib.write_text(out_dir / "plan-prep.json", json_text)
+    lib.write_text(out_dir / "plan-prep.md", md_text)
+    print(
+        f"plan_prep: unit={data['unit']} batch={data['batch']} "
+        f"acts={len(data['batch_act_ids'])} changed_fns={len(data['changed_functions'])} "
+        f"sweep_lessons={len(data['sweep_lessons'])} ref_lessons={len(data['reference_lessons'])} "
+        f"verdict_hits={len(data['verdict_hits'])} out={out_dir}"
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

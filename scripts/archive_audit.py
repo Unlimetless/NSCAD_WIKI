@@ -548,6 +548,12 @@ def run_plan(root: Path, a: argparse.Namespace) -> int:
                           f"review [{r.name}]({hist_rel}/{r.name}) ({BT}{verdict}{BT})")
     nev = sum(1 for rel in history if rel.startswith("evidence/"))
     hist_lines.append(f"- evidence: {BT}{hist_rel}/evidence/{BT} ({nev} file(s))")
+    for prep_md in ("plan-prep.md", "plan-prep-frozen.md"):
+        if prep_md in history:
+            hist_lines.append(f"- prep: [{prep_md}]({hist_rel}/{prep_md})")
+    ndry = sum(1 for rel in history if rel.startswith("dryrun/"))
+    if ndry:
+        hist_lines.append(f"- dry-run: {BT}{hist_rel}/dryrun/{BT} ({ndry} file(s))")
     text = text.rstrip("\n") + "\n" + "\n".join(hist_lines) + "\n"
     included = a.included if a.included else lib.plan_included_ids(text)
     if not included:
