@@ -526,6 +526,74 @@ def scan_grep_spec(root: Path, spec: dict[str, Any]) -> list[dict[str, Any]]:
     return hits
 
 
+def deduplicate_verdict_hits(hits: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Merge verdict_hits sharing the same (file, line), preserving all sources and commands."""
+    grouped: dict[tuple[str, int], dict[str, Any]] = {}
+    for h in hits:
+        file_rel = str(h["file"])
+        line = int(h["line"])
+        key = (file_rel, line)
+
+        sources: list[str] = []
+        raw_sources = h.get("sources")
+        if isinstance(raw_sources, list):
+            sources.extend(str(s) for s in raw_sources if s)
+        single_source = h.get("source")
+        if single_source:
+            sources.append(str(single_source))
+
+        commands: list[str] = []
+        raw_commands = h.get("commands")
+        if isinstance(raw_commands, list):
+            commands.extend(str(c) for c in raw_commands if c)
+        single_command = h.get("command")
+        if single_command:
+            commands.append(str(single_command))
+
+        open_acts = [str(a) for a in h.get("existing_open_acts", []) if a]
+        owner = dict(h.get("owning_unit") or {"unit": "unknown", "status": "UNKNOWN"})
+        snippet = str(h.get("snippet", ""))
+
+        existing = grouped.get(key)
+        if existing is None:
+            grouped[key] = {
+                "sources": set(sources),
+                "commands": set(commands),
+                "existing_open_acts": set(open_acts),
+                "owning_unit": owner,
+                "snippet": snippet,
+            }
+        else:
+            existing["sources"].update(sources)
+            existing["commands"].update(commands)
+            existing["existing_open_acts"].update(open_acts)
+            if (
+                existing["owning_unit"].get("unit") == "unknown"
+                and owner.get("unit") != "unknown"
+            ):
+                existing["owning_unit"] = owner
+            if not existing["snippet"] and snippet:
+                existing["snippet"] = snippet
+
+    out: list[dict[str, Any]] = []
+    for file_rel, line in sorted(grouped):
+        g = grouped[(file_rel, line)]
+        sources_sorted = sorted(g["sources"])
+        commands_sorted = sorted(g["commands"])
+        out.append({
+            "source": sources_sorted[0] if sources_sorted else "",
+            "sources": sources_sorted,
+            "command": commands_sorted[0] if commands_sorted else "",
+            "commands": commands_sorted,
+            "file": file_rel,
+            "line": line,
+            "owning_unit": g["owning_unit"],
+            "existing_open_acts": sorted(g["existing_open_acts"]),
+            "snippet": g["snippet"],
+        })
+    return out
+
+
 # ---------------------------------------------------------------------------
 # Main builder
 # ---------------------------------------------------------------------------
@@ -828,7 +896,7 @@ def build_prep(
             for h in scan_grep_spec(root, sp):
                 add_verdict_hit(lid, cmd, h["file"], h["line"], h["snippet"])
 
-    verdict_hits.sort(key=lambda h: (h["source"], h["file"], h["line"]))
+    verdict_hits = deduplicate_verdict_hits(verdict_hits)
 
     # Relevant internal helpers (compact reference)
     rel_helpers = audit_stage.helper_rows(
@@ -907,6 +975,11 @@ def build_prep(
 
 
 def render_markdown(data: dict[str, Any]) -> str:
+    json_name = (
+        "plan-prep-frozen.json"
+        if data.get("schema") == "plan-prep-frozen-v1"
+        else "plan-prep.json"
+    )
     lines: list[str] = [
         f"# Plan Prep: {data['unit']} batch {data['batch']}",
         "",
@@ -976,18 +1049,24 @@ def render_markdown(data: dict[str, Any]) -> str:
             f"callees={fn['callees_count']}"
         )
     lines.append("")
-    lines.append(f"Source/include call sites (comment/string-stripped): {len(data['callers']['src_call_sites'])}")
-    for cs in data["callers"]["src_call_sites"]:
-        lines.append(f"- `{cs['file']}:{cs['line']}` ({', '.join(cs['functions'])})")
+    unique_caller_files = sorted(
+        {str(cs["file"]) for cs in data["callers"]["src_call_sites"] if cs.get("file")}
+    )
+    lines.append(
+        f"Source/include call sites: {len(data['callers']['src_call_sites'])} "
+        f"in {len(unique_caller_files)} files (full list in `{json_name}`)"
+    )
+    for cf in unique_caller_files:
+        lines.append(f"- `{cf}`")
 
     lines.extend(["", "## Coverage List 2: Existing Tests (Q3 required, always on)", ""])
     lines.append(f"Test files: {len(data['existing_tests']['files'])}")
     for tf in data["existing_tests"]["files"]:
         lines.append(f"- `{tf['file']}` ({tf['origin']})")
     lines.append("")
-    lines.append(f"Test call sites: {len(data['existing_tests']['call_sites'])}")
-    for cs in data["existing_tests"]["call_sites"]:
-        lines.append(f"- `{cs['file']}:{cs['line']}` ({', '.join(cs['functions'])})")
+    lines.append(
+        f"Test call sites: {len(data['existing_tests']['call_sites'])} (full list in `{json_name}`)"
+    )
 
     lines.extend(["", "## Coverage List 3: Policy Constants (count summary ONLY)", ""])
     if data["policy_constants"]:
@@ -1017,21 +1096,32 @@ def render_markdown(data: dict[str, Any]) -> str:
     else:
         lines.append("- (none)")
 
+    vhits = data["verdict_hits"]
+    source_counts: dict[str, int] = {}
+    multi_source_count = 0
+    for h in vhits:
+        srcs = h.get("sources") or ([h["source"]] if h.get("source") else [])
+        uniq_srcs = sorted({str(s) for s in srcs if s})
+        if len(uniq_srcs) > 1:
+            multi_source_count += 1
+        for src in uniq_srcs:
+            source_counts[src] = source_counts.get(src, 0) + 1
+
     lines.extend([
         "",
-        f"## Coverage List 4: Verdict Hits (helpers + sweep lessons, {len(data['verdict_hits'])} hits)",
+        "## Coverage List 4: Verdict Hits (helpers + sweep lessons)",
         "",
-        "| Source | Location | Owning Unit | Status | Existing OPEN ACT | Snippet |",
-        "|---|---|---|---|---|---|",
+        f"- **Total unique `(file, line)` verdict hits:** {len(vhits)} (full list in `{json_name}`)",
+        f"- **Multi-source merged locations:** {multi_source_count}",
+        "",
+        "| Source | Unique Hits |",
+        "|---|---:|",
     ])
-    for h in data["verdict_hits"]:
-        owner = h["owning_unit"]
-        open_s = ", ".join(f"`{a}`" for a in h["existing_open_acts"]) or "-"
-        snip = lib.escape_pipes(h["snippet"][:100])
-        lines.append(
-            f"| `{h['source']}` | `{h['file']}:{h['line']}` | `{owner['unit']}` | "
-            f"`{owner['status']}` | {open_s} | `{snip}` |"
-        )
+    if source_counts:
+        for src in sorted(source_counts):
+            lines.append(f"| `{src}` | {source_counts[src]} |")
+    else:
+        lines.append("| (none) | 0 |")
 
     lines.extend([
         "",
@@ -1137,12 +1227,10 @@ def freeze_prep(
     review_text = lib.read_text(review_path)
     extra_specs = extract_round1_extra_grep_specs(review_text)
 
-    verdict_hits = list(data.get("verdict_hits", []))
-    seen_keys = {
-        (str(h.get("source", "")), str(h.get("file", "")), int(h.get("line", 0)))
-        for h in verdict_hits
-    }
-    added_count = 0
+    verdict_hits = deduplicate_verdict_hits(list(data.get("verdict_hits", [])))
+    existing_locs = {(str(h["file"]), int(h["line"])) for h in verdict_hits}
+    new_locs: set[tuple[str, int]] = set()
+    merged_locs: set[tuple[str, int]] = set()
     extra_cmds = [format_grep_cmd(sp) for sp in extra_specs]
 
     if extra_specs:
@@ -1158,10 +1246,11 @@ def freeze_prep(
         )
         for sp, cmd in zip(extra_specs, extra_cmds):
             for h in scan_grep_spec(root, sp):
-                key = ("round1-review", h["file"], h["line"])
-                if key in seen_keys:
-                    continue
-                seen_keys.add(key)
+                loc = (h["file"], int(h["line"]))
+                if loc in existing_locs:
+                    merged_locs.add(loc)
+                else:
+                    new_locs.add(loc)
                 if units is not None and index_data is not None:
                     owner = owning_unit_for(h["file"], h["line"], units, index_data)
                     open_acts = open_acts_for_hit(h["file"], h["line"], open_all_rows, index_data)
@@ -1177,14 +1266,17 @@ def freeze_prep(
                     "existing_open_acts": open_acts,
                     "snippet": h["snippet"],
                 })
-                added_count += 1
-        verdict_hits.sort(key=lambda h: (h["source"], h["file"], h["line"]))
+        verdict_hits = deduplicate_verdict_hits(verdict_hits)
+
+    added_count = len(new_locs)
+    merged_count = len(merged_locs)
 
     frozen = dict(data)
     frozen["schema"] = "plan-prep-frozen-v1"
     frozen["frozen_from_review"] = review_path.name
     frozen["round1_extra_commands"] = extra_cmds
     frozen["round1_extra_hits_count"] = added_count
+    frozen["round1_merged_hits_count"] = merged_count
     frozen["verdict_hits"] = verdict_hits
 
     json_text = json.dumps(frozen, indent=2, sort_keys=False, ensure_ascii=True) + "\n"
@@ -1195,7 +1287,8 @@ def freeze_prep(
             "## Round 1 Frozen Sweep Additions",
             "",
             f"- **Source review:** `{review_path.name}`",
-            f"- **Added verdict hits:** {added_count}",
+            f"- **Added new unique verdict hits:** {added_count}",
+            f"- **Merged into existing verdict hits:** {merged_count}",
             "",
         ]
         for cmd in extra_cmds:
@@ -1248,6 +1341,7 @@ def main() -> int:
             f"plan_prep_freeze: unit={frozen.get('unit')} batch={frozen.get('batch')} "
             f"extra_cmds={len(frozen['round1_extra_commands'])} "
             f"extra_hits={frozen['round1_extra_hits_count']} "
+            f"merged_hits={frozen['round1_merged_hits_count']} "
             f"verdict_hits={len(frozen['verdict_hits'])} out={out_dir}"
         )
         return 0

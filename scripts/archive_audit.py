@@ -31,15 +31,19 @@ Mode p12 (after Phase 2, post-p2 gate passed; no human gate):
      compared (skipped with --keep-tmp).
 
 Mode plan (after the plan gate, before pre-p4):
-  Needs --batch N. Reads the versioned plan folder /tmp/nscad-plan/<unit>-<N>/ (plan-v1.md [, plan-v2.md] with
-  plan-review-v1.md [, plan-review-v2.md]; evidence_check.plan_versions re-verifies every
-  review's PLAN-FILE / PLAN-SHA256 binding and that only the last review is VERDICT: PASS).
+  Needs --batch N. Reads the versioned plan folder /tmp/nscad-plan/<unit>-<N>/
+  (plan-v1.md [, plan-v2.md [, plan-v3.md]] with matching plan-review-vN.md;
+  evidence_check.plan_versions re-verifies every review's PLAN-FILE / PLAN-SHA256
+  binding and that only the last review is VERDICT: PASS).
+  When the approved plan declares `plan-v2-schema`, plan_schema.validate_plan_dir_whitelist
+  runs before copying or deleting anything, refusing unauthorized top-level, dryrun/, or
+  evidence/ entries.
   The latest plan-vN.md is verified (pure ASCII, Files Permitted section, ACT ids in
   backlog, relative links resolve from actions/) and written to actions/plan-<unit>-<N>.md with
   its Plan Status set to APPROVED and a "## Plan History" section linking every file of
   actions/plan-<unit>-<N>-history/, an unchanged byte copy of the whole folder (all plan
-  versions, all reviews, evidence/), so the hash binding stays checkable and nothing is an
-  artifact-orphan. /tmp/nscad-plan/<unit>-<N> is rewritten to plan-<unit>-<N>-history in the
+  versions, all reviews, verdicts-vN.json, review-fixes-vN.json, prep files, dryrun/,
+  evidence/), so the hash binding stays checkable and nothing is an artifact-orphan. /tmp/nscad-plan/<unit>-<N> is rewritten to plan-<unit>-<N>-history in the
   archived plan. The included ACT rows go OPEN -> APPROVED (included = scope-table rows
   with Included? Yes, or --included ids). /tmp/nscad-plan/<unit>-<N>/ is deleted only after
   the plan and every history file were read back and compared.
@@ -69,6 +73,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import evidence_check as evc  # noqa: E402
 import nscad_wiki_lib as lib  # noqa: E402
+import plan_schema  # noqa: E402
 
 BT = lib.BT
 REQUIRED = ("internal.md", "research.md", "reproduce.md", "verify.md", "verdict.md")
@@ -507,10 +512,18 @@ def run_plan(root: Path, a: argparse.Namespace) -> int:
     _, src, _ = versions[-1]
     if not src.read_bytes().strip():
         raise Refused(f"{src} is empty")
+    raw_src_text = src.read_bytes().decode("utf-8", errors="replace")
+    is_v2 = plan_schema.is_plan_v2_schema(raw_src_text)
+    if is_v2:
+        wl_probs = plan_schema.validate_plan_dir_whitelist(tmp_dir, label=src.name)
+        if wl_probs:
+            raise Refused(
+                "plan folder whitelist failed (nothing copied or deleted): " + lib.summarize(wl_probs)
+            )
     history = collect_sources(tmp_dir)
     probs = []
     for rel, data in history.items():
-        if rel.endswith(".md"):
+        if rel.endswith(".md") or (is_v2 and rel.endswith(".json")):
             probs.extend(lib.ascii_problems(data, rel))
     if probs:
         raise Refused("plan folder is not pure ASCII: " + lib.summarize(probs))
@@ -551,6 +564,14 @@ def run_plan(root: Path, a: argparse.Namespace) -> int:
     for prep_md in ("plan-prep.md", "plan-prep-frozen.md"):
         if prep_md in history:
             hist_lines.append(f"- prep: [{prep_md}]({hist_rel}/{prep_md})")
+    verdict_files = sorted(rel for rel in history if re.fullmatch(r"verdicts-v[1-9][0-9]*\.json", rel))
+    if verdict_files:
+        v_list = ", ".join(f"{BT}{hist_rel}/{vf}{BT}" for vf in verdict_files)
+        hist_lines.append(f"- verdicts: {v_list} ({len(verdict_files)} file(s))")
+    fix_files = sorted(rel for rel in history if re.fullmatch(r"review-fixes-v[1-9][0-9]*\.json", rel))
+    if fix_files:
+        f_list = ", ".join(f"{BT}{hist_rel}/{ff}{BT}" for ff in fix_files)
+        hist_lines.append(f"- review-fixes: {f_list} ({len(fix_files)} file(s))")
     ndry = sum(1 for rel in history if rel.startswith("dryrun/"))
     if ndry:
         hist_lines.append(f"- dry-run: {BT}{hist_rel}/dryrun/{BT} ({ndry} file(s))")
@@ -613,7 +634,9 @@ def run_plan(root: Path, a: argparse.Namespace) -> int:
         raise Refused(f"actions/{hist_rel}/ already exists with different content")
     hits = tmp_hits({f"{stem}.md": text.encode("utf-8")}, "/tmp/nscad-plan")
     print(f"archive_audit plan: unit {a.unit}, batch {a.batch}, {src.name} -> actions/{stem}.md ({'already present' if same else 'new'})")
-    print(f"  history: {len(versions)} plan version(s) + review(s), {nev} evidence file(s) -> actions/{hist_rel}/ "
+    print(f"  history: {len(versions)} plan version(s) + review(s), {nev} evidence file(s), "
+          f"{len(verdict_files)} verdicts file(s), {len(fix_files)} review-fixes file(s), "
+          f"{ndry} dry-run file(s) -> actions/{hist_rel}/ "
           f"({'already present' if hist_same else 'new'}); PLAN-SHA256 bindings verified")
     print(f"  status {status} -> APPROVED; {len(permitted)} permitted file(s); {nlinks} relative link(s) ok")
     print(f"  included ids ({len(included)}): " + ", ".join(included))

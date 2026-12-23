@@ -8,7 +8,7 @@ touched by these checks.
 
 Responsibilities:
   1. Strict 4-op Q5 parser and static validator:
-       - `#### OP: REPLACE`       (FILE, LINES, CURRENT, REPLACEMENT)
+       - `#### OP: REPLACE`       (FILE, LINES, REPLACEMENT; optional CURRENT)
        - `#### OP: INSERT_AFTER`  (FILE, ANCHOR, CONTENT; optional LINES check)
        - `#### OP: APPEND`        (FILE, CONTENT)
        - `#### OP: CREATE`        (FILE, CONTENT; refuses existing files)
@@ -17,13 +17,16 @@ Responsibilities:
   2. `post_edit_q5_code(text)` returning only replacement/content blocks so
      overlay TEST_CASE matching ignores `CURRENT`/`ANCHOR` blocks.
   3. Four-list `plan-prep.json` / `plan-prep-frozen.json` coverage gate:
-       - List 1: Callers -> Q1
-       - List 2: Existing tests -> Q3
+       - List 1: Callers -> Q1 (changed functions and caller files)
+       - List 2: Existing tests -> Q3 or `## Existing Tests` (test files)
        - List 3: Policy constants -> summary count sentence ONLY
-       - List 4: Verdict hits -> line-level verdict table row (exact file:line)
+       - List 4: Verdict hits -> companion `verdicts-vN.json` (`plan-verdicts-v1`,
+         no `snippet`, exact `VALID_VERDICT_TOKENS`, ACT target overlap)
      Plus `Undocumented contract: DOCUMENT|CHANGE` checks in Q2 for every
      `batch_required` item.
-  4. `## Residue grep` re-verification against the plan text outside that section.
+  4. Strict plan folder whitelist (`dryrun/` and `evidence/` set-membership,
+     including `<name>-2`/`<name>-3` repeated tool output sets).
+  5. `## Residue grep` re-verification against the plan text outside that section.
 """
 
 from __future__ import annotations
@@ -83,6 +86,88 @@ VALID_VERDICT_TOKENS = (
 INCLUDE_VERDICT_TOKENS = ("INCLUDED", "FIXED_IN_BATCH")
 
 ALLOWED_PREP_SCHEMAS = ("plan-prep-v1", "plan-prep-frozen-v1")
+VERDICTS_SCHEMA = "plan-verdicts-v1"
+REVIEW_FIXES_SCHEMA = "plan-review-fixes-v1"
+PLAN_NUM_RE = re.compile(r"^plan-v([1-9][0-9]*)\.md$")
+REVIEW_NUM_RE = re.compile(r"^plan-review-v([1-9][0-9]*)\.md$")
+FIX_ID_RE = re.compile(r"^F[1-9][0-9]*$")
+TEST_IDENT_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
+
+REVIEW_FIXES_TOP_KEYS: frozenset[str] = frozenset({
+    "schema",
+    "review_file",
+    "plan_file",
+    "fixes",
+})
+REVIEW_FIX_KINDS: frozenset[str] = frozenset({
+    "verdict",
+    "q5_edit",
+    "q4_test",
+    "plan_text",
+    "residue",
+})
+REVIEW_FIX_KEYS: frozenset[str] = frozenset({
+    "id",
+    "kind",
+    "target",
+    "required_action",
+    "accepted_verdicts",
+    "required_citations",
+    "forbidden_strings",
+    "residue_patterns",
+    "required_test_names",
+})
+DISPUTE_KEYS: frozenset[str] = frozenset({"id", "evidence", "reason"})
+
+ALLOWED_PLAN_TOP_FILES: frozenset[str] = frozenset({
+    "plan-prep.json",
+    "plan-prep.md",
+    "plan-prep-frozen.json",
+    "plan-prep-frozen.md",
+    "plan-v1.md",
+    "plan-v2.md",
+    "plan-v3.md",
+    "verdicts-v1.json",
+    "verdicts-v2.json",
+    "verdicts-v3.json",
+    "plan-review-v1.md",
+    "plan-review-v2.md",
+    "plan-review-v3.md",
+    "review-fixes-v1.json",
+    "review-fixes-v2.json",
+    "review-fixes-v3.json",
+})
+ALLOWED_PLAN_TOP_DIRS: frozenset[str] = frozenset({"evidence", "dryrun"})
+DRYRUN_FILE_RE = re.compile(
+    r"^plan-v[123]\.dryrun(?:\.txt|\.json|-cmds\.txt|-O0\.txt|-O2\.txt)$"
+)
+EVIDENCE_STEM_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
+
+VERDICT_TOP_KEYS: frozenset[str] = frozenset({
+    "schema",
+    "plan_file",
+    "prep_file",
+    "entries",
+    "disputes",
+})
+VERDICT_ENTRY_KEYS: frozenset[str] = frozenset({"file", "line", "verdict", "reason", "ref"})
+PLACEHOLDER_REASONS: frozenset[str] = frozenset({
+    "",
+    "tbd",
+    "todo",
+    "n/a",
+    "na",
+    "-",
+    "--",
+    "...",
+    "placeholder",
+    "none",
+    "tba",
+})
+TARGET_TOKEN_RE = re.compile(
+    r"(?P<file>nscad/[A-Za-z0-9_./+-]+\.(?:hpp|h|cpp|c|cc)):(?P<lo>\d+)(?:-(?P<hi>\d+))?"
+    r"|(?P<short>:(?P<slo>\d+)(?:-(?P<shi>\d+))?)"
+)
 
 
 @dataclass
@@ -549,29 +634,43 @@ def validate_q5_ops(
                 probs.append(f"{where}: CONTENT is forbidden in OP: REPLACE")
             if op.lines is None:
                 probs.append(f"{where}: missing required LINES field")
-            if op.current is None or op.current == "":
-                probs.append(f"{where}: missing required non-empty CURRENT field")
+            if op.current is not None and op.current == "":
+                probs.append(
+                    f"{where}: CURRENT field is empty; omit CURRENT or provide exact base lines"
+                )
             if op.replacement is None:
                 probs.append(f"{where}: missing required REPLACEMENT field")
+            lines_ok = False
             if base_lines is None:
                 probs.append(f"{where}: target file not found")
-            elif op.lines is not None and op.current is not None and op.current != "":
+            elif op.lines is not None:
                 start, end = op.lines
                 if start < 1 or end < start or end > len(base_lines):
                     probs.append(
                         f"{where}: LINES {start}-{end} out of range (file has {len(base_lines)} lines)"
                     )
                 else:
-                    actual = base_lines[start - 1:end]
-                    expected = op.current.splitlines()
-                    if actual != expected:
-                        probs.append(
-                            f"{where}: CURRENT snippet does not match base lines {start}-{end} "
-                            f"(base {len(actual)} line(s) vs CURRENT {len(expected)} line(s))"
-                        )
+                    lines_ok = True
+                    if op.current is not None and op.current != "":
+                        actual = base_lines[start - 1:end]
+                        expected = op.current.splitlines()
+                        if actual != expected:
+                            probs.append(
+                                f"{where}: CURRENT snippet does not match base lines {start}-{end} "
+                                f"(base {len(actual)} line(s) vs CURRENT {len(expected)} line(s))"
+                            )
             if base_lines is not None and op.replacement is not None:
                 existing = set(_extract_includes("\n".join(base_lines)))
-                removed = set(_extract_includes(op.current or ""))
+                if lines_ok and op.lines is not None:
+                    start, end = op.lines
+                    replaced_slice = (
+                        op.current
+                        if op.current is not None
+                        else "\n".join(base_lines[start - 1:end])
+                    )
+                else:
+                    replaced_slice = op.current or ""
+                removed = set(_extract_includes(replaced_slice))
                 kept = existing - removed
                 for inc in _extract_includes(op.replacement):
                     if inc in kept:
@@ -851,12 +950,407 @@ def _check_policy_constant_refs(
     return probs
 
 
+def verdicts_file_for_plan(plan_dir: Path, label: str) -> Path:
+    """Map plan-vN.md -> plan_dir/verdicts-vN.json (fallback verdicts-v1.json)."""
+    m = PLAN_NUM_RE.match(Path(label).name)
+    num = int(m.group(1)) if m else 1
+    return plan_dir / f"verdicts-v{num}.json"
+
+
+def _parse_target_spans(target_text: str) -> list[tuple[str, int, int]]:
+    """Parse full `nscad/...:lo[-hi]` and shorthand `:lo[-hi]` spans from a Target cell."""
+    spans: list[tuple[str, int, int]] = []
+    last_file: str | None = None
+    last_end = 0
+    for m in TARGET_TOKEN_RE.finditer(target_text):
+        f = m.group("file")
+        if f:
+            lo = int(m.group("lo"))
+            hi = int(m.group("hi")) if m.group("hi") else lo
+            if hi < lo:
+                lo, hi = hi, lo
+            spans.append((f, lo, hi))
+            last_file = f
+            last_end = m.end()
+        elif last_file is not None:
+            between = target_text[last_end:m.start()]
+            if re.fullmatch(r"[\s,;`*and]+", between):
+                lo = int(m.group("slo"))
+                hi = int(m.group("shi")) if m.group("shi") else lo
+                if hi < lo:
+                    lo, hi = hi, lo
+                spans.append((last_file, lo, hi))
+                last_end = m.end()
+    return spans
+
+
+def _load_backlog_map(root: Path) -> dict[str, tuple[str, list[tuple[str, int, int]]]]:
+    """Return {act_id: (status, target_spans)} from actions/backlog.md (empty if absent)."""
+    bpath = root / "actions" / "backlog.md"
+    if not bpath.is_file():
+        return {}
+    backlog = lib.Backlog(lib.read_text(bpath))
+    return {it.act_id: (it.status, _parse_target_spans(it.target)) for it in backlog.items()}
+
+
+def _proposed_acts_declared_in_plan(text: str) -> set[str]:
+    """Collect PROPOSED:ACT- ids declared in Included? = No rows or ## Proposed Backlog Additions."""
+    declared: set[str] = set()
+    h2 = ""
+    header: list[str] | None = None
+    for _, ln in _iter_unfenced_lines(text):
+        if ln.startswith("## "):
+            h2 = ln[3:].strip()
+        s = ln.strip()
+        if not s.startswith("|"):
+            header = None
+        elif header is None:
+            header = [_strip_cell(c) for c in lib.split_cells(s)]
+            continue
+        ids = [m.group(0) for m in lib.PROPOSED_ACT_RE.finditer(ln)]
+        if not ids:
+            continue
+        if h2.lower().startswith("proposed backlog additions"):
+            declared.update(ids)
+            continue
+        if header is not None and s.startswith("|"):
+            inc = next((k for k, c in enumerate(header) if c.startswith("Included")), None)
+            cells = lib.split_cells(s)
+            if inc is not None and inc < len(cells) and _strip_cell(cells[inc]).lower().startswith("no"):
+                declared.update(ids)
+    return declared
+
+
+def _norm_verdict_token(raw: str) -> str:
+    return re.sub(r"\s+", " ", raw.strip()).upper()
+
+
+def _is_placeholder_reason(reason: str) -> bool:
+    low = reason.strip().lower()
+    if low in PLACEHOLDER_REASONS:
+        return True
+    if re.search(r"\b(?:tbd|todo)\b", low):
+        return True
+    return False
+
+
+def validate_plan_dir_whitelist(plan_dir: Path, label: str = "plan dir") -> list[str]:
+    """Enforce strict folder whitelist on top-level, dryrun/, and evidence/ set membership."""
+    probs: list[str] = []
+    if not plan_dir.is_dir():
+        return probs
+
+    for p in sorted(plan_dir.iterdir(), key=lambda x: x.name):
+        if p.is_symlink():
+            probs.append(f"{label}: unauthorized symlink in plan folder: {p.name}")
+        elif p.is_dir():
+            if p.name not in ALLOWED_PLAN_TOP_DIRS:
+                probs.append(f"{label}: unauthorized directory in plan folder: {p.name}/")
+        elif p.is_file():
+            if p.name not in ALLOWED_PLAN_TOP_FILES:
+                probs.append(f"{label}: unauthorized file in plan folder: {p.name}")
+        else:
+            probs.append(f"{label}: unauthorized non-regular entry in plan folder: {p.name}")
+
+    dryrun_dir = plan_dir / "dryrun"
+    if dryrun_dir.is_dir() and not dryrun_dir.is_symlink():
+        for p in sorted(dryrun_dir.iterdir(), key=lambda x: x.name):
+            if p.is_symlink():
+                probs.append(f"{label}: unauthorized symlink in dryrun/: {p.name}")
+            elif p.is_dir():
+                probs.append(f"{label}: unauthorized subdirectory in dryrun/: {p.name}/")
+            elif not p.is_file():
+                probs.append(f"{label}: unauthorized non-regular entry in dryrun/: {p.name}")
+            elif not DRYRUN_FILE_RE.fullmatch(p.name):
+                probs.append(f"{label}: unauthorized file in dryrun/: {p.name}")
+
+    ev_dir = plan_dir / "evidence"
+    if ev_dir.is_dir() and not ev_dir.is_symlink():
+        allowed_ev_files: set[str] = set()
+        allowed_src_files: set[str] = set()
+        allowed_src_dirs: set[str] = set()
+
+        for p in sorted(ev_dir.iterdir(), key=lambda x: x.name):
+            if p.is_symlink() or not p.is_file():
+                continue
+            if p.name.endswith(".commands.txt"):
+                stem = p.name[:-len(".commands.txt")]
+                if not EVIDENCE_STEM_RE.fullmatch(stem):
+                    continue
+                if (ev_dir / f"{stem}-O0.txt").is_file() or (ev_dir / f"{stem}-O2.txt").is_file():
+                    allowed_ev_files.update({
+                        f"{stem}.commands.txt",
+                        f"{stem}-O0.txt",
+                        f"{stem}-O2.txt",
+                        f"{stem}.compare.txt",
+                    })
+                    allowed_src_files.add(f"{stem}.cpp")
+                elif (ev_dir / f"{stem}.result.txt").is_file():
+                    allowed_ev_files.update({
+                        f"{stem}.commands.txt",
+                        f"{stem}.result.txt",
+                        f"{stem}.base-O0.txt",
+                        f"{stem}.base-O2.txt",
+                        f"{stem}.fixed-O0.txt",
+                        f"{stem}.fixed-O2.txt",
+                    })
+                    allowed_src_dirs.add(stem)
+            elif p.name.endswith(".ref.txt"):
+                stem = p.name[:-len(".ref.txt")]
+                if not EVIDENCE_STEM_RE.fullmatch(stem):
+                    continue
+                allowed_ev_files.add(f"{stem}.ref.txt")
+                allowed_src_files.add(f"{stem}.ref.json")
+
+        for p in sorted(ev_dir.iterdir(), key=lambda x: x.name):
+            if p.is_symlink():
+                probs.append(f"{label}: unauthorized symlink in evidence/: {p.name}")
+            elif p.is_dir():
+                if p.name != "src":
+                    probs.append(f"{label}: unauthorized subdirectory in evidence/: {p.name}/")
+            elif p.is_file():
+                if p.name not in allowed_ev_files:
+                    probs.append(f"{label}: orphan or unauthorized file in evidence/: {p.name}")
+            else:
+                probs.append(f"{label}: unauthorized non-regular entry in evidence/: {p.name}")
+
+        src_dir = ev_dir / "src"
+        if src_dir.is_dir() and not src_dir.is_symlink():
+            for p in sorted(src_dir.iterdir(), key=lambda x: x.name):
+                if p.is_symlink():
+                    probs.append(f"{label}: unauthorized symlink in evidence/src/: {p.name}")
+                elif p.is_file():
+                    if p.name not in allowed_src_files:
+                        probs.append(f"{label}: orphan or unauthorized file in evidence/src/: {p.name}")
+                elif p.is_dir():
+                    if p.name not in allowed_src_dirs:
+                        probs.append(f"{label}: orphan or unauthorized directory in evidence/src/: {p.name}/")
+                        continue
+                    for sub in sorted(p.rglob("*"), key=lambda x: x.as_posix()):
+                        rel_sub = sub.relative_to(p).as_posix()
+                        if sub.is_symlink():
+                            probs.append(
+                                f"{label}: unauthorized symlink in evidence/src/{p.name}/: {rel_sub}"
+                            )
+                        elif sub.is_file():
+                            if not rel_sub.startswith("nscad/tests/"):
+                                probs.append(
+                                    f"{label}: red-test overlay outside nscad/tests/ in "
+                                    f"evidence/src/{p.name}/: {rel_sub}"
+                                )
+                        elif not sub.is_dir():
+                            probs.append(
+                                f"{label}: unauthorized non-regular entry in "
+                                f"evidence/src/{p.name}/: {rel_sub}"
+                            )
+                else:
+                    probs.append(f"{label}: unauthorized non-regular entry in evidence/src/: {p.name}")
+
+    return probs
+
+
+def validate_verdicts_json(
+    ctx: Any,
+    plan_text: str,
+    label: str,
+    prep: dict[str, Any],
+    prep_path: Path,
+    permitted: list[str] | None = None,
+    verdicts_file: Path | None = None,
+) -> tuple[int, list[str]]:
+    """Validate companion verdicts-vN.json against prep verdict_hits, base lines, and backlog."""
+    vpath = Path(verdicts_file) if verdicts_file is not None else verdicts_file_for_plan(ctx.report_dir, label)
+    if not vpath.is_file():
+        return 0, [f"{label}: required verdict file {vpath.name} not found in {vpath.parent}"]
+
+    raw = vpath.read_bytes()
+    probs = lib.ascii_problems(raw, vpath.name)
+    if probs:
+        return 0, [f"{label}: {p}" for p in probs]
+
+    try:
+        data = json.loads(raw.decode("utf-8"))
+    except ValueError as exc:
+        return 0, [f"{label}: failed to parse {vpath.name}: {exc}"]
+    if not isinstance(data, dict):
+        return 0, [f"{label}: {vpath.name} must be a JSON object"]
+
+    extra_top = sorted(set(data) - VERDICT_TOP_KEYS)
+    if extra_top:
+        probs.append(f"{label}: {vpath.name} has unknown top-level key(s): {', '.join(extra_top)}")
+    if data.get("schema") != VERDICTS_SCHEMA:
+        probs.append(
+            f"{label}: {vpath.name} schema must be {VERDICTS_SCHEMA!r}, got {data.get('schema')!r}"
+        )
+    if data.get("plan_file") != Path(label).name:
+        probs.append(
+            f"{label}: {vpath.name} plan_file must be {Path(label).name!r}, "
+            f"got {data.get('plan_file')!r}"
+        )
+    if data.get("prep_file") != prep_path.name:
+        probs.append(
+            f"{label}: {vpath.name} prep_file must be {prep_path.name!r}, "
+            f"got {data.get('prep_file')!r}"
+        )
+    disputes = data.get("disputes")
+    if disputes is not None and (
+        not isinstance(disputes, list) or not all(isinstance(d, dict) for d in disputes)
+    ):
+        probs.append(f"{label}: {vpath.name} disputes must be a list of objects")
+
+    entries = data.get("entries")
+    if not isinstance(entries, list):
+        probs.append(f"{label}: {vpath.name} entries must be a list")
+        return 0, probs
+
+    prep_hits: dict[tuple[str, int], dict[str, Any]] = {}
+    for h in prep.get("verdict_hits", []):
+        hf = str(h.get("file", ""))
+        hl = int(h.get("line", 0))
+        if hf and hl > 0 and (hf, hl) not in prep_hits:
+            prep_hits[(hf, hl)] = h
+
+    backlog_map = _load_backlog_map(ctx.root)
+    declared_proposed = _proposed_acts_declared_in_plan(plan_text)
+    seen_entries: dict[tuple[str, int], dict[str, Any]] = {}
+
+    for idx, entry in enumerate(entries):
+        where = f"{label}: {vpath.name} entries[{idx}]"
+        if not isinstance(entry, dict):
+            probs.append(f"{where} must be an object")
+            continue
+        extra_keys = sorted(set(entry) - VERDICT_ENTRY_KEYS)
+        if extra_keys:
+            if "snippet" in extra_keys:
+                probs.append(
+                    f"{where}: forbidden 'snippet' key (script checks snippets from prep/base)"
+                )
+            other_extra = [k for k in extra_keys if k != "snippet"]
+            if other_extra:
+                probs.append(f"{where}: unknown key(s): {', '.join(other_extra)}")
+
+        ef = entry.get("file")
+        el = entry.get("line")
+        ev = entry.get("verdict")
+        er = entry.get("reason")
+        eref = entry.get("ref", "")
+
+        if not isinstance(ef, str) or not ef.startswith("nscad/"):
+            probs.append(f"{where}: 'file' must be a string starting with 'nscad/'")
+            continue
+        if isinstance(el, bool) or not isinstance(el, int) or el < 1:
+            probs.append(f"{where}: 'line' must be an integer >= 1")
+            continue
+        key = (ef, el)
+        loc = f"{ef}:{el}"
+        if key in seen_entries:
+            probs.append(f"{where}: duplicate verdict entry for {loc}")
+            continue
+        seen_entries[key] = entry
+
+        if not isinstance(ev, str):
+            probs.append(f"{where} ({loc}): 'verdict' must be a string")
+            tok = None
+        else:
+            norm_v = _norm_verdict_token(ev)
+            if norm_v not in VALID_VERDICT_TOKENS:
+                probs.append(
+                    f"{where} ({loc}): invalid verdict token {ev!r} "
+                    "(must be in VALID_VERDICT_TOKENS)"
+                )
+                tok = None
+            else:
+                tok = norm_v
+
+        if not isinstance(er, str) or _is_placeholder_reason(er):
+            probs.append(f"{where} ({loc}): 'reason' must be a non-empty, non-placeholder string")
+
+        if not isinstance(eref, str):
+            probs.append(f"{where} ({loc}): 'ref' must be a string")
+            ref_s = ""
+        else:
+            ref_s = eref.strip()
+
+        if tok in INCLUDE_VERDICT_TOKENS and permitted is not None:
+            if not under_permitted(ef, permitted):
+                probs.append(
+                    f"{where} ({loc}): marked {tok} but {ef} is not in Files Permitted to Edit"
+                )
+        elif tok == "ALREADY_TRACKED":
+            if not lib.ACT_ID_RE.fullmatch(ref_s):
+                probs.append(f"{where} ({loc}): ALREADY_TRACKED requires an ACT-... id in 'ref'")
+            elif ref_s not in backlog_map:
+                probs.append(f"{where} ({loc}): ALREADY_TRACKED ref {ref_s} not found in actions/backlog.md")
+            else:
+                _, spans = backlog_map[ref_s]
+                if not any(sf == ef and lo <= el <= hi for sf, lo, hi in spans):
+                    probs.append(
+                        f"{where} ({loc}): ALREADY_TRACKED ref {ref_s} target does not overlap {loc}"
+                    )
+        elif tok == "DEFERRED":
+            if not ref_s:
+                probs.append(
+                    f"{where} ({loc}): DEFERRED requires an OPEN ACT-... or declared PROPOSED:ACT-... in 'ref'"
+                )
+            elif lib.ACT_ID_RE.fullmatch(ref_s):
+                if ref_s not in backlog_map:
+                    probs.append(f"{where} ({loc}): DEFERRED ref {ref_s} not found in actions/backlog.md")
+                else:
+                    status, spans = backlog_map[ref_s]
+                    if status != "OPEN":
+                        probs.append(
+                            f"{where} ({loc}): DEFERRED ref {ref_s} status is {status!r}, expected 'OPEN'"
+                        )
+                    elif not any(sf == ef and lo <= el <= hi for sf, lo, hi in spans):
+                        probs.append(
+                            f"{where} ({loc}): DEFERRED ref {ref_s} target does not overlap {loc}"
+                        )
+            elif lib.PROPOSED_ACT_RE.fullmatch(ref_s):
+                if ref_s not in declared_proposed:
+                    probs.append(
+                        f"{where} ({loc}): DEFERRED ref {ref_s} is not declared as "
+                        "Included? = No or under ## Proposed Backlog Additions in plan"
+                    )
+            else:
+                probs.append(
+                    f"{where} ({loc}): DEFERRED ref {ref_s!r} must be an ACT-... or PROPOSED:ACT-... id"
+                )
+
+    for key in sorted(prep_hits):
+        if key not in seen_entries:
+            probs.append(f"{label}: {vpath.name} missing verdict hit {key[0]}:{key[1]}")
+    for key in sorted(seen_entries):
+        if key not in prep_hits:
+            probs.append(f"{label}: {vpath.name} contains unknown location {key[0]}:{key[1]} not in {prep_path.name}")
+
+    # Verify prep snippet against base source line (script-side, never copied by LLM)
+    for key in sorted(set(prep_hits) & set(seen_entries)):
+        hf, hl = key
+        snip = str(prep_hits[key].get("snippet", "")).strip()
+        if not snip:
+            continue
+        base_lines = ctx.source_lines(hf[len("nscad/"):])
+        if base_lines is None:
+            continue
+        if hl < 1 or hl > len(base_lines):
+            probs.append(
+                f"{label}: prep hit {hf}:{hl} out of range in base source ({len(base_lines)} lines)"
+            )
+        elif base_lines[hl - 1].strip() != snip:
+            probs.append(
+                f"{label}: prep snippet for {hf}:{hl} does not match base source line"
+            )
+
+    return len(prep_hits), probs
+
+
 def validate_prep_coverage(
     ctx: Any,
     text: str,
     label: str,
     permitted: list[str] | None = None,
     prep_file: Path | None = None,
+    verdicts_file: Path | None = None,
 ) -> tuple[dict[str, int], list[str]]:
     """Validate coverage of all 4 plan-prep lists and required undocumented contracts."""
     stats = {
@@ -867,8 +1361,8 @@ def validate_prep_coverage(
         "verdict_hits": 0,
         "undoc": 0,
     }
-    prep, _, lprobs = load_prep_json(ctx, label, prep_file=prep_file)
-    if prep is None:
+    prep, prep_path, lprobs = load_prep_json(ctx, label, prep_file=prep_file)
+    if prep is None or prep_path is None:
         return stats, lprobs
 
     if permitted is None:
@@ -880,9 +1374,13 @@ def validate_prep_coverage(
     q3_sections = _q_sections_with_h2(text, "Q3")
 
     q1_text = "\n".join(_unfenced_text(body) for _, _, body in q1_sections)
-    q3_text = "\n".join(_unfenced_text(body) for _, _, body in q3_sections)
+    q3_chunks = [_unfenced_text(body) for _, _, body in q3_sections]
+    existing_tests_h2 = _h2_section_lines(text, "Existing Tests")
+    if existing_tests_h2 is not None:
+        q3_chunks.append(_unfenced_text("\n".join(existing_tests_h2)))
+    q3_text = "\n".join(q3_chunks)
 
-    # List 1: Callers -> Q1
+    # List 1: Callers -> Q1 (changed functions + caller files)
     callers_block = prep.get("callers", {})
     req_caller_names: set[str] = set()
     req_caller_files: set[str] = set()
@@ -904,7 +1402,7 @@ def validate_prep_coverage(
         if cfile not in q1_text:
             probs.append(f"{label}: Q1 missing caller file {cfile} from plan-prep callers")
 
-    # List 2: Existing Tests -> Q3 (file names + exact call-site file:line)
+    # List 2: Existing Tests -> single Q3 / ## Existing Tests (file names only; call sites proven by --ctest)
     req_test_files = sorted({
         str(tf["file"])
         for tf in prep.get("existing_tests", {}).get("files", [])
@@ -914,16 +1412,11 @@ def validate_prep_coverage(
     for tfile in req_test_files:
         if tfile not in q3_text:
             probs.append(f"{label}: Q3 missing existing test file {tfile} from plan-prep")
-    req_test_call_sites = sorted({
+    stats["test_call_sites"] = len({
         (str(cs["file"]), int(cs["line"]))
         for cs in prep.get("existing_tests", {}).get("call_sites", [])
         if cs.get("file") and int(cs.get("line", 0)) > 0
     })
-    stats["test_call_sites"] = len(req_test_call_sites)
-    for cf, cl in req_test_call_sites:
-        loc = f"{cf}:{cl}"
-        if not re.search(rf"{re.escape(loc)}(?![0-9])", q3_text):
-            probs.append(f"{label}: Q3 missing existing test call site {loc} from plan-prep")
 
     # List 3: Policy Constants -> count summary ONLY
     consts = list(prep.get("policy_constants", []))
@@ -935,45 +1428,19 @@ def validate_prep_coverage(
         want = int(pc.get("tolerance_refs_count", 0))
         probs.extend(_check_policy_constant_refs(text, cname, want, label))
 
-    # List 4: Verdict Hits -> exact line-level verdict table row
-    verdict_rows = _parse_verdict_table_rows(text)
-    loc_rows: dict[str, list[tuple[int, str, str]]] = {}
-    for lno, raw_row, v_cell, i_cell in verdict_rows:
-        for m in EXACT_NSCAD_LINE_RE.finditer(raw_row):
-            loc = f"{m.group(1)}:{m.group(2)}"
-            loc_rows.setdefault(loc, []).append((lno, v_cell, i_cell))
-
-    seen_locs: set[tuple[str, int]] = set()
-    for h in prep.get("verdict_hits", []):
-        hf = str(h.get("file", ""))
-        hl = int(h.get("line", 0))
-        if hf and hl > 0:
-            seen_locs.add((hf, hl))
-    stats["verdict_hits"] = len(seen_locs)
-    for hf, hl in sorted(seen_locs):
-        loc = f"{hf}:{hl}"
-        matches = loc_rows.get(loc)
-        if not matches:
-            probs.append(f"{label}: verdict hit {loc} has no exact line-level verdict table row")
-            continue
-        classified: list[tuple[int, str]] = []
-        for lno, v_cell, i_cell in matches:
-            tok = _classify_verdict_cell(v_cell, i_cell)
-            if tok is not None:
-                classified.append((lno, tok))
-        if not classified:
+    # List 4: Verdict Hits -> companion verdicts-vN.json (forbid Markdown dump table in plan)
+    vpath = Path(verdicts_file) if verdicts_file is not None else verdicts_file_for_plan(ctx.report_dir, label)
+    for lno, ln in _iter_unfenced_lines(text):
+        if ln.startswith("## ") and ln[3:].strip().lower().startswith("verdict hits"):
             probs.append(
-                f"{label}: verdict hit {loc} row(s) lack a valid verdict token "
-                f"(line {matches[0][0]})"
+                f"{label}:{lno}: '## Verdict hits' Markdown table is forbidden in plan-v2-schema; "
+                f"put verdict entries in {vpath.name}"
             )
-            continue
-        if permitted is not None:
-            for lno, tok in classified:
-                if tok in INCLUDE_VERDICT_TOKENS and not under_permitted(hf, permitted):
-                    probs.append(
-                        f"{label}:{lno}: verdict hit {loc} marked {tok} but {hf} "
-                        "is not in Files Permitted to Edit"
-                    )
+    vcount, vprobs = validate_verdicts_json(
+        ctx, text, label, prep, prep_path, permitted=permitted, verdicts_file=vpath
+    )
+    stats["verdict_hits"] = vcount
+    probs.extend(vprobs)
 
     # Undocumented contracts: batch_required items must declare DOCUMENT|CHANGE in Q2
     batch_undoc = list(prep.get("undocumented_contracts", {}).get("batch_items", []))
@@ -1094,6 +1561,392 @@ def validate_residue_grep(text: str, label: str) -> tuple[int, list[str]]:
 
 
 # ---------------------------------------------------------------------------
+# Review fixes schema (review-fixes-vN.json) and application check
+# ---------------------------------------------------------------------------
+
+def plan_version_number(label: str) -> int:
+    m = PLAN_NUM_RE.match(Path(label).name)
+    return int(m.group(1)) if m else 1
+
+
+def review_fixes_file_for_review(plan_dir: Path, review_label: str) -> Path:
+    m = REVIEW_NUM_RE.match(Path(review_label).name)
+    num = int(m.group(1)) if m else 1
+    return plan_dir / f"review-fixes-v{num}.json"
+
+
+def review_plan_name(review_label: str) -> str:
+    m = REVIEW_NUM_RE.match(Path(review_label).name)
+    num = int(m.group(1)) if m else 1
+    return f"plan-v{num}.md"
+
+
+def _validate_str_list(
+    fx: dict[str, Any],
+    key: str,
+    where: str,
+    probs: list[str],
+) -> list[str]:
+    if key not in fx:
+        return []
+    val = fx[key]
+    if not isinstance(val, list) or not all(isinstance(x, str) and x.strip() for x in val):
+        probs.append(f"{where}: '{key}' must be a list of non-empty strings")
+        return []
+    return list(val)
+
+
+def validate_review_fixes_json(
+    plan_dir: Path,
+    review_text: str,
+    review_label: str,
+    fixes_file: Path | None = None,
+) -> tuple[dict[str, Any] | None, list[str]]:
+    """Validate companion review-fixes-vN.json for a plan-review-vN.md."""
+    first = next((ln.strip() for ln in review_text.splitlines() if ln.strip()), "")
+    is_revise = first.startswith("VERDICT: REVISE")
+    is_pass = first.startswith("VERDICT: PASS")
+    if not is_revise and not is_pass:
+        return None, []
+
+    fpath = (
+        Path(fixes_file)
+        if fixes_file is not None
+        else review_fixes_file_for_review(plan_dir, review_label)
+    )
+    if is_pass and not fpath.is_file():
+        return None, []
+    if is_revise and not fpath.is_file():
+        return None, [f"{review_label}: VERDICT: REVISE requires {fpath.name}"]
+
+    raw = fpath.read_bytes()
+    probs = [f"{review_label}: {p}" for p in lib.ascii_problems(raw, fpath.name)]
+    if probs:
+        return None, probs
+    try:
+        data = json.loads(raw.decode("utf-8"))
+    except ValueError as exc:
+        return None, [f"{review_label}: failed to parse {fpath.name}: {exc}"]
+    if not isinstance(data, dict):
+        return None, [f"{review_label}: {fpath.name} must be a JSON object"]
+
+    extra_top = sorted(set(data) - REVIEW_FIXES_TOP_KEYS)
+    if extra_top:
+        probs.append(
+            f"{review_label}: {fpath.name} has unknown top-level key(s): {', '.join(extra_top)}"
+        )
+    if data.get("schema") != REVIEW_FIXES_SCHEMA:
+        probs.append(
+            f"{review_label}: {fpath.name} schema must be {REVIEW_FIXES_SCHEMA!r}, "
+            f"got {data.get('schema')!r}"
+        )
+    want_rev = Path(review_label).name
+    if data.get("review_file") != want_rev:
+        probs.append(
+            f"{review_label}: {fpath.name} review_file must be {want_rev!r}, "
+            f"got {data.get('review_file')!r}"
+        )
+    want_plan = review_plan_name(review_label)
+    if data.get("plan_file") != want_plan:
+        probs.append(
+            f"{review_label}: {fpath.name} plan_file must be {want_plan!r}, "
+            f"got {data.get('plan_file')!r}"
+        )
+    fixes = data.get("fixes")
+    if not isinstance(fixes, list):
+        probs.append(f"{review_label}: {fpath.name} 'fixes' must be a list")
+        return None, probs
+    if is_pass and fixes:
+        probs.append(f"{review_label}: PASS review cannot have open fixes in {fpath.name}")
+        return data, probs
+    if is_revise and not fixes:
+        probs.append(f"{review_label}: VERDICT: REVISE requires at least one entry in {fpath.name} 'fixes'")
+        return data, probs
+
+    seen_ids: set[str] = set()
+    for idx, fx in enumerate(fixes):
+        where = f"{review_label}: {fpath.name} fixes[{idx}]"
+        if not isinstance(fx, dict):
+            probs.append(f"{where} must be an object")
+            continue
+        extra_keys = sorted(set(fx) - REVIEW_FIX_KEYS)
+        if extra_keys:
+            probs.append(f"{where}: unknown key(s): {', '.join(extra_keys)}")
+
+        fid = fx.get("id")
+        if not isinstance(fid, str) or not FIX_ID_RE.fullmatch(fid):
+            probs.append(f"{where}: 'id' must match F<N> (e.g. F1)")
+        elif fid in seen_ids:
+            probs.append(f"{where}: duplicate fix id {fid!r}")
+        else:
+            seen_ids.add(fid)
+
+        kind = fx.get("kind")
+        if not isinstance(kind, str) or kind not in REVIEW_FIX_KINDS:
+            probs.append(
+                f"{where}: 'kind' must be one of {', '.join(sorted(REVIEW_FIX_KINDS))}"
+            )
+            kind = ""
+
+        req_action = fx.get("required_action")
+        if not isinstance(req_action, str) or _is_placeholder_reason(req_action):
+            probs.append(f"{where}: 'required_action' must be a non-empty, non-placeholder string")
+
+        target = fx.get("target")
+        if not isinstance(target, dict) or not target:
+            probs.append(f"{where}: 'target' must be a non-empty object")
+            target = {}
+        elif kind == "verdict":
+            tf = target.get("file")
+            tl = target.get("line")
+            if not isinstance(tf, str) or not tf.startswith("nscad/"):
+                probs.append(f"{where}: target.file must start with 'nscad/' for kind 'verdict'")
+            if isinstance(tl, bool) or not isinstance(tl, int) or tl < 1:
+                probs.append(f"{where}: target.line must be an integer >= 1 for kind 'verdict'")
+        elif kind == "q5_edit":
+            tf = target.get("file")
+            if not isinstance(tf, str) or not tf.startswith("nscad/"):
+                probs.append(f"{where}: target.file must start with 'nscad/' for kind 'q5_edit'")
+        else:
+            if not any(
+                isinstance(target.get(k), str) and str(target.get(k)).strip()
+                for k in ("file", "section", "test")
+            ):
+                probs.append(f"{where}: target must name at least one non-empty 'file', 'section', or 'test'")
+
+        acc_verdicts = _validate_str_list(fx, "accepted_verdicts", where, probs)
+        for av in acc_verdicts:
+            if _norm_verdict_token(av) not in VALID_VERDICT_TOKENS:
+                probs.append(f"{where}: accepted_verdicts token {av!r} is not in VALID_VERDICT_TOKENS")
+        req_cits = _validate_str_list(fx, "required_citations", where, probs)
+        forb_strs = _validate_str_list(fx, "forbidden_strings", where, probs)
+        res_pats = _validate_str_list(fx, "residue_patterns", where, probs)
+        for rp in res_pats:
+            try:
+                re.compile(rp)
+            except re.error as exc:
+                probs.append(f"{where}: invalid regex in residue_patterns {rp!r}: {exc}")
+        req_tests = _validate_str_list(fx, "required_test_names", where, probs)
+        for tn in req_tests:
+            if not TEST_IDENT_RE.fullmatch(tn):
+                probs.append(f"{where}: invalid test identifier in required_test_names: {tn!r}")
+
+        # Kind-based mandatory mechanical fields (no prose-only loopholes)
+        if kind == "verdict":
+            if not acc_verdicts:
+                probs.append(f"{where}: kind 'verdict' requires non-empty 'accepted_verdicts'")
+            if not req_cits and not forb_strs:
+                probs.append(
+                    f"{where}: kind 'verdict' requires at least one of "
+                    "'required_citations' or 'forbidden_strings'"
+                )
+        elif kind == "q5_edit":
+            if not req_cits and not forb_strs:
+                probs.append(
+                    f"{where}: kind 'q5_edit' requires at least one of "
+                    "'required_citations' or 'forbidden_strings'"
+                )
+        elif kind == "q4_test":
+            if not req_tests:
+                probs.append(f"{where}: kind 'q4_test' requires non-empty 'required_test_names'")
+        elif kind in ("plan_text", "residue"):
+            if not req_cits and not forb_strs and not res_pats:
+                probs.append(
+                    f"{where}: kind '{kind}' requires at least one of "
+                    "'required_citations', 'forbidden_strings', or 'residue_patterns'"
+                )
+
+    return data, probs
+
+
+def validate_fixes_applied(
+    ctx: Any,
+    plan_text: str,
+    label: str,
+    prev_fixes_file: Path | None = None,
+    verdicts_file: Path | None = None,
+) -> tuple[int, list[str]]:
+    """Verify a revision plan applies every fix from review-fixes-v{N-1}.json (or disputes with EV:MEASURED)."""
+    ver = plan_version_number(label)
+    if ver < 2 and prev_fixes_file is None:
+        return 0, []
+
+    prev_ver = max(1, ver - 1)
+    fpath = (
+        Path(prev_fixes_file)
+        if prev_fixes_file is not None
+        else (ctx.report_dir / f"review-fixes-v{prev_ver}.json")
+    )
+    prev_review = ctx.report_dir / f"plan-review-v{prev_ver}.md"
+    if not fpath.is_file():
+        if prev_fixes_file is not None:
+            return 0, [f"{label}: required fixes file {fpath.name} not found"]
+        if prev_review.is_file():
+            first = next(
+                (ln.strip() for ln in lib.read_text(prev_review).splitlines() if ln.strip()),
+                "",
+            )
+            if first.startswith("VERDICT: REVISE"):
+                return 0, [f"{label}: prior REVISE review {prev_review.name} is missing {fpath.name}"]
+        return 0, []
+
+    prev_rev_text = (
+        lib.read_text(prev_review)
+        if prev_review.is_file()
+        else f"VERDICT: REVISE\nPLAN-FILE: plan-v{prev_ver}.md\n"
+    )
+    fixes_data, rf_probs = validate_review_fixes_json(
+        ctx.report_dir,
+        prev_rev_text,
+        f"plan-review-v{prev_ver}.md",
+        fixes_file=fpath,
+    )
+    if rf_probs or fixes_data is None:
+        return 0, rf_probs
+    fixes = fixes_data.get("fixes", [])
+    if not fixes:
+        return 0, []
+
+    vpath = (
+        Path(verdicts_file)
+        if verdicts_file is not None
+        else verdicts_file_for_plan(ctx.report_dir, label)
+    )
+    entries: list[dict[str, Any]] = []
+    disputes_raw: list[dict[str, Any]] = []
+    if vpath.is_file():
+        try:
+            vdata = json.loads(vpath.read_text(encoding="utf-8"))
+            if isinstance(vdata, dict):
+                if isinstance(vdata.get("entries"), list):
+                    entries = [e for e in vdata["entries"] if isinstance(e, dict)]
+                if isinstance(vdata.get("disputes"), list):
+                    disputes_raw = [d for d in vdata["disputes"] if isinstance(d, dict)]
+        except (OSError, ValueError):
+            pass
+
+    verdict_by_loc: dict[tuple[str, int], dict[str, Any]] = {}
+    for e in entries:
+        ef, el = e.get("file"), e.get("line")
+        if isinstance(ef, str) and not isinstance(el, bool) and isinstance(el, int):
+            verdict_by_loc[(ef, el)] = e
+
+    import evidence_check as evc
+
+    probs: list[str] = []
+    fix_ids = {str(fx["id"]) for fx in fixes}
+    valid_disputes: set[str] = set()
+    for idx, d in enumerate(disputes_raw):
+        dwhere = f"{label}: {vpath.name} disputes[{idx}]"
+        extra_dk = sorted(set(d) - DISPUTE_KEYS)
+        if extra_dk:
+            probs.append(f"{dwhere}: unknown key(s): {', '.join(extra_dk)}")
+            continue
+        did = d.get("id")
+        if not isinstance(did, str) or did not in fix_ids:
+            probs.append(f"{dwhere}: unknown fix id {did!r}")
+            continue
+        dreason = d.get("reason")
+        if not isinstance(dreason, str) or _is_placeholder_reason(dreason):
+            probs.append(f"{dwhere} ({did}): 'reason' must be non-empty and non-placeholder")
+            continue
+        dev = d.get("evidence")
+        if not isinstance(dev, str) or not dev.strip():
+            probs.append(f"{dwhere} ({did}): 'evidence' must contain an EV:MEASURED tag")
+            continue
+        tags, tprobs = evc.parse_tags(dev, 1)
+        if tprobs:
+            probs.append(f"{dwhere} ({did}): invalid evidence tag: {'; '.join(tprobs)}")
+            continue
+        measured = [t for t in tags if t.kind == "MEASURED"]
+        if not measured:
+            probs.append(f"{dwhere} ({did}): dispute requires at least one EV:MEASURED tag")
+            continue
+        tag_errs: list[str] = []
+        for t in measured:
+            tag_errs.extend(evc.check_tag(ctx, t, vpath.name))
+        if tag_errs:
+            probs.append(f"{dwhere} ({did}): invalid EV:MEASURED tag: {'; '.join(tag_errs)}")
+            continue
+        valid_disputes.add(did)
+
+    ops, _ = parse_q5_ops(plan_text, label)
+    q5_files = {op.file for op in ops}
+    _, outside_plan, residue_sec = _split_residue_section(plan_text)
+    residue_greps = _extract_residue_grep_lines(residue_sec)
+    q4_test_names = set(evc.new_test_names(plan_text))
+    post_code = post_edit_q5_code(plan_text)
+    all_verdict_text = "\n".join(
+        f"{e.get('reason', '')} {e.get('ref', '')}" for e in entries
+    )
+
+    for fx in fixes:
+        fid = str(fx["id"])
+        if fid in valid_disputes:
+            continue
+        kind = str(fx["kind"])
+        target = fx["target"]
+        where = f"{label}: fix {fid} ({kind})"
+
+        if kind == "verdict":
+            tfile = str(target["file"])
+            tline = int(target["line"])
+            entry = verdict_by_loc.get((tfile, tline))
+            if entry is None:
+                probs.append(f"{where}: missing verdict entry for {tfile}:{tline} in {vpath.name}")
+            else:
+                norm_v = _norm_verdict_token(str(entry.get("verdict", "")))
+                acc = {_norm_verdict_token(v) for v in fx.get("accepted_verdicts", [])}
+                if acc and norm_v not in acc:
+                    probs.append(
+                        f"{where}: {tfile}:{tline} verdict {norm_v!r} not in accepted_verdicts "
+                        f"{sorted(acc)}"
+                    )
+                if norm_v in INCLUDE_VERDICT_TOKENS:
+                    if tfile not in q5_files:
+                        probs.append(
+                            f"{where}: {tfile}:{tline} marked {norm_v} but no Q5 OP touches {tfile}"
+                        )
+                else:
+                    reason_text = str(entry.get("reason", ""))
+                    for cit in fx.get("required_citations", []):
+                        if cit not in reason_text and cit not in outside_plan:
+                            probs.append(
+                                f"{where}: missing required citation {cit!r} for {tfile}:{tline}"
+                            )
+        elif kind == "q5_edit":
+            tfile = str(target["file"])
+            if tfile not in q5_files:
+                probs.append(f"{where}: no Q5 OP touches {tfile}")
+            for cit in fx.get("required_citations", []):
+                if cit not in outside_plan and cit not in all_verdict_text:
+                    probs.append(f"{where}: missing required citation {cit!r}")
+        elif kind == "q4_test":
+            for tname in fx.get("required_test_names", []):
+                if tname not in q4_test_names:
+                    probs.append(f"{where}: required test {tname!r} missing from Q4/REWRITE-TEST")
+                elif evc.balanced_case(post_code, tname) is None:
+                    probs.append(f"{where}: required TEST_CASE({tname}) missing from Q5 code")
+        elif kind in ("plan_text", "residue"):
+            for cit in fx.get("required_citations", []):
+                if cit not in outside_plan and cit not in all_verdict_text:
+                    probs.append(f"{where}: missing required citation {cit!r}")
+
+        for forb in fx.get("forbidden_strings", []):
+            if forb in outside_plan or forb in all_verdict_text:
+                probs.append(f"{where}: forbidden string still present: {forb!r}")
+
+        for pat in fx.get("residue_patterns", []):
+            if not any(pat in g for g in residue_greps):
+                probs.append(f"{where}: residue pattern {pat!r} missing from ## Residue grep")
+            rx = re.compile(pat)
+            if rx.search(outside_plan) or rx.search(all_verdict_text):
+                probs.append(f"{where}: stale residue match for {pat!r}")
+
+    return len(fixes), probs
+
+
+# ---------------------------------------------------------------------------
 # Aggregator for evidence_check.py
 # ---------------------------------------------------------------------------
 
@@ -1103,15 +1956,20 @@ def check_plan_v2(
     label: str,
     permitted: list[str] | None = None,
     prep_file: Path | None = None,
+    verdicts_file: Path | None = None,
 ) -> list[str]:
     """Run all opt-in `plan-v2-schema` checks on a plan."""
     probs: list[str] = []
+    probs.extend(validate_plan_dir_whitelist(ctx.report_dir, label=label))
     _, q5_probs = validate_q5_ops(ctx, text, label, permitted=permitted)
     probs.extend(q5_probs)
     _, cov_probs = validate_prep_coverage(
-        ctx, text, label, permitted=permitted, prep_file=prep_file
+        ctx, text, label, permitted=permitted, prep_file=prep_file, verdicts_file=verdicts_file
     )
     probs.extend(cov_probs)
+    if is_revision_plan(label):
+        _, fix_probs = validate_fixes_applied(ctx, text, label, verdicts_file=verdicts_file)
+        probs.extend(fix_probs)
     if is_revision_plan(label) or any(
         ln.startswith("## ") and ln[3:].strip().lower().startswith("residue grep")
         for ln in text.splitlines()

@@ -400,7 +400,7 @@ sys.exit(0)
         self.assertNotEqual(p.returncode, 0)
         self.assertIn("sha256 mismatch", p.stderr)
 
-    def test_p3_plan_enforces_max_one_revision_round(self):
+    def test_p3_plan_enforces_max_three_versions_and_bounded_v3(self):
         # Mock plan_batches.py and unit_backlog.py
         write_executable(
             self.repo / "scripts" / "plan_batches.py",
@@ -417,10 +417,10 @@ sys.exit(0)
             "#!/usr/bin/env python3\nprint('Next free ACT id for card mod-demo: ACT-DEMO-002')\n",
         )
 
-        # Pre-populate both REVISE reviews in a scratch plan dir
+        # Pre-populate three REVISE reviews in a scratch plan dir
         plan_dir = self.tmp / "plan-demo-1"
         plan_dir.mkdir()
-        for v in (1, 2):
+        for v in (1, 2, 3):
             pfile = plan_dir / f"plan-v{v}.md"
             rfile = plan_dir / f"plan-review-v{v}.md"
             raw = f"# plan v{v}\n".encode("utf-8")
@@ -451,10 +451,25 @@ sys.exit(0)
         orch.plan_dir = plan_dir
         with self.assertRaises(run_unit.PipelineStop) as ctx:
             orch.step_p3_plan()
-        self.assertIn("max 1 revision round exhausted", str(ctx.exception))
-        # Exactly 4 launches: pln v1, inc v1, pln v2, inc v2 (never round 3)
+        self.assertIn("max 3 plan versions", str(ctx.exception))
+        # Exactly 6 launches: pln v1, inc v1, pln v2, inc v2, pln v3, inc v3 (never round 4)
         runs = [c for c in self.hc_calls() if c and c[0] == "run"]
-        self.assertEqual(len(runs), 4, runs)
+        self.assertEqual(len(runs), 6, runs)
+
+        # Also verify evidence_check.plan_versions accepts 3 versions (ending PASS) and rejects v4
+        import evidence_check as evc
+        self.assertEqual(evc.MAX_PLAN_VERSIONS, 3)
+        p3_raw = (plan_dir / "plan-v3.md").read_bytes()
+        (plan_dir / "plan-review-v3.md").write_text(
+            f"VERDICT: PASS\nPLAN-FILE: plan-v3.md\nPLAN-SHA256: {hashlib.sha256(p3_raw).hexdigest()}\n",
+            encoding="utf-8",
+        )
+        vers, probs = evc.plan_versions(plan_dir)
+        self.assertEqual(probs, [])
+        self.assertEqual([v[0] for v in vers], [1, 2, 3])
+        (plan_dir / "plan-v4.md").write_text("# plan v4\n", encoding="utf-8")
+        _, probs4 = evc.plan_versions(plan_dir)
+        self.assertTrue(any("at most 3 plan versions" in p for p in probs4), probs4)
 
     def test_hc_status_state_handles_dict_string_and_exit_code(self):
         self.assertEqual(
@@ -911,12 +926,25 @@ sys.exit(0)
         plan_dir.mkdir()
         p1 = plan_dir / "plan-v1.md"
         r1 = plan_dir / "plan-review-v1.md"
+        rf1 = plan_dir / "review-fixes-v1.json"
         p2 = plan_dir / "plan-v2.md"
         r2 = plan_dir / "plan-review-v2.md"
         p1_txt = "# plan v1\n\n- **Plan Format:** `plan-v2-schema`\n"
         p2_txt = "# plan v2\n\n- **Plan Format:** `plan-v2-schema`\n"
         p1_sha = hashlib.sha256(p1_txt.encode("utf-8")).hexdigest()
         p2_sha = hashlib.sha256(p2_txt.encode("utf-8")).hexdigest()
+        rf1_txt = json.dumps({
+            "schema": "plan-review-fixes-v1",
+            "review_file": "plan-review-v1.md",
+            "plan_file": "plan-v1.md",
+            "fixes": [{
+                "id": "F1",
+                "kind": "plan_text",
+                "target": {"section": "Q2"},
+                "required_action": "Add citation.",
+                "required_citations": ["nscad/src/demo.cpp:1"],
+            }],
+        }) + "\n"
 
         v2_hc = self.tmp / "v2_loop_hc"
         write_executable(
@@ -937,6 +965,7 @@ if args and args[0] == "run":
             "VERDICT: REVISE\\nPLAN-FILE: plan-v1.md\\nPLAN-SHA256: {p1_sha}\\n",
             encoding="utf-8",
         )
+        Path({str(rf1)!r}).write_text({rf1_txt!r}, encoding="utf-8")
     elif "pln-demo-b1-r2" in joined:
         Path({str(p2)!r}).write_text({p2_txt!r}, encoding="utf-8")
     elif "inc-demo-b1-r2" in joined:
@@ -1054,6 +1083,317 @@ sys.exit(0)
         self.assertEqual(len(runs), 3, runs)
         self.assertFalse(any("inc-demo-b1" in r for r in runs), runs)
         self.assertEqual(orch.state.batch_dict(1)["dryrun_attempts"]["v1"], 3)
+
+    def test_clean_version_dryrun_files_preserves_other_versions(self):
+        plan_dir = self.tmp / "plan-dryclean"
+        dry = plan_dir / "dryrun"
+        dry.mkdir(parents=True)
+        for name in (
+            "plan-v1.dryrun.txt",
+            "plan-v1.dryrun.json",
+            "plan-v2.dryrun.txt",
+            "plan-v2-2.dryrun.txt",
+            "plan-v2.dryrun-O0.txt",
+            "plan-v2.dryrun-O2.txt",
+        ):
+            (dry / name).write_text("x\n", encoding="utf-8")
+        removed = run_unit.clean_version_dryrun_files(plan_dir, 2)
+        self.assertEqual(
+            removed,
+            ["plan-v2-2.dryrun.txt", "plan-v2.dryrun-O0.txt", "plan-v2.dryrun-O2.txt", "plan-v2.dryrun.txt"],
+        )
+        self.assertTrue((dry / "plan-v1.dryrun.txt").is_file())
+        self.assertTrue((dry / "plan-v1.dryrun.json").is_file())
+        self.assertEqual(sorted(p.name for p in dry.iterdir()), ["plan-v1.dryrun.json", "plan-v1.dryrun.txt"])
+
+        # Also verify _run_p3_prereview_gate cleans v2 stale dryrun files before invoking dryrun
+        (dry / "plan-v2.dryrun.txt").write_text("stale\n", encoding="utf-8")
+        (dry / "plan-v2-2.dryrun.txt").write_text("stale\n", encoding="utf-8")
+        p2 = plan_dir / "plan-v2.md"
+        p2.write_text("# plan v2\n\n- **Plan Format:** `plan-v2-schema`\n", encoding="utf-8")
+        write_executable(
+            self.repo / "scripts" / "evidence_check.py",
+            "#!/usr/bin/env python3\nimport sys\nprint('Problems: 0')\nsys.exit(0)\n",
+        )
+        seen_before = self.tmp / "seen_dryrun_before.json"
+        write_executable(
+            self.repo / "scripts" / "run_plan_dryrun.py",
+            f"#!/usr/bin/env python3\nimport json, sys\nfrom pathlib import Path\n"
+            f"d = Path(sys.argv[sys.argv.index('--out-dir') + 1])\n"
+            f"Path({str(seen_before)!r}).write_text(json.dumps(sorted(p.name for p in d.iterdir())), encoding='utf-8')\n"
+            f"(d / 'plan-v2.dryrun.txt').write_text('fresh\\n', encoding='utf-8')\n"
+            f"sys.exit(0)\n",
+        )
+        args = argparse.Namespace(
+            unit="demo", batch=1, root=str(self.repo), hc_bin=str(self.mock_hc),
+            herdr_app_bin="/nonexistent/herdr-app", space=None, hidden=True,
+            launch_tab=False, state_dir=str(self.state_dir), dry_run=False,
+            approve_gate1=False, decisions_file=None, ctest=None, kernel_tests=None,
+        )
+        orch = run_unit.Orchestrator(args)
+        orch.plan_dir = plan_dir
+        ok, msg = orch._run_p3_prereview_gate(p2, "abc1234", 2)
+        self.assertTrue(ok, msg)
+        self.assertEqual(
+            json.loads(seen_before.read_text(encoding="utf-8")),
+            ["plan-v1.dryrun.json", "plan-v1.dryrun.txt"],
+        )
+        self.assertTrue((dry / "plan-v2.dryrun.txt").is_file())
+        self.assertFalse((dry / "plan-v2-2.dryrun.txt").exists())
+
+    def test_p3_plan_v1_revise_rf_completion_v2_revise_v3_pass(self):
+        write_executable(
+            self.repo / "scripts" / "plan_batches.py",
+            "#!/usr/bin/env python3\nimport sys\n"
+            "if '--next' in sys.argv:\n    print('Next batch: ACT-DEMO-001')\n    print('Remaining APPROVED: 1')\n"
+            "else:\n    print('Batch 1: ACT-DEMO-001')\n",
+        )
+        write_executable(
+            self.repo / "scripts" / "unit_backlog.py",
+            "#!/usr/bin/env python3\nprint('Next free ACT id for card mod-demo: ACT-DEMO-002')\n",
+        )
+        write_executable(
+            self.repo / "scripts" / "evidence_check.py",
+            "#!/usr/bin/env python3\nimport sys\nprint('Problems: 0')\nsys.exit(0)\n",
+        )
+        write_executable(
+            self.repo / "scripts" / "plan_prep.py",
+            "#!/usr/bin/env python3\nimport json, sys\nfrom pathlib import Path\n"
+            "out = Path(sys.argv[sys.argv.index('--out-dir') + 1])\n"
+            "out.mkdir(parents=True, exist_ok=True)\n"
+            "if '--freeze' in sys.argv:\n"
+            "    (out / 'plan-prep-frozen.json').write_text(json.dumps({'schema': 'plan-prep-frozen-v1'}), encoding='utf-8')\n"
+            "    (out / 'plan-prep-frozen.md').write_text('# frozen\\n', encoding='utf-8')\n"
+            "else:\n"
+            "    (out / 'plan-prep.json').write_text(json.dumps({'schema': 'plan-prep-v1'}), encoding='utf-8')\n"
+            "    (out / 'plan-prep.md').write_text('# prep\\n', encoding='utf-8')\n",
+        )
+        write_executable(
+            self.repo / "scripts" / "run_plan_dryrun.py",
+            "#!/usr/bin/env python3\nimport sys\nprint('verdict: PASS')\nsys.exit(0)\n",
+        )
+        plan_dir = self.tmp / "plan-demo-v3-pass"
+        plan_dir.mkdir()
+        p_txts = {v: f"# plan v{v}\n\n- **Plan Format:** `plan-v2-schema`\n" for v in (1, 2, 3)}
+        p_shas = {v: hashlib.sha256(p_txts[v].encode("utf-8")).hexdigest() for v in (1, 2, 3)}
+        rf1_txt = json.dumps({
+            "schema": "plan-review-fixes-v1",
+            "review_file": "plan-review-v1.md",
+            "plan_file": "plan-v1.md",
+            "fixes": [{"id": "F1", "kind": "plan_text", "target": {"section": "Q2"}, "required_action": "Fix citation.", "required_citations": ["nscad/src/demo.cpp:1"]}],
+        }) + "\n"
+        rf2_txt = json.dumps({
+            "schema": "plan-review-fixes-v1",
+            "review_file": "plan-review-v2.md",
+            "plan_file": "plan-v2.md",
+            "fixes": [{"id": "F1", "kind": "plan_text", "target": {"section": "Q2"}, "required_action": "Fix v2 note.", "forbidden_strings": ["bad_v2_phrase"]}],
+        }) + "\n"
+
+        hc_v3 = self.tmp / "v3_hc"
+        write_executable(
+            hc_v3,
+            f"""#!/usr/bin/env python3
+import json, sys
+from pathlib import Path
+log = Path({str(self.log_file)!r})
+pd = Path({str(plan_dir)!r})
+args = sys.argv[1:]
+with log.open("a", encoding="utf-8") as f:
+    f.write(json.dumps(args) + "\\n")
+if args and args[0] == "run":
+    joined = " ".join(args)
+    if "pln-demo-b1 " in joined:
+        (pd / "plan-v1.md").write_text({p_txts[1]!r}, encoding="utf-8")
+    elif "inc-demo-b1 " in joined:
+        # Intentionally omit review-fixes-v1.json on first try
+        (pd / "plan-review-v1.md").write_text(
+            "VERDICT: REVISE\\nPLAN-FILE: plan-v1.md\\nPLAN-SHA256: {p_shas[1]}\\n", encoding="utf-8"
+        )
+    elif "inc-demo-b1-rf1" in joined:
+        (pd / "review-fixes-v1.json").write_text({rf1_txt!r}, encoding="utf-8")
+    elif "pln-demo-b1-r2" in joined:
+        (pd / "plan-v2.md").write_text({p_txts[2]!r}, encoding="utf-8")
+    elif "inc-demo-b1-r2" in joined:
+        (pd / "plan-review-v2.md").write_text(
+            "VERDICT: REVISE\\nPLAN-FILE: plan-v2.md\\nPLAN-SHA256: {p_shas[2]}\\n", encoding="utf-8"
+        )
+        (pd / "review-fixes-v2.json").write_text({rf2_txt!r}, encoding="utf-8")
+    elif "pln-demo-b1-r3" in joined:
+        (pd / "plan-v3.md").write_text({p_txts[3]!r}, encoding="utf-8")
+    elif "inc-demo-b1-r3" in joined:
+        (pd / "plan-review-v3.md").write_text(
+            "VERDICT: PASS\\nPLAN-FILE: plan-v3.md\\nPLAN-SHA256: {p_shas[3]}\\n", encoding="utf-8"
+        )
+    print("ok")
+elif args and args[0] == "get":
+    print(json.dumps({{"state": "live", "status": {{"app": "grok", "state": "idle"}}, "first_message": {{"sent": True}}}}))
+elif args and args[0] == "wait":
+    print("done")
+elif args and args[0] in ("read", "kill", "rm"):
+    print("ok")
+sys.exit(0)
+""",
+        )
+
+        args = argparse.Namespace(
+            unit="demo", batch=1, root=str(self.repo), hc_bin=str(hc_v3),
+            herdr_app_bin="/nonexistent/herdr-app", space=None, hidden=True,
+            launch_tab=False, state_dir=str(self.state_dir), dry_run=False,
+            approve_gate1=False, decisions_file=None, ctest=None, kernel_tests=None,
+        )
+        orch = run_unit.Orchestrator(args)
+        orch.plan_dir = plan_dir
+        orch.step_p3_plan()
+        self.assertEqual(orch.state.batch_dict(1)["approved_plan"], "plan-v3.md")
+        runs = [" ".join(c) for c in self.hc_calls() if c and c[0] == "run"]
+        self.assertEqual(len(runs), 7, runs)
+        self.assertIn("inc-demo-b1-rf1", runs[2])
+        self.assertIn("pln-demo-b1-r3", runs[5])
+        self.assertIn("inc-demo-b1-r3", runs[6])
+
+    def test_p3_plan_missing_review_fixes_stops_after_completion_turn(self):
+        write_executable(
+            self.repo / "scripts" / "plan_batches.py",
+            "#!/usr/bin/env python3\nimport sys\n"
+            "if '--next' in sys.argv:\n    print('Next batch: ACT-DEMO-001')\n    print('Remaining APPROVED: 1')\n"
+            "else:\n    print('Batch 1: ACT-DEMO-001')\n",
+        )
+        write_executable(
+            self.repo / "scripts" / "unit_backlog.py",
+            "#!/usr/bin/env python3\nprint('Next free ACT id for card mod-demo: ACT-DEMO-002')\n",
+        )
+        write_executable(
+            self.repo / "scripts" / "evidence_check.py",
+            "#!/usr/bin/env python3\nimport sys\nprint('Problems: 0')\nsys.exit(0)\n",
+        )
+        write_executable(
+            self.repo / "scripts" / "plan_prep.py",
+            "#!/usr/bin/env python3\nimport json, sys\nfrom pathlib import Path\n"
+            "out = Path(sys.argv[sys.argv.index('--out-dir') + 1])\n"
+            "out.mkdir(parents=True, exist_ok=True)\n"
+            "(out / 'plan-prep.json').write_text(json.dumps({'schema': 'plan-prep-v1'}), encoding='utf-8')\n"
+            "(out / 'plan-prep.md').write_text('# prep\\n', encoding='utf-8')\n",
+        )
+        write_executable(
+            self.repo / "scripts" / "run_plan_dryrun.py",
+            "#!/usr/bin/env python3\nimport sys\nprint('verdict: PASS')\nsys.exit(0)\n",
+        )
+        plan_dir = self.tmp / "plan-demo-rf-stop"
+        plan_dir.mkdir()
+        p1_txt = "# plan v1\n\n- **Plan Format:** `plan-v2-schema`\n"
+        p1_sha = hashlib.sha256(p1_txt.encode("utf-8")).hexdigest()
+        hc_rf_stop = self.tmp / "rf_stop_hc"
+        write_executable(
+            hc_rf_stop,
+            f"""#!/usr/bin/env python3
+import json, sys
+from pathlib import Path
+log = Path({str(self.log_file)!r})
+pd = Path({str(plan_dir)!r})
+args = sys.argv[1:]
+with log.open("a", encoding="utf-8") as f:
+    f.write(json.dumps(args) + "\\n")
+if args and args[0] == "run":
+    joined = " ".join(args)
+    if "pln-demo-b1 " in joined:
+        (pd / "plan-v1.md").write_text({p1_txt!r}, encoding="utf-8")
+    elif "inc-demo-b1 " in joined:
+        (pd / "plan-review-v1.md").write_text(
+            "VERDICT: REVISE\\nPLAN-FILE: plan-v1.md\\nPLAN-SHA256: {p1_sha}\\n", encoding="utf-8"
+        )
+    # inc-demo-b1-rf1 still does not write review-fixes-v1.json
+    print("ok")
+elif args and args[0] == "get":
+    print(json.dumps({{"state": "live", "status": {{"app": "grok", "state": "idle"}}, "first_message": {{"sent": True}}}}))
+elif args and args[0] == "wait":
+    print("done")
+elif args and args[0] in ("read", "kill", "rm"):
+    print("ok")
+sys.exit(0)
+""",
+        )
+        args = argparse.Namespace(
+            unit="demo", batch=1, root=str(self.repo), hc_bin=str(hc_rf_stop),
+            herdr_app_bin="/nonexistent/herdr-app", space=None, hidden=True,
+            launch_tab=False, state_dir=str(self.state_dir), dry_run=False,
+            approve_gate1=False, decisions_file=None, ctest=None, kernel_tests=None,
+        )
+        orch = run_unit.Orchestrator(args)
+        orch.plan_dir = plan_dir
+        with self.assertRaises(run_unit.PipelineStop) as ctx:
+            orch.step_p3_plan()
+        msg = str(ctx.exception)
+        self.assertTrue("missing_output=True" in msg or "review-fixes-v1.json" in msg, msg)
+        self.assertFalse((plan_dir / "plan-prep-frozen.json").exists())
+        runs = [" ".join(c) for c in self.hc_calls() if c and c[0] == "run"]
+        self.assertEqual(len(runs), 3, runs)
+        self.assertIn("inc-demo-b1-rf1", runs[2])
+
+    def test_wait_done_polling_detects_minimax_42212_and_usage_limit_with_quota_fallbacks(self):
+        # nscad-planlayici stays outside QUOTA_FALLBACKS
+        self.assertNotIn("nscad-planlayici", run_unit.QUOTA_FALLBACKS)
+        self.assertIsNone(run_unit.detect_quota_error("nscad-planlayici", "Code: 42212"))
+        self.assertEqual(
+            run_unit.detect_quota_error("nscad-plan-inceleyici", "Usage limit reached"),
+            "Usage limit reached",
+        )
+
+        def make_hc(label: str, screen_msg: str) -> Path:
+            p = self.tmp / f"poll_hc_{label}"
+            write_executable(
+                p,
+                f"""#!/usr/bin/env python3
+import json, sys
+from pathlib import Path
+log = Path({str(self.log_file)!r})
+args = sys.argv[1:]
+with log.open("a", encoding="utf-8") as f:
+    f.write(json.dumps(args) + "\\n")
+if args and args[0] == "run":
+    print("ok")
+elif args and args[0] == "wait":
+    print("timeout")
+elif args and args[0] == "get":
+    is_fb = any("-fb" in a for a in args)
+    st = "idle" if is_fb else "working"
+    print(json.dumps({{"state": "live", "status": {{"app": "mcode", "state": st}}, "first_message": {{"sent": True}}}}))
+elif args and args[0] == "read":
+    is_fb = any("-fb" in a for a in args)
+    print("done" if is_fb else {screen_msg!r})
+elif args and args[0] in ("kill", "rm"):
+    print("ok")
+sys.exit(0)
+""",
+            )
+            return p
+
+        # 1) nscad-plan-inceleyici hitting 42212 while state=working -> immediate grok-4.7 fallback
+        hc1 = make_hc("42212", "Error: Usage limit reached.\nCode: 42212")
+        args1 = argparse.Namespace(
+            unit="demo", batch=1, root=str(self.repo), hc_bin=str(hc1),
+            herdr_app_bin="/nonexistent/herdr-app", space=None, hidden=True,
+            launch_tab=False, state_dir=str(self.state_dir), dry_run=False,
+            approve_gate1=False, decisions_file=None, ctest=None, kernel_tests=None,
+        )
+        orch1 = run_unit.Orchestrator(args1)
+        fb_name1 = orch1._run_worker_with_fallback("inc-demo-b1", "nscad-plan-inceleyici", "review")
+        self.assertEqual(fb_name1, "inc-demo-b1-fb")
+        fb_rec1 = orch1.state.data["fallbacks"][-1]
+        self.assertEqual(fb_rec1["model"], "grok-4.7")
+
+        # 2) nscad-dogrulayici hitting Usage limit reached while state=working -> composer-2.5 fallback
+        hc2 = make_hc("limit", "Error: Usage limit reached.")
+        args2 = argparse.Namespace(
+            unit="demo", batch=1, root=str(self.repo), hc_bin=str(hc2),
+            herdr_app_bin="/nonexistent/herdr-app", space=None, hidden=True,
+            launch_tab=False, state_dir=str(self.state_dir), dry_run=False,
+            approve_gate1=False, decisions_file=None, ctest=None, kernel_tests=None,
+        )
+        orch2 = run_unit.Orchestrator(args2)
+        fb_name2 = orch2._run_worker_with_fallback("dog-demo", "nscad-dogrulayici", "verify")
+        self.assertEqual(fb_name2, "dog-demo-fb")
+        fb_rec2 = orch2.state.data["fallbacks"][-1]
+        self.assertEqual(fb_rec2["model"], "composer-2.5")
 
     def test_new_and_modified_scripts_are_pure_ascii(self):
         targets = (

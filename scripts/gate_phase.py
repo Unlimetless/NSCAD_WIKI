@@ -559,6 +559,12 @@ def gate_post_p3(rep: Report, a: argparse.Namespace) -> None:
     rep.add(f"{plan.name} Q1-Q3 evidence tags, new tests RED on base, Q5 code equals red-run overlay", not probs,
             summarize(probs, 40) if probs else f"{claims} claim block(s) ok, {len(evc.new_test_names(text))} new test(s) ok")
     if v2:
+        wl_probs = plan_schema.validate_plan_dir_whitelist(plan_dir, label=plan.name)
+        rep.add(
+            f"{plan.name} plan folder whitelist (top-level, dryrun/, evidence/ sets)",
+            not wl_probs,
+            summarize(wl_probs, 40) if wl_probs else "clean",
+        )
         ops, q5_probs = plan_schema.validate_q5_ops(ctx, text, plan.name, permitted=files)
         rep.add(f"{plan.name} plan-v2-schema Q5 4-op edit blocks", not q5_probs,
                 summarize(q5_probs, 40) if q5_probs else f"{len(ops)} op(s) ok")
@@ -571,6 +577,22 @@ def gate_post_p3(rep: Report, a: argparse.Namespace) -> None:
                 f"consts={cov_stats.get('constants', 0)} verdict_hits={cov_stats.get('verdict_hits', 0)} "
                 f"undoc={cov_stats.get('undoc', 0)} ok"
             ),
+        )
+        if plan_schema.is_revision_plan(plan.name):
+            fcount, fprobs = plan_schema.validate_fixes_applied(ctx, text, plan.name)
+            rep.add(
+                f"{plan.name} prior review-fixes applied",
+                not fprobs,
+                summarize(fprobs, 40) if fprobs else f"{fcount} fix(es) verified",
+            )
+        all_rf_probs: list[str] = []
+        for _, _, rv_path in versions:
+            _, rfp = plan_schema.validate_review_fixes_json(plan_dir, read_text(rv_path), rv_path.name)
+            all_rf_probs.extend(rfp)
+        rep.add(
+            "review-fixes-vN.json schema for plan-v2-schema reviews",
+            not all_rf_probs,
+            summarize(all_rf_probs, 40) if all_rf_probs else f"{len(versions)} review(s) ok",
         )
         if plan_schema.is_revision_plan(plan.name) or any(
             ln.startswith("## ") and ln[3:].strip().lower().startswith("residue grep")

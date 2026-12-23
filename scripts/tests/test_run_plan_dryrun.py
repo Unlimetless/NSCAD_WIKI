@@ -608,6 +608,78 @@ class RunPlanDryrunTests(unittest.TestCase):
             )
             self.assertEqual(r.returncode, 2, msg=r.stdout + r.stderr)
 
+    def test_replace_without_current_applies_and_checks_includes(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            base = Path(td)
+            repo = base / "repo"
+            out_dir = base / "out"
+            commit = init_synthetic_git_repo(repo, extra_ctest_pass=True)
+
+            # Valid REPLACE without CURRENT (also replaces line 1 #include "demo.hpp" with itself -> allowed)
+            plan_ok = "\n".join([
+                "# Dry-run test without CURRENT",
+                "",
+                f"- **Plan Format:** {BT}plan-v2-schema{BT}",
+                "",
+                "## Files Permitted to Edit in Phase 4",
+                "",
+                f"- {BT}nscad/src/demo.cpp{BT}",
+                f"- {BT}nscad/tests/base_test.cpp{BT}",
+                "",
+                "### Q4. New tests",
+                "",
+                "- REWRITE-TEST: `BaseTest`",
+                "",
+                "### Q5. Edit specification",
+                "",
+                "#### OP: REPLACE",
+                f"- **FILE:** {BT}nscad/src/demo.cpp{BT}",
+                f"- **LINES:** {BT}1-4{BT}",
+                "- **REPLACEMENT:**",
+                f"{FENCE}cpp",
+                "#include \"demo.hpp\"",
+                "double demo_add(double x) {",
+                "    return x + 2.0;",
+                "}",
+                FENCE,
+                "",
+                "#### OP: REPLACE",
+                f"- **FILE:** {BT}nscad/tests/base_test.cpp{BT}",
+                f"- **LINES:** {BT}3-5{BT}",
+                "- **REPLACEMENT:**",
+                f"{FENCE}cpp",
+                "TEST_CASE(BaseTest) {",
+                "    return demo_add(1.0) > 2.5;",
+                "}",
+                FENCE,
+            ]) + "\n"
+            p_ok = base / "nocurrent-ok.md"
+            write(p_ok, plan_ok)
+            r_ok = run_cli(
+                "--plan", str(p_ok), "--out-dir", str(out_dir), "--root", str(repo),
+                "--commit", commit, "--levels=-O0", "--ctest", "--name", "nocurrent-ok",
+            )
+            self.assertEqual(r_ok.returncode, 0, msg=r_ok.stdout + r_ok.stderr)
+            d_ok = json.loads((out_dir / "nocurrent-ok.dryrun.json").read_text(encoding="utf-8"))
+            self.assertEqual(d_ok["verdict"], "PASS")
+            self.assertEqual(d_ok["level_results"][0]["warnings_count"], 0)
+            self.assertEqual(d_ok["level_results"][0]["q4_states"]["BaseTest"], "GREEN")
+
+            # Re-adding #include "demo.hpp" in a REPLACE that does NOT cover line 1 must fail
+            plan_dup = plan_ok.replace(
+                f"- **LINES:** {BT}1-4{BT}\n- **REPLACEMENT:**",
+                f"- **LINES:** {BT}2-4{BT}\n- **REPLACEMENT:**",
+                1,
+            )
+            p_dup = base / "nocurrent-dup.md"
+            write(p_dup, plan_dup)
+            r_dup = run_cli(
+                "--plan", str(p_dup), "--out-dir", str(out_dir), "--root", str(repo),
+                "--commit", commit, "--levels=-O0", "--no-ctest", "--name", "nocurrent-dup",
+            )
+            self.assertEqual(r_dup.returncode, 3, msg=r_dup.stdout + r_dup.stderr)
+            self.assertIn("duplicate #include \"demo.hpp\"", r_dup.stdout + r_dup.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

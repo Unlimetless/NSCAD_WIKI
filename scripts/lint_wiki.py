@@ -150,6 +150,14 @@ def plan_history_problems(root: Path, rel_dir: str) -> list[str]:
         probs.extend(evc.check_plan(ctx, text, plan.name)[1])
         probs.extend(evc.proposed_problems(text, plan.name))
         probs.extend(evc.check_review(ctx, review.read_text(encoding="utf-8", errors="replace"), review.name)[1])
+        if evc.plan_schema.is_plan_v2_schema(text):
+            for _, _, prev_rv in versions[:-1]:
+                _, rfp = evc.plan_schema.validate_review_fixes_json(
+                    hdir,
+                    prev_rv.read_text(encoding="utf-8", errors="replace"),
+                    prev_rv.name,
+                )
+                probs.extend(rfp)
     return [f"{rel_dir}: {x}" for x in probs]
 
 

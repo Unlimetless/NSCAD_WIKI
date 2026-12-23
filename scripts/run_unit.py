@@ -149,6 +149,8 @@ def detect_quota_error(template: str, screen_text: str) -> str | None:
     if spec["kind"] == "minimax":
         if "42212" in screen_text:
             return "42212"
+        if "usage limit reached" in screen_text.lower():
+            return "Usage limit reached"
         return None
     if spec["kind"] == "agy":
         for pat in (
@@ -477,7 +479,11 @@ class HerdrClient:
             raise PipelineStop(f"fallback hc run {name} failed (exit {rc}): {out.strip()}")
         return {"role": template, "model": spec["model"], "name": name}
 
-    def wait_done(self, names: list[str]) -> dict[str, dict[str, Any]]:
+    def wait_done(
+        self,
+        names: list[str],
+        templates: dict[str, str] | None = None,
+    ) -> dict[str, dict[str, Any]]:
         if not names:
             return {}
         print(f"[hc] waiting on {', '.join(names)}...", flush=True)
@@ -487,8 +493,20 @@ class HerdrClient:
         results: dict[str, dict[str, Any]] = {}
         retries = 0
         signin_retries: dict[str, int] = {}
+        tmpl_map = templates or {}
         while pending:
             if retries >= WAIT_CAP_RETRIES:
+                quota_hits: dict[str, dict[str, Any]] = {}
+                for n in pending:
+                    tmpl = tmpl_map.get(n)
+                    if tmpl and tmpl in QUOTA_FALLBACKS:
+                        screen = self.read(n, 25)
+                        qerr = detect_quota_error(tmpl, screen)
+                        if qerr is not None:
+                            quota_hits[n] = {"status": "blocked", "quota_error": qerr}
+                if len(quota_hits) == len(pending):
+                    results.update(quota_hits)
+                    return results
                 raise PipelineStop(f"hc wait retry cap exceeded for: {', '.join(pending)}")
             if len(pending) == 1:
                 rc, out = self._run(["wait", pending[0]], timeout=210)
@@ -499,11 +517,24 @@ class HerdrClient:
             for n in pending:
                 info = self.get(n)
                 st = hc_status_state(info)
+                tmpl = tmpl_map.get(n)
                 if st in ("working", "running", "starting", "live"):
+                    if tmpl and tmpl in QUOTA_FALLBACKS:
+                        screen = self.read(n, 25)
+                        qerr = detect_quota_error(tmpl, screen)
+                        if qerr is not None:
+                            print(
+                                f"[hc] {n} hit quota error ({qerr}) while {st}; stopping wait for fallback.",
+                                flush=True,
+                            )
+                            results[n] = {"status": "blocked", "quota_error": qerr, "raw": info}
+                            continue
                     still.append(n)
                 elif st == "blocked" and signin_retries.get(n, 0) < self.max_signin_retries:
                     screen = self.read(n, 25)
-                    if is_transient_signin_screen(screen):
+                    if tmpl and tmpl in QUOTA_FALLBACKS and detect_quota_error(tmpl, screen) is not None:
+                        results[n] = info
+                    elif is_transient_signin_screen(screen):
                         signin_retries[n] = signin_retries.get(n, 0) + 1
                         print(
                             f"[hc] {n} is signing in ({signin_retries[n]}/{self.max_signin_retries}); waiting...",
@@ -529,6 +560,20 @@ class HerdrClient:
     def cleanup(self, name: str) -> None:
         self._run(["kill", name], timeout=30)
         self._run(["rm", name], timeout=30)
+
+
+def clean_version_dryrun_files(plan_dir: Path, ver: int) -> list[str]:
+    """Delete all plan-v<ver>.dryrun* and plan-v<ver>-<k>.dryrun* files, preserving other versions."""
+    dryrun_dir = plan_dir / "dryrun"
+    if not dryrun_dir.is_dir():
+        return []
+    pat = re.compile(rf"^plan-v{ver}(?:-[0-9]+)?\.dryrun(?:\..*|-.*)$")
+    removed: list[str] = []
+    for p in sorted(dryrun_dir.iterdir(), key=lambda x: x.name):
+        if (p.is_file() or p.is_symlink()) and pat.fullmatch(p.name):
+            p.unlink()
+            removed.append(p.name)
+    return removed
 
 
 class Orchestrator:
@@ -600,12 +645,12 @@ class Orchestrator:
     ) -> str:
         name = safe_worker_name(name)
         self.hc.launch(name, template, task)
-        res = self.hc.wait_done([name])[name]
+        res = self.hc.wait_done([name], templates={name: template})[name]
         st = hc_status_state(res)
         missing = expected_output is not None and not self.dry_run and not expected_output.is_file()
-        if st in ("error", "blocked") or missing:
+        if st in ("error", "blocked") or missing or res.get("quota_error"):
             screen = self.hc.read(name, 60)
-            qerr = detect_quota_error(template, screen)
+            qerr = res.get("quota_error") or detect_quota_error(template, screen)
             if qerr is not None:
                 self.hc.cleanup(name)
                 fb_name = fallback_worker_name(name)
@@ -830,6 +875,7 @@ class Orchestrator:
         self._must_py("lint_wiki.py", "--strict")
 
     def _run_p3_prereview_gate(self, plan_file: Path, base_sha: str, ver: int) -> tuple[bool, str]:
+        clean_version_dryrun_files(self.plan_dir, ver)
         if not plan_file.is_file():
             return False, f"{plan_file.name} was not written"
         text = plan_file.read_text(encoding="utf-8", errors="replace")
@@ -886,13 +932,18 @@ class Orchestrator:
                 )
         v2_mode = has_prep_script or prep_json.is_file()
 
-        for ver in (1, 2):
+        pln_scratch = f"/tmp/nscad-scratch/{self.unit_id}-{self.batch}-pln"
+        rev_scratch = f"/tmp/nscad-scratch/{self.unit_id}-{self.batch}-rev"
+
+        for ver in (1, 2, 3):
             plan_file = self.plan_dir / f"plan-v{ver}.md"
+            verdicts_file = self.plan_dir / f"verdicts-v{ver}.json"
             review_file = self.plan_dir / f"plan-review-v{ver}.md"
+            fixes_file = self.plan_dir / f"review-fixes-v{ver}.json"
             frozen_json = self.plan_dir / "plan-prep-frozen.json"
             frozen_md = self.plan_dir / "plan-prep-frozen.md"
-            suffix = "" if ver == 1 else "-r2"
-            if ver == 2 and v2_mode and not self.dry_run:
+            suffix = "" if ver == 1 else f"-r{ver}"
+            if ver >= 2 and v2_mode and not self.dry_run:
                 if (
                     not frozen_json.is_file()
                     and has_prep_script
@@ -907,30 +958,61 @@ class Orchestrator:
                         "--out-dir", str(self.plan_dir),
                     )
 
-            extra_parts: list[str] = []
+            pln_extra_parts: list[str] = []
+            inc_extra_parts: list[str] = []
             if ver == 2:
-                extra_parts.append(
-                    f"Revision round 2: read {self.plan_dir / 'plan-v1.md'} and "
-                    f"{self.plan_dir / 'plan-review-v1.md'}."
+                pln_extra_parts.append(
+                    f"Revision round 2: read {self.plan_dir / 'plan-v1.md'}, "
+                    f"{self.plan_dir / 'plan-review-v1.md'}, and {self.plan_dir / 'review-fixes-v1.json'}. "
+                    f"Apply every fix (or record EV:MEASURED dispute in {verdicts_file}) and judge newly frozen hits."
+                )
+                inc_extra_parts.append(
+                    f"Revision round 2: read {self.plan_dir / 'plan-v1.md'}, "
+                    f"{self.plan_dir / 'plan-review-v1.md'}, and {self.plan_dir / 'review-fixes-v1.json'}."
+                )
+            elif ver == 3:
+                pln_extra_parts.append(
+                    f"Bounded close-out round 3: read {self.plan_dir / 'plan-v2.md'}, "
+                    f"{self.plan_dir / 'plan-review-v2.md'}, and {self.plan_dir / 'review-fixes-v2.json'}. "
+                    f"Write {plan_file} and {verdicts_file} closing ONLY open items from review-fixes-v2.json "
+                    f"without modifying plan-v2.md or opening new scope."
+                )
+                inc_extra_parts.append(
+                    f"Bounded close-out review 3: inspect ONLY open items from "
+                    f"{self.plan_dir / 'review-fixes-v2.json'} and the v2 -> v3 diff "
+                    f"({plan_file} + {verdicts_file}). Do not open new sweep classes or new scope "
+                    f"(defects newly introduced inside the v2 -> v3 diff may still be flagged)."
                 )
             if v2_mode:
                 active_md = frozen_md if ver >= 2 else prep_md
                 active_json = frozen_json if ver >= 2 else prep_json
-                extra_parts.append(
-                    f"Plan Format: plan-v2-schema. Prep: {active_md} and {active_json}. "
-                    f"Dry-run dir: {self.plan_dir / 'dryrun'}."
+                pln_extra_parts.append(
+                    f"Plan Format: plan-v2-schema (short plan, CURRENT optional in REPLACE, "
+                    f"single Q3, no '## Verdict hits' table). Companion verdicts: {verdicts_file}. "
+                    f"Prep: {active_md} and {active_json}. Dry-run dir: {self.plan_dir / 'dryrun'}. "
+                    f"Keep plan folder strictly whitelisted; put temporary files ONLY under {pln_scratch} "
+                    f"and remove them when done."
                 )
-            pln_extra = " ".join(extra_parts)
-            inc_extra_parts = list(extra_parts)
-            if v2_mode and ver == 1:
                 inc_extra_parts.append(
-                    "Put any extra sweep grep commands under '## Additional Sweep Commands' "
-                    "or 'ROUND1-SWEEP: grep ...' lines so Round 1 freeze locks them."
+                    f"Review {plan_file} and {verdicts_file}. "
+                    f"If VERDICT: REVISE, also write {fixes_file} (schema: plan-review-fixes-v1). "
+                    f"Do not repeat mechanical gate checks (evidence_check, PLAN-SHA256, dry-run summary, "
+                    f"Files Permitted, residue grep, prep coverage counts). "
+                    f"Prep: {active_md} and {active_json}. "
+                    f"Keep plan folder strictly whitelisted; put temporary files ONLY under {rev_scratch} "
+                    f"and remove them when done."
                 )
-            elif v2_mode and ver >= 2:
-                inc_extra_parts.append(
-                    "Sweep scope is frozen to plan-prep-frozen.json; do not open new sweep regex classes."
-                )
+                if ver == 1:
+                    inc_extra_parts.append(
+                        "Put any NEW extra sweep grep commands (not already in plan-prep.json) under "
+                        "'## Additional Sweep Commands' or 'ROUND1-SWEEP: grep ...' lines so Round 1 freeze locks them."
+                    )
+                elif ver == 2:
+                    inc_extra_parts.append(
+                        "Sweep scope is frozen to plan-prep-frozen.json; inspect open fixes, newly frozen hits, "
+                        "and v1 -> v2 diff; do not open new sweep regex classes."
+                    )
+            pln_extra = " ".join(pln_extra_parts)
             inc_extra = " ".join(inc_extra_parts)
 
             pln_task = (
@@ -1033,6 +1115,41 @@ class Orchestrator:
             if self.dry_run:
                 return
             first, _, _ = evc.review_header(review_file)
+            if not reuse_round and (first.startswith("VERDICT: PASS") or first.startswith("VERDICT: REVISE")):
+                plan_text_cur = (
+                    plan_file.read_text(encoding="utf-8", errors="replace")
+                    if plan_file.is_file()
+                    else ""
+                )
+                if v2_mode or plan_schema.is_plan_v2_schema(plan_text_cur):
+                    rev_text_cur = review_file.read_text(encoding="utf-8", errors="replace")
+                    _, rf_probs = plan_schema.validate_review_fixes_json(
+                        self.plan_dir, rev_text_cur, review_file.name
+                    )
+                    if rf_probs:
+                        rf_msg = "\n".join(rf_probs)
+                        rf_task = (
+                            f"Unit: {self.unit_id}. Batch: {self.batch}. Plan version: {ver}. "
+                            f"Reviewer completion turn 1/1: fix {fixes_file} "
+                            f"(schema: plan-review-fixes-v1) for {review_file} without changing the verdict "
+                            f"or opening new scope.\nErrors:\n{rf_msg}\n"
+                            + evidence_brief(self.manager_id, ev_dir, extra=inc_extra)
+                        )
+                        self._run_worker_with_fallback(
+                            f"inc-{self.unit_id}-b{self.batch}{suffix}-rf1",
+                            "nscad-plan-inceleyici",
+                            rf_task,
+                            expected_output=fixes_file if first.startswith("VERDICT: REVISE") else review_file,
+                        )
+                        rev_text_cur = review_file.read_text(encoding="utf-8", errors="replace")
+                        _, rf_probs = plan_schema.validate_review_fixes_json(
+                            self.plan_dir, rev_text_cur, review_file.name
+                        )
+                        if rf_probs:
+                            raise PipelineStop(
+                                f"{review_file.name}: review-fixes-v{ver}.json invalid after completion turn:\n"
+                                + "\n".join(rf_probs)
+                            )
             if first.startswith("VERDICT: PASS"):
                 bstate["approved_plan"] = plan_file.name
                 self.state.save(self.dry_run)
@@ -1047,10 +1164,10 @@ class Orchestrator:
                     "--review", str(review_file),
                     "--out-dir", str(self.plan_dir),
                 )
-            if ver == 2:
+            if ver == 3:
                 raise PipelineStop(
-                    f"plan-review-v2.md is still REVISE; max 1 revision round exhausted. "
-                    f"Never starting round 3. Inspect {review_file}."
+                    f"plan-review-v3.md is still REVISE; max 3 plan versions "
+                    f"(1 revision + 1 bounded close-out round) exhausted. Inspect {review_file}."
                 )
 
     def step_post_p3(self) -> None:

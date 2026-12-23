@@ -90,7 +90,7 @@ TEST_CASE_NAME_RE = re.compile(r"TEST_CASE\(\s*([A-Za-z_][A-Za-z0-9_]*)\s*\)")
 REWRITE_TEST_RE = re.compile(r"REWRITE-TEST:\s*" + BT + r"?([A-Za-z_][A-Za-z0-9_]*)")
 PLAN_V_RE = re.compile(r"^plan-v([0-9]+)\.md$")
 REVIEW_V_RE = re.compile(r"^plan-review-v([0-9]+)\.md$")
-MAX_PLAN_VERSIONS = 2
+MAX_PLAN_VERSIONS = 3
 OUTPUT_RE = re.compile(r"^(.+?)(\.base|\.fixed)?-(O0|O2)\.txt$")
 
 # internal.md H2 sections: claim sections need a tag on every block; exempt sections none.
@@ -1034,7 +1034,10 @@ def plan_versions(plan_dir: Path) -> tuple[list[tuple[int, Path, Path]], list[st
     top = max(plans)
     for n in sorted(plans):
         if n > MAX_PLAN_VERSIONS:
-            probs.append(f"plan-v{n}.md: at most {MAX_PLAN_VERSIONS} plan versions (one revision round)")
+            probs.append(
+                f"plan-v{n}.md: at most {MAX_PLAN_VERSIONS} plan versions "
+                "(one revision + one bounded close-out round)"
+            )
     for n in range(1, top + 1):
         if n not in plans:
             probs.append(f"plan-v{n}.md missing (versions must be 1..{top} without gaps)")
@@ -1272,6 +1275,12 @@ def check_review(ctx: Ctx, text: str, label: str) -> tuple[list[Tag], list[str],
     first = next((ln.strip() for ln in text.splitlines() if ln.strip()), "")
     if first.startswith("VERDICT: PASS") and not any(t.kind == "MEASURED" for t in tags):
         probs.append(f"{label}: a PASS review needs at least one EV:MEASURED tag")
+    reviewed_plan = ctx.report_dir / plan_schema.review_plan_name(label)
+    if reviewed_plan.is_file():
+        reviewed_text = lib.read_text(reviewed_plan)
+        if plan_schema.is_plan_v2_schema(reviewed_text):
+            _, rf_probs = plan_schema.validate_review_fixes_json(ctx.report_dir, text, label)
+            probs.extend(rf_probs)
     return tags, probs, claims
 
 

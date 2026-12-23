@@ -205,10 +205,39 @@ class PlanPrepTests(unittest.TestCase):
             self.assertIn("LES-MATH-009", ref_ids)
             self.assertNotIn("LES-MATH-009", sweep_ids)
 
+            # Deduplicated verdict hits: 168 raw -> 160 unique (file, line)
+            vhits = data["verdict_hits"]
+            locs = [(h["file"], h["line"]) for h in vhits]
+            self.assertEqual(len(vhits), 160)
+            self.assertEqual(len(locs), len(set(locs)))
+            for h in vhits:
+                self.assertEqual(h["source"], h["sources"][0])
+                self.assertEqual(h["sources"], sorted(set(h["sources"])))
+                self.assertGreaterEqual(len(h["commands"]), 1)
+                self.assertEqual(h["commands"], sorted(set(h["commands"])))
+
+            # Known overlapping site keeps both sources and commands in one entry
+            overlap_hits = [
+                h for h in vhits
+                if h["file"] == "nscad/src/internal/angle_reduce.hpp" and h["line"] == 33
+            ]
+            self.assertEqual(len(overlap_hits), 1)
+            self.assertIn("LES-MATH-001", overlap_hits[0]["sources"])
+            self.assertIn("helper:detail::reduce_large_angle", overlap_hits[0]["sources"])
+            self.assertGreaterEqual(len(overlap_hits[0]["commands"]), 2)
+
+            # Slim markdown summary (compact, pure ASCII, references plan-prep.json)
+            md_text = m1.decode("utf-8")
+            self.assertLess(len(m1), 15_000)
+            self.assertIn("Total unique `(file, line)` verdict hits:** 160", md_text)
+            self.assertIn("| Source | Unique Hits |", md_text)
+            self.assertIn("plan-prep.json", md_text)
+            self.assertNotIn("| Source | Location | Owning Unit |", md_text)
+
             # Sweep commands always scan nscad/tests too
             les1_hits_in_tests = [
-                h for h in data["verdict_hits"]
-                if h["source"] == "LES-MATH-001" and h["file"].startswith("nscad/tests/")
+                h for h in vhits
+                if "LES-MATH-001" in h["sources"] and h["file"].startswith("nscad/tests/")
             ]
             self.assertTrue(les1_hits_in_tests, "expected LES-MATH-001 hits under nscad/tests/")
 
@@ -225,15 +254,15 @@ class PlanPrepTests(unittest.TestCase):
             self.assertEqual(consts["GEOMETRIC_EPS"]["tolerance_refs_count"], 158)
             self.assertGreater(consts["GEOMETRIC_EPS"]["test_grep_count"], 0)
             self.assertFalse(
-                any("GEOMETRIC_EPS" in h["source"] for h in data["verdict_hits"]),
+                any("GEOMETRIC_EPS" in s for h in vhits for s in h["sources"]),
                 "policy constants must not be dumped into verdict_hits",
             )
 
             # Helper symbol policy::is_zero IS in verdict_hits (line-level, not grouped)
             is_zero_locs = {
                 f"{h['file']}:{h['line']}"
-                for h in data["verdict_hits"]
-                if h["source"] == "helper:policy::is_zero"
+                for h in vhits
+                if "helper:policy::is_zero" in h["sources"]
             }
             self.assertIn("nscad/src/geometry/Geometry.cpp:324", is_zero_locs)
             self.assertIn("nscad/src/database/DatabaseValidation.cpp:618", is_zero_locs)
@@ -244,8 +273,8 @@ class PlanPrepTests(unittest.TestCase):
             # Lesson sweep strips comments/strings while keeping real code hits
             les8_locs = {
                 f"{h['file']}:{h['line']}"
-                for h in data["verdict_hits"]
-                if h["source"] == "LES-GEOMETRY-008"
+                for h in vhits
+                if "LES-GEOMETRY-008" in h["sources"]
             }
             self.assertNotIn("nscad/include/nscad/geometry.hpp:499", les8_locs)
             self.assertNotIn("nscad/src/geometry/Geometry.cpp:633", les8_locs)
@@ -320,6 +349,49 @@ class PlanPrepTests(unittest.TestCase):
             ])
             self.assertIn("// keep code line with comment", hits[0]["snippet"])
 
+    def test_deduplicate_verdict_hits_merges_sources_and_commands(self) -> None:
+        raw = [
+            {
+                "source": "LES-B",
+                "command": "grep -n B nscad/src",
+                "file": "nscad/src/a.cpp",
+                "line": 10,
+                "owning_unit": {"unit": "unknown", "status": "UNKNOWN"},
+                "existing_open_acts": ["ACT-A-002"],
+                "snippet": "foo();",
+            },
+            {
+                "source": "LES-A",
+                "command": "grep -n A nscad/src",
+                "file": "nscad/src/a.cpp",
+                "line": 10,
+                "owning_unit": {"unit": "demo", "status": "PENDING"},
+                "existing_open_acts": ["ACT-A-001", "ACT-A-002"],
+                "snippet": "foo();",
+            },
+            {
+                "source": "LES-C",
+                "command": "grep -n C nscad/src",
+                "file": "nscad/src/b.cpp",
+                "line": 3,
+                "owning_unit": {"unit": "demo", "status": "PENDING"},
+                "existing_open_acts": [],
+                "snippet": "bar();",
+            },
+        ]
+        deduped = plan_prep.deduplicate_verdict_hits(raw)
+        self.assertEqual([(h["file"], h["line"]) for h in deduped], [
+            ("nscad/src/a.cpp", 10),
+            ("nscad/src/b.cpp", 3),
+        ])
+        first = deduped[0]
+        self.assertEqual(first["source"], "LES-A")
+        self.assertEqual(first["sources"], ["LES-A", "LES-B"])
+        self.assertEqual(first["command"], "grep -n A nscad/src")
+        self.assertEqual(first["commands"], ["grep -n A nscad/src", "grep -n B nscad/src"])
+        self.assertEqual(first["existing_open_acts"], ["ACT-A-001", "ACT-A-002"])
+        self.assertEqual(first["owning_unit"], {"unit": "demo", "status": "PENDING"})
+
     def test_freeze_adds_round1_extra_sweeps_and_sets_frozen_schema(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             repo = Path(td) / "repo"
@@ -345,6 +417,7 @@ class PlanPrepTests(unittest.TestCase):
                     "## Additional Sweep Commands",
                     "",
                     "- `grep -rnE 'c1 / c2' nscad/src nscad/include nscad/tests`",
+                    "- `grep -rnE 'int foo_bar' nscad/src nscad/include nscad/tests`",
                     "",
                     "- ROUND1-SWEEP: `grep -rnE 'a / b' nscad/src nscad/include nscad/tests`",
                 ]) + "\n",
@@ -366,13 +439,29 @@ class PlanPrepTests(unittest.TestCase):
             self.assertEqual(frozen["schema"], "plan-prep-frozen-v1")
             self.assertEqual(frozen["frozen_from_review"], "plan-review-v1.md")
             self.assertEqual(frozen["round1_extra_hits_count"], 2)
-            r1_locs = sorted(
+            self.assertGreaterEqual(frozen["round1_merged_hits_count"], 1)
+
+            vhits = frozen["verdict_hits"]
+            locs = [(h["file"], h["line"]) for h in vhits]
+            self.assertEqual(len(locs), len(set(locs)))
+
+            demo_hit = next(h for h in vhits if h["file"] == "nscad/src/demo.cpp" and h["line"] == 1)
+            self.assertIn("LES-DEMO-001", demo_hit["sources"])
+            self.assertIn("round1-review", demo_hit["sources"])
+            self.assertGreaterEqual(len(demo_hit["commands"]), 2)
+
+            r1_new_locs = sorted(
                 f"{h['file']}:{h['line']}"
-                for h in frozen["verdict_hits"]
-                if h["source"] == "round1-review"
+                for h in vhits
+                if h["sources"] == ["round1-review"]
             )
-            self.assertEqual(r1_locs, ["nscad/src/extra.cpp:2", "nscad/src/extra.cpp:3"])
-            self.assertIn("## Round 1 Frozen Sweep Additions", fm.decode("utf-8"))
+            self.assertEqual(r1_new_locs, ["nscad/src/extra.cpp:2", "nscad/src/extra.cpp:3"])
+            fm_text = fm.decode("utf-8")
+            self.assertIn("## Round 1 Frozen Sweep Additions", fm_text)
+            self.assertIn("Added new unique verdict hits:** 2", fm_text)
+            self.assertIn("Merged into existing verdict hits:**", fm_text)
+            self.assertIn("plan-prep-frozen.json", fm_text)
+            self.assertLess(len(fm), 15_000)
 
     def test_cli_validation(self) -> None:
         with tempfile.TemporaryDirectory() as td:

@@ -186,7 +186,7 @@ def apply_q5_ops(
 
         for order_idx, op in enumerate(file_ops):
             if op.kind == "REPLACE":
-                assert op.lines is not None and op.current is not None and op.replacement is not None
+                assert op.lines is not None and op.replacement is not None
                 s0 = op.lines[0] - 1
                 e0 = op.lines[1]
                 edits.append(
@@ -201,7 +201,10 @@ def apply_q5_ops(
                         order_idx=order_idx,
                     )
                 )
-                removed_incs.update(plan_schema._extract_includes(op.current))
+                removed_slice = (
+                    op.current if op.current is not None else "\n".join(base_lines[s0:e0])
+                )
+                removed_incs.update(plan_schema._extract_includes(removed_slice))
                 added_incs.extend(plan_schema._extract_includes(op.replacement))
             elif op.kind == "INSERT_AFTER":
                 assert op.anchor is not None and op.content is not None

@@ -95,13 +95,22 @@ def build_synthetic_fixture(base: Path) -> tuple[Path, Path, dict]:
         ]) + "\n",
     )
 
-    # Synthetic backlog for gate_post_p3
+    # Synthetic backlog for gate_post_p3 and ACT target-overlap tests
     write(
         repo / "actions" / "backlog.md",
         "\n".join([
+            "# Backlog",
+            "",
+            "## Items",
+            "",
+            "### `mod-demo` (`abc1234`)",
+            "",
             "| ID | Kind | Target | Summary | Source | Status |",
             "|---|---|---|---|---|---|",
             "| `ACT-DEMO-001` | `DEFECT` | `nscad/src/demo.cpp:8` | fix target_fn | Item 1 | `APPROVED` |",
+            "| `ACT-DEMO-002` | `DEFECT` | `nscad/src/other.cpp:2-3` | future range | Item 2 | `OPEN` |",
+            "| `ACT-DEMO-003` | `DESIGN_DECISION` | `nscad/src/other.cpp:10-12` | non-overlapping | Item 3 | `OPEN` |",
+            "| `ACT-DEMO-004` | `DEFECT` | `nscad/src/other.cpp:2`, `:3` | shorthand multi-span | Item 4 | `OPEN` |",
         ]) + "\n",
     )
 
@@ -176,8 +185,20 @@ def build_synthetic_fixture(base: Path) -> tuple[Path, Path, dict]:
             "test_grep_count": 161,
         }],
         "verdict_hits": [
-            {"source": "LES-DEMO-001", "file": "nscad/src/other.cpp", "line": 2},
-            {"source": "LES-DEMO-001", "file": "nscad/src/other.cpp", "line": 3},
+            {
+                "source": "LES-DEMO-001",
+                "sources": ["LES-DEMO-001"],
+                "file": "nscad/src/other.cpp",
+                "line": 2,
+                "snippet": "double a = x / len;",
+            },
+            {
+                "source": "LES-DEMO-001",
+                "sources": ["LES-DEMO-001"],
+                "file": "nscad/src/other.cpp",
+                "line": 3,
+                "snippet": "double b = y / len;",
+            },
         ],
         "undocumented_contracts": {
             "batch_items": [{
@@ -191,10 +212,50 @@ def build_synthetic_fixture(base: Path) -> tuple[Path, Path, dict]:
         },
     }
     write(plan_dir / "plan-prep.json", json.dumps(prep, indent=2) + "\n")
+    write_verdicts_json(
+        plan_dir,
+        plan_file="plan-v1.md",
+        prep_file="plan-prep.json",
+        entries=[
+            {
+                "file": "nscad/src/other.cpp",
+                "line": 2,
+                "verdict": "NOT_SAME_PATTERN",
+                "reason": "Unrelated division outside target_fn.",
+                "ref": "",
+            },
+            {
+                "file": "nscad/src/other.cpp",
+                "line": 3,
+                "verdict": "DEFERRED",
+                "reason": "Tracked in future unit backlog row.",
+                "ref": "PROPOSED:ACT-DEMO-005",
+            },
+        ],
+    )
     return repo, plan_dir, prep
 
 
-def valid_v2_plan_text(version: int = 1, include_residue: bool = False) -> str:
+def write_verdicts_json(
+    plan_dir: Path,
+    plan_file: str = "plan-v1.md",
+    prep_file: str = "plan-prep.json",
+    entries: list[dict] | None = None,
+    name: str | None = None,
+) -> Path:
+    out_name = name or plan_file.replace("plan-", "verdicts-").replace(".md", ".json")
+    path = plan_dir / out_name
+    data = {
+        "schema": "plan-verdicts-v1",
+        "plan_file": plan_file,
+        "prep_file": prep_file,
+        "entries": entries if entries is not None else [],
+    }
+    write(path, json.dumps(data, indent=2) + "\n")
+    return path
+
+
+def valid_v2_plan_text(version: int = 1, include_residue: bool = False, omit_current: bool = True) -> str:
     lines = [
         f"# Fix Plan - demo batch 1 (ACT-DEMO-001)",
         "",
@@ -211,11 +272,6 @@ def valid_v2_plan_text(version: int = 1, include_residue: bool = False) -> str:
         "## 1. Scope",
         "",
         "Summary: `GEOMETRIC_EPS` has 158 refs across src and include.",
-        "",
-        "| Site | Verdict | Included? | Note |",
-        "|---|---|---|---|",
-        "| `nscad/src/other.cpp:2` | `NOT_SAME_PATTERN` | No | unrelated division |",
-        "| `nscad/src/other.cpp:3` | `DEFERRED` | No | separate unit |",
         "",
         "## 2. ACT-DEMO-001 - fix target_fn",
         "",
@@ -241,12 +297,17 @@ def valid_v2_plan_text(version: int = 1, include_residue: bool = False) -> str:
         "#### OP: REPLACE",
         f"- **FILE:** {BT}nscad/src/demo.cpp{BT}",
         f"- **LINES:** {BT}8-10{BT}",
-        "- **CURRENT:**",
-        f"{FENCE}cpp",
-        "double target_fn(double x) {",
-        "    return x + 1.0;",
-        "}",
-        FENCE,
+    ]
+    if not omit_current:
+        lines.extend([
+            "- **CURRENT:**",
+            f"{FENCE}cpp",
+            "double target_fn(double x) {",
+            "    return x + 1.0;",
+            "}",
+            FENCE,
+        ])
+    lines.extend([
         "- **REPLACEMENT:**",
         f"{FENCE}cpp",
         "double target_fn(double x) {",
@@ -275,12 +336,17 @@ def valid_v2_plan_text(version: int = 1, include_residue: bool = False) -> str:
         "#### OP: REPLACE",
         f"- **FILE:** {BT}nscad/tests/test_demo.cpp{BT}",
         f"- **LINES:** {BT}1-3{BT}",
-        "- **CURRENT:**",
-        f"{FENCE}cpp",
-        "TEST_CASE(DemoOld) {",
-        "    ASSERT_TRUE(true);",
-        "}",
-        FENCE,
+    ])
+    if not omit_current:
+        lines.extend([
+            "- **CURRENT:**",
+            f"{FENCE}cpp",
+            "TEST_CASE(DemoOld) {",
+            "    ASSERT_TRUE(true);",
+            "}",
+            FENCE,
+        ])
+    lines.extend([
         "- **REPLACEMENT:**",
         f"{FENCE}cpp",
         "TEST_CASE(DemoOld) {",
@@ -300,12 +366,17 @@ def valid_v2_plan_text(version: int = 1, include_residue: bool = False) -> str:
         "#### OP: REPLACE",
         f"- **FILE:** {BT}nscad/CMakeLists.txt{BT}",
         f"- **LINES:** {BT}1-3{BT}",
-        "- **CURRENT:**",
-        f"{FENCE}cmake",
-        "add_executable(kernel_tests",
-        "    tests/test_demo.cpp",
-        ")",
-        FENCE,
+    ])
+    if not omit_current:
+        lines.extend([
+            "- **CURRENT:**",
+            f"{FENCE}cmake",
+            "add_executable(kernel_tests",
+            "    tests/test_demo.cpp",
+            ")",
+            FENCE,
+        ])
+    lines.extend([
         "- **REPLACEMENT:**",
         f"{FENCE}cmake",
         "add_executable(kernel_tests",
@@ -313,7 +384,13 @@ def valid_v2_plan_text(version: int = 1, include_residue: bool = False) -> str:
         "    tests/test_demo_extra.cpp",
         ")",
         FENCE,
-    ]
+        "",
+        "## Proposed Backlog Additions",
+        "",
+        "| ID | Target | Summary |",
+        "|---|---|---|",
+        "| `PROPOSED:ACT-DEMO-005` | `nscad/src/other.cpp:3` | future unit division |",
+    ])
     if include_residue or version >= 2:
         lines.extend([
             "",
@@ -410,6 +487,7 @@ class PlanSchemaTests(unittest.TestCase):
                 ) = saved
             self.assertTrue(rep.passed, msg=repr([c for c in rep.checks if not c["ok"]]))
             names = [c["name"] for c in rep.checks]
+            self.assertTrue(any("plan folder whitelist" in n for n in names))
             self.assertTrue(any("plan-v2-schema Q5 4-op edit blocks" in n for n in names))
             self.assertTrue(any("plan-prep coverage" in n for n in names))
 
@@ -418,9 +496,46 @@ class PlanSchemaTests(unittest.TestCase):
             base = Path(td)
             repo, plan_dir, _ = build_synthetic_fixture(base)
             ctx = evc.Ctx(repo, plan_dir)
-            base_plan = valid_v2_plan_text(version=1)
+            base_plan = valid_v2_plan_text(version=1, omit_current=False)
+            short_plan = valid_v2_plan_text(version=1, omit_current=True)
 
-            # 1. Off-by-one LINES mismatch in REPLACE
+            # 0a. Short REPLACE without CURRENT passes
+            _, probs = plan_schema.validate_q5_ops(ctx, short_plan, "plan-v1.md")
+            self.assertEqual(probs, [])
+
+            # 0b. Out-of-range LINES without CURRENT fails
+            oob = short_plan.replace(f"- **LINES:** {BT}8-10{BT}", f"- **LINES:** {BT}8-999{BT}", 1)
+            _, probs = plan_schema.validate_q5_ops(ctx, oob, "plan-v1.md")
+            self.assertTrue(any("out of range" in p for p in probs), probs)
+
+            # 0c. Empty CURRENT fails
+            empty_cur = short_plan.replace(
+                f"- **LINES:** {BT}8-10{BT}\n- **REPLACEMENT:**",
+                f"- **LINES:** {BT}8-10{BT}\n- **CURRENT:**\n{FENCE}cpp\n{FENCE}\n- **REPLACEMENT:**",
+                1,
+            )
+            _, probs = plan_schema.validate_q5_ops(ctx, empty_cur, "plan-v1.md")
+            self.assertTrue(any("CURRENT field is empty" in p for p in probs), probs)
+
+            # 0d. Duplicate #include check uses base lines when CURRENT omitted
+            dup_inc_rep = short_plan.replace(
+                "double target_fn(double x) {\n    return x + 2.0;",
+                "#include <cmath>\ndouble target_fn(double x) {\n    return x + 2.0;",
+                1,
+            )
+            _, probs = plan_schema.validate_q5_ops(ctx, dup_inc_rep, "plan-v1.md")
+            self.assertTrue(any("duplicate #include <cmath>" in p for p in probs), probs)
+
+            # 0e. Replacing the line holding #include <cmath> without CURRENT is allowed
+            replace_inc = short_plan.replace(
+                f"- **LINES:** {BT}8-10{BT}\n- **REPLACEMENT:**\n{FENCE}cpp\ndouble target_fn(double x) {{\n    return x + 2.0;\n}}\n{FENCE}",
+                f"- **LINES:** {BT}1-1{BT}\n- **REPLACEMENT:**\n{FENCE}cpp\n#include <cmath>\n{FENCE}",
+                1,
+            )
+            _, probs = plan_schema.validate_q5_ops(ctx, replace_inc, "plan-v1.md")
+            self.assertFalse(any("duplicate #include <cmath>" in p for p in probs), probs)
+
+            # 1. Off-by-one LINES mismatch in REPLACE (when CURRENT provided)
             bad_lines = base_plan.replace(f"- **LINES:** {BT}8-10{BT}", f"- **LINES:** {BT}8-9{BT}", 1)
             _, probs = plan_schema.validate_q5_ops(ctx, bad_lines, "plan-v1.md")
             self.assertTrue(any("does not match base lines 8-9" in p for p in probs), probs)
@@ -484,32 +599,150 @@ class PlanSchemaTests(unittest.TestCase):
             ctx = evc.Ctx(repo, plan_dir)
             base_plan = valid_v2_plan_text(version=1)
 
+            # ## Verdict hits Markdown table inside plan-vN.md is forbidden
+            md_table = base_plan + "\n## Verdict hits\n\n| Loc | Verdict |\n|---|---|\n"
+            _, probs = plan_schema.validate_prep_coverage(ctx, md_table, "plan-v1.md")
+            self.assertTrue(any("'## Verdict hits' Markdown table is forbidden" in p for p in probs), probs)
+
+            # Missing verdicts-v1.json fails
+            (plan_dir / "verdicts-v1.json").unlink()
+            _, probs = plan_schema.validate_prep_coverage(ctx, base_plan, "plan-v1.md")
+            self.assertTrue(any("verdicts-v1.json not found" in p for p in probs), probs)
+
+            # Forbidden 'snippet' key inside verdicts-v1.json entry
+            write_verdicts_json(
+                plan_dir,
+                entries=[
+                    {
+                        "file": "nscad/src/other.cpp",
+                        "line": 2,
+                        "verdict": "NOT_SAME_PATTERN",
+                        "reason": "Unrelated division.",
+                        "snippet": "double a = x / len;",
+                    },
+                    {
+                        "file": "nscad/src/other.cpp",
+                        "line": 3,
+                        "verdict": "DEFERRED",
+                        "reason": "Future unit.",
+                        "ref": "PROPOSED:ACT-DEMO-005",
+                    },
+                ],
+            )
+            _, probs = plan_schema.validate_prep_coverage(ctx, base_plan, "plan-v1.md")
+            self.assertTrue(any("forbidden 'snippet' key" in p for p in probs), probs)
+
             # Missing verdict hit (exact line granularity: line 2 does NOT cover line 3)
-            miss_hit = base_plan.replace("| `nscad/src/other.cpp:3` | `DEFERRED` | No | separate unit |\n", "")
-            _, probs = plan_schema.validate_prep_coverage(ctx, miss_hit, "plan-v1.md")
-            self.assertTrue(any("nscad/src/other.cpp:3" in p for p in probs), probs)
+            write_verdicts_json(
+                plan_dir,
+                entries=[
+                    {
+                        "file": "nscad/src/other.cpp",
+                        "line": 2,
+                        "verdict": "NOT_SAME_PATTERN",
+                        "reason": "Unrelated division.",
+                    },
+                ],
+            )
+            _, probs = plan_schema.validate_prep_coverage(ctx, base_plan, "plan-v1.md")
+            self.assertTrue(any("missing verdict hit nscad/src/other.cpp:3" in p for p in probs), probs)
+
+            # Duplicate and extra entries fail
+            write_verdicts_json(
+                plan_dir,
+                entries=[
+                    {"file": "nscad/src/other.cpp", "line": 2, "verdict": "NOT_SAME_PATTERN", "reason": "ok"},
+                    {"file": "nscad/src/other.cpp", "line": 2, "verdict": "NOT_SAME_PATTERN", "reason": "dup"},
+                    {"file": "nscad/src/other.cpp", "line": 3, "verdict": "DEFERRED", "reason": "ok", "ref": "PROPOSED:ACT-DEMO-005"},
+                    {"file": "nscad/src/caller.cpp", "line": 2, "verdict": "OUT_OF_SCOPE", "reason": "extra"},
+                ],
+            )
+            _, probs = plan_schema.validate_prep_coverage(ctx, base_plan, "plan-v1.md")
+            self.assertTrue(any("duplicate verdict entry" in p for p in probs), probs)
+            self.assertTrue(any("unknown location nscad/src/caller.cpp:2" in p for p in probs), probs)
 
             # INCLUDED on a file not in Files Permitted
-            bad_inc = base_plan.replace(
-                "| `nscad/src/other.cpp:2` | `NOT_SAME_PATTERN` | No | unrelated division |",
-                "| `nscad/src/other.cpp:2` | `INCLUDED` | Yes | oops |",
+            write_verdicts_json(
+                plan_dir,
+                entries=[
+                    {"file": "nscad/src/other.cpp", "line": 2, "verdict": "INCLUDED", "reason": "oops"},
+                    {"file": "nscad/src/other.cpp", "line": 3, "verdict": "DEFERRED", "reason": "ok", "ref": "PROPOSED:ACT-DEMO-005"},
+                ],
             )
-            _, probs = plan_schema.validate_prep_coverage(ctx, bad_inc, "plan-v1.md")
+            _, probs = plan_schema.validate_prep_coverage(ctx, base_plan, "plan-v1.md")
             self.assertTrue(any("not in Files Permitted" in p for p in probs), probs)
 
-            # NOT INCLUDED / NOT_INCLUDED must NOT match INCLUDED
-            for bad_tok in ("NOT INCLUDED", "NOT_INCLUDED"):
-                neg_inc = base_plan.replace(
-                    "| `nscad/src/other.cpp:2` | `NOT_SAME_PATTERN` | No | unrelated division |",
-                    f"| `nscad/src/other.cpp:2` | `{bad_tok}` | No | negated token |",
+            # NOT INCLUDED / NOT_INCLUDED / invented token (SAFE) rejected
+            for bad_tok in ("NOT INCLUDED", "NOT_INCLUDED", "SAFE"):
+                write_verdicts_json(
+                    plan_dir,
+                    entries=[
+                        {"file": "nscad/src/other.cpp", "line": 2, "verdict": bad_tok, "reason": "bad token"},
+                        {"file": "nscad/src/other.cpp", "line": 3, "verdict": "DEFERRED", "reason": "ok", "ref": "PROPOSED:ACT-DEMO-005"},
+                    ],
                 )
-                _, probs = plan_schema.validate_prep_coverage(ctx, neg_inc, "plan-v1.md")
+                _, probs = plan_schema.validate_prep_coverage(ctx, base_plan, "plan-v1.md")
                 self.assertTrue(
-                    any("lack a valid verdict token" in p and "nscad/src/other.cpp:2" in p for p in probs),
+                    any("invalid verdict token" in p and "nscad/src/other.cpp:2" in p for p in probs),
                     (bad_tok, probs),
                 )
 
-            # Missing existing test file in Q3 (remove both mention and EV:SOURCE tag)
+            # Placeholder / empty reason rejected
+            for bad_reason in ("", "TBD", "placeholder"):
+                write_verdicts_json(
+                    plan_dir,
+                    entries=[
+                        {"file": "nscad/src/other.cpp", "line": 2, "verdict": "NOT_SAME_PATTERN", "reason": bad_reason},
+                        {"file": "nscad/src/other.cpp", "line": 3, "verdict": "DEFERRED", "reason": "ok", "ref": "PROPOSED:ACT-DEMO-005"},
+                    ],
+                )
+                _, probs = plan_schema.validate_prep_coverage(ctx, base_plan, "plan-v1.md")
+                self.assertTrue(any("non-placeholder" in p for p in probs), (bad_reason, probs))
+
+            # ALREADY_TRACKED target overlap checks (range match passes, non-overlapping fails)
+            write_verdicts_json(
+                plan_dir,
+                entries=[
+                    {"file": "nscad/src/other.cpp", "line": 2, "verdict": "ALREADY_TRACKED", "reason": "matches range", "ref": "ACT-DEMO-002"},
+                    {"file": "nscad/src/other.cpp", "line": 3, "verdict": "ALREADY_TRACKED", "reason": "bad target", "ref": "ACT-DEMO-003"},
+                ],
+            )
+            _, probs = plan_schema.validate_prep_coverage(ctx, base_plan, "plan-v1.md")
+            self.assertFalse(any("nscad/src/other.cpp:2" in p for p in probs), probs)
+            self.assertTrue(any("nscad/src/other.cpp:3" in p and "does not overlap" in p for p in probs), probs)
+
+            # DEFERRED accepts overlapping OPEN ACT-, shorthand multi-span, and declared PROPOSED:ACT-;
+            # rejects undeclared PROPOSED:ACT- and non-overlapping OPEN ACT-
+            write_verdicts_json(
+                plan_dir,
+                entries=[
+                    {"file": "nscad/src/other.cpp", "line": 2, "verdict": "DEFERRED", "reason": "shorthand span", "ref": "ACT-DEMO-004"},
+                    {"file": "nscad/src/other.cpp", "line": 3, "verdict": "DEFERRED", "reason": "declared prop", "ref": "PROPOSED:ACT-DEMO-005"},
+                ],
+            )
+            _, probs = plan_schema.validate_prep_coverage(ctx, base_plan, "plan-v1.md")
+            self.assertEqual(probs, [])
+
+            write_verdicts_json(
+                plan_dir,
+                entries=[
+                    {"file": "nscad/src/other.cpp", "line": 2, "verdict": "DEFERRED", "reason": "undeclared", "ref": "PROPOSED:ACT-DEMO-999"},
+                    {"file": "nscad/src/other.cpp", "line": 3, "verdict": "DEFERRED", "reason": "declared prop", "ref": "PROPOSED:ACT-DEMO-005"},
+                ],
+            )
+            _, probs = plan_schema.validate_prep_coverage(ctx, base_plan, "plan-v1.md")
+            self.assertTrue(any("PROPOSED:ACT-DEMO-999 is not declared" in p for p in probs), probs)
+
+            # Restore valid verdicts-v1.json for Q1/Q2/Q3 checks
+            write_verdicts_json(
+                plan_dir,
+                entries=[
+                    {"file": "nscad/src/other.cpp", "line": 2, "verdict": "NOT_SAME_PATTERN", "reason": "unrelated"},
+                    {"file": "nscad/src/other.cpp", "line": 3, "verdict": "DEFERRED", "reason": "ok", "ref": "PROPOSED:ACT-DEMO-005"},
+                ],
+            )
+
+            # Missing existing test file in Q3 fails
             miss_q3 = base_plan.replace(
                 "- `nscad/tests/test_demo.cpp` exercises `target_fn`. EV:SOURCE nscad/tests/test_demo.cpp:1",
                 "- something else. EV:SOURCE nscad/src/demo.cpp:8",
@@ -517,18 +750,23 @@ class PlanSchemaTests(unittest.TestCase):
             _, probs = plan_schema.validate_prep_coverage(ctx, miss_q3, "plan-v1.md")
             self.assertTrue(any("Q3 missing existing test file nscad/tests/test_demo.cpp" in p for p in probs), probs)
 
-            # Keeping test file name in Q3 without exact call-site line must fail
-            miss_q3_line = base_plan.replace(
+            # Keeping test file name in Q3 without exact call-site line PASSES (proven by --ctest)
+            no_q3_line = base_plan.replace(
                 "EV:SOURCE nscad/tests/test_demo.cpp:1",
-                "EV:SOURCE nscad/tests/test_demo.cpp:99",
+                "EV:SOURCE nscad/src/demo.cpp:8",
             )
-            _, probs = plan_schema.validate_prep_coverage(ctx, miss_q3_line, "plan-v1.md")
-            self.assertTrue(
-                any("Q3 missing existing test call site nscad/tests/test_demo.cpp:1" in p for p in probs),
-                probs,
-            )
+            _, probs = plan_schema.validate_prep_coverage(ctx, no_q3_line, "plan-v1.md")
+            self.assertEqual(probs, [])
 
-            # Missing caller file in Q1 (remove both mention and EV:SOURCE tag)
+            # Top-level ## Existing Tests section satisfies Q3 file check
+            top_h2_q3 = base_plan.replace(
+                "### Q3. Existing tests\n\n- `nscad/tests/test_demo.cpp` exercises `target_fn`. EV:SOURCE nscad/tests/test_demo.cpp:1",
+                "### Q3. Existing tests\n\n- See top-level Existing Tests section. EV:SOURCE nscad/src/demo.cpp:8",
+            ) + "\n## Existing Tests\n\n- `nscad/tests/test_demo.cpp`\n"
+            _, probs = plan_schema.validate_prep_coverage(ctx, top_h2_q3, "plan-v1.md")
+            self.assertEqual(probs, [])
+
+            # Missing caller file in Q1 fails
             miss_q1 = base_plan.replace(
                 "- `target_fn` is called from `nscad/src/caller.cpp`. EV:SOURCE nscad/src/caller.cpp:2",
                 "- `target_fn` called. EV:SOURCE nscad/src/demo.cpp:8",
@@ -564,15 +802,80 @@ class PlanSchemaTests(unittest.TestCase):
                 probs_bad_schema,
             )
 
-            # Once plan-prep-frozen.json has schema 'plan-prep-frozen-v1', plan-v2.md enforces extra Round 1 hit
+            # Once plan-prep-frozen.json has schema 'plan-prep-frozen-v1', plan-v2.md requires verdicts-v2.json
             frozen = dict(prep)
             frozen["schema"] = "plan-prep-frozen-v1"
             frozen["verdict_hits"] = list(prep["verdict_hits"]) + [
-                {"source": "round1", "file": "nscad/src/caller.cpp", "line": 2},
+                {"source": "round1-review", "file": "nscad/src/caller.cpp", "line": 2, "snippet": "double call_it(double x) { return target_fn(x); }"},
             ]
             write(plan_dir / "plan-prep-frozen.json", json.dumps(frozen, indent=2) + "\n")
+            _, probs_no_v2 = plan_schema.validate_prep_coverage(ctx, v2_plan, "plan-v2.md")
+            self.assertTrue(any("verdicts-v2.json not found" in p for p in probs_no_v2), probs_no_v2)
+
+            write_verdicts_json(
+                plan_dir,
+                plan_file="plan-v2.md",
+                prep_file="plan-prep-frozen.json",
+                entries=[
+                    {"file": "nscad/src/other.cpp", "line": 2, "verdict": "NOT_SAME_PATTERN", "reason": "unrelated"},
+                    {"file": "nscad/src/other.cpp", "line": 3, "verdict": "DEFERRED", "reason": "ok", "ref": "PROPOSED:ACT-DEMO-005"},
+                ],
+            )
             _, probs = plan_schema.validate_prep_coverage(ctx, v2_plan, "plan-v2.md")
-            self.assertTrue(any("nscad/src/caller.cpp:2" in p for p in probs), probs)
+            self.assertTrue(any("missing verdict hit nscad/src/caller.cpp:2" in p for p in probs), probs)
+
+    def test_plan_dir_whitelist_and_evidence_sets(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            base = Path(td)
+            _, plan_dir, _ = build_synthetic_fixture(base)
+            write(plan_dir / "plan-v1.md", valid_v2_plan_text(version=1))
+            write(plan_dir / "dryrun" / "plan-v1.dryrun.txt", "ok\n")
+            write(plan_dir / "dryrun" / "plan-v1.dryrun.json", "{}\n")
+            write(plan_dir / "dryrun" / "plan-v1.dryrun-cmds.txt", "cmds\n")
+            write(plan_dir / "dryrun" / "plan-v1.dryrun-O0.txt", "o0\n")
+            write(plan_dir / "dryrun" / "plan-v1.dryrun-O2.txt", "o2\n")
+
+            # Valid repeated probe (-2), red-test (-2), and oracle (-2) sets
+            ev = plan_dir / "evidence"
+            write(ev / "probe-2.commands.txt", "cmd\n")
+            write(ev / "probe-2-O0.txt", "o0\n")
+            write(ev / "probe-2-O2.txt", "o2\n")
+            write(ev / "probe-2.compare.txt", "IDENTICAL\n")
+            write(ev / "src" / "probe-2.cpp", "int main(){}\n")
+
+            write(ev / "red-2.commands.txt", "cmd\n")
+            write(ev / "red-2.result.txt", "verdict: RED\n")
+            write(ev / "red-2.base-O0.txt", "o0\n")
+            write(ev / "red-2.base-O2.txt", "o2\n")
+            write(ev / "red-2.fixed-O0.txt", "o0\n")
+            write(ev / "red-2.fixed-O2.txt", "o2\n")
+            write(ev / "src" / "red-2" / "nscad" / "tests" / "t.cpp", "TEST_CASE(X){}\n")
+
+            write(ev / "oracle-2.ref.txt", "ref\n")
+            write(ev / "src" / "oracle-2.ref.json", "{}\n")
+
+            self.assertEqual(plan_schema.validate_plan_dir_whitelist(plan_dir), [])
+
+            # Inject unauthorized files/dirs across top-level, dryrun/, and evidence/
+            write(plan_dir / "drivers" / "tmp.cpp", "int main(){}\n")
+            write(plan_dir / "verdict-table.txt", "stray\n")
+            write(plan_dir / "dryrun" / "plan-v2-2.dryrun.txt", "bad\n")
+            write(ev / "verdict-table.txt", "stray\n")
+            write(ev / "foo-O0.txt", "orphan\n")
+            write(ev / "drivers" / "bad.cpp", "bad\n")
+            write(ev / "src" / "scratch.cpp", "orphan\n")
+            write(ev / "src" / "red-2" / "nscad" / "src" / "bad.cpp", "outside tests\n")
+
+            probs = plan_schema.validate_plan_dir_whitelist(plan_dir)
+            joined = "\n".join(probs)
+            self.assertIn("unauthorized directory in plan folder: drivers/", joined)
+            self.assertIn("unauthorized file in plan folder: verdict-table.txt", joined)
+            self.assertIn("unauthorized file in dryrun/: plan-v2-2.dryrun.txt", joined)
+            self.assertIn("orphan or unauthorized file in evidence/: verdict-table.txt", joined)
+            self.assertIn("orphan or unauthorized file in evidence/: foo-O0.txt", joined)
+            self.assertIn("unauthorized subdirectory in evidence/: drivers/", joined)
+            self.assertIn("orphan or unauthorized file in evidence/src/: scratch.cpp", joined)
+            self.assertIn("red-test overlay outside nscad/tests/", joined)
 
     def test_residue_grep_checks(self) -> None:
         # Missing ## Residue grep in plan-v2.md fails
@@ -609,7 +912,7 @@ class PlanSchemaTests(unittest.TestCase):
             )
             self.assertEqual(res.returncode, 0, msg=res.stderr)
             prep = json.loads((out / "plan-prep.json").read_text(encoding="utf-8"))
-            self.assertEqual(len(prep["verdict_hits"]), 168)
+            self.assertEqual(len(prep["verdict_hits"]), 160)
 
             # Build a minimal complete synthetic plan covering every live prep item
             caller_files = sorted({
@@ -631,10 +934,22 @@ class PlanSchemaTests(unittest.TestCase):
                 f"- `{c['name']}` has {c['tolerance_refs_count']} refs (`{c['test_grep_count']}` test hits)."
                 for c in prep["policy_constants"]
             ]
-            hit_rows = [
-                f"| `{h['file']}:{h['line']}` | `DEFERRED` | No | synthetic check |"
+            verdict_entries = [
+                {
+                    "file": h["file"],
+                    "line": h["line"],
+                    "verdict": "DEFERRED",
+                    "reason": "synthetic check",
+                    "ref": "PROPOSED:ACT-GEOMETRY-999",
+                }
                 for h in prep["verdict_hits"]
             ]
+            write_verdicts_json(
+                out,
+                plan_file="plan-v1.md",
+                prep_file="plan-prep.json",
+                entries=verdict_entries,
+            )
             undoc_sections = []
             for u in prep["undocumented_contracts"]["batch_items"]:
                 undoc_sections.extend([
@@ -658,12 +973,6 @@ class PlanSchemaTests(unittest.TestCase):
                 "",
                 *const_lines,
                 "",
-                "## Verdict Table",
-                "",
-                "| Location | Verdict | Included? | Note |",
-                "|---|---|---|---|",
-                *hit_rows,
-                "",
                 "## Callers and Tests",
                 "",
                 "### Q1. Impact map",
@@ -674,9 +983,13 @@ class PlanSchemaTests(unittest.TestCase):
                 "### Q3. Existing tests",
                 "",
                 *[f"- `{tf}`" for tf in test_files],
-                *[f"- `{tcs}`" for tcs in test_call_sites],
                 "",
                 *undoc_sections,
+                "## Proposed Backlog Additions",
+                "",
+                "| ID | Target | Summary |",
+                "|---|---|---|",
+                "| `PROPOSED:ACT-GEOMETRY-999` | `nscad/src/geometry/Geometry.cpp:1` | synthetic future |",
             ]) + "\n"
 
             ctx = evc.Ctx(ROOT, out)
@@ -684,31 +997,444 @@ class PlanSchemaTests(unittest.TestCase):
                 ctx, syn_plan, "plan-v1.md", permitted=["nscad/src/geometry/Geometry.cpp"]
             )
             self.assertEqual(probs, [])
-            # 168 source-hit rows share 8 exact locations between LES-MATH-001 and
-            # helper:detail::reduce_large_angle -> 160 unique (file, line) verdict rows.
+            # plan_prep.py deduplicates the 168 source-hit rows (8 shared exact locations
+            # between LES-MATH-001 and helper:detail::reduce_large_angle) into 160 unique
+            # (file, line) verdict rows.
             self.assertEqual(stats["verdict_hits"], 160)
             self.assertEqual(stats["tests"], 5)
             self.assertEqual(stats["test_call_sites"], 21)
             self.assertEqual(stats["undoc"], 2)
 
-            # Dropping a single test call site (trim_span.cpp:74) while keeping file name must fail
-            dropped_q3 = syn_plan.replace("- `nscad/tests/geometry/trim_span.cpp:74`\n", "")
+            # Dropping a single test file from Q3 must fail
+            dropped_q3 = syn_plan.replace("- `nscad/tests/geometry/trim_span.cpp`\n", "")
             _, q3_probs = plan_schema.validate_prep_coverage(
                 ctx, dropped_q3, "plan-v1.md", permitted=["nscad/src/geometry/Geometry.cpp"]
             )
             self.assertTrue(
-                any("Q3 missing existing test call site nscad/tests/geometry/trim_span.cpp:74" in p for p in q3_probs),
+                any("Q3 missing existing test file nscad/tests/geometry/trim_span.cpp" in p for p in q3_probs),
                 q3_probs,
             )
 
-            # Dropping a single Grip.cpp:417 row must fail (Grip.cpp:410 alone does not cover it)
-            dropped = syn_plan.replace(
-                "| `nscad/src/edit/Grip.cpp:417` | `DEFERRED` | No | synthetic check |\n", ""
+            # Dropping a single Grip.cpp:417 entry from verdicts-v1.json must fail
+            dropped_entries = [
+                e for e in verdict_entries
+                if not (e["file"] == "nscad/src/edit/Grip.cpp" and e["line"] == 417)
+            ]
+            write_verdicts_json(
+                out,
+                plan_file="plan-v1.md",
+                prep_file="plan-prep.json",
+                entries=dropped_entries,
             )
             _, dprobs = plan_schema.validate_prep_coverage(
-                ctx, dropped, "plan-v1.md", permitted=["nscad/src/geometry/Geometry.cpp"]
+                ctx, syn_plan, "plan-v1.md", permitted=["nscad/src/geometry/Geometry.cpp"]
             )
             self.assertTrue(any("nscad/src/edit/Grip.cpp:417" in p for p in dprobs), dprobs)
+
+            # Live ACT-GEOMETRY-039 (:192-193) must NOT match Entity.cpp:261
+            bad_tracked = list(verdict_entries)
+            replaced = False
+            for idx_e, e in enumerate(bad_tracked):
+                if e["file"] == "nscad/src/geometry/Entity.cpp" and e["line"] == 261:
+                    bad_tracked[idx_e] = {
+                        "file": "nscad/src/geometry/Entity.cpp",
+                        "line": 261,
+                        "verdict": "ALREADY_TRACKED",
+                        "reason": "wrong line target",
+                        "ref": "ACT-GEOMETRY-039",
+                    }
+                    replaced = True
+                    break
+            if replaced:
+                write_verdicts_json(
+                    out,
+                    plan_file="plan-v1.md",
+                    prep_file="plan-prep.json",
+                    entries=bad_tracked,
+                )
+                _, tprobs = plan_schema.validate_prep_coverage(
+                    ctx, syn_plan, "plan-v1.md", permitted=["nscad/src/geometry/Geometry.cpp"]
+                )
+                self.assertTrue(
+                    any("ACT-GEOMETRY-039 target does not overlap" in p for p in tprobs),
+                    tprobs,
+                )
+
+    def test_review_fixes_schema_validation(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            base = Path(td)
+            repo, plan_dir, _ = build_synthetic_fixture(base)
+            v1_text = valid_v2_plan_text(version=1)
+            write(plan_dir / "plan-v1.md", v1_text)
+            sha1 = sha256_bytes(v1_text.encode("utf-8"))
+            revise_text = "\n".join([
+                "VERDICT: REVISE",
+                "PLAN-FILE: plan-v1.md",
+                f"PLAN-SHA256: {sha1}",
+                "",
+                "- Fix invalid rationale. EV:SOURCE nscad/src/other.cpp:2",
+            ]) + "\n"
+            pass_text = "\n".join([
+                "VERDICT: PASS",
+                "PLAN-FILE: plan-v1.md",
+                f"PLAN-SHA256: {sha1}",
+                "",
+                "- Verified red row. EV:MEASURED evidence/red_demo.result.txt:8",
+            ]) + "\n"
+            ctx = evc.Ctx(repo, plan_dir, base_commit="abc1234")
+
+            # REVISE missing review-fixes-v1.json fails in both validator and evc.check_review
+            _, probs = plan_schema.validate_review_fixes_json(plan_dir, revise_text, "plan-review-v1.md")
+            self.assertTrue(any("requires review-fixes-v1.json" in p for p in probs), probs)
+            _, rprobs, _ = evc.check_review(ctx, revise_text, "plan-review-v1.md")
+            self.assertTrue(any("requires review-fixes-v1.json" in p for p in rprobs), rprobs)
+
+            # PASS without review-fixes-v1.json passes
+            _, probs = plan_schema.validate_review_fixes_json(plan_dir, pass_text, "plan-review-v1.md")
+            self.assertEqual(probs, [])
+
+            # PASS with non-empty fixes fails
+            def write_rf(fixes: list[dict]) -> None:
+                write(
+                    plan_dir / "review-fixes-v1.json",
+                    json.dumps({
+                        "schema": "plan-review-fixes-v1",
+                        "review_file": "plan-review-v1.md",
+                        "plan_file": "plan-v1.md",
+                        "fixes": fixes,
+                    }, indent=2) + "\n",
+                )
+
+            write_rf([{
+                "id": "F1",
+                "kind": "plan_text",
+                "target": {"section": "Q2"},
+                "required_action": "Add citation",
+                "required_citations": ["nscad/src/demo.cpp:8"],
+            }])
+            _, probs = plan_schema.validate_review_fixes_json(plan_dir, pass_text, "plan-review-v1.md")
+            self.assertTrue(any("PASS review cannot have open fixes" in p for p in probs), probs)
+
+            # REVISE with empty fixes list fails
+            write_rf([])
+            _, probs = plan_schema.validate_review_fixes_json(plan_dir, revise_text, "plan-review-v1.md")
+            self.assertTrue(any("at least one entry" in p for p in probs), probs)
+
+            # Kind-based mandatory mechanical fields
+            # 1) verdict without accepted_verdicts
+            write_rf([{
+                "id": "F1",
+                "kind": "verdict",
+                "target": {"file": "nscad/src/other.cpp", "line": 2},
+                "required_action": "Fix rationale",
+                "forbidden_strings": ["bad reason"],
+            }])
+            _, probs = plan_schema.validate_review_fixes_json(plan_dir, revise_text, "plan-review-v1.md")
+            self.assertTrue(any("requires non-empty 'accepted_verdicts'" in p for p in probs), probs)
+
+            # 2) verdict with accepted_verdicts but neither required_citations nor forbidden_strings
+            write_rf([{
+                "id": "F1",
+                "kind": "verdict",
+                "target": {"file": "nscad/src/other.cpp", "line": 2},
+                "required_action": "Fix rationale",
+                "accepted_verdicts": ["NOT_SAME_PATTERN"],
+            }])
+            _, probs = plan_schema.validate_review_fixes_json(plan_dir, revise_text, "plan-review-v1.md")
+            self.assertTrue(any("required_citations" in p and "forbidden_strings" in p for p in probs), probs)
+
+            # 3) verdict with invented token in accepted_verdicts
+            write_rf([{
+                "id": "F1",
+                "kind": "verdict",
+                "target": {"file": "nscad/src/other.cpp", "line": 2},
+                "required_action": "Fix rationale",
+                "accepted_verdicts": ["SAFE"],
+                "forbidden_strings": ["bad reason"],
+            }])
+            _, probs = plan_schema.validate_review_fixes_json(plan_dir, revise_text, "plan-review-v1.md")
+            self.assertTrue(any("not in VALID_VERDICT_TOKENS" in p for p in probs), probs)
+
+            # 4) q5_edit without citations or forbidden_strings
+            write_rf([{
+                "id": "F1",
+                "kind": "q5_edit",
+                "target": {"file": "nscad/src/demo.cpp"},
+                "required_action": "Fix code",
+            }])
+            _, probs = plan_schema.validate_review_fixes_json(plan_dir, revise_text, "plan-review-v1.md")
+            self.assertTrue(any("kind 'q5_edit' requires at least one" in p for p in probs), probs)
+
+            # 5) q4_test without required_test_names
+            write_rf([{
+                "id": "F1",
+                "kind": "q4_test",
+                "target": {"section": "Q4"},
+                "required_action": "Add test",
+            }])
+            _, probs = plan_schema.validate_review_fixes_json(plan_dir, revise_text, "plan-review-v1.md")
+            self.assertTrue(any("requires non-empty 'required_test_names'" in p for p in probs), probs)
+
+            # 6) plan_text and residue with no mechanical field, and invalid regex
+            write_rf([
+                {
+                    "id": "F1",
+                    "kind": "plan_text",
+                    "target": {"section": "Q2"},
+                    "required_action": "Clarify text",
+                },
+                {
+                    "id": "F2",
+                    "kind": "residue",
+                    "target": {"section": "Residue grep"},
+                    "required_action": "Track pattern",
+                    "residue_patterns": ["[unclosed"],
+                },
+                {
+                    "id": "F2",
+                    "kind": "residue",
+                    "target": {"section": "Residue grep"},
+                    "required_action": "Duplicate id",
+                    "residue_patterns": ["abc"],
+                },
+            ])
+            _, probs = plan_schema.validate_review_fixes_json(plan_dir, revise_text, "plan-review-v1.md")
+            joined = "\n".join(probs)
+            self.assertIn("kind 'plan_text' requires at least one", joined)
+            self.assertIn("invalid regex in residue_patterns", joined)
+            self.assertIn("duplicate fix id 'F2'", joined)
+
+            # Legacy review (without plan-v2-schema on reviewed plan) is untouched
+            legacy_dir = base / "legacy_plan"
+            write(legacy_dir / "plan-v1.md", "# Legacy plan\n\nNo schema header.\n")
+            lctx = evc.Ctx(repo, legacy_dir, base_commit="abc1234")
+            lrev = "VERDICT: REVISE\nPLAN-FILE: plan-v1.md\nPLAN-SHA256: " + "0" * 64 + "\n"
+            _, lprobs, _ = evc.check_review(lctx, lrev, "plan-review-v1.md")
+            self.assertEqual(lprobs, [])
+
+    def test_validate_fixes_applied_and_disputes(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            base = Path(td)
+            repo, plan_dir, prep = build_synthetic_fixture(base)
+
+            # Prepare Round 1 plan + REVISE review + review-fixes-v1.json (EditTrim.cpp:99-style)
+            v1_text = valid_v2_plan_text(version=1)
+            write(plan_dir / "plan-v1.md", v1_text)
+            sha1 = sha256_bytes(v1_text.encode("utf-8"))
+            rev1_text = "\n".join([
+                "VERDICT: REVISE",
+                "PLAN-FILE: plan-v1.md",
+                f"PLAN-SHA256: {sha1}",
+                "",
+                "- F1: invalid rationale at nscad/src/other.cpp:2. EV:SOURCE nscad/src/other.cpp:2",
+            ]) + "\n"
+            write(plan_dir / "plan-review-v1.md", rev1_text)
+            write(
+                plan_dir / "review-fixes-v1.json",
+                json.dumps({
+                    "schema": "plan-review-fixes-v1",
+                    "review_file": "plan-review-v1.md",
+                    "plan_file": "plan-v1.md",
+                    "fixes": [
+                        {
+                            "id": "F1",
+                            "kind": "verdict",
+                            "target": {"file": "nscad/src/other.cpp", "line": 2},
+                            "required_action": "Replace invalid rationale with envelope proof or include fix.",
+                            "accepted_verdicts": ["NOT_SAME_PATTERN", "INCLUDED"],
+                            "required_citations": ["nscad/src/demo.cpp:8"],
+                            "forbidden_strings": ["divisor is length_sq"],
+                            "residue_patterns": ["divisor is length_sq"],
+                        },
+                        {
+                            "id": "F2",
+                            "kind": "q5_edit",
+                            "target": {"file": "nscad/src/demo.cpp"},
+                            "required_action": "Ensure demo.cpp Q5 edit cites line 8.",
+                            "required_citations": ["nscad/src/demo.cpp:8"],
+                        },
+                        {
+                            "id": "F3",
+                            "kind": "q4_test",
+                            "target": {"section": "Q4"},
+                            "required_action": "Pin DemoNew in Q4 and Q5.",
+                            "required_test_names": ["DemoNew"],
+                        },
+                    ],
+                }, indent=2) + "\n",
+            )
+
+            # Frozen prep for Round 2
+            frozen = dict(prep)
+            frozen["schema"] = "plan-prep-frozen-v1"
+            write(plan_dir / "plan-prep-frozen.json", json.dumps(frozen, indent=2) + "\n")
+
+            v2_text = valid_v2_plan_text(version=2, include_residue=True).replace(
+                "STALE_TOKEN_XYZ", "divisor is length_sq"
+            )
+            write(plan_dir / "plan-v2.md", v2_text)
+            ctx = evc.Ctx(repo, plan_dir, base_commit="abc1234")
+
+            # 1) Fails when forbidden string still present and citation missing
+            write_verdicts_json(
+                plan_dir,
+                plan_file="plan-v2.md",
+                prep_file="plan-prep-frozen.json",
+                entries=[
+                    {"file": "nscad/src/other.cpp", "line": 2, "verdict": "NOT_SAME_PATTERN", "reason": "divisor is length_sq"},
+                    {"file": "nscad/src/other.cpp", "line": 3, "verdict": "DEFERRED", "reason": "future unit", "ref": "PROPOSED:ACT-DEMO-005"},
+                ],
+            )
+            _, probs = plan_schema.validate_fixes_applied(ctx, v2_text, "plan-v2.md")
+            self.assertTrue(any("forbidden string still present" in p for p in probs), probs)
+            self.assertTrue(any("stale residue match" in p for p in probs), probs)
+
+            # 2) Fails when residue pattern missing from ## Residue grep
+            write_verdicts_json(
+                plan_dir,
+                plan_file="plan-v2.md",
+                prep_file="plan-prep-frozen.json",
+                entries=[
+                    {"file": "nscad/src/other.cpp", "line": 2, "verdict": "NOT_SAME_PATTERN", "reason": "Envelope gated at nscad/src/demo.cpp:8."},
+                    {"file": "nscad/src/other.cpp", "line": 3, "verdict": "DEFERRED", "reason": "future unit", "ref": "PROPOSED:ACT-DEMO-005"},
+                ],
+            )
+            v2_no_res_pat = v2_text.replace("divisor is length_sq", "OTHER_TOKEN")
+            _, probs = plan_schema.validate_fixes_applied(ctx, v2_no_res_pat, "plan-v2.md")
+            self.assertTrue(any("missing from ## Residue grep" in p for p in probs), probs)
+
+            # 3) Fails when NOT_SAME_PATTERN chosen without required citation (when not in plan either)
+            v2_no_cit = v2_text.replace("nscad/src/demo.cpp:8", "nscad/src/demo.cpp:1")
+            write_verdicts_json(
+                plan_dir,
+                plan_file="plan-v2.md",
+                prep_file="plan-prep-frozen.json",
+                entries=[
+                    {"file": "nscad/src/other.cpp", "line": 2, "verdict": "NOT_SAME_PATTERN", "reason": "Updated rationale without exact ref."},
+                    {"file": "nscad/src/other.cpp", "line": 3, "verdict": "DEFERRED", "reason": "future unit", "ref": "PROPOSED:ACT-DEMO-005"},
+                ],
+            )
+            _, probs = plan_schema.validate_fixes_applied(ctx, v2_no_cit, "plan-v2.md")
+            self.assertTrue(any("missing required citation 'nscad/src/demo.cpp:8'" in p for p in probs), probs)
+
+            # 4) Fails when q4_test DemoNew is removed from Q4
+            v2_no_q4 = v2_text.replace("`TEST_CASE(DemoNew)`", "other note")
+            write_verdicts_json(
+                plan_dir,
+                plan_file="plan-v2.md",
+                prep_file="plan-prep-frozen.json",
+                entries=[
+                    {"file": "nscad/src/other.cpp", "line": 2, "verdict": "NOT_SAME_PATTERN", "reason": "Envelope gated at nscad/src/demo.cpp:8."},
+                    {"file": "nscad/src/other.cpp", "line": 3, "verdict": "DEFERRED", "reason": "future unit", "ref": "PROPOSED:ACT-DEMO-005"},
+                ],
+            )
+            _, probs = plan_schema.validate_fixes_applied(ctx, v2_no_q4, "plan-v2.md")
+            self.assertTrue(any("required test 'DemoNew' missing from Q4" in p for p in probs), probs)
+
+            # 5) PASSES when NOT_SAME_PATTERN + citation + clean residue
+            count, probs = plan_schema.validate_fixes_applied(ctx, v2_text, "plan-v2.md")
+            self.assertEqual(count, 3)
+            self.assertEqual(probs, [])
+
+            # 6) PASSES when alternate accepted verdict INCLUDED is chosen with a Q5 edit on other.cpp
+            v2_inc = v2_text.replace(
+                f"- {BT}nscad/CMakeLists.txt{BT}\n",
+                f"- {BT}nscad/CMakeLists.txt{BT}\n- {BT}nscad/src/other.cpp{BT}\n",
+                1,
+            ).replace(
+                "\n\n## Proposed Backlog Additions",
+                "\n\n#### OP: REPLACE\n"
+                f"- **FILE:** {BT}nscad/src/other.cpp{BT}\n"
+                f"- **LINES:** {BT}2-2{BT}\n"
+                "- **REPLACEMENT:**\n"
+                f"{FENCE}cpp\n"
+                "double a = len ? x / len : 0.0;\n"
+                f"{FENCE}\n\n## Proposed Backlog Additions",
+                1,
+            )
+            write_verdicts_json(
+                plan_dir,
+                plan_file="plan-v2.md",
+                prep_file="plan-prep-frozen.json",
+                entries=[
+                    {"file": "nscad/src/other.cpp", "line": 2, "verdict": "INCLUDED", "reason": "Fixed directly in Q5."},
+                    {"file": "nscad/src/other.cpp", "line": 3, "verdict": "DEFERRED", "reason": "future unit", "ref": "PROPOSED:ACT-DEMO-005"},
+                ],
+            )
+            _, probs = plan_schema.validate_fixes_applied(ctx, v2_inc, "plan-v2.md")
+            self.assertEqual(probs, [])
+
+            # 7) Disputes: EV:SOURCE-only rejected; valid EV:MEASURED waives F1
+            def write_v2_dispute(ev_tag: str) -> None:
+                write(
+                    plan_dir / "verdicts-v2.json",
+                    json.dumps({
+                        "schema": "plan-verdicts-v1",
+                        "plan_file": "plan-v2.md",
+                        "prep_file": "plan-prep-frozen.json",
+                        "entries": [
+                            {"file": "nscad/src/other.cpp", "line": 2, "verdict": "NOT_SAME_PATTERN", "reason": "divisor is length_sq"},
+                            {"file": "nscad/src/other.cpp", "line": 3, "verdict": "DEFERRED", "reason": "future unit", "ref": "PROPOSED:ACT-DEMO-005"},
+                        ],
+                        "disputes": [
+                            {"id": "F1", "evidence": ev_tag, "reason": "Measured counterexample."},
+                        ],
+                    }, indent=2) + "\n",
+                )
+
+            write_v2_dispute("EV:SOURCE nscad/src/other.cpp:2")
+            _, probs = plan_schema.validate_fixes_applied(ctx, v2_text, "plan-v2.md")
+            self.assertTrue(any("dispute requires at least one EV:MEASURED tag" in p for p in probs), probs)
+            self.assertTrue(any("forbidden string still present" in p for p in probs), probs)
+
+            write_v2_dispute("EV:MEASURED evidence/red_demo.result.txt:8")
+            _, probs = plan_schema.validate_fixes_applied(ctx, v2_text, "plan-v2.md")
+            self.assertEqual(probs, [])
+
+            # 8) End-to-end gate_post_p3 on 2-version folder (plan-v1 REVISE + review-fixes-v1 -> plan-v2 PASS)
+            write_verdicts_json(
+                plan_dir,
+                plan_file="plan-v2.md",
+                prep_file="plan-prep-frozen.json",
+                entries=[
+                    {"file": "nscad/src/other.cpp", "line": 2, "verdict": "NOT_SAME_PATTERN", "reason": "Envelope gated at nscad/src/demo.cpp:8."},
+                    {"file": "nscad/src/other.cpp", "line": 3, "verdict": "DEFERRED", "reason": "future unit", "ref": "PROPOSED:ACT-DEMO-005"},
+                ],
+            )
+            write_pass_review(plan_dir, "plan-v2.md", v2_text)
+            saved = (
+                gate_phase.ROOT_DIR,
+                gate_phase.NSCAD_DIR,
+                gate_phase.BACKLOG_MD,
+                gate_phase.head_nscad_commit,
+                gate_phase.check_rerun,
+            )
+            gate_phase.ROOT_DIR = repo
+            gate_phase.NSCAD_DIR = repo / "nscad"
+            gate_phase.BACKLOG_MD = repo / "actions" / "backlog.md"
+            gate_phase.head_nscad_commit = lambda: "abc1234"
+            gate_phase.check_rerun = lambda rep, ctx_, sets: None
+            try:
+                rep = gate_phase.Report("post-p3", "demo")
+                ns = argparse.Namespace(
+                    unit_id="demo",
+                    batch=1,
+                    plan_dir=str(plan_dir),
+                    plan_file=None,
+                )
+                gate_phase.gate_post_p3(rep, ns)
+            finally:
+                (
+                    gate_phase.ROOT_DIR,
+                    gate_phase.NSCAD_DIR,
+                    gate_phase.BACKLOG_MD,
+                    gate_phase.head_nscad_commit,
+                    gate_phase.check_rerun,
+                ) = saved
+            self.assertTrue(rep.passed, msg=repr([c for c in rep.checks if not c["ok"]]))
+            names = [c["name"] for c in rep.checks]
+            self.assertTrue(any("prior review-fixes applied" in n for n in names))
+            self.assertTrue(any("review-fixes-vN.json schema" in n for n in names))
 
 
 if __name__ == "__main__":
