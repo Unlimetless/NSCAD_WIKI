@@ -90,6 +90,8 @@ TEST_CASE_NAME_RE = re.compile(r"TEST_CASE\(\s*([A-Za-z_][A-Za-z0-9_]*)\s*\)")
 REWRITE_TEST_RE = re.compile(r"REWRITE-TEST:\s*" + BT + r"?([A-Za-z_][A-Za-z0-9_]*)")
 PLAN_V_RE = re.compile(r"^plan-v([0-9]+)\.md$")
 REVIEW_V_RE = re.compile(r"^plan-review-v([0-9]+)\.md$")
+ZREV_PROBE_RE = re.compile(r"^zrev-v([1-9][0-9]*)-.*-(?:O0|O2)\.txt$")
+ZREV_ORACLE_RE = re.compile(r"^zrev-v([1-9][0-9]*)-.*\.ref\.txt$")
 MAX_PLAN_VERSIONS = 3
 OUTPUT_RE = re.compile(r"^(.+?)(\.base|\.fixed)?-(O0|O2)\.txt$")
 
@@ -1273,14 +1275,60 @@ def check_review(ctx: Ctx, text: str, label: str) -> tuple[list[Tag], list[str],
         if not tags_in(tags, b):
             probs.append(f"{label}:{b.start}: review finding cites plan or source lines but has no evidence tag")
     first = next((ln.strip() for ln in text.splitlines() if ln.strip()), "")
-    if first.startswith("VERDICT: PASS") and not any(t.kind == "MEASURED" for t in tags):
-        probs.append(f"{label}: a PASS review needs at least one EV:MEASURED tag")
     reviewed_plan = ctx.report_dir / plan_schema.review_plan_name(label)
-    if reviewed_plan.is_file():
-        reviewed_text = lib.read_text(reviewed_plan)
-        if plan_schema.is_plan_v2_schema(reviewed_text):
-            _, rf_probs = plan_schema.validate_review_fixes_json(ctx.report_dir, text, label)
-            probs.extend(rf_probs)
+    is_v2_review = reviewed_plan.is_file() and plan_schema.is_plan_v2_schema(lib.read_text(reviewed_plan))
+    if not is_v2_review:
+        if first.startswith("VERDICT: PASS") and not any(t.kind == "MEASURED" for t in tags):
+            probs.append(f"{label}: a PASS review needs at least one EV:MEASURED tag")
+        return tags, probs, claims
+
+    rm = plan_schema.REVIEW_NUM_RE.match(Path(label).name)
+    ver = int(rm.group(1)) if rm else 1
+
+    # Collect planner probe driver sha256s in evidence/ (excluding zrev-* reviewer sets)
+    planner_shas: set[str] = set()
+    ev_dir = ctx.report_dir / "evidence"
+    src_dir = ev_dir / "src"
+    if src_dir.is_dir():
+        for cpp in src_dir.glob("*.cpp"):
+            if cpp.is_file() and not cpp.stem.startswith("zrev-"):
+                planner_shas.add(sha256_bytes(cpp.read_bytes()))
+    if ev_dir.is_dir():
+        for out_txt in ev_dir.glob("*-O[02].txt"):
+            if out_txt.is_file() and not out_txt.name.startswith("zrev-"):
+                planner_shas.update(header_inputs(ctx.lines_of(out_txt) or [], "driver").values())
+
+    has_reviewer_postfix = False
+    for t in tags:
+        if t.path is None:
+            continue
+        if t.kind == "MEASURED":
+            pm = ZREV_PROBE_RE.fullmatch(t.path.name)
+            if pm:
+                k = int(pm.group(1))
+                if 1 <= k <= ver:
+                    has_reviewer_postfix = True
+                if t.path.is_file() and planner_shas:
+                    for sha in header_inputs(ctx.lines_of(t.path) or [], "driver").values():
+                        if sha in planner_shas:
+                            probs.append(
+                                f"{label}:{t.line}: reviewer probe {t.path.name} driver sha256 "
+                                f"{sha[:12]} matches a planner probe driver; reviewer must run its own driver"
+                            )
+        elif t.kind == "REFERENCE":
+            om = ZREV_ORACLE_RE.fullmatch(t.path.name)
+            if om:
+                k = int(om.group(1))
+                if 1 <= k <= ver:
+                    has_reviewer_postfix = True
+
+    if first.startswith("VERDICT: PASS") and not has_reviewer_postfix:
+        probs.append(
+            f"{label}: a PASS review on a plan-v2-schema plan needs at least one reviewer "
+            f"EV:MEASURED or EV:REFERENCE tag citing zrev-v<k>- (1 <= k <= {ver}) post-fix output"
+        )
+    _, rf_probs = plan_schema.validate_review_fixes_json(ctx.report_dir, text, label)
+    probs.extend(rf_probs)
     return tags, probs, claims
 
 

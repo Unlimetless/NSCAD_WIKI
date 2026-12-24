@@ -30,6 +30,7 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -289,6 +290,66 @@ def evidence_brief(manager_id: str, evidence_dir: str, extra: str = "") -> str:
     parts.append(project_rules_text())
     parts.append(f"Report with hc send {manager_id} when done or stuck; no subagents.")
     return " ".join(parts)
+
+
+def fix_brief(manager_id: str, evidence_dir: str, extra: str = "") -> str:
+    parts = [
+        f"Pre-review fix turn only (not a new plan). Evidence folder: {evidence_dir}.",
+        "Read only the gate failure below, the current plan-vN.md, verdicts-vN.json, and named nscad/ lines.",
+        "Do not run hc --skill, and do not re-read AGENTS.md Section 9, lessons.md, verdict.md, verify.md, or backlog.",
+        "Do not delete scratch or run rm -rf.",
+    ]
+    if extra:
+        parts.append(extra)
+    parts.append(project_rules_text())
+    parts.append(f"Report with hc send {manager_id} when done or stuck; no subagents.")
+    return " ".join(parts)
+
+
+def rev_brief(manager_id: str, evidence_dir: str, extra: str = "") -> str:
+    parts = [
+        f"Revision turn only (do not restart Round 1 reads). Evidence folder: {evidence_dir}.",
+        "Do not run hc --skill, and do not re-read AGENTS.md Section 9, full lessons.md, verdict.md, verify.md, or full backlog.",
+        "Do not delete scratch or run rm -rf.",
+    ]
+    if extra:
+        parts.append(extra)
+    parts.append(project_rules_text())
+    parts.append(f"Report with hc send {manager_id} when done or stuck; no subagents.")
+    return " ".join(parts)
+
+
+def review_brief(manager_id: str, evidence_dir: str, extra: str = "") -> str:
+    parts = [
+        f"Independent plan review. Evidence folder: {evidence_dir}.",
+        "Judge the plan for engineering correctness and run the independent post-fix check (zrev-vN- oracle or targeted probe).",
+        "Do not rebuild red-test overlays, re-measure base-commit values, or re-run mechanical gates.",
+        "Do not delete scratch or run rm -rf.",
+    ]
+    if extra:
+        parts.append(extra)
+    parts.append(project_rules_text())
+    parts.append(f"Report with hc send {manager_id} when done or stuck; no subagents.")
+    return " ".join(parts)
+
+
+def clean_scratch_dir(scratch_root: Path, unit_id: str, batch: int, role: str) -> bool:
+    """Delete only <scratch_root>/<unit_id>-<batch>-<role> where role is 'pln' or 'rev'."""
+    if role not in ("pln", "rev"):
+        raise ValueError(f"invalid scratch role: {role!r}")
+    root_resolved = scratch_root.resolve()
+    target = scratch_root / f"{unit_id}-{batch}-{role}"
+    if target.is_symlink():
+        if target.parent.resolve() != root_resolved:
+            raise ValueError(f"refusing to delete scratch path outside {scratch_root}: {target}")
+        target.unlink()
+        return True
+    if not target.exists():
+        return False
+    if target.resolve().parent != root_resolved:
+        raise ValueError(f"refusing to delete scratch path outside {scratch_root}: {target}")
+    shutil.rmtree(target)
+    return True
 
 
 class StateStore:
@@ -604,6 +665,7 @@ class Orchestrator:
         self.scripts = self.root / "scripts"
         self.audit_dir = Path("/tmp/nscad-audit") / self.unit_id
         self.plan_dir = Path("/tmp/nscad-plan") / f"{self.unit_id}-{self.batch}"
+        self.scratch_root = Path("/tmp/nscad-scratch")
 
     def _py(self, script_name: str, *extra: str, timeout: int | None = None) -> tuple[int, str]:
         return run_cmd(
@@ -932,8 +994,8 @@ class Orchestrator:
                 )
         v2_mode = has_prep_script or prep_json.is_file()
 
-        pln_scratch = f"/tmp/nscad-scratch/{self.unit_id}-{self.batch}-pln"
-        rev_scratch = f"/tmp/nscad-scratch/{self.unit_id}-{self.batch}-rev"
+        pln_scratch = self.scratch_root / f"{self.unit_id}-{self.batch}-pln"
+        rev_scratch = self.scratch_root / f"{self.unit_id}-{self.batch}-rev"
 
         for ver in (1, 2, 3):
             plan_file = self.plan_dir / f"plan-v{ver}.md"
@@ -963,16 +1025,20 @@ class Orchestrator:
             if ver == 2:
                 pln_extra_parts.append(
                     f"Revision round 2: read {self.plan_dir / 'plan-v1.md'}, "
+                    f"{self.plan_dir / 'verdicts-v1.json'}, "
                     f"{self.plan_dir / 'plan-review-v1.md'}, and {self.plan_dir / 'review-fixes-v1.json'}. "
-                    f"Apply every fix (or record EV:MEASURED dispute in {verdicts_file}) and judge newly frozen hits."
+                    f"Copy unchanged verdict rows, apply every fix (or record EV:MEASURED dispute in {verdicts_file}), "
+                    f"and judge newly frozen hits."
                 )
                 inc_extra_parts.append(
                     f"Revision round 2: read {self.plan_dir / 'plan-v1.md'}, "
-                    f"{self.plan_dir / 'plan-review-v1.md'}, and {self.plan_dir / 'review-fixes-v1.json'}."
+                    f"{self.plan_dir / 'plan-review-v1.md'}, {self.plan_dir / 'review-fixes-v1.json'}, "
+                    f"and diff -u {self.plan_dir / 'plan-v1.md'} {plan_file}."
                 )
             elif ver == 3:
                 pln_extra_parts.append(
                     f"Bounded close-out round 3: read {self.plan_dir / 'plan-v2.md'}, "
+                    f"{self.plan_dir / 'verdicts-v2.json'}, "
                     f"{self.plan_dir / 'plan-review-v2.md'}, and {self.plan_dir / 'review-fixes-v2.json'}. "
                     f"Write {plan_file} and {verdicts_file} closing ONLY open items from review-fixes-v2.json "
                     f"without modifying plan-v2.md or opening new scope."
@@ -990,17 +1056,17 @@ class Orchestrator:
                     f"Plan Format: plan-v2-schema (short plan, CURRENT optional in REPLACE, "
                     f"single Q3, no '## Verdict hits' table). Companion verdicts: {verdicts_file}. "
                     f"Prep: {active_md} and {active_json}. Dry-run dir: {self.plan_dir / 'dryrun'}. "
-                    f"Keep plan folder strictly whitelisted; put temporary files ONLY under {pln_scratch} "
-                    f"and remove them when done."
+                    f"Keep plan folder strictly whitelisted; put temporary files ONLY under {pln_scratch}. "
+                    f"Do not delete {pln_scratch} and do not run rm -rf (run_unit.py cleans it)."
                 )
                 inc_extra_parts.append(
                     f"Review {plan_file} and {verdicts_file}. "
+                    f"Dry-run summary: {self.plan_dir / 'dryrun' / f'plan-v{ver}.dryrun.txt'}. "
                     f"If VERDICT: REVISE, also write {fixes_file} (schema: plan-review-fixes-v1). "
-                    f"Do not repeat mechanical gate checks (evidence_check, PLAN-SHA256, dry-run summary, "
-                    f"Files Permitted, residue grep, prep coverage counts). "
-                    f"Prep: {active_md} and {active_json}. "
-                    f"Keep plan folder strictly whitelisted; put temporary files ONLY under {rev_scratch} "
-                    f"and remove them when done."
+                    f"Run independent post-fix check (zrev-v{ver}- oracle or targeted probe; "
+                    f"distinct driver sha256; reuse zrev-v<k>- for unchanged values). "
+                    f"Keep plan folder strictly whitelisted; put temporary files ONLY under {rev_scratch}. "
+                    f"Do not delete {rev_scratch} and do not run rm -rf (run_unit.py cleans it)."
                 )
                 if ver == 1:
                     inc_extra_parts.append(
@@ -1015,18 +1081,20 @@ class Orchestrator:
             pln_extra = " ".join(pln_extra_parts)
             inc_extra = " ".join(inc_extra_parts)
 
+            pln_template = "nscad-planlayici" if ver == 1 else "nscad-planlayici-rev"
+            pln_brief_fn = evidence_brief if ver == 1 else rev_brief
             pln_task = (
                 f"Unit: {self.unit_id}. Batch: {self.batch}. Plan version: {ver}. "
                 f"Base commit: {base_sha}. ACT ids: {', '.join(ids)}. "
                 f"Later batches: {start_out.strip()}. {next_act_line}. "
                 f"Output: {plan_file}. "
-                + evidence_brief(self.manager_id, ev_dir, extra=pln_extra)
+                + pln_brief_fn(self.manager_id, ev_dir, extra=pln_extra)
             )
             inc_task = (
                 f"Unit: {self.unit_id}. Batch: {self.batch}. Plan version: {ver}. "
                 f"Base commit: {base_sha}. ACT ids: {', '.join(ids)}. "
                 f"Review {plan_file} and write {review_file}. "
-                + evidence_brief(self.manager_id, ev_dir, extra=inc_extra)
+                + review_brief(self.manager_id, ev_dir, extra=inc_extra)
             )
             reuse_round = False
             if not self.dry_run and plan_file.is_file() and review_file.is_file():
@@ -1070,11 +1138,12 @@ class Orchestrator:
                 if not reuse_plan:
                     self._run_worker_with_fallback(
                         f"pln-{self.unit_id}-b{self.batch}{suffix}",
-                        "nscad-planlayici",
+                        pln_template,
                         pln_task,
                         expected_output=plan_file,
                     )
                     if not self.dry_run:
+                        clean_scratch_dir(self.scratch_root, self.unit_id, self.batch, "pln")
                         plan_text_now = (
                             plan_file.read_text(encoding="utf-8", errors="replace")
                             if plan_file.is_file()
@@ -1093,25 +1162,35 @@ class Orchestrator:
                                         f"{MAX_P3_DRYRUN_ATTEMPTS} time(s) (1 initial + 2 fixes); "
                                         f"leaving {self.plan_dir} intact for inspection.\n{fail_msg}"
                                     )
+                                fix_extra = (
+                                    f"Edit {plan_file} and {verdicts_file} in place (do not increment N). "
+                                    f"Read plan-prep*.json only if the failure names a missing prep hit, "
+                                    f"caller file, function name, or existing test file. "
+                                    f"Put temporary files ONLY under {pln_scratch}."
+                                )
                                 fix_task = (
                                     f"Unit: {self.unit_id}. Batch: {self.batch}. Plan version: {ver}. "
+                                    f"Base commit: {base_sha}. "
                                     f"Pre-review fix attempt {attempt}/{MAX_P3_DRYRUN_ATTEMPTS - 1}. "
-                                    f"Edit {plan_file} in place to resolve every failure below, then re-verify.\n"
+                                    f"Resolve every failure below in place, then re-verify with evidence_check.py --kind plan.\n"
                                     f"{fail_msg}\n"
-                                    + evidence_brief(self.manager_id, ev_dir, extra=pln_extra)
+                                    + fix_brief(self.manager_id, ev_dir, extra=fix_extra)
                                 )
                                 self._run_worker_with_fallback(
                                     f"pln-{self.unit_id}-b{self.batch}{suffix}-f{attempt}",
-                                    "nscad-planlayici",
+                                    "nscad-planlayici-fix",
                                     fix_task,
                                     expected_output=plan_file,
                                 )
+                                clean_scratch_dir(self.scratch_root, self.unit_id, self.batch, "pln")
                 self._run_worker_with_fallback(
                     f"inc-{self.unit_id}-b{self.batch}{suffix}",
                     "nscad-plan-inceleyici",
                     inc_task,
                     expected_output=review_file,
                 )
+                if not self.dry_run:
+                    clean_scratch_dir(self.scratch_root, self.unit_id, self.batch, "rev")
             if self.dry_run:
                 return
             first, _, _ = evc.review_header(review_file)
@@ -1133,7 +1212,7 @@ class Orchestrator:
                             f"Reviewer completion turn 1/1: fix {fixes_file} "
                             f"(schema: plan-review-fixes-v1) for {review_file} without changing the verdict "
                             f"or opening new scope.\nErrors:\n{rf_msg}\n"
-                            + evidence_brief(self.manager_id, ev_dir, extra=inc_extra)
+                            + review_brief(self.manager_id, ev_dir, extra=inc_extra)
                         )
                         self._run_worker_with_fallback(
                             f"inc-{self.unit_id}-b{self.batch}{suffix}-rf1",
@@ -1141,6 +1220,7 @@ class Orchestrator:
                             rf_task,
                             expected_output=fixes_file if first.startswith("VERDICT: REVISE") else review_file,
                         )
+                        clean_scratch_dir(self.scratch_root, self.unit_id, self.batch, "rev")
                         rev_text_cur = review_file.read_text(encoding="utf-8", errors="replace")
                         _, rf_probs = plan_schema.validate_review_fixes_json(
                             self.plan_dir, rev_text_cur, review_file.name

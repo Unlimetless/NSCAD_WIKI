@@ -378,6 +378,23 @@ class LintWikiArtifactsTest(unittest.TestCase):
                     }, indent=2) + "\n",
                 )
             else:
+                zdrv_text = "int main() { return 2; }\n"
+                zdrv_sha = sha256_bytes(zdrv_text.encode("utf-8"))
+                write(ev / "src" / "zrev-v3-post.cpp", zdrv_text)
+                for lv in ("O0", "O2"):
+                    write(
+                        ev / f"zrev-v3-post-{lv}.txt",
+                        "\n".join([
+                            "tool: scripts/run_probe.py",
+                            "commit: abc1234",
+                            f"input: driver src/zrev-v3-post.cpp sha256={zdrv_sha}",
+                            "run: zrev-v3-post",
+                            "status: EXIT 0",
+                            "POST=2",
+                        ]) + "\n",
+                    )
+                write(ev / "zrev-v3-post.compare.txt", "compare: zrev-v3-post-O0.txt vs zrev-v3-post-O2.txt\nresult: IDENTICAL\n")
+                write(ev / "zrev-v3-post.commands.txt", "run_probe.py\n")
                 write(
                     tmp_plan / f"plan-review-v{ver}.md",
                     "\n".join([
@@ -385,7 +402,7 @@ class LintWikiArtifactsTest(unittest.TestCase):
                         f"PLAN-FILE: plan-v{ver}.md",
                         f"PLAN-SHA256: {psha}",
                         "",
-                        "- Verified red row. EV:MEASURED evidence/red_demo.result.txt:7",
+                        "- Verified post-fix probe. EV:MEASURED evidence/zrev-v3-post-O0.txt:6",
                     ]) + "\n",
                 )
         return tmp_plan

@@ -990,8 +990,25 @@ sys.exit(0)
             launch_tab=False, state_dir=str(self.state_dir), dry_run=False,
             approve_gate1=False, decisions_file=None, ctest=None, kernel_tests=None,
         )
+        scratch_root = self.tmp / "scratch"
+        pln_scratch = scratch_root / "demo-1-pln"
+        rev_scratch = scratch_root / "demo-1-rev"
+        v2_hc.write_text(
+            v2_hc.read_text(encoding="utf-8").replace(
+                "if args and args[0] == \"run\":\n    joined = \" \".join(args)\n",
+                "if args and args[0] == \"run\":\n    joined = \" \".join(args)\n"
+                f"    if 'pln-' in joined:\n"
+                f"        Path({str(pln_scratch)!r}).mkdir(parents=True, exist_ok=True)\n"
+                f"        (Path({str(pln_scratch)!r}) / 'tmp.cpp').write_text('int main(){{}}\\n', encoding='utf-8')\n"
+                f"    if 'inc-' in joined:\n"
+                f"        Path({str(rev_scratch)!r}).mkdir(parents=True, exist_ok=True)\n"
+                f"        (Path({str(rev_scratch)!r}) / 'tmp.cpp').write_text('int main(){{}}\\n', encoding='utf-8')\n",
+            ),
+            encoding="utf-8",
+        )
         orch = run_unit.Orchestrator(args)
         orch.plan_dir = plan_dir
+        orch.scratch_root = scratch_root
         orch.step_p3_plan()
         self.assertTrue((plan_dir / "plan-prep.json").is_file())
         self.assertTrue((plan_dir / "plan-prep-frozen.json").is_file())
@@ -999,10 +1016,20 @@ sys.exit(0)
         # planner v1 -> fix attempt 1 -> reviewer v1 (REVISE) -> freeze -> planner v2 -> reviewer v2 (PASS)
         self.assertEqual(len(runs), 5, runs)
         self.assertIn("pln-demo-b1 ", runs[0])
+        self.assertIn("nscad-planlayici ", runs[0])
         self.assertIn("pln-demo-b1-f1", runs[1])
+        self.assertIn("nscad-planlayici-fix", runs[1])
+        self.assertNotIn("Read AGENTS.md Section 9 in full", runs[1])
+        self.assertNotIn("Read lessons.md in full", runs[1])
+        self.assertIn("hc send", runs[1])
         self.assertIn("inc-demo-b1 ", runs[2])
         self.assertIn("pln-demo-b1-r2", runs[3])
+        self.assertIn("nscad-planlayici-rev", runs[3])
+        self.assertNotIn("Read AGENTS.md Section 9 in full", runs[3])
+        self.assertNotIn("Read lessons.md in full", runs[3])
         self.assertIn("inc-demo-b1-r2", runs[4])
+        self.assertFalse(pln_scratch.exists())
+        self.assertFalse(rev_scratch.exists())
         self.assertEqual(orch.state.batch_dict(1)["approved_plan"], "plan-v2.md")
         self.assertEqual(orch.state.batch_dict(1)["dryrun_attempts"], {"v1": 2, "v2": 1})
 
@@ -1235,6 +1262,17 @@ sys.exit(0)
 """,
         )
 
+        scratch_root = self.tmp / "scratch-v3"
+        rev_scratch = scratch_root / "demo-1-rev"
+        hc_v3.write_text(
+            hc_v3.read_text(encoding="utf-8").replace(
+                "    elif \"inc-demo-b1-rf1\" in joined:\n",
+                "    elif \"inc-demo-b1-rf1\" in joined:\n"
+                f"        Path({str(rev_scratch)!r}).mkdir(parents=True, exist_ok=True)\n"
+                f"        (Path({str(rev_scratch)!r}) / 'rf.tmp').write_text('x\\n', encoding='utf-8')\n",
+            ),
+            encoding="utf-8",
+        )
         args = argparse.Namespace(
             unit="demo", batch=1, root=str(self.repo), hc_bin=str(hc_v3),
             herdr_app_bin="/nonexistent/herdr-app", space=None, hidden=True,
@@ -1243,13 +1281,76 @@ sys.exit(0)
         )
         orch = run_unit.Orchestrator(args)
         orch.plan_dir = plan_dir
+        orch.scratch_root = scratch_root
         orch.step_p3_plan()
         self.assertEqual(orch.state.batch_dict(1)["approved_plan"], "plan-v3.md")
         runs = [" ".join(c) for c in self.hc_calls() if c and c[0] == "run"]
         self.assertEqual(len(runs), 7, runs)
         self.assertIn("inc-demo-b1-rf1", runs[2])
+        self.assertIn("pln-demo-b1-r2", runs[3])
+        self.assertIn("nscad-planlayici-rev", runs[3])
         self.assertIn("pln-demo-b1-r3", runs[5])
+        self.assertIn("nscad-planlayici-rev", runs[5])
         self.assertIn("inc-demo-b1-r3", runs[6])
+        self.assertFalse(rev_scratch.exists())
+
+    def test_p3_blocked_worker_preserves_scratch_and_stops(self):
+        write_executable(
+            self.repo / "scripts" / "plan_batches.py",
+            "#!/usr/bin/env python3\nimport sys\n"
+            "if '--next' in sys.argv:\n    print('Next batch: ACT-DEMO-001')\n    print('Remaining APPROVED: 1')\n"
+            "else:\n    print('Batch 1: ACT-DEMO-001')\n",
+        )
+        write_executable(
+            self.repo / "scripts" / "unit_backlog.py",
+            "#!/usr/bin/env python3\nprint('Next free ACT id for card mod-demo: ACT-DEMO-002')\n",
+        )
+        write_executable(
+            self.repo / "scripts" / "plan_prep.py",
+            "#!/usr/bin/env python3\nimport json, sys\nfrom pathlib import Path\n"
+            "out = Path(sys.argv[sys.argv.index('--out-dir') + 1])\n"
+            "out.mkdir(parents=True, exist_ok=True)\n"
+            "(out / 'plan-prep.json').write_text(json.dumps({'schema': 'plan-prep-v1'}), encoding='utf-8')\n"
+            "(out / 'plan-prep.md').write_text('# prep\\n', encoding='utf-8')\n",
+        )
+        scratch_root = self.tmp / "scratch-blk"
+        pln_scratch = scratch_root / "demo-1-pln"
+        pln_scratch.mkdir(parents=True, exist_ok=True)
+        marker = pln_scratch / "keep.txt"
+        marker.write_text("inspect me\n", encoding="utf-8")
+        plan_dir = self.tmp / "plan-demo-blk"
+        plan_dir.mkdir()
+        hc_blk = self.tmp / "blk_hc"
+        write_executable(
+            hc_blk,
+            """#!/usr/bin/env python3
+import json, sys
+args = sys.argv[1:]
+if args and args[0] == "run":
+    print("ok")
+elif args and args[0] == "get":
+    print(json.dumps({"state": "live", "status": {"app": "grok", "state": "blocked"}, "first_message": {"sent": True}}))
+elif args and args[0] == "wait":
+    print("done")
+elif args and args[0] == "read":
+    print("Approval required")
+elif args and args[0] in ("kill", "rm"):
+    print("ok")
+sys.exit(0)
+""",
+        )
+        args = argparse.Namespace(
+            unit="demo", batch=1, root=str(self.repo), hc_bin=str(hc_blk),
+            herdr_app_bin="/nonexistent/herdr-app", space=None, hidden=True,
+            launch_tab=False, state_dir=str(self.state_dir), dry_run=False,
+            approve_gate1=False, decisions_file=None, ctest=None, kernel_tests=None,
+        )
+        orch = run_unit.Orchestrator(args)
+        orch.plan_dir = plan_dir
+        orch.scratch_root = scratch_root
+        with self.assertRaises(run_unit.PipelineStop):
+            orch.step_p3_plan()
+        self.assertTrue(marker.is_file())
 
     def test_p3_plan_missing_review_fixes_stops_after_completion_turn(self):
         write_executable(

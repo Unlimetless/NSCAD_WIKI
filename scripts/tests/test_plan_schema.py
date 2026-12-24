@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -404,8 +405,44 @@ def valid_v2_plan_text(version: int = 1, include_residue: bool = False, omit_cur
     return "\n".join(lines) + "\n"
 
 
+def write_zrev_probe(ev_dir: Path, stem: str, driver_body: str = "int main() { return 42; }\n") -> None:
+    drv_sha = sha256_bytes(driver_body.encode("utf-8"))
+    write(ev_dir / "src" / f"{stem}.cpp", driver_body)
+    for lv in ("O0", "O2"):
+        write(
+            ev_dir / f"{stem}-{lv}.txt",
+            "\n".join([
+                "tool: scripts/run_probe.py",
+                "commit: abc1234",
+                f"input: driver src/{stem}.cpp sha256={drv_sha}",
+                f"run: {stem}",
+                "status: EXIT 0",
+                "POST=42",
+            ]) + "\n",
+        )
+    write(ev_dir / f"{stem}.compare.txt", f"compare: {stem}-O0.txt vs {stem}-O2.txt\nresult: IDENTICAL\n")
+    write(ev_dir / f"{stem}.commands.txt", "run_probe.py\n")
+
+
+def write_zrev_oracle(ev_dir: Path, stem: str) -> None:
+    spec = '{"cases": []}\n'
+    write(ev_dir / "src" / f"{stem}.ref.json", spec)
+    write(
+        ev_dir / f"{stem}.ref.txt",
+        "\n".join([
+            "tool: scripts/ref_oracle.py",
+            f"input: spec src/{stem}.ref.json sha256={sha256_bytes(spec.encode('utf-8'))}",
+            "case 0: OK",
+        ]) + "\n",
+    )
+
+
 def write_pass_review(plan_dir: Path, plan_name: str, plan_text: str) -> None:
     sha = sha256_bytes(plan_text.encode("utf-8"))
+    m = re.match(r"^plan-v([0-9]+)\.md$", plan_name)
+    ver = int(m.group(1)) if m else 1
+    stem = f"zrev-v{ver}-post"
+    write_zrev_probe(plan_dir / "evidence", stem, f"int main() {{ return {10 + ver}; }}\n")
     write(
         plan_dir / plan_name.replace("plan-", "plan-review-"),
         "\n".join([
@@ -413,7 +450,7 @@ def write_pass_review(plan_dir: Path, plan_name: str, plan_text: str) -> None:
             f"PLAN-FILE: {plan_name}",
             f"PLAN-SHA256: {sha}",
             "",
-            "- Verified `DemoOld` red row. EV:MEASURED evidence/red_demo.result.txt:8",
+            f"- Verified post-fix output. EV:MEASURED evidence/{stem}-O0.txt:6",
         ]) + "\n",
     )
 
@@ -1211,6 +1248,105 @@ class PlanSchemaTests(unittest.TestCase):
             lrev = "VERDICT: REVISE\nPLAN-FILE: plan-v1.md\nPLAN-SHA256: " + "0" * 64 + "\n"
             _, lprobs, _ = evc.check_review(lctx, lrev, "plan-review-v1.md")
             self.assertEqual(lprobs, [])
+
+    def test_check_review_v2_postfix_and_legacy_compat(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            base = Path(td)
+            repo, plan_dir, _ = build_synthetic_fixture(base)
+            ev = plan_dir / "evidence"
+            planner_drv = "int main() { return 7; }\n"
+            write_zrev_probe(ev, "planner_post", planner_drv)
+            write_zrev_probe(ev, "zrev-v1-post", "int main() { return 99; }\n")
+            write_zrev_probe(ev, "zrev-v1-dup", planner_drv)
+            write_zrev_probe(ev, "zrev-v3-future", "int main() { return 55; }\n")
+            write_zrev_oracle(ev, "zrev-v1-oracle")
+
+            v1_text = valid_v2_plan_text(version=1)
+            v2_text = valid_v2_plan_text(version=2, include_residue=True)
+            write(plan_dir / "plan-v1.md", v1_text)
+            write(plan_dir / "plan-v2.md", v2_text)
+            sha1 = sha256_bytes(v1_text.encode("utf-8"))
+            sha2 = sha256_bytes(v2_text.encode("utf-8"))
+            ctx = evc.Ctx(repo, plan_dir, base_commit="abc1234")
+
+            # 1) plan-v2-schema PASS citing only planner EV:MEASURED fails
+            only_planner = "\n".join([
+                "VERDICT: PASS",
+                "PLAN-FILE: plan-v1.md",
+                f"PLAN-SHA256: {sha1}",
+                "",
+                "- Planner output only. EV:MEASURED evidence/planner_post-O0.txt:6",
+            ]) + "\n"
+            _, probs, _ = evc.check_review(ctx, only_planner, "plan-review-v1.md")
+            self.assertTrue(any("zrev-v<k>-" in p for p in probs), probs)
+
+            # 2) plan-v2-schema PASS citing reviewer zrev-v1- EV:MEASURED or EV:REFERENCE passes
+            rev_meas = "\n".join([
+                "VERDICT: PASS",
+                "PLAN-FILE: plan-v1.md",
+                f"PLAN-SHA256: {sha1}",
+                "",
+                "- Post-fix probe. EV:MEASURED evidence/zrev-v1-post-O0.txt:6",
+            ]) + "\n"
+            _, probs, _ = evc.check_review(ctx, rev_meas, "plan-review-v1.md")
+            self.assertEqual(probs, [])
+
+            rev_ref = "\n".join([
+                "VERDICT: PASS",
+                "PLAN-FILE: plan-v1.md",
+                f"PLAN-SHA256: {sha1}",
+                "",
+                "- Post-fix oracle. EV:REFERENCE evidence/zrev-v1-oracle.ref.txt:3",
+            ]) + "\n"
+            _, probs, _ = evc.check_review(ctx, rev_ref, "plan-review-v1.md")
+            self.assertEqual(probs, [])
+
+            # 3) plan-v2.md PASS citing reused zrev-v1- passes; zrev-v3- fails (k > N)
+            v2_reuse = "\n".join([
+                "VERDICT: PASS",
+                "PLAN-FILE: plan-v2.md",
+                f"PLAN-SHA256: {sha2}",
+                "",
+                "- Reused v1 post-fix probe. EV:MEASURED evidence/zrev-v1-post-O0.txt:6",
+            ]) + "\n"
+            _, probs, _ = evc.check_review(ctx, v2_reuse, "plan-review-v2.md")
+            self.assertEqual(probs, [])
+
+            v2_future = "\n".join([
+                "VERDICT: PASS",
+                "PLAN-FILE: plan-v2.md",
+                f"PLAN-SHA256: {sha2}",
+                "",
+                "- Future tag. EV:MEASURED evidence/zrev-v3-future-O0.txt:6",
+            ]) + "\n"
+            _, probs, _ = evc.check_review(ctx, v2_future, "plan-review-v2.md")
+            self.assertTrue(any("1 <= k <= 2" in p for p in probs), probs)
+
+            # 4) Reviewer zrev-v1- probe with same driver sha256 as planner fails
+            dup_drv = "\n".join([
+                "VERDICT: PASS",
+                "PLAN-FILE: plan-v1.md",
+                f"PLAN-SHA256: {sha1}",
+                "",
+                "- Copied driver. EV:MEASURED evidence/zrev-v1-dup-O0.txt:6",
+            ]) + "\n"
+            _, probs, _ = evc.check_review(ctx, dup_drv, "plan-review-v1.md")
+            self.assertTrue(any("matches a planner probe driver" in p for p in probs), probs)
+
+            # 5) Pre-v2 plan (no plan-v2-schema header) keeps legacy rule (any EV:MEASURED passes)
+            leg_dir = base / "pre_v2"
+            write(leg_dir / "plan-v1.md", "# Legacy plan\n")
+            write_zrev_probe(leg_dir / "evidence", "planner_post", planner_drv)
+            leg_ctx = evc.Ctx(repo, leg_dir, base_commit="abc1234")
+            leg_pass = "\n".join([
+                "VERDICT: PASS",
+                "PLAN-FILE: plan-v1.md",
+                "PLAN-SHA256: " + "0" * 64,
+                "",
+                "- Legacy check. EV:MEASURED evidence/planner_post-O0.txt:6",
+            ]) + "\n"
+            _, probs, _ = evc.check_review(leg_ctx, leg_pass, "plan-review-v1.md")
+            self.assertEqual(probs, [])
 
     def test_validate_fixes_applied_and_disputes(self) -> None:
         with tempfile.TemporaryDirectory() as td:
