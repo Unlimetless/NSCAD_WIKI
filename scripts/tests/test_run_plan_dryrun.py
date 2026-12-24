@@ -548,6 +548,10 @@ class RunPlanDryrunTests(unittest.TestCase):
             self.assertEqual(r_ct.returncode, 1, msg=r_ct.stdout + r_ct.stderr)
             d_ct = json.loads((out2 / "withct.dryrun.json").read_text(encoding="utf-8"))
             self.assertEqual(d_ct["verdict"], "CTEST_FAILED")
+            self.assertTrue(d_ct["level_results"][0]["failure_excerpt"])
+            ct_summary = (out2 / "withct.dryrun.txt").read_text(encoding="utf-8")
+            self.assertIn("Failure excerpt (-O0):", ct_summary)
+            self.assertIn("extra_check", ct_summary)
 
     def test_end_to_end_failure_classifications(self) -> None:
         with tempfile.TemporaryDirectory() as td:
@@ -566,6 +570,11 @@ class RunPlanDryrunTests(unittest.TestCase):
             self.assertEqual(r.returncode, 1, msg=r.stdout + r.stderr)
             d = json.loads((out_dir / "case-red.dryrun.json").read_text(encoding="utf-8"))
             self.assertEqual(d["level_results"][0]["q4_states"]["AddedTest"], "RED")
+            self.assertTrue(d["level_results"][0]["failure_excerpt"])
+            red_summary = (out_dir / "case-red.dryrun.txt").read_text(encoding="utf-8")
+            self.assertIn("Failed tests (-O0): AddedTest", red_summary)
+            self.assertIn("Failure excerpt (-O0):", red_summary)
+            self.assertIn("[  FAILED  ] AddedTest", red_summary)
 
             # 2. Missing Q4 test in binary (ABSENT)
             p_abs = base / "absent.md"
@@ -586,6 +595,11 @@ class RunPlanDryrunTests(unittest.TestCase):
                 "--commit", commit, "--levels=-O0", "--no-ctest", "--name", "case-build",
             )
             self.assertEqual(r.returncode, 4, msg=r.stdout + r.stderr)
+            d_err = json.loads((out_dir / "case-build.dryrun.json").read_text(encoding="utf-8"))
+            self.assertTrue(d_err["level_results"][0]["failure_excerpt"])
+            err_summary = (out_dir / "case-build.dryrun.txt").read_text(encoding="utf-8")
+            self.assertIn("Failure excerpt (-O0):", err_summary)
+            self.assertIn("error:", err_summary.lower())
 
             # 4. Compiler warning (-Wall unused variable) -> EXIT_FAIL (1) with warnings_count > 0
             p_warn = base / "warn.md"
@@ -598,6 +612,9 @@ class RunPlanDryrunTests(unittest.TestCase):
             d = json.loads((out_dir / "case-warn.dryrun.json").read_text(encoding="utf-8"))
             self.assertGreater(d["level_results"][0]["warnings_count"], 0)
             self.assertEqual(d["verdict"], "WARNINGS")
+            self.assertTrue(d["level_results"][0]["failure_excerpt"])
+            warn_summary = (out_dir / "case-warn.dryrun.txt").read_text(encoding="utf-8")
+            self.assertIn("Failure excerpt (-O0):", warn_summary)
 
             # 5. Plan without plan-v2-schema marker -> EXIT_USAGE (2)
             p_leg = base / "legacy.md"

@@ -345,6 +345,87 @@ def _failed_test_names(stdout: str) -> list[str]:
     return out
 
 
+def _extract_failure_excerpt(
+    status: str,
+    out: str,
+    err: str,
+    max_lines: int = 40,
+) -> list[str]:
+    """Extract compact diagnostic lines from a failed configure/build/test step."""
+    out_lines = [ln.rstrip() for ln in evl.ascii_text(out).splitlines()]
+    err_lines = [ln.rstrip() for ln in evl.ascii_text(err).splitlines()]
+    excerpt: list[str] = []
+
+    def push(ln: str) -> None:
+        if len(excerpt) < max_lines:
+            excerpt.append(ln)
+
+    if status in ("KERNEL_TESTS_FAILED", "Q4_NOT_GREEN"):
+        seen_idx: set[int] = set()
+        for idx, ln in enumerate(out_lines):
+            if run_red_test.FAILED_RE.match(ln):
+                start = max(0, idx - 4)
+                # Trim back to after previous OK line if any
+                for j in range(idx - 1, start - 1, -1):
+                    if out_lines[j].startswith("[       OK ]"):
+                        start = j + 1
+                        break
+                for j in range(start, idx + 1):
+                    if j not in seen_idx and out_lines[j].strip():
+                        seen_idx.add(j)
+                        push(out_lines[j])
+        if err_lines:
+            non_empty_err = [ln for ln in err_lines if ln.strip()]
+            for ln in non_empty_err[:10]:
+                push("stderr: " + ln)
+        if not excerpt:
+            tail = [ln for ln in (out_lines + err_lines) if ln.strip()][-15:]
+            for ln in tail:
+                push(ln)
+        return excerpt
+
+    if status == "BUILD_ERROR":
+        combined = out_lines + err_lines
+        picked: set[int] = set()
+        for idx, ln in enumerate(combined):
+            if "error:" in ln.lower() or "fatal error:" in ln.lower() or "undefined symbol" in ln.lower():
+                for j in range(idx, min(len(combined), idx + 3)):
+                    if j not in picked and combined[j].strip():
+                        picked.add(j)
+                        push(combined[j])
+        if not excerpt:
+            tail = [ln for ln in combined if ln.strip()][-20:]
+            for ln in tail:
+                push(ln)
+        return excerpt
+
+    if status == "CTEST_FAILED":
+        combined = out_lines + err_lines
+        for ln in combined:
+            s = ln.strip()
+            if not s:
+                continue
+            if (
+                "***Failed" in s
+                or "The following tests FAILED:" in s
+                or "tests failed out of" in s
+                or re.match(r"^\d+\s*-\s*\S+\s+\(Failed\)", s)
+                or "FAILED" in s
+                or "ASSERT" in s
+            ):
+                push(ln)
+        if not excerpt:
+            for ln in [x for x in combined if x.strip()][-20:]:
+                push(ln)
+        return excerpt
+
+    # CONFIGURE_ERROR or fallback
+    combined = [ln for ln in (out_lines + err_lines) if ln.strip()]
+    for ln in combined[-20:]:
+        push(ln)
+    return excerpt
+
+
 def run_level_dryrun(
     work_nscad: Path,
     build_dir: Path,
@@ -394,6 +475,7 @@ def run_level_dryrun(
         "q4_states": {},
         "ctest_rc": None,
         "ctest_timed_out": False,
+        "failure_excerpt": [],
         "status": "OK",
         "ok": False,
     }
@@ -407,6 +489,7 @@ def run_level_dryrun(
     sections.append(evl.run_block("configure", rc, timed_out, evl.ascii_text(out), evl.ascii_text(err)))
     if timed_out or rc != 0:
         info["status"] = "CONFIGURE_ERROR"
+        info["failure_excerpt"] = _extract_failure_excerpt("CONFIGURE_ERROR", out, err)
         return info, "\n".join(sections) + "\n"
 
     commands.append(shlex.join(build_cmd))
@@ -415,6 +498,7 @@ def run_level_dryrun(
     sections.append(evl.run_block("build", rc, timed_out, evl.ascii_text(out), evl.ascii_text(err)))
     if timed_out or rc != 0:
         info["status"] = "BUILD_ERROR"
+        info["failure_excerpt"] = _extract_failure_excerpt("BUILD_ERROR", out, err)
         return info, "\n".join(sections) + "\n"
 
     warns = _compiler_warnings(out + "\n" + err)
@@ -424,38 +508,45 @@ def run_level_dryrun(
     exe = _find_kernel_tests_exe(build_dir)
     if exe is None:
         info["status"] = "MISSING_KERNEL_TESTS"
+        info["failure_excerpt"] = ["kernel_tests executable not found under build dir"]
         sections.append("error: kernel_tests executable not found under build dir\n")
         return info, "\n".join(sections) + "\n"
 
     commands.append(f"{shlex.quote(str(exe))}  # timeout {timeout:g}s")
-    rc, out, err, timed_out = evl.run_cmd([str(exe)], timeout=timeout)
-    info["kernel_tests_rc"] = rc
-    info["kernel_tests_timed_out"] = timed_out
-    sections.append(evl.run_block("kernel_tests", rc, timed_out, evl.ascii_text(out), evl.ascii_text(err)))
-    info["failed_tests"] = _failed_test_names(out)
-    info["q4_states"] = run_red_test.classify(q4_tests, rc, timed_out, out) if q4_tests else {}
+    kt_rc, kt_out, kt_err, kt_timed_out = evl.run_cmd([str(exe)], timeout=timeout)
+    info["kernel_tests_rc"] = kt_rc
+    info["kernel_tests_timed_out"] = kt_timed_out
+    sections.append(evl.run_block("kernel_tests", kt_rc, kt_timed_out, evl.ascii_text(kt_out), evl.ascii_text(kt_err)))
+    info["failed_tests"] = _failed_test_names(kt_out)
+    info["q4_states"] = run_red_test.classify(q4_tests, kt_rc, kt_timed_out, kt_out) if q4_tests else {}
 
     q4_bad = {n: s for n, s in info["q4_states"].items() if s != "GREEN"}
-    kt_ok = (not timed_out) and rc == 0 and not info["failed_tests"] and not q4_bad
+    kt_ok = (not kt_timed_out) and kt_rc == 0 and not info["failed_tests"] and not q4_bad
 
     ctest_ok = True
+    ct_out = ""
+    ct_err = ""
     if run_ctest and kt_ok:
         ctest_cmd = ["ctest", "--output-on-failure"]
         commands.append(f"(cd {shlex.quote(str(build_dir))} && {shlex.join(ctest_cmd)})")
-        rc, out, err, timed_out = evl.run_cmd(ctest_cmd, cwd=build_dir, timeout=ctest_timeout)
+        rc, ct_out, ct_err, timed_out = evl.run_cmd(ctest_cmd, cwd=build_dir, timeout=ctest_timeout)
         info["ctest_rc"] = rc
         info["ctest_timed_out"] = timed_out
-        sections.append(evl.run_block("ctest", rc, timed_out, evl.ascii_text(out), evl.ascii_text(err)))
+        sections.append(evl.run_block("ctest", rc, timed_out, evl.ascii_text(ct_out), evl.ascii_text(ct_err)))
         ctest_ok = (not timed_out) and rc == 0
 
     if warns:
         info["status"] = "WARNINGS"
+        info["failure_excerpt"] = list(info["warnings"])
     elif q4_bad:
         info["status"] = "Q4_NOT_GREEN"
+        info["failure_excerpt"] = _extract_failure_excerpt("Q4_NOT_GREEN", kt_out, kt_err)
     elif not kt_ok:
         info["status"] = "KERNEL_TESTS_FAILED"
+        info["failure_excerpt"] = _extract_failure_excerpt("KERNEL_TESTS_FAILED", kt_out, kt_err)
     elif run_ctest and not ctest_ok:
         info["status"] = "CTEST_FAILED"
+        info["failure_excerpt"] = _extract_failure_excerpt("CTEST_FAILED", ct_out, ct_err)
     else:
         info["status"] = "PASS"
         info["ok"] = True
@@ -506,6 +597,15 @@ def render_summary(result: dict[str, Any]) -> str:
         lines.extend(["", "Problems:"])
         for p in result["problems"]:
             lines.append("- " + p)
+    for lv in result["level_results"]:
+        failed_names = lv.get("failed_tests") or []
+        excerpt = lv.get("failure_excerpt") or []
+        if failed_names:
+            lines.extend(["", f"Failed tests ({lv['level']}): " + ", ".join(failed_names)])
+        if excerpt:
+            lines.extend(["", f"Failure excerpt ({lv['level']}):"])
+            for ex_ln in excerpt:
+                lines.append("  " + ex_ln)
     lines.extend(["", f"verdict: {result['verdict']}", f"exit: {result['exit_code']}", ""])
     return "\n".join(lines)
 

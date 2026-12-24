@@ -893,11 +893,14 @@ sys.exit(0)
             self.repo / "scripts" / "evidence_check.py",
             "#!/usr/bin/env python3\nimport sys\nprint('Problems: 0')\nsys.exit(0)\n",
         )
+        prep_argv_log = self.tmp / "prep_argv.jsonl"
         write_executable(
             self.repo / "scripts" / "plan_prep.py",
             "#!/usr/bin/env python3\n"
             "import json, sys\n"
             "from pathlib import Path\n"
+            f"with Path({str(prep_argv_log)!r}).open('a', encoding='utf-8') as f:\n"
+            "    f.write(json.dumps(sys.argv[1:]) + '\\n')\n"
             "out = Path(sys.argv[sys.argv.index('--out-dir') + 1])\n"
             "out.mkdir(parents=True, exist_ok=True)\n"
             "if '--freeze' in sys.argv:\n"
@@ -907,6 +910,11 @@ sys.exit(0)
             "else:\n"
             "    (out / 'plan-prep.json').write_text(json.dumps({'schema': 'plan-prep-v1'}), encoding='utf-8')\n"
             "    (out / 'plan-prep.md').write_text('# prep\\n', encoding='utf-8')\n"
+            "    if '--draft-dir' in sys.argv:\n"
+            "        dd = Path(sys.argv[sys.argv.index('--draft-dir') + 1])\n"
+            "        dd.mkdir(parents=True, exist_ok=True)\n"
+            "        (dd / 'verdicts-draft.json').write_text(json.dumps({'schema': 'plan-verdicts-v1', 'entries': []}), encoding='utf-8')\n"
+            "        (dd / 'plan-skeleton.md').write_text('# skeleton\\n', encoding='utf-8')\n"
             "    print('plan_prep: ok')\n",
         )
         dry_count = self.tmp / "dry_count.txt"
@@ -1012,13 +1020,30 @@ sys.exit(0)
         orch.step_p3_plan()
         self.assertTrue((plan_dir / "plan-prep.json").is_file())
         self.assertTrue((plan_dir / "plan-prep-frozen.json").is_file())
+        prep_calls = [
+            json.loads(ln)
+            for ln in prep_argv_log.read_text(encoding="utf-8").splitlines()
+            if ln.strip()
+        ]
+        self.assertGreaterEqual(len(prep_calls), 2, prep_calls)
+        self.assertIn("--draft-dir", prep_calls[0])
+        self.assertEqual(
+            prep_calls[0][prep_calls[0].index("--draft-dir") + 1],
+            str(pln_scratch),
+        )
+        self.assertIn("--freeze", prep_calls[-1])
         runs = [" ".join(c) for c in self.hc_calls() if c and c[0] == "run"]
         # planner v1 -> fix attempt 1 -> reviewer v1 (REVISE) -> freeze -> planner v2 -> reviewer v2 (PASS)
         self.assertEqual(len(runs), 5, runs)
         self.assertIn("pln-demo-b1 ", runs[0])
         self.assertIn("nscad-planlayici ", runs[0])
+        self.assertNotIn("Read /Users/ibrahim/NSCAD_WIKI/lessons.md in full", runs[0])
+        self.assertIn("plan-prep.md", runs[0])
+        self.assertIn("plan-skeleton.md", runs[0])
+        self.assertIn("verdicts-draft.json", runs[0])
         self.assertIn("pln-demo-b1-f1", runs[1])
         self.assertIn("nscad-planlayici-fix", runs[1])
+        self.assertIn("plan-v1.dryrun.txt", runs[1])
         self.assertNotIn("Read AGENTS.md Section 9 in full", runs[1])
         self.assertNotIn("Read lessons.md in full", runs[1])
         self.assertIn("hc send", runs[1])

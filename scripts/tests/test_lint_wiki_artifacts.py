@@ -402,7 +402,7 @@ class LintWikiArtifactsTest(unittest.TestCase):
                         f"PLAN-FILE: plan-v{ver}.md",
                         f"PLAN-SHA256: {psha}",
                         "",
-                        "- Verified post-fix probe. EV:MEASURED evidence/zrev-v3-post-O0.txt:6",
+                        "- Verified post-fix probe for DemoOld. EV:MEASURED evidence/zrev-v3-post-O0.txt:6",
                     ]) + "\n",
                 )
         return tmp_plan

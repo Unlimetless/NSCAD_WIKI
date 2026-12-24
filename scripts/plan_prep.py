@@ -79,7 +79,12 @@ ITEM_HEADING_RE = re.compile(r"^##\s+Item\s+(\d+)\b(?:\s*-\s*(.*))?\s*$")
 ITEM_VERDICT_RE = re.compile(r"^\*\*Verdict:\*\*\s*([A-Z_]+)\b")
 LES_ID_RE = re.compile(r"\bLES-[A-Z]+-[0-9]+\b")
 LESSON_CAT_RE = re.compile(r"^-\s*\*\*Category\*\*:\s*`([^`]+)`")
+LESSON_ANTI_RE = re.compile(r"^-\s*\*\*Anti-Pattern\*\*:\s*(.*)$")
+LESSON_RULE_RE = re.compile(r"^-\s*\*\*Verified Rule\*\*:\s*(.*)$")
+LESSON_PRINCIPLE_RE = re.compile(r"^-\s*\*\*Principle\*\*:\s*(.*)$")
 LESSON_SWEEP_RE = re.compile(r"^-\s*\*\*Sweep\*\*:\s*(.*)$")
+LESSON_APPLIES_RE = re.compile(r"^-\s*\*\*Applies To\*\*:\s*(.*)$")
+LESSON_ANY_FIELD_RE = re.compile(r"^-\s*\*\*[^*]+\*\*:")
 DECISION_RE = re.compile(r"\bDecision:\s*(.+)$")
 BACKTICK_RE = re.compile(r"`([^`]+)`")
 QUAL_HELPER_RE = re.compile(r"\b(policy|detail)::([A-Za-z_][A-Za-z0-9_]*)\b")
@@ -155,15 +160,66 @@ def parse_lessons(lessons_text: str) -> dict[str, dict[str, Any]]:
         if " - " in title:
             title = title.split(" - ", 1)[1].strip()
         category = ""
+        anti_pattern = ""
+        verified_rule = ""
+        principle = ""
         sweep = ""
+        applies_to = ""
+        fields = {
+            "anti_pattern": [],
+            "verified_rule": [],
+            "principle": [],
+            "sweep": [],
+            "applies_to": [],
+        }
+        cur_field: str | None = None
         for ln in lines[1:]:
             s = ln.strip()
             cm = LESSON_CAT_RE.match(s)
             if cm:
                 category = cm.group(1).strip()
+                cur_field = None
+                continue
+            am = LESSON_ANTI_RE.match(s)
+            if am:
+                cur_field = "anti_pattern"
+                if am.group(1).strip():
+                    fields[cur_field].append(am.group(1).strip())
+                continue
+            rm = LESSON_RULE_RE.match(s)
+            if rm:
+                cur_field = "verified_rule"
+                if rm.group(1).strip():
+                    fields[cur_field].append(rm.group(1).strip())
+                continue
+            pm = LESSON_PRINCIPLE_RE.match(s)
+            if pm:
+                cur_field = "principle"
+                if pm.group(1).strip():
+                    fields[cur_field].append(pm.group(1).strip())
+                continue
             sm = LESSON_SWEEP_RE.match(s)
             if sm:
-                sweep = sm.group(1).strip()
+                cur_field = "sweep"
+                if sm.group(1).strip():
+                    fields[cur_field].append(sm.group(1).strip())
+                continue
+            apm = LESSON_APPLIES_RE.match(s)
+            if apm:
+                cur_field = "applies_to"
+                if apm.group(1).strip():
+                    fields[cur_field].append(apm.group(1).strip())
+                continue
+            if LESSON_ANY_FIELD_RE.match(s):
+                cur_field = None
+                continue
+            if cur_field and s:
+                fields[cur_field].append(s)
+        anti_pattern = " ".join(fields["anti_pattern"]).strip()
+        verified_rule = " ".join(fields["verified_rule"]).strip()
+        principle = " ".join(fields["principle"]).strip()
+        sweep = " ".join(fields["sweep"]).strip()
+        applies_to = " ".join(fields["applies_to"]).strip()
         if not category:
             raise Refused(f"lessons.md: {lid} is missing a Category field")
         if category not in ALL_CATEGORIES:
@@ -175,7 +231,11 @@ def parse_lessons(lessons_text: str) -> dict[str, dict[str, Any]]:
             "id": lid,
             "title": title,
             "category": category,
+            "anti_pattern": anti_pattern,
+            "verified_rule": verified_rule,
+            "principle": principle,
             "sweep": sweep,
+            "applies_to": applies_to,
         }
     return records
 
@@ -526,6 +586,34 @@ def scan_grep_spec(root: Path, spec: dict[str, Any]) -> list[dict[str, Any]]:
     return hits
 
 
+def scan_transitive_frozen_bits_tests(
+    root: Path,
+    changed_fns: list[dict[str, Any]],
+    already_files: set[str],
+) -> list[tuple[str, str]]:
+    """Find transitive test files whose code references literal 'FrozenBits'."""
+    candidates: set[str] = set()
+    for fn in changed_fns:
+        for t in fn.get("transitive_tests", []):
+            rel = str(t).strip()
+            if not rel:
+                continue
+            if not rel.startswith("nscad/"):
+                rel = "nscad/" + rel.lstrip("/")
+            if rel not in already_files:
+                candidates.add(rel)
+    added: list[tuple[str, str]] = []
+    for rel in sorted(candidates):
+        path = root / rel
+        if not path.is_file():
+            continue
+        raw = path.read_text(encoding="utf-8", errors="replace")
+        clean = build_index.strip_cpp_comments_and_strings(raw)
+        if "FrozenBits" in clean:
+            added.append((rel, "transitive FrozenBits pin"))
+    return added
+
+
 def deduplicate_verdict_hits(hits: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Merge verdict_hits sharing the same (file, line), preserving all sources and commands."""
     grouped: dict[tuple[str, int], dict[str, Any]] = {}
@@ -769,8 +857,12 @@ def build_prep(
             "transitive_blast_radius_count": len(fn.get("transitive_callers", [])),
         })
 
-    # List 2: Existing tests (Q3 required list, ALWAYS ON)
-    test_file_pairs = audit_stage.test_files_for_unit(root, changed_fns)
+    # List 2: Existing tests (Q3 required list, ALWAYS ON + narrow FrozenBits transitive pins)
+    test_file_pairs = list(audit_stage.test_files_for_unit(root, changed_fns))
+    already_test_files = {f for f, _ in test_file_pairs}
+    test_file_pairs.extend(
+        scan_transitive_frozen_bits_tests(root, changed_fns, already_test_files)
+    )
     test_call_sites = scan_call_sites(root, changed_fns, ("nscad/tests",), exclude_defs=False)
     existing_tests = {
         "files": [{"file": f, "origin": orig} for f, orig in test_file_pairs],
@@ -913,6 +1005,7 @@ def build_prep(
         "batch": batch,
         "archive_dir": archive_dir,
         "card": card,
+        "unit_files": sorted(str(f) for f in unit.get("files", [])),
         "base_commit": lib.nscad_head(root) or "",
         "batch_act_ids": batch_ids,
         "remaining_approved": remaining_approved,
@@ -935,6 +1028,7 @@ def build_prep(
                         "verdict_file": it["verdict_file"],
                         "has_undocumented_contract": bool(it["has_undocumented_contract"]),
                         "les_ids": list(it["les_ids"]),
+                        "body": str(it["body"]).strip(),
                     }
                     for it in act_to_items[row.act_id]
                 ],
@@ -1003,6 +1097,30 @@ def render_markdown(data: dict[str, Any]) -> str:
             f"| `{bi['id']}` | `{bi['kind']}` | {bi['target']} | {vitems} | {lib.escape_pipes(dec)} |"
         )
 
+    lines.extend(["", "## Batch Verdict Item Texts", ""])
+    item_entries: dict[tuple[str, int], dict[str, Any]] = {}
+    item_acts: dict[tuple[str, int], list[str]] = {}
+    for bi in data["batch_items"]:
+        for vi in bi["verdict_items"]:
+            key = (str(vi.get("verdict_file", "")), int(vi["number"]))
+            item_entries.setdefault(key, vi)
+            if bi["id"] not in item_acts.setdefault(key, []):
+                item_acts[key].append(bi["id"])
+    if item_entries:
+        for key in sorted(item_entries):
+            vi = item_entries[key]
+            acts_s = ", ".join(item_acts[key])
+            lines.append(
+                f"### Item {vi['number']} - {vi['title']} ({vi['verdict']}; {acts_s})"
+            )
+            lines.append("")
+            body_txt = str(vi.get("body", "")).strip()
+            if body_txt:
+                lines.append(body_txt)
+                lines.append("")
+    else:
+        lines.append("- (none)")
+
     lines.extend(["", "## Later Batches (APPROVED, not deferred)", ""])
     if data["later_batches"]:
         for lb in data["later_batches"]:
@@ -1051,10 +1169,16 @@ def render_markdown(data: dict[str, Any]) -> str:
     lines.append("")
     unique_caller_files = sorted(
         {str(cs["file"]) for cs in data["callers"]["src_call_sites"] if cs.get("file")}
+        | {
+            str(c["file"])
+            for fn in data["callers"]["functions"]
+            for c in fn.get("direct_callers", [])
+            if c.get("file")
+        }
     )
     lines.append(
-        f"Source/include call sites: {len(data['callers']['src_call_sites'])} "
-        f"in {len(unique_caller_files)} files (full list in `{json_name}`)"
+        f"Source/include caller files (direct + call sites): {len(unique_caller_files)} files, "
+        f"{len(data['callers']['src_call_sites'])} call sites (full list in `{json_name}`)"
     )
     for cf in unique_caller_files:
         lines.append(f"- `{cf}`")
@@ -1084,8 +1208,18 @@ def render_markdown(data: dict[str, Any]) -> str:
     if data["sweep_lessons"]:
         for rec in data["sweep_lessons"]:
             lines.append(f"- `{rec['id']}` (`{rec['category']}`): {rec['title']}")
-            for cmd in rec["commands"]:
-                lines.append(f"  - `{cmd}`")
+            if rec.get("anti_pattern"):
+                lines.append(f"  - **Anti-Pattern:** {rec['anti_pattern']}")
+            if rec.get("verified_rule"):
+                lines.append(f"  - **Verified Rule:** {rec['verified_rule']}")
+            if rec.get("principle"):
+                lines.append(f"  - **Principle:** {rec['principle']}")
+            if rec.get("sweep"):
+                lines.append(f"  - **Sweep:** {rec['sweep']}")
+            for cmd in rec.get("commands", []):
+                lines.append(f"  - **Command:** `{cmd}`")
+            if rec.get("applies_to"):
+                lines.append(f"  - **Applies To:** {rec['applies_to']}")
     else:
         lines.append("- (none)")
     lines.append("")
@@ -1093,6 +1227,14 @@ def render_markdown(data: dict[str, Any]) -> str:
     if data["reference_lessons"]:
         for rec in data["reference_lessons"]:
             lines.append(f"- `{rec['id']}` (`{rec['category']}`): {rec['title']}")
+            if rec.get("anti_pattern"):
+                lines.append(f"  - **Anti-Pattern:** {rec['anti_pattern']}")
+            if rec.get("verified_rule"):
+                lines.append(f"  - **Verified Rule:** {rec['verified_rule']}")
+            if rec.get("principle"):
+                lines.append(f"  - **Principle:** {rec['principle']}")
+            if rec.get("applies_to"):
+                lines.append(f"  - **Applies To:** {rec['applies_to']}")
     else:
         lines.append("- (none)")
 
@@ -1125,6 +1267,32 @@ def render_markdown(data: dict[str, Any]) -> str:
 
     lines.extend([
         "",
+        "### Compact Verdict Hit List",
+        "",
+        "| File:Line | Unit (Status) | Open ACTs | Sources | Snippet |",
+        "|---|---|---|---|---|",
+    ])
+    if vhits:
+        for h in vhits:
+            loc = f"`{h['file']}:{h['line']}`"
+            ow = h.get("owning_unit") or {}
+            unit_s = f"{ow.get('unit', 'unknown')} ({ow.get('status', 'UNKNOWN')})"
+            oacts = ", ".join(h.get("existing_open_acts", [])) or "-"
+            srcs_l = h.get("sources") or ([h["source"]] if h.get("source") else [])
+            srcs_s = ", ".join(str(s) for s in srcs_l)
+            snip_raw = " ".join(str(h.get("snippet", "")).split())
+            if len(snip_raw) > 120:
+                snip_raw = snip_raw[:117] + "..."
+            snip_s = lib.escape_pipes(snip_raw)
+            lines.append(
+                f"| {loc} | {lib.escape_pipes(unit_s)} | {lib.escape_pipes(oacts)} | "
+                f"{lib.escape_pipes(srcs_s)} | `{snip_s}` |"
+            )
+    else:
+        lines.append("| (none) | - | - | - | - |")
+
+    lines.extend([
+        "",
         f"## Relevant Internal Helpers ({data['internal_helpers_count']} defs in {len(data['internal_helper_files'])} files)",
         "",
     ])
@@ -1132,6 +1300,220 @@ def render_markdown(data: dict[str, Any]) -> str:
         lines.append(f"- `{hf}`")
     lines.append("")
     return "\n".join(lines)
+
+
+# ---------------------------------------------------------------------------
+# Draft generators (--draft-dir, strictly outside plan folder)
+# ---------------------------------------------------------------------------
+
+def build_verdicts_draft(data: dict[str, Any]) -> dict[str, Any]:
+    """Generate verdicts-draft.json with safe mechanical pre-fills and TODO elsewhere."""
+    existing_test_files = {str(t["file"]) for t in data["existing_tests"]["files"]}
+    direct_caller_files = (
+        {
+            str(c["file"])
+            for fn in data["callers"]["functions"]
+            for c in fn.get("direct_callers", [])
+            if c.get("file")
+        }
+        | {
+            str(cs["file"])
+            for cs in data["callers"]["src_call_sites"]
+            if cs.get("file")
+        }
+    )
+    unit_files = set(str(f) for f in data.get("unit_files", []))
+    cur_unit = str(data.get("unit", ""))
+    verdict_cited_files: set[str] = set()
+    for bi in data.get("batch_items", []):
+        for vi in bi.get("verdict_items", []):
+            verdict_cited_files.update(lib.file_refs(str(vi.get("body", ""))))
+
+    entries: list[dict[str, Any]] = []
+    for h in data["verdict_hits"]:
+        f = str(h["file"])
+        line = int(h["line"])
+        owner = h.get("owning_unit") or {}
+        owner_status = str(owner.get("status", ""))
+        owner_unit = str(owner.get("unit", ""))
+        if f.startswith("nscad/tests/") and f not in existing_test_files:
+            verdict = "TEST_FILE"
+            reason = "Test file outside batch existing_tests and FrozenBits pin files."
+        elif (
+            owner_status.startswith("AUDITED")
+            and not f.startswith("nscad/tests/")
+            and not f.startswith("nscad/include/")
+            and not f.startswith("nscad/src/internal/")
+            and f not in direct_caller_files
+            and f not in unit_files
+            and f not in verdict_cited_files
+            and owner_unit != cur_unit
+        ):
+            verdict = "ALREADY_AUDITED"
+            reason = (
+                f"Closed external non-caller unit {owner_unit} "
+                "(not a shared header or direct caller)."
+            )
+        else:
+            verdict = "TODO"
+            reason = "TODO"
+        entries.append({
+            "file": f,
+            "line": line,
+            "verdict": verdict,
+            "reason": reason,
+            "ref": "",
+        })
+    return {
+        "schema": "plan-verdicts-v1",
+        "plan_file": "plan-v1.md",
+        "prep_file": "plan-prep.json",
+        "entries": entries,
+    }
+
+
+def build_plan_skeleton(data: dict[str, Any]) -> str:
+    """Generate mechanical plan-skeleton.md boilerplate (no Q5 code or measurements)."""
+    act_list = ", ".join(data["batch_act_ids"])
+    verdict_files = ", ".join(f"`{p}`" for p in data.get("verdict_files", [])) or "(none)"
+    lines: list[str] = [
+        f"# Fix Plan - {data['unit']} batch {data['batch']} ({act_list})",
+        "",
+        "- **Plan Format:** `plan-v2-schema`",
+        "- **Plan Status:** `DRAFT`",
+        f"- **Unit:** `{data['unit']}` (`{data['card']}`)",
+        f"- **Batch:** `{data['batch']}`",
+        f"- **Base commit:** `{data['base_commit']}`",
+        f"- **Verdict source:** {verdict_files}",
+        "",
+        "## Files Permitted to Edit in Phase 4",
+        "",
+        "- TODO: list every nscad/ file modified in Q5.",
+        "",
+        "## 1. Scope",
+        "",
+        "| ACT ID | Kind | Target | Status | Decision |",
+        "|---|---|---|---|---|",
+    ]
+    for bi in data["batch_items"]:
+        dec = bi["decision"] or "(none)"
+        lines.append(
+            f"| `{bi['id']}` | `{bi['kind']}` | {bi['target']} | `{bi['status']}` | {lib.escape_pipes(dec)} |"
+        )
+
+    lines.extend(["", "### Later Batches (APPROVED, not deferred)", ""])
+    if data["later_batches"]:
+        for lb in data["later_batches"]:
+            for aid in lb["act_ids"]:
+                lines.append(f"- `{aid}`: `APPROVED (batch {lb['batch']})`")
+    else:
+        lines.append("- (none)")
+
+    lines.extend(["", "### Existing OPEN Rows in This Unit", ""])
+    if data["open_unit_rows"]:
+        for r in data["open_unit_rows"]:
+            lines.append(f"- `{r['id']}` (`{r['kind']}`) {r['target']} (`OPEN`)")
+    else:
+        lines.append("- (none)")
+
+    if data["policy_constants"]:
+        lines.extend(["", "### Policy Constants Summary", ""])
+        for pc in data["policy_constants"]:
+            lines.append(
+                f"- `{pc['name']}` has {pc['tolerance_refs_count']} refs across src and include "
+                f"({pc['test_grep_count']} test hits)."
+            )
+
+    caller_files = sorted(
+        {str(cs["file"]) for cs in data["callers"]["src_call_sites"] if cs.get("file")}
+        | {
+            str(c["file"])
+            for fn in data["callers"]["functions"]
+            for c in fn.get("direct_callers", [])
+            if c.get("file")
+        }
+    )
+    changed_names = [str(fn["name"]) for fn in data["changed_functions"]]
+
+    lines.extend(["", "## 2. Batch Callers and Existing Tests", ""])
+    lines.append("### Q1. Impact map")
+    lines.append("")
+    if changed_names:
+        lines.append("- Changed functions: " + ", ".join(f"`{n}`" for n in changed_names))
+    if caller_files:
+        for cf in caller_files:
+            lines.append(f"- `{cf}`: TODO caller impact note.")
+    else:
+        lines.append("- No external caller files found.")
+    lines.append("")
+    lines.append("### Q3. Existing tests")
+    lines.append("")
+    if data["existing_tests"]["files"]:
+        for tf in data["existing_tests"]["files"]:
+            lines.append(f"- `{tf['file']}` ({tf['origin']})")
+    else:
+        lines.append("- (none)")
+
+    undoc_by_act: dict[str, list[dict[str, Any]]] = {}
+    for u in data["undocumented_contracts"]["batch_items"]:
+        undoc_by_act.setdefault(str(u["act_id"]), []).append(u)
+
+    for idx_i, bi in enumerate(data["batch_items"], start=3):
+        aid = bi["id"]
+        lines.extend([
+            "",
+            f"## {idx_i}. {aid} - {bi['kind']} ({bi['target']})",
+            "",
+            "### Q2. Breakage and contract risk",
+            "",
+        ])
+        if aid in undoc_by_act:
+            for u in undoc_by_act[aid]:
+                lines.append(
+                    f"- Undocumented contract: TODO (choose DOCUMENT or CHANGE) for Item {u['item']} ({u['title']})."
+                )
+        else:
+            lines.append("- TODO: contract and breakage notes.")
+        lines.extend([
+            "",
+            "### Q4. New test requirements",
+            "",
+            "- TODO: list new `TEST_CASE(...)` and `REWRITE-TEST: <name>` with `EV:MEASURED` red-run citations.",
+            "",
+            "### Q5. Edit specification",
+            "",
+            "- TODO: add strict 4-op blocks (`OP: REPLACE`, `OP: INSERT_AFTER`, `OP: APPEND`, `OP: CREATE`) or `- **NO-OP:** <reason>`.",
+        ])
+
+    lines.extend([
+        "",
+        "## Proposed Backlog Additions",
+        "",
+        f"Next free proposed ACT ID: `{data['next_proposed_act']}`.",
+        "",
+        "| ID | Target | Summary |",
+        "|---|---|---|",
+        "| TODO | TODO | TODO |",
+        "",
+    ])
+    return "\n".join(lines)
+
+
+def write_drafts(data: dict[str, Any], draft_dir: Path) -> tuple[Path, Path]:
+    """Write verdicts-draft.json and plan-skeleton.md into draft_dir."""
+    draft_verdicts = build_verdicts_draft(data)
+    verdicts_text = json.dumps(draft_verdicts, indent=2, sort_keys=False, ensure_ascii=True) + "\n"
+    skeleton_text = build_plan_skeleton(data)
+    for label, text in (("verdicts-draft.json", verdicts_text), ("plan-skeleton.md", skeleton_text)):
+        probs = lib.ascii_problems(text.encode("utf-8"), label)
+        if probs:
+            raise Refused(f"non-ASCII output in {label}: " + lib.summarize(probs))
+    draft_dir.mkdir(parents=True, exist_ok=True)
+    vpath = draft_dir / "verdicts-draft.json"
+    spath = draft_dir / "plan-skeleton.md"
+    lib.write_text(vpath, verdicts_text)
+    lib.write_text(spath, skeleton_text)
+    return vpath, spath
 
 
 # ---------------------------------------------------------------------------
@@ -1318,6 +1700,8 @@ def main() -> int:
     ap.add_argument("--unit", help="Audit unit id from audits/units.json")
     ap.add_argument("--batch", type=int, help="Batch number N (>= 1)")
     ap.add_argument("--out-dir", required=True, metavar="DIR", help="Output directory")
+    ap.add_argument("--draft-dir", metavar="DIR",
+                    help="Optional scratch dir for verdicts-draft.json and plan-skeleton.md (must be outside --out-dir)")
     ap.add_argument("--root", metavar="DIR", help="Repository root (default: parent of scripts/)")
     ap.add_argument("--act-ids", metavar="IDS", help="Optional comma-separated ACT id override")
     args = ap.parse_args()
@@ -1355,6 +1739,13 @@ def main() -> int:
     if args.batch < 1:
         print("Error: --batch must be >= 1", file=sys.stderr)
         return 2
+    draft_dir = Path(args.draft_dir) if args.draft_dir else None
+    if draft_dir is not None:
+        out_res = out_dir.resolve()
+        draft_res = draft_dir.resolve()
+        if draft_res == out_res or out_res in draft_res.parents:
+            print("Error: --draft-dir must be outside --out-dir", file=sys.stderr)
+            return 2
     act_override = [s.strip() for s in args.act_ids.split(",") if s.strip()] if args.act_ids else None
 
     try:
@@ -1380,11 +1771,19 @@ def main() -> int:
     out_dir.mkdir(parents=True, exist_ok=True)
     lib.write_text(out_dir / "plan-prep.json", json_text)
     lib.write_text(out_dir / "plan-prep.md", md_text)
+    draft_note = ""
+    if draft_dir is not None:
+        try:
+            write_drafts(data, draft_dir)
+        except Refused as exc:
+            print(f"REFUSED: {exc}", file=sys.stderr)
+            return 1
+        draft_note = f" draft_dir={draft_dir}"
     print(
         f"plan_prep: unit={data['unit']} batch={data['batch']} "
         f"acts={len(data['batch_act_ids'])} changed_fns={len(data['changed_functions'])} "
         f"sweep_lessons={len(data['sweep_lessons'])} ref_lessons={len(data['reference_lessons'])} "
-        f"verdict_hits={len(data['verdict_hits'])} out={out_dir}"
+        f"verdict_hits={len(data['verdict_hits'])} out={out_dir}{draft_note}"
     )
     return 0
 

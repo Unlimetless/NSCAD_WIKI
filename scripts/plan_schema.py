@@ -597,6 +597,146 @@ def _anchor_match_spans(base_lines: list[str], anchor_lines: list[str]) -> list[
     return spans
 
 
+_TEST_CASE_DEF_RE = re.compile(r"\bTEST_CASE\(\s*([A-Za-z_][A-Za-z0-9_]*)\s*\)")
+_REWRITE_TEST_DECL_RE = re.compile(r"REWRITE-TEST:\s*" + BT + r"?([A-Za-z_][A-Za-z0-9_]*)")
+
+
+def test_case_spans(text: str) -> list[tuple[str, int, int]]:
+    """Return (name, start_line_1based, end_line_1based) for every TEST_CASE(...) block."""
+    out: list[tuple[str, int, int]] = []
+    n = len(text)
+    for m in _TEST_CASE_DEF_RE.finditer(text):
+        i = text.find("{", m.end())
+        if i < 0:
+            continue
+        # Ensure nothing except whitespace/comments lies between ')' and '{'
+        between = text[m.end():i].strip()
+        if between and not between.startswith("//") and not between.startswith("/*"):
+            continue
+        depth = 0
+        k = i
+        end_pos = -1
+        while k < n:
+            c = text[k]
+            if c in "\"'":
+                q = c
+                k += 1
+                while k < n and text[k] != q:
+                    k += 2 if text[k] == "\\" else 1
+            elif text.startswith("//", k):
+                nl = text.find("\n", k)
+                if nl < 0:
+                    break
+                k = nl
+            elif text.startswith("/*", k):
+                end_c = text.find("*/", k + 2)
+                if end_c < 0:
+                    break
+                k = end_c + 1
+            elif c == "{":
+                depth += 1
+            elif c == "}":
+                depth -= 1
+                if depth == 0:
+                    end_pos = k
+                    break
+            k += 1
+        if end_pos >= 0:
+            start_lno = text.count("\n", 0, m.start()) + 1
+            end_lno = text.count("\n", 0, end_pos) + 1
+            out.append((m.group(1), start_lno, end_lno))
+    return out
+
+
+def enclosing_test_cases(base_lines: list[str], start_line: int, end_line: int) -> list[str]:
+    """Return every TEST_CASE name whose [start, end] line span overlaps [start_line, end_line]."""
+    names: list[str] = []
+    for name, s, e in test_case_spans("\n".join(base_lines)):
+        if not (e < start_line or s > end_line):
+            if name not in names:
+                names.append(name)
+    return names
+
+
+def _split_op_lines(code: str | None) -> list[str]:
+    if not code:
+        return []
+    return code.splitlines()
+
+
+def apply_q5_test_files(ctx: Any, text: str, label: str = "plan.md") -> dict[str, str]:
+    """Reconstruct post-Q5 text in memory for every touched nscad/tests/ file."""
+    ops, _ = parse_q5_ops(text, label)
+    by_file: dict[str, list[Q5Op]] = {}
+    for op in ops:
+        if op.file.startswith("nscad/tests/"):
+            by_file.setdefault(op.file, []).append(op)
+
+    reconstructed: dict[str, str] = {}
+    for rel_file, fops in sorted(by_file.items()):
+        if len(fops) == 1 and fops[0].kind == "CREATE":
+            content = fops[0].content or ""
+            reconstructed[rel_file] = (content + "\n") if content else ""
+            continue
+        if any(o.kind == "CREATE" for o in fops):
+            continue
+        sub = rel_file[len("nscad/"):]
+        base_lines = ctx.source_lines(sub)
+        if base_lines is None:
+            continue
+        edits: list[tuple[int, int, list[str]]] = []
+        appends: list[Q5Op] = []
+        ok = True
+        for op in fops:
+            if op.kind == "REPLACE":
+                if op.lines is None or op.replacement is None:
+                    ok = False
+                    break
+                s, e = op.lines
+                if s < 1 or e < s or e > len(base_lines):
+                    ok = False
+                    break
+                if op.current is not None and op.current != "":
+                    if base_lines[s - 1:e] != op.current.splitlines():
+                        ok = False
+                        break
+                edits.append((s - 1, e, _split_op_lines(op.replacement)))
+            elif op.kind == "INSERT_AFTER":
+                if not op.anchor or op.content is None:
+                    ok = False
+                    break
+                spans = _anchor_match_spans(base_lines, op.anchor.splitlines())
+                if len(spans) != 1:
+                    ok = False
+                    break
+                _, e = spans[0]
+                edits.append((e, e, _split_op_lines(op.content)))
+            elif op.kind == "APPEND":
+                appends.append(op)
+        if not ok:
+            continue
+        edits.sort(key=lambda item: (item[0], item[1]))
+        # Check non-overlap
+        overlap = False
+        for i in range(1, len(edits)):
+            if edits[i][0] < edits[i - 1][1]:
+                overlap = True
+                break
+        if overlap:
+            continue
+        out_lines: list[str] = []
+        cursor = 0
+        for s0, e0, new_lines in edits:
+            out_lines.extend(base_lines[cursor:s0])
+            out_lines.extend(new_lines)
+            cursor = e0
+        out_lines.extend(base_lines[cursor:])
+        for app in appends:
+            out_lines.extend(_split_op_lines(app.content))
+        reconstructed[rel_file] = ("\n".join(out_lines) + "\n") if out_lines else ""
+    return reconstructed
+
+
 def validate_q5_ops(
     ctx: Any,
     text: str,
@@ -614,6 +754,7 @@ def validate_q5_ops(
     used_files: set[str] = set()
     cmake_added_text: list[str] = []
     created_test_cpps: list[Q5Op] = []
+    edited_existing_tests: list[tuple[int, str, str, str]] = []
 
     for op in ops:
         where = f"{label}:{op.line_no} (OP: {op.kind} {op.file})"
@@ -677,6 +818,9 @@ def validate_q5_ops(
                         probs.append(f"{where}: duplicate #include {inc} already exists in {op.file}")
             if op.file == "nscad/CMakeLists.txt" and op.replacement is not None:
                 cmake_added_text.append(op.replacement)
+            if op.file.startswith("nscad/tests/") and base_lines is not None and lines_ok and op.lines is not None:
+                for tc_name in enclosing_test_cases(base_lines, op.lines[0], op.lines[1]):
+                    edited_existing_tests.append((op.line_no, op.kind, op.file, tc_name))
 
         elif op.kind == "INSERT_AFTER":
             if op.current is not None:
@@ -710,6 +854,11 @@ def validate_q5_ops(
                         probs.append(f"{where}: duplicate #include {inc} already exists in {op.file}")
             if op.file == "nscad/CMakeLists.txt" and op.content is not None:
                 cmake_added_text.append(op.content)
+            if op.file.startswith("nscad/tests/") and base_lines is not None and op.anchor:
+                spans_t = _anchor_match_spans(base_lines, op.anchor.splitlines())
+                if len(spans_t) == 1:
+                    for tc_name in enclosing_test_cases(base_lines, spans_t[0][0], spans_t[0][1]):
+                        edited_existing_tests.append((op.line_no, op.kind, op.file, tc_name))
 
         elif op.kind == "APPEND":
             if op.current is not None:
@@ -731,6 +880,11 @@ def validate_q5_ops(
                         probs.append(f"{where}: duplicate #include {inc} already exists in {op.file}")
             if op.file == "nscad/CMakeLists.txt" and op.content is not None:
                 cmake_added_text.append(op.content)
+            if op.file.startswith("nscad/tests/") and base_lines is not None and op.anchor:
+                spans_t = _anchor_match_spans(base_lines, op.anchor.splitlines())
+                if len(spans_t) == 1:
+                    for tc_name in enclosing_test_cases(base_lines, spans_t[0][0], spans_t[0][1]):
+                        edited_existing_tests.append((op.line_no, op.kind, op.file, tc_name))
 
         elif op.kind == "CREATE":
             if op.current is not None:
@@ -765,6 +919,18 @@ def validate_q5_ops(
                 f"{label}:{op.line_no}: CREATE {op.file} has no nscad/CMakeLists.txt OP "
                 f"referencing {rel_test}"
             )
+
+    # Every Q5 edit touching an existing TEST_CASE(...) in nscad/tests/ requires REWRITE-TEST: <name>
+    if edited_existing_tests:
+        declared_rewrites = set(_REWRITE_TEST_DECL_RE.findall(text))
+        seen_missing: set[tuple[str, str]] = set()
+        for op_lno, op_kind, op_file, tc_name in edited_existing_tests:
+            if tc_name not in declared_rewrites and (op_file, tc_name) not in seen_missing:
+                seen_missing.add((op_file, tc_name))
+                probs.append(
+                    f"{label}:{op_lno}: Q5 {op_kind} edits existing TEST_CASE({tc_name}) "
+                    f"in {op_file} without 'REWRITE-TEST: {tc_name}'"
+                )
 
     return ops, probs
 

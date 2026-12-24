@@ -443,6 +443,8 @@ def write_pass_review(plan_dir: Path, plan_name: str, plan_text: str) -> None:
     ver = int(m.group(1)) if m else 1
     stem = f"zrev-v{ver}-post"
     write_zrev_probe(plan_dir / "evidence", stem, f"int main() {{ return {10 + ver}; }}\n")
+    tests_s = ", ".join(evc.new_test_names(plan_text))
+    note = f"Verified post-fix output ({tests_s})." if tests_s else "Verified post-fix output."
     write(
         plan_dir / plan_name.replace("plan-", "plan-review-"),
         "\n".join([
@@ -450,7 +452,7 @@ def write_pass_review(plan_dir: Path, plan_name: str, plan_text: str) -> None:
             f"PLAN-FILE: {plan_name}",
             f"PLAN-SHA256: {sha}",
             "",
-            f"- Verified post-fix output. EV:MEASURED evidence/{stem}-O0.txt:6",
+            f"- {note} EV:MEASURED evidence/{stem}-O0.txt:6",
         ]) + "\n",
     )
 
@@ -1038,9 +1040,12 @@ class PlanSchemaTests(unittest.TestCase):
             # between LES-MATH-001 and helper:detail::reduce_large_angle) into 160 unique
             # (file, line) verdict rows.
             self.assertEqual(stats["verdict_hits"], 160)
-            self.assertEqual(stats["tests"], 5)
+            self.assertEqual(stats["tests"], 8)
             self.assertEqual(stats["test_call_sites"], 21)
             self.assertEqual(stats["undoc"], 2)
+            self.assertIn("nscad/tests/test_math_migration_annotation.cpp", test_files)
+            self.assertIn("nscad/tests/test_math_migration_edit.cpp", test_files)
+            self.assertIn("nscad/tests/test_math_migration_geometry.cpp", test_files)
 
             # Dropping a single test file from Q3 must fail
             dropped_q3 = syn_plan.replace("- `nscad/tests/geometry/trim_span.cpp`\n", "")
@@ -1286,7 +1291,7 @@ class PlanSchemaTests(unittest.TestCase):
                 "PLAN-FILE: plan-v1.md",
                 f"PLAN-SHA256: {sha1}",
                 "",
-                "- Post-fix probe. EV:MEASURED evidence/zrev-v1-post-O0.txt:6",
+                "- Post-fix probe covers DemoOld and DemoNew. EV:MEASURED evidence/zrev-v1-post-O0.txt:6",
             ]) + "\n"
             _, probs, _ = evc.check_review(ctx, rev_meas, "plan-review-v1.md")
             self.assertEqual(probs, [])
@@ -1296,7 +1301,7 @@ class PlanSchemaTests(unittest.TestCase):
                 "PLAN-FILE: plan-v1.md",
                 f"PLAN-SHA256: {sha1}",
                 "",
-                "- Post-fix oracle. EV:REFERENCE evidence/zrev-v1-oracle.ref.txt:3",
+                "- Post-fix oracle covers DemoOld and DemoNew. EV:REFERENCE evidence/zrev-v1-oracle.ref.txt:3",
             ]) + "\n"
             _, probs, _ = evc.check_review(ctx, rev_ref, "plan-review-v1.md")
             self.assertEqual(probs, [])
@@ -1307,7 +1312,7 @@ class PlanSchemaTests(unittest.TestCase):
                 "PLAN-FILE: plan-v2.md",
                 f"PLAN-SHA256: {sha2}",
                 "",
-                "- Reused v1 post-fix probe. EV:MEASURED evidence/zrev-v1-post-O0.txt:6",
+                "- Reused v1 post-fix probe for DemoOld and DemoNew. EV:MEASURED evidence/zrev-v1-post-O0.txt:6",
             ]) + "\n"
             _, probs, _ = evc.check_review(ctx, v2_reuse, "plan-review-v2.md")
             self.assertEqual(probs, [])
@@ -1571,6 +1576,351 @@ class PlanSchemaTests(unittest.TestCase):
             names = [c["name"] for c in rep.checks]
             self.assertTrue(any("prior review-fixes applied" in n for n in names))
             self.assertTrue(any("review-fixes-vN.json schema" in n for n in names))
+
+    def test_q5_one_line_test_replace_requires_rewrite_test_and_matches_overlay(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            base = Path(td)
+            repo, plan_dir, _ = build_synthetic_fixture(base)
+            write(
+                repo / "nscad" / "tests" / "test_frozen.cpp",
+                "\n".join([
+                    "TEST_CASE(FrozenPinTest) {",
+                    "    uint64_t bits = 0x1111111111111111ULL;",
+                    "    ASSERT_EQ(bits, 0x1111111111111111ULL);",
+                    "}",
+                ]) + "\n",
+            )
+            ov_frozen = "\n".join([
+                "TEST_CASE(FrozenPinTest) {",
+                "    uint64_t bits = 0x1111111111111111ULL;",
+                "    ASSERT_EQ(bits, 0x3fce3779b97f4a78ULL);",
+                "}",
+            ]) + "\n"
+            ev = plan_dir / "evidence"
+            write(ev / "src" / "red_frozen" / "nscad" / "tests" / "test_frozen.cpp", ov_frozen)
+            write(
+                ev / "red_frozen.result.txt",
+                "\n".join([
+                    "tool: scripts/run_red_test.py",
+                    "base_commit: abc1234",
+                    "overlay: nscad/tests/test_frozen.cpp",
+                    "",
+                    "| Test | base -O0 | base -O2 |",
+                    "|---|---|---|",
+                    "| FrozenPinTest | RED | RED |",
+                    "",
+                    "verdict: RED",
+                ]) + "\n",
+            )
+            for lv in ("O0", "O2"):
+                write(
+                    ev / f"red_frozen.base-{lv}.txt",
+                    "\n".join([
+                        "tool: scripts/run_red_test.py",
+                        "commit: abc1234",
+                        f"input: overlay nscad/tests/test_frozen.cpp sha256={sha256_bytes(ov_frozen.encode('utf-8'))}",
+                        "run: red-frozen",
+                        "status: EXIT 1",
+                    ]) + "\n",
+                )
+            write(ev / "red_frozen.commands.txt", "run_red_test.py\n")
+
+            one_line_op = "\n".join([
+                "",
+                "#### OP: REPLACE",
+                f"- **FILE:** {BT}nscad/tests/test_frozen.cpp{BT}",
+                f"- **LINES:** {BT}3-3{BT}",
+                "- **REPLACEMENT:**",
+                f"{FENCE}cpp",
+                "    ASSERT_EQ(bits, 0x3fce3779b97f4a78ULL);",
+                FENCE,
+            ])
+            base_plan = valid_v2_plan_text(version=1).replace(
+                f"- {BT}nscad/CMakeLists.txt{BT}\n",
+                f"- {BT}nscad/CMakeLists.txt{BT}\n- {BT}nscad/tests/test_frozen.cpp{BT}\n",
+                1,
+            ).replace(
+                "\n\n## Proposed Backlog Additions",
+                one_line_op + "\n\n## Proposed Backlog Additions",
+                1,
+            )
+            ctx = evc.Ctx(repo, plan_dir, base_commit="abc1234")
+
+            # 1) Missing REWRITE-TEST: FrozenPinTest -> rejected
+            _, probs, _ = evc.check_plan(ctx, base_plan, "plan-v1.md")
+            self.assertTrue(
+                any("edits existing TEST_CASE(FrozenPinTest)" in p and "REWRITE-TEST: FrozenPinTest" in p for p in probs),
+                probs,
+            )
+
+            # 2) With REWRITE-TEST: FrozenPinTest -> 1-line REPLACE reconstructs full TEST_CASE and matches overlay
+            with_rw = base_plan.replace(
+                "- `TEST_CASE(DemoNew)` fails on base. EV:MEASURED evidence/red_demo.result.txt:9\n",
+                "- `TEST_CASE(DemoNew)` fails on base. EV:MEASURED evidence/red_demo.result.txt:9\n"
+                "- REWRITE-TEST: `FrozenPinTest` fails on base. EV:MEASURED evidence/red_frozen.result.txt:7\n",
+                1,
+            )
+            _, probs, _ = evc.check_plan(ctx, with_rw, "plan-v1.md")
+            self.assertEqual(probs, [])
+
+            # 3) Mismatched 1-line pin vs overlay -> rejected
+            wrong_pin = with_rw.replace("0x3fce3779b97f4a78ULL", "0x4000000000000000ULL", 1)
+            _, probs, _ = evc.check_plan(ctx, wrong_pin, "plan-v1.md")
+            self.assertTrue(any("Q5 code differs from the red-run overlay" in p for p in probs), probs)
+
+    def test_pass_gate_test_names_and_bit_exact_pins(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            base = Path(td)
+            repo, plan_dir, _ = build_synthetic_fixture(base)
+            ev = plan_dir / "evidence"
+            # Plan with hex pin 0x3fce3779b97f4a78, literal ASSERT_NEAR, and local constexpr ASSERT_NEAR
+            plan_txt = valid_v2_plan_text(version=1).replace(
+                "    ASSERT_TRUE(target_fn(2.0) > 2.5);",
+                "    ASSERT_EQ(bits, 0x3fce3779b97f4a78ULL);\n"
+                "    constexpr double exp_const = 2.4492935982947064e-16;\n"
+                "    ASSERT_NEAR(target_fn(0.0), exp_const, 0.0);\n"
+                "    ASSERT_NEAR(target_fn(1e7), 2.707543636322236, 0.0);\n"
+                "    ASSERT_NEAR(target_fn(2.0), 1.5, 1e-6);",
+            )
+            write(plan_dir / "plan-v1.md", plan_txt)
+            sha1 = sha256_bytes(plan_txt.encode("utf-8"))
+            ctx = evc.Ctx(repo, plan_dir, base_commit="abc1234")
+
+            def write_probe(stem: str, body_lines: list[str], drv: str) -> None:
+                drv_sha = sha256_bytes(drv.encode("utf-8"))
+                write(ev / "src" / f"{stem}.cpp", drv)
+                for lv in ("O0", "O2"):
+                    write(
+                        ev / f"{stem}-{lv}.txt",
+                        "\n".join([
+                            "tool: scripts/run_probe.py",
+                            "commit: abc1234",
+                            f"input: driver src/{stem}.cpp sha256={drv_sha}",
+                            f"run: {stem}",
+                            "status: EXIT 0",
+                            *body_lines,
+                        ]) + "\n",
+                    )
+                write(ev / f"{stem}.compare.txt", "result: IDENTICAL\n")
+                write(ev / f"{stem}.commands.txt", "run_probe.py\n")
+
+            # 1) Test name DemoNew only in an untagged bullet + missing hex pin + missing local constexpr pin + 1 ULP off float
+            write_probe(
+                "zrev-v1-bad",
+                [
+                    "angle_bits=0x400e47df3d0dd4d1",
+                    "na_1e7=2.7075436363222365",
+                    "approx=1.5000005",
+                ],
+                "int main() { return 1; }\n",
+            )
+            rev_bad = "\n".join([
+                "VERDICT: PASS",
+                "PLAN-FILE: plan-v1.md",
+                f"PLAN-SHA256: {sha1}",
+                "",
+                "- DemoNew mentioned here without evidence tag.",
+                "- Checked DemoOld only. EV:MEASURED evidence/zrev-v1-bad-O0.txt:6-8",
+            ]) + "\n"
+            _, probs, _ = evc.check_review(ctx, rev_bad, "plan-review-v1.md")
+            joined = "\n".join(probs)
+            self.assertIn("does not bind Q4/rewritten test DemoNew", joined)
+            self.assertIn("verifying hex pin 0x3fce3779b97f4a78", joined)
+            self.assertIn("bit-exact (0 ULP)", joined)
+            self.assertIn("exp_const", joined)
+            self.assertIn("2.707543636322236", joined)
+            self.assertNotIn("1e-6", joined)  # tolerance arg must never be treated as a pin
+
+            # 2) All test names bound to zrev block + exact hex pin + bit-exact 0-ULP floats (literal + local const) + within tol
+            write_probe(
+                "zrev-v1-good",
+                [
+                    "bulge_bits=0x3fce3779b97f4a78",
+                    "na_neg2pi=2.4492935982947064e-16",
+                    "na_1e7=2.707543636322236",
+                    "approx=1.5000005",
+                ],
+                "int main() { return 2; }\n",
+            )
+            rev_good = "\n".join([
+                "VERDICT: PASS",
+                "PLAN-FILE: plan-v1.md",
+                f"PLAN-SHA256: {sha1}",
+                "",
+                "- Checked DemoOld and DemoNew pins. EV:MEASURED evidence/zrev-v1-good-O0.txt:6-9",
+            ]) + "\n"
+            _, probs, _ = evc.check_review(ctx, rev_good, "plan-review-v1.md")
+            self.assertEqual(probs, [])
+
+    def test_pass_gate_oracle_and_non_oracle_output_body_checks(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            base = Path(td)
+            repo, plan_dir, prep = build_synthetic_fixture(base)
+            ev = plan_dir / "evidence"
+            # Base function body using policy::is_zero so 1e-6 straddle gate activates
+            write(
+                repo / "nscad" / "src" / "demo.cpp",
+                "\n".join([
+                    "#include <cmath>",
+                    "double normalize_angle(double x) { return x; }",
+                    "bool extend_segment(double len) {",
+                    "    if (policy::is_zero(len)) return false;",
+                    "    return true;",
+                    "}",
+                    "void tail_fn() {}",
+                    "double target_fn(double x) {",
+                    "    return x + 1.0;",
+                    "}",
+                ]) + "\n",
+            )
+            prep["changed_functions"] = [
+                {
+                    "qualified_name": "Geometry::normalize_angle",
+                    "name": "normalize_angle",
+                    "file": "nscad/src/demo.cpp",
+                    "line": 2,
+                    "signature": "double (double)",
+                },
+                {
+                    "qualified_name": "Geometry::extend_segment",
+                    "name": "extend_segment",
+                    "file": "nscad/src/demo.cpp",
+                    "line": 3,
+                    "signature": "bool (double)",
+                },
+            ]
+            write(plan_dir / "plan-prep.json", json.dumps(prep, indent=2) + "\n")
+            plan_txt = valid_v2_plan_text(version=1)
+            write(plan_dir / "plan-v1.md", plan_txt)
+            sha1 = sha256_bytes(plan_txt.encode("utf-8"))
+            ctx = evc.Ctx(repo, plan_dir, base_commit="abc1234")
+
+            def write_probe(stem: str, body_lines: list[str], drv: str) -> None:
+                drv_sha = sha256_bytes(drv.encode("utf-8"))
+                write(ev / "src" / f"{stem}.cpp", drv)
+                for lv in ("O0", "O2"):
+                    write(
+                        ev / f"{stem}-{lv}.txt",
+                        "\n".join([
+                            "tool: scripts/run_probe.py",
+                            "commit: abc1234",
+                            f"input: driver src/{stem}.cpp sha256={drv_sha}",
+                            f"run: {stem}",
+                            "status: EXIT 0",
+                            *body_lines,
+                        ]) + "\n",
+                    )
+                write(ev / f"{stem}.compare.txt", "result: IDENTICAL\n")
+                write(ev / f"{stem}.commands.txt", "run_probe.py\n")
+
+            def write_oracle(stem: str, cases: list[dict], ref_lines: list[str]) -> None:
+                spec_txt = json.dumps({"cases": cases}, indent=2) + "\n"
+                write(ev / "src" / f"{stem}.ref.json", spec_txt)
+                write(
+                    ev / f"{stem}.ref.txt",
+                    "\n".join([
+                        "tool: scripts/ref_oracle.py",
+                        f"input: spec src/{stem}.ref.json sha256={sha256_bytes(spec_txt.encode('utf-8'))}",
+                        *ref_lines,
+                    ]) + "\n",
+                )
+
+            # 1) Live-bug traps: identifier huge_1e9/huge_neg1e9, first_nan=0, na_minustwopi 2.449e-16,
+            #    driver-only DBL_MAX/1e8, oracle missing -1e8 -> all must be REJECTED
+            write_probe(
+                "zrev-v1-traps",
+                [
+                    "huge_1e9 val=0.57739542350138517 finite=1",
+                    "huge_neg1e9 val=5.7057898836782011 finite=1",
+                    "ext_ok first_nan=0 is_inf=0",
+                    "na_minustwopi val=2.4492935982947064e-16",
+                ],
+                "// driver mentions DBL_MAX 1e8 -1e8 NaN Inf\nint main() { return 0; }\n",
+            )
+            write_oracle(
+                "zrev-v1-or1",
+                [{"id": "pos1e7", "op": "normalize_angle", "x": "1e7"}],
+                [
+                    "case 1 id=pos1e7 op=normalize_angle input: x=10000000.0",
+                    "case 1 mod_2pi [angle]: ref 2.707543636322236 | measured 2.707543636322236 | ulp 0 -> WITHIN",
+                ],
+            )
+            rev_traps = "\n".join([
+                "VERDICT: PASS",
+                "PLAN-FILE: plan-v1.md",
+                f"PLAN-SHA256: {sha1}",
+                "",
+                "- Checked DemoOld and DemoNew. EV:MEASURED evidence/zrev-v1-traps-O0.txt:6-9 EV:REFERENCE evidence/zrev-v1-or1.ref.txt:4",
+            ]) + "\n"
+            _, probs, _ = evc.check_review(ctx, rev_traps, "plan-review-v1.md")
+            joined = "\n".join(probs)
+            self.assertIn("large negative input (x <= -1e8)", joined)
+            self.assertIn("missing DBL_MAX / overflow", joined)
+            self.assertIn("missing NaN check", joined)
+            self.assertIn("missing Inf check", joined)
+            self.assertIn("missing CAD envelope +-1e8", joined)
+            self.assertIn("missing 1e-6 threshold straddle", joined)
+
+            # 2) Failing oracle OUTSIDE on -1e8 even when uncited -> REJECTED
+            write_oracle(
+                "zrev-v1-or2",
+                [
+                    {"id": "pos1e7", "op": "normalize_angle", "x": "1e7"},
+                    {"id": "neg1e8", "op": "normalize_angle", "x": "-1e8"},
+                ],
+                [
+                    "case 1 id=pos1e7 op=normalize_angle input: x=10000000.0",
+                    "case 1 mod_2pi [angle]: ref 2.707543636322236 | measured 2.707543636322236 | ulp 0 -> WITHIN",
+                    "case 2 id=neg1e8 op=normalize_angle input: x=-100000000.0",
+                    "case 2 mod_2pi [angle]: ref 0.6317 | measured 0.6318 | ulp 1 -> OUTSIDE",
+                ],
+            )
+            write_probe(
+                "zrev-v1-full",
+                [
+                    "clip_nan_minx hit=0",
+                    "clip_pinf_minx hit=0",
+                    "ext_dblmax val=1.7976931348623157e+308",
+                    "cad_pos x=1e8 cad_neg x=-1e8",
+                    "ext_short len=1e-12 ret=(0,0)",
+                    "ext_above len=2e-6 ret=(-1,0)",
+                ],
+                "int main() { return 3; }\n",
+            )
+            rev_outside = "\n".join([
+                "VERDICT: PASS",
+                "PLAN-FILE: plan-v1.md",
+                f"PLAN-SHA256: {sha1}",
+                "",
+                "- Checked DemoOld and DemoNew. EV:MEASURED evidence/zrev-v1-full-O0.txt:6-11 EV:REFERENCE evidence/zrev-v1-or2.ref.txt:4",
+            ]) + "\n"
+            _, probs, _ = evc.check_review(ctx, rev_outside, "plan-review-v1.md")
+            self.assertTrue(any("failing post-fix verdict" in p for p in probs), probs)
+
+            # 3) Clean PASS: clip_nan_minx hit=0, clip_pinf_minx hit=0, 1e-12 below eps, 2e-6 above eps,
+            #    +-1e8 printed values, DBL_MAX, oracle 1e7 + -1e8 WITHIN -> PASSES
+            write_oracle(
+                "zrev-v1-or3",
+                [
+                    {"id": "pos1e7", "op": "normalize_angle", "x": "1e7"},
+                    {"id": "neg1e8", "op": "normalize_angle", "x": "-1e8"},
+                ],
+                [
+                    "case 1 id=pos1e7 op=normalize_angle input: x=10000000.0",
+                    "case 1 mod_2pi [angle]: ref 2.707543636322236 | measured 2.707543636322236 | ulp 0 -> WITHIN",
+                    "case 2 id=neg1e8 op=normalize_angle input: x=-100000000.0",
+                    "case 2 mod_2pi [angle]: ref 0.6317 | measured 0.6317 | ulp 0 -> WITHIN",
+                ],
+            )
+            rev_clean = "\n".join([
+                "VERDICT: PASS",
+                "PLAN-FILE: plan-v1.md",
+                f"PLAN-SHA256: {sha1}",
+                "",
+                "- Checked DemoOld and DemoNew. EV:MEASURED evidence/zrev-v1-full-O0.txt:6-11 EV:REFERENCE evidence/zrev-v1-or3.ref.txt:4-6",
+            ]) + "\n"
+            _, probs, _ = evc.check_review(ctx, rev_clean, "plan-review-v1.md")
+            self.assertEqual(probs, [])
 
 
 if __name__ == "__main__":

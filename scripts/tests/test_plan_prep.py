@@ -143,11 +143,21 @@ def make_synthetic_repo(base: Path, lesson_category: str, sweep_line: str = "Sea
 
 class PlanPrepTests(unittest.TestCase):
     def test_live_ga_angle_clip_offset_batch1(self) -> None:
-        with tempfile.TemporaryDirectory() as td1, tempfile.TemporaryDirectory() as td2:
-            r1 = run_cli("--unit", "ga-angle-clip-offset", "--batch", "1", "--out-dir", td1)
+        with tempfile.TemporaryDirectory() as td1, tempfile.TemporaryDirectory() as td2, tempfile.TemporaryDirectory() as td_draft:
+            r1 = run_cli(
+                "--unit", "ga-angle-clip-offset", "--batch", "1",
+                "--out-dir", td1, "--draft-dir", td_draft,
+            )
             self.assertEqual(r1.returncode, 0, msg=r1.stderr)
             r2 = run_cli("--unit", "ga-angle-clip-offset", "--batch", "1", "--out-dir", td2)
             self.assertEqual(r2.returncode, 0, msg=r2.stderr)
+
+            # --draft-dir inside --out-dir must be refused
+            r_bad_draft = run_cli(
+                "--unit", "ga-angle-clip-offset", "--batch", "1",
+                "--out-dir", td1, "--draft-dir", str(Path(td1) / "sub"),
+            )
+            self.assertEqual(r_bad_draft.returncode, 2)
 
             j1 = (Path(td1) / "plan-prep.json").read_bytes()
             j2 = (Path(td2) / "plan-prep.json").read_bytes()
@@ -226,13 +236,15 @@ class PlanPrepTests(unittest.TestCase):
             self.assertIn("helper:detail::reduce_large_angle", overlap_hits[0]["sources"])
             self.assertGreaterEqual(len(overlap_hits[0]["commands"]), 2)
 
-            # Slim markdown summary (compact, pure ASCII, references plan-prep.json)
+            # Enriched context-bundle markdown (pure ASCII, self-contained, references plan-prep.json)
             md_text = m1.decode("utf-8")
-            self.assertLess(len(m1), 15_000)
+            self.assertLess(len(m1), 65_000)
+            self.assertIn("## Batch Verdict Item Texts", md_text)
+            self.assertIn("### Compact Verdict Hit List", md_text)
+            self.assertIn("**Verified Rule:**", md_text)
             self.assertIn("Total unique `(file, line)` verdict hits:** 160", md_text)
             self.assertIn("| Source | Unique Hits |", md_text)
             self.assertIn("plan-prep.json", md_text)
-            self.assertNotIn("| Source | Location | Owning Unit |", md_text)
 
             # Sweep commands always scan nscad/tests too
             les1_hits_in_tests = [
@@ -241,12 +253,54 @@ class PlanPrepTests(unittest.TestCase):
             ]
             self.assertTrue(les1_hits_in_tests, "expected LES-MATH-001 hits under nscad/tests/")
 
-            # Existing tests ALWAYS ON even though LES-POLICY-011 is absent from Batch 1 items
+            # Existing tests ALWAYS ON + 3 narrow FrozenBits transitive pin files (5 -> 8)
             self.assertNotIn("LES-POLICY-011", sweep_ids | ref_ids)
             test_files = {t["file"] for t in data["existing_tests"]["files"]}
+            self.assertEqual(len(test_files), 8, sorted(test_files))
             self.assertIn("nscad/tests/geometry/trim_span.cpp", test_files)
             self.assertIn("nscad/tests/geometry/block_transform_shapes.cpp", test_files)
             self.assertIn("nscad/tests/geometry/normalize_angle_range.cpp", test_files)
+            self.assertIn("nscad/tests/test_math_migration_annotation.cpp", test_files)
+            self.assertIn("nscad/tests/test_math_migration_edit.cpp", test_files)
+            self.assertIn("nscad/tests/test_math_migration_geometry.cpp", test_files)
+            origins = {t["file"]: t["origin"] for t in data["existing_tests"]["files"]}
+            self.assertEqual(origins["nscad/tests/test_math_migration_annotation.cpp"], "transitive FrozenBits pin")
+            self.assertEqual(origins["nscad/tests/test_math_migration_edit.cpp"], "transitive FrozenBits pin")
+            self.assertEqual(origins["nscad/tests/test_math_migration_geometry.cpp"], "transitive FrozenBits pin")
+
+            # Draft files written strictly to --draft-dir (never inside --out-dir)
+            self.assertFalse((Path(td1) / "verdicts-draft.json").exists())
+            self.assertFalse((Path(td1) / "plan-skeleton.md").exists())
+            vd_path = Path(td_draft) / "verdicts-draft.json"
+            sk_path = Path(td_draft) / "plan-skeleton.md"
+            self.assertTrue(vd_path.is_file())
+            self.assertTrue(sk_path.is_file())
+            self.assertEqual(lib.ascii_problems(vd_path.read_bytes(), "verdicts-draft.json"), [])
+            self.assertEqual(lib.ascii_problems(sk_path.read_bytes(), "plan-skeleton.md"), [])
+
+            vd = json.loads(vd_path.read_text(encoding="utf-8"))
+            self.assertEqual(vd["schema"], "plan-verdicts-v1")
+            self.assertEqual(len(vd["entries"]), 160)
+            by_loc = {(e["file"], e["line"]): e for e in vd["entries"]}
+            # Shared headers, direct callers, current unit, verdict-cited files, and existing/pin tests stay TODO
+            self.assertEqual(by_loc[("nscad/include/nscad/geometry.hpp", 34)]["verdict"], "TODO")
+            self.assertEqual(by_loc[("nscad/include/nscad/policy.hpp", 126)]["verdict"], "TODO")
+            self.assertEqual(by_loc[("nscad/src/internal/angle_reduce.hpp", 33)]["verdict"], "TODO")
+            self.assertEqual(by_loc[("nscad/src/geometry/Geometry.cpp", 324)]["verdict"], "TODO")
+            self.assertEqual(by_loc[("nscad/src/geometry/Bounds.cpp", 13)]["verdict"], "TODO")
+            self.assertEqual(by_loc[("nscad/src/geometry/Point.cpp", 29)]["verdict"], "TODO")
+            self.assertEqual(by_loc[("nscad/tests/geometry/geometry_primitives.cpp", 643)]["verdict"], "TODO")
+            # Truly external non-cited closed units and non-pin test files are pre-filled
+            self.assertEqual(by_loc[("nscad/src/math/TrigSinCos.cpp", 64)]["verdict"], "ALREADY_AUDITED")
+            self.assertEqual(by_loc[("nscad/tests/geometry/bulge_arc_math.cpp", 110)]["verdict"], "TEST_FILE")
+
+            sk_text = sk_path.read_text(encoding="utf-8")
+            self.assertIn("- **Plan Format:** `plan-v2-schema`", sk_text)
+            self.assertIn("`ACT-GEOMETRY-048`: `APPROVED (batch 2)`", sk_text)
+            self.assertIn("`GEOMETRIC_EPS` has 158 refs", sk_text)
+            self.assertIn("`nscad/tests/test_math_migration_annotation.cpp`", sk_text)
+            self.assertIn("Undocumented contract: TODO", sk_text)
+            self.assertNotIn("#### OP:", sk_text)
 
             # Policy constants: summary count ONLY (NOT in verdict_hits)
             consts = {c["name"]: c for c in data["policy_constants"]}
@@ -461,7 +515,34 @@ class PlanPrepTests(unittest.TestCase):
             self.assertIn("Added new unique verdict hits:** 2", fm_text)
             self.assertIn("Merged into existing verdict hits:**", fm_text)
             self.assertIn("plan-prep-frozen.json", fm_text)
-            self.assertLess(len(fm), 15_000)
+            self.assertLess(len(fm), 20_000)
+
+    def test_transitive_frozen_bits_filter_is_narrow(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            tests_dir = root / "nscad" / "tests"
+            tests_dir.mkdir(parents=True)
+            (tests_dir / "has_frozen.cpp").write_text(
+                "TEST_CASE(FooFrozenBits) { return 0x40143eee03e1961bULL != 0; }\n",
+                encoding="utf-8",
+            )
+            (tests_dir / "only_hex.cpp").write_text(
+                "TEST_CASE(HexOnly) { auto x = std::bit_cast<uint64_t>(1.0); return x == 0x3ff0000000000000ULL; }\n",
+                encoding="utf-8",
+            )
+            (tests_dir / "comment_only.cpp").write_text(
+                "// FrozenBits mentioned only in a comment\nTEST_CASE(Normal) {}\n",
+                encoding="utf-8",
+            )
+            changed_fns = [{
+                "transitive_tests": [
+                    "tests/has_frozen.cpp",
+                    "tests/only_hex.cpp",
+                    "tests/comment_only.cpp",
+                ],
+            }]
+            added = plan_prep.scan_transitive_frozen_bits_tests(root, changed_fns, set())
+            self.assertEqual(added, [("nscad/tests/has_frozen.cpp", "transitive FrozenBits pin")])
 
     def test_cli_validation(self) -> None:
         with tempfile.TemporaryDirectory() as td:

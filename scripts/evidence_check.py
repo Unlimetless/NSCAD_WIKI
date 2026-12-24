@@ -31,12 +31,15 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import re
 import shutil
+import struct
 import subprocess
 import sys
 import tempfile
 from dataclasses import dataclass, field
+from fractions import Fraction
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -94,6 +97,35 @@ ZREV_PROBE_RE = re.compile(r"^zrev-v([1-9][0-9]*)-.*-(?:O0|O2)\.txt$")
 ZREV_ORACLE_RE = re.compile(r"^zrev-v([1-9][0-9]*)-.*\.ref\.txt$")
 MAX_PLAN_VERSIONS = 3
 OUTPUT_RE = re.compile(r"^(.+?)(\.base|\.fixed)?-(O0|O2)\.txt$")
+ORACLE_OPS: frozenset[str] = frozenset({
+    "orient2d",
+    "distance",
+    "signed_area",
+    "segment_intersection",
+    "segments_overlap",
+    "circle_circle",
+    "bulge_arc",
+    "bulge_angles",
+    "normalize_angle",
+    "offset_edges_miter",
+})
+HEX_PIN_RE = re.compile(r"\b0[xX]([0-9a-fA-F]{8,16})(?:ULL|UL|LL|U|L)?\b")
+STANDALONE_NUM_RE = re.compile(
+    r"(?<![A-Za-z0-9_.])([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)(?![A-Za-z0-9_.])"
+)
+FLOAT_GEOM_SIG_RE = re.compile(
+    r"\b(?:double|float|Point2D|Bounds2D|Transform2D|Vec2|Arc|Segment|Polygon|Polyline)\b"
+)
+EPS_GUARD_RE = re.compile(r"\b(?:is_zero|nearly_equal|GEOMETRIC_EPS)\b")
+STRADDLE_CTX_RE = re.compile(
+    r"(?:eps|short|straddle|thresh|zero|len|ext|clip|below|above|nextafter|degen)",
+    re.I,
+)
+NEG_NAN_FLAG_RE = re.compile(r"\b[A-Za-z0-9_]*nan\s*=\s*(?:0|false)\b", re.I)
+NEG_INF_FLAG_RE = re.compile(r"\b[A-Za-z0-9_]*inf\s*=\s*(?:0|false)\b", re.I)
+NAN_WORD_RE = re.compile(r"(?<![a-z])nan(?![a-z])", re.I)
+INF_WORD_RE = re.compile(r"(?<![a-z])(?:[+-]?inf|pinf|ninf)(?![a-z])", re.I)
+DBL_MAX_WORD_RE = re.compile(r"dbl_?max", re.I)
 
 # internal.md H2 sections: claim sections need a tag on every block; exempt sections none.
 INTERNAL_CLAIM = ("lessons checked", "contracts", "measurements", "findings", "not defects",
@@ -1228,6 +1260,7 @@ def check_plan(
     runs = red_runs(ctx)
     v2 = plan_schema.is_plan_v2_schema(text)
     code = plan_schema.post_edit_q5_code(text) if v2 else fenced_code(text)
+    patched_test_files = plan_schema.apply_q5_test_files(ctx, text, label) if v2 else {}
     for name in new_test_names(text):
         cand = runs.get(name)
         if not cand:
@@ -1253,7 +1286,14 @@ def check_plan(
         if overlay is None:
             probs.append(f"{label}: new test {name}: TEST_CASE not found in evidence/src/{stem}/")
             continue
-        planned = balanced_case(code, name)
+        planned = None
+        if v2 and patched_test_files:
+            for ftext in patched_test_files.values():
+                planned = balanced_case(ftext, name)
+                if planned is not None:
+                    break
+        if planned is None:
+            planned = balanced_case(code, name)
         if planned is None:
             probs.append(f"{label}: new test {name}: plan has no fenced TEST_CASE({name}) code to compare")
         elif norm_ws(planned) != norm_ws(overlay[1]):
@@ -1263,6 +1303,506 @@ def check_plan(
     if v2 and run_v2:
         probs.extend(plan_schema.check_plan_v2(ctx, text, label, prep_file=prep_file))
     return tags, probs, claims
+
+
+# ---------------------------------------------------------------------------
+# Mechanical PASS gates for plan-v2-schema reviews
+# ---------------------------------------------------------------------------
+
+def _strip_cpp_comments(text: str) -> str:
+    """Remove // and /* */ comments while keeping string/code tokens intact."""
+    out: list[str] = []
+    i = 0
+    n = len(text)
+    while i < n:
+        c = text[i]
+        if c in "\"'":
+            q = c
+            out.append(c)
+            i += 1
+            while i < n:
+                ch = text[i]
+                out.append(ch)
+                if ch == "\\" and i + 1 < n:
+                    out.append(text[i + 1])
+                    i += 2
+                    continue
+                i += 1
+                if ch == q:
+                    break
+        elif text.startswith("//", i):
+            nl = text.find("\n", i)
+            if nl < 0:
+                break
+            out.append("\n")
+            i = nl + 1
+        elif text.startswith("/*", i):
+            end = text.find("*/", i + 2)
+            if end < 0:
+                break
+            out.append("\n" * text[i:end + 2].count("\n"))
+            i = end + 2
+        else:
+            out.append(c)
+            i += 1
+    return "".join(out)
+
+
+def _double_bits(val: float) -> int:
+    return struct.unpack(">Q", struct.pack(">d", val))[0]
+
+
+def _parse_num_literal(raw: str) -> float | None:
+    s = raw.strip()
+    if not s:
+        return None
+    # Strip trailing C++ float suffixes (f/F/l/L) when not hex
+    if not s.lower().startswith(("0x", "+0x", "-0x")):
+        s = re.sub(r"[fFlL]+$", "", s)
+    try:
+        v = float.fromhex(s) if s.lstrip("+-").lower().startswith("0x") else float(s)
+    except ValueError:
+        return None
+    return v if math.isfinite(v) else None
+
+
+def _parse_spec_float(val: Any) -> float | None:
+    if isinstance(val, (int, float)) and not isinstance(val, bool):
+        v = float(val)
+        return v if math.isfinite(v) else None
+    if isinstance(val, str):
+        s = val.strip()
+        if "/" in s and not s.lower().startswith(("0x", "+0x", "-0x")):
+            try:
+                v = float(Fraction(s))
+                return v if math.isfinite(v) else None
+            except (ValueError, ZeroDivisionError):
+                return None
+        return _parse_num_literal(s)
+    return None
+
+
+def _extract_assert_near_pins(code: str) -> list[tuple[str, float, str, float]]:
+    """Extract (expected_raw, expected_val, tol_raw, tol_val) from ASSERT_NEAR(actual, expected, tol)."""
+    clean = _strip_cpp_comments(code)
+    local_consts: dict[str, float] = {}
+    for cm in re.finditer(
+        r"\b(?:(?:constexpr|const|static)\s+)*(?:double|float|auto)\s+([A-Za-z_][A-Za-z0-9_]*)\s*=\s*([^;]+);",
+        clean,
+    ):
+        val = _parse_num_literal(cm.group(2))
+        if val is not None:
+            local_consts[cm.group(1)] = val
+
+    out: list[tuple[str, float, str, float]] = []
+    n = len(clean)
+    for m in re.finditer(r"\bASSERT_NEAR\s*\(", clean):
+        i = m.end()
+        depth = 1
+        args: list[str] = []
+        buf: list[str] = []
+        while i < n and depth > 0:
+            c = clean[i]
+            if c in "\"'":
+                q = c
+                buf.append(c)
+                i += 1
+                while i < n:
+                    ch = clean[i]
+                    buf.append(ch)
+                    if ch == "\\" and i + 1 < n:
+                        buf.append(clean[i + 1])
+                        i += 2
+                        continue
+                    i += 1
+                    if ch == q:
+                        break
+                continue
+            if c == "(":
+                depth += 1
+                buf.append(c)
+            elif c == ")":
+                depth -= 1
+                if depth == 0:
+                    args.append("".join(buf).strip())
+                else:
+                    buf.append(c)
+            elif c == "," and depth == 1:
+                args.append("".join(buf).strip())
+                buf = []
+            else:
+                buf.append(c)
+            i += 1
+        if len(args) >= 3:
+            exp_raw, tol_raw = args[1], args[2]
+            exp_v = _parse_num_literal(exp_raw)
+            if exp_v is None and exp_raw in local_consts:
+                exp_v = local_consts[exp_raw]
+            tol_v = _parse_num_literal(tol_raw)
+            if tol_v is None and tol_raw in local_consts:
+                tol_v = local_consts[tol_raw]
+            if exp_v is not None and tol_v is not None and tol_v >= 0.0:
+                out.append((exp_raw, exp_v, tol_raw, tol_v))
+    return out
+
+
+def _q5_test_post_edit_code(plan_text: str) -> str:
+    ops, _ = plan_schema.parse_q5_ops(plan_text)
+    chunks: list[str] = []
+    for op in ops:
+        if not op.file.startswith("nscad/tests/"):
+            continue
+        if op.kind == "REPLACE" and op.replacement is not None:
+            chunks.append(op.replacement)
+        elif op.kind in ("INSERT_AFTER", "APPEND", "CREATE") and op.content is not None:
+            chunks.append(op.content)
+    return "\n".join(chunks)
+
+
+def _probe_output_body_lines(lines: list[str]) -> list[str]:
+    """Extract only stdout/stderr output body lines from a run_probe.py -O0/-O2 file."""
+    out: list[str] = []
+    in_body = False
+    for ln in lines:
+        s = ln.strip()
+        if not in_body:
+            if s.startswith("status:"):
+                in_body = True
+            continue
+        if s in ("--- stdout ---", "--- stderr ---", "--- end ---"):
+            continue
+        out.append(ln)
+    return out
+
+
+def _oracle_body_lines(lines: list[str]) -> list[str]:
+    """Extract non-header lines from a ref_oracle.py .ref.txt file."""
+    out: list[str] = []
+    for ln in lines:
+        s = ln.strip()
+        if not s or s.startswith(("#", "tool:", "input:", "commit:")):
+            continue
+        out.append(ln)
+    return out
+
+
+def _standalone_floats(line: str) -> list[float]:
+    vals: list[float] = []
+    for m in STANDALONE_NUM_RE.finditer(line):
+        try:
+            v = float(m.group(1))
+        except ValueError:
+            continue
+        if math.isfinite(v):
+            vals.append(v)
+    return vals
+
+
+def _line_has_overflow(line: str) -> bool:
+    if DBL_MAX_WORD_RE.search(line):
+        return True
+    return any(abs(v) >= 1e300 for v in _standalone_floats(line))
+
+
+def _line_has_nan(line: str) -> bool:
+    cleaned = NEG_NAN_FLAG_RE.sub("", line)
+    return bool(NAN_WORD_RE.search(cleaned))
+
+
+def _line_has_inf(line: str) -> bool:
+    cleaned = NEG_INF_FLAG_RE.sub("", line)
+    return bool(INF_WORD_RE.search(cleaned))
+
+
+def _fn_body_uses_eps(ctx: Ctx, fn: dict) -> bool:
+    f_rel = str(fn.get("file", ""))
+    lno = int(fn.get("line", 0))
+    if not f_rel.startswith("nscad/") or lno < 1:
+        return False
+    lines = ctx.source_lines(f_rel[len("nscad/"):])
+    if not lines or lno > len(lines):
+        return False
+    tail = "\n".join(lines[lno - 1:])
+    brace_i = tail.find("{")
+    if brace_i < 0:
+        return False
+    depth = 0
+    k = brace_i
+    n = len(tail)
+    end_pos = -1
+    while k < n:
+        c = tail[k]
+        if c in "\"'":
+            q = c
+            k += 1
+            while k < n and tail[k] != q:
+                k += 2 if tail[k] == "\\" else 1
+        elif tail.startswith("//", k):
+            nl = tail.find("\n", k)
+            if nl < 0:
+                break
+            k = nl
+        elif tail.startswith("/*", k):
+            end_c = tail.find("*/", k + 2)
+            if end_c < 0:
+                break
+            k = end_c + 1
+        elif c == "{":
+            depth += 1
+        elif c == "}":
+            depth -= 1
+            if depth == 0:
+                end_pos = k
+                break
+        k += 1
+    body = tail[brace_i:end_pos + 1] if end_pos >= 0 else tail[brace_i:brace_i + 4000]
+    return bool(EPS_GUARD_RE.search(_strip_cpp_comments(body)))
+
+
+def _check_v2_pass_gates(
+    ctx: Ctx,
+    review_text: str,
+    plan_text: str,
+    label: str,
+    ver: int,
+    tags: list[Tag],
+) -> list[str]:
+    """Mechanical PASS gates for plan-v2-schema reviews."""
+    probs: list[str] = []
+
+    # Collect cited zrev-v<k>- (1 <= k <= ver) probe and oracle files + cited line spans
+    cited_probes: dict[Path, list[tuple[int, int]]] = {}
+    cited_oracles: dict[Path, list[tuple[int, int]]] = {}
+    for t in tags:
+        if t.path is None or not t.path.is_file():
+            continue
+        if t.kind == "MEASURED":
+            pm = ZREV_PROBE_RE.fullmatch(t.path.name)
+            if pm and 1 <= int(pm.group(1)) <= ver:
+                cited_probes.setdefault(t.path, []).append((t.start, t.end))
+        elif t.kind == "REFERENCE":
+            om = ZREV_ORACLE_RE.fullmatch(t.path.name)
+            if om and 1 <= int(om.group(1)) <= ver:
+                cited_oracles.setdefault(t.path, []).append((t.start, t.end))
+
+    probe_body_lines: list[str] = []
+    for p in sorted(cited_probes):
+        probe_body_lines.extend(_probe_output_body_lines(ctx.lines_of(p) or []))
+
+    oracle_body_lines: list[str] = []
+    for p in sorted(cited_oracles):
+        oracle_body_lines.extend(_oracle_body_lines(ctx.lines_of(p) or []))
+
+    all_zrev_lines = probe_body_lines + oracle_body_lines
+    zrev_hex_tokens: set[str] = set()
+    zrev_floats: list[float] = []
+    zrev_bits: set[int] = set()
+    for ln in all_zrev_lines:
+        for hm in HEX_PIN_RE.finditer(ln):
+            hd = hm.group(1).lower()
+            zrev_hex_tokens.add("0x" + hd)
+            if len(hd) == 16:
+                zrev_bits.add(int(hd, 16))
+        for fv in _standalone_floats(ln):
+            zrev_floats.append(fv)
+            zrev_bits.add(_double_bits(fv))
+
+    # Gate 1a: Every Q4 new / rewritten test name must appear in a block with a zrev-v<k>- tag
+    zrev_block_texts: list[str] = []
+    for blk in blocks(review_text):
+        btags = tags_in(tags, blk)
+        has_zrev_in_blk = any(
+            t.path is not None
+            and (
+                (t.kind == "MEASURED" and (pm := ZREV_PROBE_RE.fullmatch(t.path.name)) and 1 <= int(pm.group(1)) <= ver)
+                or (t.kind == "REFERENCE" and (om := ZREV_ORACLE_RE.fullmatch(t.path.name)) and 1 <= int(om.group(1)) <= ver)
+            )
+            for t in btags
+        )
+        if has_zrev_in_blk:
+            zrev_block_texts.append(blk.text)
+    for tname in new_test_names(plan_text):
+        pat = rf"(?<![A-Za-z0-9_]){re.escape(tname)}(?![A-Za-z0-9_])"
+        if not any(re.search(pat, bt) for bt in zrev_block_texts):
+            probs.append(
+                f"{label}: PASS review does not bind Q4/rewritten test {tname} "
+                f"to a block carrying a zrev-v<k>- evidence tag"
+            )
+
+    # Gate 1b: Bit-exact verification of hex pins and ASSERT_NEAR pins in Q5 test edits
+    test_post_code = _strip_cpp_comments(_q5_test_post_edit_code(plan_text))
+    seen_hex: set[str] = set()
+    for hm in HEX_PIN_RE.finditer(test_post_code):
+        hd = hm.group(1).lower()
+        pin = "0x" + hd
+        if pin in seen_hex:
+            continue
+        seen_hex.add(pin)
+        matched = pin in zrev_hex_tokens
+        if not matched and len(hd) == 16:
+            matched = int(hd, 16) in zrev_bits
+        if not matched:
+            probs.append(
+                f"{label}: PASS review has no cited zrev-v<k>- output verifying hex pin {pin}"
+            )
+
+    seen_near: set[tuple[str, str]] = set()
+    for exp_raw, exp_v, tol_raw, tol_v in _extract_assert_near_pins(test_post_code):
+        key = (exp_raw, tol_raw)
+        if key in seen_near:
+            continue
+        seen_near.add(key)
+        if tol_v == 0.0:
+            if _double_bits(exp_v) not in zrev_bits:
+                probs.append(
+                    f"{label}: PASS review has no bit-exact (0 ULP) cited zrev-v<k>- output "
+                    f"matching ASSERT_NEAR pin {exp_raw} (tol=0.0)"
+                )
+        else:
+            if not any(abs(m - exp_v) <= tol_v for m in zrev_floats):
+                probs.append(
+                    f"{label}: PASS review has no cited zrev-v<k>- output within tol={tol_raw} "
+                    f"of ASSERT_NEAR pin {exp_raw}"
+                )
+
+    # Load active prep JSON for Gate 2 (oracle ops) & Gate 3 (non-oracle scale/envelope/straddle)
+    prep_path = ctx.report_dir / ("plan-prep-frozen.json" if ver >= 2 else "plan-prep.json")
+    if not prep_path.is_file():
+        prep_path = ctx.report_dir / "plan-prep.json"
+    if not prep_path.is_file():
+        return probs
+    try:
+        prep = json.loads(prep_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return probs
+    if not isinstance(prep, dict):
+        return probs
+
+    changed_fns = prep.get("changed_functions")
+    if not isinstance(changed_fns, list) or not changed_fns:
+        return probs
+
+    # Gate 2: Oracle-supported changed functions
+    oracle_specs: list[tuple[Path, list[dict]]] = []
+    for ref_path in sorted(cited_oracles):
+        lines = ctx.lines_of(ref_path) or []
+        for s_ln, e_ln in cited_oracles[ref_path]:
+            for lno in range(s_ln, min(e_ln, len(lines)) + 1):
+                txt = lines[lno - 1]
+                if "-> OUTSIDE" in txt or "-> MISMATCH" in txt:
+                    probs.append(
+                        f"{label}: PASS review cites failing oracle line {ref_path.name}:{lno} ({txt.strip()[:80]})"
+                    )
+        stem = ref_path.name[:-len(".ref.txt")]
+        spec_path = ctx.report_dir / "evidence" / "src" / f"{stem}.ref.json"
+        if spec_path.is_file():
+            try:
+                spec_data = json.loads(spec_path.read_text(encoding="utf-8"))
+                cases = spec_data.get("cases", []) if isinstance(spec_data, dict) else []
+                if isinstance(cases, list):
+                    oracle_specs.append((ref_path, cases))
+            except (OSError, ValueError):
+                pass
+
+    oracle_fns = [fn for fn in changed_fns if str(fn.get("name", "")) in ORACLE_OPS]
+    for fn in oracle_fns:
+        fn_name = str(fn.get("name", ""))
+        matching_cases: list[tuple[Path, dict]] = []
+        for ref_path, cases in oracle_specs:
+            for c in cases:
+                if isinstance(c, dict) and c.get("op") == fn_name:
+                    matching_cases.append((ref_path, c))
+        if not matching_cases:
+            probs.append(
+                f"{label}: PASS review needs a cited zrev-v<k>- ref_oracle.py output "
+                f"covering changed op {fn_name}"
+            )
+            continue
+        # Also reject any non-base failing verdict for this op anywhere in the cited .ref.txt file
+        seen_ref_files = {rp for rp, _ in matching_cases}
+        for rp in sorted(seen_ref_files):
+            cur_id = ""
+            cur_op = ""
+            for lno, ln in enumerate(ctx.lines_of(rp) or [], start=1):
+                cm = re.match(r"^case\s+\d+(?:\s+id=(\S+))?\s+op=(\S+)\b", ln.strip())
+                if cm:
+                    cur_id = (cm.group(1) or "").lower()
+                    cur_op = cm.group(2)
+                if (
+                    cur_op == fn_name
+                    and ("-> OUTSIDE" in ln or "-> MISMATCH" in ln)
+                    and not cur_id.startswith(("base", "old"))
+                ):
+                    probs.append(
+                        f"{label}: PASS review {fn_name} oracle {rp.name}:{lno} has failing post-fix verdict ({ln.strip()[:80]})"
+                    )
+        if fn_name == "normalize_angle":
+            xs: list[float] = []
+            for _, c in matching_cases:
+                xv = _parse_spec_float(c.get("x"))
+                if xv is not None:
+                    xs.append(xv)
+            if not any(x >= 1e7 for x in xs):
+                probs.append(
+                    f"{label}: PASS review zrev-v<k>- normalize_angle oracle spec is missing a large positive input (x >= 1e7)"
+                )
+            if not any(x <= -1e8 for x in xs):
+                probs.append(
+                    f"{label}: PASS review zrev-v<k>- normalize_angle oracle spec is missing a large negative input (x <= -1e8)"
+                )
+
+    # Gate 3: Non-oracle floating/geometry changed functions (output-body ONLY)
+    non_oracle_float_fns = [
+        fn for fn in changed_fns
+        if str(fn.get("name", "")) not in ORACLE_OPS
+        and FLOAT_GEOM_SIG_RE.search(str(fn.get("signature", "")))
+    ]
+    if non_oracle_float_fns:
+        if not any(_line_has_overflow(ln) for ln in probe_body_lines):
+            probs.append(
+                f"{label}: PASS review cited zrev-v<k>- output body is missing DBL_MAX / overflow check "
+                "(need abs(val) >= 1e300 or dbl_max/dblmax label)"
+            )
+        if not any(_line_has_nan(ln) for ln in probe_body_lines):
+            probs.append(
+                f"{label}: PASS review cited zrev-v<k>- output body is missing NaN check"
+            )
+        if not any(_line_has_inf(ln) for ln in probe_body_lines):
+            probs.append(
+                f"{label}: PASS review cited zrev-v<k>- output body is missing Inf check"
+            )
+        has_pos_cad = any(
+            1e8 <= v < 1e15
+            for ln in probe_body_lines
+            for v in _standalone_floats(ln)
+        )
+        has_neg_cad = any(
+            -1e15 < v <= -1e8
+            for ln in probe_body_lines
+            for v in _standalone_floats(ln)
+        )
+        if not has_pos_cad or not has_neg_cad:
+            probs.append(
+                f"{label}: PASS review cited zrev-v<k>- output body is missing CAD envelope +-1e8 "
+                f"printed values (pos={has_pos_cad}, neg={has_neg_cad}; 1e8 <= |v| < 1e15)"
+            )
+
+        if any(_fn_body_uses_eps(ctx, fn) for fn in non_oracle_float_fns):
+            ctx_vals = [
+                v
+                for ln in probe_body_lines
+                if STRADDLE_CTX_RE.search(ln)
+                for v in _standalone_floats(ln)
+            ]
+            has_below_eps = any(0.0 < abs(v) <= 1e-6 for v in ctx_vals)
+            has_above_eps = any(1e-6 < abs(v) <= 1e-4 for v in ctx_vals)
+            if not has_below_eps or not has_above_eps:
+                probs.append(
+                    f"{label}: PASS review cited zrev-v<k>- output body is missing 1e-6 threshold "
+                    f"straddle on threshold-context lines (below={has_below_eps}, above={has_above_eps})"
+                )
+
+    return probs
 
 
 def check_review(ctx: Ctx, text: str, label: str) -> tuple[list[Tag], list[str], int]:
@@ -1322,10 +1862,14 @@ def check_review(ctx: Ctx, text: str, label: str) -> tuple[list[Tag], list[str],
                 if 1 <= k <= ver:
                     has_reviewer_postfix = True
 
-    if first.startswith("VERDICT: PASS") and not has_reviewer_postfix:
-        probs.append(
-            f"{label}: a PASS review on a plan-v2-schema plan needs at least one reviewer "
-            f"EV:MEASURED or EV:REFERENCE tag citing zrev-v<k>- (1 <= k <= {ver}) post-fix output"
+    if first.startswith("VERDICT: PASS"):
+        if not has_reviewer_postfix:
+            probs.append(
+                f"{label}: a PASS review on a plan-v2-schema plan needs at least one reviewer "
+                f"EV:MEASURED or EV:REFERENCE tag citing zrev-v<k>- (1 <= k <= {ver}) post-fix output"
+            )
+        probs.extend(
+            _check_v2_pass_gates(ctx, text, lib.read_text(reviewed_plan), label, ver, tags)
         )
     _, rf_probs = plan_schema.validate_review_fixes_json(ctx.report_dir, text, label)
     probs.extend(rf_probs)

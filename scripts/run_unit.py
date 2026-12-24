@@ -292,6 +292,22 @@ def evidence_brief(manager_id: str, evidence_dir: str, extra: str = "") -> str:
     return " ".join(parts)
 
 
+def round1_plan_brief(manager_id: str, evidence_dir: str, extra: str = "") -> str:
+    parts = [
+        "Read /Users/ibrahim/NSCAD_WIKI/AGENTS.md Section 9 (Evidence Rule) in full and tag every claim.",
+        f"Evidence folder: {evidence_dir}.",
+        "Read plan-prep.md as the primary context bundle (contains batch ACTs, verdict item texts, "
+        "selected 5+5 lessons, callers, existing + FrozenBits tests, policy constants, and compact verdict hits).",
+        "Do not read full lessons.md, verify.md, verdict.md, or actions/backlog.md; "
+        "pending Tree branches carry no contract.",
+    ]
+    if extra:
+        parts.append(extra)
+    parts.append(project_rules_text())
+    parts.append(f"Report with hc send {manager_id} when done or stuck; no subagents.")
+    return " ".join(parts)
+
+
 def fix_brief(manager_id: str, evidence_dir: str, extra: str = "") -> str:
     parts = [
         f"Pre-review fix turn only (not a new plan). Evidence folder: {evidence_dir}.",
@@ -960,7 +976,7 @@ class Orchestrator:
                 timeout=1800,
             )
             if dry_rc != 0:
-                tail = "\n".join(dry_out.strip().splitlines()[-30:])
+                tail = "\n".join(dry_out.strip().splitlines()[-60:])
                 return False, f"run_plan_dryrun.py --ctest failed (exit {dry_rc}):\n{tail}"
         return True, "ok"
 
@@ -981,21 +997,28 @@ class Orchestrator:
         ub_out = self._must_py("unit_backlog.py", "--unit", self.unit_id, "--no-links")
         next_act_line = ub_out.strip().splitlines()[-1] if ub_out.strip() else ""
 
+        pln_scratch = self.scratch_root / f"{self.unit_id}-{self.batch}-pln"
+        rev_scratch = self.scratch_root / f"{self.unit_id}-{self.batch}-rev"
+        draft_verdicts = pln_scratch / "verdicts-draft.json"
+        draft_skeleton = pln_scratch / "plan-skeleton.md"
+
         has_prep_script = (self.root / "scripts" / "plan_prep.py").is_file()
         prep_json = self.plan_dir / "plan-prep.json"
         prep_md = self.plan_dir / "plan-prep.md"
         if has_prep_script and not self.dry_run:
-            if not prep_json.is_file() or not prep_md.is_file():
+            need_prep = (not prep_json.is_file()) or (not prep_md.is_file())
+            need_drafts = (not (self.plan_dir / "plan-v1.md").is_file()) and (
+                (not draft_verdicts.is_file()) or (not draft_skeleton.is_file())
+            )
+            if need_prep or need_drafts:
                 self._must_py(
                     "plan_prep.py",
                     "--unit", self.unit_id,
                     "--batch", str(self.batch),
                     "--out-dir", str(self.plan_dir),
+                    "--draft-dir", str(pln_scratch),
                 )
         v2_mode = has_prep_script or prep_json.is_file()
-
-        pln_scratch = self.scratch_root / f"{self.unit_id}-{self.batch}-pln"
-        rev_scratch = self.scratch_root / f"{self.unit_id}-{self.batch}-rev"
 
         for ver in (1, 2, 3):
             plan_file = self.plan_dir / f"plan-v{ver}.md"
@@ -1052,10 +1075,17 @@ class Orchestrator:
             if v2_mode:
                 active_md = frozen_md if ver >= 2 else prep_md
                 active_json = frozen_json if ver >= 2 else prep_json
+                draft_note = (
+                    f" Starting drafts in scratch: {draft_skeleton} and {draft_verdicts} "
+                    f"(replace every TODO and write final {plan_file} and {verdicts_file})."
+                    if ver == 1
+                    else ""
+                )
                 pln_extra_parts.append(
                     f"Plan Format: plan-v2-schema (short plan, CURRENT optional in REPLACE, "
                     f"single Q3, no '## Verdict hits' table). Companion verdicts: {verdicts_file}. "
-                    f"Prep: {active_md} and {active_json}. Dry-run dir: {self.plan_dir / 'dryrun'}. "
+                    f"Prep context: {active_md} (full JSON: {active_json}).{draft_note} "
+                    f"Dry-run dir: {self.plan_dir / 'dryrun'}. "
                     f"Keep plan folder strictly whitelisted; put temporary files ONLY under {pln_scratch}. "
                     f"Do not delete {pln_scratch} and do not run rm -rf (run_unit.py cleans it)."
                 )
@@ -1082,7 +1112,7 @@ class Orchestrator:
             inc_extra = " ".join(inc_extra_parts)
 
             pln_template = "nscad-planlayici" if ver == 1 else "nscad-planlayici-rev"
-            pln_brief_fn = evidence_brief if ver == 1 else rev_brief
+            pln_brief_fn = (round1_plan_brief if v2_mode else evidence_brief) if ver == 1 else rev_brief
             pln_task = (
                 f"Unit: {self.unit_id}. Batch: {self.batch}. Plan version: {ver}. "
                 f"Base commit: {base_sha}. ACT ids: {', '.join(ids)}. "
@@ -1164,6 +1194,8 @@ class Orchestrator:
                                     )
                                 fix_extra = (
                                     f"Edit {plan_file} and {verdicts_file} in place (do not increment N). "
+                                    f"Compact dry-run summary: {self.plan_dir / 'dryrun' / f'plan-v{ver}.dryrun.txt'} "
+                                    f"(do not open full dryrun-O0.txt/O2.txt unless the excerpt is insufficient). "
                                     f"Read plan-prep*.json only if the failure names a missing prep hit, "
                                     f"caller file, function name, or existing test file. "
                                     f"Put temporary files ONLY under {pln_scratch}."
