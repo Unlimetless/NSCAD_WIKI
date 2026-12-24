@@ -1897,19 +1897,71 @@ class PlanSchemaTests(unittest.TestCase):
             _, probs, _ = evc.check_review(ctx, rev_outside, "plan-review-v1.md")
             self.assertTrue(any("failing post-fix verdict" in p for p in probs), probs)
 
-            # 3) Clean PASS: clip_nan_minx hit=0, clip_pinf_minx hit=0, 1e-12 below eps, 2e-6 above eps,
-            #    +-1e8 printed values, DBL_MAX, oracle 1e7 + -1e8 WITHIN -> PASSES
+            # 3) ulp 1 with WITHIN (tol ulp<=1) on -1e8, 10.0, and -TWO_PI MUST be rejected!
+            write_oracle(
+                "zrev-v1-or-ulp1",
+                [
+                    {"id": "pos1e7", "op": "normalize_angle", "x": "1e7"},
+                    {"id": "neg1e8", "op": "normalize_angle", "x": "-1e8"},
+                    {"id": "ten", "op": "normalize_angle", "x": 10.0},
+                    {"id": "neg_twopi", "op": "normalize_angle", "x": "-0x1.921fb54442d18p+2"},
+                    {"id": "bad_twopi", "op": "normalize_angle", "x": "0x1.921fb54442d18p+2"},
+                ],
+                [
+                    "case 1 id=pos1e7 op=normalize_angle input: x=10000000.0",
+                    "case 1 mod_2pi [angle]: ref 2.707543636322236 | measured 2.707543636322236 | abs 1.0e-17 | rel 3.7e-18 | ulp 0 | tol angle<=1.00000e-15, ulp<=1 -> WITHIN",
+                    "case 2 id=neg1e8 op=normalize_angle input: x=-100000000.0",
+                    "case 2 mod_2pi [angle]: ref 4.340490172675572 | measured 4.3404901726755725 | abs 4.49781e-16 | rel 1.03624e-16 | ulp 1 | tol angle<=1.00000e-15, ulp<=1 -> WITHIN",
+                    "case 3 id=ten op=normalize_angle input: x=10.0",
+                    "case 3 mod_2pi [angle]: ref 3.7168146928204138 | measured 3.716814692820414 | abs 4.44e-16 | rel 1.19e-16 | ulp 1 | tol angle<=1.00000e-15, ulp<=1 -> WITHIN",
+                    "case 4 id=neg_twopi op=normalize_angle input: x=-6.283185307179586",
+                    "case 4 mod_2pi [angle]: ref 2.4492935982947064e-16 | measured 2.4492935982947069e-16 | abs 5.0e-32 | rel 2.0e-16 | ulp 1 | tol angle<=1.00000e-15, ulp<=1 -> WITHIN",
+                    "case 5 id=bad_twopi op=normalize_angle input: x=6.283185307179586",
+                    "case 5 mod_2pi [angle]: ref 6.283185307179586 | measured 1.23 | abs 5.05 | rel 0.8 | ulp 999 -> OUTSIDE",
+                ],
+            )
+            rev_ulp1 = "\n".join([
+                "VERDICT: PASS",
+                "PLAN-FILE: plan-v1.md",
+                f"PLAN-SHA256: {sha1}",
+                "",
+                "- Checked DemoOld and DemoNew. EV:MEASURED evidence/zrev-v1-full-O0.txt:6-11 EV:REFERENCE evidence/zrev-v1-or-ulp1.ref.txt:4-12",
+            ]) + "\n"
+            _, probs, _ = evc.check_review(ctx, rev_ulp1, "plan-review-v1.md")
+            ulp_joined = "\n".join(probs)
+            self.assertIn("requires ulp 0 for |x| >= TWO_PI; x=-100000000.0", ulp_joined)
+            self.assertIn("requires ulp 0 for |x| >= TWO_PI; x=10.0", ulp_joined)
+            self.assertIn("requires ulp 0 for |x| >= TWO_PI; x=-6.283185307179586", ulp_joined)
+            self.assertIn("cites failing oracle line zrev-v1-or-ulp1.ref.txt:12", ulp_joined)
+
+            # 4) Clean PASS: |x| >= TWO_PI all ulp 0 (including -TWO_PI, 10.0, 1e7, -1e8);
+            #    -PI (|x| < TWO_PI) allowed with ulp 1; TWO_PI -> 0 and 2*TWO_PI -> 0 OUTSIDE exempt -> PASSES
             write_oracle(
                 "zrev-v1-or3",
                 [
                     {"id": "pos1e7", "op": "normalize_angle", "x": "1e7"},
                     {"id": "neg1e8", "op": "normalize_angle", "x": "-1e8"},
+                    {"id": "ten", "op": "normalize_angle", "x": 10.0},
+                    {"id": "neg_twopi", "op": "normalize_angle", "x": "-0x1.921fb54442d18p+2"},
+                    {"id": "neg_pi", "op": "normalize_angle", "x": "-0x1.921fb54442d18p+1"},
+                    {"id": "twopi_wrap", "op": "normalize_angle", "x": "0x1.921fb54442d18p+2"},
+                    {"id": "fourpi_wrap", "op": "normalize_angle", "x": "0x1.921fb54442d18p+3"},
                 ],
                 [
                     "case 1 id=pos1e7 op=normalize_angle input: x=10000000.0",
-                    "case 1 mod_2pi [angle]: ref 2.707543636322236 | measured 2.707543636322236 | ulp 0 -> WITHIN",
+                    "case 1 mod_2pi [angle]: ref 2.707543636322236 | measured 2.707543636322236 | ulp 0 | tol ulp<=0 -> WITHIN",
                     "case 2 id=neg1e8 op=normalize_angle input: x=-100000000.0",
-                    "case 2 mod_2pi [angle]: ref 0.6317 | measured 0.6317 | ulp 0 -> WITHIN",
+                    "case 2 mod_2pi [angle]: ref 4.340490172675572 | measured 4.340490172675572 | ulp 0 | tol ulp<=0 -> WITHIN",
+                    "case 3 id=ten op=normalize_angle input: x=10.0",
+                    "case 3 mod_2pi [angle]: ref 3.7168146928204138 | measured 3.7168146928204138 | ulp 0 | tol ulp<=0 -> WITHIN",
+                    "case 4 id=neg_twopi op=normalize_angle input: x=-6.283185307179586",
+                    "case 4 mod_2pi [angle]: ref 2.4492935982947064e-16 | measured 2.4492935982947064e-16 | ulp 0 | tol ulp<=0 -> WITHIN",
+                    "case 5 id=neg_pi op=normalize_angle input: x=-3.141592653589793",
+                    "case 5 mod_2pi [angle]: ref 3.1415926535897936 | measured 3.1415926535897931 | ulp 1 | tol ulp<=1 -> WITHIN",
+                    "case 6 id=twopi_wrap op=normalize_angle input: x=6.283185307179586",
+                    "case 6 mod_2pi [angle]: ref 6.283185307179586 | measured 0 | abs 6.28319 | rel 1.0 | ulp 4618760256179416344 | tol angle<=1e-12 -> OUTSIDE",
+                    "case 7 id=fourpi_wrap op=normalize_angle input: x=12.566370614359172",
+                    "case 7 mod_2pi [angle]: ref 12.566370614359172 | measured 0 | abs 12.5664 | rel 1.0 | ulp 4623263855806786840 | tol angle<=1e-12 -> OUTSIDE",
                 ],
             )
             rev_clean = "\n".join([
@@ -1917,7 +1969,7 @@ class PlanSchemaTests(unittest.TestCase):
                 "PLAN-FILE: plan-v1.md",
                 f"PLAN-SHA256: {sha1}",
                 "",
-                "- Checked DemoOld and DemoNew. EV:MEASURED evidence/zrev-v1-full-O0.txt:6-11 EV:REFERENCE evidence/zrev-v1-or3.ref.txt:4-6",
+                "- Checked DemoOld and DemoNew. EV:MEASURED evidence/zrev-v1-full-O0.txt:6-11 EV:REFERENCE evidence/zrev-v1-or3.ref.txt:4-16",
             ]) + "\n"
             _, probs, _ = evc.check_review(ctx, rev_clean, "plan-review-v1.md")
             self.assertEqual(probs, [])

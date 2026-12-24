@@ -126,6 +126,12 @@ NEG_INF_FLAG_RE = re.compile(r"\b[A-Za-z0-9_]*inf\s*=\s*(?:0|false)\b", re.I)
 NAN_WORD_RE = re.compile(r"(?<![a-z])nan(?![a-z])", re.I)
 INF_WORD_RE = re.compile(r"(?<![a-z])(?:[+-]?inf|pinf|ninf)(?![a-z])", re.I)
 DBL_MAX_WORD_RE = re.compile(r"dbl_?max", re.I)
+ORACLE_CASE_RE = re.compile(r"^case\s+(\d+)(?:\s+id=(\S+))?\s+op=(\S+)\s+input:\s*(.*)$")
+ORACLE_MOD2PI_RE = re.compile(r"^case\s+\d+\s+mod_2pi\b")
+ORACLE_ULP_RE = re.compile(r"\|\s*ulp\s+(\d+)\b")
+ORACLE_MEASURED_RE = re.compile(r"\|\s*measured\s+([^\s|]+)")
+TWO_PI_DOUBLE = math.tau
+FOUR_PI_DOUBLE = 2.0 * math.tau
 
 # internal.md H2 sections: claim sections need a tag on every block; exempt sections none.
 INTERNAL_CLAIM = ("lessons checked", "contracts", "measurements", "findings", "not defects",
@@ -1559,6 +1565,45 @@ def _fn_body_uses_eps(ctx: Ctx, fn: dict) -> bool:
     return bool(EPS_GUARD_RE.search(_strip_cpp_comments(body)))
 
 
+def _is_normalize_angle_wrap_zero_exempt(op: str, x_val: float | None, line: str) -> bool:
+    """True only for owner-contract TWO_PI / 2*TWO_PI -> 0 wrap lines on normalize_angle."""
+    if op != "normalize_angle" or x_val is None:
+        return False
+    if x_val != TWO_PI_DOUBLE and x_val != FOUR_PI_DOUBLE:
+        return False
+    mm = ORACLE_MEASURED_RE.search(line)
+    if not mm:
+        return False
+    mv = _parse_num_literal(mm.group(1))
+    return mv is not None and mv == 0.0
+
+
+def _oracle_line_contexts(
+    lines: list[str],
+    spec_cases: list[dict],
+) -> list[tuple[str, str, float | None]]:
+    """Return 1-indexed (case_id_lower, op, x_val) context for each line of a .ref.txt file."""
+    contexts: list[tuple[str, str, float | None]] = []
+    cur_id = ""
+    cur_op = ""
+    cur_x: float | None = None
+    for ln in lines:
+        cm = ORACLE_CASE_RE.match(ln.strip())
+        if cm:
+            cnum = int(cm.group(1))
+            cur_id = (cm.group(2) or "").lower()
+            cur_op = cm.group(3)
+            cur_x = None
+            if 1 <= cnum <= len(spec_cases) and isinstance(spec_cases[cnum - 1], dict):
+                cur_x = _parse_spec_float(spec_cases[cnum - 1].get("x"))
+            if cur_x is None:
+                xm = re.search(r"\bx=([^\s]+)", cm.group(4))
+                if xm:
+                    cur_x = _parse_num_literal(xm.group(1))
+        contexts.append((cur_id, cur_op, cur_x))
+    return contexts
+
+
 def _check_v2_pass_gates(
     ctx: Ctx,
     review_text: str,
@@ -1684,25 +1729,31 @@ def _check_v2_pass_gates(
 
     # Gate 2: Oracle-supported changed functions
     oracle_specs: list[tuple[Path, list[dict]]] = []
+    oracle_contexts: dict[Path, list[tuple[str, str, float | None]]] = {}
     for ref_path in sorted(cited_oracles):
         lines = ctx.lines_of(ref_path) or []
-        for s_ln, e_ln in cited_oracles[ref_path]:
-            for lno in range(s_ln, min(e_ln, len(lines)) + 1):
-                txt = lines[lno - 1]
-                if "-> OUTSIDE" in txt or "-> MISMATCH" in txt:
-                    probs.append(
-                        f"{label}: PASS review cites failing oracle line {ref_path.name}:{lno} ({txt.strip()[:80]})"
-                    )
         stem = ref_path.name[:-len(".ref.txt")]
         spec_path = ctx.report_dir / "evidence" / "src" / f"{stem}.ref.json"
+        cases: list[dict] = []
         if spec_path.is_file():
             try:
                 spec_data = json.loads(spec_path.read_text(encoding="utf-8"))
-                cases = spec_data.get("cases", []) if isinstance(spec_data, dict) else []
-                if isinstance(cases, list):
+                raw_cases = spec_data.get("cases", []) if isinstance(spec_data, dict) else []
+                if isinstance(raw_cases, list):
+                    cases = raw_cases
                     oracle_specs.append((ref_path, cases))
             except (OSError, ValueError):
                 pass
+        line_ctxs = _oracle_line_contexts(lines, cases)
+        oracle_contexts[ref_path] = line_ctxs
+        for s_ln, e_ln in cited_oracles[ref_path]:
+            for lno in range(s_ln, min(e_ln, len(lines)) + 1):
+                txt = lines[lno - 1]
+                _, c_op, c_x = line_ctxs[lno - 1]
+                if ("-> OUTSIDE" in txt or "-> MISMATCH" in txt) and not _is_normalize_angle_wrap_zero_exempt(c_op, c_x, txt):
+                    probs.append(
+                        f"{label}: PASS review cites failing oracle line {ref_path.name}:{lno} ({txt.strip()[:80]})"
+                    )
 
     oracle_fns = [fn for fn in changed_fns if str(fn.get("name", "")) in ORACLE_OPS]
     for fn in oracle_fns:
@@ -1718,24 +1769,42 @@ def _check_v2_pass_gates(
                 f"covering changed op {fn_name}"
             )
             continue
-        # Also reject any non-base failing verdict for this op anywhere in the cited .ref.txt file
+        # Reject any non-base failing verdict for this op anywhere in the cited .ref.txt file,
+        # and enforce ulp == 0 on normalize_angle |x| >= TWO_PI (exempting TWO_PI/2*TWO_PI -> 0).
         seen_ref_files = {rp for rp, _ in matching_cases}
         for rp in sorted(seen_ref_files):
-            cur_id = ""
-            cur_op = ""
-            for lno, ln in enumerate(ctx.lines_of(rp) or [], start=1):
-                cm = re.match(r"^case\s+\d+(?:\s+id=(\S+))?\s+op=(\S+)\b", ln.strip())
-                if cm:
-                    cur_id = (cm.group(1) or "").lower()
-                    cur_op = cm.group(2)
+            rp_lines = ctx.lines_of(rp) or []
+            rp_ctxs = oracle_contexts.get(rp) or _oracle_line_contexts(rp_lines, [])
+            for lno, ln in enumerate(rp_lines, start=1):
+                cur_id, cur_op, cur_x = rp_ctxs[lno - 1]
+                if cur_op != fn_name or cur_id.startswith(("base", "old")):
+                    continue
                 if (
-                    cur_op == fn_name
-                    and ("-> OUTSIDE" in ln or "-> MISMATCH" in ln)
-                    and not cur_id.startswith(("base", "old"))
+                    ("-> OUTSIDE" in ln or "-> MISMATCH" in ln)
+                    and not _is_normalize_angle_wrap_zero_exempt(cur_op, cur_x, ln)
                 ):
                     probs.append(
                         f"{label}: PASS review {fn_name} oracle {rp.name}:{lno} has failing post-fix verdict ({ln.strip()[:80]})"
                     )
+                if (
+                    fn_name == "normalize_angle"
+                    and cur_x is not None
+                    and abs(cur_x) >= TWO_PI_DOUBLE
+                    and ORACLE_MOD2PI_RE.match(ln.strip())
+                    and not _is_normalize_angle_wrap_zero_exempt(cur_op, cur_x, ln)
+                ):
+                    um = ORACLE_ULP_RE.search(ln)
+                    if um is None:
+                        if ORACLE_MEASURED_RE.search(ln):
+                            probs.append(
+                                f"{label}: PASS review normalize_angle oracle {rp.name}:{lno} "
+                                f"is missing '| ulp 0' for |x| >= TWO_PI (x={cur_x!r})"
+                            )
+                    elif int(um.group(1)) != 0:
+                        probs.append(
+                            f"{label}: PASS review normalize_angle oracle {rp.name}:{lno} "
+                            f"has ulp={um.group(1)} (requires ulp 0 for |x| >= TWO_PI; x={cur_x!r})"
+                        )
         if fn_name == "normalize_angle":
             xs: list[float] = []
             for _, c in matching_cases:
