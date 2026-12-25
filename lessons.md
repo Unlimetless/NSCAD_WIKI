@@ -39,25 +39,25 @@ Living architectural contracts for the NSCAD CAD kernel. Each branch states an a
   - **1.2 Scale-Relative Singularity & Envelope Proof:** Dimensionless singularity thresholds scale with linear magnitude squared (e.g. `abs(det) > DET_EPS * scale * scale`); absolute epsilons must be proved at `MAX_COORDINATE` with non-degenerate inputs (`LES-POLICY-010`, `LES-GEOMETRY-001`).
     - Helper: `Transform2D::is_invertible` (`nscad/include/nscad/transform2d.hpp:114`, default eps `policy::DET_EPS` at `nscad/include/nscad/policy.hpp:40`) is the only scale-relative singularity predicate; no generic scale-relative helper exists. The absolute `DENOM_EPS` guard that LES-POLICY-010 questions has no helper and is compared inline (`nscad/src/polygon/PolygonSlice.cpp:78`, `nscad/src/polygon/PolygonSlice.cpp:82`).
   - **1.3 Single Predicate & Boundary Convention:** Pick inclusive/exclusive boundary once and derive sibling predicates from one shared helper; never silently override a requested error bound with a hidden floor or cap (`LES-POLICY-004`, `LES-POLICY-006`, `LES-GEOMETRY-010`).
-    - Helper: `detail::param_on_segment` (`nscad/src/internal/tolerance.hpp:33`) for the length-scaled segment-parameter window used by `Geometry::intersect_segments` (`nscad/src/geometry/Geometry.cpp:203`). Other shared predicates: `Point2D::is_zero_divisor` (`nscad/include/nscad/geometry.hpp:347`) and `Transform2D::is_invertible` (`nscad/include/nscad/transform2d.hpp:114`). The squared-length test against `MIN_LEN_SQ` has no helper and is written inline at every site (for example `nscad/src/constraint/Constraint.cpp:127`, `nscad/src/constraint/Constraint.cpp:143`, `nscad/src/constraint/Constraint.cpp:163`), so a fix has to be repeated at every copy (LES-POLICY-012).
+    - Helper: `detail::param_on_segment` (`nscad/src/internal/tolerance.hpp:33`) for the length-scaled segment-parameter window used by `Geometry::intersect_segments` (`nscad/src/geometry/Geometry.cpp:203`). Other shared predicates: `Point2D::is_zero_divisor` (`nscad/include/nscad/geometry.hpp:355`) and `Transform2D::is_invertible` (`nscad/include/nscad/transform2d.hpp:114`). The squared-length test against `MIN_LEN_SQ` has no helper and is written inline at every site (for example `nscad/src/constraint/Constraint.cpp:127`, `nscad/src/constraint/Constraint.cpp:143`, `nscad/src/constraint/Constraint.cpp:163`), so a fix has to be repeated at every copy (LES-POLICY-012).
   - **1.4 Deterministic Trig & Reduction:** Reduce large angles with high-precision `(hi, lo)` remainder pairs, never rounded `fmod(2*pi)`; list every surviving `libm` call as a determinism exception (`LES-MATH-001`, `LES-MATH-002`, `LES-MATH-009`, `LES-GEOMETRY-013`).
     - Helper: `detail::sincos_reduced` (`nscad/src/internal/angle_reduce.hpp:31`, defined at `nscad/src/math/TrigSinCos.cpp:135`) for every stored-angle sine and cosine. `Geometry::normalize_angle` (`nscad/src/geometry/Geometry.cpp:305-370`) uses `math::detail::reduce_pio2` and `reduce_pio2_large` for `[0, TWO_PI)` (LES-GEOMETRY-013). `detail::reduce_large_angle` (`nscad/src/internal/angle_reduce.hpp:33`) is only a fold into (-pi, pi], not the 1 ULP path (LES-MATH-002). The surviving libm calls are not behind a helper; they are the residual list of LES-MATH-009.
 - **2. Failure, Invalid-Input & Non-Finite Channels (`exact-predicates`, `transform2d`)**
   - **2.1 NaN / Inf Rejection First:** Public gates, ordered equality, matrix and point `nearly_equals`, bounds query ops, segment closest-point and overlap predicates, line clip, segment extend, direction angle, shoelace area, variable polygon offset, and `inverse` reject non-finite inputs (`NaN`, `Inf`) before any numeric comparison or division (`LES-MATH-004`, `LES-INTERNAL-001`, `LES-GEOMETRY-002`, `LES-GEOMETRY-003`, `LES-GEOMETRY-006`, `LES-GEOMETRY-007`, `LES-GEOMETRY-012`, `LES-GEOMETRY-014`, `LES-GEOMETRY-015`, `LES-GEOMETRY-016`, `LES-GEOMETRY-017`, `LES-GEOMETRY-018`).
-    - Helper: `finite_pt` (`nscad/src/geometry/Geometry.cpp:23`) gates `closest_point_on_segment`, `distance_to_segment`, `intersect_lines`, `intersect_segments`, `segments_overlap`, `signed_area`, `angle`, `clip_line_to_box`, `offset_polygon_variable`, and bulge helpers (`nscad/src/geometry/Geometry.cpp:102`, `nscad/src/geometry/Geometry.cpp:126`, `nscad/src/geometry/Geometry.cpp:137`, `nscad/src/geometry/Geometry.cpp:174`, `nscad/src/geometry/Geometry.cpp:218`, `nscad/src/geometry/Geometry.cpp:278`, `nscad/src/geometry/Geometry.cpp:299`, `nscad/src/geometry/Geometry.cpp:375`, `nscad/src/geometry/Geometry.cpp:450`). Other checks: `same_value` (`nscad/src/internal/exact_orient.hpp:115`), `corners_finite` (`nscad/src/geometry/Bounds.cpp:13`), inline `std::isfinite` in `Point2D::nearly_equals` (`nscad/src/geometry/Point.cpp:12`) and `Transform2D::nearly_equals` (`nscad/src/geometry/Transform2D.cpp:209`), `all_finite` (`nscad/src/internal/polygon_internal.hpp:17`, `nscad/src/polygon/Simplify.cpp:17`), `finite_point` (`nscad/src/snap/SnapEngine.cpp:579`).
+    - Helper: `finite_pt` (`nscad/src/geometry/Geometry.cpp:23`) gates `closest_point_on_segment`, `distance_to_segment`, `intersect_lines`, `intersect_segments`, `segments_overlap`, `signed_area`, `angle`, `clip_line_to_box`, `offset_polygon_variable`, and bulge helpers (`nscad/src/geometry/Geometry.cpp:102`, `nscad/src/geometry/Geometry.cpp:126`, `nscad/src/geometry/Geometry.cpp:137`, `nscad/src/geometry/Geometry.cpp:174`, `nscad/src/geometry/Geometry.cpp:218`, `nscad/src/geometry/Geometry.cpp:278`, `nscad/src/geometry/Geometry.cpp:299`, `nscad/src/geometry/Geometry.cpp:375`, `nscad/src/geometry/Geometry.cpp:456`). Other checks: `same_value` (`nscad/src/internal/exact_orient.hpp:115`), `corners_finite` (`nscad/src/geometry/Bounds.cpp:13`), inline `std::isfinite` in `Point2D::nearly_equals` (`nscad/src/geometry/Point.cpp:12`) and `Transform2D::nearly_equals` (`nscad/src/geometry/Transform2D.cpp:209`), `all_finite` (`nscad/src/internal/polygon_internal.hpp:17`, `nscad/src/polygon/Simplify.cpp:17`), `finite_point` (`nscad/src/snap/SnapEngine.cpp:579`).
   - **2.2 Explicit Failure Signals (No Silent Fallback):** Misuse and degenerate-input paths return `quiet_NaN` or fail-closed booleans (or empty `Bounds2D` when any mapped corner is non-finite) rather than arbitrary finite sentinels such as `{+0,+0}` from a NaN divisor, clamping an `Inf` query onto a finite segment endpoint, a finite direction from a non-finite `angle` endpoint, a successful line clip with NaN enter/exit, or silently dropping a segment extension when length overflows (`LES-INTERNAL-002`, `LES-GEOMETRY-004`, `LES-GEOMETRY-005`, `LES-GEOMETRY-008`, `LES-GEOMETRY-012`, `LES-GEOMETRY-014`, `LES-GEOMETRY-015`, `LES-GEOMETRY-016`). Boolean out-parameters stay untouched on failure (`LES-GEOMETRY-009`). Variable-offset failure returns an empty vertex list (`LES-GEOMETRY-017`).
     - Helper: none shared. Quiet NaN is produced inline with `std::numeric_limits<double>::quiet_NaN()` (for example `nscad/src/geometry/Point.cpp:23`, `nscad/src/geometry/Geometry.cpp:103`, `nscad/src/geometry/Geometry.cpp:300`, `nscad/src/geometry/Geometry.cpp:432`, `nscad/src/internal/tolerance.hpp:48`, `nscad/src/internal/exact_crossing.hpp:242`), and the empty `Bounds2D` for a non-finite mapped corner is returned inline in `nscad/src/geometry/Transform2D.cpp:188`. `intersect_lines` and `intersect_segments` write hits only after every finiteness check (`nscad/src/geometry/Geometry.cpp:166-167`, `nscad/src/geometry/Geometry.cpp:209-210`). `clip_line_to_box` returns `intersects=false` when enter or exit is non-finite (`nscad/src/geometry/Geometry.cpp:421-422`).
   - **2.3 Preconditions & Checked Conversions:** Every caller of a checked conversion defines its failure behavior; document and debug-assert preconditions instead of widening narrow integer return codes (`LES-POLICY-009`, `LES-INTERNAL-003`).
     - Helper: `policy::checked_floor_to_int64` (`nscad/include/nscad/policy.hpp:151`), `policy::checked_ceil_to_int64` (`nscad/include/nscad/policy.hpp:162`), `policy::checked_floor_to_size` (`nscad/include/nscad/policy.hpp:189`), `policy::checked_ceil_to_size` (`nscad/include/nscad/policy.hpp:200`) and `policy::checked_stream_size` (`nscad/include/nscad/policy.hpp:239`); the precondition predicate is `exact::exact_range_ok` (`nscad/src/internal/exact_orient.hpp:59`), asserted at `nscad/src/internal/exact_orient.hpp:72`.
 - **3. Sibling API Consistency & Zero-Debt Evolution (All Kernel Units)**
   - **3.1 Sibling Agreement:** Sibling methods on the same type (`validate`, `is_invertible`, `inverse`, `nearly_equals`, `is_identity`, `operator/` and `operator/=`) must agree on every valid, boundary, singular, and non-finite input (`LES-POLICY-004`, `LES-GEOMETRY-002`, `LES-GEOMETRY-003`, `LES-GEOMETRY-005`).
-    - Helper: one per type, no single shared helper. `Point2D::operator/` (`nscad/include/nscad/geometry.hpp:303`) and `Point2D::operator/=` (`nscad/include/nscad/geometry.hpp:310`) both call `Point2D::is_zero_divisor` (`nscad/include/nscad/geometry.hpp:347`). `Transform2D::inverse` (`nscad/src/geometry/Transform2D.cpp:133`) and `Transform2D::validate` (`nscad/src/geometry/Transform2D.cpp:161`) both call `is_invertible` (`nscad/include/nscad/transform2d.hpp:114`). `Transform2D::nearly_equals` repeats its own `std::isfinite` loop (`nscad/src/geometry/Transform2D.cpp:214`) beside the one in `validate` (`nscad/src/geometry/Transform2D.cpp:157`); no helper is shared between them.
+    - Helper: one per type, no single shared helper. `Point2D::operator/` (`nscad/include/nscad/geometry.hpp:303`) and `Point2D::operator/=` (`nscad/include/nscad/geometry.hpp:310`) both call `Point2D::is_zero_divisor` (`nscad/include/nscad/geometry.hpp:355`). `Transform2D::inverse` (`nscad/src/geometry/Transform2D.cpp:133`) and `Transform2D::validate` (`nscad/src/geometry/Transform2D.cpp:161`) both call `is_invertible` (`nscad/include/nscad/transform2d.hpp:114`). `Transform2D::nearly_equals` repeats its own `std::isfinite` loop (`nscad/src/geometry/Transform2D.cpp:214`) beside the one in `validate` (`nscad/src/geometry/Transform2D.cpp:157`); no helper is shared between them.
   - **3.2 Whole-Surface Sweeps:** When fixing a predicate or composition pattern, find and list every copy/callsite (each record's `Sweep` field gives the search) and rewrite tests that pin wrong behavior in the same step. A copy in the audited unit, in an already-audited shared header, in a direct caller, or in a test of the unit's behavior is fixed in the same step. A copy in a future unaudited unit is fixed now only if it is fixed mechanically through the same shared helper (Tree 1.3) without changing that unit's sibling methods, signatures or contract; if the branch names no shared helper, or there is any doubt, the copy is deferred and listed as an `Included?` = `No` row with a `PROPOSED:ACT-` id (`LES-POLICY-011`, `LES-POLICY-012`, `LES-MATH-003`).
     - Helper: none in kernel code; this branch is a process rule. Tools: `scripts/query_index.py` (`--tolerance`, `--callers`, `--impact`, `--tests`; its own note says the static call graph is a lower bound) plus a text search over `nscad/src`, `nscad/include` and `nscad/tests`.
 - **4. Unit-Group Kernel Layers (units `#5`..`#44`; a group holds contracts only for units that are closed)**
   - **4.1 Primitive & Curve Geometry** (units `#5`..`#7`; the contracts are under 4.1.1)
     - **4.1.1 Closed, unit `#5` `geometry-primitives` (audited at `0730f1e`):** `Point2D` divide siblings share one zero-divisor predicate (only `+0` and `-0` give `{+0,+0}`); `Point2D::nearly_equals` and `Bounds2D` `intersects`/`contains`/`expand` reject non-finite state before any tolerance test; `Point2D::normalized()` returns `{NaN,NaN}` when the length is non-finite, not `{+0,+0}` (`LES-GEOMETRY-005`, `LES-GEOMETRY-006`, `LES-GEOMETRY-007`, `LES-GEOMETRY-008`).
-      - Helper: `Point2D::is_zero_divisor` (`nscad/include/nscad/geometry.hpp:347`); `corners_finite` (`nscad/src/geometry/Bounds.cpp:13`, file-local); `Point2D::nearly_equals` (`nscad/src/geometry/Point.cpp:12`) and `Point2D::normalized` (`nscad/src/geometry/Point.cpp:23`) carry their own inline checks. The same contracts are also stated under 2.1, 2.2 and 3.1.
+      - Helper: `Point2D::is_zero_divisor` (`nscad/include/nscad/geometry.hpp:355`); `corners_finite` (`nscad/src/geometry/Bounds.cpp:13`, file-local); `Point2D::nearly_equals` (`nscad/src/geometry/Point.cpp:12`) and `Point2D::normalized` (`nscad/src/geometry/Point.cpp:23`) carry their own inline checks. The same contracts are also stated under 2.1, 2.2 and 3.1.
     - **4.1.2 Closed, unit `#6` `ga-distance-intersect` (audited at `0a2ff18`):** Unscaled distance, closest point, and intersection arithmetic stay inside `[-MAX_COORDINATE, MAX_COORDINATE]`; segment crossing uses `detail::param_on_segment`; intersection out-parameters are preserved on failure; `segments_overlap` is symmetric in the two segments (`LES-GEOMETRY-009`, `LES-GEOMETRY-010`, `LES-GEOMETRY-011`, `LES-GEOMETRY-012`).
       - Helper: `finite_pt` (`nscad/src/geometry/Geometry.cpp:23`); `detail::param_on_segment` (`nscad/src/internal/tolerance.hpp:33`). Parallel and overlap tolerance tests use inline `std::isfinite` plus `!(std::abs(det) > PARALLEL_REL_TOL * len1 * len2)` or perpendicular-distance divides (`nscad/src/geometry/Geometry.cpp:148-149`, `nscad/src/geometry/Geometry.cpp:240-243`).
     - **4.1.3 Closed, unit `#7` `ga-angle-clip-offset` (audited at `5fbfe27`):** `normalize_angle` uses Payne-Hanek reduction into `[0, TWO_PI)`; `clip_line_to_box` and `offset_polygon_variable` fail closed like `Bounds2D`; `extend_segment` and `angle` reject non-finite length or coordinates before division or `atan2`; `Geometry::signed_area` documents quiet NaN for any non-finite vertex (`LES-GEOMETRY-013`, `LES-GEOMETRY-014`, `LES-GEOMETRY-015`, `LES-GEOMETRY-016`, `LES-GEOMETRY-017`, `LES-GEOMETRY-018`).
@@ -128,7 +128,7 @@ Living architectural contracts for the NSCAD CAD kernel. Each branch states an a
 - **Sweep**: Search: `grep -rnE 'constexpr (double|float).*(//|/\*).*[0-9]' nscad/include nscad/src`. Recompute every quoted conversion from the stored value.
 - **Source Evidence**:
   - [verdict.md item 15](audits/mod-policy/8b747d5-2/verdict.md#L39) and [item 16](audits/mod-policy/8b747d5-2/verdict.md#L40)
-  - [ACT-POLICY-001](actions/backlog.md#L20), FIXED (5de45e3)
+  - [ACT-POLICY-001](actions/backlog.md#L22), FIXED (5de45e3)
   - `nscad/include/nscad/policy.hpp:27` (current comment states ~5.73e-8 deg)
 - **Applies To**: an `inline constexpr double` constant whose comment quotes a converted value (rad to deg, m to um, ULP count)
 
@@ -141,7 +141,7 @@ Living architectural contracts for the NSCAD CAD kernel. Each branch states an a
 - **Sweep**: Search: `grep -n '#include' nscad/include/kernel.h`; `grep -rnE '^//.*\.hpp' nscad/include`. Diff each comment list against the real `#include` lines of the same header.
 - **Source Evidence**:
   - [verdict.md item 19](audits/mod-policy/8b747d5-2/verdict.md#L44)
-  - [ACT-POLICY-002](actions/backlog.md#L21), FIXED (5de45e3)
+  - [ACT-POLICY-002](actions/backlog.md#L23), FIXED (5de45e3)
   - [verdict.md C18](audits/mod-policy/c1d496b/verdict.md#L422)
   - `nscad/include/kernel.h:2-6` (current list), `nscad/include/nscad/entities.hpp:10`, `nscad/include/nscad/geometry.hpp:25`, `nscad/CMakeLists.txt:18-22`
 - **Applies To**: a header comment that lists the headers it includes (`kernel.h` and any header with the same kind of list)
@@ -155,9 +155,9 @@ Living architectural contracts for the NSCAD CAD kernel. Each branch states an a
 - **Sweep**: Search: `grep -rnE 'checked_(floor|ceil)_to_(int64|size)|checked_stream_size' nscad/include nscad/src`. For each guard run a delete-the-guard probe, then `grep -rn '<guard name>' nscad/tests` for an input that isolates it.
 - **Source Evidence**:
   - [plan-mod-policy-2.md Q2](actions/plan-mod-policy-2.md#L169) and [Q4](actions/plan-mod-policy-2.md#L195)
-  - [ACT-POLICY-008](actions/backlog.md#L27), FIXED (c1d496b)
+  - [ACT-POLICY-008](actions/backlog.md#L29), FIXED (c1d496b)
   - verdict.md items [11](audits/mod-policy/8b747d5-2/verdict.md#L35), [34](audits/mod-policy/8b747d5-2/verdict.md#L65), [35](audits/mod-policy/8b747d5-2/verdict.md#L66)
-  - `nscad/include/nscad/policy.hpp:236` (negative guard), `nscad/include/nscad/policy.hpp:239` (SIZE_MAX guard), `nscad/tests/persistence/hostile_characterization.cpp:489` (isolating test)
+  - `nscad/include/nscad/policy.hpp:240` (negative guard), `nscad/include/nscad/policy.hpp:243` (SIZE_MAX guard), `nscad/tests/persistence/hostile_characterization.cpp:489` (isolating test)
 - **Applies To**: an input-rejecting guard (finite, sign or range check) in a checked conversion or size helper
 
 ### LES-POLICY-004 - One tolerance, one boundary convention, one shared predicate
@@ -169,10 +169,10 @@ Living architectural contracts for the NSCAD CAD kernel. Each branch states an a
 - **Sweep**: Search: `python3 scripts/query_index.py --tolerance MIN_LEN_SQ`; `python3 scripts/query_index.py --tolerance DET_EPS`; `grep -rnE 'policy::(MIN_LEN_SQ|DET_EPS|DENOM_EPS)' nscad/src nscad/include`. List the operator (`<`, `<=`, `>`, `>=`) at every hit; a threshold that appears with both an inclusive and an exclusive operator is a copy to unify.
 - **Source Evidence**:
   - [verdict.md C03](audits/mod-policy/c1d496b/verdict.md#L93) and [C04](audits/mod-policy/c1d496b/verdict.md#L112)
-  - [ACT-POLICY-009](actions/backlog.md#L33), [ACT-POLICY-010](actions/backlog.md#L34), [ACT-POLICY-014](actions/backlog.md#L38), [ACT-POLICY-015](actions/backlog.md#L39), all FIXED (9106f00)
+  - [ACT-POLICY-009](actions/backlog.md#L35), [ACT-POLICY-010](actions/backlog.md#L36), [ACT-POLICY-014](actions/backlog.md#L40), [ACT-POLICY-015](actions/backlog.md#L41), all FIXED (9106f00)
   - [plan-mod-policy-3.md section 4](actions/plan-mod-policy-3.md#L366) and [section 6](actions/plan-mod-policy-3.md#L537)
-  - `nscad/src/geometry/Transform2D.cpp:130`, `nscad/include/nscad/transform2d.hpp:108`, `nscad/src/constraint/Constraint.cpp:163`, `nscad/src/polygon/PolygonSlice.cpp:91`, `nscad/src/polygon/PolygonSlice.cpp:95`
-  - Tests: `nscad/tests/geometry/transform2d_basics.cpp:305`, `nscad/tests/geometry/geometry_primitives.cpp:631`, `nscad/tests/geometry/constraint_solver.cpp:583`
+  - `nscad/src/geometry/Transform2D.cpp:130`, `nscad/include/nscad/transform2d.hpp:114`, `nscad/src/constraint/Constraint.cpp:163`, `nscad/src/polygon/PolygonSlice.cpp:91`, `nscad/src/polygon/PolygonSlice.cpp:95`
+  - Tests: `nscad/tests/geometry/transform2d_basics.cpp:312`, `nscad/tests/geometry/geometry_primitives.cpp:682`, `nscad/tests/geometry/constraint_solver.cpp:583`
 - **Applies To**: a policy threshold (`DET_EPS`, `MIN_LEN_SQ`, `DENOM_EPS`) compared with `<` at one site and `<=` at another, or a sibling method that re-spells the primary predicate
 
 ### LES-POLICY-005 - Tolerances carry a dimension (m versus m^2)
@@ -184,7 +184,7 @@ Living architectural contracts for the NSCAD CAD kernel. Each branch states an a
 - **Sweep**: Search: `python3 scripts/query_index.py --tolerance GEOMETRIC_EPS`; `grep -rnE 'policy::(is_zero|nearly_equal)\(' nscad/src nscad/include`. For each hit write down the compared quantity (m or m^2) and the constant used for it.
 - **Source Evidence**:
   - [verdict.md C05](audits/mod-policy/c1d496b/verdict.md#L134)
-  - [ACT-POLICY-011](actions/backlog.md#L35), FIXED (9106f00)
+  - [ACT-POLICY-011](actions/backlog.md#L37), FIXED (9106f00)
   - [plan-mod-policy-3.md section 8](actions/plan-mod-policy-3.md#L733) and [residuals](actions/plan-mod-policy-3.md#L936)
   - `nscad/src/polygon/Polygon.cpp:79`, `nscad/src/polygon/Polygon.cpp:83`, `nscad/src/polygon/Polygon.cpp:97`, `nscad/src/polygon/PolygonSlice.cpp:100`, `nscad/src/polygon/PolygonOffset.cpp:869`, test `nscad/tests/geometry/polygon_basics.cpp:102`
 - **Applies To**: the default-argument `policy::is_zero` or `policy::nearly_equal` (or `GEOMETRIC_EPS`) applied to an area, signed area, cross product or `length_sq()`
@@ -198,9 +198,9 @@ Living architectural contracts for the NSCAD CAD kernel. Each branch states an a
 - **Sweep**: Search: `grep -rnE 'std::(max|min|clamp)\(|steps (<|>) ' nscad/src/geometry nscad/src/hatch`; `grep -rn 'TESSELLATION_CHORD_ERROR' nscad/src nscad/include`. Keep only hits that touch a caller-supplied tolerance, step or count, and test the regimes below, at and above the cap.
 - **Source Evidence**:
   - [verdict.md C06](audits/mod-policy/c1d496b/verdict.md#L156)
-  - [ACT-POLICY-005](actions/backlog.md#L24), FIXED (9106f00)
+  - [ACT-POLICY-005](actions/backlog.md#L26), FIXED (9106f00)
   - [plan-mod-policy-3.md section 3](actions/plan-mod-policy-3.md#L82) and [Q4](actions/plan-mod-policy-3.md#L130)
-  - `nscad/src/geometry/Geometry.cpp:514-518` (no angular floor now), `nscad/src/geometry/Geometry.cpp:530-531` (step clamp), `nscad/include/nscad/geometry.hpp:522-523` (documented cap), test `nscad/tests/geometry/bulge.cpp:239`
+  - `nscad/src/geometry/Geometry.cpp:687-693` (no angular floor now), `nscad/src/geometry/Geometry.cpp:703-704` (step clamp), `nscad/include/nscad/geometry.hpp:601-602` (documented cap), test `nscad/tests/geometry/bulge.cpp:239`
 - **Applies To**: a clamp (`std::max`, `std::min`, `std::clamp`, `if (steps > N)`) applied to a caller-supplied tolerance, step or error bound
 
 ### LES-POLICY-007 - Trace the sole caller before reporting a count defect
@@ -213,7 +213,7 @@ Living architectural contracts for the NSCAD CAD kernel. Each branch states an a
 - **Source Evidence**:
   - [verdict.md C07](audits/mod-policy/c1d496b/verdict.md#L179)
   - verdict.md items [18](audits/mod-policy/8b747d5-2/verdict.md#L43) and [5b](audits/mod-policy/8b747d5-2/verdict.md#L29)
-  - `nscad/src/geometry/Geometry.cpp:450-452`, `nscad/include/nscad/policy.hpp:112-115`
+  - `nscad/src/geometry/Geometry.cpp:623-625`, `nscad/include/nscad/policy.hpp:117-118`
 - **Applies To**: an audit claim of a count, off-by-one or comment-count defect on a function whose result a caller post-processes
 
 ### LES-POLICY-008 - Reproduce floating-point flag and codegen claims at -O0 and -O2
@@ -236,8 +236,8 @@ Living architectural contracts for the NSCAD CAD kernel. Each branch states an a
 - **Sweep**: Search: `grep -rnE 'checked_(floor|ceil)_to_(int64|size)\(|checked_stream_size\(' nscad/src nscad/include`. For each hit read the branch taken when the call returns false and record which of the three outcomes it is.
 - **Source Evidence**:
   - [verdict.md C15](audits/mod-policy/c1d496b/verdict.md#L343) and [C13](audits/mod-policy/c1d496b/verdict.md#L301)
-  - [ACT-POLICY-013](actions/backlog.md#L37) OPEN, [ACT-POLICY-004](actions/backlog.md#L23) OPEN
-  - `nscad/src/text/MText.cpp:69-80`, `nscad/src/hatch/HatchEngine.cpp:278`, `nscad/src/hatch/HatchEngine.cpp:296`, `nscad/src/geometry/Geometry.cpp:525-529`
+  - [ACT-POLICY-013](actions/backlog.md#L39) OPEN, [ACT-POLICY-004](actions/backlog.md#L25) OPEN
+  - `nscad/src/text/MText.cpp:69-80`, `nscad/src/hatch/HatchEngine.cpp:278`, `nscad/src/hatch/HatchEngine.cpp:296`, `nscad/src/geometry/Geometry.cpp:698-702`
 - **Applies To**: a call to `policy::checked_floor_to_int64`, `checked_ceil_to_int64`, `checked_floor_to_size`, `checked_ceil_to_size` or `checked_stream_size` whose false branch is undocumented or silently changes meaning
 
 ### LES-POLICY-010 - Prove absolute epsilons at MAX_COORDINATE with non-degenerate inputs
@@ -249,8 +249,8 @@ Living architectural contracts for the NSCAD CAD kernel. Each branch states an a
 - **Sweep**: Search: `python3 scripts/query_index.py --tolerance DENOM_EPS`; `python3 scripts/query_index.py --tolerance UNDERFLOW_EPS`; `grep -rnE 'policy::(DENOM_EPS|UNDERFLOW_EPS)' nscad/src nscad/include`. Each hit needs an envelope proof at `MAX_COORDINATE` (1e8) built from non-degenerate inputs; an identity that is zero by construction is not a proof.
 - **Source Evidence**:
   - [verdict.md C08](audits/mod-policy/c1d496b/verdict.md#L197)
-  - [ACT-POLICY-012](actions/backlog.md#L36) OPEN, [ACT-POLICY-016](actions/backlog.md#L40) OPEN
-  - `nscad/include/nscad/policy.hpp:37`, `nscad/src/polygon/PolygonSlice.cpp:78`, `nscad/src/polygon/PolygonSlice.cpp:82`
+  - [ACT-POLICY-012](actions/backlog.md#L38) OPEN, [ACT-POLICY-016](actions/backlog.md#L42) OPEN
+  - `nscad/include/nscad/policy.hpp:42`, `nscad/src/polygon/PolygonSlice.cpp:78`, `nscad/src/polygon/PolygonSlice.cpp:82`
 - **Applies To**: an absolute (not scale-relative) epsilon guarding a divisor or determinant (`DENOM_EPS`, `UNDERFLOW_EPS`)
 
 ### LES-POLICY-011 - Tests that pin a defect are rewritten in the same step as the fix
@@ -263,7 +263,7 @@ Living architectural contracts for the NSCAD CAD kernel. Each branch states an a
 - **Source Evidence**:
   - [plan-mod-policy-3.md Q3](actions/plan-mod-policy-3.md#L106)
   - [plan-math.md section 9](actions/plan-math.md#L779)
-  - [ACT-MATH-007](actions/backlog.md#L54), FIXED (9b40265)
+  - [ACT-MATH-007](actions/backlog.md#L56), FIXED (9b40265)
   - Current assertions: `nscad/tests/geometry/bulge.cpp:40` (point-count range), `nscad/tests/test_math_migration_geometry.cpp:180`, `nscad/tests/test_math_migration_edit.cpp:193`, `nscad/tests/test_math_migration_annotation.cpp:148`
 - **Applies To**: an assertion in `nscad/tests` that asserts the exact defective value (point count, bits, apex sample) of the function being fixed
 
@@ -305,7 +305,7 @@ Living architectural contracts for the NSCAD CAD kernel. Each branch states an a
 - **Sweep**: Search: `grep -rnE 'std::fmod\(' nscad/src nscad/include`; `grep -rnE 'TWO_PI|reduce_large_angle' nscad/src nscad/include`. Every hit that reduces an angle is a copy.
 - **Source Evidence**:
   - [verdict.md item 2](audits/math/9106f00/verdict.md#L70) and [item 8](audits/math/9106f00/verdict.md#L242)
-  - [ACT-MATH-001](actions/backlog.md#L48), FIXED (9b40265)
+  - [ACT-MATH-001](actions/backlog.md#L50), FIXED (9b40265)
   - [plan-math.md evidence](actions/plan-math.md#L73) and [section 3](actions/plan-math.md#L108)
   - `nscad/src/math/TrigPayneHanek.hpp:17-18` (table), `nscad/src/math/TrigPayneHanek.hpp:132` (reducer), `nscad/src/internal/angle_reduce.hpp:11-16`
 - **Applies To**: an angle reduced with `fmod` or by subtracting a multiple of a double `TWO_PI`
@@ -319,7 +319,7 @@ Living architectural contracts for the NSCAD CAD kernel. Each branch states an a
 - **Sweep**: Search: `grep -rnE '(math::|std::)?(sincos|sin|cos)\(' nscad/src`; `python3 scripts/query_index.py --callers sincos_reduced`. Every hit whose argument is a stored or user-supplied angle must go through `detail::sincos_reduced`.
 - **Source Evidence**:
   - [plan-math.md section 3 Q2](actions/plan-math.md#L108)
-  - [ACT-MATH-003](actions/backlog.md#L50), FIXED (9b40265)
+  - [ACT-MATH-003](actions/backlog.md#L52), FIXED (9b40265)
   - `nscad/src/math/TrigSinCos.cpp:135` (definition), `nscad/src/internal/angle_reduce.hpp:31` (declaration)
 - **Applies To**: `sin`, `cos` or `sincos` of a stored or user-supplied angle that can exceed 2^20 rad
 
@@ -331,7 +331,7 @@ Living architectural contracts for the NSCAD CAD kernel. Each branch states an a
 - **Principle**: A defect shared by a composition pattern is fixed at every site in one step, and the site count is proved by per-file search counts.
 - **Sweep**: Search: `grep -rc 'reduce_large_angle' nscad/src | grep -v ':0$'`; `grep -rc 'sincos_reduced' nscad/src | grep -v ':0$'`. Closing counts: `reduce_large_angle` appears only in `nscad/src/internal/angle_reduce.hpp` (its definition and comment), and `sincos_reduced` is 3, 5, 4, 3, 4, 1 in `Transform2D.cpp`, `Entity.cpp`, `BlockMath.cpp`, `Grip.cpp`, `SnapEngine.cpp`, `MText.cpp` (20 sites).
 - **Source Evidence**:
-  - [ACT-MATH-002](actions/backlog.md#L49), FIXED (9b40265)
+  - [ACT-MATH-002](actions/backlog.md#L51), FIXED (9b40265)
   - [plan-math.md section 4](actions/plan-math.md#L520) and [section 12](actions/plan-math.md#L1012)
   - `nscad/src/geometry/Transform2D.cpp:15`, `nscad/src/geometry/Entity.cpp:72`, `nscad/src/block/BlockMath.cpp:161`, `nscad/src/edit/Grip.cpp:68`, `nscad/src/snap/SnapEngine.cpp:338`, `nscad/src/text/MText.cpp:119`
 - **Applies To**: a composition of two helpers whose combination loses the accuracy of one, such as `sincos(reduce_large_angle(x))`
@@ -345,7 +345,7 @@ Living architectural contracts for the NSCAD CAD kernel. Each branch states an a
 - **Sweep**: Search: `grep -n 'NaN behavior' nscad/include/nscad/math.hpp`; `python3 scripts/query_index.py --callers sincos`. For each public function that returns NaN out of domain, read the internal callers for stored values that can exceed the domain.
 - **Source Evidence**:
   - [verdict.md item 3](audits/math/9106f00/verdict.md#L105) and [item 9](audits/math/9106f00/verdict.md#L268)
-  - [ACT-MATH-003](actions/backlog.md#L50), FIXED (9b40265)
+  - [ACT-MATH-003](actions/backlog.md#L52), FIXED (9b40265)
   - [plan-math.md section 5](actions/plan-math.md#L609)
   - `nscad/include/nscad/math.hpp:20-29`
 - **Applies To**: an internal wrapper that forwards stored values to a public function that returns NaN outside its domain (|x| > 2^20)
@@ -359,7 +359,7 @@ Living architectural contracts for the NSCAD CAD kernel. Each branch states an a
 - **Sweep**: Search: `grep -rnE 'lies in|within \[|in \[-' nscad/src/math nscad/include/nscad/math.hpp`. Check each stated range against a measurement.
 - **Source Evidence**:
   - [verdict.md item 4](audits/math/9106f00/verdict.md#L130)
-  - [ACT-MATH-004](actions/backlog.md#L51), FIXED (9b40265)
+  - [ACT-MATH-004](actions/backlog.md#L53), FIXED (9b40265)
   - [plan-math.md section 6](actions/plan-math.md#L641)
   - `nscad/src/math/TrigReduce.hpp:68-71`
 - **Applies To**: a comment that states a numeric range or bound for a computed value (the `reduce_pio2` remainder range)
@@ -373,7 +373,7 @@ Living architectural contracts for the NSCAD CAD kernel. Each branch states an a
 - **Sweep**: Search: `python3 scripts/query_index.py --callers sin_deg`; `python3 scripts/query_index.py --callers cos_deg`; `python3 scripts/query_index.py --callers sincos_deg`; `grep -rn '0x3c91a62633145c07' nscad/tests`. Any caller of `sin_deg`, `cos_deg` or `sincos_deg` outside `nscad/src/math` is a reroute of rotations through the degree API and needs an owner decision.
 - **Source Evidence**:
   - [verdict.md item 7](audits/math/9106f00/verdict.md#L206)
-  - [ACT-MATH-005](actions/backlog.md#L52), FIXED (9b40265)
+  - [ACT-MATH-005](actions/backlog.md#L54), FIXED (9b40265)
   - [plan-math.md section 7](actions/plan-math.md#L685)
   - `nscad/include/nscad/math.hpp:25-29`, `nscad/include/nscad/transform2d.hpp:52-55`, test `nscad/tests/test_math_migration_geometry.cpp:53`
 - **Applies To**: an API with a knowingly inexact result (the radian `sincos(fl(pi/2))` residual) used where an exact variant exists
@@ -386,7 +386,7 @@ Living architectural contracts for the NSCAD CAD kernel. Each branch states an a
 - **Principle**: Accuracy tests use an independently computed oracle; the platform libm is only a cross-check.
 - **Sweep**: Search: `grep -rnE 'std::(sin|cos|tan|fmod)\(' nscad/tests`. Keep hits that supply the expected value of an accuracy assertion.
 - **Source Evidence**:
-  - [ACT-MATH-009](actions/backlog.md#L56), FIXED (9b40265)
+  - [ACT-MATH-009](actions/backlog.md#L58), FIXED (9b40265)
   - [plan-math.md evidence](actions/plan-math.md#L73) and [section 11](actions/plan-math.md#L968)
   - `nscad/tests/test_math_trig.cpp:235` (oracle), `nscad/tests/test_math_trig.cpp:270` (libm cross-check)
 - **Applies To**: a test whose expected trig or reduction value is computed by the platform libm
@@ -400,7 +400,7 @@ Living architectural contracts for the NSCAD CAD kernel. Each branch states an a
 - **Sweep**: Search: `grep -rnE '(std::|math::)?tan\(' nscad/src`; `ls nscad/src/internal`. For each call check the argument range against 2^20 and whether a test can reach the guard.
 - **Source Evidence**:
   - [verdict.md item 12](audits/math/9106f00/verdict.md#L347)
-  - [ACT-MATH-008](actions/backlog.md#L55), FIXED (9b40265)
+  - [ACT-MATH-008](actions/backlog.md#L57), FIXED (9b40265)
   - [plan-math.md section 10](actions/plan-math.md#L868)
   - `nscad/src/internal/partial_bulge.hpp:12-19`, `nscad/src/edit/EditTrim.cpp:634`, test `nscad/tests/edit/edit_trim.cpp:250`
 - **Applies To**: a file-local (anonymous namespace) numeric helper that calls `tan`, `sin`, `cos` or `sincos` with no range check
@@ -408,15 +408,15 @@ Living architectural contracts for the NSCAD CAD kernel. Each branch states an a
 ### LES-MATH-009 - List every surviving libm call as a determinism exception
 
 - **Category**: `DETERMINISM`
-- **Anti-Pattern**: The kernel trig sources are fixed, but libm `std::fmod` is platform dependent. Only one Apple clang and macOS libm were measured, so other platforms are INSUFFICIENT_EVIDENCE. After the fix, `std::fmod` remains in `Geometry::normalize_angle` and `sincos_deg`; grip and snap spans use `normalize_angle`.
-- **Verified Rule**: Any libm call on a path that claims bit-identical output is a determinism exception and must be listed with file and line. Mark unmeasured platforms INSUFFICIENT_EVIDENCE. Kernel sources rely on `-ffp-contract=off` plus per-file pragmas. Residual list: `nscad/src/geometry/Geometry.cpp:201`, `nscad/src/math/TrigSinCos.cpp:64`.
+- **Anti-Pattern**: The kernel trig sources are fixed, but libm `std::fmod` is platform dependent. Only one Apple clang and macOS libm were measured, so other platforms are INSUFFICIENT_EVIDENCE. After the math fix, `std::fmod` remained in `Geometry::normalize_angle` and `sincos_deg` (`Geometry::normalize_angle` later moved off `std::fmod` in `be05970`, see `LES-GEOMETRY-013`, leaving only `sincos_deg`).
+- **Verified Rule**: Any libm call on a path that claims bit-identical output is a determinism exception and must be listed with file and line. Mark unmeasured platforms INSUFFICIENT_EVIDENCE. Kernel sources rely on `-ffp-contract=off` plus per-file pragmas. Residual list: `nscad/src/math/TrigSinCos.cpp:64` (`Geometry::normalize_angle` moved to `reduce_pio2` in `be05970`, `LES-GEOMETRY-013`).
 - **Principle**: Any libm call on a path that claims bit-identical output is a determinism exception and is listed with file and line.
 - **Sweep**: Search: `grep -rnE 'std::(fmod|sin|cos|tan|atan2?|sqrt|exp|log|pow|hypot)\(' nscad/src nscad/include`. Every hit on a path that claims bit-identical output goes into the residual list; unmeasured platforms stay INSUFFICIENT_EVIDENCE.
 - **Source Evidence**:
   - [verdict.md item 10](audits/math/9106f00/verdict.md#L292) and [item 11](audits/math/9106f00/verdict.md#L319)
-  - [ACT-MATH-006](actions/backlog.md#L53), FIXED (9b40265) for the large-angle branch only
+  - [ACT-MATH-006](actions/backlog.md#L55), FIXED (9b40265) for the large-angle branch only
   - [plan-math.md residuals](actions/plan-math.md#L1046)
-  - `nscad/src/geometry/Geometry.cpp:201`, `nscad/src/math/TrigSinCos.cpp:64`, `nscad/src/edit/Grip.cpp:75`, `nscad/CMakeLists.txt:727`
+  - `nscad/src/math/TrigSinCos.cpp:64`, `nscad/src/edit/Grip.cpp:75`, `nscad/CMakeLists.txt:417`
 - **Applies To**: a libm call (`std::fmod`, `std::sin`, ...) on a path that promises bit-identical results across platforms
 
 ### LES-INTERNAL-001 - Ordered equality must reject NaN before using !(a<b)&&!(b<a)
@@ -428,7 +428,7 @@ Living architectural contracts for the NSCAD CAD kernel. Each branch states an a
 - **Sweep**: Search: `grep -rnF '!(a < b) && !(b < a)' nscad/src nscad/include`; `grep -rnE '!\([A-Za-z_.]+ *< *[A-Za-z_.]+\) *&& *!\([A-Za-z_.]+ *< *[A-Za-z_.]+\)' nscad/src nscad/include`. List every copy and whether a NaN guard or an earlier `validate()` precedes it.
 - **Source Evidence**:
   - [verdict.md item 5](audits/exact-predicates/9b40265/verdict.md#L460) (DEFECT)
-  - [ACT-INTERNAL-001](actions/backlog.md#L63), [ACT-INTERNAL-008](actions/backlog.md#L70), FIXED (e84897a)
+  - [ACT-INTERNAL-001](actions/backlog.md#L64), [ACT-INTERNAL-008](actions/backlog.md#L71), FIXED (e84897a)
   - [plan-exact-predicates.md section 3](actions/plan-exact-predicates.md#L130)
   - `nscad/src/internal/exact_orient.hpp:112-120`
 - **Applies To**: ordered-compare equality `!(a < b) && !(b < a)` with no NaN check before it
@@ -442,7 +442,7 @@ Living architectural contracts for the NSCAD CAD kernel. Each branch states an a
 - **Sweep**: Search: `grep -rn 'quiet_NaN' nscad/src nscad/include`; `grep -rn 'assert(' nscad/src/internal`. In every function with a documented precondition, check that no branch returns a finite fallback constant.
 - **Source Evidence**:
   - [verdict.md items 12 and 18](audits/exact-predicates/9b40265/verdict.md#L467) and [L473](audits/exact-predicates/9b40265/verdict.md#L473)
-  - [ACT-INTERNAL-005](actions/backlog.md#L67), [ACT-INTERNAL-006](actions/backlog.md#L68), FIXED (e84897a)
+  - [ACT-INTERNAL-005](actions/backlog.md#L68), [ACT-INTERNAL-006](actions/backlog.md#L69), FIXED (e84897a)
   - `nscad/src/internal/exact_crossing.hpp:238-246`, `nscad/src/internal/tolerance.hpp:48-55`
 - **Applies To**: a function that returns a finite fallback constant (for example `4.0` or `ANGLE_ABS`) on empty, negative, NaN or infinite input
 
@@ -455,7 +455,7 @@ Living architectural contracts for the NSCAD CAD kernel. Each branch states an a
 - **Sweep**: Search: `grep -rn 'assert(' nscad/src/internal`; `python3 scripts/query_index.py --callers orient_sign`. Every caller of a predicate with a range precondition must enforce that range before the call.
 - **Source Evidence**:
   - [verdict.md item 3](audits/exact-predicates/9b40265/verdict.md#L458) (DESIGN_DECISION)
-  - [ACT-INTERNAL-003](actions/backlog.md#L65), FIXED (e84897a)
+  - [ACT-INTERNAL-003](actions/backlog.md#L66), FIXED (e84897a)
   - [plan-exact-predicates.md section 5](actions/plan-exact-predicates.md#L229)
   - `nscad/src/internal/exact_orient.hpp:3-7`, `nscad/src/internal/exact_orient.hpp:68-72`
 - **Applies To**: a function that returns a small closed set (`int` in {-1, 0, +1}) and has an input-range precondition
@@ -469,7 +469,7 @@ Living architectural contracts for the NSCAD CAD kernel. Each branch states an a
 - **Sweep**: Search: `python3 scripts/query_index.py --tests orient_sign`; `ls nscad/src/internal nscad/tests/internal`. For each function in `nscad/src/internal/*.hpp` run `grep -rn '<name>' nscad/tests`; a function with no direct hit has no direct test.
 - **Source Evidence**:
   - [verdict.md item 22](audits/exact-predicates/9b40265/verdict.md#L477) (TEST_GAP)
-  - [ACT-INTERNAL-007](actions/backlog.md#L69), FIXED (e84897a)
+  - [ACT-INTERNAL-007](actions/backlog.md#L70), FIXED (e84897a)
   - [plan-exact-predicates.md section 8](actions/plan-exact-predicates.md#L483)
   - `nscad/tests/internal/exact_predicates.cpp:1`, `nscad/CMakeLists.txt:670`
 - **Applies To**: an inline function in `nscad/src/internal/*.hpp` with no direct call in `nscad/tests`
@@ -522,7 +522,7 @@ Living architectural contracts for the NSCAD CAD kernel. Each branch states an a
 - **Anti-Pattern**: When a corner mapped to `Inf` or `NaN`, `transform_bounds` still built a finite axis-aligned box from the remaining corners, collapsing bounds width and hiding overflow in downstream spatial queries.
 - **Verified Rule**: After mapping all four corners, return an empty `Bounds2D` if any mapped coordinate is not finite; do not shrink to a smaller finite hull. Empty input stays empty.
 - **Principle**: A box built from mapped points is empty when any mapped point is non-finite; it never shrinks to the finite hull of the remaining points.
-- **Sweep**: Search: `grep -rn '\.expand(' nscad/src`. `Bounds2D::expand(Point2D)` ignores non-finite points (`nscad/include/nscad/geometry.hpp:386`), so every loop that expands a box with computed points needs its own non-finite test.
+- **Sweep**: Search: `grep -rn '\.expand(' nscad/src`. `Bounds2D::expand(Point2D)` ignores non-finite points (`nscad/include/nscad/geometry.hpp:395`, `nscad/src/geometry/Bounds.cpp:33-35`), so every loop that expands a box with computed points needs its own non-finite test.
 - **Source Evidence**:
   - [verdict.md item 12](audits/transform2d/e84897a/verdict.md#L527)
   - [ACT-GEOMETRY-005](actions/backlog.md#L81), [ACT-GEOMETRY-011](actions/backlog.md#L87), FIXED (3a57002)
@@ -542,7 +542,7 @@ Living architectural contracts for the NSCAD CAD kernel. Each branch states an a
   - [verdict.md item 2](audits/geometry-primitives/3a57002/verdict.md#L486) (GP-1)
   - [ACT-GEOMETRY-012](actions/backlog.md#L93), [ACT-GEOMETRY-016](actions/backlog.md#L97), FIXED (0730f1e)
   - [plan-geometry-primitives.md section 3](actions/plan-geometry-primitives.md#L67)
-  - `nscad/include/nscad/geometry.hpp:301-314`, `nscad/include/nscad/geometry.hpp:347-349`, test `nscad/tests/geometry/geometry_primitives.cpp:704`
+  - `nscad/include/nscad/geometry.hpp:301-314`, `nscad/include/nscad/geometry.hpp:355-357`, test `nscad/tests/geometry/geometry_primitives.cpp:753`
 - **Applies To**: two or more operators or methods on one type that implement the same special case (divide by zero) with separate conditions
 
 ### LES-GEOMETRY-006 - Point2D nearly_equals rejects non-finite tolerance and coordinates first
@@ -555,7 +555,7 @@ Living architectural contracts for the NSCAD CAD kernel. Each branch states an a
 - **Source Evidence**:
   - [verdict.md item 5](audits/geometry-primitives/3a57002/verdict.md#L487) (GP-2)
   - [ACT-GEOMETRY-013](actions/backlog.md#L94), [ACT-GEOMETRY-017](actions/backlog.md#L98), FIXED (0730f1e)
-  - `nscad/src/geometry/Point.cpp:12-20`, test `nscad/tests/geometry/geometry_primitives.cpp:783`
+  - `nscad/src/geometry/Point.cpp:12-20`, test `nscad/tests/geometry/geometry_primitives.cpp:832`
 - **Applies To**: `abs(delta) <= tolerance` on coordinates with no `std::isfinite` check on the tolerance or the coordinates
 
 ### LES-GEOMETRY-007 - Bounds2D query ops fail closed when any corner is non-finite
@@ -582,7 +582,7 @@ Living architectural contracts for the NSCAD CAD kernel. Each branch states an a
   - [verdict.md item 8](audits/geometry-primitives/3a57002/verdict.md#L489) (GP-4, owner decision)
   - [ACT-GEOMETRY-015](actions/backlog.md#L96), FIXED (0730f1e)
   - [plan-geometry-primitives.md section 9](actions/plan-geometry-primitives.md#L619)
-  - `nscad/src/geometry/Point.cpp:23-32`, `nscad/include/nscad/geometry.hpp:337-338`, test `nscad/tests/geometry/geometry_primitives.cpp:807`
+  - `nscad/src/geometry/Point.cpp:23-32`, `nscad/include/nscad/geometry.hpp:344-345`, test `nscad/tests/geometry/geometry_primitives.cpp:856`
 - **Applies To**: a divide by a computed length where the length can overflow to infinity before the short-vector test
 
 ## Geometry distance and intersection lessons (`ga-distance-intersect`, closed at 0a2ff18)
@@ -599,8 +599,8 @@ Living architectural contracts for the NSCAD CAD kernel. Each branch states an a
   - [ACT-GEOMETRY-024](actions/backlog.md#L110), [ACT-GEOMETRY-025](actions/backlog.md#L111), FIXED (0a2ff18)
   - EV:MEASURED audits/ga-distance-intersect/0730f1e/evidence/ga_b2_matrix-O0.txt:61
   - EV:MEASURED audits/ga-distance-intersect/0730f1e/evidence/ga_b3_matrix-O0.txt:42
-  - EV:SOURCE nscad/src/geometry/Geometry.cpp:125-130
-  - EV:SOURCE nscad/src/geometry/Geometry.cpp:168-173
+  - EV:SOURCE nscad/src/geometry/Geometry.cpp:162-167
+  - EV:SOURCE nscad/src/geometry/Geometry.cpp:205-210
   - EV:SOURCE nscad/include/nscad/geometry.hpp:462-464
   - test `nscad/tests/input_gate/geometry_non_finite.cpp:14-29`
 - **Applies To**: a function that returns `bool` and writes an intersection or hit into an out `Point2D` reference
