@@ -1614,6 +1614,105 @@ sys.exit(0)
         fb_rec2 = orch2.state.data["fallbacks"][-1]
         self.assertEqual(fb_rec2["model"], "composer-2.5")
 
+    def test_quota_fallback_catches_late_42212_after_error(self):
+        # Worker transitions to state=error while screen still shows Loading / 5h 25%,
+        # then paints Usage limit reached / Code: 42212 on a later settle read -> fallback launches.
+        read_count_file = self.tmp / "late_42212_reads.txt"
+        read_count_file.write_text("0", encoding="utf-8")
+        hc_path = self.tmp / "late_42212_hc"
+        write_executable(
+            hc_path,
+            f"""#!/usr/bin/env python3
+import json, sys
+from pathlib import Path
+log = Path({str(self.log_file)!r})
+cnt_path = Path({str(read_count_file)!r})
+args = sys.argv[1:]
+with log.open("a", encoding="utf-8") as f:
+    f.write(json.dumps(args) + "\\n")
+if args and args[0] == "run":
+    print("ok")
+elif args and args[0] == "wait":
+    print("done")
+elif args and args[0] == "get":
+    is_fb = any("-fb" in a for a in args)
+    st = "idle" if is_fb else "error"
+    print(json.dumps({{"state": "live", "status": {{"app": "mcode", "state": st}}, "first_message": {{"sent": True}}}}))
+elif args and args[0] == "read":
+    is_fb = any("-fb" in a for a in args)
+    if is_fb:
+        print("done")
+    else:
+        c = int(cnt_path.read_text(encoding="utf-8")) + 1
+        cnt_path.write_text(str(c), encoding="utf-8")
+        if c < 3:
+            print("Loading 6min12s\\nM4 | 5h 25%")
+        else:
+            print("Error: Usage limit reached.\\nCode: 42212\\nM4 | 5h 0%")
+elif args and args[0] in ("kill", "rm"):
+    print("ok")
+sys.exit(0)
+""",
+        )
+        args = argparse.Namespace(
+            unit="demo", batch=1, root=str(self.repo), hc_bin=str(hc_path),
+            herdr_app_bin="/nonexistent/herdr-app", space=None, hidden=True,
+            launch_tab=False, state_dir=str(self.state_dir), dry_run=False,
+            approve_gate1=False, decisions_file=None, ctest=None, kernel_tests=None,
+        )
+        orch = run_unit.Orchestrator(args)
+        orch.hc.quota_settle_poll_sec = 0.0
+        orch.hc.quota_settle_polls = 5
+        fb_name = orch._run_worker_with_fallback("inc-demo-b1", "nscad-plan-inceleyici", "review")
+        self.assertEqual(fb_name, "inc-demo-b1-fb")
+        self.assertEqual(orch.state.data["fallbacks"][-1]["model"], "grok-4.7")
+        self.assertEqual(int(read_count_file.read_text(encoding="utf-8")), 3)
+
+    def test_quota_fallback_stops_when_error_never_shows_quota_text(self):
+        # Worker transitions to state=error and screen shows only 5h 0% (no 42212 or Usage limit reached)
+        # across the entire settle window -> PipelineStop, no fallback launched.
+        read_count_file = self.tmp / "non_quota_err_reads.txt"
+        read_count_file.write_text("0", encoding="utf-8")
+        hc_path = self.tmp / "non_quota_err_hc"
+        write_executable(
+            hc_path,
+            f"""#!/usr/bin/env python3
+import json, sys
+from pathlib import Path
+log = Path({str(self.log_file)!r})
+cnt_path = Path({str(read_count_file)!r})
+args = sys.argv[1:]
+with log.open("a", encoding="utf-8") as f:
+    f.write(json.dumps(args) + "\\n")
+if args and args[0] == "run":
+    print("ok")
+elif args and args[0] == "wait":
+    print("done")
+elif args and args[0] == "get":
+    print(json.dumps({{"state": "live", "status": {{"app": "mcode", "state": "error"}}, "first_message": {{"sent": True}}}}))
+elif args and args[0] == "read":
+    c = int(cnt_path.read_text(encoding="utf-8")) + 1
+    cnt_path.write_text(str(c), encoding="utf-8")
+    print("Unexpected process crash\\nM4 | 5h 0%")
+elif args and args[0] in ("kill", "rm"):
+    print("ok")
+sys.exit(0)
+""",
+        )
+        args = argparse.Namespace(
+            unit="demo", batch=1, root=str(self.repo), hc_bin=str(hc_path),
+            herdr_app_bin="/nonexistent/herdr-app", space=None, hidden=True,
+            launch_tab=False, state_dir=str(self.state_dir), dry_run=False,
+            approve_gate1=False, decisions_file=None, ctest=None, kernel_tests=None,
+        )
+        orch = run_unit.Orchestrator(args)
+        orch.hc.quota_settle_poll_sec = 0.0
+        orch.hc.quota_settle_polls = 3
+        with self.assertRaises(run_unit.PipelineStop):
+            orch._run_worker_with_fallback("inc-demo-b1", "nscad-plan-inceleyici", "review")
+        self.assertEqual(orch.state.data.get("fallbacks", []), [])
+        self.assertEqual(int(read_count_file.read_text(encoding="utf-8")), 4)
+
     def test_parse_p4_counts_reads_total_tests_summary_line(self):
         import gate_phase
 

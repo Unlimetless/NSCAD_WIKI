@@ -500,6 +500,8 @@ class HerdrClient:
         signin_poll_sec: float = 2.0,
         max_signin_retries: int = 15,
         permission_poll_sec: float = 5.0,
+        quota_settle_polls: int = 5,
+        quota_settle_poll_sec: float = 1.5,
     ) -> None:
         self.hc_bin = hc_bin
         self.cwd = cwd
@@ -508,6 +510,8 @@ class HerdrClient:
         self.signin_poll_sec = signin_poll_sec
         self.max_signin_retries = max_signin_retries
         self.permission_poll_sec = permission_poll_sec
+        self.quota_settle_polls = quota_settle_polls
+        self.quota_settle_poll_sec = quota_settle_poll_sec
 
     def _space_args(self) -> list[str]:
         if self.space_id:
@@ -773,6 +777,14 @@ class Orchestrator:
         if st in ("error", "blocked") or missing or res.get("quota_error"):
             screen = self.hc.read(name, 60)
             qerr = res.get("quota_error") or detect_quota_error(template, screen)
+            if qerr is None and template in QUOTA_FALLBACKS and not self.dry_run:
+                for _ in range(self.hc.quota_settle_polls):
+                    if self.hc.quota_settle_poll_sec > 0:
+                        time.sleep(self.hc.quota_settle_poll_sec)
+                    screen = self.hc.read(name, 60)
+                    qerr = detect_quota_error(template, screen)
+                    if qerr is not None:
+                        break
             if qerr is not None:
                 self.hc.cleanup(name)
                 fb_name = fallback_worker_name(name)
