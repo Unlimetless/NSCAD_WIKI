@@ -204,26 +204,36 @@ def fallback_worker_name(name: str) -> str:
     return f"{safe_worker_name(name, 29)}-fb"
 
 
+ANSI_RE = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]")
+
+
 def parse_p4_counts(text: str) -> dict[str, str | None]:
     """Parse ctest and kernel_tests P/T counts from post-p4 or worker output."""
+    clean = ANSI_RE.sub("", text)
     ctest_pt: str | None = None
     kernel_pt: str | None = None
 
-    m = re.search(r"(\d+)\s+tests?\s+failed\s+out\s+of\s+(\d+)", text, re.IGNORECASE)
+    m = re.search(r"(\d+)\s+tests?\s+failed\s+out\s+of\s+(\d+)", clean, re.IGNORECASE)
     if m:
         failed, total = int(m.group(1)), int(m.group(2))
         if total > 0:
             ctest_pt = f"{total - failed}/{total}"
     if ctest_pt is None:
-        m = re.search(r"\bctest[^0-9\n]*(\d+/\d+)\b", text, re.IGNORECASE)
+        m = re.search(r"\bctest[^0-9\n]*(\d+/\d+)\b", clean, re.IGNORECASE)
         if m:
             ctest_pt = m.group(1)
 
-    m = re.search(r"\bkernel_tests[^0-9\n]*(\d+/\d+)\b", text, re.IGNORECASE)
+    m = re.search(r"Total Tests:\s*(\d+)\s*\|\s*Passed:\s*(\d+)\s*\|\s*Failed:\s*(\d+)", clean)
     if m:
-        kernel_pt = m.group(1)
+        total, passed, failed = int(m.group(1)), int(m.group(2)), int(m.group(3))
+        if total > 0 and failed == 0:
+            kernel_pt = f"{passed}/{total}"
     if kernel_pt is None:
-        m = re.search(r"(\d+)\s+passed,\s*(\d+)\s+failed", text, re.IGNORECASE)
+        m = re.search(r"\bkernel_tests[^0-9\n]*(\d+/\d+)\b", clean, re.IGNORECASE)
+        if m:
+            kernel_pt = m.group(1)
+    if kernel_pt is None:
+        m = re.search(r"(\d+)\s+passed,\s*(\d+)\s+failed", clean, re.IGNORECASE)
         if m:
             passed, failed = int(m.group(1)), int(m.group(2))
             kernel_pt = f"{passed}/{passed + failed}"

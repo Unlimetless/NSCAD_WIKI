@@ -206,16 +206,18 @@ def fmt_source(source: str, rel_archive: str, verdict_line: int) -> str:
 class _RowView:
     """Attribute view of a verdict.md Action Items row for lib.row_families."""
 
-    def __init__(self, it: dict[str, Any]) -> None:
+    def __init__(self, it: dict[str, Any], source: str | None = None, section: str = "") -> None:
         self.act_id = str(it.get("id", ""))
         self.target = str(it.get("target", ""))
         self.summary = str(it.get("summary", ""))
-        self.source = str(it.get("source", ""))
+        self.source = str(it.get("source", "")) if source is None else source
+        self.section = section or str(it.get("section", ""))
 
 
 def classify(items: list[dict[str, Any]], unit: dict[str, Any], units: dict[str, Any],
              decisions: dict[str, dict[str, str]], auto_decide: bool,
-             root: Path | None = None) -> tuple[list[dict[str, Any]], list[str]]:
+             root: Path | None = None, rel_archive: str = "",
+             section: str = "") -> tuple[list[dict[str, Any]], list[str]]:
     files = list(unit["files"])
     scoped = lib.is_scoped(unit)
     scoped_ids = {str(u.get("id")) for u in lib.vertical_units(units) if lib.is_scoped(u)}
@@ -235,7 +237,9 @@ def classify(items: list[dict[str, Any]], unit: dict[str, Any], units: dict[str,
         owners = [str(u.get("id")) for u in others
                   if lib.matched_unit_files(src_refs or refs, list(u.get("files", [])))]
         if scoped or (scoped_ids & set(owners)):
-            fams = lib.row_families(_RowView(it), units, root if root is not None else lib.DEFAULT_ROOT)
+            row_src = fmt_source(it["source"], rel_archive, it["line"]) if rel_archive else None
+            fams = lib.row_families(_RowView(it, source=row_src, section=section), units,
+                                    root if root is not None else lib.DEFAULT_ROOT)
             if fams is not None:
                 uid = str(unit.get("id"))
                 if scoped:
@@ -351,7 +355,10 @@ def run_p12(root: Path, a: argparse.Namespace) -> int:
     items, aprobs = lib.parse_action_items(verdict_text)
     if aprobs:
         raise Refused("verdict.md Action Items: " + lib.summarize(aprobs))
-    classified, undecided = classify(items, unit, units, decisions, a.auto_decide, root)
+    module = Path(str(unit["card"])).stem
+    section_hdr = f"### {BT}{module}{BT} ({BT}{chosen}{BT})"
+    classified, undecided = classify(items, unit, units, decisions, a.auto_decide, root,
+                                     rel_archive=rel_archive, section=section_hdr)
     unknown_keys = [k for k in decisions if k not in {i["id"] for i in items}]
     if unknown_keys:
         raise Refused("decisions file names ids not in verdict.md: " + ", ".join(unknown_keys))
@@ -362,7 +369,6 @@ def run_p12(root: Path, a: argparse.Namespace) -> int:
                       + ", ".join(undecided))
 
     backlog_path = root / "actions" / "backlog.md"
-    module = Path(str(unit["card"])).stem
     new_rows: list[dict[str, Any]] = []
     existing_ids: list[str] = []
     for c in classified:

@@ -264,8 +264,8 @@ def _target_refs(target: str) -> list[tuple[str, int | None, int | None]]:
     return refs
 
 
-def _names_in_span(ffuncs: list[dict[str, Any]], start: int, end: int) -> set[str] | None:
-    """qualified_names of the functions covering [start, end]; None if start is before the first function."""
+def _funcs_in_span(ffuncs: list[dict[str, Any]], start: int, end: int) -> list[dict[str, Any]] | None:
+    """Index function dicts covering [start, end]; None if start is before the first function."""
     owner = None
     for f in ffuncs:
         if int(f.get("line", 0)) <= start:
@@ -274,11 +274,622 @@ def _names_in_span(ffuncs: list[dict[str, Any]], start: int, end: int) -> set[st
             break
     if owner is None:
         return None
-    names = {str(owner.get("qualified_name", ""))}
+    out = [owner]
+    seen = {str(owner.get("key", ""))}
     for f in ffuncs:
         if start < int(f.get("line", 0)) <= end:
-            names.add(str(f.get("qualified_name", "")))
-    return names
+            k = str(f.get("key", ""))
+            if k not in seen:
+                seen.add(k)
+                out.append(f)
+    return out
+
+
+def _names_in_span(ffuncs: list[dict[str, Any]], start: int, end: int) -> set[str] | None:
+    """qualified_names of the functions covering [start, end]; None if start is before the first function."""
+    got = _funcs_in_span(ffuncs, start, end)
+    if got is None:
+        return None
+    return {str(f.get("qualified_name", "")) for f in got}
+
+
+_GIT_ROOT_CACHE: dict[str, bool] = {}
+_GIT_COMMIT_CACHE: dict[tuple[str, str], bool] = {}
+_GIT_SHOW_CACHE: dict[tuple[str, str, str], str | None] = {}
+_CPP_FUNCS_CACHE: dict[tuple[str, str, str, bool], list[dict[str, Any]]] = {}
+
+_VERDICT_HREF_RE = re.compile(r"(?:^|/)audits/[^/]+/([^/]+)/verdict\.md$")
+_PLAN_HREF_RE = re.compile(r"(?:^|/)((?:actions/)?plan-[A-Za-z0-9_.-]+\.md)$")
+_PLAN_COMMIT_PATTERNS = (
+    re.compile(r"^\s*-\s*\*\*Base commit:\*\*.*?([0-9a-f]{7,40})\b", re.I),
+    re.compile(r"^\s*-\s*\*\*Planned Against:\*\*.*?([0-9a-f]{7,40})\b", re.I),
+    re.compile(r"^\s*-\s*\*\*Audited Kernel Commit:\*\*.*?([0-9a-f]{7,40})\b", re.I),
+)
+_CPP_SKIP_NAMES = frozenset({
+    "if", "for", "while", "switch", "catch", "return", "sizeof", "alignof",
+    "decltype", "noexcept", "static_assert", "using", "typedef", "friend",
+    "delete", "new", "co_await", "co_return", "co_yield", "requires",
+    "else", "do", "try", "throw", "case", "default", "goto", "break", "continue",
+})
+_CPP_PRE_PAREN_SKIP = frozenset({
+    "decltype", "alignas", "noexcept", "requires", "sizeof", "alignof",
+    "static_assert", "if", "for", "while", "switch", "catch", "attribute",
+    "__attribute__",
+})
+_CPP_OP_RE = re.compile(
+    r"(?:([A-Za-z_][A-Za-z0-9_]*(?:::[A-Za-z_][A-Za-z0-9_]*)*)::)?(operator\s*(?:\(\)|\[\]|[+\-*/%^&|~!=<>]+))\s*$"
+)
+_CPP_ID_RE = re.compile(
+    r"(?:([A-Za-z_][A-Za-z0-9_]*(?:::[A-Za-z_][A-Za-z0-9_]*)*)::)?(~?[A-Za-z_][A-Za-z0-9_]*)\s*$"
+)
+
+
+def _cached_is_git_root(root: Path) -> bool:
+    key = str(root.resolve())
+    if key not in _GIT_ROOT_CACHE:
+        _GIT_ROOT_CACHE[key] = (root / ".git").exists() and is_git_root(root)
+    return _GIT_ROOT_CACHE[key]
+
+
+def _is_valid_commit(root: Path, sha: str) -> bool:
+    if not SHA_RE.fullmatch(sha):
+        return False
+    key = (str(root.resolve()), sha)
+    if key not in _GIT_COMMIT_CACHE:
+        rc, _ = git(root, "cat-file", "-e", f"{sha}^{{commit}}")
+        _GIT_COMMIT_CACHE[key] = (rc == 0)
+    return _GIT_COMMIT_CACHE[key]
+
+
+def _strip_reaudit_suffix(folder: str) -> str:
+    return re.sub(r"-\d+$", "", folder.strip())
+
+
+def _plan_file_commit(plan_path: Path) -> str | None:
+    """Extract base commit from a plan header: Base commit -> Planned Against -> Audited Kernel Commit.
+
+    COMPLETED (<sha>) is never used because target line numbers were recorded before the fix commit.
+    """
+    if not plan_path.is_file():
+        return None
+    lines = read_text(plan_path).splitlines()[:40]
+    for pat in _PLAN_COMMIT_PATTERNS:
+        for ln in lines:
+            if "Plan Status" in ln or "COMPLETED" in ln:
+                continue
+            m = pat.match(ln)
+            if m:
+                return m.group(1).lower()
+    return None
+
+
+def resolve_row_commit(it: Any, root: Path) -> str | None:
+    """Resolve the git commit where a backlog row's Target line numbers were recorded.
+
+    Priority:
+      1. Source Markdown href to audits/<unit>/<sha>[-N]/verdict.md (stripping -N suffix)
+      2. Source Markdown href to plan-<...>.md (Base commit -> Planned Against -> Audited Kernel Commit)
+      3. Section heading ### `<mod>` (`<sha>[-N]`) only when it resolves to a real git commit
+    """
+    source = str(getattr(it, "source", "") or "")
+    hrefs = [h.strip().split("#", 1)[0] for h in HREF_RE.findall(source)]
+
+    for href in hrefs:
+        m = _VERDICT_HREF_RE.search(href)
+        if m:
+            cand = _strip_reaudit_suffix(m.group(1))
+            if _is_valid_commit(root, cand):
+                return cand
+
+    for href in hrefs:
+        m = _PLAN_HREF_RE.search(href)
+        if m:
+            rel = m.group(1)
+            plan_path = root / rel if rel.startswith("actions/") else root / "actions" / rel
+            cand = _plan_file_commit(plan_path)
+            if cand and _is_valid_commit(root, cand):
+                return cand
+
+    section = str(getattr(it, "section", "") or "")
+    sm = SECTION_RE.match(section.strip())
+    if sm and sm.group(2):
+        raw_paren = unbt(sm.group(2))
+        first_tok = raw_paren.split(" ", 1)[0]
+        cand = _strip_reaudit_suffix(first_tok)
+        if _is_valid_commit(root, cand):
+            return cand
+
+    return None
+
+
+def _git_show_file(root: Path, sha: str, rel: str) -> str | None:
+    key = (str(root.resolve()), sha, rel)
+    if key not in _GIT_SHOW_CACHE:
+        rc, out = git(root, "show", f"{sha}:{rel}")
+        _GIT_SHOW_CACHE[key] = out if rc == 0 else None
+    return _GIT_SHOW_CACHE[key]
+
+
+def _strip_cpp_for_scan(src: str) -> str:
+    """Replace comments, string/char literals, and preprocessor lines with spaces, preserving newlines."""
+    n = len(src)
+    out: list[str] = []
+    i = 0
+    at_line_start = True
+    while i < n:
+        ch = src[i]
+        if ch == "\n":
+            out.append("\n")
+            i += 1
+            at_line_start = True
+            continue
+        if at_line_start and ch in (" ", "\t", "\r"):
+            out.append(ch)
+            i += 1
+            continue
+        if at_line_start and ch == "#":
+            while i < n:
+                if src[i] == "\\" and i + 1 < n and src[i + 1] == "\n":
+                    out.append(" \n")
+                    i += 2
+                    continue
+                if src[i] == "\n":
+                    out.append("\n")
+                    i += 1
+                    break
+                out.append(" ")
+                i += 1
+            at_line_start = True
+            continue
+        at_line_start = False
+        if ch == "/" and i + 1 < n and src[i + 1] == "/":
+            while i < n and src[i] != "\n":
+                out.append(" ")
+                i += 1
+            continue
+        if ch == "/" and i + 1 < n and src[i + 1] == "*":
+            out.append("  ")
+            i += 2
+            while i < n:
+                if src[i] == "*" and i + 1 < n and src[i + 1] == "/":
+                    out.append("  ")
+                    i += 2
+                    break
+                out.append("\n" if src[i] == "\n" else " ")
+                i += 1
+            continue
+        if ch == "R" and i + 1 < n and src[i + 1] == '"':
+            j = i + 2
+            while j < n and src[j] not in ("(", "\n", " ", "\t") and j - (i + 2) <= 16:
+                j += 1
+            if j < n and src[j] == "(":
+                delim = ")" + src[i + 2:j] + '"'
+                out.append(" " * (j - i + 1))
+                i = j + 1
+                end_pos = src.find(delim, i)
+                if end_pos == -1:
+                    end_pos = n
+                else:
+                    end_pos += len(delim)
+                while i < end_pos:
+                    out.append("\n" if src[i] == "\n" else " ")
+                    i += 1
+                continue
+        if ch in ('"', "'"):
+            q = ch
+            out.append(" ")
+            i += 1
+            while i < n:
+                c = src[i]
+                if c == "\\" and i + 1 < n:
+                    out.append(" ")
+                    out.append("\n" if src[i + 1] == "\n" else " ")
+                    i += 2
+                    continue
+                if c == q:
+                    out.append(" ")
+                    i += 1
+                    break
+                out.append("\n" if c == "\n" else " ")
+                i += 1
+            continue
+        out.append(ch)
+        i += 1
+    return "".join(out)
+
+
+def _strip_leading_templates_and_attrs(header: str) -> str:
+    s = header.strip()
+    while True:
+        changed = False
+        while s.startswith("[["):
+            end = s.find("]]")
+            if end == -1:
+                break
+            s = s[end + 2:].strip()
+            changed = True
+        if re.match(r"^template\b", s):
+            lt = s.find("<")
+            if lt != -1:
+                depth = 0
+                j = lt
+                while j < len(s):
+                    if s[j] == "<":
+                        depth += 1
+                    elif s[j] == ">":
+                        depth -= 1
+                        if depth == 0:
+                            s = s[j + 1:].strip()
+                            changed = True
+                            break
+                    j += 1
+        if not changed:
+            break
+    return s
+
+
+def _extract_cpp_func_name(header: str) -> tuple[str, str] | None:
+    """Return (owner_qual, short_name) for a C++ function header, or None."""
+    s = _strip_leading_templates_and_attrs(header)
+    if not s:
+        return None
+    first = re.match(r"^([A-Za-z_][A-Za-z0-9_]*)\b", s)
+    if first and first.group(1) in ("using", "typedef", "friend", "namespace", "enum", "static_assert"):
+        return None
+    # Strip trailing access specifiers that might precede the declaration.
+    s = re.sub(r"^(?:public|private|protected)\s*:\s*", "", s)
+    s = _strip_leading_templates_and_attrs(s)
+    if not s:
+        return None
+
+    # Locate the parameter list '(' at top level (paren_depth == 0, angle_depth == 0).
+    p_depth = 0
+    a_depth = 0
+    b_depth = 0
+    param_lparen = -1
+    i = 0
+    n = len(s)
+    while i < n:
+        ch = s[i]
+        if ch == "[":
+            b_depth += 1
+        elif ch == "]":
+            if b_depth > 0:
+                b_depth -= 1
+        elif ch == "<" and p_depth == 0 and b_depth == 0:
+            # Avoid treating operator< / operator<= as template angle bracket.
+            if not re.search(r"\boperator\s*$", s[:i]):
+                a_depth += 1
+        elif ch == ">" and p_depth == 0 and b_depth == 0 and a_depth > 0:
+            a_depth -= 1
+        elif ch == "=" and p_depth == 0 and a_depth == 0 and b_depth == 0:
+            if not re.search(r"\boperator\s*[+\-*/%^&|~!=<>]*$", s[:i]):
+                return None
+        elif ch == "(" and p_depth == 0 and a_depth == 0 and b_depth == 0:
+            prefix = s[:i]
+            # Handle operator()
+            if re.search(r"\boperator\s*$", prefix) and i + 1 < n and s[i + 1] == ")":
+                i += 2
+                continue
+            pm = re.search(r"([A-Za-z_][A-Za-z0-9_]*)\s*$", prefix)
+            if pm and pm.group(1) in _CPP_PRE_PAREN_SKIP:
+                p_depth += 1
+                i += 1
+                continue
+            param_lparen = i
+            break
+        elif ch == "(":
+            p_depth += 1
+        elif ch == ")":
+            if p_depth > 0:
+                p_depth -= 1
+        i += 1
+
+    if param_lparen == -1:
+        return None
+    # Verify matching ')' exists for the parameter list.
+    depth = 0
+    matched_rparen = -1
+    for j in range(param_lparen, n):
+        if s[j] == "(":
+            depth += 1
+        elif s[j] == ")":
+            depth -= 1
+            if depth == 0:
+                matched_rparen = j
+                break
+    if matched_rparen == -1:
+        return None
+
+    prefix = s[:param_lparen].strip()
+    if not prefix:
+        return None
+    om = _CPP_OP_RE.search(prefix)
+    if om:
+        owner = om.group(1) or ""
+        op_name = re.sub(r"\s+", "", om.group(2))
+        return owner, op_name
+    im = _CPP_ID_RE.search(prefix)
+    if not im:
+        return None
+    owner = im.group(1) or ""
+    short = im.group(2)
+    if short in _CPP_SKIP_NAMES:
+        return None
+    return owner, short
+
+
+def parse_cpp_functions(src: str, include_decls: bool = False) -> list[dict[str, Any]]:
+    """Parse C++ function definitions (and optionally declarations) with enclosing namespaces/classes."""
+    clean = _strip_cpp_for_scan(src)
+    funcs: list[dict[str, Any]] = []
+    # Stack entries: (kind, parts_or_fn_index)
+    # kind in {"ns", "type", "enum", "fn", "other"}
+    stack: list[tuple[str, Any]] = []
+    buf: list[str] = []
+    stmt_start_line: int | None = None
+    line = 1
+    in_fn_depth = 0
+    in_enum_depth = 0
+
+    def cur_ns() -> list[str]:
+        out: list[str] = []
+        for k, v in stack:
+            if k == "ns":
+                out.extend(v)
+        return out
+
+    def cur_cls() -> list[str]:
+        out: list[str] = []
+        for k, v in stack:
+            if k == "type":
+                out.extend(v)
+        return out
+
+    for ch in clean:
+        if ch == "\n":
+            line += 1
+            if in_fn_depth == 0 and in_enum_depth == 0:
+                buf.append("\n")
+            continue
+
+        if in_fn_depth > 0:
+            if ch == "{":
+                in_fn_depth += 1
+            elif ch == "}":
+                in_fn_depth -= 1
+                if in_fn_depth == 0:
+                    kind, fn_idx = stack.pop()
+                    if kind == "fn" and isinstance(fn_idx, int):
+                        funcs[fn_idx]["end_line"] = line
+            continue
+
+        if in_enum_depth > 0:
+            if ch == "{":
+                in_enum_depth += 1
+            elif ch == "}":
+                in_enum_depth -= 1
+                if in_enum_depth == 0:
+                    stack.pop()
+            continue
+
+        if ch == "{":
+            header = "".join(buf).strip()
+            sline = stmt_start_line or line
+            buf = []
+            stmt_start_line = None
+            h_clean = _strip_leading_templates_and_attrs(header)
+            h_clean = re.sub(r"^(?:public|private|protected)\s*:\s*", "", h_clean)
+            h_clean = _strip_leading_templates_and_attrs(h_clean)
+
+            ns_m = re.match(r"^(?:inline\s+)?namespace(?:\s+([A-Za-z_][A-Za-z0-9_:]*(?:::[A-Za-z_][A-Za-z0-9_]*)*))?\s*$", h_clean)
+            if ns_m:
+                if ns_m.group(1):
+                    stack.append(("ns", [p for p in ns_m.group(1).split("::") if p]))
+                else:
+                    stack.append(("ns", ["(anon)"]))
+                continue
+            if re.match(r"^enum\b", h_clean):
+                stack.append(("enum", []))
+                in_enum_depth = 1
+                continue
+            if re.match(r"^extern\s*$", h_clean):
+                stack.append(("other", []))
+                continue
+            # Type definition: struct/class/union without a top-level '(' (i.e. not a function returning struct T)
+            type_m = re.match(r"^(?:struct|class|union)\b", h_clean)
+            if type_m and "(" not in h_clean:
+                head_before_base = h_clean.split(":", 1)[0]
+                head_before_base = re.sub(r"\bfinal\b", "", head_before_base).strip()
+                tids = re.findall(r"[A-Za-z_][A-Za-z0-9_]*", head_before_base)
+                tname = [tids[-1]] if len(tids) >= 2 else []
+                stack.append(("type", tname))
+                continue
+
+            fn_info = _extract_cpp_func_name(header)
+            if fn_info is not None:
+                owner_qual, short_name = fn_info
+                fn_idx = len(funcs)
+                funcs.append({
+                    "start_line": sline,
+                    "end_line": line,
+                    "ns_parts": cur_ns(),
+                    "class_parts": cur_cls(),
+                    "owner_qual": owner_qual,
+                    "short_name": short_name,
+                    "is_definition": True,
+                })
+                stack.append(("fn", fn_idx))
+                in_fn_depth = 1
+            else:
+                stack.append(("other", []))
+            continue
+
+        if ch == "}":
+            buf = []
+            stmt_start_line = None
+            if stack:
+                stack.pop()
+            continue
+
+        if ch == ";":
+            if include_decls:
+                header = "".join(buf).strip()
+                sline = stmt_start_line or line
+                fn_info = _extract_cpp_func_name(header)
+                if fn_info is not None:
+                    owner_qual, short_name = fn_info
+                    funcs.append({
+                        "start_line": sline,
+                        "end_line": line,
+                        "ns_parts": cur_ns(),
+                        "class_parts": cur_cls(),
+                        "owner_qual": owner_qual,
+                        "short_name": short_name,
+                        "is_definition": False,
+                    })
+            buf = []
+            stmt_start_line = None
+            continue
+
+        if not ch.isspace() and stmt_start_line is None:
+            stmt_start_line = line
+        buf.append(ch)
+        if ch == ":":
+            cur = "".join(buf).strip()
+            if cur in ("public:", "private:", "protected:"):
+                buf = []
+                stmt_start_line = None
+
+    funcs.sort(key=lambda f: (int(f["start_line"]), int(f["end_line"])))
+    return funcs
+
+
+def _cached_cpp_functions(root: Path, sha: str, rel: str, src: str, include_decls: bool) -> list[dict[str, Any]]:
+    key = (str(root.resolve()), sha, rel, include_decls)
+    if key not in _CPP_FUNCS_CACHE:
+        _CPP_FUNCS_CACHE[key] = parse_cpp_functions(src, include_decls=include_decls)
+    return _CPP_FUNCS_CACHE[key]
+
+
+def _candidate_qualified_names(pf: dict[str, Any]) -> list[str]:
+    """Build index-compatible qualified_name candidates for a parsed C++ function.
+
+    ns_parts includes '(anon)' for anonymous namespaces, covering:
+      - ns::owner::name / ns::(anon)::owner::name
+      - ns::name / ns::(anon)::name
+    """
+    ns_parts: list[str] = list(pf["ns_parts"])
+    cls_parts: list[str] = list(pf["class_parts"])
+    owner_qual: str = str(pf["owner_qual"])
+    short: str = str(pf["short_name"])
+    cands: list[str] = []
+
+    def add(parts: list[str]) -> None:
+        q = "::".join(p for p in parts if p)
+        if q and q not in cands:
+            cands.append(q)
+
+    if cls_parts:
+        add(ns_parts + cls_parts + [short])
+    if owner_qual:
+        owner_parts = [p for p in owner_qual.split("::") if p]
+        add(ns_parts + owner_parts + [short])
+    add(ns_parts + [short])
+    return cands
+
+
+def _match_index_function(pf: dict[str, Any], ffuncs: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Match a parsed old-commit function to current index entries in the same file by qualified_name."""
+    owner_qual = str(pf["owner_qual"])
+    owner_tail = owner_qual.rsplit("::", 1)[-1] if owner_qual else ""
+    for cand in _candidate_qualified_names(pf):
+        hits = [f for f in ffuncs if str(f.get("qualified_name", "")) == cand]
+        if not hits:
+            continue
+        if len(hits) > 1 and owner_tail:
+            tag = f"{len(owner_tail)}{owner_tail}"
+            narrowed = [f for f in hits if tag in str(f.get("key", ""))]
+            if narrowed:
+                return narrowed
+        return hits
+    return []
+
+
+def _covered_old_functions(old_fns: list[dict[str, Any]], start: int, end: int) -> list[dict[str, Any]] | None:
+    """Old-commit parsed functions covering [start, end]; None if start precedes the first function."""
+    inside = [f for f in old_fns if int(f["start_line"]) <= start <= int(f["end_line"])]
+    if inside:
+        # Innermost/latest enclosing function
+        owner = max(inside, key=lambda f: (int(f["start_line"]), -int(f["end_line"])))
+    else:
+        owner = None
+        for f in old_fns:
+            if int(f["start_line"]) <= start:
+                owner = f
+            else:
+                break
+    if owner is None:
+        return None
+    out = [owner]
+    for f in old_fns:
+        if f is owner:
+            continue
+        if start < int(f["start_line"]) <= end:
+            out.append(f)
+    return out
+
+
+def resolve_target_functions(
+    it: Any,
+    rel: str,
+    start: int,
+    end: int,
+    funcs: list[dict[str, Any]],
+    root: Path,
+    include_decls: bool = False,
+) -> list[dict[str, Any]] | None:
+    """Resolve a backlog row Target file:start-end to current index function dicts in the same file.
+
+    In a real git repository, Target line numbers are resolved against the historical file at the
+    commit where the row was recorded (Source verdict.md -> Source plan header -> valid git section),
+    then matched in current codebase_index.json by (file, qualified_name). Missing commits or
+    deleted/renamed functions fail closed with UnitScopeError (never silently falling back to
+    drifted live lines). Synthetic non-git test directories use the current index directly.
+    """
+    ffuncs = _file_functions(funcs, rel)
+    if not _cached_is_git_root(root):
+        return _funcs_in_span(ffuncs, start, end)
+
+    act_id = str(getattr(it, "act_id", "") or "(row)")
+    sha = resolve_row_commit(it, root)
+    if sha is None:
+        raise UnitScopeError(
+            f"{act_id}: cannot resolve commit for {rel}:{start}-{end} from Source or section heading"
+        )
+    src = _git_show_file(root, sha, rel)
+    if src is None:
+        raise UnitScopeError(f"{act_id}: git show {sha}:{rel} failed")
+    old_fns = _cached_cpp_functions(root, sha, rel, src, include_decls)
+    covered = _covered_old_functions(old_fns, start, end)
+    if covered is None:
+        return None
+    matched: list[dict[str, Any]] = []
+    seen_keys: set[str] = set()
+    for pf in covered:
+        hits = _match_index_function(pf, ffuncs)
+        if not hits:
+            cands = ", ".join(_candidate_qualified_names(pf))
+            raise UnitScopeError(
+                f"{act_id}: function at {rel}:{start}-{end} in commit {sha} "
+                f"(candidates: {cands}) not found in current codebase_index.json for {rel}"
+            )
+        for h in hits:
+            k = str(h.get("key", ""))
+            if k not in seen_keys:
+                seen_keys.add(k)
+                matched.append(h)
+    return matched
 
 
 def explicit_unit_ids(text: str, candidates: list[str]) -> list[str]:
@@ -295,7 +906,7 @@ def row_families(it: "Item", units: dict[str, Any], root: Path,
 
     Returns None when the row does not touch any shared file or header (plain file matching applies).
     Raises UnitScopeError when a non-function Target (before the first function, without a line,
-    or a header) names no explicit family unit id.
+    or a header) names no explicit family unit id, or when commit-aware resolution fails.
     """
     shared = shared_files(units)
     if not shared:
@@ -319,11 +930,11 @@ def row_families(it: "Item", units: dict[str, Any], root: Path,
             if start is None:
                 unresolved.append(rel)
                 continue
-            got = _names_in_span(_file_functions(funcs, rel), start, end or start)
-            if got is None:
+            got_fns = resolve_target_functions(it, rel, start, end or start, funcs, root, include_decls=False)
+            if got_fns is None:
                 unresolved.append(f"{rel}:{start}")
             else:
-                names_by_file.setdefault(rel, set()).update(got)
+                names_by_file.setdefault(rel, set()).update(str(f.get("qualified_name", "")) for f in got_fns)
         elif any(ref_matches(path, h) for h in headers):
             touched = True
             unresolved.append(path)

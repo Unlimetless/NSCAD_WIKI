@@ -241,8 +241,51 @@ def parse_lessons(lessons_text: str) -> dict[str, dict[str, Any]]:
 
 
 def bre_to_ere(pattern: str) -> str:
-    """Convert basic grep regex alternation/grouping to Python ERE when needed."""
-    return pattern.replace(r"\|", "|")
+    """Convert POSIX BRE grep patterns to Python ERE regex syntax."""
+    out: list[str] = []
+    i = 0
+    n = len(pattern)
+    in_class = False
+    while i < n:
+        ch = pattern[i]
+        if in_class:
+            out.append(ch)
+            if ch == "\\" and i + 1 < n:
+                out.append(pattern[i + 1])
+                i += 2
+                continue
+            if ch == "]":
+                in_class = False
+            i += 1
+            continue
+        if ch == "[":
+            in_class = True
+            out.append(ch)
+            i += 1
+            if i < n and pattern[i] == "^":
+                out.append("^")
+                i += 1
+            if i < n and pattern[i] == "]":
+                out.append("]")
+                i += 1
+            continue
+        if ch == "\\" and i + 1 < n:
+            nxt = pattern[i + 1]
+            if nxt in ("(", ")", "|", "+", "?", "{", "}"):
+                out.append(nxt)
+            else:
+                out.append("\\")
+                out.append(nxt)
+            i += 2
+            continue
+        if ch in ("(", ")", "|", "+", "?", "{", "}"):
+            out.append("\\")
+            out.append(ch)
+            i += 1
+            continue
+        out.append(ch)
+        i += 1
+    return "".join(out)
 
 
 def extract_grep_specs(sweep_text: str) -> list[dict[str, Any]]:
@@ -776,7 +819,7 @@ def build_prep(
     # Changed functions ONLY (this batch's non-TEST_GAP ACT rows)
     changed_sids: set[str] = set()
     for row in batch_rows:
-        changed_sids.update(plan_batches.row_symbols(row.target, row.kind, idx))
+        changed_sids.update(plan_batches.row_symbols(row, idx, root))
     changed_fns: list[dict[str, Any]] = []
     for sid in sorted(changed_sids):
         fn = def_map.get(sid)

@@ -39,6 +39,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -636,6 +637,22 @@ def under_permitted(path: str, permitted: list[str]) -> bool:
     return False
 
 
+ANSI_RE = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]")
+
+
+def strip_ansi(text: str) -> str:
+    return ANSI_RE.sub("", text)
+
+
+def parse_kernel_tests_summary(text: str) -> tuple[int, int, int] | None:
+    """Parse (total, passed, failed) from kernel_tests stdout, ignoring ANSI color codes."""
+    clean = strip_ansi(text)
+    m = re.search(r"Total Tests:\s*(\d+)\s*\|\s*Passed:\s*(\d+)\s*\|\s*Failed:\s*(\d+)", clean)
+    if not m:
+        return None
+    return int(m.group(1)), int(m.group(2)), int(m.group(3))
+
+
 def gate_post_p4(rep: Report, a: argparse.Namespace) -> None:
     plan = resolve_plan_file(a)
     permitted: list[str] = []
@@ -682,6 +699,24 @@ def gate_post_p4(rep: Report, a: argparse.Namespace) -> None:
         rc, out = run(["ctest", "--output-on-failure"], cwd=out_dir)
         tail = [ln for ln in out.strip().splitlines() if ln.strip()][-3:]
         rep.add("ctest --output-on-failure", rc == 0, summarize(tail))
+        kt_bin = next(
+            (p for p in [out_dir / "kernel_tests", out_dir / "tests" / "kernel_tests",
+                         *sorted(out_dir.rglob("kernel_tests"))]
+             if p.is_file() and os.access(p, os.X_OK)),
+            None,
+        )
+        if kt_bin is None:
+            rep.add("kernel_tests", False, f"kernel_tests binary not found under {out_dir}")
+        else:
+            kt_rc, kt_out = run([str(kt_bin)], cwd=out_dir)
+            parsed = parse_kernel_tests_summary(kt_out)
+            if parsed is not None:
+                total, passed, failed = parsed
+                detail = f"Total Tests: {total} | Passed: {passed} | Failed: {failed}"
+                rep.add("kernel_tests", kt_rc == 0 and total > 0 and failed == 0, detail)
+            else:
+                kt_tail = [strip_ansi(ln).strip() for ln in kt_out.splitlines() if strip_ansi(ln).strip()][-3:]
+                rep.add("kernel_tests", False, f"exit {kt_rc}; summary line missing: " + summarize(kt_tail))
     finally:
         if out_dir.exists():
             shutil.rmtree(out_dir, ignore_errors=True)

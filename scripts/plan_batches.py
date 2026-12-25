@@ -162,23 +162,21 @@ class Index:
         return out
 
 
-def row_symbols(target: str, kind: str, index: Index) -> set[str]:
-    if kind == "TEST_GAP":
+def row_symbols(row: lib.Item, index: Index, root: Path) -> set[str]:
+    if row.kind == "TEST_GAP":
         return set()
     out: set[str] = set()
-    for m in TARGET_REF_RE.finditer(target.replace(lib.BT, " ")):
+    for m in TARGET_REF_RE.finditer(row.target.replace(lib.BT, " ")):
         path = m.group(1)
         if not path.startswith(CODE_PREFIXES):
             continue
         start = int(m.group(2))
-        sym = index.symbol_at(path, start)
-        if sym is not None:
-            out.add(sym)
-        if m.group(3) is not None:
-            end = int(m.group(3))
-            for f in index.by_file.get(path, []):
-                if start < int(f.get("line", 0)) <= end:
-                    out.add(index.find(symbol_id(f)))
+        end = int(m.group(3)) if m.group(3) is not None else start
+        include_decls = path.endswith(lib.HEADER_SUFFIXES)
+        got = lib.resolve_target_functions(row, path, start, end, index.funcs, root, include_decls=include_decls)
+        if got:
+            for fn in got:
+                out.add(index.find(symbol_id(fn)))
     return out
 
 
@@ -251,7 +249,7 @@ def compute_batches(root: Path, unit_id: str) -> tuple[list[list[str]], int]:
             else:
                 by_item[key] = it.act_id
 
-    symbols = {it.act_id: row_symbols(it.target, it.kind, index) for it in approved}
+    symbols = {it.act_id: row_symbols(it, index, root) for it in approved}
     neigh = {}
     for sid in sorted({s for ss in symbols.values() for s in ss}):
         neigh[sid] = index.neighbours(sid)

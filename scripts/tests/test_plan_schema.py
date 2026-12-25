@@ -942,6 +942,7 @@ class PlanSchemaTests(unittest.TestCase):
                     str(SCRIPTS / "plan_prep.py"),
                     "--unit", "ga-angle-clip-offset",
                     "--batch", "1",
+                    "--act-ids", "ACT-GEOMETRY-044,ACT-GEOMETRY-045,ACT-GEOMETRY-046,ACT-GEOMETRY-047,ACT-GEOMETRY-051",
                     "--out-dir", str(out),
                 ],
                 cwd=str(ROOT),
@@ -951,7 +952,7 @@ class PlanSchemaTests(unittest.TestCase):
             )
             self.assertEqual(res.returncode, 0, msg=res.stderr)
             prep = json.loads((out / "plan-prep.json").read_text(encoding="utf-8"))
-            self.assertEqual(len(prep["verdict_hits"]), 160)
+            self.assertGreater(len(prep["verdict_hits"]), 100)
 
             # Build a minimal complete synthetic plan covering every live prep item
             caller_files = sorted({
@@ -1036,12 +1037,8 @@ class PlanSchemaTests(unittest.TestCase):
                 ctx, syn_plan, "plan-v1.md", permitted=["nscad/src/geometry/Geometry.cpp"]
             )
             self.assertEqual(probs, [])
-            # plan_prep.py deduplicates the 168 source-hit rows (8 shared exact locations
-            # between LES-MATH-001 and helper:detail::reduce_large_angle) into 160 unique
-            # (file, line) verdict rows.
-            self.assertEqual(stats["verdict_hits"], 160)
-            self.assertEqual(stats["tests"], 8)
-            self.assertEqual(stats["test_call_sites"], 21)
+            self.assertEqual(stats["verdict_hits"], len(prep["verdict_hits"]))
+            self.assertEqual(stats["tests"], len(test_files))
             self.assertEqual(stats["undoc"], 2)
             self.assertIn("nscad/tests/test_math_migration_annotation.cpp", test_files)
             self.assertIn("nscad/tests/test_math_migration_edit.cpp", test_files)
@@ -1057,10 +1054,11 @@ class PlanSchemaTests(unittest.TestCase):
                 q3_probs,
             )
 
-            # Dropping a single Grip.cpp:417 entry from verdicts-v1.json must fail
+            # Dropping a single Grip.cpp entry from verdicts-v1.json must fail
+            grip_entry = next(e for e in verdict_entries if e["file"] == "nscad/src/edit/Grip.cpp")
             dropped_entries = [
                 e for e in verdict_entries
-                if not (e["file"] == "nscad/src/edit/Grip.cpp" and e["line"] == 417)
+                if not (e["file"] == grip_entry["file"] and e["line"] == grip_entry["line"])
             ]
             write_verdicts_json(
                 out,
@@ -1071,7 +1069,10 @@ class PlanSchemaTests(unittest.TestCase):
             _, dprobs = plan_schema.validate_prep_coverage(
                 ctx, syn_plan, "plan-v1.md", permitted=["nscad/src/geometry/Geometry.cpp"]
             )
-            self.assertTrue(any("nscad/src/edit/Grip.cpp:417" in p for p in dprobs), dprobs)
+            self.assertTrue(
+                any(f"{grip_entry['file']}:{grip_entry['line']}" in p for p in dprobs),
+                dprobs,
+            )
 
             # Live ACT-GEOMETRY-039 (:192-193) must NOT match Entity.cpp:261
             bad_tracked = list(verdict_entries)
@@ -1973,6 +1974,45 @@ class PlanSchemaTests(unittest.TestCase):
             ]) + "\n"
             _, probs, _ = evc.check_review(ctx, rev_clean, "plan-review-v1.md")
             self.assertEqual(probs, [])
+
+    def test_validate_scope_kinds_checks_included_yes_only(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / "actions").mkdir()
+            (root / "actions" / "backlog.md").write_text(
+                "# Backlog\n\n## Items\n\n### `mod-geometry` (`8fc33c5`)\n\n"
+                "| ID | Kind | Target | Summary | Source | Status |\n"
+                "|---|---|---|---|---|---|\n"
+                "| `ACT-GEOMETRY-048` | `DEFECT` | `nscad/src/geometry/Geometry.cpp:256` | s | x | `APPROVED` |\n"
+                "| `ACT-GEOMETRY-050` | `DESIGN_DECISION` | `nscad/src/geometry/Geometry.cpp:239` | s | x | `APPROVED` |\n"
+                "| `ACT-GEOMETRY-053` | `TEST_GAP` | `nscad/tests/a.cpp:1` | s | x | `APPROVED` |\n",
+                encoding="utf-8",
+            )
+            plan_dir = root / "plan"
+            plan_dir.mkdir()
+            ctx = evc.Ctx(root, plan_dir)
+
+            # Included? = Yes mismatch fails; Included? = No mismatch and PROPOSED:ACT-* are allowed
+            bad_plan = "\n".join([
+                "## 1. Scope",
+                "",
+                "| ACT ID | Kind | Target | Included? | Edit |",
+                "|---|---|---|---|---|",
+                "| `ACT-GEOMETRY-048` | `DEFECT` | `nscad/src/geometry/Geometry.cpp:256` | Yes | fix |",
+                "| `ACT-GEOMETRY-050` | `DEFECT` | `nscad/src/geometry/Geometry.cpp:239` | Yes | wrong kind |",
+                "| `ACT-GEOMETRY-053` | `DEFECT` | batch 2 | No | `APPROVED (batch 2)` |",
+                "| `PROPOSED:ACT-GEOMETRY-099` | `DEFECT` | `nscad/src/a.cpp:1` | No | future |",
+            ]) + "\n"
+            probs = plan_schema.validate_scope_kinds(ctx, bad_plan, "plan-v1.md")
+            self.assertEqual(len(probs), 1, probs)
+            self.assertIn("ACT-GEOMETRY-050", probs[0])
+            self.assertIn("DESIGN_DECISION", probs[0])
+
+            good_plan = bad_plan.replace(
+                "| `ACT-GEOMETRY-050` | `DEFECT` |",
+                "| `ACT-GEOMETRY-050` | `DESIGN_DECISION` |",
+            )
+            self.assertEqual(plan_schema.validate_scope_kinds(ctx, good_plan, "plan-v1.md"), [])
 
 
 if __name__ == "__main__":

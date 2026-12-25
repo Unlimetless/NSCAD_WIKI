@@ -2113,6 +2113,62 @@ def validate_fixes_applied(
 
 
 # ---------------------------------------------------------------------------
+# Scope table Kind check (Included? = Yes existing ACT-* vs actions/backlog.md)
+# ---------------------------------------------------------------------------
+
+def validate_scope_kinds(ctx: Any, text: str, label: str) -> list[str]:
+    """Require Included? = Yes existing ACT-* rows to match actions/backlog.md Kind."""
+    bpath = ctx.root / "actions" / "backlog.md"
+    if not bpath.is_file():
+        return []
+    backlog = lib.Backlog(lib.read_text(bpath))
+    backlog_kinds = {it.act_id: it.kind for it in backlog.items()}
+    if not backlog_kinds:
+        return []
+
+    probs: list[str] = []
+    lines = text.splitlines()
+    i = 0
+    in_fence = False
+    while i < len(lines):
+        ln = lines[i]
+        if ln.strip().startswith("```"):
+            in_fence = not in_fence
+            i += 1
+            continue
+        if in_fence or not ln.strip().startswith("|"):
+            i += 1
+            continue
+        header = [_strip_cell(c) for c in lib.split_cells(ln)]
+        id_col = next((k for k, c in enumerate(header) if c in ("ID", "ACT ID")), None)
+        kind_col = next((k for k, c in enumerate(header) if c == "Kind"), None)
+        inc_col = next((k for k, c in enumerate(header) if c.startswith("Included")), None)
+        if id_col is None or kind_col is None or inc_col is None:
+            i += 1
+            continue
+        j = i + 2
+        while j < len(lines) and lines[j].strip().startswith("|"):
+            cells = lib.split_cells(lines[j])
+            if len(cells) == len(header):
+                inc_val = _strip_cell(cells[inc_col]).lower()
+                id_cell = cells[id_col]
+                if inc_val.startswith("yes") and not lib.PROPOSED_ACT_RE.search(id_cell):
+                    m = lib.ACT_ID_RE.search(id_cell)
+                    if m:
+                        act_id = m.group(0)
+                        expected = backlog_kinds.get(act_id)
+                        actual = _strip_cell(cells[kind_col])
+                        if expected is not None and actual != expected:
+                            probs.append(
+                                f"{label}:{j + 1}: scope table row {act_id} has Kind {actual!r}, "
+                                f"expected {expected!r} from actions/backlog.md"
+                            )
+            j += 1
+        i = j
+    return probs
+
+
+# ---------------------------------------------------------------------------
 # Aggregator for evidence_check.py
 # ---------------------------------------------------------------------------
 
@@ -2127,6 +2183,7 @@ def check_plan_v2(
     """Run all opt-in `plan-v2-schema` checks on a plan."""
     probs: list[str] = []
     probs.extend(validate_plan_dir_whitelist(ctx.report_dir, label=label))
+    probs.extend(validate_scope_kinds(ctx, text, label))
     _, q5_probs = validate_q5_ops(ctx, text, label, permitted=permitted)
     probs.extend(q5_probs)
     _, cov_probs = validate_prep_coverage(

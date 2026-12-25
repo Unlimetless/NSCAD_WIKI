@@ -1521,18 +1521,59 @@ sys.exit(0)
         fb_rec2 = orch2.state.data["fallbacks"][-1]
         self.assertEqual(fb_rec2["model"], "composer-2.5")
 
+    def test_parse_p4_counts_reads_total_tests_summary_line(self):
+        import gate_phase
+
+        out_ok = (
+            "  [PASS] ctest --output-on-failure: 100% tests passed, 0 tests failed out of 10\n"
+            "  [PASS] kernel_tests: Total Tests: 1764 | Passed: 1764 | Failed: 0\n"
+        )
+        self.assertEqual(
+            run_unit.parse_p4_counts(out_ok),
+            {"ctest": "10/10", "kernel_tests": "1764/1764"},
+        )
+        out_fail = (
+            "  [PASS] ctest --output-on-failure: 100% tests passed, 0 tests failed out of 10\n"
+            "  [FAIL] kernel_tests: Total Tests: 1764 | Passed: 1763 | Failed: 1\n"
+        )
+        self.assertEqual(
+            run_unit.parse_p4_counts(out_fail),
+            {"ctest": "10/10", "kernel_tests": None},
+        )
+        # Real macOS test_framework.h output embeds ANSI color escapes unconditionally
+        colored_ok = (
+            "Total Tests: 1764 | \x1b[32mPassed: 1764\x1b[0m | \x1b[31mFailed: 0\x1b[0m\n"
+        )
+        self.assertEqual(gate_phase.parse_kernel_tests_summary(colored_ok), (1764, 1764, 0))
+        self.assertEqual(
+            run_unit.parse_p4_counts(
+                "100% tests passed, 0 tests failed out of 10\n" + colored_ok
+            ),
+            {"ctest": "10/10", "kernel_tests": "1764/1764"},
+        )
+        colored_fail = (
+            "Total Tests: 1764 | \x1b[32mPassed: 1763\x1b[0m | \x1b[31mFailed: 1\x1b[0m\n"
+        )
+        self.assertEqual(gate_phase.parse_kernel_tests_summary(colored_fail), (1764, 1763, 1))
+        self.assertEqual(run_unit.parse_p4_counts(colored_fail)["kernel_tests"], None)
+
     def test_new_and_modified_scripts_are_pure_ascii(self):
         targets = (
             SCRIPTS / "archive_audit.py",
             SCRIPTS / "audit_stage.py",
             SCRIPTS / "evidence_check.py",
+            SCRIPTS / "gate_phase.py",
+            SCRIPTS / "nscad_wiki_lib.py",
+            SCRIPTS / "plan_batches.py",
             SCRIPTS / "plan_prep.py",
             SCRIPTS / "plan_schema.py",
             SCRIPTS / "run_plan_dryrun.py",
             SCRIPTS / "run_unit.py",
             SCRIPTS / "tests" / "test_archive_audit_target_header.py",
             SCRIPTS / "tests" / "test_audit_stage.py",
+            SCRIPTS / "tests" / "test_plan_schema.py",
             SCRIPTS / "tests" / "test_run_unit.py",
+            SCRIPTS / "tests" / "test_units_functions.py",
         )
         for path in targets:
             with self.subTest(file=path.name):

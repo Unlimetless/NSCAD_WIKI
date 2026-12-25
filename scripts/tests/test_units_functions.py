@@ -291,5 +291,263 @@ class BacklogCase(unittest.TestCase):
             aa.classify(bad, lib.find_unit(units, "fam-b"), units, {}, True, self.root)
 
 
+class CommitAwareTargetResolutionTests(unittest.TestCase):
+    """Real-git tests for commit-aware Target resolution plus live-repo invariants."""
+
+    def setUp(self) -> None:
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        subprocess.run(["git", "init", "-q"], cwd=str(self.root), check=True)
+        subprocess.run(["git", "config", "user.email", "test@example.com"], cwd=str(self.root), check=True)
+        subprocess.run(["git", "config", "user.name", "Test"], cwd=str(self.root), check=True)
+
+        # Commit 1: original line layout
+        cpp_v1 = "\n".join([
+            "namespace nscad::kernel {",
+            "namespace {",
+            "void add_chunk(double& a) {",
+            "    a += 1.0;",
+            "}",
+            "struct ChordFrame {",
+            "    double at(double p) const {",
+            "        return p;",
+            "    }",
+            "};",
+            "} // namespace",
+            "double Geometry::signed_area(int n) {",
+            "    return n * 1.0;",
+            "}",
+            "double Geometry::angle(double a) {",
+            "    return a;",
+            "}",
+            "bool Geometry::intersect_line_circle(double x) {",
+            "    return x > 0.0;",
+            "}",
+            "bool Geometry::legacy_only(double x) {",
+            "    return x < 0.0;",
+            "}",
+            "} // namespace nscad::kernel",
+            "",
+        ])
+        poly_v1 = "\n".join([
+            "namespace nscad::kernel {",
+            "double Polygon2D::signed_area() {",
+            "    return 0.0;",
+            "}",
+            "} // namespace",
+            "",
+        ])
+        (self.root / "nscad" / "src" / "geometry").mkdir(parents=True)
+        (self.root / "nscad" / "src" / "polygon").mkdir(parents=True)
+        (self.root / "nscad" / "src" / "geometry" / "Geometry.cpp").write_text(cpp_v1, encoding="utf-8")
+        (self.root / "nscad" / "src" / "polygon" / "Polygon.cpp").write_text(poly_v1, encoding="utf-8")
+        subprocess.run(["git", "add", "."], cwd=str(self.root), check=True)
+        subprocess.run(["git", "commit", "-q", "-m", "v1"], cwd=str(self.root), check=True)
+        self.sha1 = subprocess.run(
+            ["git", "rev-parse", "--short", "HEAD"], cwd=str(self.root),
+            capture_output=True, text=True, check=True,
+        ).stdout.strip()
+
+        # Commit 2: shift lines down by 20 lines and remove legacy_only
+        pad = ["// padding line"] * 20
+        cpp_v2 = "\n".join(pad + [
+            "namespace nscad::kernel {",
+            "namespace {",
+            "void add_chunk(double& a) {",
+            "    a += 1.0;",
+            "}",
+            "struct ChordFrame {",
+            "    double at(double p) const {",
+            "        return p;",
+            "    }",
+            "};",
+            "} // namespace",
+            "double Geometry::signed_area(int n) {",
+            "    return n * 1.0;",
+            "}",
+            "double Geometry::angle(double a) {",
+            "    return a;",
+            "}",
+            "bool Geometry::intersect_line_circle(double x) {",
+            "    return x > 0.0;",
+            "}",
+            "} // namespace nscad::kernel",
+            "",
+        ])
+        (self.root / "nscad" / "src" / "geometry" / "Geometry.cpp").write_text(cpp_v2, encoding="utf-8")
+        subprocess.run(["git", "add", "."], cwd=str(self.root), check=True)
+        subprocess.run(["git", "commit", "-q", "-m", "v2"], cwd=str(self.root), check=True)
+        self.sha2 = subprocess.run(
+            ["git", "rev-parse", "--short", "HEAD"], cwd=str(self.root),
+            capture_output=True, text=True, check=True,
+        ).stdout.strip()
+
+        # Current index at sha2 (lines shifted +20; legacy_only deleted)
+        idx = {
+            "source_commit": self.sha2,
+            "functions": [
+                {"key": "k_add", "qualified_name": "nscad::kernel::(anon)::add_chunk", "name": "add_chunk",
+                 "file": "src/geometry/Geometry.cpp", "line": 23, "layer": "src", "is_definition": True,
+                 "callers": [], "callees": []},
+                {"key": "k_cf_at", "qualified_name": "nscad::kernel::(anon)::ChordFrame::at", "name": "at",
+                 "file": "src/geometry/Geometry.cpp", "line": 27, "layer": "src", "is_definition": True,
+                 "callers": [], "callees": []},
+                {"key": "k_sa_geo", "qualified_name": "nscad::kernel::signed_area", "name": "signed_area",
+                 "file": "src/geometry/Geometry.cpp", "line": 32, "layer": "src", "is_definition": True,
+                 "callers": [], "callees": []},
+                {"key": "k_ang", "qualified_name": "nscad::kernel::angle", "name": "angle",
+                 "file": "src/geometry/Geometry.cpp", "line": 35, "layer": "src", "is_definition": True,
+                 "callers": [], "callees": []},
+                {"key": "k_ilc", "qualified_name": "nscad::kernel::intersect_line_circle", "name": "intersect_line_circle",
+                 "file": "src/geometry/Geometry.cpp", "line": 38, "layer": "src", "is_definition": True,
+                 "callers": [], "callees": []},
+                {"key": "k_sa_poly", "qualified_name": "nscad::kernel::signed_area", "name": "signed_area",
+                 "file": "src/polygon/Polygon.cpp", "line": 2, "layer": "src", "is_definition": True,
+                 "callers": [], "callees": []},
+            ],
+        }
+        (self.root / "wiki" / "_generated").mkdir(parents=True)
+        (self.root / "wiki" / "_generated" / "codebase_index.json").write_text(json.dumps(idx), encoding="utf-8")
+        self.units = {
+            "source_commit": self.sha2,
+            "vertical_units": [
+                {"id": "fam-angle", "archive_dir": "audits/fam-angle", "card": "wiki/sources/mod-geometry.md",
+                 "status": "PENDING", "files": ["nscad/src/geometry/Geometry.cpp"],
+                 "functions": ["nscad::kernel::(anon)::add_chunk", "nscad::kernel::signed_area", "nscad::kernel::angle"]},
+                {"id": "fam-curve", "archive_dir": "audits/fam-curve", "card": "wiki/sources/mod-geometry.md",
+                 "status": "PENDING", "files": ["nscad/src/geometry/Geometry.cpp"],
+                 "functions": ["nscad::kernel::(anon)::ChordFrame::at", "nscad::kernel::intersect_line_circle"]},
+                {"id": "poly-unit", "archive_dir": "audits/poly-unit", "card": "wiki/sources/mod-polygon.md",
+                 "status": "PENDING", "files": ["nscad/src/polygon/Polygon.cpp"]},
+            ],
+            "horizontal_units": [],
+        }
+        (self.root / "audits").mkdir(parents=True)
+        (self.root / "audits" / "units.json").write_text(json.dumps(self.units), encoding="utf-8")
+        (self.root / "actions").mkdir(parents=True)
+        # Old-style proposed plan without "Base commit:", using Planned Against + Audited Kernel Commit + COMPLETED (sha2)
+        (self.root / "actions" / "plan-old-2.md").write_text(
+            f"# Fix Plan\n"
+            f"- **Audited Kernel Commit:** {BT}{self.sha1}{BT}\n"
+            f"- **Planned Against:** {BT}nscad/{BT} commit {BT}{self.sha1}{BT}\n"
+            f"- **Plan Status:** {BT}COMPLETED ({self.sha2}){BT}\n",
+            encoding="utf-8",
+        )
+        # New-style proposed plan with "Base commit:"
+        (self.root / "actions" / "plan-new-1.md").write_text(
+            f"# Fix Plan\n"
+            f"- **Base commit:** {BT}{self.sha1}{BT}\n"
+            f"- **Plan Status:** {BT}COMPLETED ({self.sha2}){BT}\n",
+            encoding="utf-8",
+        )
+        # Plan with ONLY COMPLETED -> must NOT be used!
+        (self.root / "actions" / "plan-completed-only.md").write_text(
+            f"# Fix Plan\n"
+            f"- **Plan Status:** {BT}COMPLETED ({self.sha2}){BT}\n",
+            encoding="utf-8",
+        )
+        self.funcs = lib._index_functions(self.root)
+
+    def tearDown(self) -> None:
+        self.tmp.cleanup()
+
+    def _item(self, act_id: str, target: str, source: str, section: str = "") -> lib.Item:
+        return lib.Item(1, act_id, "DEFECT", q(target), "summary", source, q("APPROVED"), "mod-geometry", section)
+
+    def test_drifted_lines_resolve_via_verdict_href_and_reaudit_suffix(self):
+        # At sha1: line 4 is add_chunk (anon free), line 8 is ChordFrame::at (anon struct),
+        # line 13 is Geometry::signed_area, line 16 is Geometry::angle.
+        # At sha2: lines 4..16 are ALL padding comments before the first function!
+        src = f"[verdict.md](../audits/fam-angle/{self.sha1}-2/verdict.md#L10)"
+        self.assertEqual(lib.row_families(self._item("ACT-G-1", "nscad/src/geometry/Geometry.cpp:4", src),
+                                          self.units, self.root, self.funcs), {"fam-angle"})
+        self.assertEqual(lib.row_families(self._item("ACT-G-2", "nscad/src/geometry/Geometry.cpp:8", src),
+                                          self.units, self.root, self.funcs), {"fam-curve"})
+        self.assertEqual(lib.row_families(self._item("ACT-G-3", "nscad/src/geometry/Geometry.cpp:13", src),
+                                          self.units, self.root, self.funcs), {"fam-angle"})
+        self.assertEqual(lib.row_families(self._item("ACT-G-4", "nscad/src/geometry/Geometry.cpp:16", src),
+                                          self.units, self.root, self.funcs), {"fam-angle"})
+
+    def test_proposed_plan_priority_and_completed_never_used(self):
+        # Old plan: Planned Against / Audited Kernel Commit = sha1 (NOT COMPLETED sha2)
+        it_old = self._item("ACT-G-42", "nscad/src/geometry/Geometry.cpp:19",
+                            "[plan-old-2.md](plan-old-2.md#L71)",
+                            section=f"### {BT}mod-geometry{BT} ({BT}plan-old-2{BT} proposed)")
+        self.assertEqual(lib.resolve_row_commit(it_old, self.root), self.sha1)
+        self.assertEqual(lib.row_families(it_old, self.units, self.root, self.funcs), {"fam-curve"})
+
+        # New plan: Base commit = sha1
+        it_new = self._item("ACT-G-43", "nscad/src/geometry/Geometry.cpp:16",
+                            "[plan-new-1.md](plan-new-1.md#L42)",
+                            section=f"### {BT}mod-geometry{BT} ({BT}plan-new-1{BT} proposed)")
+        self.assertEqual(lib.resolve_row_commit(it_new, self.root), self.sha1)
+        self.assertEqual(lib.row_families(it_new, self.units, self.root, self.funcs), {"fam-angle"})
+
+        # Plan with only COMPLETED and non-commit section -> fail closed UnitScopeError
+        it_bad = self._item("ACT-G-44", "nscad/src/geometry/Geometry.cpp:19",
+                            "[plan-completed-only.md](plan-completed-only.md#L10)",
+                            section=f"### {BT}mod-geometry{BT} ({BT}plan-completed-only{BT} proposed)")
+        self.assertIsNone(lib.resolve_row_commit(it_bad, self.root))
+        with self.assertRaises(lib.UnitScopeError):
+            lib.row_families(it_bad, self.units, self.root, self.funcs)
+
+    def test_deleted_function_fails_closed(self):
+        # Line 22 at sha1 is legacy_only, which was removed in sha2 -> must raise UnitScopeError
+        src = f"[verdict.md](../audits/fam-angle/{self.sha1}/verdict.md#L22)"
+        it = self._item("ACT-G-50", "nscad/src/geometry/Geometry.cpp:22", src)
+        with self.assertRaises(lib.UnitScopeError):
+            lib.row_families(it, self.units, self.root, self.funcs)
+
+    def test_row_symbols_and_archive_rowview_use_commit_resolution(self):
+        sys.path.insert(0, str(SCRIPTS))
+        import archive_audit as aa
+        import plan_batches as pb
+
+        idx = pb.Index(json.loads((self.root / "wiki" / "_generated" / "codebase_index.json").read_text(encoding="utf-8")))
+        src = f"[verdict.md](../audits/fam-angle/{self.sha1}/verdict.md#L10)"
+        it = self._item("ACT-G-60", "nscad/src/geometry/Geometry.cpp:16", src)
+        self.assertEqual(pb.row_symbols(it, idx, self.root), {"k_ang"})
+
+        # _RowView carries section fallback when source has no Markdown href
+        rv = aa._RowView(
+            {"id": "ACT-G-61", "target": q("nscad/src/geometry/Geometry.cpp:19"), "summary": "s", "source": "Item 1"},
+            section=f"### {BT}mod-geometry{BT} ({BT}{self.sha1}-2{BT})",
+        )
+        self.assertEqual(lib.row_families(rv, self.units, self.root, self.funcs), {"fam-curve"})
+
+    def test_live_repo_backlog_resolution_invariants(self):
+        sys.path.insert(0, str(SCRIPTS))
+        import plan_batches as pb
+
+        root = lib.DEFAULT_ROOT
+        if not (root / "actions" / "backlog.md").is_file():
+            self.skipTest("live repo backlog missing")
+        units = lib.load_units(root)
+        funcs = lib._index_functions(root)
+        bl = lib.Backlog(lib.read_text(root / "actions" / "backlog.md"))
+
+        row42 = bl.find("ACT-GEOMETRY-042")
+        row43 = bl.find("ACT-GEOMETRY-043")
+        self.assertIsNotNone(row42)
+        self.assertIsNotNone(row43)
+        self.assertEqual(lib.resolve_row_commit(row42, root), "335f131")
+        self.assertEqual(lib.resolve_row_commit(row43, root), "335f131")
+
+        fns42 = lib.resolve_target_functions(row42, "nscad/src/geometry/Geometry.cpp", 593, 593, funcs, root)
+        fns43 = lib.resolve_target_functions(row43, "nscad/src/geometry/Geometry.cpp", 640, 640, funcs, root)
+        self.assertEqual([f["qualified_name"] for f in fns42], ["nscad::kernel::intersect_line_circle"])
+        self.assertEqual([f["qualified_name"] for f in fns43], ["nscad::kernel::intersect_circle_circle"])
+        self.assertEqual(lib.row_families(row42, units, root, funcs), {"ga-tessellate-curves"})
+        self.assertEqual(lib.row_families(row43, units, root, funcs), {"ga-tessellate-curves"})
+
+        batches_gaco, rem_gaco = pb.compute_batches(root, "ga-angle-clip-offset")
+        self.assertEqual(batches_gaco, [["ACT-GEOMETRY-048", "ACT-GEOMETRY-049", "ACT-GEOMETRY-050", "ACT-GEOMETRY-053"]])
+        self.assertEqual(rem_gaco, 4)
+
+        batches_gadi, rem_gadi = pb.compute_batches(root, "ga-distance-intersect")
+        self.assertEqual(batches_gadi, [])
+        self.assertEqual(rem_gadi, 0)
+
+
 if __name__ == "__main__":
     unittest.main()
