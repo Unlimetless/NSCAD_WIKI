@@ -466,14 +466,14 @@ class PlanBatchesTest(unittest.TestCase):
         s_tg2 = idx.symbol_at("nscad/include/nscad/undo.hpp", 55)
         self.assertNotEqual(s_tg1, s_tg2)
 
-    def test_live_ga_angle_clip_offset_batch2_preserved(self) -> None:
+    def test_live_ga_angle_clip_offset_closed(self) -> None:
         p = subprocess.run(
             [sys.executable, str(SCRIPTS / "plan_batches.py"), "--unit", "ga-angle-clip-offset", "--next"],
             capture_output=True, text=True,
         )
         self.assertEqual(p.returncode, 0, p.stderr)
-        self.assertIn("Next batch: ACT-GEOMETRY-048, ACT-GEOMETRY-049, ACT-GEOMETRY-050, ACT-GEOMETRY-053", p.stdout)
-        self.assertIn("Remaining APPROVED: 4", p.stdout)
+        self.assertIn("Next batch: none", p.stdout)
+        self.assertIn("Remaining APPROVED: 0", p.stdout)
 
 
 if __name__ == "__main__":

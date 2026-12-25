@@ -669,12 +669,14 @@ class Q5ProbeGatesTest(unittest.TestCase):
             self.assertIn("fail-closed", err_emp)
 
     def test_live_run_probe_with_plan_and_rerun_verification(self) -> None:
-        base_commit = subprocess.check_output(
-            ["git", "-C", str(ROOT), "log", "-1", "--format=%h", "--", "nscad"],
-            text=True,
-        ).strip()
-        if not base_commit:
-            self.skipTest("no nscad commit available")
+        # Pin be05970 where Geometry::angle sits at Geometry.cpp:293-295 without a non-finite gate
+        rc_chk = subprocess.run(
+            ["git", "-C", str(ROOT), "rev-parse", "--verify", "be05970^{commit}"],
+            capture_output=True, text=True,
+        )
+        if rc_chk.returncode != 0:
+            self.skipTest("be05970 commit not available")
+        base_commit = "be05970"
         with tempfile.TemporaryDirectory(prefix="nscad-q5-probe-e2e-") as td:
             pdir = Path(td)
             ev = pdir / "evidence"

@@ -518,6 +518,7 @@ class CommitAwareTargetResolutionTests(unittest.TestCase):
     def test_live_repo_backlog_resolution_invariants(self):
         sys.path.insert(0, str(SCRIPTS))
         import plan_batches as pb
+        import unit_backlog as ub
 
         root = lib.DEFAULT_ROOT
         if not (root / "actions" / "backlog.md").is_file():
@@ -530,19 +531,36 @@ class CommitAwareTargetResolutionTests(unittest.TestCase):
         row43 = bl.find("ACT-GEOMETRY-043")
         self.assertIsNotNone(row42)
         self.assertIsNotNone(row43)
-        self.assertEqual(lib.resolve_row_commit(row42, root), "335f131")
-        self.assertEqual(lib.resolve_row_commit(row43, root), "335f131")
+        self.assertEqual(lib.resolve_row_commit(row42, root), "5fbfe27")
+        self.assertEqual(lib.resolve_row_commit(row43, root), "5fbfe27")
 
-        fns42 = lib.resolve_target_functions(row42, "nscad/src/geometry/Geometry.cpp", 593, 593, funcs, root)
-        fns43 = lib.resolve_target_functions(row43, "nscad/src/geometry/Geometry.cpp", 640, 640, funcs, root)
+        # Resolve current refreshed Targets (758 / 805) directly to their exact functions, not just family set
+        fns42 = lib.resolve_target_functions(row42, "nscad/src/geometry/Geometry.cpp", 758, 758, funcs, root)
+        fns43 = lib.resolve_target_functions(row43, "nscad/src/geometry/Geometry.cpp", 805, 805, funcs, root)
         self.assertEqual([f["qualified_name"] for f in fns42], ["nscad::kernel::intersect_line_circle"])
         self.assertEqual([f["qualified_name"] for f in fns43], ["nscad::kernel::intersect_circle_circle"])
         self.assertEqual(lib.row_families(row42, units, root, funcs), {"ga-tessellate-curves"})
         self.assertEqual(lib.row_families(row43, units, root, funcs), {"ga-tessellate-curves"})
 
+        # Out-of-range lines on an unstamped historical commit (335f131 has 694 lines) must fail closed, never clamp
+        unstamped = self._item(
+            "ACT-GEOMETRY-942",
+            "`nscad/src/geometry/Geometry.cpp:758`",
+            "[plan-ga-distance-intersect-2.md](plan-ga-distance-intersect-2.md#L71)",
+        )
+        self.assertEqual(lib.resolve_row_commit(unstamped, root), "335f131")
+        with self.assertRaises(lib.UnitScopeError):
+            lib.resolve_target_functions(unstamped, "nscad/src/geometry/Geometry.cpp", 758, 758, funcs, root)
+
+        # unit_backlog.py must filter function-family units by row_families()
+        ub_bulge = ub.build(root, "ga-bulge-arc", ["OPEN"])
+        self.assertEqual(ub_bulge["count"], 0, ub_bulge["items"])
+        ub_tess = ub.build(root, "ga-tessellate-curves", ["OPEN"])
+        self.assertEqual([it["id"] for it in ub_tess["items"]], ["ACT-GEOMETRY-042", "ACT-GEOMETRY-043"])
+
         batches_gaco, rem_gaco = pb.compute_batches(root, "ga-angle-clip-offset")
-        self.assertEqual(batches_gaco, [["ACT-GEOMETRY-048", "ACT-GEOMETRY-049", "ACT-GEOMETRY-050", "ACT-GEOMETRY-053"]])
-        self.assertEqual(rem_gaco, 4)
+        self.assertEqual(batches_gaco, [])
+        self.assertEqual(rem_gaco, 0)
 
         batches_gadi, rem_gadi = pb.compute_batches(root, "ga-distance-intersect")
         self.assertEqual(batches_gadi, [])

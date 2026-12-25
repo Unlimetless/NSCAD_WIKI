@@ -3,9 +3,10 @@
 Backlog carry-over for one audit unit (read-only, 0 tokens).
 
 Reads audits/units.json for the unit's files, parses actions/backlog.md, and lists every
-OPEN row whose Target cell names any file of the unit. A reference matches a unit file on
-full-path equality, on a path-boundary suffix (src/polygon/PolygonSlice.cpp), or, for a
-bare file name, on the basename (PolygonSlice.cpp). It never edits any file.
+OPEN row whose Target cell names any file of the unit (for function-family units that list
+`functions`, rows are further filtered by nscad_wiki_lib.row_families()). A reference matches
+a unit file on full-path equality, on a path-boundary suffix (src/polygon/PolygonSlice.cpp),
+or, for a bare file name, on the basename (PolygonSlice.cpp). It never edits any file.
 
 The orchestrator passes this list to the internal auditor and to the planner at unit
 start. The blind web researcher never receives it. Use --no-links for the internal
@@ -45,6 +46,8 @@ def build(root: Path, unit_id: str, statuses: list[str]) -> dict[str, Any]:
         raise ValueError(f"{backlog_path} not found")
     bl = lib.Backlog(lib.read_text(backlog_path))
     all_items = bl.items()
+    scoped = lib.is_scoped(unit)
+    funcs = lib._index_functions(root) if scoped else None
     out_items: list[dict[str, Any]] = []
     for it in all_items:
         if it.status not in statuses:
@@ -53,6 +56,10 @@ def build(root: Path, unit_id: str, statuses: list[str]) -> dict[str, Any]:
         matched = lib.matched_unit_files(refs, files)
         if not matched:
             continue
+        if scoped:
+            fams = lib.row_families(it, units, root, funcs)
+            if fams is not None and unit_id not in fams:
+                continue
         hrefs = re.findall(r"\]\(([^)]+)\)", it.source)
         out_items.append({
             "id": it.act_id,

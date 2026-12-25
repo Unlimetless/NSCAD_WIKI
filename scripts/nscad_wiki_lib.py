@@ -363,15 +363,27 @@ def _plan_file_commit(plan_path: Path) -> str | None:
     return None
 
 
+_REFRESHED_COMMIT_RE = re.compile(r"\(refreshed\s+([0-9a-fA-F]{7,40})\)")
+
+
 def resolve_row_commit(it: Any, root: Path) -> str | None:
     """Resolve the git commit where a backlog row's Target line numbers were recorded.
 
     Priority:
+      0. Explicit `(refreshed <sha>)` stamp in Source (from refresh_backlog_targets.py)
       1. Source Markdown href to audits/<unit>/<sha>[-N]/verdict.md (stripping -N suffix)
       2. Source Markdown href to plan-<...>.md (Base commit -> Planned Against -> Audited Kernel Commit)
       3. Section heading ### `<mod>` (`<sha>[-N]`) only when it resolves to a real git commit
     """
     source = str(getattr(it, "source", "") or "")
+    rm = _REFRESHED_COMMIT_RE.search(source)
+    if rm:
+        cand = rm.group(1).lower()
+        if _is_valid_commit(root, cand):
+            return cand
+        raise UnitScopeError(
+            f"{getattr(it, 'act_id', '') or '(row)'}: invalid refreshed commit {cand!r} in Source"
+        )
     hrefs = [h.strip().split("#", 1)[0] for h in HREF_RE.findall(source)]
 
     for href in hrefs:
@@ -1090,6 +1102,12 @@ def resolve_target_functions(
     src = _git_show_file(root, sha, rel)
     if src is None:
         raise UnitScopeError(f"{act_id}: git show {sha}:{rel} failed")
+    total_lines = len(src.splitlines())
+    if start < 1 or end < start or end > total_lines:
+        raise UnitScopeError(
+            f"{act_id}: target line range {rel}:{start}-{end} out of range in commit {sha} "
+            f"(1..{total_lines}); refresh_backlog_targets.py must stamp (refreshed <nscad_sha>) in Source"
+        )
     old_fns = _cached_cpp_functions(root, sha, rel, src, include_decls)
     covered = _covered_old_functions(old_fns, start, end)
     if covered is None:
