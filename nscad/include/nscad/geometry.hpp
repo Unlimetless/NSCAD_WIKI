@@ -516,6 +516,7 @@ public:
                                                                    double d1, double d2) noexcept;
 
     /// Direction from 'from' to 'to' in (-pi, pi]. Returns 0 when the points coincide (direction undefined).
+    /// A non-finite from or to coordinate returns quiet NaN.
     [[nodiscard]] static double angle(const Point2D& from, const Point2D& to) noexcept;
     /// Returns rad mapped into [0, TWO_PI). A value already in [0, TWO_PI) is unchanged.
     /// A result that rounds to TWO_PI is folded to 0. Non-finite input returns NaN.
@@ -523,8 +524,14 @@ public:
     [[nodiscard]] static constexpr double deg_to_rad(double d) noexcept { return d * PI / 180.0; }
     [[nodiscard]] static constexpr double rad_to_deg(double r) noexcept { return r * 180.0 / PI; }
 
+    /// Signed shoelace area of pts, positive when counter-clockwise.
+    /// Any NaN or Inf vertex returns quiet NaN, including a span shorter than 3.
+    /// A finite span shorter than 3 returns 0.
     [[nodiscard]] static double signed_area(std::span<const Point2D> pts) noexcept;
 
+    /// Variable-inset offset of polygon. A span shorter than the vertex count,
+    /// n < 3, a non-finite vertex, or any non-finite inset in the full span
+    /// returns empty.
     [[nodiscard]] static std::vector<Point2D> offset_polygon_variable(
         const std::vector<Point2D>& polygon,
         std::span<const double> edge_insets) noexcept;

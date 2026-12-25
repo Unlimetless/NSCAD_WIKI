@@ -312,3 +312,68 @@ TEST_CASE(ExtendSegment_OverflowNaN) {
     ASSERT_TRUE(std::isnan(ext.second.x) && std::isnan(ext.second.y));
     return true;
 }
+
+TEST_CASE(Angle_NonFiniteReturnsNaN) {
+    const Point2D origin{0.0, 0.0};
+    const Point2D axis{10.0, 0.0};
+    ASSERT_NEAR(Geometry::angle(origin, axis), 0.0, 0.0);
+    ASSERT_NEAR(Geometry::angle(Point2D{1.0, 1.0}, Point2D{1.0, 1.0}), 0.0, 0.0);
+
+    ASSERT_TRUE(std::isnan(Geometry::angle(Point2D{NaN, 0.0}, axis)));
+    ASSERT_TRUE(std::isnan(Geometry::angle(Point2D{0.0, NaN}, axis)));
+    ASSERT_TRUE(std::isnan(Geometry::angle(origin, Point2D{NaN, 0.0})));
+    ASSERT_TRUE(std::isnan(Geometry::angle(origin, Point2D{0.0, NaN})));
+
+    ASSERT_TRUE(std::isnan(Geometry::angle(Point2D{Inf, 0.0}, origin)));
+    ASSERT_TRUE(std::isnan(Geometry::angle(Point2D{-Inf, 0.0}, origin)));
+    ASSERT_TRUE(std::isnan(Geometry::angle(Point2D{0.0, Inf}, origin)));
+    ASSERT_TRUE(std::isnan(Geometry::angle(Point2D{0.0, -Inf}, origin)));
+    ASSERT_TRUE(std::isnan(Geometry::angle(origin, Point2D{Inf, 0.0})));
+    ASSERT_TRUE(std::isnan(Geometry::angle(origin, Point2D{-Inf, 0.0})));
+    ASSERT_TRUE(std::isnan(Geometry::angle(origin, Point2D{0.0, Inf})));
+    ASSERT_TRUE(std::isnan(Geometry::angle(origin, Point2D{0.0, -Inf})));
+    return true;
+}
+
+TEST_CASE(SignedArea_NonFiniteReturnsNaN) {
+    const std::vector<Point2D> square{{0.0, 0.0}, {10.0, 0.0}, {10.0, 10.0}, {0.0, 10.0}};
+    ASSERT_NEAR(Geometry::signed_area(square), 100.0, 0.0);
+
+    const std::vector<Point2D> two{{0.0, 0.0}, {1.0, 0.0}};
+    ASSERT_NEAR(Geometry::signed_area(two), 0.0, 0.0);
+
+    const std::vector<Point2D> two_nan{{0.0, 0.0}, {NaN, 0.0}};
+    ASSERT_TRUE(std::isnan(Geometry::signed_area(two_nan)));
+    const std::vector<Point2D> two_inf{{0.0, 0.0}, {Inf, 0.0}};
+    ASSERT_TRUE(std::isnan(Geometry::signed_area(two_inf)));
+
+    const std::vector<Point2D> nan_sq{{0.0, 0.0}, {NaN, 0.0}, {10.0, 10.0}, {0.0, 10.0}};
+    ASSERT_TRUE(std::isnan(Geometry::signed_area(nan_sq)));
+    const std::vector<Point2D> inf_sq{{0.0, 0.0}, {Inf, 0.0}, {10.0, 10.0}, {0.0, 10.0}};
+    ASSERT_TRUE(std::isnan(Geometry::signed_area(inf_sq)));
+    const std::vector<Point2D> ninf_sq{{0.0, 0.0}, {-Inf, 0.0}, {10.0, 10.0}, {0.0, 10.0}};
+    ASSERT_TRUE(std::isnan(Geometry::signed_area(ninf_sq)));
+    const std::vector<Point2D> nan_y{{0.0, 0.0}, {10.0, NaN}, {10.0, 10.0}, {0.0, 10.0}};
+    ASSERT_TRUE(std::isnan(Geometry::signed_area(nan_y)));
+    return true;
+}
+
+TEST_CASE(OffsetPolygonVariable_ExcessNaNRejected) {
+    const std::vector<Point2D> rect{{0.0, 0.0}, {10.0, 0.0}, {10.0, 10.0}, {0.0, 10.0}};
+    const std::vector<double> insets{1.0, 1.0, 1.0, 1.0};
+    const std::vector<Point2D> ok = Geometry::offset_polygon_variable(rect, insets);
+    ASSERT_EQ(ok.size(), static_cast<std::size_t>(4));
+
+    const std::vector<double> excess_nan{1.0, 1.0, 1.0, 1.0, NaN};
+    ASSERT_TRUE(Geometry::offset_polygon_variable(rect, excess_nan).empty());
+    return true;
+}
+
+TEST_CASE(OffsetPolygonVariable_ExcessInfRejected) {
+    const std::vector<Point2D> rect{{0.0, 0.0}, {10.0, 0.0}, {10.0, 10.0}, {0.0, 10.0}};
+    const std::vector<double> excess_pinf{1.0, 1.0, 1.0, 1.0, Inf};
+    const std::vector<double> excess_ninf{1.0, 1.0, 1.0, 1.0, -Inf};
+    ASSERT_TRUE(Geometry::offset_polygon_variable(rect, excess_pinf).empty());
+    ASSERT_TRUE(Geometry::offset_polygon_variable(rect, excess_ninf).empty());
+    return true;
+}

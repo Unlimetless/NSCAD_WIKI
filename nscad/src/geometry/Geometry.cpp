@@ -274,6 +274,11 @@ bool Geometry::segments_overlap(const Point2D& p1, const Point2D& p2,
 }
 
 double Geometry::signed_area(std::span<const Point2D> pts) noexcept {
+    for (const Point2D& p : pts) {
+        if (!finite_pt(p)) {
+            return std::numeric_limits<double>::quiet_NaN();
+        }
+    }
     const std::size_t n = pts.size();
     if (n < 3) {
         return 0.0;
@@ -291,6 +296,9 @@ double Geometry::signed_area(std::span<const Point2D> pts) noexcept {
 }
 
 double Geometry::angle(const Point2D& from, const Point2D& to) noexcept {
+    if (!finite_pt(from) || !finite_pt(to)) {
+        return std::numeric_limits<double>::quiet_NaN();
+    }
     return math::atan2(to.y - from.y, to.x - from.x);
 }
 
@@ -439,10 +447,12 @@ std::vector<Point2D> Geometry::offset_polygon_variable(
         return {};
     }
     // non-finite input or overflow -> failure, never a NaN success
-    for (std::size_t i = 0; i < n; ++i) {
-        if (!std::isfinite(edge_insets[i])) {
+    for (const double inset : edge_insets) {
+        if (!std::isfinite(inset)) {
             return {};
         }
+    }
+    for (std::size_t i = 0; i < n; ++i) {
         if (!finite_pt(polygon[i])) {
             return {};
         }
