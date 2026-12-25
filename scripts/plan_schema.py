@@ -1546,16 +1546,19 @@ def validate_prep_coverage(
         q3_chunks.append(_unfenced_text("\n".join(existing_tests_h2)))
     q3_text = "\n".join(q3_chunks)
 
-    # List 1: Callers -> Q1 (changed functions + caller files)
+    # List 1: Callers -> Q1 (changed functions + caller files + direct caller function names on new prep)
     callers_block = prep.get("callers", {})
     req_caller_names: set[str] = set()
     req_caller_files: set[str] = set()
+    req_direct_callers: set[str] = set()
     for fn in callers_block.get("functions", []):
         if fn.get("name"):
             req_caller_names.add(str(fn["name"]))
         for c in fn.get("direct_callers", []):
             if c.get("file"):
                 req_caller_files.add(str(c["file"]))
+            if c.get("qualified_name"):
+                req_direct_callers.add(str(c["qualified_name"]))
     for cs in callers_block.get("src_call_sites", []):
         cf = str(cs.get("file", ""))
         if cf.startswith("nscad/src/"):
@@ -1567,6 +1570,18 @@ def validate_prep_coverage(
     for cfile in sorted(req_caller_files):
         if cfile not in q1_text:
             probs.append(f"{label}: Q1 missing caller file {cfile} from plan-prep callers")
+    if prep.get("q1_requires_caller_functions"):
+        stats["direct_caller_functions"] = len(req_direct_callers)
+        for qn in sorted(req_direct_callers):
+            short = qn.rsplit("::", 1)[-1]
+            has_full = qn in q1_text
+            has_short = bool(
+                short and re.search(rf"(?<![A-Za-z0-9_]){re.escape(short)}(?![A-Za-z0-9_])", q1_text)
+            )
+            if not (has_full or has_short):
+                probs.append(
+                    f"{label}: Q1 missing direct caller function {qn!r} ({short!r}) from plan-prep callers"
+                )
 
     # List 2: Existing Tests -> single Q3 / ## Existing Tests (file names only; call sites proven by --ctest)
     req_test_files = sorted({
@@ -2168,6 +2183,29 @@ def validate_scope_kinds(ctx: Any, text: str, label: str) -> list[str]:
     return probs
 
 
+FUTURE_UNIT_RE = re.compile(r"\bfuture\s+unit\s+" + BT + r"([^" + BT + r"\s]+)" + BT, re.I)
+
+
+def validate_future_units(ctx: Any, text: str, label: str) -> list[str]:
+    """Require every case-insensitive 'future unit `<id>`' mention in a plan to be a catalog unit id."""
+    upath = ctx.root / "audits" / "units.json"
+    if not upath.is_file():
+        return []
+    units = lib.load_units(ctx.root)
+    valid_ids = {str(u.get("id", "")) for u in lib.all_units(units) if u.get("id")}
+    if not valid_ids:
+        return []
+    probs: list[str] = []
+    for lno, ln in _iter_unfenced_lines(text):
+        for m in FUTURE_UNIT_RE.finditer(ln):
+            uid = m.group(1)
+            if uid not in valid_ids:
+                probs.append(
+                    f"{label}:{lno}: unknown future unit {uid!r} (not an id in audits/units.json)"
+                )
+    return probs
+
+
 # ---------------------------------------------------------------------------
 # Aggregator for evidence_check.py
 # ---------------------------------------------------------------------------
@@ -2184,6 +2222,7 @@ def check_plan_v2(
     probs: list[str] = []
     probs.extend(validate_plan_dir_whitelist(ctx.report_dir, label=label))
     probs.extend(validate_scope_kinds(ctx, text, label))
+    probs.extend(validate_future_units(ctx, text, label))
     _, q5_probs = validate_q5_ops(ctx, text, label, permitted=permitted)
     probs.extend(q5_probs)
     _, cov_probs = validate_prep_coverage(

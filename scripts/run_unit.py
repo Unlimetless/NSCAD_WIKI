@@ -475,6 +475,21 @@ def is_transient_signin_screen(screen_text: str) -> bool:
     return "signing in..." in screen_text.lower()
 
 
+def is_permission_prompt_screen(screen_text: str) -> bool:
+    """Return True when mcode is paused on its live Bash permission approval prompt."""
+    low = screen_text.lower()
+    if "approval required" not in low:
+        return False
+    return any(
+        tok in low
+        for tok in (
+            "allow for this conversation",
+            "always allow matching actions",
+            "run this command?",
+        )
+    )
+
+
 class HerdrClient:
     def __init__(
         self,
@@ -484,6 +499,7 @@ class HerdrClient:
         space_id: str | None = None,
         signin_poll_sec: float = 2.0,
         max_signin_retries: int = 15,
+        permission_poll_sec: float = 5.0,
     ) -> None:
         self.hc_bin = hc_bin
         self.cwd = cwd
@@ -491,6 +507,7 @@ class HerdrClient:
         self.space_id = space_id
         self.signin_poll_sec = signin_poll_sec
         self.max_signin_retries = max_signin_retries
+        self.permission_poll_sec = permission_poll_sec
 
     def _space_args(self) -> list[str]:
         if self.space_id:
@@ -580,6 +597,7 @@ class HerdrClient:
         results: dict[str, dict[str, Any]] = {}
         retries = 0
         signin_retries: dict[str, int] = {}
+        perm_polls: dict[str, int] = {}
         tmpl_map = templates or {}
         while pending:
             if retries >= WAIT_CAP_RETRIES:
@@ -601,6 +619,7 @@ class HerdrClient:
                 rc, out = self._run(["wait", "--children", "all"], timeout=210)
             still: list[str] = []
             saw_transient = False
+            sleep_sec = 0.0
             for n in pending:
                 info = self.get(n)
                 st = hc_status_state(info)
@@ -617,25 +636,40 @@ class HerdrClient:
                             results[n] = {"status": "blocked", "quota_error": qerr, "raw": info}
                             continue
                     still.append(n)
-                elif st == "blocked" and signin_retries.get(n, 0) < self.max_signin_retries:
+                elif st == "blocked":
                     screen = self.read(n, 25)
                     if tmpl and tmpl in QUOTA_FALLBACKS and detect_quota_error(tmpl, screen) is not None:
                         results[n] = info
-                    elif is_transient_signin_screen(screen):
+                    elif is_permission_prompt_screen(screen):
+                        perm_polls[n] = perm_polls.get(n, 0) + 1
+                        if perm_polls[n] == 1 or perm_polls[n] % 12 == 0:
+                            print(
+                                f"[hc] {n} is waiting for permission approval in Herdr "
+                                f"(poll {perm_polls[n]}); waiting...",
+                                flush=True,
+                            )
+                        saw_transient = True
+                        sleep_sec = max(sleep_sec, self.permission_poll_sec)
+                        still.append(n)
+                    elif (
+                        is_transient_signin_screen(screen)
+                        and signin_retries.get(n, 0) < self.max_signin_retries
+                    ):
                         signin_retries[n] = signin_retries.get(n, 0) + 1
                         print(
                             f"[hc] {n} is signing in ({signin_retries[n]}/{self.max_signin_retries}); waiting...",
                             flush=True,
                         )
                         saw_transient = True
+                        sleep_sec = max(sleep_sec, self.signin_poll_sec)
                         still.append(n)
                     else:
                         results[n] = info
                 else:
                     results[n] = info
             if saw_transient:
-                if self.signin_poll_sec > 0:
-                    time.sleep(self.signin_poll_sec)
+                if sleep_sec > 0:
+                    time.sleep(sleep_sec)
             else:
                 retries += 1
             if still and rc == 0 and "timeout" in out.lower():
@@ -1066,21 +1100,26 @@ class Orchestrator:
                 inc_extra_parts.append(
                     f"Revision round 2: read {self.plan_dir / 'plan-v1.md'}, "
                     f"{self.plan_dir / 'plan-review-v1.md'}, {self.plan_dir / 'review-fixes-v1.json'}, "
-                    f"and diff -u {self.plan_dir / 'plan-v1.md'} {plan_file}."
+                    f"and diff -u {self.plan_dir / 'plan-v1.md'} {plan_file}. "
+                    f"Do not open new sweep regex classes, but NEVER give VERDICT: PASS if any technical "
+                    f"defect remains anywhere in {plan_file} (wrong Q2 outcome, missing caller function, "
+                    f"or missing test class is still VERDICT: REVISE)."
                 )
             elif ver == 3:
                 pln_extra_parts.append(
                     f"Bounded close-out round 3: read {self.plan_dir / 'plan-v2.md'}, "
                     f"{self.plan_dir / 'verdicts-v2.json'}, "
                     f"{self.plan_dir / 'plan-review-v2.md'}, and {self.plan_dir / 'review-fixes-v2.json'}. "
-                    f"Write {plan_file} and {verdicts_file} closing ONLY open items from review-fixes-v2.json "
-                    f"without modifying plan-v2.md or opening new scope."
+                    f"Write {plan_file} and {verdicts_file} closing every open item from review-fixes-v2.json "
+                    f"without modifying plan-v2.md or opening new sweep classes."
                 )
                 inc_extra_parts.append(
-                    f"Bounded close-out review 3: inspect ONLY open items from "
+                    f"Final review 3: verify every open item from "
                     f"{self.plan_dir / 'review-fixes-v2.json'} and the v2 -> v3 diff "
-                    f"({plan_file} + {verdicts_file}). Do not open new sweep classes or new scope "
-                    f"(defects newly introduced inside the v2 -> v3 diff may still be flagged)."
+                    f"({plan_file} + {verdicts_file}). Do not open new sweep regex classes, "
+                    f"and NEVER give VERDICT: PASS if any technical defect still remains anywhere "
+                    f"in {plan_file} (wrong Q2 outcome, missing caller function, or missing test class "
+                    f"stays VERDICT: REVISE and stops the pipeline)."
                 )
             if v2_mode:
                 active_md = frozen_md if ver >= 2 else prep_md

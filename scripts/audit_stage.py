@@ -49,6 +49,7 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import nscad_type_leaves as tl  # noqa: E402
+import nscad_wiki_lib as lib  # noqa: E402
 
 ARG_CLASSES = (1, 2, 3, 4, 5, 6, 7)
 FUNC_CLASSES = (8, 9, 10, 11, 12, 13)
@@ -354,15 +355,22 @@ def find_unit(units: dict[str, Any], uid: str) -> dict[str, Any] | None:
 def unit_functions(unit: dict[str, Any], index: dict[str, Any]) -> list[dict[str, Any]]:
     files = set(unit.get("files", []))
     fl = unit.get("functions")
-    out = []
-    for f in index.get("functions", []):
-        if f.get("layer") not in ("include", "src"):
-            continue
-        if "nscad/" + str(f.get("file", "")) not in files:
-            continue
-        if isinstance(fl, list) and f.get("qualified_name") not in fl:
-            continue
-        out.append(f)
+    in_files = [
+        f for f in index.get("functions", [])
+        if f.get("layer") in ("include", "src") and "nscad/" + str(f.get("file", "")) in files
+    ]
+    if isinstance(fl, list):
+        for entry in fl:
+            entry_s = str(entry)
+            sids = {lib.symbol_id(f) for f in in_files if lib.unit_entry_matches_func(f, entry_s)}
+            if len(sids) > 1:
+                raise ValueError(
+                    f"Unit {unit.get('id')}: ambiguous functions entry {entry_s!r} matches "
+                    f"{len(sids)} overloads in {sorted(files)}; use mangled key"
+                )
+        out = [f for f in in_files if any(lib.unit_entry_matches_func(f, str(e)) for e in fl)]
+    else:
+        out = list(in_files)
     out.sort(key=lambda f: (str(f.get("file", "")), int(f.get("line", 0)), str(f.get("qualified_name", ""))))
     return out
 

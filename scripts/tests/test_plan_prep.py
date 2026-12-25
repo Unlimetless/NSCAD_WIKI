@@ -565,6 +565,213 @@ class PlanPrepTests(unittest.TestCase):
             added = plan_prep.scan_transitive_frozen_bits_tests(root, changed_fns, set())
             self.assertEqual(added, [("nscad/tests/has_frozen.cpp", "transitive FrozenBits pin")])
 
+    def test_live_ga_angle_clip_offset_batch2_signed_area_binding(self) -> None:
+        import evidence_check as evc
+        import plan_schema
+
+        with tempfile.TemporaryDirectory() as td:
+            out = Path(td)
+            res = run_cli(
+                "--unit", "ga-angle-clip-offset", "--batch", "2",
+                "--out-dir", str(out),
+            )
+            self.assertEqual(res.returncode, 0, msg=res.stderr)
+            prep = json.loads((out / "plan-prep.json").read_text(encoding="utf-8"))
+            self.assertEqual(
+                prep["batch_act_ids"],
+                ["ACT-GEOMETRY-048", "ACT-GEOMETRY-049", "ACT-GEOMETRY-050", "ACT-GEOMETRY-053"],
+            )
+
+            # Changed functions must bind current be05970 lines despite stale backlog Targets
+            by_name = {f["name"]: f for f in prep["changed_functions"]}
+            self.assertEqual(sorted(by_name), ["angle", "offset_polygon_variable", "signed_area"])
+            self.assertEqual(by_name["signed_area"]["file"], "nscad/src/geometry/Geometry.cpp")
+            self.assertEqual(by_name["signed_area"]["line"], 276)
+            self.assertEqual(by_name["angle"]["file"], "nscad/src/geometry/Geometry.cpp")
+            self.assertEqual(by_name["angle"]["line"], 293)
+            self.assertEqual(by_name["offset_polygon_variable"]["file"], "nscad/src/geometry/Geometry.cpp")
+            self.assertEqual(by_name["offset_polygon_variable"]["line"], 434)
+
+            # New prep sets q1_requires_caller_functions and lists all 7 caller names in plan-prep.md
+            self.assertTrue(prep.get("q1_requires_caller_functions"))
+            md_text = (out / "plan-prep.md").read_text(encoding="utf-8")
+            expected_callers = [
+                "bulge_ring_signed_area",
+                "normalize_ccw",
+                "split_repeated_vertices",
+                "chain_loops",
+                "trace_loops",
+                "as_clockwise",
+                "loops_to_result",
+            ]
+            cf_by_name = {f["name"]: f for f in prep["callers"]["functions"]}
+            sa_callers = cf_by_name["signed_area"]["direct_callers"]
+            self.assertEqual(len(sa_callers), 7, sa_callers)
+            sa_short_names = sorted(c["qualified_name"].rsplit("::", 1)[-1] for c in sa_callers)
+            self.assertEqual(sa_short_names, sorted(expected_callers))
+            for cname in expected_callers:
+                self.assertIn(cname, md_text)
+            caller_files = {c["file"] for c in sa_callers}
+            self.assertIn("nscad/src/boolean/PolygonBoolean.cpp", caller_files)
+            self.assertIn("nscad/src/internal/polygon_boolean_internal.hpp", caller_files)
+            self.assertIn("nscad/src/geometry/Geometry.cpp", caller_files)
+
+            # Static-method call-site scan must find Geometry::signed_area( sites in boolean files
+            sa_sites = [
+                cs for cs in prep["callers"]["src_call_sites"]
+                if "nscad::kernel::signed_area" in cs.get("functions", [])
+            ]
+            sa_site_files = {cs["file"] for cs in sa_sites}
+            self.assertIn("nscad/src/boolean/PolygonBoolean.cpp", sa_site_files)
+            self.assertIn("nscad/src/internal/polygon_boolean_internal.hpp", sa_site_files)
+            self.assertTrue(
+                any("Geometry::signed_area(" in cs.get("snippet", "") for cs in sa_sites),
+                sa_sites,
+            )
+
+            # Existing Q1 caller-file gate must reject a plan that omits boolean caller files
+            verdict_entries = [
+                {
+                    "file": h["file"],
+                    "line": h["line"],
+                    "verdict": "DEFERRED",
+                    "reason": "synthetic check",
+                    "ref": "PROPOSED:ACT-GEOMETRY-999",
+                }
+                for h in prep["verdict_hits"]
+            ]
+            (out / "verdicts-v1.json").write_text(
+                json.dumps({
+                    "schema": "plan-verdicts-v1",
+                    "plan_file": "plan-v1.md",
+                    "prep_file": "plan-prep.json",
+                    "entries": verdict_entries,
+                }),
+                encoding="utf-8",
+            )
+            all_test_files = [t["file"] for t in prep["existing_tests"]["files"]]
+            const_lines = [
+                f"- `{c['name']}` has {c['tolerance_refs_count']} refs (`{c['test_grep_count']}` test hits)."
+                for c in prep["policy_constants"]
+            ]
+            undoc_sections = []
+            for u in prep["undocumented_contracts"]["batch_items"]:
+                undoc_sections.extend([
+                    f"## Section {u['act_id']}",
+                    "",
+                    "### Q2. Breakage and contract risk",
+                    "",
+                    "- Undocumented contract: CHANGE. EV:SOURCE nscad/src/geometry/Geometry.cpp:276",
+                    "",
+                ])
+            plan_missing_bool = "\n".join([
+                "# Synthetic Batch 2 plan missing boolean callers",
+                "",
+                "- **Plan Format:** `plan-v2-schema`",
+                "",
+                "## Files Permitted to Edit in Phase 4",
+                "",
+                "- `nscad/src/geometry/Geometry.cpp`",
+                "",
+                "## Constants",
+                "",
+                *const_lines,
+                "",
+                "### Q1. Impact map",
+                "",
+                "- Changed: `signed_area`, `angle`, `offset_polygon_variable`",
+                "- `nscad/src/geometry/Geometry.cpp`",
+                "",
+                "### Q3. Existing tests",
+                "",
+                *[f"- `{tf}`" for tf in all_test_files],
+                "",
+                *undoc_sections,
+                "## Proposed Backlog Additions",
+                "",
+                "| ID | Target | Summary |",
+                "|---|---|---|",
+                "| `PROPOSED:ACT-GEOMETRY-999` | `nscad/src/geometry/Geometry.cpp:1` | synthetic future |",
+            ]) + "\n"
+            ctx = evc.Ctx(ROOT, out)
+            _, probs = plan_schema.validate_prep_coverage(
+                ctx, plan_missing_bool, "plan-v1.md", permitted=["nscad/src/geometry/Geometry.cpp"]
+            )
+            self.assertTrue(
+                any("Q1 missing caller file nscad/src/boolean/PolygonBoolean.cpp" in p for p in probs),
+                probs,
+            )
+            self.assertTrue(
+                any("Q1 missing caller file nscad/src/internal/polygon_boolean_internal.hpp" in p for p in probs),
+                probs,
+            )
+
+            # Naming both boolean files while omitting ONE of the 7 caller functions must fail
+            all_src_files = sorted({
+                c["file"] for c in sa_callers if c.get("file")
+            } | {
+                cs["file"] for cs in prep["callers"]["src_call_sites"] if cs["file"].startswith("nscad/src/")
+            })
+            six_callers = [c for c in expected_callers if c != "as_clockwise"]
+            q1_six = "\n".join([
+                "- Changed: `signed_area`, `angle`, `offset_polygon_variable`",
+                *[f"- `{cf}`" for cf in all_src_files],
+                "- Direct callers: " + ", ".join(f"`{c}`" for c in six_callers),
+            ])
+            plan_missing_one_fn = plan_missing_bool.replace(
+                "- Changed: `signed_area`, `angle`, `offset_polygon_variable`\n- `nscad/src/geometry/Geometry.cpp`",
+                q1_six,
+            )
+            _, probs_fn = plan_schema.validate_prep_coverage(
+                ctx, plan_missing_one_fn, "plan-v1.md", permitted=["nscad/src/geometry/Geometry.cpp"]
+            )
+            self.assertTrue(
+                any("Q1 missing direct caller function" in p and "as_clockwise" in p for p in probs_fn),
+                probs_fn,
+            )
+
+            # Adding the 7th caller short name (even though index qualified_name has (anon)) passes
+            plan_all_seven = plan_missing_one_fn.replace(
+                "`loops_to_result`",
+                "`loops_to_result`, `as_clockwise`",
+            )
+            _, probs_ok = plan_schema.validate_prep_coverage(
+                ctx, plan_all_seven, "plan-v1.md", permitted=["nscad/src/geometry/Geometry.cpp"]
+            )
+            self.assertEqual(probs_ok, [])
+
+    def test_open_acts_for_hit_distinguishes_same_file_overloads(self) -> None:
+        idx = {
+            "functions": [
+                {
+                    "key": "__ZN5nscad6kernel11grip_pointsERKNS0_9CadEntityE",
+                    "qualified_name": "nscad::kernel::grip_points",
+                    "name": "grip_points",
+                    "file": "src/edit/Grip.cpp",
+                    "line": 18,
+                    "layer": "src",
+                    "is_definition": True,
+                },
+                {
+                    "key": "__ZN5nscad6kernel11grip_pointsERKNS0_11CadDatabaseEy",
+                    "qualified_name": "nscad::kernel::grip_points",
+                    "name": "grip_points",
+                    "file": "src/edit/Grip.cpp",
+                    "line": 147,
+                    "layer": "src",
+                    "is_definition": True,
+                },
+            ]
+        }
+        row = lib.Item(
+            1, "ACT-EDIT-001", "DEFECT", "`nscad/src/edit/Grip.cpp:25`",
+            "entity overload", "src", "`OPEN`", "mod-edit", "",
+        )
+        # Line 155 is in the 2nd overload (different mangled key, > PROXIMITY_LINES from 25)
+        self.assertEqual(plan_prep.open_acts_for_hit("nscad/src/edit/Grip.cpp", 155, [row], idx), [])
+        # Line 40 is in the 1st overload (same mangled key)
+        self.assertEqual(plan_prep.open_acts_for_hit("nscad/src/edit/Grip.cpp", 40, [row], idx), ["ACT-EDIT-001"])
+
     def test_cli_validation(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             r_bad_unit = run_cli("--unit", "BAD UNIT!", "--batch", "1", "--out-dir", td)

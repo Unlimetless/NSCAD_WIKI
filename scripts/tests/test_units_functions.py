@@ -548,6 +548,149 @@ class CommitAwareTargetResolutionTests(unittest.TestCase):
         self.assertEqual(batches_gadi, [])
         self.assertEqual(rem_gadi, 0)
 
+    def test_live_grip_points_overloads_stay_distinct(self):
+        root = lib.DEFAULT_ROOT
+        if not (root / "wiki" / "_generated" / "codebase_index.json").is_file():
+            self.skipTest("live index missing")
+        funcs = lib._index_functions(root)
+        head = lib.nscad_head(root)
+        self.assertIsNotNone(head)
+        src = f"[verdict.md](../audits/edit-grip/{head}/verdict.md#L1)"
+        it18 = self._item("ACT-EDIT-1", "nscad/src/edit/Grip.cpp:18", src)
+        it147 = self._item("ACT-EDIT-2", "nscad/src/edit/Grip.cpp:147", src)
+        f18 = lib.resolve_target_functions(it18, "nscad/src/edit/Grip.cpp", 18, 18, funcs, root)
+        f147 = lib.resolve_target_functions(it147, "nscad/src/edit/Grip.cpp", 147, 147, funcs, root)
+        self.assertEqual(len(f18), 1)
+        self.assertEqual(len(f147), 1)
+        self.assertEqual(f18[0]["line"], 18)
+        self.assertEqual(f147[0]["line"], 147)
+        self.assertNotEqual(f18[0]["key"], f147[0]["key"])
+
+    def test_ambiguous_same_file_overloads_fail_closed_everywhere(self):
+        sys.path.insert(0, str(SCRIPTS))
+        import audit_stage
+        import verify_audit_units as vau
+
+        # 1) _match_index_function narrows by const and arity, and fails closed when still ambiguous
+        ffuncs = [
+            {
+                "key": "__ZN1A3fooEi",
+                "qualified_name": "A::foo",
+                "name": "foo",
+                "signature": "void (int)",
+                "params": [{"name": "x", "type": "int"}],
+                "file": "src/a.cpp",
+                "line": 10,
+                "layer": "src",
+                "is_definition": True,
+            },
+            {
+                "key": "__ZNK1A3fooEi",
+                "qualified_name": "A::foo",
+                "name": "foo",
+                "signature": "void (int) const",
+                "params": [{"name": "x", "type": "int"}],
+                "file": "src/a.cpp",
+                "line": 20,
+                "layer": "src",
+                "is_definition": True,
+            },
+        ]
+        pf_const = {
+            "ns_parts": [],
+            "class_parts": ["A"],
+            "owner_qual": "",
+            "short_name": "foo",
+            "is_const": True,
+            "param_types": ["int"],
+        }
+        got = lib._match_index_function(pf_const, ffuncs)
+        self.assertEqual([g["key"] for g in got], ["__ZNK1A3fooEi"])
+
+        # Two unnarrowable overloads with identical const/params (different mangled keys) -> fail closed
+        ambig_ffuncs = [
+            {
+                "key": "__ZN1A3barEl",
+                "qualified_name": "A::bar",
+                "name": "bar",
+                "signature": "void (long)",
+                "file": "src/a.cpp",
+                "line": 30,
+                "layer": "src",
+                "is_definition": True,
+            },
+            {
+                "key": "__ZN1A3barEx",
+                "qualified_name": "A::bar",
+                "name": "bar",
+                "signature": "void (long)",
+                "file": "src/a.cpp",
+                "line": 40,
+                "layer": "src",
+                "is_definition": True,
+            },
+        ]
+        pf_ambig = {
+            "ns_parts": [],
+            "class_parts": ["A"],
+            "owner_qual": "",
+            "short_name": "bar",
+            "is_const": False,
+            "param_types": ["long"],
+        }
+        with self.assertRaises(lib.UnitScopeError):
+            lib._match_index_function(pf_ambig, ambig_ffuncs)
+
+        # 2) audit_stage.unit_functions fails closed on ambiguous qualified_name, succeeds with mangled key
+        idx_data = {"functions": ffuncs}
+        bad_unit = {"id": "u1", "files": ["nscad/src/a.cpp"], "functions": ["A::foo"]}
+        with self.assertRaises(ValueError):
+            audit_stage.unit_functions(bad_unit, idx_data)
+        good_unit = {"id": "u1", "files": ["nscad/src/a.cpp"], "functions": ["__ZNK1A3fooEi"]}
+        got_u = audit_stage.unit_functions(good_unit, idx_data)
+        self.assertEqual([g["key"] for g in got_u], ["__ZNK1A3fooEi"])
+
+        # 3) verify_audit_units rejects ambiguous qualified_name in functions list, accepts mangled keys
+        with tempfile.TemporaryDirectory() as td:
+            tr = Path(td)
+            (tr / "wiki" / "sources").mkdir(parents=True)
+            (tr / "wiki" / "sources" / "mod-a.md").write_text("# card\n", encoding="utf-8")
+            old_root = vau.ROOT_DIR
+            try:
+                vau.ROOT_DIR = tr
+                idx_full = {
+                    "source_commit": "abc1234",
+                    "files": [{"path": "src/a.cpp", "layer": "src", "lines": 50}],
+                    "functions": ffuncs,
+                }
+                units_ambig = {
+                    "source_commit": "abc1234",
+                    "vertical_units": [
+                        {"id": "u-a", "card": "wiki/sources/mod-a.md", "files": ["nscad/src/a.cpp"],
+                         "functions": ["A::foo"]},
+                        {"id": "u-b", "card": "wiki/sources/mod-a.md", "files": ["nscad/src/a.cpp"],
+                         "functions": ["__ZNK1A3fooEi"]},
+                    ],
+                    "horizontal_units": [],
+                }
+                errs_bad, _ = vau.validate_catalog(units_ambig, idx_full)
+                self.assertTrue(any("ambiguous function" in e for e in errs_bad), errs_bad)
+
+                units_ok = {
+                    "source_commit": "abc1234",
+                    "vertical_units": [
+                        {"id": "u-a", "card": "wiki/sources/mod-a.md", "files": ["nscad/src/a.cpp"],
+                         "functions": ["__ZN1A3fooEi"]},
+                        {"id": "u-b", "card": "wiki/sources/mod-a.md", "files": ["nscad/src/a.cpp"],
+                         "functions": ["__ZNK1A3fooEi"]},
+                    ],
+                    "horizontal_units": [],
+                }
+                errs_ok, _ = vau.validate_catalog(units_ok, idx_full)
+                self.assertEqual(errs_ok, [])
+            finally:
+                vau.ROOT_DIR = old_root
+
 
 if __name__ == "__main__":
     unittest.main()

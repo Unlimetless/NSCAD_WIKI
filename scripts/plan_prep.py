@@ -426,25 +426,7 @@ def enclosing_function_at(
 
 
 def _fn_matches_unit_entry(fn: dict[str, Any], entry: str) -> bool:
-    qn = str(fn.get("qualified_name", ""))
-    name = str(fn.get("name", ""))
-    if qn == entry:
-        return True
-    norm_entry = entry.replace("::(anon)::", "::")
-    if qn.replace("::(anon)::", "::") == norm_entry:
-        return True
-    entry_tail = entry.split("::")[-1]
-    if entry_tail and name == entry_tail:
-        if "(anon)" in entry and ("(anonymous" in qn or "(anon)" in qn):
-            return True
-        if fn.get("owner_type") and "::" in entry:
-            owner_short = str(fn["owner_type"]).split("::")[-1]
-            entry_parts = entry.split("::")
-            if len(entry_parts) >= 2 and entry_parts[-2] == owner_short:
-                return True
-        if "(anon)" not in entry and qn.endswith("::" + entry_tail):
-            return True
-    return False
+    return lib.unit_entry_matches_func(fn, entry)
 
 
 def owning_unit_for(
@@ -466,12 +448,29 @@ def owning_unit_for(
         return {"unit": str(u.get("id")), "status": str(u.get("status", "UNKNOWN"))}
     fn = enclosing_function_at(index_data, file_rel, line)
     if fn is not None:
-        matched = [
-            u for u in candidates
-            if isinstance(u.get("functions"), list)
-            and any(_fn_matches_unit_entry(fn, str(entry)) for entry in u["functions"])
+        file_funcs = [
+            f for f in index_data.get("functions", [])
+            if f.get("layer") in ("src", "include") and "nscad/" + str(f.get("file", "")) == file_rel
         ]
-        if len(matched) == 1:
+        matched: list[dict[str, Any]] = []
+        ambiguous = False
+        for u in candidates:
+            fl = u.get("functions")
+            if not isinstance(fl, list):
+                continue
+            for entry in fl:
+                entry_s = str(entry)
+                if not _fn_matches_unit_entry(fn, entry_s):
+                    continue
+                sids = {lib.symbol_id(f) for f in file_funcs if _fn_matches_unit_entry(f, entry_s)}
+                if len(sids) > 1:
+                    ambiguous = True
+                    break
+                if u not in matched:
+                    matched.append(u)
+            if ambiguous:
+                break
+        if not ambiguous and len(matched) == 1:
             u = matched[0]
             return {
                 "unit": str(u.get("id")),
@@ -492,7 +491,7 @@ def open_acts_for_hit(
     index_data: dict[str, Any],
 ) -> list[str]:
     hit_fn = enclosing_function_at(index_data, file_rel, line)
-    hit_qn = str(hit_fn.get("qualified_name", "")) if hit_fn else ""
+    hit_sid = lib.symbol_id(hit_fn) if hit_fn else ""
     matched: list[str] = []
     for row in open_rows:
         t = row.target.replace(lib.BT, " ")
@@ -505,9 +504,9 @@ def open_acts_for_hit(
                     if row.act_id not in matched:
                         matched.append(row.act_id)
                     break
-                if hit_qn:
+                if hit_sid:
                     row_fn = enclosing_function_at(index_data, file_rel, start)
-                    if row_fn and str(row_fn.get("qualified_name", "")) == hit_qn:
+                    if row_fn and lib.symbol_id(row_fn) == hit_sid:
                         if row.act_id not in matched:
                             matched.append(row.act_id)
                         break
@@ -1096,6 +1095,7 @@ def build_prep(
             "batch_items": undoc_batch,
             "related_correct_items": undoc_related,
         },
+        "q1_requires_caller_functions": True,
         "callers": {
             "functions": callers_by_fn,
             "src_call_sites": src_call_sites,
@@ -1209,6 +1209,13 @@ def render_markdown(data: dict[str, Any]) -> str:
             f"transitive_blast_radius={fn['transitive_blast_radius_count']}, "
             f"callees={fn['callees_count']}"
         )
+        for dc in fn.get("direct_callers", []):
+            qn = str(dc.get("qualified_name", ""))
+            short = qn.rsplit("::", 1)[-1] if qn else ""
+            if qn:
+                lines.append(
+                    f"  - direct caller: `{qn}` (short: `{short}`) @ `{dc.get('file', '')}:{dc.get('line', 0)}`"
+                )
     lines.append("")
     unique_caller_files = sorted(
         {str(cs["file"]) for cs in data["callers"]["src_call_sites"] if cs.get("file")}
@@ -1478,6 +1485,15 @@ def build_plan_skeleton(data: dict[str, Any]) -> str:
     )
     changed_names = [str(fn["name"]) for fn in data["changed_functions"]]
 
+    direct_callers_by_file: dict[str, list[str]] = {}
+    for fn in data["callers"]["functions"]:
+        for dc in fn.get("direct_callers", []):
+            cf = str(dc.get("file", ""))
+            qn = str(dc.get("qualified_name", ""))
+            short = qn.rsplit("::", 1)[-1] if qn else ""
+            if cf and short and short not in direct_callers_by_file.setdefault(cf, []):
+                direct_callers_by_file[cf].append(short)
+
     lines.extend(["", "## 2. Batch Callers and Existing Tests", ""])
     lines.append("### Q1. Impact map")
     lines.append("")
@@ -1485,7 +1501,12 @@ def build_plan_skeleton(data: dict[str, Any]) -> str:
         lines.append("- Changed functions: " + ", ".join(f"`{n}`" for n in changed_names))
     if caller_files:
         for cf in caller_files:
-            lines.append(f"- `{cf}`: TODO caller impact note.")
+            dc_names = direct_callers_by_file.get(cf, [])
+            if dc_names:
+                names_s = ", ".join(f"`{n}`" for n in dc_names)
+                lines.append(f"- `{cf}` ({names_s}): TODO caller impact note.")
+            else:
+                lines.append(f"- `{cf}`: TODO caller impact note.")
     else:
         lines.append("- No external caller files found.")
     lines.append("")
@@ -1698,6 +1719,7 @@ def freeze_prep(
 
     frozen = dict(data)
     frozen["schema"] = "plan-prep-frozen-v1"
+    frozen["q1_requires_caller_functions"] = True
     frozen["frozen_from_review"] = review_path.name
     frozen["round1_extra_commands"] = extra_cmds
     frozen["round1_extra_hits_count"] = added_count

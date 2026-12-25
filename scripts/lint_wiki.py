@@ -537,6 +537,28 @@ def run_lint(max_age_days: int = 60) -> dict[str, Any]:
             for prob in plan_history_problems(ROOT_DIR, hist.relative_to(ROOT_DIR).as_posix()):
                 errors.append(f"[evidence-plan-history] {prob}")
 
+    # 11. Every case-insensitive 'future unit `<id>`' reference in actions/backlog.md must name a
+    # real unit id from audits/units.json.
+    backlog_path = ROOT_DIR / "actions" / "backlog.md"
+    units_path = ROOT_DIR / "audits" / "units.json"
+    if backlog_path.is_file() and units_path.is_file():
+        units_data = json.loads(units_path.read_text(encoding="utf-8"))
+        valid_unit_ids = {
+            str(u.get("id", ""))
+            for sec in ("vertical_units", "horizontal_units")
+            for u in units_data.get(sec, [])
+            if u.get("id")
+        }
+        future_unit_re = re.compile(r"\bfuture\s+unit\s+`([^`\s]+)`", re.I)
+        for lno, ln in enumerate(backlog_path.read_text(encoding="utf-8", errors="replace").splitlines(), start=1):
+            for m in future_unit_re.finditer(ln):
+                uid = m.group(1)
+                if uid not in valid_unit_ids:
+                    errors.append(
+                        f"[backlog-unknown-future-unit] actions/backlog.md:{lno} names unknown "
+                        f"future unit {uid!r} (not an id in audits/units.json)"
+                    )
+
     # 7. Stale pages (> max_age_days) ONLY for human/LLM interpretive pages (strictly by authored_by)
     today = datetime.date.today()
     for rel, fm in sorted(frontmatters.items()):

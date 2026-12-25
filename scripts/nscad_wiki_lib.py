@@ -528,8 +528,153 @@ def _strip_leading_templates_and_attrs(header: str) -> str:
     return s
 
 
-def _extract_cpp_func_name(header: str) -> tuple[str, str] | None:
-    """Return (owner_qual, short_name) for a C++ function header, or None."""
+def symbol_id(fn: dict[str, Any]) -> str:
+    """Mangled symbol identifier from a codebase_index.json function dict."""
+    key = str(fn.get("key", ""))
+    if "::" in key:
+        key = key.split("::", 1)[1]
+    return key.split("|", 1)[0]
+
+
+def unit_entry_matches_func(fn: dict[str, Any], entry: str) -> bool:
+    """True when a unit catalog functions entry matches fn by mangled key, symbol_id, or qualified_name."""
+    e = str(entry).strip()
+    if not e:
+        return False
+    key = str(fn.get("key", ""))
+    sid = symbol_id(fn)
+    qn = str(fn.get("qualified_name", ""))
+    return e == key or e == sid or e == qn
+
+
+def _split_top_level_commas(text: str) -> list[str]:
+    parts: list[str] = []
+    buf: list[str] = []
+    p_d = a_d = b_d = c_d = 0
+    for ch in text:
+        if ch == "(":
+            p_d += 1
+        elif ch == ")" and p_d > 0:
+            p_d -= 1
+        elif ch == "<":
+            a_d += 1
+        elif ch == ">" and a_d > 0:
+            a_d -= 1
+        elif ch == "[":
+            b_d += 1
+        elif ch == "]" and b_d > 0:
+            b_d -= 1
+        elif ch == "{":
+            c_d += 1
+        elif ch == "}" and c_d > 0:
+            c_d -= 1
+        elif ch == "," and p_d == 0 and a_d == 0 and b_d == 0 and c_d == 0:
+            part = "".join(buf).strip()
+            if part:
+                parts.append(part)
+            buf = []
+            continue
+        buf.append(ch)
+    tail = "".join(buf).strip()
+    if tail:
+        parts.append(tail)
+    return parts
+
+
+_CPP_TYPE_KEYWORDS = frozenset({
+    "const", "volatile", "unsigned", "signed", "long", "short", "int", "double",
+    "float", "bool", "char", "wchar_t", "char8_t", "char16_t", "char32_t", "void",
+    "auto", "struct", "class", "enum", "typename", "size_t", "ptrdiff_t",
+    "int8_t", "int16_t", "int32_t", "int64_t", "uint8_t", "uint16_t", "uint32_t", "uint64_t",
+})
+
+
+def _strip_param_default_and_name(param: str) -> str:
+    # Remove top-level default value `= ...`
+    p_d = a_d = b_d = c_d = 0
+    eq_pos = -1
+    for i, ch in enumerate(param):
+        if ch == "(":
+            p_d += 1
+        elif ch == ")" and p_d > 0:
+            p_d -= 1
+        elif ch == "<":
+            a_d += 1
+        elif ch == ">" and a_d > 0:
+            a_d -= 1
+        elif ch == "[":
+            b_d += 1
+        elif ch == "]" and b_d > 0:
+            b_d -= 1
+        elif ch == "{":
+            c_d += 1
+        elif ch == "}" and c_d > 0:
+            c_d -= 1
+        elif ch == "=" and p_d == 0 and a_d == 0 and b_d == 0 and c_d == 0:
+            eq_pos = i
+            break
+    s = param[:eq_pos].strip() if eq_pos != -1 else param.strip()
+    if not s or s == "...":
+        return s
+    # Strip trailing parameter identifier when preceded by whitespace, '&', '*', or '>'
+    m = re.match(r"^(.*?[\s&*>])([A-Za-z_][A-Za-z0-9_]*)\s*$", s)
+    if m:
+        head = m.group(1).strip()
+        tail = m.group(2)
+        if head and not head.endswith("::") and tail not in _CPP_TYPE_KEYWORDS:
+            prev_word_m = re.search(r"([A-Za-z_][A-Za-z0-9_]*)\s*$", head)
+            if not (prev_word_m and prev_word_m.group(1) in (
+                "const", "volatile", "unsigned", "signed", "long", "short",
+                "struct", "class", "enum", "typename",
+            )):
+                s = head
+    return s
+
+
+def _norm_cpp_type(t: str) -> str:
+    s = re.sub(r"\b(?:nscad::kernel|nscad|kernel|std|detail|internal)::", "", t.strip())
+    s = re.sub(r"\s+", " ", s)
+    s = re.sub(r"\s*([*&<>,])\s*", r"\1", s)
+    return s
+
+
+def _parse_cpp_param_types(params_raw: str) -> list[str]:
+    raw = params_raw.strip()
+    if not raw or raw == "void":
+        return []
+    return [_norm_cpp_type(_strip_param_default_and_name(p)) for p in _split_top_level_commas(raw)]
+
+
+def _index_func_is_const(fn: dict[str, Any]) -> bool:
+    sig = str(fn.get("signature", ""))
+    return bool(re.search(r"\)\s*(?:const\b)", sig))
+
+
+def _index_func_param_types(fn: dict[str, Any]) -> list[str] | None:
+    params = fn.get("params")
+    if isinstance(params, list):
+        return [_norm_cpp_type(str(p.get("type", ""))) for p in params]
+    sig = str(fn.get("signature", ""))
+    lp = sig.find("(")
+    if lp == -1:
+        return None
+    depth = 0
+    rp = -1
+    for j in range(lp, len(sig)):
+        if sig[j] == "(":
+            depth += 1
+        elif sig[j] == ")":
+            depth -= 1
+            if depth == 0:
+                rp = j
+                break
+    if rp == -1:
+        return None
+    return _parse_cpp_param_types(sig[lp + 1:rp])
+
+
+def _extract_cpp_func_info(header: str) -> dict[str, Any] | None:
+    """Return {owner_qual, short_name, is_const, param_types} for a C++ function header, or None."""
     s = _strip_leading_templates_and_attrs(header)
     if not s:
         return None
@@ -604,19 +749,43 @@ def _extract_cpp_func_name(header: str) -> tuple[str, str] | None:
     prefix = s[:param_lparen].strip()
     if not prefix:
         return None
+    owner = ""
+    short = ""
     om = _CPP_OP_RE.search(prefix)
     if om:
         owner = om.group(1) or ""
-        op_name = re.sub(r"\s+", "", om.group(2))
-        return owner, op_name
-    im = _CPP_ID_RE.search(prefix)
-    if not im:
+        short = re.sub(r"\s+", "", om.group(2))
+    else:
+        im = _CPP_ID_RE.search(prefix)
+        if not im:
+            return None
+        owner = im.group(1) or ""
+        short = im.group(2)
+        if short in _CPP_SKIP_NAMES:
+            return None
+
+    params_raw = s[param_lparen + 1:matched_rparen]
+    trailing = s[matched_rparen + 1:]
+    # Stop trailing qualifier scan before constructor member initializer ':'
+    colon_pos = trailing.find(":")
+    if colon_pos != -1 and (colon_pos + 1 >= len(trailing) or trailing[colon_pos + 1] != ":"):
+        trailing = trailing[:colon_pos]
+    is_const = bool(re.search(r"\bconst\b", trailing))
+    param_types = _parse_cpp_param_types(params_raw)
+    return {
+        "owner_qual": owner,
+        "short_name": short,
+        "is_const": is_const,
+        "param_types": param_types,
+    }
+
+
+def _extract_cpp_func_name(header: str) -> tuple[str, str] | None:
+    """Return (owner_qual, short_name) for a C++ function header, or None."""
+    info = _extract_cpp_func_info(header)
+    if info is None:
         return None
-    owner = im.group(1) or ""
-    short = im.group(2)
-    if short in _CPP_SKIP_NAMES:
-        return None
-    return owner, short
+    return str(info["owner_qual"]), str(info["short_name"])
 
 
 def parse_cpp_functions(src: str, include_decls: bool = False) -> list[dict[str, Any]]:
@@ -706,17 +875,18 @@ def parse_cpp_functions(src: str, include_decls: bool = False) -> list[dict[str,
                 stack.append(("type", tname))
                 continue
 
-            fn_info = _extract_cpp_func_name(header)
+            fn_info = _extract_cpp_func_info(header)
             if fn_info is not None:
-                owner_qual, short_name = fn_info
                 fn_idx = len(funcs)
                 funcs.append({
                     "start_line": sline,
                     "end_line": line,
                     "ns_parts": cur_ns(),
                     "class_parts": cur_cls(),
-                    "owner_qual": owner_qual,
-                    "short_name": short_name,
+                    "owner_qual": fn_info["owner_qual"],
+                    "short_name": fn_info["short_name"],
+                    "is_const": fn_info["is_const"],
+                    "param_types": fn_info["param_types"],
                     "is_definition": True,
                 })
                 stack.append(("fn", fn_idx))
@@ -736,16 +906,17 @@ def parse_cpp_functions(src: str, include_decls: bool = False) -> list[dict[str,
             if include_decls:
                 header = "".join(buf).strip()
                 sline = stmt_start_line or line
-                fn_info = _extract_cpp_func_name(header)
+                fn_info = _extract_cpp_func_info(header)
                 if fn_info is not None:
-                    owner_qual, short_name = fn_info
                     funcs.append({
                         "start_line": sline,
                         "end_line": line,
                         "ns_parts": cur_ns(),
                         "class_parts": cur_cls(),
-                        "owner_qual": owner_qual,
-                        "short_name": short_name,
+                        "owner_qual": fn_info["owner_qual"],
+                        "short_name": fn_info["short_name"],
+                        "is_const": fn_info["is_const"],
+                        "param_types": fn_info["param_types"],
                         "is_definition": False,
                     })
             buf = []
@@ -799,19 +970,68 @@ def _candidate_qualified_names(pf: dict[str, Any]) -> list[str]:
     return cands
 
 
-def _match_index_function(pf: dict[str, Any], ffuncs: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Match a parsed old-commit function to current index entries in the same file by qualified_name."""
+def _match_index_function(
+    pf: dict[str, Any],
+    ffuncs: list[dict[str, Any]],
+    where: str = "",
+) -> list[dict[str, Any]]:
+    """Match a parsed old-commit function to one current index symbol in the same file.
+
+    Matches (file, qualified_name), then narrows same-file overloads by owner class,
+    const qualifier, arity, and normalized parameter types against signature/params.
+    Fails closed with UnitScopeError if >1 distinct mangled symbol_id still matches.
+    """
     owner_qual = str(pf["owner_qual"])
     owner_tail = owner_qual.rsplit("::", 1)[-1] if owner_qual else ""
+    pf_const = bool(pf.get("is_const", False))
+    pf_params: list[str] = list(pf.get("param_types", []))
+    pf_arity = len(pf_params)
+
     for cand in _candidate_qualified_names(pf):
         hits = [f for f in ffuncs if str(f.get("qualified_name", "")) == cand]
         if not hits:
             continue
-        if len(hits) > 1 and owner_tail:
+
+        def distinct_sids(rows: list[dict[str, Any]]) -> set[str]:
+            return {symbol_id(r) for r in rows}
+
+        if len(distinct_sids(hits)) > 1 and owner_tail:
             tag = f"{len(owner_tail)}{owner_tail}"
             narrowed = [f for f in hits if tag in str(f.get("key", ""))]
             if narrowed:
-                return narrowed
+                hits = narrowed
+
+        if len(distinct_sids(hits)) > 1:
+            narrowed = [f for f in hits if _index_func_is_const(f) == pf_const]
+            if narrowed:
+                hits = narrowed
+
+        if len(distinct_sids(hits)) > 1:
+            narrowed = []
+            for f in hits:
+                ipt = _index_func_param_types(f)
+                if ipt is not None and len(ipt) == pf_arity:
+                    narrowed.append(f)
+            if narrowed:
+                hits = narrowed
+
+        if len(distinct_sids(hits)) > 1 and pf_params:
+            narrowed = []
+            for f in hits:
+                ipt = _index_func_param_types(f)
+                if ipt is not None and ipt == pf_params:
+                    narrowed.append(f)
+            if narrowed:
+                hits = narrowed
+
+        sids = distinct_sids(hits)
+        if len(sids) > 1:
+            keys_s = ", ".join(sorted(sids))
+            prefix = f"{where}: " if where else ""
+            raise UnitScopeError(
+                f"{prefix}ambiguous overload match for {cand} "
+                f"(const={pf_const}, params={pf_params}): matches {keys_s}"
+            )
         return hits
     return []
 
@@ -877,7 +1097,7 @@ def resolve_target_functions(
     matched: list[dict[str, Any]] = []
     seen_keys: set[str] = set()
     for pf in covered:
-        hits = _match_index_function(pf, ffuncs)
+        hits = _match_index_function(pf, ffuncs, where=f"{act_id} ({rel}:{start}-{end} @ {sha})")
         if not hits:
             cands = ", ".join(_candidate_qualified_names(pf))
             raise UnitScopeError(
@@ -918,7 +1138,7 @@ def row_families(it: "Item", units: dict[str, Any], root: Path,
     fam_ids = [str(u.get("id")) for u in fam_units]
     headers = {f for u in fam_units for f in u.get("files", []) if str(f).endswith(HEADER_SUFFIXES)}
     touched = False
-    names_by_file: dict[str, set[str]] = {}
+    funcs_by_file: dict[str, list[dict[str, Any]]] = {}
     unresolved: list[str] = []
     if funcs is None:
         funcs = _index_functions(root)
@@ -934,17 +1154,29 @@ def row_families(it: "Item", units: dict[str, Any], root: Path,
             if got_fns is None:
                 unresolved.append(f"{rel}:{start}")
             else:
-                names_by_file.setdefault(rel, set()).update(str(f.get("qualified_name", "")) for f in got_fns)
+                funcs_by_file.setdefault(rel, []).extend(got_fns)
         elif any(ref_matches(path, h) for h in headers):
             touched = True
             unresolved.append(path)
     if not touched:
         return None
     owners: set[str] = set()
-    for rel, names in names_by_file.items():
+    for rel, matched_fns in funcs_by_file.items():
+        rel_all = _file_functions(funcs, rel)
         for u in fam_units:
-            if rel in u.get("files", []) and names & set(u.get("functions", [])):
-                owners.add(str(u.get("id")))
+            if rel not in u.get("files", []):
+                continue
+            fl = u.get("functions", [])
+            for entry in fl:
+                entry_s = str(entry)
+                sids_in_file = {symbol_id(f) for f in rel_all if unit_entry_matches_func(f, entry_s)}
+                if len(sids_in_file) > 1:
+                    raise UnitScopeError(
+                        f"Unit {u.get('id')}: ambiguous functions entry {entry_s!r} matches "
+                        f"{len(sids_in_file)} overloads in {rel}; use mangled key"
+                    )
+                if any(unit_entry_matches_func(mf, entry_s) for mf in matched_fns):
+                    owners.add(str(u.get("id")))
     if unresolved:
         # An explicit unit id in the Target or Summary cell wins over the Source link.
         explicit = explicit_unit_ids(" ".join([it.target, it.summary]), fam_ids)

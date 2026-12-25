@@ -557,6 +557,14 @@ def run_plan(root: Path, a: argparse.Namespace) -> int:
     link_probs, nlinks = lib.md_link_problems(text, root / "actions")
     if link_probs:
         raise Refused(f"{src.name} links do not resolve from actions/: " + lib.summarize(link_probs))
+    valid_unit_ids = {str(u.get("id", "")) for u in lib.all_units(units) if u.get("id")}
+    fu_probs = []
+    for lno, ln in enumerate(text.splitlines(), start=1):
+        for fm in plan_schema.FUTURE_UNIT_RE.finditer(ln):
+            if fm.group(1) not in valid_unit_ids:
+                fu_probs.append(f"{src.name}:{lno}: unknown future unit {fm.group(1)!r}")
+    if fu_probs:
+        raise Refused("unknown future unit id(s) in plan: " + lib.summarize(fu_probs))
     if "## Plan History" in text:
         raise Refused(f"{src.name} already has a '## Plan History' section")
     hist_lines = ["", "## Plan History", "",

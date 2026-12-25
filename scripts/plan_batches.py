@@ -27,8 +27,8 @@ Grouping:
   more than one such folder is refused.
   3. Two rows whose target symbols have a direct callers/callees edge in
      wiki/_generated/codebase_index.json stay together. A declaration and its
-     definition are the same symbol (same mangled name in the index key, or the
-     same qualified_name).
+     definition are the same symbol when they share the same mangled symbol_id
+     in the index key; distinct overloads with the same qualified_name stay separate.
 
 Packing: groups are ordered by their smallest ACT number. The next unused group
 starts a batch; then unused groups are added, again in smallest-ACT order, while
@@ -118,17 +118,12 @@ class Index:
         self.by_file: dict[str, list[dict[str, Any]]] = {}
         for f in self.funcs:
             self.by_file.setdefault("nscad/" + str(f.get("file", "")), []).append(f)
-        # union declaration and definition: same mangled id or same qualified_name
+        # Identity is the mangled symbol_id (declaration and definition share the same
+        # mangled key when both are indexed). Do not union distinct overloads by qualified_name.
         self.parent: dict[str, str] = {}
-        seen_name: dict[str, str] = {}
         for f in self.funcs:
             sid = symbol_id(f)
             self.parent.setdefault(sid, sid)
-            qn = str(f.get("qualified_name", ""))
-            if qn in seen_name:
-                self.union(sid, seen_name[qn])
-            else:
-                seen_name[qn] = sid
 
     def find(self, x: str) -> str:
         while self.parent.get(x, x) != x:

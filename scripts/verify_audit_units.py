@@ -25,6 +25,8 @@ from typing import Any
 
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import nscad_wiki_lib as lib  # noqa: E402
 INDEX_JSON = ROOT_DIR / "wiki" / "_generated" / "codebase_index.json"
 UNITS_JSON = ROOT_DIR / "audits" / "units.json"
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,25}$")
@@ -121,29 +123,47 @@ def validate_catalog(units_data: dict[str, Any], index_data: dict[str, Any]) -> 
         errors.append(f"Core file assigned to multiple units ({', '.join(owners)}): {rel}"
                       " (allowed only when every sharing unit has a non-empty functions list)")
 
-    # Function families: the functions lists of the units of one file partition its core AST functions.
+    # Function families: the functions lists of the units of one file partition its core AST functions
+    # by mangled symbol_id (a unique qualified_name in that file is accepted; colliding overloads must
+    # name their mangled key, and any entry matching >1 mangled key fails closed).
     for rel, owners in sorted(file_to_units.items()):
         scoped = [o for o in owners if "functions" in v_by_id.get(o, {})]
         if not scoped:
             continue
-        names = [str(f.get("qualified_name", "")) for f in funcs_by_file.get(rel, [])]
-        known = set(names)
-        count: dict[str, list[str]] = defaultdict(list)
+        rel_funcs = funcs_by_file.get(rel, [])
+        by_sid: dict[str, list[dict[str, Any]]] = defaultdict(list)
+        for fn in rel_funcs:
+            by_sid[lib.symbol_id(fn)].append(fn)
+        sid_owners: dict[str, list[str]] = defaultdict(list)
         for o in scoped:
             fl = v_by_id[o].get("functions")
             if not isinstance(fl, list) or not fl:
                 errors.append(f"Unit {o}: functions must be a non-empty list")
                 continue
-            for n in fl:
-                if n not in known:
-                    errors.append(f"Unit {o}: unknown function {n!r} (not a core AST function of {', '.join(v_by_id[o].get('files', []))})")
-                count[str(n)].append(o)
-        for n in names:
-            owners_n = count.get(n, [])
+            for entry in fl:
+                entry_s = str(entry)
+                matched_sids = sorted({
+                    lib.symbol_id(fn) for fn in rel_funcs if lib.unit_entry_matches_func(fn, entry_s)
+                })
+                if not matched_sids:
+                    errors.append(
+                        f"Unit {o}: unknown function {entry_s!r} "
+                        f"(not a core AST function of {', '.join(v_by_id[o].get('files', []))})"
+                    )
+                elif len(matched_sids) > 1:
+                    errors.append(
+                        f"Unit {o}: ambiguous function {entry_s!r} matches {len(matched_sids)} overloads "
+                        f"in {rel} ({', '.join(matched_sids)}); use mangled key"
+                    )
+                else:
+                    sid_owners[matched_sids[0]].append(o)
+        for sid, fn_list in sorted(by_sid.items()):
+            owners_n = sid_owners.get(sid, [])
+            disp = f"{fn_list[0].get('qualified_name', '')} ({sid})"
             if not owners_n:
-                errors.append(f"Function family gap in {rel}: {n} is in no unit's functions list")
+                errors.append(f"Function family gap in {rel}: {disp} is in no unit's functions list")
             elif len(owners_n) > 1:
-                errors.append(f"Function family overlap in {rel}: {n} is listed by {', '.join(owners_n)}")
+                errors.append(f"Function family overlap in {rel}: {disp} is listed by {', '.join(owners_n)}")
 
     covered_func_keys: set[str] = set()
     total_core_funcs = sum(len(v) for v in funcs_by_file.values())
@@ -151,7 +171,7 @@ def validate_catalog(units_data: dict[str, Any], index_data: dict[str, Any]) -> 
         fl = unit.get("functions")
         for rel in unit.get("files", []):
             for fn in funcs_by_file.get(rel, []):
-                if isinstance(fl, list) and fn.get("qualified_name") not in fl:
+                if isinstance(fl, list) and not any(lib.unit_entry_matches_func(fn, str(e)) for e in fl):
                     continue
                 covered_func_keys.add(fn["key"])
 
@@ -194,7 +214,7 @@ def unit_details(unit: dict[str, Any], core_files: dict[str, dict[str, Any]], fu
         file_rows.append({"path": rel, "loc": loc})
         fl = unit.get("functions")
         for fn in funcs_by_file.get(rel, []):
-            if isinstance(fl, list) and fn.get("qualified_name") not in fl:
+            if isinstance(fl, list) and not any(lib.unit_entry_matches_func(fn, str(e)) for e in fl):
                 continue
             funcs.append({
                 "qualified_name": fn["qualified_name"],

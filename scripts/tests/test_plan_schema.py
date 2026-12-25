@@ -965,6 +965,12 @@ class PlanSchemaTests(unittest.TestCase):
                 if cs["file"].startswith("nscad/src/")
             })
             changed_names = [fn["name"] for fn in prep["callers"]["functions"]]
+            direct_caller_shorts = sorted({
+                c["qualified_name"].rsplit("::", 1)[-1]
+                for fn in prep["callers"]["functions"]
+                for c in fn.get("direct_callers", [])
+                if c.get("qualified_name")
+            })
             test_files = [tf["file"] for tf in prep["existing_tests"]["files"]]
             test_call_sites = sorted({
                 f"{cs['file']}:{cs['line']}"
@@ -1018,6 +1024,7 @@ class PlanSchemaTests(unittest.TestCase):
                 "### Q1. Impact map",
                 "",
                 "- Changed: " + ", ".join(f"`{n}`" for n in changed_names),
+                "- Direct callers: " + ", ".join(f"`{n}`" for n in direct_caller_shorts),
                 *[f"- `{cf}`" for cf in caller_files],
                 "",
                 "### Q3. Existing tests",
@@ -2013,6 +2020,52 @@ class PlanSchemaTests(unittest.TestCase):
                 "| `ACT-GEOMETRY-050` | `DESIGN_DECISION` |",
             )
             self.assertEqual(plan_schema.validate_scope_kinds(ctx, good_plan, "plan-v1.md"), [])
+
+    def test_validate_future_units_and_backlog_fixer(self):
+        import fix_backlog_future_units as fbfu
+
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / "audits").mkdir()
+            (root / "audits" / "units.json").write_text(
+                json.dumps({
+                    "vertical_units": [{"id": "polygon-core-slice"}],
+                    "horizontal_units": [],
+                }),
+                encoding="utf-8",
+            )
+            (root / "actions").mkdir()
+            (root / "actions" / "backlog.md").write_text(
+                "# Backlog\n\n## Items\n\n### `mod-geometry` (`plan-1` proposed)\n\n"
+                "| ID | Kind | Target | Summary | Source | Status |\n"
+                "|---|---|---|---|---|---|\n"
+                "| `ACT-GEOMETRY-041` | `DEFECT` | `nscad/src/polygon/PolygonValidate.cpp:36-37` | "
+                "Future unit `polygon-validate`. Stale comment. | [p.md](p.md#L1) | `OPEN` |\n",
+                encoding="utf-8",
+            )
+            plan_dir = root / "plan"
+            plan_dir.mkdir()
+            ctx = evc.Ctx(root, plan_dir)
+
+            bad_text = (
+                "- Future unit `polygon-validate`.\n"
+                "- Defer to future unit `nonexistent-unit`.\n"
+                "- Valid future unit `polygon-core-slice`.\n"
+            )
+            probs = plan_schema.validate_future_units(ctx, bad_text, "plan-v1.md")
+            self.assertEqual(len(probs), 2, probs)
+            self.assertIn("polygon-validate", probs[0])
+            self.assertIn("nonexistent-unit", probs[1])
+
+            # Deterministic script rewrites only ACT-GEOMETRY-041
+            with self.assertRaises(fbfu.Refused):
+                fbfu.rewrite_future_unit(root, "ACT-GEOMETRY-041", "polygon-validate", "not-in-catalog")
+            changed, _ = fbfu.rewrite_future_unit(root, "ACT-GEOMETRY-041", "polygon-validate", "polygon-core-slice")
+            self.assertTrue(changed)
+            self.assertIn("Future unit `polygon-core-slice`.", (root / "actions" / "backlog.md").read_text(encoding="utf-8"))
+            # Idempotent rerun
+            changed2, _ = fbfu.rewrite_future_unit(root, "ACT-GEOMETRY-041", "polygon-validate", "polygon-core-slice")
+            self.assertFalse(changed2)
 
 
 if __name__ == "__main__":

@@ -367,6 +367,114 @@ class PlanBatchesTest(unittest.TestCase):
             "Batch 2: ACT-DEMO-109",
         ])
 
+    def test_overloads_with_same_qualified_name_stay_distinct(self) -> None:
+        sys.path.insert(0, str(SCRIPTS))
+        import plan_batches as pb
+
+        data = {
+            "functions": [
+                {
+                    "key": "__ZN5nscad6kernel11signed_areaERKNS0_6RegionE",
+                    "qualified_name": "nscad::kernel::signed_area",
+                    "name": "signed_area",
+                    "file": "src/polygon/Region.cpp",
+                    "line": 123,
+                    "layer": "src",
+                    "is_definition": True,
+                    "callers": [],
+                    "callees": [],
+                },
+                {
+                    "key": "__ZN5nscad6kernel8Geometry11signed_areaENSt3__14spanIKNS0_7Point2DELm18446744073709551615EEE",
+                    "qualified_name": "nscad::kernel::signed_area",
+                    "name": "signed_area",
+                    "file": "src/geometry/Geometry.cpp",
+                    "line": 276,
+                    "layer": "src",
+                    "is_definition": True,
+                    "callers": ["__ZN5nscad6kernel8internal13normalize_ccwEv"],
+                    "callees": [],
+                },
+                {
+                    "key": "__ZNK5nscad6kernel9Polygon2D11signed_areaEv",
+                    "qualified_name": "nscad::kernel::signed_area",
+                    "name": "signed_area",
+                    "file": "src/polygon/Polygon.cpp",
+                    "line": 65,
+                    "layer": "src",
+                    "is_definition": True,
+                    "callers": [],
+                    "callees": [],
+                },
+                {
+                    "key": "__ZN5nscad6kernel8Geometry11signed_areaENSt3__14spanIKNS0_7Point2DELm18446744073709551615EEE",
+                    "qualified_name": "nscad::kernel::signed_area",
+                    "name": "signed_area",
+                    "file": "include/nscad/geometry.hpp",
+                    "line": 526,
+                    "layer": "include",
+                    "is_definition": False,
+                    "callers": [],
+                    "callees": [],
+                },
+                {
+                    "key": "__ZN5nscad6kernel8internal13normalize_ccwEv",
+                    "qualified_name": "nscad::kernel::internal::normalize_ccw",
+                    "name": "normalize_ccw",
+                    "file": "src/internal/polygon_boolean_internal.hpp",
+                    "line": 25,
+                    "layer": "src",
+                    "is_definition": True,
+                    "callers": [],
+                    "callees": ["__ZN5nscad6kernel8Geometry11signed_areaENSt3__14spanIKNS0_7Point2DELm18446744073709551615EEE"],
+                },
+                {
+                    "key": "__ZN5nscad6kernel16TransactionGuardC1ERNS0_11CadDatabaseE",
+                    "qualified_name": "nscad::kernel::TransactionGuard::TransactionGuard",
+                    "name": "TransactionGuard",
+                    "file": "include/nscad/undo.hpp",
+                    "line": 40,
+                    "layer": "include",
+                    "is_definition": True,
+                    "callers": [],
+                    "callees": [],
+                },
+                {
+                    "key": "__ZN5nscad6kernel16TransactionGuardC1EOS1_",
+                    "qualified_name": "nscad::kernel::TransactionGuard::TransactionGuard",
+                    "name": "TransactionGuard",
+                    "file": "include/nscad/undo.hpp",
+                    "line": 55,
+                    "layer": "include",
+                    "is_definition": True,
+                    "callers": [],
+                    "callees": [],
+                },
+            ]
+        }
+        idx = pb.Index(data)
+        s_region = idx.symbol_at("nscad/src/polygon/Region.cpp", 123)
+        s_geo = idx.symbol_at("nscad/src/geometry/Geometry.cpp", 276)
+        s_geo_decl = idx.symbol_at("nscad/include/nscad/geometry.hpp", 526)
+        s_poly = idx.symbol_at("nscad/src/polygon/Polygon.cpp", 65)
+        self.assertEqual(len({s_region, s_geo, s_poly}), 3)
+        self.assertEqual(s_geo, s_geo_decl)
+        self.assertEqual(idx.neighbours(s_region), set())
+        self.assertIn("__ZN5nscad6kernel8internal13normalize_ccwEv", idx.neighbours(s_geo))
+
+        s_tg1 = idx.symbol_at("nscad/include/nscad/undo.hpp", 40)
+        s_tg2 = idx.symbol_at("nscad/include/nscad/undo.hpp", 55)
+        self.assertNotEqual(s_tg1, s_tg2)
+
+    def test_live_ga_angle_clip_offset_batch2_preserved(self) -> None:
+        p = subprocess.run(
+            [sys.executable, str(SCRIPTS / "plan_batches.py"), "--unit", "ga-angle-clip-offset", "--next"],
+            capture_output=True, text=True,
+        )
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertIn("Next batch: ACT-GEOMETRY-048, ACT-GEOMETRY-049, ACT-GEOMETRY-050, ACT-GEOMETRY-053", p.stdout)
+        self.assertIn("Remaining APPROVED: 4", p.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()
