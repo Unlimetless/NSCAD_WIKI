@@ -468,11 +468,12 @@ def proposed_rows(text: str) -> tuple[list[dict[str, Any]], list[str]]:
         if ln.strip().startswith("|"):
             header = [lib.unbt(c) for c in lib.split_cells(ln)]
             inc = next((k for k, c in enumerate(header) if c.startswith("Included")), None)
-            if inc is not None and "ID" in header:
+            id_col = next((k for k, c in enumerate(header) if c in ("ID", "ACT ID")), None)
+            if inc is not None and id_col is not None:
                 j = i + 2
                 while j < len(lines) and lines[j].strip().startswith("|"):
                     cells = lib.split_cells(lines[j])
-                    m = lib.PROPOSED_ACT_RE.search(cells[header.index("ID")]) if len(cells) == len(header) else None
+                    m = lib.PROPOSED_ACT_RE.search(cells[id_col]) if len(cells) == len(header) else None
                     if m and lib.unbt(cells[inc]).lower().startswith("no"):
                         where = f"plan line {j + 1} ({m.group(1)})"
                         get = {h: cells[k].strip() for k, h in enumerate(header)}

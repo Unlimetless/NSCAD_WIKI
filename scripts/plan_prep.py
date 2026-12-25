@@ -1392,13 +1392,13 @@ def build_plan_skeleton(data: dict[str, Any]) -> str:
         "",
         "## 1. Scope",
         "",
-        "| ACT ID | Kind | Target | Status | Decision |",
+        "| ID | Kind | Target | Included? | Edit |",
         "|---|---|---|---|---|",
     ]
     for bi in data["batch_items"]:
         dec = bi["decision"] or "(none)"
         lines.append(
-            f"| `{bi['id']}` | `{bi['kind']}` | {bi['target']} | `{bi['status']}` | {lib.escape_pipes(dec)} |"
+            f"| `{bi['id']}` | `{bi['kind']}` | {bi['target']} | Yes | TODO ({lib.escape_pipes(dec)}) |"
         )
 
     lines.extend(["", "### Later Batches (APPROVED, not deferred)", ""])

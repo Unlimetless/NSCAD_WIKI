@@ -571,13 +571,14 @@ def plan_included_ids(text: str) -> list[str]:
         if ln.strip().startswith("|"):
             header = [unbt(c) for c in split_cells(ln)]
             inc = next((k for k, c in enumerate(header) if c.startswith("Included")), None)
-            if inc is not None and "ID" in header:
+            id_col = next((k for k, c in enumerate(header) if c in ("ID", "ACT ID")), None)
+            if inc is not None and id_col is not None:
                 j = i + 2
                 while j < len(lines) and lines[j].strip().startswith("|"):
                     cells = split_cells(lines[j])
                     if (len(cells) == len(header) and unbt(cells[inc]).lower().startswith("yes")
-                            and not PROPOSED_ACT_RE.search(cells[header.index("ID")])):
-                        m = ACT_ID_RE.search(cells[header.index("ID")])
+                            and not PROPOSED_ACT_RE.search(cells[id_col])):
+                        m = ACT_ID_RE.search(cells[id_col])
                         if m and m.group(0) not in ids:
                             ids.append(m.group(0))
                     j += 1
