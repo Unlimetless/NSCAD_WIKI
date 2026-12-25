@@ -31,6 +31,7 @@ Responsibilities:
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 from dataclasses import dataclass
@@ -124,6 +125,12 @@ ALLOWED_PLAN_TOP_FILES: frozenset[str] = frozenset({
     "plan-prep.md",
     "plan-prep-frozen.json",
     "plan-prep-frozen.md",
+    "plan-prep-q5-v1.json",
+    "plan-prep-q5-v1.md",
+    "plan-prep-q5-v2.json",
+    "plan-prep-q5-v2.md",
+    "plan-prep-q5-v3.json",
+    "plan-prep-q5-v3.md",
     "plan-v1.md",
     "plan-v2.md",
     "plan-v3.md",
@@ -137,6 +144,7 @@ ALLOWED_PLAN_TOP_FILES: frozenset[str] = frozenset({
     "review-fixes-v2.json",
     "review-fixes-v3.json",
 })
+Q5_SCAN_SCHEMA = "plan-prep-q5-v1"
 ALLOWED_PLAN_TOP_DIRS: frozenset[str] = frozenset({"evidence", "dryrun"})
 DRYRUN_FILE_RE = re.compile(
     r"^plan-v[123]\.dryrun(?:\.txt|\.json|-cmds\.txt|-O0\.txt|-O2\.txt)$"
@@ -574,6 +582,40 @@ def post_edit_q5_code(text: str) -> str:
         elif op.kind in ("INSERT_AFTER", "APPEND", "CREATE") and op.content is not None:
             chunks.append(op.content)
     return "\n".join(chunks)
+
+
+def q5_non_test_ops(text: str, label: str = "plan.md") -> list[Q5Op]:
+    """Return all Q5 OP blocks targeting non-test files (outside `nscad/tests/`), in plan order."""
+    ops, _ = parse_q5_ops(text, label)
+    return [op for op in ops if not op.file.startswith("nscad/tests/")]
+
+
+def q5_production_sha256(text: str, label: str = "plan.md") -> str:
+    """Canonical SHA256 of non-test Q5 ops (empty string when plan has no non-test Q5 ops).
+
+    Adding or editing EV:MEASURED prose or nscad/tests/ ops does not change this hash;
+    any edit to a non-test Q5 op (src/, include/, CMakeLists.txt, cmake/) changes it.
+    """
+    prod_ops = q5_non_test_ops(text, label)
+    if not prod_ops:
+        return ""
+    payload = [
+        {
+            "kind": op.kind,
+            "file": op.file,
+            "lines": list(op.lines) if op.lines is not None else None,
+            "anchor": op.anchor,
+            "replacement": op.replacement,
+            "content": op.content,
+        }
+        for op in prod_ops
+    ]
+    raw = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode("utf-8")
+    return hashlib.sha256(raw).hexdigest()
+
+
+def q5_scan_file_for_plan(plan_dir: Path, label: str) -> Path:
+    return plan_dir / f"plan-prep-q5-v{plan_version_number(label)}.json"
 
 
 def _extract_includes(text: str) -> list[str]:
@@ -1375,6 +1417,32 @@ def validate_verdicts_json(
         hl = int(h.get("line", 0))
         if hf and hl > 0 and (hf, hl) not in prep_hits:
             prep_hits[(hf, hl)] = h
+
+    q5_scan_path = q5_scan_file_for_plan(ctx.report_dir, label)
+    if q5_scan_path.is_file():
+        q5_raw = q5_scan_path.read_bytes()
+        q5_ap = lib.ascii_problems(q5_raw, q5_scan_path.name)
+        if q5_ap:
+            probs.extend(f"{label}: {p}" for p in q5_ap)
+        else:
+            try:
+                q5_data = json.loads(q5_raw.decode("utf-8"))
+            except ValueError as exc:
+                probs.append(f"{label}: failed to parse {q5_scan_path.name}: {exc}")
+                q5_data = None
+            if isinstance(q5_data, dict):
+                if q5_data.get("schema") != Q5_SCAN_SCHEMA:
+                    probs.append(
+                        f"{label}: {q5_scan_path.name} schema must be {Q5_SCAN_SCHEMA!r}, "
+                        f"got {q5_data.get('schema')!r}"
+                    )
+                for h in q5_data.get("verdict_hits", []):
+                    hf = str(h.get("file", ""))
+                    hl = int(h.get("line", 0))
+                    if hf and hl > 0 and (hf, hl) not in prep_hits:
+                        prep_hits[(hf, hl)] = h
+            elif q5_data is not None:
+                probs.append(f"{label}: {q5_scan_path.name} must be a JSON object")
 
     backlog_map = _load_backlog_map(ctx.root)
     declared_proposed = _proposed_acts_declared_in_plan(plan_text)
@@ -2284,10 +2352,10 @@ def validate_q1_caller_bullets(
         first_lno = entries[0][0]
         for rline in req_lines:
             loc = f"{dc['file']}:{rline}"
-            if not _has_exact_file_loc(combined, loc):
+            if not re.search(rf"\bEV:SOURCE\s+{re.escape(loc)}(?![-\d])", combined):
                 probs.append(
                     f"{label}:{first_lno}: Q1 bullet for direct caller {dc['short']!r} "
-                    f"missing exact call-site citation {loc}"
+                    f"missing exact EV:SOURCE call-site citation {loc}"
                 )
     return probs
 
@@ -2583,6 +2651,24 @@ def validate_future_units(ctx: Any, text: str, label: str) -> list[str]:
     return probs
 
 
+FORBIDDEN_PLAN_PATH_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
+    ("Unlimetless/nscad", re.compile(r"Unlimetless/nscad")),
+    ("nscad/build/", re.compile(r"(?<![A-Za-z0-9_/-])nscad/build(?:/|\b)")),
+)
+
+
+def validate_forbidden_paths(text: str, label: str) -> list[str]:
+    """Fail any plan-v2-schema plan that names forbidden target/build paths."""
+    probs: list[str] = []
+    for lno, ln in enumerate(text.splitlines(), start=1):
+        for pname, rx in FORBIDDEN_PLAN_PATH_PATTERNS:
+            if rx.search(ln):
+                probs.append(
+                    f"{label}:{lno}: forbidden path {pname!r} in plan (target local NSCAD_WIKI/nscad/ and out-of-tree /tmp/ builds only)"
+                )
+    return probs
+
+
 # ---------------------------------------------------------------------------
 # Aggregator for evidence_check.py
 # ---------------------------------------------------------------------------
@@ -2598,6 +2684,9 @@ def check_plan_v2(
     """Run all opt-in `plan-v2-schema` checks on a plan."""
     probs: list[str] = []
     probs.extend(validate_plan_dir_whitelist(ctx.report_dir, label=label))
+    prep, _, _ = load_prep_json(ctx, label, prep_file=prep_file)
+    if isinstance(prep, dict) and prep.get("review_requires_q5_probe"):
+        probs.extend(validate_forbidden_paths(text, label))
     probs.extend(validate_scope_kinds(ctx, text, label))
     probs.extend(validate_future_units(ctx, text, label))
     _, q5_probs = validate_q5_ops(ctx, text, label, permitted=permitted)

@@ -1118,13 +1118,16 @@ sys.exit(0)
             for ln in prep_argv_log.read_text(encoding="utf-8").splitlines()
             if ln.strip()
         ]
-        self.assertGreaterEqual(len(prep_calls), 2, prep_calls)
+        self.assertGreaterEqual(len(prep_calls), 4, prep_calls)
         self.assertIn("--draft-dir", prep_calls[0])
         self.assertEqual(
             prep_calls[0][prep_calls[0].index("--draft-dir") + 1],
             str(pln_scratch),
         )
-        self.assertIn("--freeze", prep_calls[-1])
+        self.assertTrue(any("--freeze" in c for c in prep_calls), prep_calls)
+        q5_scans = [c for c in prep_calls if "--q5-scan" in c]
+        self.assertTrue(any("plan-v1.md" in " ".join(c) for c in q5_scans), prep_calls)
+        self.assertTrue(any("plan-v2.md" in " ".join(c) for c in q5_scans), prep_calls)
         runs = [" ".join(c) for c in self.hc_calls() if c and c[0] == "run"]
         # planner v1 -> fix attempt 1 -> reviewer v1 (REVISE) -> freeze -> planner v2 -> reviewer v2 (PASS)
         self.assertEqual(len(runs), 5, runs)
@@ -1141,6 +1144,10 @@ sys.exit(0)
         self.assertNotIn("Read lessons.md in full", runs[1])
         self.assertIn("hc send", runs[1])
         self.assertIn("inc-demo-b1 ", runs[2])
+        self.assertIn("--plan", runs[2])
+        self.assertIn("measured_from", runs[2])
+        self.assertIn("## Batch Verdict Item Texts", runs[2])
+        self.assertIn("Do not run evidence_check.py --kind review", runs[2])
         self.assertIn("pln-demo-b1-r2", runs[3])
         self.assertIn("nscad-planlayici-rev", runs[3])
         self.assertNotIn("Read AGENTS.md Section 9 in full", runs[3])
@@ -1749,21 +1756,252 @@ sys.exit(0)
         self.assertEqual(gate_phase.parse_kernel_tests_summary(colored_fail), (1764, 1763, 1))
         self.assertEqual(run_unit.parse_p4_counts(colored_fail)["kernel_tests"], None)
 
+    def test_idle_with_missing_output_waits_while_working_then_stops_after_3_truly_idle(self):
+        # 1) Worker briefly reports status=idle while screen shows Thinking... / [hc] only its screen: it is working,
+        # then creates expected output on check 3 -> succeeds without PipelineStop.
+        out_file = self.tmp / "expected-review.md"
+        poll_cnt = self.tmp / "idle_working_polls.txt"
+        poll_cnt.write_text("0", encoding="utf-8")
+        hc_work = self.tmp / "idle_work_hc"
+        write_executable(
+            hc_work,
+            f"""#!/usr/bin/env python3
+import json, sys
+from pathlib import Path
+cnt = Path({str(poll_cnt)!r})
+out = Path({str(out_file)!r})
+args = sys.argv[1:]
+if args and args[0] == "run":
+    print("ok")
+elif args and args[0] == "wait":
+    print("done")
+elif args and args[0] == "get":
+    print(json.dumps({{"state": "live", "status": {{"app": "grok", "state": "idle"}}, "first_message": {{"sent": True}}}}))
+elif args and args[0] == "read":
+    c = int(cnt.read_text(encoding="utf-8")) + 1
+    cnt.write_text(str(c), encoding="utf-8")
+    if c < 3:
+        print(".: Thinking... 6.0s\\n21s 83.2k [stop]\\n[hc] only its screen: it is working; read again once it stops")
+    else:
+        out.write_text("VERDICT: PASS\\n", encoding="utf-8")
+        print("Worked for 2m54s")
+elif args and args[0] in ("kill", "rm"):
+    print("ok")
+sys.exit(0)
+""",
+        )
+        args = argparse.Namespace(
+            unit="demo", batch=1, root=str(self.repo), hc_bin=str(hc_work),
+            herdr_app_bin="/nonexistent/herdr-app", space=None, hidden=True,
+            launch_tab=False, state_dir=str(self.state_dir), dry_run=False,
+            approve_gate1=False, decisions_file=None, ctest=None, kernel_tests=None,
+        )
+        orch = run_unit.Orchestrator(args)
+        orch.hc.idle_poll_sec = 0.0
+        orch.hc.idle_confirm_checks = 3
+        worker = orch._run_worker_with_fallback(
+            "inc-demo-b1", "nscad-plan-inceleyici", "review", expected_output=out_file,
+        )
+        self.assertEqual(worker, "inc-demo-b1")
+        self.assertTrue(out_file.is_file())
+        self.assertGreaterEqual(int(poll_cnt.read_text(encoding="utf-8")), 3)
+
+        # 2) Screen with ONLY [stop] (no Thinking/Loading/working line) is NOT treated as working;
+        # after 3 truly idle checks with missing output, stops with PipelineStop.
+        missing_out = self.tmp / "never-created.md"
+        idle_cnt = self.tmp / "truly_idle_polls.txt"
+        idle_cnt.write_text("0", encoding="utf-8")
+        hc_idle = self.tmp / "truly_idle_hc"
+        write_executable(
+            hc_idle,
+            f"""#!/usr/bin/env python3
+import json, sys
+from pathlib import Path
+cnt = Path({str(idle_cnt)!r})
+args = sys.argv[1:]
+if args and args[0] == "run":
+    print("ok")
+elif args and args[0] == "wait":
+    print("done")
+elif args and args[0] == "get":
+    print(json.dumps({{"state": "live", "status": {{"app": "grok", "state": "idle"}}, "first_message": {{"sent": True}}}}))
+elif args and args[0] == "read":
+    c = int(cnt.read_text(encoding="utf-8")) + 1
+    cnt.write_text(str(c), encoding="utf-8")
+    print("Ready prompt [stop]")
+elif args and args[0] in ("kill", "rm"):
+    print("ok")
+sys.exit(0)
+""",
+        )
+        args2 = argparse.Namespace(
+            unit="demo", batch=1, root=str(self.repo), hc_bin=str(hc_idle),
+            herdr_app_bin="/nonexistent/herdr-app", space=None, hidden=True,
+            launch_tab=False, state_dir=str(self.state_dir), dry_run=False,
+            approve_gate1=False, decisions_file=None, ctest=None, kernel_tests=None,
+        )
+        orch2 = run_unit.Orchestrator(args2)
+        orch2.hc.idle_poll_sec = 0.0
+        orch2.hc.idle_confirm_checks = 3
+        with self.assertRaises(run_unit.PipelineStop):
+            orch2._run_worker_with_fallback(
+                "inc-demo-b1", "nscad-plan-inceleyici", "review", expected_output=missing_out,
+            )
+        self.assertGreaterEqual(int(idle_cnt.read_text(encoding="utf-8")), 3)
+
+    def test_p3_review_check_opens_one_fix_turn_and_keeps_scratch_until_pass(self):
+        write_executable(
+            self.repo / "scripts" / "plan_batches.py",
+            "#!/usr/bin/env python3\nimport sys\n"
+            "if '--next' in sys.argv:\n    print('Next batch: ACT-DEMO-001')\n    print('Remaining APPROVED: 1')\n"
+            "else:\n    print('Batch 1: ACT-DEMO-001')\n",
+        )
+        write_executable(
+            self.repo / "scripts" / "unit_backlog.py",
+            "#!/usr/bin/env python3\nprint('Next free ACT id for card mod-demo: ACT-DEMO-002')\n",
+        )
+        write_executable(
+            self.repo / "scripts" / "plan_prep.py",
+            "#!/usr/bin/env python3\nimport json, sys\nfrom pathlib import Path\n"
+            "out = Path(sys.argv[sys.argv.index('--out-dir') + 1])\n"
+            "out.mkdir(parents=True, exist_ok=True)\n"
+            "if '--q5-scan' in sys.argv:\n    sys.exit(0)\n"
+            "(out / 'plan-prep.json').write_text(json.dumps({'schema': 'plan-prep-v1', 'review_requires_q5_probe': True}), encoding='utf-8')\n"
+            "(out / 'plan-prep.md').write_text('# prep\\n', encoding='utf-8')\n",
+        )
+        write_executable(
+            self.repo / "scripts" / "run_plan_dryrun.py",
+            "#!/usr/bin/env python3\nimport sys\nprint('DRYRUN PASS')\nsys.exit(0)\n",
+        )
+        rev_chk_cnt = self.tmp / "rev_chk_cnt.txt"
+        rev_chk_cnt.write_text("0", encoding="utf-8")
+        # Fail first --kind review check, pass second (after inc-demo-b1-f1 runs)
+        write_executable(
+            self.repo / "scripts" / "evidence_check.py",
+            f"#!/usr/bin/env python3\nimport sys\nfrom pathlib import Path\n"
+            f"if 'review' in sys.argv:\n"
+            f"    p = Path({str(rev_chk_cnt)!r})\n"
+            f"    c = int(p.read_text(encoding='utf-8')) + 1\n"
+            f"    p.write_text(str(c), encoding='utf-8')\n"
+            f"    if c == 1:\n"
+            f"        print('Problems: 1\\n  - missing measured_from')\n"
+            f"        sys.exit(1)\n"
+            f"print('Problems: 0')\nsys.exit(0)\n",
+        )
+        plan_dir = self.tmp / "plan-rev-fix"
+        plan_dir.mkdir()
+        p1 = plan_dir / "plan-v1.md"
+        p1_txt = "# plan v1\n\n- **Plan Format:** `plan-v2-schema`\n"
+        p1_sha = hashlib.sha256(p1_txt.encode("utf-8")).hexdigest()
+        r1 = plan_dir / "plan-review-v1.md"
+        scratch_root = self.tmp / "scratch-rev-fix"
+        rev_scratch = scratch_root / "demo-1-rev"
+        saw_scratch_in_f1 = self.tmp / "saw_scratch_in_f1.txt"
+
+        hc_rev = self.tmp / "rev_fix_hc"
+        write_executable(
+            hc_rev,
+            f"""#!/usr/bin/env python3
+import json, sys
+from pathlib import Path
+log = Path({str(self.log_file)!r})
+args = sys.argv[1:]
+with log.open("a", encoding="utf-8") as f:
+    f.write(json.dumps(args) + "\\n")
+if args and args[0] == "run":
+    joined = " ".join(args)
+    if "pln-demo-b1" in joined:
+        Path({str(p1)!r}).write_text({p1_txt!r}, encoding="utf-8")
+    elif "inc-demo-b1-f1" in joined:
+        Path({str(saw_scratch_in_f1)!r}).write_text(
+            "YES" if (Path({str(rev_scratch)!r}) / "probe.cpp").is_file() else "NO",
+            encoding="utf-8",
+        )
+        Path({str(r1)!r}).write_text("VERDICT: PASS\\nPLAN-FILE: plan-v1.md\\nPLAN-SHA256: {p1_sha}\\n", encoding="utf-8")
+    elif "inc-demo-b1" in joined:
+        Path({str(rev_scratch)!r}).mkdir(parents=True, exist_ok=True)
+        (Path({str(rev_scratch)!r}) / "probe.cpp").write_text("int main(){{}}\\n", encoding="utf-8")
+        Path({str(r1)!r}).write_text("VERDICT: PASS\\nPLAN-FILE: plan-v1.md\\nPLAN-SHA256: {p1_sha}\\n", encoding="utf-8")
+    print("ok")
+elif args and args[0] == "get":
+    print(json.dumps({{"state": "live", "status": {{"app": "grok", "state": "idle"}}, "first_message": {{"sent": True}}}}))
+elif args and args[0] == "wait":
+    print("done")
+elif args and args[0] in ("read", "kill", "rm"):
+    print("ok")
+sys.exit(0)
+""",
+        )
+        args = argparse.Namespace(
+            unit="demo", batch=1, root=str(self.repo), hc_bin=str(hc_rev),
+            herdr_app_bin="/nonexistent/herdr-app", space=None, hidden=True,
+            launch_tab=False, state_dir=str(self.state_dir), dry_run=False,
+            approve_gate1=False, decisions_file=None, ctest=None, kernel_tests=None,
+        )
+        orch = run_unit.Orchestrator(args)
+        orch.plan_dir = plan_dir
+        orch.scratch_root = scratch_root
+        orch.step_p3_plan()
+        # Reviewer scratch was preserved into inc-demo-b1-f1 and deleted only after review check passed
+        self.assertEqual(saw_scratch_in_f1.read_text(encoding="utf-8"), "YES")
+        self.assertFalse(rev_scratch.exists())
+        runs = [" ".join(c) for c in self.hc_calls() if c and c[0] == "run"]
+        self.assertEqual(len(runs), 3, runs)
+        self.assertIn("inc-demo-b1-f1", runs[2])
+        self.assertIn("missing measured_from", runs[2])
+
+    def test_step_p4_implement_uses_apply_plan_q5_without_llm_for_v2_schema(self):
+        plan_file = self.repo / "actions" / "plan-demo-1.md"
+        plan_file.parent.mkdir(parents=True, exist_ok=True)
+        plan_file.write_text(
+            "# Plan demo batch 1\n\n"
+            "- **Plan Status:** `APPROVED`\n"
+            "- **Plan Format:** `plan-v2-schema`\n",
+            encoding="utf-8",
+        )
+        apply_log = self.tmp / "apply_log.json"
+        write_executable(
+            self.repo / "scripts" / "apply_plan_q5.py",
+            f"#!/usr/bin/env python3\nimport json, sys\nfrom pathlib import Path\n"
+            f"Path({str(apply_log)!r}).write_text(json.dumps(sys.argv[1:]), encoding='utf-8')\n"
+            f"print('apply_plan_q5: applied 1 file(s) from plan-demo-1.md')\n",
+        )
+        args = argparse.Namespace(
+            unit="demo", batch=1, root=str(self.repo), hc_bin=str(self.mock_hc),
+            herdr_app_bin="/nonexistent/herdr-app", space=None, hidden=True,
+            launch_tab=False, state_dir=str(self.state_dir), dry_run=False,
+            approve_gate1=False, decisions_file=None, ctest=None, kernel_tests=None,
+        )
+        orch = run_unit.Orchestrator(args)
+        orch.step_p4_implement()
+        self.assertTrue(apply_log.is_file())
+        argv = json.loads(apply_log.read_text(encoding="utf-8"))
+        self.assertIn("--plan", argv)
+        self.assertIn(str(plan_file.resolve()), [str(Path(a).resolve()) if a.endswith(".md") else a for a in argv])
+        # No Herdr worker launched for plan-v2-schema Phase 4!
+        runs = [c for c in self.hc_calls() if c and c[0] == "run"]
+        self.assertEqual(runs, [], runs)
+
     def test_new_and_modified_scripts_are_pure_ascii(self):
         targets = (
+            SCRIPTS / "apply_plan_q5.py",
             SCRIPTS / "archive_audit.py",
             SCRIPTS / "audit_stage.py",
             SCRIPTS / "evidence_check.py",
+            SCRIPTS / "evidence_lib.py",
             SCRIPTS / "gate_phase.py",
             SCRIPTS / "nscad_wiki_lib.py",
             SCRIPTS / "plan_batches.py",
             SCRIPTS / "plan_prep.py",
             SCRIPTS / "plan_schema.py",
             SCRIPTS / "run_plan_dryrun.py",
+            SCRIPTS / "run_probe.py",
             SCRIPTS / "run_unit.py",
             SCRIPTS / "tests" / "test_archive_audit_target_header.py",
             SCRIPTS / "tests" / "test_audit_stage.py",
+            SCRIPTS / "tests" / "test_plan_prep.py",
             SCRIPTS / "tests" / "test_plan_schema.py",
+            SCRIPTS / "tests" / "test_q5_probe_gates.py",
             SCRIPTS / "tests" / "test_run_unit.py",
             SCRIPTS / "tests" / "test_units_functions.py",
         )

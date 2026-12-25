@@ -33,8 +33,9 @@ import sys
 from pathlib import Path
 
 from evidence_lib import (EXIT_BUILD, EXIT_FAIL, EXIT_OK, EXIT_USAGE, LEVELS, EvidenceError, ascii_text,
-                          build_kernel, check_name, check_utf8_text, commit_dir, free_name, header,
-                          kernel_commands, level_tag, resolve_commit, run_block, run_cmd, tail, write_new)
+                          build_kernel, build_patched_kernel, check_name, check_utf8_text, commit_dir, free_name,
+                          header, kernel_commands, level_tag, patched_commit_dir, resolve_commit, run_block,
+                          run_cmd, tail, write_new)
 from nscad_wiki_lib import DEFAULT_ROOT
 
 EXIT_CRASH = 4
@@ -73,6 +74,8 @@ def main() -> int:
     parser.add_argument("--evidence-dir", required=True, metavar="DIR", help="Where the evidence text files go")
     parser.add_argument("--name", help="Evidence base name (default: driver file stem)")
     parser.add_argument("--commit", help="Kernel commit (default: git log -1 --format=%%h -- nscad)")
+    parser.add_argument("--plan", metavar="PLAN.md",
+                        help="Apply Q5 ops from plan-vN.md to the base archive before building the kernel")
     parser.add_argument("--timeout", type=float, default=60.0, help="Seconds per run (default 60)")
     parser.add_argument("--root", default=str(DEFAULT_ROOT), help="Repository root (default: this repo)")
     args = parser.parse_args()
@@ -80,9 +83,12 @@ def main() -> int:
     root = Path(args.root).resolve()
     driver = Path(args.driver).resolve()
     evidence_dir = Path(args.evidence_dir).resolve()
+    plan_path = Path(args.plan).resolve() if args.plan else None
     try:
         if not driver.is_file() or driver.suffix != ".cpp":
             raise EvidenceError(f"driver {driver} is not an existing .cpp file", EXIT_USAGE)
+        if plan_path is not None and not plan_path.is_file():
+            raise EvidenceError(f"plan {plan_path} is not an existing file", EXIT_USAGE)
         if evidence_dir == root / "nscad" or root / "nscad" in evidence_dir.parents:
             raise EvidenceError("the evidence dir must not be inside nscad/", EXIT_USAGE)
         if args.timeout <= 0:
@@ -100,12 +106,21 @@ def main() -> int:
         texts: dict[str, str] = {}
         commands: list[str] = []
         crashed = False
+        q5_sha: str | None = None
         for level in LEVELS:
-            kernel = build_kernel(root, commit, level, log)
+            if plan_path is not None:
+                kernel, q5_sha = build_patched_kernel(root, commit, plan_path, level, log)
+                bin_dir = patched_commit_dir(commit, q5_sha) / "bin"
+                extra_headers = [("plan", plan_path.name), ("q5_sha256", q5_sha)]
+            else:
+                kernel = build_kernel(root, commit, level, log)
+                bin_dir = commit_dir(commit) / "bin"
+                extra_headers = None
             if not commands:
                 commands.append(kernel_commands(kernel)[0])
+                if plan_path is not None and q5_sha is not None:
+                    commands.append(f"# apply Q5 ops from {plan_path.name} (q5_sha256={q5_sha})")
             commands += kernel_commands(kernel)[1:]
-            bin_dir = commit_dir(commit) / "bin"
             bin_dir.mkdir(parents=True, exist_ok=True)
             exe = bin_dir / f"probe-{stem}-{level_tag(level)}"
             compile_cmd = [kernel.cxx, *kernel.flags, str(driver), str(kernel.lib), "-o", str(exe)]
@@ -117,8 +132,9 @@ def main() -> int:
             rc, out, err, timed_out = run_cmd([str(exe)], timeout=args.timeout)
             if timed_out or rc != 0:
                 crashed = True
-            texts[level] = header("run_probe.py", kernel, [(f"driver {driver.name}", driver)]) + \
-                run_block(f"{exe.name}", rc, timed_out, ascii_text(out), ascii_text(err))
+            texts[level] = header(
+                "run_probe.py", kernel, [(f"driver {driver.name}", driver)], extra_headers=extra_headers
+            ) + run_block(f"{exe.name}", rc, timed_out, ascii_text(out), ascii_text(err))
     except EvidenceError as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return exc.code

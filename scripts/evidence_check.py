@@ -735,17 +735,50 @@ def body_bytes(data: bytes) -> bytes:
 
 
 def rerun_probe_problems(ctx: Ctx, sets: list[EvSet], timeout: float = 600.0) -> list[str]:
-    """Authenticity: re-run run_probe.py on evidence/src/<stem>.cpp; output bodies must match byte for byte."""
+    """Authenticity: re-run run_probe.py on evidence/src/<stem>.cpp; output bodies must match byte for byte.
+
+    When the recorded evidence header names `plan:` and `q5_sha256:`, resolves that plan file
+    beside `evidence/` (works in both live /tmp/nscad-plan/ and archived plan-*-history/),
+    verifies `q5_sha256`, and re-runs `run_probe.py --plan`.
+    """
     probs: list[str] = []
     ev = ctx.report_dir / "evidence"
     script = Path(__file__).resolve().parent / "run_probe.py"
     for s in sets:
         if s.kind != "probe" or not s.commit:
             continue
+        old_o0 = ev / f"{s.stem}-O0.txt"
+        old_lines = ctx.lines_of(old_o0) or []
+        plan_name = header_value(old_lines, "plan")
+        q5_sha = header_value(old_lines, "q5_sha256")
+        plan_path: Path | None = None
+        if plan_name or q5_sha:
+            if not plan_name or not q5_sha:
+                probs.append(
+                    f"evidence/{s.stem}-O0.txt: incomplete Q5 probe header (need both 'plan:' and 'q5_sha256:')"
+                )
+                continue
+            plan_path = ctx.report_dir / plan_name
+            if not plan_path.is_file():
+                probs.append(
+                    f"evidence/{s.stem}-O0.txt: header plan {plan_name!r} not found in {ctx.report_dir}"
+                )
+                continue
+            actual_q5 = plan_schema.q5_production_sha256(
+                plan_path.read_text(encoding="utf-8", errors="replace"), plan_name
+            )
+            if actual_q5 != q5_sha:
+                probs.append(
+                    f"evidence/{s.stem}-O0.txt: header q5_sha256 {q5_sha[:12]} does not match "
+                    f"{plan_name} ({actual_q5[:12] or 'none'})"
+                )
+                continue
         tmp = Path(tempfile.mkdtemp(prefix="nscad-evcheck-", dir="/tmp"))
         try:
             cmd = [sys.executable, str(script), "--driver", str(ev / "src" / f"{s.stem}.cpp"),
                    "--evidence-dir", str(tmp), "--name", s.stem, "--commit", s.commit, "--root", str(ctx.root)]
+            if plan_path is not None:
+                cmd += ["--plan", str(plan_path)]
             try:
                 proc = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=timeout,
                                       text=True, errors="replace")
@@ -1308,7 +1341,742 @@ def check_plan(
                          "(whitespace-normalised)")
     if v2 and run_v2:
         probs.extend(plan_schema.check_plan_v2(ctx, text, label, prep_file=prep_file))
+        probs.extend(_check_plan_q5_probes(ctx, text, label, tags, prep_file=prep_file))
     return tags, probs, claims
+
+
+# ---------------------------------------------------------------------------
+# Q5-patched probe, copy-driver, and oracle measured_from checks
+# ---------------------------------------------------------------------------
+
+_PROBE_OUT_RE = re.compile(r"^(.+)-O[02]\.txt$")
+_MEASURED_FROM_ZREV_RE = re.compile(r"^evidence/(zrev-v([0-9]+)-.+-O[02]\.txt):([0-9]+)$")
+
+
+def _sig_return_and_params(signature: str, fname: str = "") -> tuple[str, list[str]] | None:
+    """Parse normalized (return_type, param_types) from a codebase_index signature string."""
+    s = signature.strip()
+    lp = s.find("(")
+    if lp <= 0:
+        return None
+    depth = 0
+    rp = -1
+    for j in range(lp, len(s)):
+        if s[j] == "(":
+            depth += 1
+        elif s[j] == ")":
+            depth -= 1
+            if depth == 0:
+                rp = j
+                break
+    if rp == -1:
+        return None
+    ret_raw = s[:lp].strip()
+    if fname:
+        ret_raw = re.sub(rf"(?:\b[A-Za-z_][A-Za-z0-9_]*::)*\b{re.escape(fname)}\s*$", "", ret_raw).strip()
+    ret = lib._norm_cpp_type(ret_raw)
+    params = lib._parse_cpp_param_types(s[lp + 1:rp])
+    return ret, params
+
+
+def _extract_local_return_type(src_lines: list[str], func_rec: dict) -> str:
+    """Extract normalized return type preceding short_name in a parsed local C++ definition."""
+    sline = max(1, int(func_rec.get("start_line", 1)))
+    eline = min(len(src_lines), int(func_rec.get("end_line", sline)))
+    chunk = "\n".join(src_lines[sline - 1:min(eline, sline + 8)])
+    clean = lib._strip_cpp_for_scan(chunk)
+    brace = clean.find("{")
+    if brace >= 0:
+        clean = clean[:brace]
+    header_s = lib._strip_leading_templates_and_attrs(clean)
+    short = str(func_rec.get("short_name", ""))
+    owner = str(func_rec.get("owner_qual", ""))
+    target = f"{owner}::{short}" if owner else short
+    idx = header_s.find(target)
+    if idx < 0:
+        idx = header_s.find(short)
+    if idx <= 0:
+        return ""
+    ret = header_s[:idx].strip()
+    ret = re.sub(r"\b(?:static|inline|constexpr|consteval|virtual|explicit|extern)\b", "", ret).strip()
+    return lib._norm_cpp_type(ret)
+
+
+def _driver_defines_changed_copy(driver_cpp: Path, changed_fns: list[dict]) -> list[str]:
+    """Return descriptions of any local definition in driver_cpp copying a changed function."""
+    if not driver_cpp.is_file():
+        return []
+    raw = driver_cpp.read_text(encoding="utf-8", errors="replace")
+    src_lines = raw.splitlines()
+    parsed = lib.parse_cpp_functions(raw)
+
+    changed_targets: list[tuple[str, tuple[str, list[str]] | None]] = []
+    for fn in changed_fns:
+        fname = str(fn.get("name", ""))
+        sig = str(fn.get("signature", ""))
+        if fname:
+            changed_targets.append((fname, _sig_return_and_params(sig, fname)))
+
+    bad: list[str] = []
+    for rec in parsed:
+        if not rec.get("is_definition"):
+            continue
+        short = str(rec.get("short_name", ""))
+        if not short or short == "main":
+            continue
+        l_params = list(rec.get("param_types", []))
+        l_ret = _extract_local_return_type(src_lines, rec)
+        for fname, sig_info in changed_targets:
+            if short == fname:
+                bad.append(f"local definition {short!r} (same name as changed function {fname!r})")
+                break
+            if sig_info is not None and l_ret:
+                c_ret, c_params = sig_info
+                if c_ret and l_ret == c_ret and l_params == c_params:
+                    bad.append(
+                        f"local definition {short!r} (same signature {c_ret}({', '.join(c_params)}) "
+                        f"as changed function {fname!r})"
+                    )
+                    break
+    return bad
+
+
+_CPP_KEYWORDS: frozenset[str] = frozenset({
+    "alignas", "alignof", "auto", "bool", "break", "case", "catch", "char", "class",
+    "const", "consteval", "constexpr", "constinit", "continue", "decltype", "default",
+    "delete", "do", "double", "else", "enum", "explicit", "extern", "false", "final",
+    "float", "for", "friend", "goto", "if", "inline", "int", "long", "mutable",
+    "namespace", "new", "noexcept", "nullptr", "operator", "override", "private",
+    "protected", "public", "return", "short", "signed", "sizeof", "static", "struct",
+    "switch", "template", "this", "throw", "true", "try", "typedef", "typename",
+    "union", "unsigned", "using", "virtual", "void", "volatile", "while",
+})
+
+_VALID_AST_FN_KINDS: frozenset[str] = frozenset({
+    "FunctionDecl",
+    "CXXMethodDecl",
+    "CXXConstructorDecl",
+    "CXXDestructorDecl",
+    "CXXConversionDecl",
+})
+
+
+_IDENT_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
+
+
+def _resolve_fn_owner_short(fn: dict) -> str:
+    """Resolve short class/struct owner name from owner_type, or deterministically for ctor/dtor/conversion."""
+    owner = str(fn.get("owner_type", "") or "").strip()
+    if owner:
+        tail = owner.rsplit("::", 1)[-1].strip()
+        if _IDENT_RE.fullmatch(tail):
+            return tail
+    kind = str(fn.get("kind", "") or "")
+    fname = str(fn.get("name", "") or "").strip()
+    if kind == "CXXConstructorDecl" and _IDENT_RE.fullmatch(fname):
+        return fname
+    if kind == "CXXDestructorDecl" and fname.startswith("~") and _IDENT_RE.fullmatch(fname[1:]):
+        return fname[1:]
+    if kind == "CXXConversionDecl":
+        qn = str(fn.get("qualified_name", "") or "").strip()
+        parts = [p.strip() for p in qn.split("::") if p.strip()]
+        if len(parts) >= 2 and parts[-2] != "(anon)" and _IDENT_RE.fullmatch(parts[-2]):
+            return parts[-2]
+    return ""
+
+
+def _changed_fn_call_metadata_problem(fn: dict) -> str | None:
+    """Fail-closed check that a changed_functions entry carries valid AST call metadata."""
+    fname = str(fn.get("name", "") or "<unnamed>")
+    kind = str(fn.get("kind", "") or "")
+    if kind not in _VALID_AST_FN_KINDS:
+        return (
+            f"prep changed_functions entry {fname!r} has missing or invalid AST kind {kind!r} "
+            "(regenerate plan-prep.json)"
+        )
+    if kind == "CXXMethodDecl":
+        owner = str(fn.get("owner_type", "") or "").strip()
+        owner_short = owner.rsplit("::", 1)[-1] if owner else ""
+        if not owner_short:
+            return f"prep changed_functions entry {fname!r} (CXXMethodDecl) is missing owner_type"
+        if not isinstance(fn.get("is_static_method"), bool):
+            return f"prep changed_functions entry {fname!r} (CXXMethodDecl) is missing boolean is_static_method"
+    elif kind in ("CXXConstructorDecl", "CXXDestructorDecl", "CXXConversionDecl"):
+        if not _resolve_fn_owner_short(fn):
+            return f"prep changed_functions entry {fname!r} ({kind}) cannot resolve owner type"
+    return None
+
+
+def _has_direct_owner_temp_call(clean: str, owner_short: str, fname: str) -> bool:
+    """True when clean contains OwnerShort{...}.fname( or OwnerShort(...).fname( (with nested delimiters)."""
+    esc_o = re.escape(owner_short)
+    esc_f = re.escape(fname)
+    call_after = re.compile(rf"\s*\.\s*{esc_f}\s*\(")
+    n = len(clean)
+    for m in re.finditer(rf"(?<![A-Za-z0-9_]){esc_o}\s*([\({{])", clean):
+        open_ch = m.group(1)
+        close_ch = ")" if open_ch == "(" else "}"
+        pos = m.end() - 1
+        depth = 0
+        end_pos = -1
+        while pos < n:
+            c = clean[pos]
+            if c == open_ch:
+                depth += 1
+            elif c == close_ch:
+                depth -= 1
+                if depth == 0:
+                    end_pos = pos
+                    break
+            pos += 1
+        if end_pos >= 0 and call_after.match(clean, end_pos + 1):
+            return True
+    return False
+
+
+def _collect_owner_typed_vars(clean: str, owner_short: str) -> tuple[set[str], set[str], set[str]]:
+    """Collect (direct_vars, smart_ptr_or_opt_vars, seq_container_vars) typed as owner_short."""
+    esc_o = re.escape(owner_short)
+    direct: set[str] = set()
+    smart: set[str] = set()
+    seq: set[str] = set()
+
+    # 1) Direct declarations/params: [const] [ns::]Owner [&|*] var [, [&|*] var2 ...]
+    decl_pat = re.compile(
+        rf"(?<![A-Za-z0-9_>])(?:[A-Za-z_][A-Za-z0-9_]*::)*{esc_o}(?!\s*::)"
+        rf"\s*(?:const\s*)?(?:[&*]\s*(?:const\s*)?)*([A-Za-z_][A-Za-z0-9_]*)"
+    )
+    for m in decl_pat.finditer(clean):
+        var = m.group(1)
+        if var not in _CPP_KEYWORDS:
+            direct.add(var)
+        # Scan comma-separated declarators at depth 0 up to ';' or ')'
+        pos = m.end()
+        n = len(clean)
+        pdepth = bdepth = adepth = 0
+        while pos < n:
+            ch = clean[pos]
+            if ch in "({[<":
+                if ch == "(":
+                    pdepth += 1
+                elif ch == "{":
+                    bdepth += 1
+                elif ch == "[":
+                    adepth += 1
+            elif ch in ")}]":
+                if ch == ")":
+                    if pdepth == 0:
+                        break
+                    pdepth -= 1
+                elif ch == "}":
+                    if bdepth == 0:
+                        break
+                    bdepth -= 1
+                elif ch == "]":
+                    if adepth > 0:
+                        adepth -= 1
+            elif ch == ";" and pdepth == 0 and bdepth == 0 and adepth == 0:
+                break
+            elif ch == "," and pdepth == 0 and bdepth == 0 and adepth == 0:
+                cm = re.match(r"\s*(?:[&*]\s*(?:const\s*)?)*([A-Za-z_][A-Za-z0-9_]*)", clean[pos + 1:])
+                if cm and cm.group(1) not in _CPP_KEYWORDS:
+                    # Only treat as another declarator of the same type if NOT followed by another type name
+                    tail_after = clean[pos + 1 + cm.end():].lstrip()
+                    if not tail_after or tail_after[0] in (",", ";", "=", "(", "{", "["):
+                        direct.add(cm.group(1))
+            pos += 1
+
+    # 2) auto var = [ns::]Owner(...|{...)
+    auto_pat = re.compile(
+        rf"(?<![A-Za-z0-9_])auto\s*(?:[&*]\s*)*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*"
+        rf"(?:[A-Za-z_][A-Za-z0-9_]*::)*{esc_o}\s*[\({{]"
+    )
+    for m in auto_pat.finditer(clean):
+        if m.group(1) not in _CPP_KEYWORDS:
+            direct.add(m.group(1))
+
+    # 3) std::optional/unique_ptr/shared_ptr<Owner> var
+    smart_pat = re.compile(
+        rf"\b(?:std::)?(?:optional|unique_ptr|shared_ptr)\s*<\s*(?:const\s+)?"
+        rf"(?:[A-Za-z_][A-Za-z0-9_]*::)*{esc_o}\s*>\s*(?:const\s*)?(?:[&*]\s*)*([A-Za-z_][A-Za-z0-9_]*)"
+    )
+    for m in smart_pat.finditer(clean):
+        if m.group(1) not in _CPP_KEYWORDS:
+            smart.add(m.group(1))
+
+    # 4) std::vector/span/array<Owner[, N]> var
+    seq_pat = re.compile(
+        rf"\b(?:std::)?(?:vector|span|array)\s*<\s*(?:const\s+)?"
+        rf"(?:[A-Za-z_][A-Za-z0-9_]*::)*{esc_o}(?:\s*,\s*[^>]*)?\s*>\s*(?:const\s*)?(?:[&*]\s*)*([A-Za-z_][A-Za-z0-9_]*)"
+    )
+    for m in seq_pat.finditer(clean):
+        if m.group(1) not in _CPP_KEYWORDS:
+            seq.add(m.group(1))
+
+    # 5) Range-for `for (const auto& elem : seq_var)` binds elem as direct owner var
+    if seq:
+        rfor_pat = re.compile(
+            r"\bfor\s*\(\s*(?:const\s+)?auto\s*(?:[&*]\s*)*([A-Za-z_][A-Za-z0-9_]*)\s*:\s*([A-Za-z_][A-Za-z0-9_]*)\s*\)"
+        )
+        for m in rfor_pat.finditer(clean):
+            if m.group(2) in seq and m.group(1) not in _CPP_KEYWORDS:
+                direct.add(m.group(1))
+
+    return direct, smart, seq
+
+
+def _is_in_owner_decl_prefix(clean: str, pos: int, owner_short: str) -> bool:
+    """True when `pos` sits inside a declaration declarator for owner_short (or auto) before '=' / '[' / '('."""
+    stmt_start = max(clean.rfind(";", 0, pos), clean.rfind("{", 0, pos), clean.rfind("}", 0, pos))
+    prefix = clean[stmt_start + 1:pos].strip()
+    if not prefix or "=" in prefix:
+        return False
+    return bool(re.match(
+        rf"^(?:(?:const|volatile|static|mutable|constexpr)\s+)*"
+        rf"(?:(?:[A-Za-z_][A-Za-z0-9_]*::)*{re.escape(owner_short)}|auto)\b",
+        prefix,
+    ))
+
+
+def _has_owner_construction(clean: str, owner_short: str) -> bool:
+    """True when clean constructs an OwnerShort object (direct temp, init, or default value decl)."""
+    esc_o = re.escape(owner_short)
+    # 1) Direct temporary or explicit init: Owner(...) or Owner{...}
+    if re.search(rf"(?<![A-Za-z0-9_]){esc_o}\s*[\({{]", clean):
+        return True
+    # 2) make_unique/make_shared<Owner>(...) or new Owner
+    if re.search(rf"\bmake_(?:unique|shared)\s*<\s*(?:[A-Za-z_][A-Za-z0-9_]*::)*{esc_o}\s*>", clean):
+        return True
+    if re.search(rf"\bnew\s+(?:[A-Za-z_][A-Za-z0-9_]*::)*{esc_o}\b", clean):
+        return True
+    # 3) Value variable declaration (NOT pointer/reference): [const] [ns::]Owner var [;|=|(|{|,]
+    val_decl = re.compile(
+        rf"(?<![A-Za-z0-9_>])(?:[A-Za-z_][A-Za-z0-9_]*::)*{esc_o}(?!\s*::)"
+        rf"(?:\s+const)?\s+([A-Za-z_][A-Za-z0-9_]*)\s*(?=[;=({{,\[])"
+    )
+    for m in val_decl.finditer(clean):
+        if m.group(1) not in _CPP_KEYWORDS:
+            # Exclude function signatures like `Owner make_owner(int x) {` where '(' is followed by ')' then '{'
+            # (`Owner v(1);` ends in ';', not '{').
+            tail = clean[m.end():].lstrip()
+            if tail.startswith("("):
+                # Find matching ')'
+                depth = 0
+                j = 0
+                while j < len(tail):
+                    if tail[j] == "(":
+                        depth += 1
+                    elif tail[j] == ")":
+                        depth -= 1
+                        if depth == 0:
+                            after_p = tail[j + 1:].lstrip()
+                            if after_p.startswith(("{", "noexcept", "const")):
+                                break
+                            return True
+                    j += 1
+                continue
+            return True
+    # 4) Value container std::vector/array<Owner> var
+    if re.search(
+        rf"\b(?:std::)?(?:vector|array)\s*<\s*(?:[A-Za-z_][A-Za-z0-9_]*::)*{esc_o}(?:\s*,\s*[^>]*)?\s*>",
+        clean,
+    ):
+        return True
+    return False
+
+
+def _op_token_pattern(op_sym: str) -> str:
+    """Regex matching a C++ operator symbol without matching a longer operator token."""
+    esc = re.escape(op_sym)
+    if op_sym == "=":
+        return r"(?<![=!<>+\-*/%^&|~])=(?!=)"
+    if op_sym == "+":
+        return r"(?<!\+)\+(?![+=])"
+    if op_sym == "-":
+        return r"(?<!-)-(?![-=>])"
+    if op_sym == "*":
+        return r"\*(?!=)"
+    if op_sym == "/":
+        return r"/(?!=)"
+    if op_sym == "<":
+        return r"(?<!<)<(?![<=])"
+    if op_sym == ">":
+        return r"(?<![->])>(?![>=])"
+    return esc
+
+
+def _line_invokes_member_operator(
+    clean_line: str,
+    owner_short: str,
+    op_sym: str,
+    direct: set[str],
+    smart: set[str],
+    seq: set[str],
+) -> bool:
+    """Line-level check (comments/strings already stripped) for member operator `op_sym` on owner_short."""
+    esc_o = re.escape(owner_short)
+    esc_op = re.escape(op_sym)
+    if re.search(rf"(?:(?<![A-Za-z0-9_]){esc_o}\s*::|(?:\.|->))\s*operator\s*{esc_op}\s*\(", clean_line):
+        return True
+
+    if op_sym == "[]":
+        for var in direct:
+            ev = re.escape(var)
+            for m in re.finditer(rf"(?<![A-Za-z0-9_.>]){ev}\s*\[", clean_line):
+                if not _is_in_owner_decl_prefix(clean_line, m.start(), owner_short):
+                    return True
+        for var in seq:
+            ev = re.escape(var)
+            if re.search(rf"(?<![A-Za-z0-9_.>]){ev}\s*\[[^;\[\]]*\]\s*\[", clean_line):
+                return True
+        for var in smart:
+            ev = re.escape(var)
+            if re.search(rf"\(\s*\*\s*{ev}\s*\)\s*\[|(?<![A-Za-z0-9_.>]){ev}\s*\.\s*value\s*\(\s*\)\s*\[", clean_line):
+                return True
+        return bool(re.search(rf"(?<![A-Za-z0-9_]){esc_o}\s*(?:\{{[^;{{}}]*\}}|\([^;()]*\))\s*\[", clean_line))
+
+    if op_sym == "()":
+        for var in direct:
+            ev = re.escape(var)
+            for m in re.finditer(rf"(?<![A-Za-z0-9_.>]){ev}\s*\(", clean_line):
+                if not _is_in_owner_decl_prefix(clean_line, m.start(), owner_short):
+                    return True
+        return bool(re.search(rf"(?<![A-Za-z0-9_]){esc_o}\s*\{{[^;{{}}]*\}}\s*\(", clean_line))
+
+    if op_sym == "=":
+        for var in direct:
+            ev = re.escape(var)
+            for m in re.finditer(rf"(?<![A-Za-z0-9_.>]){ev}\s*(?<![=!<>+\-*/%^&|~])=(?!=)", clean_line):
+                if not _is_in_owner_decl_prefix(clean_line, m.start(), owner_short):
+                    return True
+        for var in seq:
+            ev = re.escape(var)
+            if re.search(rf"(?<![A-Za-z0-9_.>]){ev}\s*\[[^;\[\]]*\]\s*(?<![=!<>+\-*/%^&|~])=(?!=)", clean_line):
+                return True
+        for var in smart:
+            ev = re.escape(var)
+            if re.search(rf"\*\s*{ev}\s*(?<![=!<>+\-*/%^&|~])=(?!=)", clean_line):
+                return True
+        return False
+
+    op_re = _op_token_pattern(op_sym)
+    for var in direct:
+        ev = re.escape(var)
+        for m in re.finditer(rf"(?<![A-Za-z0-9_.>]){ev}\s*{op_re}", clean_line):
+            if op_sym == "*" and _is_in_owner_decl_prefix(clean_line, m.start(), owner_short):
+                continue
+            return True
+        if op_sym not in ("+=", "-=", "*=", "/="):
+            for m in re.finditer(rf"{op_re}\s*{ev}(?![A-Za-z0-9_])", clean_line):
+                if op_sym == "*" and _is_in_owner_decl_prefix(clean_line, m.start(), owner_short):
+                    continue
+                return True
+    for var in seq:
+        ev = re.escape(var)
+        if re.search(rf"(?<![A-Za-z0-9_.>]){ev}\s*\[[^;\[\]]*\]\s*{op_re}", clean_line):
+            return True
+    if re.search(rf"(?<![A-Za-z0-9_]){esc_o}\s*(?:\{{[^;{{}}]*\}}|\([^;()]*\))\s*{op_re}", clean_line):
+        return True
+    return False
+
+
+def _member_operator_matches_owner(clean: str, owner_short: str, op_sym: str) -> bool:
+    """True when clean invokes overloaded member operator `op_sym` on a receiver typed as owner_short."""
+    direct, smart, seq = _collect_owner_typed_vars(clean, owner_short)
+    if _line_invokes_member_operator(clean, owner_short, op_sym, direct, smart, seq):
+        return True
+    if op_sym == "[]" and _has_direct_owner_temp_call(clean, owner_short, "operator[]"):
+        return True
+    return False
+
+
+def _conversion_matches_owner(clean: str, owner_short: str, fname: str) -> bool:
+    """True when clean invokes a conversion operator (e.g. operator bool) on an owner_short value."""
+    esc_o = re.escape(owner_short)
+    target_t = fname[len("operator"):].strip() if fname.startswith("operator") else ""
+    if target_t and re.search(rf"(?:(?<![A-Za-z0-9_]){esc_o}\s*::|(?:\.|->))\s*operator\s+{re.escape(target_t)}\s*\(", clean):
+        return True
+    direct, smart, seq = _collect_owner_typed_vars(clean, owner_short)
+    if target_t == "bool":
+        for var in direct:
+            ev = re.escape(var)
+            if re.search(
+                rf"\b(?:if|while)\s*\(\s*!?\s*{ev}\b"
+                rf"|!\s*{ev}(?![A-Za-z0-9_])"
+                rf"|\bstatic_cast\s*<\s*bool\s*>\s*\(\s*{ev}\s*\)"
+                rf"|\bbool\s*\(\s*{ev}\s*\)"
+                rf"|(?<![A-Za-z0-9_.>]){ev}\s*(?:\?|&&|\|\|)"
+                rf"|(?:&&|\|\|)\s*{ev}(?![A-Za-z0-9_])"
+                rf"|\bbool\s+[A-Za-z_][A-Za-z0-9_]*\s*=\s*(?:static_cast\s*<\s*bool\s*>\s*\()?\s*!?\s*{ev}\b",
+                clean,
+            ):
+                return True
+        if re.search(
+            rf"(?:\b(?:if|while)\s*\(\s*!?|!\s*|\bstatic_cast\s*<\s*bool\s*>\s*\(\s*|\bbool\s*\(\s*)"
+            rf"(?:[A-Za-z_][A-Za-z0-9_]*::)*{esc_o}\s*[\({{]",
+            clean,
+        ):
+            return True
+    return bool(direct or smart or seq) and target_t != "bool"
+
+
+def _free_fn_call_matches(clean: str, fn: dict) -> bool:
+    """Match free/namespace FunctionDecl call using namespaces from qualified_name (no hardcoded allowlist)."""
+    fname = str(fn.get("name", ""))
+    qn = str(fn.get("qualified_name", "") or "")
+    ns_parts = [p for p in qn.split("::")[:-1] if p and p != "(anon)"]
+
+    # Free overloaded operator (e.g. operator*(double, const Point2D&))
+    if fname.startswith("operator"):
+        op_sym = fname[len("operator"):].strip()
+        esc_op = re.escape(op_sym)
+        if re.search(rf"(?<![A-Za-z0-9_.>:])operator\s*{esc_op}\s*\(", clean):
+            return True
+        if ns_parts:
+            suffixes = [r"\s*::\s*".join(re.escape(p) for p in ns_parts[i:]) for i in range(len(ns_parts))]
+            if re.search(rf"(?<![A-Za-z0-9_])(?:{'|'.join(suffixes)})\s*::\s*operator\s*{esc_op}\s*\(", clean):
+                return True
+        if op_sym in ("new", "new[]", "delete", "delete[]"):
+            kw = "new" if op_sym.startswith("new") else "delete"
+            return bool(re.search(rf"\b{kw}\b", clean))
+        # Match natural operator usage against any non-builtin parameter type in signature
+        sig_info = _sig_return_and_params(str(fn.get("signature", "")), fname)
+        if sig_info:
+            _, ptypes = sig_info
+            builtin = {"void", "bool", "char", "short", "int", "long", "float", "double", "size_t", "uint64_t", "int64_t", "uint32_t", "int32_t"}
+            for pt in ptypes:
+                base_t = re.sub(r"\b(?:const|volatile|unsigned|signed|struct|class)\b", "", pt)
+                base_t = re.sub(r"[&*\s]", "", base_t).rsplit("::", 1)[-1]
+                if base_t and base_t not in builtin and _IDENT_RE.fullmatch(base_t):
+                    if _member_operator_matches_owner(clean, base_t, op_sym):
+                        return True
+        return False
+
+    esc = re.escape(fname)
+    # 1) Unqualified free call (rejects .fn(, ->fn(, OtherType::fn()
+    if re.search(rf"(?<![A-Za-z0-9_.>:]){esc}\s*\(", clean):
+        return True
+    # 2) Qualified with any namespace suffix from qualified_name (e.g. attribute_ops::fn, kernel::attribute_ops::fn)
+    if ns_parts:
+        suffixes = [r"\s*::\s*".join(re.escape(p) for p in ns_parts[i:]) for i in range(len(ns_parts))]
+        if re.search(rf"(?<![A-Za-z0-9_])(?:{'|'.join(suffixes)})\s*::\s*{esc}\s*\(", clean):
+            return True
+    return False
+
+
+def _line_invokes_member_fn(
+    clean_line: str,
+    owner_short: str,
+    fname: str,
+    direct: set[str],
+    smart: set[str],
+    seq: set[str],
+) -> bool:
+    """Line-level check (comments/strings stripped) for non-static member call `fname` on owner_short."""
+    if fname.startswith("operator"):
+        return _line_invokes_member_operator(clean_line, owner_short, fname[len("operator"):].strip(), direct, smart, seq)
+
+    esc_o = re.escape(owner_short)
+    esc_f = re.escape(fname)
+    if re.search(rf"(?<![A-Za-z0-9_]){esc_o}\s*::\s*{esc_f}\s*\(", clean_line):
+        return True
+    if _has_direct_owner_temp_call(clean_line, owner_short, fname):
+        return True
+    if re.search(
+        rf"\bstatic_cast\s*<\s*(?:const\s+)?(?:[A-Za-z_][A-Za-z0-9_]*::)*{esc_o}\s*[&*]?\s*>"
+        rf"\s*\([^;()]*\)\s*(?:\.|->)\s*{esc_f}\s*\(",
+        clean_line,
+    ):
+        return True
+    for var in direct:
+        ev = re.escape(var)
+        if re.search(rf"(?<![A-Za-z0-9_.>]){ev}\s*(?:\.|->)\s*{esc_f}\s*\(", clean_line):
+            return True
+    for var in smart:
+        ev = re.escape(var)
+        if re.search(
+            rf"(?:(?<![A-Za-z0-9_.>]){ev}\s*->|\(\s*\*\s*{ev}\s*\)\s*\.|(?<![A-Za-z0-9_.>]){ev}\s*\.\s*value\s*\(\s*\)\s*\.)\s*{esc_f}\s*\(",
+            clean_line,
+        ):
+            return True
+    for var in seq:
+        ev = re.escape(var)
+        if re.search(
+            rf"(?<![A-Za-z0-9_.>]){ev}\s*(?:\[[^;\[\]]*\]|\.\s*(?:at\s*\([^;()]*\)|front\s*\(\s*\)|back\s*\(\s*\)))\s*\.\s*{esc_f}\s*\(",
+            clean_line,
+        ):
+            return True
+    return False
+
+
+def _member_call_matches_owner(clean: str, owner_short: str, fname: str) -> bool:
+    """True only when a non-static member call to fname is bound to a receiver of type owner_short."""
+    if fname.startswith("operator"):
+        return _member_operator_matches_owner(clean, owner_short, fname[len("operator"):].strip())
+    direct, smart, seq = _collect_owner_typed_vars(clean, owner_short)
+    return _line_invokes_member_fn(clean, owner_short, fname, direct, smart, seq)
+
+
+def _driver_calls_changed_fn(driver_cpp: Path, fn: dict) -> bool:
+    """True when driver_cpp contains a real qualified/receiver-typed call (outside comments/strings) to fn.
+
+    Fail-closed: returns False whenever AST metadata (kind/owner_type/is_static_method) is missing.
+    """
+    if not driver_cpp.is_file():
+        return False
+    fname = str(fn.get("name", ""))
+    if not fname or _changed_fn_call_metadata_problem(fn) is not None:
+        return False
+    clean = lib._strip_cpp_for_scan(driver_cpp.read_text(encoding="utf-8", errors="replace"))
+    esc = re.escape(fname)
+    kind = str(fn.get("kind", "") or "")
+    is_static = fn.get("is_static_method")
+    owner_short = _resolve_fn_owner_short(fn)
+
+    if kind == "CXXMethodDecl" and is_static is True:
+        # Static class method: a probe driver outside the class must qualify as Owner::fn(
+        return bool(re.search(rf"(?<![A-Za-z0-9_]){re.escape(owner_short)}\s*::\s*{esc}\s*\(", clean))
+    if kind == "CXXMethodDecl" and is_static is False:
+        return _member_call_matches_owner(clean, owner_short, fname)
+    if kind == "CXXConstructorDecl":
+        return _has_owner_construction(clean, owner_short)
+    if kind == "CXXDestructorDecl":
+        # Destructor runs when a constructed/local Owner leaves scope or via delete/explicit ~Owner()
+        return _has_owner_construction(clean, owner_short) or bool(
+            re.search(rf"~\s*{re.escape(owner_short)}\s*\(", clean)
+        )
+    if kind == "CXXConversionDecl":
+        return _conversion_matches_owner(clean, owner_short, fname)
+    if kind == "FunctionDecl":
+        return _free_fn_call_matches(clean, fn)
+    return False
+
+
+def _probe_links_unpatched_base(ctx: Ctx, probe_path: Path, stem: str) -> bool:
+    """True when header kernel_lib or .commands.txt links an unpatched base commit build dir."""
+    lines = ctx.lines_of(probe_path) or []
+    commit = header_value(lines, "commit")
+    klib = header_value(lines, "kernel_lib")
+    if klib and "-plan-" not in klib:
+        return True
+    cmd_path = probe_path.parent / f"{stem}.commands.txt"
+    if cmd_path.is_file() and commit:
+        cmd_txt = cmd_path.read_text(encoding="utf-8", errors="replace")
+        if f"/nscad-evidence/{commit}/build-" in cmd_txt:
+            return True
+    return False
+
+
+def _load_prep_for_q5_gate(ctx: Ctx, label: str, prep_file: Path | None = None) -> dict | None:
+    prep, _, _ = plan_schema.load_prep_json(ctx, label, prep_file=prep_file)
+    return prep if isinstance(prep, dict) else None
+
+
+def _drivers_cover_changed_fn(drivers: list[Path], fn: dict) -> tuple[bool, str]:
+    """Check that the union of `drivers` covers one changed function (directly or via its own probe_entry_functions)."""
+    fname = str(fn.get("name", "") or "<unnamed>")
+    if fn.get("internal_linkage"):
+        entries = fn.get("probe_entry_functions")
+        if not isinstance(entries, list) or not entries:
+            return (
+                False,
+                f"internal changed function {fname!r} has no probe_entry_functions in prep (fail-closed)",
+            )
+        entry_names: list[str] = []
+        for ent in entries:
+            if not isinstance(ent, dict):
+                return False, f"internal changed function {fname!r} has malformed probe_entry_functions entry"
+            meta_err = _changed_fn_call_metadata_problem(ent)
+            if meta_err:
+                return False, f"probe_entry_functions of {fname!r}: {meta_err}"
+            entry_names.append(str(ent.get("qualified_name") or ent.get("name") or "?"))
+            if any(_driver_calls_changed_fn(d, ent) for d in drivers):
+                return True, ""
+        return (
+            False,
+            f"does not call any probe entry function for internal changed function {fname!r} "
+            f"(expected one of: {', '.join(entry_names)})",
+        )
+    meta_err = _changed_fn_call_metadata_problem(fn)
+    if meta_err:
+        return False, meta_err
+    if any(_driver_calls_changed_fn(d, fn) for d in drivers):
+        return True, ""
+    return False, f"does not call changed function {fname!r}"
+
+
+def _check_plan_q5_probes(
+    ctx: Ctx,
+    text: str,
+    label: str,
+    tags: list[Tag],
+    prep_file: Path | None = None,
+) -> list[str]:
+    """Enforce Q5-tree post-fix probes and ban local Q5 copies on new preps."""
+    prep = _load_prep_for_q5_gate(ctx, label, prep_file=prep_file)
+    if not prep or not prep.get("review_requires_q5_probe"):
+        return []
+    changed_fns = [fn for fn in prep.get("changed_functions", []) if isinstance(fn, dict) and fn.get("name")]
+    if not changed_fns:
+        return []
+
+    probs: list[str] = []
+    ev_dir = ctx.report_dir / "evidence"
+    cited_stems: dict[str, Path] = {}
+    for t in tags:
+        if t.kind != "MEASURED" or t.path is None or not t.path.is_file():
+            continue
+        pm = _PROBE_OUT_RE.fullmatch(t.path.name)
+        if not pm:
+            continue
+        stem = pm.group(1)
+        if stem.startswith("zrev-"):
+            continue
+        cited_stems.setdefault(stem, t.path)
+
+    plan_q5_sha = plan_schema.q5_production_sha256(text, label)
+    matching_q5_drivers: list[Path] = []
+
+    for stem, probe_path in sorted(cited_stems.items()):
+        driver_cpp = ev_dir / "src" / f"{stem}.cpp"
+        for desc in _driver_defines_changed_copy(driver_cpp, changed_fns):
+            probs.append(
+                f"{label}: cited probe evidence/src/{stem}.cpp reimplements a changed function ({desc}); "
+                "call the kernel with run_probe.py --plan instead of copying Q5"
+            )
+        lines = ctx.lines_of(probe_path) or []
+        hdr_plan = header_value(lines, "plan")
+        hdr_q5 = header_value(lines, "q5_sha256")
+        if hdr_plan or hdr_q5:
+            if not hdr_plan or not hdr_q5:
+                probs.append(
+                    f"{label}: cited Q5 probe evidence/{probe_path.name} has incomplete header "
+                    "(need both 'plan:' and 'q5_sha256:')"
+                )
+            elif plan_q5_sha and hdr_q5 != plan_q5_sha:
+                probs.append(
+                    f"{label}: cited Q5 probe evidence/{probe_path.name} q5_sha256 {hdr_q5[:12]} "
+                    f"does not match {label} non-test Q5 ops ({plan_q5_sha[:12]})"
+                )
+            elif _probe_links_unpatched_base(ctx, probe_path, stem):
+                probs.append(
+                    f"{label}: cited Q5 probe evidence/{probe_path.name} links unpatched base libnscad_kernel.a"
+                )
+            else:
+                matching_q5_drivers.append(driver_cpp)
+
+    if plan_q5_sha:
+        if not matching_q5_drivers:
+            probs.append(
+                f"{label}: plan has non-test Q5 ops (q5_sha256={plan_q5_sha[:12]}) but cites no "
+                "run_probe.py --plan Q5-tree post-fix probe"
+            )
+        else:
+            for fn in changed_fns:
+                ok_cov, err_cov = _drivers_cover_changed_fn(matching_q5_drivers, fn)
+                if not ok_cov:
+                    probs.append(f"{label}: union of cited Q5-tree planner drivers {err_cov}")
+    return probs
 
 
 # ---------------------------------------------------------------------------
@@ -1727,6 +2495,71 @@ def _check_v2_pass_gates(
     if not isinstance(changed_fns, list) or not changed_fns:
         return probs
 
+    # Gate 1c: Q5-tree post-fix probe, no-copy driver, and union-call gate (new prep)
+    require_q5_probe = bool(prep.get("review_requires_q5_probe"))
+    plan_q5_sha = plan_schema.q5_production_sha256(plan_text, f"plan-v{ver}.md")
+    ev_dir = ctx.report_dir / "evidence"
+    valid_q5_zrev_files: set[str] = set()
+    if require_q5_probe and plan_q5_sha:
+        seen_zrev_stems: dict[str, Path] = {}
+        for p in sorted(cited_probes):
+            pm = _PROBE_OUT_RE.fullmatch(p.name)
+            if pm:
+                seen_zrev_stems.setdefault(pm.group(1), p)
+        if not seen_zrev_stems:
+            probs.append(
+                f"{label}: PASS review cites no zrev-v<k>- run_probe.py --plan probe for Q5-patched kernel"
+            )
+        zrev_drivers: list[Path] = []
+        for stem, probe_path in sorted(seen_zrev_stems.items()):
+            lines = ctx.lines_of(probe_path) or []
+            hdr_plan = header_value(lines, "plan")
+            hdr_q5 = header_value(lines, "q5_sha256")
+            driver_cpp = ev_dir / "src" / f"{stem}.cpp"
+            if not hdr_plan or not hdr_q5:
+                probs.append(
+                    f"{label}: PASS review cites unpatched probe evidence/{probe_path.name} "
+                    "(missing 'plan:' / 'q5_sha256:' header from run_probe.py --plan)"
+                )
+            elif hdr_q5 != plan_q5_sha:
+                probs.append(
+                    f"{label}: PASS review cites stale Q5 probe evidence/{probe_path.name} "
+                    f"(q5_sha256 {hdr_q5[:12]} != plan-v{ver}.md {plan_q5_sha[:12]})"
+                )
+            elif _probe_links_unpatched_base(ctx, probe_path, stem):
+                probs.append(
+                    f"{label}: PASS review probe evidence/{probe_path.name} links unpatched base libnscad_kernel.a"
+                )
+            else:
+                src_plan = ctx.report_dir / hdr_plan
+                if not src_plan.is_file():
+                    probs.append(
+                        f"{label}: PASS review probe evidence/{probe_path.name} names missing plan {hdr_plan!r}"
+                    )
+                else:
+                    src_q5 = plan_schema.q5_production_sha256(
+                        src_plan.read_text(encoding="utf-8", errors="replace"), hdr_plan
+                    )
+                    if src_q5 != plan_q5_sha:
+                        probs.append(
+                            f"{label}: PASS review reused probe evidence/{probe_path.name} from {hdr_plan} "
+                            "whose non-test Q5 ops differ from the reviewed plan"
+                        )
+                    else:
+                        for lv in ("O0", "O2"):
+                            valid_q5_zrev_files.add(f"{stem}-{lv}.txt")
+                        zrev_drivers.append(driver_cpp)
+            for desc in _driver_defines_changed_copy(driver_cpp, changed_fns):
+                probs.append(
+                    f"{label}: PASS review driver evidence/src/{stem}.cpp reimplements a changed function "
+                    f"({desc}); Q5 copies are forbidden"
+                )
+        if zrev_drivers:
+            for fn in changed_fns:
+                ok_cov, err_cov = _drivers_cover_changed_fn(zrev_drivers, fn)
+                if not ok_cov:
+                    probs.append(f"{label}: PASS review union of cited zrev-v<k>- Q5-tree drivers {err_cov}")
+
     # Gate 2: Oracle-supported changed functions
     oracle_specs: list[tuple[Path, list[dict]]] = []
     oracle_contexts: dict[Path, list[tuple[str, str, float | None]]] = {}
@@ -1744,6 +2577,63 @@ def _check_v2_pass_gates(
                     oracle_specs.append((ref_path, cases))
             except (OSError, ValueError):
                 pass
+        if require_q5_probe and plan_q5_sha:
+            for cidx, case in enumerate(cases, start=1):
+                if not isinstance(case, dict):
+                    continue
+                cid = str(case.get("id", "")).lower()
+                if cid.startswith(("base", "old")):
+                    continue
+                meas = case.get("measured")
+                if not isinstance(meas, dict) or not meas:
+                    continue
+                mfrom = case.get("measured_from")
+                if not isinstance(mfrom, str) or not mfrom.strip():
+                    probs.append(
+                        f"{label}: PASS review oracle {ref_path.name} case {cidx} ({cid or case.get('op', '')}) "
+                        "has 'measured' without 'measured_from' pointing to a Q5-tree zrev-v<k>- probe line"
+                    )
+                    continue
+                mf_m = _MEASURED_FROM_ZREV_RE.fullmatch(mfrom.strip())
+                if not mf_m or not (1 <= int(mf_m.group(2)) <= ver):
+                    probs.append(
+                        f"{label}: PASS review oracle {ref_path.name} case {cidx} measured_from {mfrom!r} "
+                        f"must point to a same-review zrev-v<1..{ver}>-*-O0.txt or -O2.txt line"
+                    )
+                    continue
+                mf_file = mf_m.group(1)
+                mf_lno = int(mf_m.group(3))
+                mf_path = ev_dir / mf_file
+                if not mf_path.is_file():
+                    probs.append(
+                        f"{label}: PASS review oracle {ref_path.name} case {cidx} measured_from file "
+                        f"evidence/{mf_file} does not exist"
+                    )
+                    continue
+                mf_lines = ctx.lines_of(mf_path) or []
+                mf_q5 = header_value(mf_lines, "q5_sha256")
+                if mf_q5 != plan_q5_sha or _probe_links_unpatched_base(
+                    ctx, mf_path, mf_file[:-len("-O0.txt")]
+                ):
+                    probs.append(
+                        f"{label}: PASS review oracle {ref_path.name} case {cidx} measured_from {mfrom!r} "
+                        "does not come from a matching Q5-tree run_probe.py --plan probe"
+                    )
+                    continue
+                if mf_lno < 1 or mf_lno > len(mf_lines):
+                    probs.append(
+                        f"{label}: PASS review oracle {ref_path.name} case {cidx} measured_from line "
+                        f"{mfrom!r} out of range"
+                    )
+                    continue
+                target_ln = mf_lines[mf_lno - 1]
+                for fk, fv in meas.items():
+                    fvs = str(fv)
+                    if fvs not in target_ln:
+                        probs.append(
+                            f"{label}: PASS review oracle {ref_path.name} case {cidx} measured[{fk!r}]="
+                            f"{fvs!r} not found on {mfrom}"
+                        )
         line_ctxs = _oracle_line_contexts(lines, cases)
         oracle_contexts[ref_path] = line_ctxs
         for s_ln, e_ln in cited_oracles[ref_path]:

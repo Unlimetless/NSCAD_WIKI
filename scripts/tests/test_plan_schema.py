@@ -2370,7 +2370,21 @@ class PlanSchemaTests(unittest.TestCase):
         probs_m = plan_schema.validate_q1_caller_bullets(merged_plan, "plan-v1.md", prep)
         self.assertTrue(any("merges multiple direct callers" in p and "trace_loops" in p for p in probs_m), probs_m)
         self.assertTrue(any("merges multiple direct callers" in p and "normalize_ccw" in p for p in probs_m), probs_m)
-        self.assertTrue(any("missing exact call-site citation nscad/src/geometry/Geometry.cpp:583" in p for p in probs_m), probs_m)
+        self.assertTrue(any("missing exact EV:SOURCE call-site citation nscad/src/geometry/Geometry.cpp:583" in p for p in probs_m), probs_m)
+
+        # Prose :583 with range EV:SOURCE ...:577-587 must still fail (exact EV:SOURCE required)
+        prose_only_exact = "\n".join([
+            "## 2. Batch Callers",
+            "### Q1. Impact map",
+            "",
+            "- `nscad/src/geometry/Geometry.cpp:583` (`bulge_ring_signed_area`): returns NaN. "
+            "EV:SOURCE nscad/src/geometry/Geometry.cpp:577-587",
+        ]) + "\n"
+        probs_poe = plan_schema.validate_q1_caller_bullets(prose_only_exact, "plan-v1.md", prep)
+        self.assertTrue(
+            any("missing exact EV:SOURCE call-site citation nscad/src/geometry/Geometry.cpp:583" in p for p in probs_poe),
+            probs_poe,
+        )
 
         # Clean separated bullets: changed-function summary allowed; reachability note mentioning trace_loops
         # inside loops_to_result body after ':' is allowed; exact file:line citations pass.
@@ -2408,7 +2422,7 @@ class PlanSchemaTests(unittest.TestCase):
         )
         probs_bl = plan_schema.validate_q1_caller_bullets(bare_line, "plan-v1.md", prep)
         self.assertTrue(
-            any("missing exact call-site citation nscad/src/boolean/PolygonBoolean.cpp:1668" in p for p in probs_bl),
+            any("missing exact EV:SOURCE call-site citation nscad/src/boolean/PolygonBoolean.cpp:1668" in p for p in probs_bl),
             probs_bl,
         )
 
@@ -2420,6 +2434,121 @@ class PlanSchemaTests(unittest.TestCase):
             any("missing call_site_lines" in p and "trace_loops" in p for p in probs_empty_cs),
             probs_empty_cs,
         )
+
+    def test_validate_forbidden_paths_and_q5_sha256_and_sidecar_verdicts(self) -> None:
+        # Forbidden paths gate
+        bad_unlim = "Do not edit Unlimetless/nscad/src/geometry/Geometry.cpp\n"
+        probs_u = plan_schema.validate_forbidden_paths(bad_unlim, "plan-v1.md")
+        self.assertTrue(any("Unlimetless/nscad" in p for p in probs_u), probs_u)
+
+        bad_build = "Build in nscad/build/release\n"
+        probs_b = plan_schema.validate_forbidden_paths(bad_build, "plan-v1.md")
+        self.assertTrue(any("nscad/build/" in p for p in probs_b), probs_b)
+
+        ok_text = "Build in /tmp/nscad-build and edit nscad/src/geometry/Geometry.cpp\n"
+        self.assertEqual(plan_schema.validate_forbidden_paths(ok_text, "plan-v1.md"), [])
+
+        # check_plan_v2 gates forbidden-path check behind review_requires_q5_probe
+        with tempfile.TemporaryDirectory() as td:
+            pdir = Path(td)
+            plan_forbid = "# Plan\n\n- **Plan Format:** `plan-v2-schema`\n\nSee Unlimetless/nscad/src/a.cpp\n"
+            (pdir / "plan-v1.md").write_text(plan_forbid, encoding="utf-8")
+            (pdir / "plan-prep.json").write_text(json.dumps({"schema": "plan-prep-v1"}), encoding="utf-8")
+            ctx_legacy = evc.Ctx(ROOT, pdir)
+            probs_legacy = plan_schema.check_plan_v2(ctx_legacy, plan_forbid, "plan-v1.md")
+            self.assertFalse(any("forbidden path 'Unlimetless/nscad'" in p for p in probs_legacy), probs_legacy)
+            (pdir / "plan-prep.json").write_text(
+                json.dumps({"schema": "plan-prep-v1", "review_requires_q5_probe": True}),
+                encoding="utf-8",
+            )
+            probs_flagged = plan_schema.check_plan_v2(ctx_legacy, plan_forbid, "plan-v1.md")
+            self.assertTrue(any("forbidden path 'Unlimetless/nscad'" in p for p in probs_flagged), probs_flagged)
+
+        # Whitelist accepts plan-prep-q5-v{1,2,3}.{json,md}
+        with tempfile.TemporaryDirectory() as td:
+            pdir = Path(td)
+            (pdir / "plan-v1.md").write_text("# plan\n", encoding="utf-8")
+            (pdir / "plan-prep-q5-v1.json").write_text("{}\n", encoding="utf-8")
+            (pdir / "plan-prep-q5-v1.md").write_text("# q5\n", encoding="utf-8")
+            (pdir / "plan-prep-q5-v2.json").write_text("{}\n", encoding="utf-8")
+            (pdir / "plan-prep-q5-v3.md").write_text("# q5\n", encoding="utf-8")
+            self.assertEqual(plan_schema.validate_plan_dir_whitelist(pdir), [])
+
+        # q5_production_sha256: prose and test ops do not change hash; production op edit changes hash
+        q5_base = "\n".join([
+            "# Plan",
+            "",
+            "### Q5. Exact code change",
+            "",
+            "#### OP: REPLACE",
+            "- **FILE:** `nscad/src/geometry/Geometry.cpp`",
+            "- **LINES:** `10-11`",
+            "- **REPLACEMENT:**",
+            "```cpp",
+            "double angle(double x) { return x; }",
+            "```",
+            "",
+            "#### OP: APPEND",
+            "- **FILE:** `nscad/tests/geometry/geometry_primitives.cpp`",
+            "- **CONTENT:**",
+            "```cpp",
+            "TEST_CASE(T1) {}",
+            "```",
+        ]) + "\n"
+        sha1 = plan_schema.q5_production_sha256(q5_base, "plan-v1.md")
+        self.assertEqual(len(sha1), 64)
+        q5_prose_and_test_change = q5_base.replace("# Plan", "# Plan\n- EV:MEASURED evidence/p-O0.txt:10").replace(
+            "TEST_CASE(T1) {}", "TEST_CASE(T1) { REQUIRE(true); }"
+        )
+        self.assertEqual(plan_schema.q5_production_sha256(q5_prose_and_test_change, "plan-v1.md"), sha1)
+        q5_prod_change = q5_base.replace("return x;", "return x + 1.0;")
+        self.assertNotEqual(plan_schema.q5_production_sha256(q5_prod_change, "plan-v1.md"), sha1)
+        q5_test_only = "\n".join([
+            "### Q5. Exact code change",
+            "",
+            "#### OP: APPEND",
+            "- **FILE:** `nscad/tests/geometry/geometry_primitives.cpp`",
+            "- **CONTENT:**",
+            "```cpp",
+            "TEST_CASE(T1) {}",
+            "```",
+        ]) + "\n"
+        self.assertEqual(plan_schema.q5_production_sha256(q5_test_only, "plan-v1.md"), "")
+
+        # Sidecar plan-prep-q5-v1.json hits union into verdicts-v1.json bijection
+        with tempfile.TemporaryDirectory() as td:
+            pdir = Path(td)
+            prep = {
+                "schema": "plan-prep-v1",
+                "verdict_hits": [{"file": "nscad/src/a.cpp", "line": 10, "sources": ["LES-A"]}],
+            }
+            (pdir / "plan-prep.json").write_text(json.dumps(prep), encoding="utf-8")
+            q5_sidecar = {
+                "schema": "plan-prep-q5-v1",
+                "plan_file": "plan-v1.md",
+                "verdict_hits": [{"file": "nscad/src/b.cpp", "line": 20, "sources": ["q5-helper:foo"]}],
+            }
+            (pdir / "plan-prep-q5-v1.json").write_text(json.dumps(q5_sidecar), encoding="utf-8")
+            verdicts_missing = {
+                "schema": "plan-verdicts-v1",
+                "plan_file": "plan-v1.md",
+                "prep_file": "plan-prep.json",
+                "entries": [
+                    {"file": "nscad/src/a.cpp", "line": 10, "verdict": "NOT_SAME_PATTERN", "reason": "ok", "ref": ""},
+                ],
+            }
+            (pdir / "verdicts-v1.json").write_text(json.dumps(verdicts_missing), encoding="utf-8")
+            ctx = evc.Ctx(ROOT, pdir)
+            _, probs_miss = plan_schema.validate_verdicts_json(ctx, "# Plan\n", "plan-v1.md", prep, pdir / "plan-prep.json", [])
+            self.assertTrue(any("nscad/src/b.cpp:20" in p for p in probs_miss), probs_miss)
+
+            verdicts_complete = json.loads(json.dumps(verdicts_missing))
+            verdicts_complete["entries"].append(
+                {"file": "nscad/src/b.cpp", "line": 20, "verdict": "NOT_SAME_PATTERN", "reason": "helper twin", "ref": ""}
+            )
+            (pdir / "verdicts-v1.json").write_text(json.dumps(verdicts_complete), encoding="utf-8")
+            _, probs_ok = plan_schema.validate_verdicts_json(ctx, "# Plan\n", "plan-v1.md", prep, pdir / "plan-prep.json", [])
+            self.assertEqual(probs_ok, [])
 
 
 if __name__ == "__main__":

@@ -308,6 +308,8 @@ def round1_plan_brief(manager_id: str, evidence_dir: str, extra: str = "") -> st
         f"Evidence folder: {evidence_dir}.",
         "Read plan-prep.md as the primary context bundle (contains batch ACTs, verdict item texts, "
         "selected 5+5 lessons, callers, existing + FrozenBits tests, policy constants, and compact verdict hits).",
+        "Measure base values with run_probe.py (no --plan) and post-fix values with run_probe.py --plan plan-v1.md "
+        "calling the patched kernel functions (local Q5 copies are forbidden).",
         "Do not read full lessons.md, verify.md, verdict.md, or actions/backlog.md; "
         "pending Tree branches carry no contract.",
     ]
@@ -321,7 +323,9 @@ def round1_plan_brief(manager_id: str, evidence_dir: str, extra: str = "") -> st
 def fix_brief(manager_id: str, evidence_dir: str, extra: str = "") -> str:
     parts = [
         f"Pre-review fix turn only (not a new plan). Evidence folder: {evidence_dir}.",
-        "Read only the gate failure below, the current plan-vN.md, verdicts-vN.json, and named nscad/ lines.",
+        "Read only the gate failure below, the current plan-vN.md, verdicts-vN.json, plan-prep-q5-vN.md if named, "
+        "and named nscad/ lines.",
+        "If Q5 changed, re-run post-fix probes with run_probe.py --plan plan-vN.md (no local Q5 copies).",
         "Do not run hc --skill, and do not re-read AGENTS.md Section 9, lessons.md, verdict.md, verify.md, or backlog.",
         "Do not delete scratch or run rm -rf.",
     ]
@@ -335,6 +339,7 @@ def fix_brief(manager_id: str, evidence_dir: str, extra: str = "") -> str:
 def rev_brief(manager_id: str, evidence_dir: str, extra: str = "") -> str:
     parts = [
         f"Revision turn only (do not restart Round 1 reads). Evidence folder: {evidence_dir}.",
+        "If Q5 changed, re-run post-fix probes with run_probe.py --plan plan-vN.md (no local Q5 copies).",
         "Do not run hc --skill, and do not re-read AGENTS.md Section 9, full lessons.md, verdict.md, verify.md, or full backlog.",
         "Do not delete scratch or run rm -rf.",
     ]
@@ -348,8 +353,12 @@ def rev_brief(manager_id: str, evidence_dir: str, extra: str = "") -> str:
 def review_brief(manager_id: str, evidence_dir: str, extra: str = "") -> str:
     parts = [
         f"Independent plan review. Evidence folder: {evidence_dir}.",
-        "Judge the plan for engineering correctness and run the independent post-fix check (zrev-vN- oracle or targeted probe).",
-        "Do not rebuild red-test overlays, re-measure base-commit values, or re-run mechanical gates.",
+        "Judge the plan for engineering correctness and run independent Q5-tree post-fix checks "
+        "(run_probe.py --plan plan-vN.md calling the patched kernel functions, and ref_oracle.py with measured_from "
+        "on Q5-tree zrev-vN- probe lines; local Q5 copies are forbidden).",
+        "Do not rebuild red-test overlays, re-measure base-commit values, re-read dryrun text or archived verdict.md, "
+        "grep all of nscad/, re-count schema-locked checks, or run evidence_check.py --kind review "
+        "(run_unit.py runs it).",
         "Do not delete scratch or run rm -rf.",
     ]
     if extra:
@@ -490,6 +499,21 @@ def is_permission_prompt_screen(screen_text: str) -> bool:
     )
 
 
+def is_working_screen(screen_text: str) -> bool:
+    """Return True when a worker screen still shows active work despite a transient idle flash.
+
+    Note: `[stop]` alone is NOT treated as a working or finished signal.
+    """
+    low = screen_text.lower()
+    if "[hc] only its screen: it is working" in low:
+        return True
+    if re.search(r"(?:^|\s)(?:thinking|loading)(?:\.{1,3}|\s+\d)", low):
+        return True
+    if re.search(r"\b(?:running\s+code|running\s+command|exploring)\b", low):
+        return True
+    return False
+
+
 class HerdrClient:
     def __init__(
         self,
@@ -502,6 +526,8 @@ class HerdrClient:
         permission_poll_sec: float = 5.0,
         quota_settle_polls: int = 5,
         quota_settle_poll_sec: float = 1.5,
+        idle_poll_sec: float = 2.0,
+        idle_confirm_checks: int = 3,
     ) -> None:
         self.hc_bin = hc_bin
         self.cwd = cwd
@@ -512,6 +538,8 @@ class HerdrClient:
         self.permission_poll_sec = permission_poll_sec
         self.quota_settle_polls = quota_settle_polls
         self.quota_settle_poll_sec = quota_settle_poll_sec
+        self.idle_poll_sec = idle_poll_sec
+        self.idle_confirm_checks = idle_confirm_checks
 
     def _space_args(self) -> list[str]:
         if self.space_id:
@@ -591,6 +619,7 @@ class HerdrClient:
         self,
         names: list[str],
         templates: dict[str, str] | None = None,
+        expected_outputs: dict[str, Path] | None = None,
     ) -> dict[str, dict[str, Any]]:
         if not names:
             return {}
@@ -602,7 +631,9 @@ class HerdrClient:
         retries = 0
         signin_retries: dict[str, int] = {}
         perm_polls: dict[str, int] = {}
+        idle_checks: dict[str, int] = {}
         tmpl_map = templates or {}
+        exp_map = expected_outputs or {}
         while pending:
             if retries >= WAIT_CAP_RETRIES:
                 quota_hits: dict[str, dict[str, Any]] = {}
@@ -629,6 +660,7 @@ class HerdrClient:
                 st = hc_status_state(info)
                 tmpl = tmpl_map.get(n)
                 if st in ("working", "running", "starting", "live"):
+                    idle_checks[n] = 0
                     if tmpl and tmpl in QUOTA_FALLBACKS:
                         screen = self.read(n, 25)
                         qerr = detect_quota_error(tmpl, screen)
@@ -641,6 +673,7 @@ class HerdrClient:
                             continue
                     still.append(n)
                 elif st == "blocked":
+                    idle_checks[n] = 0
                     screen = self.read(n, 25)
                     if tmpl and tmpl in QUOTA_FALLBACKS and detect_quota_error(tmpl, screen) is not None:
                         results[n] = info
@@ -669,6 +702,26 @@ class HerdrClient:
                         still.append(n)
                     else:
                         results[n] = info
+                elif st == "idle" and n in exp_map and not exp_map[n].is_file():
+                    screen = self.read(n, 25)
+                    if tmpl and tmpl in QUOTA_FALLBACKS:
+                        qerr = detect_quota_error(tmpl, screen)
+                        if qerr is not None:
+                            results[n] = {"status": "blocked", "quota_error": qerr, "raw": info}
+                            continue
+                    if is_working_screen(screen):
+                        idle_checks[n] = 0
+                        saw_transient = True
+                        sleep_sec = max(sleep_sec, self.idle_poll_sec)
+                        still.append(n)
+                    else:
+                        idle_checks[n] = idle_checks.get(n, 0) + 1
+                        if idle_checks[n] < self.idle_confirm_checks:
+                            saw_transient = True
+                            sleep_sec = max(sleep_sec, self.idle_poll_sec)
+                            still.append(n)
+                        else:
+                            results[n] = info
                 else:
                     results[n] = info
             if saw_transient:
@@ -771,7 +824,8 @@ class Orchestrator:
     ) -> str:
         name = safe_worker_name(name)
         self.hc.launch(name, template, task)
-        res = self.hc.wait_done([name], templates={name: template})[name]
+        exp_map = {name: expected_output} if expected_output is not None else None
+        res = self.hc.wait_done([name], templates={name: template}, expected_outputs=exp_map)[name]
         st = hc_status_state(res)
         missing = expected_output is not None and not self.dry_run and not expected_output.is_file()
         if st in ("error", "blocked") or missing or res.get("quota_error"):
@@ -790,7 +844,8 @@ class Orchestrator:
                 fb_name = fallback_worker_name(name)
                 fb_info = self.hc.launch_fallback(fb_name, template, task)
                 self._record_fallback(fb_info)
-                fb_res = self.hc.wait_done([fb_name])[fb_name]
+                fb_exp = {fb_name: expected_output} if expected_output is not None else None
+                fb_res = self.hc.wait_done([fb_name], expected_outputs=fb_exp)[fb_name]
                 fb_st = hc_status_state(fb_res)
                 fb_missing = expected_output is not None and not self.dry_run and not expected_output.is_file()
                 fb_screen = self.hc.read(fb_name, 40)
@@ -1015,6 +1070,20 @@ class Orchestrator:
         text = plan_file.read_text(encoding="utf-8", errors="replace")
         if not plan_schema.is_plan_v2_schema(text):
             return False, f"{plan_file.name} is missing '- **Plan Format:** `plan-v2-schema`' header"
+        active_prep = self.plan_dir / ("plan-prep-frozen.json" if ver >= 2 else "plan-prep.json")
+        if not active_prep.is_file():
+            active_prep = self.plan_dir / "plan-prep.json"
+        if (self.root / "scripts" / "plan_prep.py").is_file() and active_prep.is_file():
+            q5_rc, q5_out = self._py(
+                "plan_prep.py",
+                "--q5-scan",
+                "--plan", str(plan_file),
+                "--prep", str(active_prep),
+                "--out-dir", str(self.plan_dir),
+            )
+            if q5_rc != 0:
+                tail = "\n".join(q5_out.strip().splitlines()[-20:])
+                return False, f"plan_prep.py --q5-scan failed (exit {q5_rc}):\n{tail}"
         ec_rc, ec_out = self._py(
             "evidence_check.py", "--kind", "plan", "--base-commit", base_sha, str(plan_file)
         )
@@ -1150,24 +1219,30 @@ class Orchestrator:
                     f"Keep plan folder strictly whitelisted; put temporary files ONLY under {pln_scratch}. "
                     f"Do not delete {pln_scratch} and do not run rm -rf (run_unit.py cleans it)."
                 )
+                q5_scan_md = self.plan_dir / f"plan-prep-q5-v{ver}.md"
                 inc_extra_parts.append(
                     f"Review {plan_file} and {verdicts_file}. "
-                    f"Dry-run summary: {self.plan_dir / 'dryrun' / f'plan-v{ver}.dryrun.txt'}. "
                     f"If VERDICT: REVISE, also write {fixes_file} (schema: plan-review-fixes-v1). "
-                    f"Run independent post-fix check (zrev-v{ver}- oracle or targeted probe; "
-                    f"distinct driver sha256; reuse zrev-v<k>- for unchanged values). "
+                    f"Run independent post-fix probes with run_probe.py --plan {plan_file} "
+                    f"(zrev-v{ver}- calling the patched kernel; Q5 copies forbidden; distinct driver sha256; "
+                    f"reuse zrev-v<k>- only when non-test Q5 ops did not change) and cite measured_from on "
+                    f"Q5-tree zrev-v{ver}- probe lines in any ref_oracle.py spec. "
+                    f"Do not run evidence_check.py --kind review (run_unit.py runs it). "
                     f"Keep plan folder strictly whitelisted; put temporary files ONLY under {rev_scratch}. "
                     f"Do not delete {rev_scratch} and do not run rm -rf (run_unit.py cleans it)."
                 )
                 if ver == 1:
                     inc_extra_parts.append(
-                        "Put any NEW extra sweep grep commands (not already in plan-prep.json) under "
-                        "'## Additional Sweep Commands' or 'ROUND1-SWEEP: grep ...' lines so Round 1 freeze locks them."
+                        f"Read ONLY '## Batch Verdict Item Texts' and the compact hit table in {prep_md} "
+                        f"(plus {q5_scan_md} if present), not the whole prep file and not archived verdict.md. "
+                        "Judge the prep hits, then run at most 1-2 targeted semantic greps for unnamed twins; "
+                        "put any truly NEW extra grep commands under '## Additional Sweep Commands' or "
+                        "'ROUND1-SWEEP: grep ...' lines so Round 1 freeze locks them."
                     )
                 elif ver == 2:
                     inc_extra_parts.append(
-                        "Sweep scope is frozen to plan-prep-frozen.json; inspect open fixes, newly frozen hits, "
-                        "and v1 -> v2 diff; do not open new sweep regex classes."
+                        f"Sweep scope is frozen to {frozen_md} (plus {q5_scan_md} if present); inspect open fixes, "
+                        "newly frozen hits, and v1 -> v2 diff; do not open new sweep regex classes."
                     )
             pln_extra = " ".join(pln_extra_parts)
             inc_extra = " ".join(inc_extra_parts)
@@ -1282,8 +1357,6 @@ class Orchestrator:
                     inc_task,
                     expected_output=review_file,
                 )
-                if not self.dry_run:
-                    clean_scratch_dir(self.scratch_root, self.unit_id, self.batch, "rev")
             if self.dry_run:
                 return
             first, _, _ = evc.review_header(review_file)
@@ -1313,7 +1386,6 @@ class Orchestrator:
                             rf_task,
                             expected_output=fixes_file if first.startswith("VERDICT: REVISE") else review_file,
                         )
-                        clean_scratch_dir(self.scratch_root, self.unit_id, self.batch, "rev")
                         rev_text_cur = review_file.read_text(encoding="utf-8", errors="replace")
                         _, rf_probs = plan_schema.validate_review_fixes_json(
                             self.plan_dir, rev_text_cur, review_file.name
@@ -1323,6 +1395,40 @@ class Orchestrator:
                                 f"{review_file.name}: review-fixes-v{ver}.json invalid after completion turn:\n"
                                 + "\n".join(rf_probs)
                             )
+                    # Authoritative evidence_check --kind review with at most 1 targeted fix turn (inc-*-f1)
+                    rev_ec_rc, rev_ec_out = self._py(
+                        "evidence_check.py", "--kind", "review", "--base-commit", base_sha, str(review_file)
+                    )
+                    if rev_ec_rc != 0:
+                        rev_tail = "\n".join(rev_ec_out.strip().splitlines()[-40:])
+                        rev_fix_task = (
+                            f"Unit: {self.unit_id}. Batch: {self.batch}. Plan version: {ver}. "
+                            f"Base commit: {base_sha}. "
+                            f"Reviewer gate fix turn 1/1: edit ONLY {review_file}, {fixes_file}, and any needed "
+                            f"new zrev-v{ver}- evidence (using run_probe.py --plan {plan_file}) to resolve "
+                            f"the evidence_check.py --kind review failures below. Do not edit {plan_file} or "
+                            f"verdicts-v{ver}.json.\nErrors:\n{rev_tail}\n"
+                            + review_brief(self.manager_id, ev_dir, extra=inc_extra)
+                        )
+                        self._run_worker_with_fallback(
+                            f"inc-{self.unit_id}-b{self.batch}{suffix}-f1",
+                            "nscad-plan-inceleyici",
+                            rev_fix_task,
+                            expected_output=review_file,
+                        )
+                        rev_ec_rc, rev_ec_out = self._py(
+                            "evidence_check.py", "--kind", "review", "--base-commit", base_sha, str(review_file)
+                        )
+                        if rev_ec_rc != 0:
+                            rev_tail = "\n".join(rev_ec_out.strip().splitlines()[-40:])
+                            raise PipelineStop(
+                                f"{review_file.name}: evidence_check.py --kind review failed after fix turn "
+                                f"(leaving {rev_scratch} intact for inspection):\n{rev_tail}"
+                            )
+                        first, _, _ = evc.review_header(review_file)
+                clean_scratch_dir(self.scratch_root, self.unit_id, self.batch, "rev")
+            elif not reuse_round:
+                clean_scratch_dir(self.scratch_root, self.unit_id, self.batch, "rev")
             if first.startswith("VERDICT: PASS"):
                 bstate["approved_plan"] = plan_file.name
                 self.state.save(self.dry_run)
@@ -1374,6 +1480,11 @@ class Orchestrator:
 
     def step_p4_implement(self) -> None:
         plan_rel = f"actions/plan-{self.unit_id}-{self.batch}.md"
+        plan_path = self.root / plan_rel
+        plan_text = plan_path.read_text(encoding="utf-8", errors="replace") if plan_path.is_file() else ""
+        if plan_schema.is_plan_v2_schema(plan_text):
+            self._must_py("apply_plan_q5.py", "--plan", str(plan_path))
+            return
         ev_rel = f"actions/plan-{self.unit_id}-{self.batch}-history/evidence/"
         task = (
             f"Unit: {self.unit_id}. Batch: {self.batch}. "
@@ -1389,7 +1500,6 @@ class Orchestrator:
         )
         if not self.dry_run:
             _, st_out = self._git("status", "--short", "--", "nscad")
-            plan_path = self.root / plan_rel
             perm = lib.plan_permitted_files(plan_path.read_text(encoding="utf-8")) if plan_path.is_file() else []
             if not st_out.strip() and perm:
                 raise PipelineStop(

@@ -579,6 +579,9 @@ def run_plan(root: Path, a: argparse.Namespace) -> int:
     for prep_md in ("plan-prep.md", "plan-prep-frozen.md"):
         if prep_md in history:
             hist_lines.append(f"- prep: [{prep_md}]({hist_rel}/{prep_md})")
+    q5_mds = sorted(rel for rel in history if re.fullmatch(r"plan-prep-q5-v[1-9][0-9]*\.md", rel))
+    for q5_md in q5_mds:
+        hist_lines.append(f"- q5-scan: [{q5_md}]({hist_rel}/{q5_md})")
     verdict_files = sorted(rel for rel in history if re.fullmatch(r"verdicts-v[1-9][0-9]*\.json", rel))
     if verdict_files:
         v_list = ", ".join(f"{BT}{hist_rel}/{vf}{BT}" for vf in verdict_files)

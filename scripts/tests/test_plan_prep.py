@@ -512,7 +512,10 @@ class PlanPrepTests(unittest.TestCase):
             self.assertEqual(lib.ascii_problems(fm, "plan-prep-frozen.md"), [])
             frozen = json.loads(fj.decode("utf-8"))
             self.assertEqual(frozen["schema"], "plan-prep-frozen-v1")
+            self.assertTrue(frozen.get("review_requires_q5_probe"))
             self.assertEqual(frozen["frozen_from_review"], "plan-review-v1.md")
+            self.assertIn("internal_linkage", frozen["changed_functions"][0])
+            self.assertIn("probe_entry_functions", frozen["changed_functions"][0])
             self.assertEqual(frozen["round1_extra_hits_count"], 2)
             self.assertGreaterEqual(frozen["round1_merged_hits_count"], 1)
 
@@ -590,12 +593,21 @@ class PlanPrepTests(unittest.TestCase):
             self.assertEqual(by_name["signed_area"]["file"], "nscad/src/geometry/Geometry.cpp")
             self.assertEqual(by_name["signed_area"]["line"], 276)
             self.assertEqual(by_name["signed_area"]["end_line"], 291)
+            self.assertEqual(by_name["signed_area"]["kind"], "CXXMethodDecl")
+            self.assertTrue(by_name["signed_area"]["is_static_method"])
+            self.assertEqual(by_name["signed_area"]["owner_type"], "nscad::kernel::Geometry")
             self.assertEqual(by_name["angle"]["file"], "nscad/src/geometry/Geometry.cpp")
             self.assertEqual(by_name["angle"]["line"], 293)
             self.assertEqual(by_name["angle"]["end_line"], 295)
+            self.assertEqual(by_name["angle"]["kind"], "CXXMethodDecl")
+            self.assertTrue(by_name["angle"]["is_static_method"])
+            self.assertEqual(by_name["angle"]["owner_type"], "nscad::kernel::Geometry")
             self.assertEqual(by_name["offset_polygon_variable"]["file"], "nscad/src/geometry/Geometry.cpp")
             self.assertEqual(by_name["offset_polygon_variable"]["line"], 434)
             self.assertEqual(by_name["offset_polygon_variable"]["end_line"], 458)
+            self.assertEqual(by_name["offset_polygon_variable"]["kind"], "CXXMethodDecl")
+            self.assertTrue(by_name["offset_polygon_variable"]["is_static_method"])
+            self.assertEqual(by_name["offset_polygon_variable"]["owner_type"], "nscad::kernel::Geometry")
 
             # New prep sets q1_requires_caller_functions and lists start-end + all 7 caller names
             self.assertTrue(prep.get("q1_requires_caller_functions"))
@@ -635,6 +647,21 @@ class PlanPrepTests(unittest.TestCase):
             # Verify exact call_site_lines per direct caller and resolved batch_items spans
             self.assertTrue(prep.get("q1_requires_caller_bullets"))
             self.assertTrue(prep.get("changed_functions_require_end_line"))
+            self.assertTrue(prep.get("review_requires_q5_probe"))
+            # Changed-function call sites must also appear in verdict_hits
+            vh_locs = {(h["file"], h["line"]) for h in prep["verdict_hits"]}
+            for expected_loc in (
+                ("nscad/src/boolean/PolygonBoolean.cpp", 1668),
+                ("nscad/src/boolean/PolygonBoolean.cpp", 1682),
+                ("nscad/src/boolean/PolygonBoolean.cpp", 1770),
+                ("nscad/src/boolean/PolygonBoolean.cpp", 1796),
+                ("nscad/src/internal/polygon_boolean_internal.hpp", 25),
+                ("nscad/src/internal/polygon_boolean_internal.hpp", 133),
+                ("nscad/src/internal/polygon_boolean_internal.hpp", 159),
+                ("nscad/src/internal/polygon_boolean_internal.hpp", 242),
+                ("nscad/src/geometry/Geometry.cpp", 583),
+            ):
+                self.assertIn(expected_loc, vh_locs, f"missing changed-function call site in verdict_hits: {expected_loc}")
             cs_by_short = {
                 c["qualified_name"].rsplit("::", 1)[-1]: c.get("call_site_lines", [])
                 for c in sa_callers
@@ -916,6 +943,222 @@ class PlanPrepTests(unittest.TestCase):
         self.assertEqual(plan_prep.open_acts_for_hit("nscad/src/edit/Grip.cpp", 155, [row], idx), [])
         # Line 40 is in the 1st overload (same mangled key)
         self.assertEqual(plan_prep.open_acts_for_hit("nscad/src/edit/Grip.cpp", 40, [row], idx), ["ACT-EDIT-001"])
+
+    def test_q5_scan_writes_sidecar_without_mutating_prep(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td) / "repo"
+            out = Path(td) / "out"
+            make_synthetic_repo(repo, "API_CONTRACT")
+            (repo / "nscad" / "src" / "other.cpp").write_text(
+                "// fresh_q5_guard comment ignored\n"
+                "bool ok = fresh_q5_guard(1.0);\n",
+                encoding="utf-8",
+            )
+            r1 = run_cli("--unit", "demo", "--batch", "1", "--root", str(repo), "--out-dir", str(out))
+            self.assertEqual(r1.returncode, 0, msg=r1.stderr)
+            prep_before = (out / "plan-prep.json").read_bytes()
+
+            plan_path = out / "plan-v1.md"
+            plan_path.write_text(
+                "\n".join([
+                    "# Plan v1",
+                    "",
+                    "- **Plan Format:** `plan-v2-schema`",
+                    "",
+                    "### Q5. Exact code change",
+                    "",
+                    "#### OP: REPLACE",
+                    "- **FILE:** `nscad/src/demo.cpp`",
+                    "- **LINES:** `1-1`",
+                    "- **REPLACEMENT:**",
+                    "```cpp",
+                    "bool fresh_q5_guard(double x) { return x == x; }",
+                    "int foo_bar(int x) { return fresh_q5_guard(x) ? x : 0; }",
+                    "```",
+                ]) + "\n",
+                encoding="utf-8",
+            )
+            rq = run_cli(
+                "--q5-scan",
+                "--plan", str(plan_path),
+                "--prep", str(out / "plan-prep.json"),
+                "--root", str(repo),
+                "--out-dir", str(out),
+            )
+            self.assertEqual(rq.returncode, 0, msg=rq.stderr)
+            # plan-prep.json must remain byte-identical
+            self.assertEqual((out / "plan-prep.json").read_bytes(), prep_before)
+            sj = (out / "plan-prep-q5-v1.json").read_bytes()
+            sm = (out / "plan-prep-q5-v1.md").read_bytes()
+            self.assertEqual(lib.ascii_problems(sj, "plan-prep-q5-v1.json"), [])
+            self.assertEqual(lib.ascii_problems(sm, "plan-prep-q5-v1.md"), [])
+            sidecar = json.loads(sj.decode("utf-8"))
+            self.assertEqual(sidecar["schema"], "plan-prep-q5-v1")
+            self.assertEqual(sidecar["plan_file"], "plan-v1.md")
+            self.assertIn("fresh_q5_guard", sidecar["new_helper_names"])
+            self.assertEqual(
+                [(h["file"], h["line"]) for h in sidecar["verdict_hits"]],
+                [("nscad/src/other.cpp", 2)],
+            )
+            self.assertIn("fresh_q5_guard", sm.decode("utf-8"))
+
+    def test_live_namespace_operator_scan_and_internal_linkage_bfs(self) -> None:
+        index_data = json.loads(
+            (ROOT / "wiki" / "_generated" / "codebase_index.json").read_text(encoding="utf-8")
+        )
+        kmap = {str(f["key"]): f for f in index_data.get("functions", []) if f.get("key")}
+        hdr_sets = plan_prep.header_symbol_sets(ROOT, index_data)
+
+        # 1) attribute_ops::explode_attributes_to_text found in BlockResolve.cpp:89 and tests
+        explode_fn = next(
+            f for f in index_data["functions"]
+            if f.get("name") == "explode_attributes_to_text" and f.get("is_definition")
+        )
+        src_hits = plan_prep.scan_call_sites(
+            ROOT, [explode_fn], ("nscad/src", "nscad/include"), exclude_defs=True, kmap=kmap
+        )
+        self.assertIn(("nscad/src/block/BlockResolve.cpp", 89), {(h["file"], h["line"]) for h in src_hits})
+        test_hits = plan_prep.scan_call_sites(
+            ROOT, [explode_fn], ("nscad/tests",), exclude_defs=False, kmap=kmap
+        )
+        self.assertTrue(
+            any("attribute_ops::explode_attributes_to_text" in h["snippet"] for h in test_hits),
+            test_hits,
+        )
+
+        # 2) Polygon2D::operator[] scanned across src/include/tests with Owner receiver typing
+        op_idx_fns = [
+            f for f in index_data["functions"]
+            if f.get("qualified_name") == "nscad::kernel::Polygon2D::operator[]" and f.get("is_definition")
+        ]
+        self.assertGreaterEqual(len(op_idx_fns), 2)
+        op_src_hits = plan_prep.scan_call_sites(
+            ROOT, op_idx_fns, ("nscad/src", "nscad/include"), exclude_defs=True, kmap=kmap
+        )
+        op_src_locs = {(h["file"], h["line"]) for h in op_src_hits}
+        # HatchLoops.cpp:54 has given[...], want[i] on Polygon2D; line 63 has want[j] on std::vector<T>
+        self.assertIn(("nscad/src/hatch/HatchLoops.cpp", 54), op_src_locs)
+        self.assertNotIn(("nscad/src/hatch/HatchLoops.cpp", 63), op_src_locs)
+        op_src_files = {h["file"] for h in op_src_hits}
+        self.assertIn("nscad/src/polygon/OffsetRings.cpp", op_src_files)
+        self.assertIn("nscad/src/polygon/PolygonOffset.cpp", op_src_files)
+        self.assertIn("nscad/src/polygon/Region.cpp", op_src_files)
+
+        op_test_hits = plan_prep.scan_call_sites(
+            ROOT, op_idx_fns, ("nscad/tests",), exclude_defs=False, kmap=kmap
+        )
+        self.assertFalse(
+            any(".vertices[" in h["snippet"] for h in op_test_hits),
+            [h for h in op_test_hits if ".vertices[" in h["snippet"]][:5],
+        )
+
+        # 3) Internal linkage BFS for (anon) AND headerless src/ detail::offset_lines
+        def find_def(qname: str, file_suffix: str = "") -> dict:
+            for f in index_data["functions"]:
+                if f.get("qualified_name") == qname and f.get("is_definition"):
+                    if not file_suffix or str(f.get("file", "")).endswith(file_suffix):
+                        return f
+            raise AssertionError(f"missing {qname}")
+
+        add_chunk = find_def("nscad::kernel::(anon)::add_chunk", "Geometry.cpp")
+        il_ac, ent_ac = plan_prep.resolve_probe_entry_functions(add_chunk, kmap, hdr_sets)
+        self.assertTrue(il_ac)
+        self.assertIn("nscad::kernel::normalize_angle", [e["qualified_name"] for e in ent_ac])
+
+        chord_frame = find_def("nscad::kernel::(anon)::chord_frame", "Geometry.cpp")
+        il_cf, ent_cf = plan_prep.resolve_probe_entry_functions(chord_frame, kmap, hdr_sets)
+        self.assertTrue(il_cf)
+        cf_names = {e["qualified_name"] for e in ent_cf}
+        self.assertIn("nscad::kernel::tessellate_bulge", cf_names)
+        self.assertIn("nscad::kernel::arc_segment_bounds", cf_names)
+
+        chord_at = find_def("nscad::kernel::(anon)::ChordFrame::at", "Geometry.cpp")
+        il_at, ent_at = plan_prep.resolve_probe_entry_functions(chord_at, kmap, hdr_sets)
+        self.assertTrue(il_at)
+        self.assertTrue({"nscad::kernel::tessellate_bulge", "nscad::kernel::arc_segment_bounds"} & {e["qualified_name"] for e in ent_at})
+
+        # Short (<3 char) member method ChordFrame::at finds Geometry.cpp:648 and :701 without std::vector::at noise
+        at_src_hits = plan_prep.scan_call_sites(
+            ROOT, [chord_at], ("nscad/src", "nscad/include"), exclude_defs=True, kmap=kmap
+        )
+        at_src_locs = {(h["file"], h["line"]) for h in at_src_hits}
+        self.assertEqual(
+            at_src_locs,
+            {("nscad/src/geometry/Geometry.cpp", 648), ("nscad/src/geometry/Geometry.cpp", 701)},
+        )
+        at_test_hits = plan_prep.scan_call_sites(
+            ROOT, [chord_at], ("nscad/tests",), exclude_defs=False, kmap=kmap
+        )
+        self.assertEqual(at_test_hits, [])
+
+        # Short (<3 char) member method Transform2D::tx is scanned on Transform2D receivers only
+        tx_fn = find_def("nscad::kernel::Transform2D::tx", "transform2d.hpp")
+        tx_test_hits = plan_prep.scan_call_sites(
+            ROOT, [tx_fn], ("nscad/tests",), exclude_defs=False, kmap=kmap
+        )
+        self.assertTrue(any(".tx()" in h["snippet"] for h in tx_test_hits), tx_test_hits)
+
+        offset_lines = find_def("nscad::kernel::detail::offset_lines", "OffsetRings.cpp")
+        il_ol, ent_ol = plan_prep.resolve_probe_entry_functions(offset_lines, kmap, hdr_sets)
+        self.assertTrue(il_ol)
+        ol_names = {e["qualified_name"] for e in ent_ol}
+        self.assertIn("nscad::kernel::detail::offset_rings_by_boolean", ol_names)
+        self.assertIn("nscad::kernel::offset_rings", ol_names)
+
+        # Public Geometry::signed_area is directly probe-callable
+        sa = find_def("nscad::kernel::signed_area", "Geometry.cpp")
+        il_sa, ent_sa = plan_prep.resolve_probe_entry_functions(sa, kmap, hdr_sets)
+        self.assertFalse(il_sa)
+        self.assertEqual(ent_sa, [])
+
+        # Fail-closed when an internal/headerless function has no reachable probe-callable entry
+        orphan_anon = {
+            "key": "orphan::anon::helper",
+            "qualified_name": "nscad::kernel::(anon)::dead_helper",
+            "name": "dead_helper",
+            "file": "src/geometry/Geometry.cpp",
+            "line": 1,
+            "kind": "FunctionDecl",
+            "callers": [],
+        }
+        with self.assertRaises(plan_prep.Refused):
+            plan_prep.resolve_probe_entry_functions(orphan_anon, kmap, hdr_sets)
+
+        # render_markdown includes probe entry list for internal_linkage symbols
+        md_preview = plan_prep.render_markdown({
+            "schema": "plan-prep-v1",
+            "unit": "demo",
+            "batch": 1,
+            "card": "wiki/sources/mod-geometry.md",
+            "base_commit": "be05970",
+            "batch_act_ids": [],
+            "remaining_approved": 0,
+            "next_proposed_act": "PROPOSED:ACT-GEOMETRY-999",
+            "batch_items": [],
+            "later_batches": [],
+            "open_unit_rows": [],
+            "changed_functions": [{
+                "qualified_name": "nscad::kernel::(anon)::add_chunk",
+                "name": "add_chunk",
+                "file": "nscad/src/geometry/Geometry.cpp",
+                "line": 25,
+                "end_line": 31,
+                "signature": "void (double, double &, double &) noexcept",
+                "internal_linkage": True,
+                "probe_entry_functions": ent_ac,
+            }],
+            "undocumented_contracts": {"batch_items": [], "related_correct_items": []},
+            "callers": {"functions": [], "src_call_sites": []},
+            "existing_tests": {"files": [], "call_sites": [], "per_function": []},
+            "policy_constants": [],
+            "helper_symbols": [],
+            "sweep_lessons": [],
+            "reference_lessons": [],
+            "verdict_hits": [],
+            "internal_helper_files": [],
+            "internal_helpers_count": 0,
+        })
+        self.assertIn("internal linkage; probe entry: `nscad::kernel::normalize_angle`", md_preview)
 
     def test_cli_validation(self) -> None:
         with tempfile.TemporaryDirectory() as td:

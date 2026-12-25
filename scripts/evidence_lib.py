@@ -174,6 +174,24 @@ def commit_dir(commit: str) -> Path:
     return CACHE_ROOT / commit
 
 
+def patched_commit_dir(commit: str, q5_sha: str) -> Path:
+    return CACHE_ROOT / f"{commit}-plan-{q5_sha[:12]}"
+
+
+def _extract_archive_to(root: Path, commit: str, dest: Path) -> None:
+    archive = subprocess.Popen(["git", "archive", commit, "nscad"], cwd=str(root), stdout=subprocess.PIPE,
+                               stderr=subprocess.PIPE)
+    untar = subprocess.Popen(["tar", "-x", "-f", "-", "-C", str(dest)], stdin=archive.stdout,
+                             stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    assert archive.stdout is not None
+    archive.stdout.close()
+    _, tar_err = untar.communicate()
+    _, git_err = archive.communicate()
+    if archive.returncode != 0 or untar.returncode != 0:
+        msg = (git_err + tar_err).decode("utf-8", errors="replace").strip()
+        raise EvidenceError(f"git archive {commit[:12]} nscad | tar -x failed: {msg}", EXIT_BUILD)
+
+
 def materialize(root: Path, commit: str) -> Path:
     """Extract nscad/ of commit into /tmp/nscad-evidence/<sha>/src once; returns the nscad dir."""
     base = commit_dir(commit)
@@ -188,25 +206,57 @@ def materialize(root: Path, commit: str) -> Path:
     if partial.exists():
         shutil.rmtree(partial)
     partial.mkdir(parents=True)
-    archive = subprocess.Popen(["git", "archive", commit, "nscad"], cwd=str(root), stdout=subprocess.PIPE,
-                               stderr=subprocess.PIPE)
-    untar = subprocess.Popen(["tar", "-x", "-f", "-", "-C", str(partial)], stdin=archive.stdout,
-                             stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-    assert archive.stdout is not None
-    archive.stdout.close()
-    _, tar_err = untar.communicate()
-    _, git_err = archive.communicate()
-    if archive.returncode != 0 or untar.returncode != 0:
+    try:
+        _extract_archive_to(root, commit, partial)
+    except EvidenceError:
         shutil.rmtree(partial, ignore_errors=True)
-        msg = (git_err + tar_err).decode("utf-8", errors="replace").strip()
-        raise EvidenceError(f"git archive {commit[:12]} nscad | tar -x failed: {msg}", EXIT_BUILD)
+        raise
     partial.rename(src)
     write_text(stamp, commit + "\n")
     return nscad
 
 
-def archive_command(commit: str) -> str:
-    return f"git archive {commit} nscad | tar -x -f - -C {commit_dir(commit) / 'src'}"
+def materialize_patched(root: Path, commit: str, plan_path: Path, q5_sha: str) -> Path:
+    """Extract commit into /tmp/nscad-evidence/<sha>-plan-<q5_sha12>/src and apply Q5 ops once."""
+    import run_plan_dryrun
+
+    base = patched_commit_dir(commit, q5_sha)
+    src = base / "src"
+    nscad = src / "nscad"
+    stamp = base / "src.complete"
+    want_stamp = f"{commit} {q5_sha}\n"
+    if (
+        stamp.is_file()
+        and (nscad / "CMakeLists.txt").is_file()
+        and stamp.read_text(encoding="utf-8", errors="replace") == want_stamp
+    ):
+        return nscad
+    if src.exists():
+        shutil.rmtree(src)
+    partial = base / "src.partial"
+    if partial.exists():
+        shutil.rmtree(partial)
+    partial.mkdir(parents=True)
+    try:
+        _extract_archive_to(root, commit, partial)
+        plan_text = plan_path.read_text(encoding="utf-8")
+        _, probs = run_plan_dryrun.apply_q5_ops(partial, plan_text, label=plan_path.name)
+        if probs:
+            raise EvidenceError(
+                f"failed to apply Q5 ops from {plan_path.name}:\n" + "\n".join(probs[:20]),
+                EXIT_BUILD,
+            )
+    except EvidenceError:
+        shutil.rmtree(partial, ignore_errors=True)
+        raise
+    partial.rename(src)
+    write_text(stamp, want_stamp)
+    return nscad
+
+
+def archive_command(commit: str, src_root: Path | None = None) -> str:
+    dest = src_root if src_root is not None else (commit_dir(commit) / "src")
+    return f"git archive {commit} nscad | tar -x -f - -C {dest}"
 
 
 # ---------------------------------------------------------------------------
@@ -260,16 +310,16 @@ def kernel_flags(build_dir: Path, nscad: Path) -> list[str]:
     raise EvidenceError(f"no kernel source under {src_prefix} in {db}", EXIT_BUILD)
 
 
-def build_kernel(root: Path, commit: str, level: str, log=print) -> Kernel:
-    """Materialize commit and build the kernel library at level; cached per (commit, level)."""
-    check_level(level)
-    nscad = materialize(root, commit)
-    build_dir = commit_dir(commit) / f"build-{level_tag(level)}"
+def _build_kernel_in(commit: str, nscad: Path, build_dir: Path, level: str, stamp_text: str, log=print) -> Kernel:
     stamp = build_dir / "kernel.complete"
     ninja = find_ninja()
     if ninja is None:
         raise EvidenceError("ninja not found (PATH or next to the running python3)", EXIT_BUILD)
-    if not stamp.is_file():
+    need_build = (
+        not stamp.is_file()
+        or stamp.read_text(encoding="utf-8", errors="replace") != stamp_text
+    )
+    if need_build:
         steps = (configure_command(nscad, build_dir, level, ninja), build_command(build_dir))
         build_log: list[str] = []
         for cmd in steps:
@@ -282,18 +332,47 @@ def build_kernel(root: Path, commit: str, level: str, log=print) -> Kernel:
     libs = sorted(build_dir.rglob(LIB_NAME))
     if len(libs) != 1:
         raise EvidenceError(f"expected one {LIB_NAME} under {build_dir}, found {len(libs)}", EXIT_BUILD)
-    if not stamp.is_file():
-        write_text(stamp, f"{commit} {level}\n")
+    if need_build:
+        write_text(stamp, stamp_text)
     cxx = cache_value(build_dir, "CMAKE_CXX_COMPILER") or "c++"
     rc, out, err, _ = run_cmd([cxx, "--version"])
     compiler = (out.splitlines() or ["unknown"])[0].strip() if rc == 0 else "unknown"
     return Kernel(commit, level, nscad, build_dir, libs[0], cxx, compiler, kernel_flags(build_dir, nscad))
 
 
+def build_kernel(root: Path, commit: str, level: str, log=print) -> Kernel:
+    """Materialize commit and build the kernel library at level; cached per (commit, level)."""
+    check_level(level)
+    nscad = materialize(root, commit)
+    build_dir = commit_dir(commit) / f"build-{level_tag(level)}"
+    return _build_kernel_in(commit, nscad, build_dir, level, f"{commit} {level}\n", log=log)
+
+
+def build_patched_kernel(root: Path, commit: str, plan_path: Path, level: str, log=print) -> tuple[Kernel, str]:
+    """Materialize commit, apply non-test Q5 ops from plan_path, and build kernel; cached per (commit, q5_sha, level)."""
+    import plan_schema
+
+    check_level(level)
+    if not plan_path.is_file():
+        raise EvidenceError(f"plan file {plan_path} not found", EXIT_USAGE)
+    check_utf8_text(plan_path)
+    plan_text = plan_path.read_text(encoding="utf-8")
+    q5_sha = plan_schema.q5_production_sha256(plan_text, plan_path.name)
+    if not q5_sha:
+        raise EvidenceError(
+            f"plan {plan_path.name} has no non-test Q5 ops (cannot build Q5-patched kernel)",
+            EXIT_USAGE,
+        )
+    nscad = materialize_patched(root, commit, plan_path, q5_sha)
+    build_dir = patched_commit_dir(commit, q5_sha) / f"build-{level_tag(level)}"
+    kernel = _build_kernel_in(commit, nscad, build_dir, level, f"{commit} {q5_sha} {level}\n", log=log)
+    return kernel, q5_sha
+
+
 def kernel_commands(kernel: Kernel) -> list[str]:
     """The commands that produce kernel.lib, for the .commands.txt evidence file."""
     ninja = find_ninja() or "ninja"
-    return [archive_command(kernel.commit),
+    return [archive_command(kernel.commit, kernel.src_dir.parent),
             shlex.join(configure_command(kernel.src_dir, kernel.build_dir, kernel.level, ninja)),
             shlex.join(build_command(kernel.build_dir))]
 
@@ -302,12 +381,22 @@ def kernel_commands(kernel: Kernel) -> list[str]:
 # Evidence text
 # ---------------------------------------------------------------------------
 
-def header(tool: str, kernel: Kernel, inputs: list[tuple[str, Path]]) -> str:
+def header(
+    tool: str,
+    kernel: Kernel,
+    inputs: list[tuple[str, Path]],
+    extra_headers: list[tuple[str, str]] | None = None,
+) -> str:
     """Deterministic header: commit, compiler, flags, input sha256; no wall-clock time."""
     lines = [
         "# NSCAD evidence (AGENTS.md Section 9)",
         f"tool: scripts/{tool}",
         f"commit: {kernel.commit}",
+    ]
+    if extra_headers:
+        for k, v in extra_headers:
+            lines.append(f"{k}: {v}")
+    lines += [
         f"compiler: {kernel.compiler}",
         f"opt_level: {kernel.level}",
         f"ndebug: {kernel.ndebug}",

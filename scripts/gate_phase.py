@@ -43,6 +43,7 @@ import os
 import re
 import shutil
 import subprocess
+import tempfile
 import sys
 from pathlib import Path
 from typing import Any
@@ -653,6 +654,54 @@ def parse_kernel_tests_summary(text: str) -> tuple[int, int, int] | None:
     return int(m.group(1)), int(m.group(2)), int(m.group(3))
 
 
+def verify_nscad_matches_approved_plan(
+    root: Path,
+    plan_path: Path,
+    changed_files: list[str],
+    base_commit: str | None = None,
+) -> tuple[bool, str]:
+    """On plan-v2-schema plans, verify working nscad/ equals apply_q5_ops() on the base commit."""
+    import plan_schema
+    import run_plan_dryrun
+
+    plan_text = read_text(plan_path)
+    if not plan_schema.is_plan_v2_schema(plan_text):
+        return True, "pre-v2 plan (skipped)"
+    commit = base_commit or head_nscad_commit()
+    if not commit:
+        return False, "cannot determine nscad base commit"
+    tmp = Path(tempfile.mkdtemp(prefix="nscad-gate-p4-eq-", dir="/tmp"))
+    try:
+        run_plan_dryrun.extract_nscad(root, commit, tmp)
+        touched, probs = run_plan_dryrun.apply_q5_ops(tmp, plan_text, label=plan_path.name)
+        if probs:
+            return False, "failed to apply approved plan to base commit: " + summarize(probs, 5)
+        want_set = set(touched)
+        got_set = set(changed_files)
+        if want_set != got_set:
+            extra = sorted(got_set - want_set)
+            missing = sorted(want_set - got_set)
+            parts = []
+            if extra:
+                parts.append("extra=" + ",".join(extra))
+            if missing:
+                parts.append("missing=" + ",".join(missing))
+            return False, "changed nscad/ file set differs from approved plan (" + "; ".join(parts) + ")"
+        diffs: list[str] = []
+        for rel_p in sorted(want_set):
+            real_f = root / rel_p
+            exp_f = tmp / rel_p
+            if not real_f.is_file() or real_f.read_bytes() != exp_f.read_bytes():
+                diffs.append(rel_p)
+        if diffs:
+            return False, "nscad/ content differs from approved plan Q5 apply: " + ", ".join(diffs)
+        return True, f"{len(touched)} file(s) match approved plan byte-for-byte"
+    except Exception as exc:
+        return False, f"plan equality check failed: {exc}"
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 def gate_post_p4(rep: Report, a: argparse.Namespace) -> None:
     plan = resolve_plan_file(a)
     permitted: list[str] = []
@@ -670,6 +719,9 @@ def gate_post_p4(rep: Report, a: argparse.Namespace) -> None:
             summarize(outside) if outside else f"{len(changed)} changed file(s)")
     rep.add("at least one nscad/ file changed (or empty plan)", bool(changed) or not permitted,
             f"{len(changed)} changed" if changed else "no changed nscad/ file but plan permits edits")
+    if plan.is_file():
+        eq_ok, eq_detail = verify_nscad_matches_approved_plan(ROOT_DIR, plan, changed)
+        rep.add("nscad/ equals approved plan Q5 apply on base tree", eq_ok, eq_detail)
     check_ascii_files(rep, "changed nscad/ files are pure ASCII", [ROOT_DIR / p for p in existing])
 
     rc, out = git("diff", "--check")

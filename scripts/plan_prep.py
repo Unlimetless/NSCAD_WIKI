@@ -50,6 +50,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import audit_stage  # noqa: E402
 import build_index  # noqa: E402
+import evidence_check as evc  # noqa: E402
 import nscad_wiki_lib as lib  # noqa: E402
 import plan_batches  # noqa: E402
 
@@ -397,11 +398,180 @@ def function_call_pattern(fn: dict[str, Any]) -> re.Pattern[str] | None:
     elif kind == "CXXMethodDecl" and is_static is False and owner_short:
         pat = rf"(?:(?:\.|->)\s*|{re.escape(owner_short)}\s*::\s*){esc}\s*\("
     else:
-        pat = (
-            rf"(?:(?<![A-Za-z0-9_.>:])|"
-            rf"(?<![A-Za-z0-9_])(?:nscad|kernel|detail|internal|policy|math)\s*::\s*){esc}\s*\("
-        )
+        qn = str(fn.get("qualified_name", "") or "")
+        ns_parts = [p for p in qn.split("::")[:-1] if p and p != "(anon)"]
+        if ns_parts:
+            suffixes = [r"\s*::\s*".join(re.escape(p) for p in ns_parts[i:]) for i in range(len(ns_parts))]
+            pat = (
+                rf"(?:(?<![A-Za-z0-9_.>:])|"
+                rf"(?<![A-Za-z0-9_])(?:{'|'.join(suffixes)})\s*::\s*){esc}\s*\("
+            )
+        else:
+            pat = rf"(?<![A-Za-z0-9_.>:]){esc}\s*\("
     return re.compile(pat)
+
+
+_HEADER_DECLS_CACHE: dict[str, tuple[set[tuple[str, str]], set[tuple[str, str]], set[str], set[str]]] = {}
+
+
+def header_symbol_sets(
+    root: Path,
+    index_data: dict[str, Any],
+) -> tuple[set[tuple[str, str]], set[tuple[str, str]], set[str], set[str]]:
+    """Return (all_hdr_methods, pub_inc_methods, all_hdr_qnames, pub_inc_qnames) declared in .hpp/.h headers."""
+    cache_key = str(root.resolve())
+    if cache_key in _HEADER_DECLS_CACHE:
+        return _HEADER_DECLS_CACHE[cache_key]
+
+    all_methods: set[tuple[str, str]] = set()
+    pub_methods: set[tuple[str, str]] = set()
+    all_qnames: set[str] = set()
+    pub_qnames: set[str] = set()
+
+    for tree, is_pub in (("nscad/include", True), ("nscad/src", False)):
+        base = root / tree
+        if not base.is_dir():
+            continue
+        for p in sorted(base.rglob("*")):
+            if not p.is_file() or p.suffix not in (".hpp", ".h"):
+                continue
+            try:
+                src = p.read_text(encoding="utf-8", errors="replace")
+            except OSError:
+                continue
+            for pf in lib.parse_cpp_functions(src, include_decls=True):
+                short = str(pf.get("short_name", "") or "")
+                if not short:
+                    continue
+                cls_parts = list(pf.get("class_parts", []))
+                owner_qual = str(pf.get("owner_qual", "") or "")
+                owner_short = (
+                    cls_parts[-1]
+                    if cls_parts
+                    else (owner_qual.rsplit("::", 1)[-1] if owner_qual else "")
+                )
+                if owner_short:
+                    all_methods.add((owner_short, short))
+                    if is_pub:
+                        pub_methods.add((owner_short, short))
+                for qcand in lib._candidate_qualified_names(pf):
+                    all_qnames.add(qcand)
+                    if is_pub:
+                        pub_qnames.add(qcand)
+
+    # Also include any header-defined symbol directly from codebase_index.json
+    for f in index_data.get("functions", []):
+        rel = str(f.get("file", ""))
+        if not rel.endswith((".hpp", ".h")):
+            continue
+        is_pub = rel.startswith("include/")
+        qn = str(f.get("qualified_name", "") or "")
+        if qn and "(anon)" not in qn:
+            all_qnames.add(qn)
+            if is_pub:
+                pub_qnames.add(qn)
+        ow = evc._resolve_fn_owner_short(f)
+        nm = str(f.get("name", "") or "")
+        if ow and nm:
+            all_methods.add((ow, nm))
+            if is_pub:
+                pub_methods.add((ow, nm))
+
+    res = (all_methods, pub_methods, all_qnames, pub_qnames)
+    _HEADER_DECLS_CACHE[cache_key] = res
+    return res
+
+
+def _fn_in_header_set(
+    fn: dict[str, Any],
+    methods: set[tuple[str, str]],
+    qnames: set[str],
+) -> bool:
+    qn = str(fn.get("qualified_name", "") or "")
+    if qn in qnames:
+        return True
+    ow = evc._resolve_fn_owner_short(fn)
+    nm = str(fn.get("name", "") or "")
+    if ow and nm and (ow, nm) in methods:
+        return True
+    return False
+
+
+def is_probe_callable_fn(
+    fn: dict[str, Any],
+    hdr_sets: tuple[set[tuple[str, str]], set[tuple[str, str]], set[str], set[str]],
+) -> bool:
+    """True when a probe driver can directly declare/call `fn` without internal-linkage hacks."""
+    qn = str(fn.get("qualified_name", "") or "")
+    owner = str(fn.get("owner_type", "") or "")
+    if "(anon)" in qn or "(anon)" in owner:
+        return False
+    rel = str(fn.get("file", ""))
+    if rel.endswith((".hpp", ".h")):
+        return True
+    all_methods, _, all_qnames, _ = hdr_sets
+    if not all_methods and not all_qnames:
+        # Minimal synthetic test repo with zero header declarations
+        return True
+    return _fn_in_header_set(fn, all_methods, all_qnames)
+
+
+def _compact_entry_fn(fn: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "qualified_name": str(fn.get("qualified_name", "")),
+        "name": str(fn.get("name", "")),
+        "file": "nscad/" + str(fn.get("file", "")),
+        "line": int(fn.get("line", 0)),
+        "signature": str(fn.get("signature", "")),
+        "kind": str(fn.get("kind", "") or ""),
+        "is_static_method": bool(fn.get("is_static_method", False)),
+        "owner_type": str(fn.get("owner_type", "") or ""),
+    }
+
+
+def resolve_probe_entry_functions(
+    fn: dict[str, Any],
+    kmap: dict[str, dict[str, Any]],
+    hdr_sets: tuple[set[tuple[str, str]], set[tuple[str, str]], set[str], set[str]],
+) -> tuple[bool, list[dict[str, Any]]]:
+    """Return (internal_linkage, probe_entry_functions) via upward AST caller BFS; fail-closed if empty."""
+    if is_probe_callable_fn(fn, hdr_sets):
+        return False, []
+    _, pub_methods, _, pub_qnames = hdr_sets
+    visited: set[str] = {str(fn.get("key", ""))}
+    queue: list[str] = [str(ck) for ck in fn.get("callers", [])]
+    entries_by_key: dict[str, dict[str, Any]] = {}
+    while queue:
+        ck = queue.pop(0)
+        if not ck or ck in visited:
+            continue
+        visited.add(ck)
+        cf = kmap.get(ck)
+        if cf is None:
+            continue
+        if is_probe_callable_fn(cf, hdr_sets):
+            ent = _compact_entry_fn(cf)
+            if evc._changed_fn_call_metadata_problem(ent) is None:
+                entries_by_key[ck] = ent
+            rel = str(cf.get("file", ""))
+            is_public_inc = rel.startswith("include/") or _fn_in_header_set(cf, pub_methods, pub_qnames)
+            if is_public_inc:
+                continue
+        for up in cf.get("callers", []):
+            ups = str(up)
+            if ups and ups not in visited:
+                queue.append(ups)
+    entries = sorted(
+        entries_by_key.values(),
+        key=lambda e: (e["file"], int(e["line"]), e["qualified_name"]),
+    )
+    if not entries:
+        raise Refused(
+            f"internal/headerless changed function {fn.get('qualified_name')!r} at "
+            f"nscad/{fn.get('file')}:{fn.get('line')} has no reachable probe-callable entry "
+            "function in AST callers"
+        )
+    return True, entries
 
 
 def enclosing_function_at(
@@ -545,45 +715,182 @@ def next_proposed_for_prefix(items: list[lib.Item], prefix: str) -> str:
 # Scanning helpers
 # ---------------------------------------------------------------------------
 
+def _top_level_code_blocks(clean: str) -> list[tuple[int, int, str]]:
+    """Split a comment/string-stripped C++ file into (start_line, end_line, block_text) spans
+    for functions and TEST_CASE(...) blocks, preserving header/signature lines before '{'."""
+    lines = clean.splitlines()
+    n = len(lines)
+    blocks: list[tuple[int, int, str]] = []
+    depth = 0
+    block_start = 1
+    in_block = False
+    for idx, ln in enumerate(lines, start=1):
+        # Ignore namespace opening braces at depth 0 (so inner functions are still top-level blocks)
+        if depth == 0 and re.match(r"^\s*namespace\b", ln) and "{" in ln and "}" not in ln:
+            block_start = idx + 1
+            continue
+        for ch in ln:
+            if ch == "{":
+                if depth == 0:
+                    in_block = True
+                depth += 1
+            elif ch == "}":
+                if depth > 0:
+                    depth -= 1
+                    if depth == 0 and in_block:
+                        blocks.append((block_start, idx, "\n".join(lines[block_start - 1:idx])))
+                        in_block = False
+                        block_start = idx + 1
+        if depth == 0 and ";" in ln and not in_block:
+            block_start = idx + 1
+    if not blocks and n > 0:
+        blocks.append((1, n, clean))
+    return blocks
+
+
+def _scan_owner_typed_call_sites(
+    root: Path,
+    typed_fns: list[dict[str, Any]],
+    trees: tuple[str, ...],
+    def_locs: set[tuple[str, int]],
+    exclude_defs: bool,
+    kmap: dict[str, dict[str, Any]] | None = None,
+) -> list[dict[str, Any]]:
+    """Scan src/include/tests for member operators and short-named (<3 char) member methods
+    using AST callers + per-block Owner-typed receivers (avoids std::vector::at / [] noise)."""
+    entries: list[tuple[dict[str, Any], str, str, set[str] | None]] = []
+    for fn in typed_fns:
+        fname = str(fn.get("name", ""))
+        owner_short = evc._resolve_fn_owner_short(fn)
+        if not owner_short or not fname:
+            continue
+        caller_files: set[str] | None = None
+        if kmap is not None and fn.get("callers"):
+            caller_files = {
+                "nscad/" + str(kmap[str(ck)].get("file", ""))
+                for ck in fn.get("callers", [])
+                if str(ck) in kmap and kmap[str(ck)].get("file")
+            }
+        entries.append((fn, owner_short, fname, caller_files))
+    if not entries:
+        return []
+
+    sites: list[dict[str, Any]] = []
+    for rel, path in iter_tree_files(root, trees):
+        is_test = rel.startswith("nscad/tests/")
+        active = [
+            (fn, owner_short, fname)
+            for fn, owner_short, fname, cfiles in entries
+            if is_test or cfiles is None or rel in cfiles
+        ]
+        if not active:
+            continue
+        raw = path.read_text(encoding="utf-8", errors="replace")
+        # Quick pre-filter: file must mention owner_short (or explicit operator token)
+        active = [
+            (fn, owner_short, fname)
+            for fn, owner_short, fname in active
+            if owner_short in raw
+            or (
+                fname.startswith("operator")
+                and (
+                    f"operator{fname[len('operator'):].strip()}" in raw
+                    or f"operator {fname[len('operator'):].strip()}" in raw
+                )
+            )
+        ]
+        if not active:
+            continue
+        raw_lines = raw.splitlines()
+        clean = build_index.strip_cpp_comments_and_strings(raw)
+        clean_lines = clean.splitlines()
+        blocks = _top_level_code_blocks(clean)
+        line_matches: dict[int, set[str]] = {}
+        for fn, owner_short, fname in active:
+            qn = str(fn.get("qualified_name", ""))
+            is_op = fname.startswith("operator")
+            op_sym = fname[len("operator"):].strip() if is_op else ""
+            for s_ln, e_ln, btxt in blocks:
+                if owner_short not in btxt and not (
+                    is_op and (f"operator{op_sym}" in btxt or f"operator {op_sym}" in btxt)
+                ):
+                    continue
+                direct, smart, seq = evc._collect_owner_typed_vars(btxt, owner_short)
+                for lno in range(s_ln, min(e_ln, len(clean_lines)) + 1):
+                    if exclude_defs and (rel, lno) in def_locs:
+                        continue
+                    cln = clean_lines[lno - 1]
+                    if evc._line_invokes_member_fn(cln, owner_short, fname, direct, smart, seq):
+                        line_matches.setdefault(lno, set()).add(qn)
+        for lno in sorted(line_matches):
+            snippet = raw_lines[lno - 1].strip() if lno - 1 < len(raw_lines) else clean_lines[lno - 1].strip()
+            sites.append({
+                "file": rel,
+                "line": lno,
+                "functions": sorted(line_matches[lno]),
+                "snippet": snippet,
+            })
+    return sites
+
+
 def scan_call_sites(
     root: Path,
     changed_fns: list[dict[str, Any]],
     trees: tuple[str, ...],
     exclude_defs: bool = True,
+    kmap: dict[str, dict[str, Any]] | None = None,
 ) -> list[dict[str, Any]]:
     compiled: list[tuple[dict[str, Any], re.Pattern[str]]] = []
+    owner_typed_fns: list[dict[str, Any]] = []
     for fn in changed_fns:
+        fname = str(fn.get("name", ""))
+        if fname.startswith("operator") or (
+            len(fname) < 3
+            and fn.get("kind") == "CXXMethodDecl"
+            and fn.get("is_static_method") is False
+            and evc._resolve_fn_owner_short(fn)
+        ):
+            owner_typed_fns.append(fn)
+            continue
         pat = function_call_pattern(fn)
         if pat is not None:
             compiled.append((fn, pat))
-    if not compiled:
+    if not compiled and not owner_typed_fns:
         return []
     def_locs = {
         ("nscad/" + str(fn.get("file", "")), int(fn.get("line", 0)))
         for fn in changed_fns
     }
-    sites: list[dict[str, Any]] = []
-    for rel, path in iter_tree_files(root, trees):
-        raw = path.read_text(encoding="utf-8", errors="replace")
-        raw_lines = raw.splitlines()
-        clean_lines = build_index.strip_cpp_comments_and_strings(raw).splitlines()
-        for lno, cln in enumerate(clean_lines, start=1):
-            if exclude_defs and (rel, lno) in def_locs:
-                continue
-            matched_names = sorted({
-                str(fn.get("qualified_name", ""))
-                for fn, pat in compiled
-                if pat.search(cln)
-            })
-            if matched_names:
-                snippet = raw_lines[lno - 1].strip() if lno - 1 < len(raw_lines) else cln.strip()
-                sites.append({
-                    "file": rel,
-                    "line": lno,
-                    "functions": matched_names,
-                    "snippet": snippet,
+    by_loc: dict[tuple[str, int], dict[str, Any]] = {}
+    if compiled:
+        for rel, path in iter_tree_files(root, trees):
+            raw = path.read_text(encoding="utf-8", errors="replace")
+            raw_lines = raw.splitlines()
+            clean_lines = build_index.strip_cpp_comments_and_strings(raw).splitlines()
+            for lno, cln in enumerate(clean_lines, start=1):
+                if exclude_defs and (rel, lno) in def_locs:
+                    continue
+                matched_names = sorted({
+                    str(fn.get("qualified_name", ""))
+                    for fn, pat in compiled
+                    if pat.search(cln)
                 })
-    return sites
+                if matched_names:
+                    snippet = raw_lines[lno - 1].strip() if lno - 1 < len(raw_lines) else cln.strip()
+                    by_loc[(rel, lno)] = {
+                        "file": rel,
+                        "line": lno,
+                        "functions": matched_names,
+                        "snippet": snippet,
+                    }
+    if owner_typed_fns:
+        for s in _scan_owner_typed_call_sites(root, owner_typed_fns, trees, def_locs, exclude_defs, kmap=kmap):
+            loc = (s["file"], int(s["line"]))
+            if loc in by_loc:
+                by_loc[loc]["functions"] = sorted(set(by_loc[loc]["functions"]) | set(s["functions"]))
+            else:
+                by_loc[loc] = s
+    return [by_loc[k] for k in sorted(by_loc)]
 
 
 def scan_constant_in_tests(root: Path, const_name: str) -> list[dict[str, Any]]:
@@ -906,6 +1213,24 @@ def build_prep(
         if fn is not None:
             changed_fns.append(fn)
     changed_fns.sort(key=lambda f: ("nscad/" + str(f.get("file", "")), int(f.get("line", 0)), str(f.get("qualified_name", ""))))
+    for fn in changed_fns:
+        fkind = str(fn.get("kind", "") or "")
+        if not fkind:
+            raise Refused(
+                f"changed function {fn.get('qualified_name')!r} at nscad/{fn.get('file')}:{fn.get('line')} "
+                "is missing AST 'kind' in codebase_index.json"
+            )
+        if fkind == "CXXMethodDecl":
+            if not str(fn.get("owner_type", "") or "").strip():
+                raise Refused(
+                    f"changed method {fn.get('qualified_name')!r} at nscad/{fn.get('file')}:{fn.get('line')} "
+                    "is missing AST 'owner_type' in codebase_index.json"
+                )
+            if not isinstance(fn.get("is_static_method"), bool):
+                raise Refused(
+                    f"changed method {fn.get('qualified_name')!r} at nscad/{fn.get('file')}:{fn.get('line')} "
+                    "is missing boolean AST 'is_static_method' in codebase_index.json"
+                )
     changed_short_names = sorted({str(f.get("name", "")) for f in changed_fns if f.get("name")})
 
     # Undocumented contract items
@@ -951,13 +1276,20 @@ def build_prep(
             })
 
     # List 1: Callers (Q1 required list)
+    hdr_sets = header_symbol_sets(root, index_data)
+    fn_probe_entries: dict[int, tuple[bool, list[dict[str, Any]]]] = {
+        id(fn): resolve_probe_entry_functions(fn, kmap, hdr_sets)
+        for fn in changed_fns
+    }
     parsed_fn_cache: dict[str, list[dict[str, Any]]] = {}
     fn_end_lines: dict[int, int] = {
         id(fn): _resolve_function_end_line(root, fn, parsed_fn_cache)
         for fn in changed_fns
     }
     callers_by_fn: list[dict[str, Any]] = []
-    src_call_sites = scan_call_sites(root, changed_fns, ("nscad/src", "nscad/include"), exclude_defs=True)
+    src_call_sites = scan_call_sites(
+        root, changed_fns, ("nscad/src", "nscad/include"), exclude_defs=True, kmap=kmap
+    )
     for fn in changed_fns:
         fn_qn = str(fn.get("qualified_name", ""))
         fn_sites_by_file: dict[str, list[int]] = {}
@@ -1005,7 +1337,7 @@ def build_prep(
     test_file_pairs.extend(
         scan_transitive_frozen_bits_tests(root, changed_fns, already_test_files)
     )
-    test_call_sites = scan_call_sites(root, changed_fns, ("nscad/tests",), exclude_defs=False)
+    test_call_sites = scan_call_sites(root, changed_fns, ("nscad/tests",), exclude_defs=False, kmap=kmap)
     existing_tests = {
         "files": [{"file": f, "origin": orig} for f, orig in test_file_pairs],
         "call_sites": test_call_sites,
@@ -1123,6 +1455,13 @@ def build_prep(
         for h in scan_helper_symbol(root, sym):
             add_verdict_hit(f"helper:{qual}", cmd, h["file"], h["line"], h["snippet"])
 
+    for cs in src_call_sites:
+        cs_fns = sorted(str(f) for f in cs.get("functions", []) if f)
+        for qn in cs_fns:
+            short = qn.rsplit("::", 1)[-1]
+            cmd = f"grep -En '(?<![A-Za-z0-9_]){short}\\s*\\(' nscad/src nscad/include"
+            add_verdict_hit(f"changed-fn:{qn}", cmd, cs["file"], int(cs["line"]), cs["snippet"])
+
     for entry in sweep_lessons:
         lid = entry["id"]
         for sp in entry.pop("_specs"):
@@ -1198,6 +1537,11 @@ def build_prep(
                 "line": int(fn.get("line", 0)),
                 "end_line": fn_end_lines[id(fn)],
                 "signature": str(fn.get("signature", "")),
+                "kind": str(fn.get("kind", "") or ""),
+                "is_static_method": bool(fn.get("is_static_method", False)),
+                "owner_type": str(fn.get("owner_type", "") or ""),
+                "internal_linkage": fn_probe_entries[id(fn)][0],
+                "probe_entry_functions": fn_probe_entries[id(fn)][1],
             }
             for fn in changed_fns
         ],
@@ -1208,6 +1552,7 @@ def build_prep(
         "q1_requires_caller_functions": True,
         "q1_requires_caller_bullets": True,
         "changed_functions_require_end_line": True,
+        "review_requires_q5_probe": True,
         "callers": {
             "functions": callers_by_fn,
             "src_call_sites": src_call_sites,
@@ -1294,7 +1639,13 @@ def render_markdown(data: dict[str, Any]) -> str:
 
     lines.extend(["", "## Changed Functions (this batch only)", ""])
     for fn in data["changed_functions"]:
-        lines.append(f"- `{fn['qualified_name']}` @ `{_format_fn_loc(fn)}` `{fn['signature']}`")
+        extra = ""
+        if fn.get("internal_linkage"):
+            entries = ", ".join(
+                f"`{e['qualified_name']}`" for e in fn.get("probe_entry_functions", [])
+            ) or "(none)"
+            extra = f" (internal linkage; probe entry: {entries})"
+        lines.append(f"- `{fn['qualified_name']}` @ `{_format_fn_loc(fn)}` `{fn['signature']}`{extra}")
 
     lines.extend(["", "## Undocumented Contracts", ""])
     lines.append("### Required (batch items - Q2 must carry DOCUMENT or CHANGE)")
@@ -1864,6 +2215,7 @@ def freeze_prep(
     frozen["q1_requires_caller_functions"] = True
     frozen["q1_requires_caller_bullets"] = True
     frozen["changed_functions_require_end_line"] = True
+    frozen["review_requires_q5_probe"] = True
     frozen["frozen_from_review"] = review_path.name
     frozen["round1_extra_commands"] = extra_cmds
     frozen["round1_extra_hits_count"] = added_count
@@ -1898,14 +2250,169 @@ def freeze_prep(
     return frozen
 
 
+# ---------------------------------------------------------------------------
+# Pre-review Q5 newly introduced helper scan (--q5-scan)
+# ---------------------------------------------------------------------------
+
+def q5_helper_scan(
+    root: Path,
+    plan_path: Path,
+    prep_path: Path,
+    out_dir: Path,
+) -> dict[str, Any]:
+    """Scan Q5 non-test ops for newly introduced helper names and write plan-prep-q5-vN.{json,md}.
+
+    Leaves plan-prep.json and plan-prep.md untouched.
+    """
+    import plan_schema
+
+    if not plan_path.is_file():
+        raise Refused(f"plan file {plan_path} not found")
+    if not prep_path.is_file():
+        raise Refused(f"prep file {prep_path} not found")
+    prep = json.loads(lib.read_text(prep_path))
+    if not isinstance(prep, dict):
+        raise Refused(f"{prep_path} must be a JSON object")
+
+    plan_text = lib.read_text(plan_path)
+    ver = plan_schema.plan_version_number(plan_path.name)
+    changed_names = {
+        str(fn.get("name", ""))
+        for fn in prep.get("changed_functions", [])
+        if isinstance(fn, dict) and fn.get("name")
+    }
+    prod_ops = plan_schema.q5_non_test_ops(plan_text, plan_path.name)
+
+    new_helpers: set[str] = set()
+    for op in prod_ops:
+        code = op.replacement if op.kind == "REPLACE" else op.content
+        if not code:
+            continue
+        post_defs = {
+            str(f.get("short_name", ""))
+            for f in lib.parse_cpp_functions(code)
+            if f.get("is_definition") and f.get("short_name")
+        }
+        base_defs: set[str] = set()
+        if op.kind == "REPLACE" and op.lines is not None:
+            bpath = root / op.file
+            if bpath.is_file():
+                blines = lib.read_text(bpath).splitlines()
+                s0 = max(0, op.lines[0] - 1)
+                e0 = min(len(blines), op.lines[1])
+                base_slice = "\n".join(blines[s0:e0])
+                base_defs = {
+                    str(f.get("short_name", ""))
+                    for f in lib.parse_cpp_functions(base_slice)
+                    if f.get("is_definition") and f.get("short_name")
+                }
+        for name in post_defs - base_defs - changed_names:
+            if name and not name.startswith("~") and not name.startswith("operator"):
+                new_helpers.add(name)
+
+    units_path = root / "audits" / "units.json"
+    index_path = root / "wiki" / "_generated" / "codebase_index.json"
+    backlog_path = root / "actions" / "backlog.md"
+    units = lib.load_units(root) if units_path.is_file() else None
+    index_data = json.loads(lib.read_text(index_path)) if index_path.is_file() else None
+    open_all_rows = (
+        [it for it in lib.Backlog(lib.read_text(backlog_path)).items() if it.status == "OPEN"]
+        if backlog_path.is_file()
+        else []
+    )
+
+    existing_locs = {
+        (str(h.get("file", "")), int(h.get("line", 0)))
+        for h in prep.get("verdict_hits", [])
+        if h.get("file") and int(h.get("line", 0)) > 0
+    }
+    raw_hits: list[dict[str, Any]] = []
+    for hname in sorted(new_helpers):
+        cmd = f"grep -En '(?<![A-Za-z0-9_]){hname}\\s*\\(' nscad/src nscad/include nscad/tests"
+        for h in scan_helper_symbol(root, hname):
+            loc = (h["file"], int(h["line"]))
+            if loc in existing_locs:
+                continue
+            if units is not None and index_data is not None:
+                owner = owning_unit_for(h["file"], h["line"], units, index_data)
+                open_acts = open_acts_for_hit(h["file"], h["line"], open_all_rows, index_data)
+            else:
+                owner = {"unit": "unknown", "status": "UNKNOWN"}
+                open_acts = []
+            raw_hits.append({
+                "source": f"q5-helper:{hname}",
+                "command": cmd,
+                "file": h["file"],
+                "line": h["line"],
+                "owning_unit": owner,
+                "existing_open_acts": open_acts,
+                "snippet": h["snippet"],
+            })
+    verdict_hits = deduplicate_verdict_hits(raw_hits)
+
+    out_data: dict[str, Any] = {
+        "schema": "plan-prep-q5-v1",
+        "unit": str(prep.get("unit", "")),
+        "batch": int(prep.get("batch", 0)),
+        "plan_file": plan_path.name,
+        "prep_file": prep_path.name,
+        "new_helper_names": sorted(new_helpers),
+        "verdict_hits": verdict_hits,
+    }
+    jname = f"plan-prep-q5-v{ver}.json"
+    mname = f"plan-prep-q5-v{ver}.md"
+    json_text = json.dumps(out_data, indent=2, sort_keys=False, ensure_ascii=True) + "\n"
+
+    md_lines = [
+        f"# Plan Prep Q5 Helper Scan: {out_data['unit']} batch {out_data['batch']} ({plan_path.name})",
+        "",
+        f"- **Schema:** `plan-prep-q5-v1`",
+        f"- **Plan:** `{plan_path.name}`",
+        f"- **Base Prep:** `{prep_path.name}`",
+        f"- **Newly introduced Q5 helpers:** "
+        + (", ".join(f"`{n}`" for n in out_data["new_helper_names"]) or "(none)"),
+        f"- **New unique verdict hits:** {len(verdict_hits)}",
+        "",
+    ]
+    if verdict_hits:
+        md_lines.append("| File:Line | Owner | Open ACTs | Sources | Snippet |")
+        md_lines.append("|---|---|---|---|---|")
+        for h in verdict_hits:
+            ow = h["owning_unit"]
+            ow_s = f"{ow['unit']} ({ow['status']})"
+            acts_s = ", ".join(h["existing_open_acts"]) or "-"
+            srcs_s = ", ".join(h["sources"])
+            snip = lib.escape_pipes(str(h["snippet"]))[:120]
+            md_lines.append(
+                f"| `{h['file']}:{h['line']}` | {lib.escape_pipes(ow_s)} | "
+                f"{lib.escape_pipes(acts_s)} | {lib.escape_pipes(srcs_s)} | `{snip}` |"
+            )
+    else:
+        md_lines.append("- No additional verdict hits outside the base prep.")
+    md_text = "\n".join(md_lines) + "\n"
+
+    for label, text in ((jname, json_text), (mname, md_text)):
+        probs = lib.ascii_problems(text.encode("utf-8"), label)
+        if probs:
+            raise Refused(f"non-ASCII output in {label}: " + lib.summarize(probs))
+
+    out_dir.mkdir(parents=True, exist_ok=True)
+    lib.write_text(out_dir / jname, json_text)
+    lib.write_text(out_dir / mname, md_text)
+    return out_data
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(
-        description="Generate deterministic Phase 3 plan-prep.{json,md} or freeze after Round 1 review."
+        description="Generate deterministic Phase 3 plan-prep.{json,md}, --q5-scan sidecar, or --freeze."
     )
     ap.add_argument("--freeze", action="store_true",
                     help="Freeze plan-prep.json + plan-review-v1.md into plan-prep-frozen.{json,md}")
-    ap.add_argument("--prep", metavar="FILE", help="Input plan-prep.json (for --freeze)")
+    ap.add_argument("--q5-scan", action="store_true",
+                    help="Scan newly introduced Q5 helper names into plan-prep-q5-vN.{json,md}")
+    ap.add_argument("--prep", metavar="FILE", help="Input plan-prep*.json (for --freeze or --q5-scan)")
     ap.add_argument("--review", metavar="FILE", help="Input plan-review-v1.md (for --freeze)")
+    ap.add_argument("--plan", metavar="FILE", help="Input plan-vN.md (for --q5-scan)")
     ap.add_argument("--unit", help="Audit unit id from audits/units.json")
     ap.add_argument("--batch", type=int, help="Batch number N (>= 1)")
     ap.add_argument("--out-dir", required=True, metavar="DIR", help="Output directory")
@@ -1917,6 +2424,25 @@ def main() -> int:
 
     root = Path(args.root).resolve() if args.root else lib.DEFAULT_ROOT
     out_dir = Path(args.out_dir)
+
+    if args.q5_scan:
+        if not args.prep or not args.plan:
+            print("Error: --q5-scan requires --prep and --plan", file=sys.stderr)
+            return 2
+        try:
+            q5_out = q5_helper_scan(root, Path(args.plan), Path(args.prep), out_dir)
+        except Refused as exc:
+            print(f"REFUSED: {exc}", file=sys.stderr)
+            return 1
+        except (ValueError, OSError, json.JSONDecodeError) as exc:
+            print(f"Error: {exc}", file=sys.stderr)
+            return 2
+        print(
+            f"plan_prep_q5_scan: plan={q5_out['plan_file']} "
+            f"helpers={len(q5_out['new_helper_names'])} "
+            f"new_hits={len(q5_out['verdict_hits'])} out={out_dir}"
+        )
+        return 0
 
     if args.freeze:
         if not args.prep or not args.review:
