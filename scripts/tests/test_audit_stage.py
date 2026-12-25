@@ -530,6 +530,117 @@ class LeafSolverCase(StageCase):
         for ln in blines:
             self.assertLessEqual(int(ln.split("\t")[2]), budget, ln)
 
+    def test_files_for_unit_owner_typed_short_names_operators_and_namespaces(self):
+        sys.path.insert(0, str(SCRIPTS))
+        import audit_stage  # noqa: E402
+
+        tdir = self.root / "nscad" / "tests"
+        shutil.rmtree(tdir, ignore_errors=True)
+        write(tdir / "attr_ok.cpp", "TEST_CASE(A) { attribute_ops::explode_attributes_to_text(a, b); }\n")
+        write(tdir / "attr_other.cpp", "TEST_CASE(B) { OtherClass::explode_attributes_to_text(a, b); }\n")
+        write(tdir / "vec_at_noise.cpp", "TEST_CASE(C) { std::vector<int> v{1}; return v.at(0) == 1; }\n")
+        write(tdir / "chord_at_ok.cpp", "TEST_CASE(D) { ChordFrame f{}; auto p = f.at(0.5); (void)p; }\n")
+        write(tdir / "bounds_area_noise.cpp", "TEST_CASE(E) { Polygon2D unused; Bounds2D b; return b.area() == 0; }\n")
+        write(tdir / "poly_area_ok.cpp", "TEST_CASE(F) { Polygon2D poly; return poly.area() == 0; }\n")
+        write(tdir / "vec_index_noise.cpp", "TEST_CASE(G) { Polygon2D unused; auto x = trap.vertices[0]; (void)x; (void)unused; }\n")
+        write(tdir / "poly_index_ok.cpp", "TEST_CASE(H) { Polygon2D poly; auto x = poly[0]; (void)x; }\n")
+
+        # 1) qualified_name namespace suffix (attribute_ops::)
+        fn_attr = {
+            "name": "explode_attributes_to_text",
+            "qualified_name": "nscad::kernel::attribute_ops::explode_attributes_to_text",
+            "kind": "FunctionDecl",
+            "direct_tests": [],
+        }
+        got_attr = [f for f, _ in audit_stage.test_files_for_unit(self.root, [fn_attr])]
+        self.assertEqual(got_attr, ["nscad/tests/attr_ok.cpp"])
+
+        # 2) short (<3 char) member method ChordFrame::at: rejects std::vector::at noise
+        fn_at = {
+            "name": "at",
+            "qualified_name": "nscad::kernel::(anon)::ChordFrame::at",
+            "kind": "CXXMethodDecl",
+            "is_static_method": False,
+            "owner_type": "nscad::kernel::(anon)::ChordFrame",
+            "direct_tests": [],
+        }
+        got_at = [f for f, _ in audit_stage.test_files_for_unit(self.root, [fn_at])]
+        self.assertEqual(got_at, ["nscad/tests/chord_at_ok.cpp"])
+
+        # 3) non-static member method Polygon2D::area: rejects Bounds2D::area noise
+        fn_area = {
+            "name": "area",
+            "qualified_name": "nscad::kernel::Polygon2D::area",
+            "kind": "CXXMethodDecl",
+            "is_static_method": False,
+            "owner_type": "nscad::kernel::Polygon2D",
+            "direct_tests": [],
+        }
+        got_area = [f for f, _ in audit_stage.test_files_for_unit(self.root, [fn_area])]
+        self.assertEqual(got_area, ["nscad/tests/poly_area_ok.cpp"])
+
+        # 4) member operator Polygon2D::operator[]: rejects trap.vertices[0] noise
+        fn_idx = {
+            "name": "operator[]",
+            "qualified_name": "nscad::kernel::Polygon2D::operator[]",
+            "kind": "CXXMethodDecl",
+            "is_static_method": False,
+            "owner_type": "nscad::kernel::Polygon2D",
+            "direct_tests": [],
+        }
+        got_idx = [f for f, _ in audit_stage.test_files_for_unit(self.root, [fn_idx])]
+        self.assertEqual(got_idx, ["nscad/tests/poly_index_ok.cpp"])
+
+        # 5) Live repo checks: attribute_ops::explode_attributes_to_text, ChordFrame::at, Transform2D::tx
+        idx_path = ROOT / "wiki" / "_generated" / "codebase_index.json"
+        if idx_path.is_file():
+            idx = json.loads(idx_path.read_text(encoding="utf-8"))
+            def find_live(qn: str) -> dict:
+                return next(f for f in idx["functions"] if f.get("qualified_name") == qn and f.get("is_definition"))
+
+            live_attr = [f for f, _ in audit_stage.test_files_for_unit(ROOT, [find_live("nscad::kernel::attribute_ops::explode_attributes_to_text")])]
+            self.assertTrue(any("attribute" in f for f in live_attr), live_attr)
+
+            live_at = [f for f, _ in audit_stage.test_files_for_unit(ROOT, [find_live("nscad::kernel::(anon)::ChordFrame::at")])]
+            self.assertEqual(live_at, [])
+
+            live_tx = [f for f, _ in audit_stage.test_files_for_unit(ROOT, [find_live("nscad::kernel::Transform2D::tx")])]
+            self.assertGreater(len(live_tx), 0)
+
+    def test_helper_rows_handles_short_and_operator_internal_methods(self):
+        sys.path.insert(0, str(SCRIPTS))
+        import audit_stage  # noqa: E402
+
+        write(self.root / "nscad" / "src" / "internal" / "mini.hpp", "struct Mini { int at(int i) const { return i; } };\n")
+        write(self.root / "nscad" / "src" / "demo" / "use_mini.cpp", "void f() { Mini m; (void)m.at(1); }\n")
+        write(self.root / "nscad" / "src" / "demo" / "use_vec.cpp", "void g() { std::vector<int> v; (void)v.at(1); }\n")
+        idx = {
+            "files": [{"path": "src/internal/mini.hpp"}],
+            "functions": [{
+                "key": "mini::at",
+                "qualified_name": "nscad::kernel::Mini::at",
+                "name": "at",
+                "signature": "int (int) const",
+                "file": "src/internal/mini.hpp",
+                "line": 1,
+                "is_definition": True,
+                "kind": "CXXMethodDecl",
+                "is_static_method": False,
+                "owner_type": "nscad::kernel::Mini",
+                "callees": [],
+            }],
+        }
+        rows_hit = audit_stage.helper_rows(
+            self.root, idx, "nscad/src/internal",
+            {"files": ["nscad/src/demo/use_mini.cpp"]}, [], "lessons.md",
+        )
+        self.assertEqual([r[1] for r in rows_hit], ["nscad::kernel::Mini::at"])
+        rows_miss = audit_stage.helper_rows(
+            self.root, idx, "nscad/src/internal",
+            {"files": ["nscad/src/demo/use_vec.cpp"]}, [], "lessons.md",
+        )
+        self.assertEqual(rows_miss, [])
+
 
 if __name__ == "__main__":
     unittest.main()

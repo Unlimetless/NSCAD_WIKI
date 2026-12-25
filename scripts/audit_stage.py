@@ -517,9 +517,12 @@ def helper_rows(root: Path, index: dict[str, Any], helpers_dir: str,
             if g and str(g.get("file", "")).startswith(prefix):
                 candidates.add("nscad/" + str(g["file"]))
 
-    # 3. Direct #include of internal/ headers & 4. identifier mentions in unit source files
+    # 3. Direct #include of internal/ headers & 4. identifier/owner-typed mentions in unit source files
+    import evidence_check as evc  # noqa: E402
+
     inc_re = re.compile(r'#\s*include\s*["<](?:[^">]*/)?internal/([^">]+)[">]')
     ident_tokens: set[str] = set()
+    cleaned_unit_texts: list[str] = []
     for rel in sorted(unit_files):
         fpath = root / rel
         if not fpath.is_file():
@@ -529,6 +532,7 @@ def helper_rows(root: Path, index: dict[str, Any], helpers_dir: str,
         for m in inc_re.finditer(no_comments):
             candidates.add("nscad/" + prefix + m.group(1))
         cleaned = build_index.strip_cpp_comments_and_strings(raw)
+        cleaned_unit_texts.append(cleaned)
         ident_tokens.update(re.findall(r"[A-Za-z_][A-Za-z0-9_]*", cleaned))
 
     if ident_tokens:
@@ -541,6 +545,20 @@ def helper_rows(root: Path, index: dict[str, Any], helpers_dir: str,
             hname = str(h.get("name", ""))
             if len(hname) >= 3 and not hname.startswith(("~", "operator")) and hname in ident_tokens:
                 candidates.add("nscad/" + hfile)
+                continue
+            if h.get("kind") == "CXXMethodDecl" and (len(hname) < 3 or hname.startswith("operator")):
+                ow = evc._resolve_fn_owner_short(h)
+                if ow and ow in ident_tokens:
+                    for ctxt in cleaned_unit_texts:
+                        if ow not in ctxt:
+                            continue
+                        if h.get("is_static_method") is True:
+                            if re.search(rf"(?<![A-Za-z0-9_]){re.escape(ow)}\s*::\s*{re.escape(hname)}\s*\(", ctxt):
+                                candidates.add("nscad/" + hfile)
+                                break
+                        elif evc._member_call_matches_owner(ctxt, ow, hname):
+                            candidates.add("nscad/" + hfile)
+                            break
 
     # 5. Core Kernel Design Tree branches 1-3 Helper: files only (Tree 4 excluded)
     candidates.update(tree_core_helper_files(root, lessons_rel, prefix))
@@ -563,41 +581,121 @@ def test_files_for_unit(root: Path, funcs: list[dict[str, Any]]) -> list[tuple[s
     """Return sorted (nscad/tests/... path, origin) combining AST direct_tests and owner-aware text call refs."""
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import build_index  # noqa: E402
+    import evidence_check as evc  # noqa: E402
 
     ast_set = {"nscad/" + str(t) for f in funcs for t in f.get("direct_tests", [])}
     all_tests = set(ast_set)
-    patterns: list[str] = []
+    fast_patterns: list[str] = []
     seen_pats: set[str] = set()
+    typed_member_fns: list[tuple[str, str]] = []  # (owner_short, fname)
+    seen_typed: set[tuple[str, str]] = set()
+    special_fns: list[dict[str, Any]] = []  # ctors, dtors, conversions, free operators
+
     for f in funcs:
         name = str(f.get("name", ""))
-        if len(name) < 3 or name.startswith(("~", "operator")):
+        if not name:
             continue
-        esc = re.escape(name)
-        kind = f.get("kind")
+        kind = str(f.get("kind", "") or "")
         is_static = f.get("is_static_method")
-        owner = str(f.get("owner_type") or "")
-        owner_short = owner.split("::")[-1] if owner else ""
+        owner_short = evc._resolve_fn_owner_short(f)
+        esc = re.escape(name)
+
         if kind == "CXXMethodDecl" and is_static is True and owner_short:
             pat_s = rf"(?<![A-Za-z0-9_]){re.escape(owner_short)}\s*::\s*{esc}\s*\("
+            if pat_s not in seen_pats:
+                seen_pats.add(pat_s)
+                fast_patterns.append(pat_s)
         elif kind == "CXXMethodDecl" and is_static is False and owner_short:
-            pat_s = rf"(?:(?:\.|->)\s*|{re.escape(owner_short)}\s*::\s*){esc}\s*\("
+            key_t = (owner_short, name)
+            if key_t not in seen_typed:
+                seen_typed.add(key_t)
+                typed_member_fns.append(key_t)
+        elif kind in ("CXXConstructorDecl", "CXXDestructorDecl", "CXXConversionDecl") and owner_short:
+            special_fns.append(f)
+        elif name.startswith("operator"):
+            special_fns.append(f)
+        elif name.startswith("~"):
+            continue
         else:
-            pat_s = (
-                rf"(?:(?<![A-Za-z0-9_.>:])|"
-                rf"(?<![A-Za-z0-9_])(?:nscad|kernel|detail|internal|policy|math)\s*::\s*){esc}\s*\("
-            )
-        if pat_s not in seen_pats:
-            seen_pats.add(pat_s)
-            patterns.append(pat_s)
+            if len(name) < 3:
+                continue
+            qn = str(f.get("qualified_name", "") or "")
+            ns_parts = [p for p in qn.split("::")[:-1] if p and p != "(anon)"]
+            if ns_parts:
+                suffixes = [r"\s*::\s*".join(re.escape(p) for p in ns_parts[i:]) for i in range(len(ns_parts))]
+                pat_s = (
+                    rf"(?:(?<![A-Za-z0-9_.>:])|"
+                    rf"(?<![A-Za-z0-9_])(?:{'|'.join(suffixes)})\s*::\s*){esc}\s*\("
+                )
+            else:
+                pat_s = rf"(?<![A-Za-z0-9_.>:]){esc}\s*\("
+            if pat_s not in seen_pats:
+                seen_pats.add(pat_s)
+                fast_patterns.append(pat_s)
+
     tests_dir = root / "nscad" / "tests"
-    if patterns and tests_dir.is_dir():
-        pat = re.compile("|".join(f"(?:{p})" for p in patterns))
+    if (fast_patterns or typed_member_fns or special_fns) and tests_dir.is_dir():
+        fast_rx = re.compile("|".join(f"(?:{p})" for p in fast_patterns)) if fast_patterns else None
         for p in sorted(tests_dir.rglob("*")):
             if not p.is_file() or p.suffix not in (".cpp", ".hpp", ".h", ".c", ".cc"):
                 continue
-            cleaned = build_index.strip_cpp_comments_and_strings(p.read_text(encoding="utf-8", errors="replace"))
-            if pat.search(cleaned):
-                all_tests.add("nscad/" + p.relative_to(root / "nscad").as_posix())
+            rel = "nscad/" + p.relative_to(root / "nscad").as_posix()
+            if rel in all_tests:
+                continue
+            raw = p.read_text(encoding="utf-8", errors="replace")
+            cleaned = build_index.strip_cpp_comments_and_strings(raw)
+            if fast_rx is not None and fast_rx.search(cleaned):
+                all_tests.add(rel)
+                continue
+            matched = False
+            if typed_member_fns:
+                active_typed = [
+                    (ow, nm)
+                    for ow, nm in typed_member_fns
+                    if ow in raw
+                    or (
+                        nm.startswith("operator")
+                        and (
+                            f"operator{nm[len('operator'):].strip()}" in raw
+                            or f"operator {nm[len('operator'):].strip()}" in raw
+                        )
+                    )
+                ]
+                if active_typed:
+                    blocks = evc._top_level_code_blocks(cleaned)
+                    for ow, nm in active_typed:
+                        for _, _, btxt in blocks:
+                            if ow not in btxt and not nm.startswith("operator"):
+                                continue
+                            direct, smart, seq = evc._collect_owner_typed_vars(btxt, ow)
+                            if evc._line_invokes_member_fn(btxt, ow, nm, direct, smart, seq):
+                                matched = True
+                                break
+                        if matched:
+                            break
+            if not matched and special_fns:
+                for sf in special_fns:
+                    skind = str(sf.get("kind", "") or "")
+                    sname = str(sf.get("name", ""))
+                    sow = evc._resolve_fn_owner_short(sf)
+                    if skind == "CXXConstructorDecl" and sow and sow in raw:
+                        if evc._has_owner_construction(cleaned, sow):
+                            matched = True
+                            break
+                    elif skind == "CXXDestructorDecl" and sow and sow in raw:
+                        if evc._has_owner_construction(cleaned, sow) or re.search(rf"~\s*{re.escape(sow)}\s*\(", cleaned):
+                            matched = True
+                            break
+                    elif skind == "CXXConversionDecl" and sow and sow in raw:
+                        if evc._conversion_matches_owner(cleaned, sow, sname):
+                            matched = True
+                            break
+                    elif skind == "FunctionDecl" and sname.startswith("operator"):
+                        if evc._free_fn_call_matches(cleaned, sf):
+                            matched = True
+                            break
+            if matched:
+                all_tests.add(rel)
     return [(t, "direct AST test" if t in ast_set else "text ref in nscad/tests") for t in sorted(all_tests)]
 
 

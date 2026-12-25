@@ -715,39 +715,6 @@ def next_proposed_for_prefix(items: list[lib.Item], prefix: str) -> str:
 # Scanning helpers
 # ---------------------------------------------------------------------------
 
-def _top_level_code_blocks(clean: str) -> list[tuple[int, int, str]]:
-    """Split a comment/string-stripped C++ file into (start_line, end_line, block_text) spans
-    for functions and TEST_CASE(...) blocks, preserving header/signature lines before '{'."""
-    lines = clean.splitlines()
-    n = len(lines)
-    blocks: list[tuple[int, int, str]] = []
-    depth = 0
-    block_start = 1
-    in_block = False
-    for idx, ln in enumerate(lines, start=1):
-        # Ignore namespace opening braces at depth 0 (so inner functions are still top-level blocks)
-        if depth == 0 and re.match(r"^\s*namespace\b", ln) and "{" in ln and "}" not in ln:
-            block_start = idx + 1
-            continue
-        for ch in ln:
-            if ch == "{":
-                if depth == 0:
-                    in_block = True
-                depth += 1
-            elif ch == "}":
-                if depth > 0:
-                    depth -= 1
-                    if depth == 0 and in_block:
-                        blocks.append((block_start, idx, "\n".join(lines[block_start - 1:idx])))
-                        in_block = False
-                        block_start = idx + 1
-        if depth == 0 and ";" in ln and not in_block:
-            block_start = idx + 1
-    if not blocks and n > 0:
-        blocks.append((1, n, clean))
-    return blocks
-
-
 def _scan_owner_typed_call_sites(
     root: Path,
     typed_fns: list[dict[str, Any]],
@@ -804,7 +771,7 @@ def _scan_owner_typed_call_sites(
         raw_lines = raw.splitlines()
         clean = build_index.strip_cpp_comments_and_strings(raw)
         clean_lines = clean.splitlines()
-        blocks = _top_level_code_blocks(clean)
+        blocks = evc._top_level_code_blocks(clean)
         line_matches: dict[int, set[str]] = {}
         for fn, owner_short, fname in active:
             qn = str(fn.get("qualified_name", ""))
