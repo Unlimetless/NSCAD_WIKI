@@ -1,0 +1,79 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: be05970a37f2c2a7d61701aa0251193076de257d
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O0
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/be05970a37f2c2a7d61701aa0251193076de257d/build-O0/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/be05970a37f2c2a7d61701aa0251193076de257d/src/nscad/include -I/tmp/nscad-evidence/be05970a37f2c2a7d61701aa0251193076de257d/build-O0/include -I/tmp/nscad-evidence/be05970a37f2c2a7d61701aa0251193076de257d/src/nscad/src -O0 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver gaco_b2_base.cpp sha256=9a6953ef61d088883fbafa494b789d52c5e1d0067fdc48b1f62486cbf890bb3d
+run: probe-gaco_b2_base-O0
+status: EXIT 0
+--- stdout ---
+ang_x=0 nan=0 inf=0 finite=1
+ang_y=1.5707963267948966 nan=0 inf=0 finite=1
+ang_coin=0 nan=0 inf=0 finite=1
+ang_from_nanx=nan nan=1 inf=0 finite=0
+ang_from_nany=nan nan=1 inf=0 finite=0
+ang_from_pinfx=3.1415926535897931 nan=0 inf=0 finite=1
+ang_from_ninfx=0 nan=0 inf=0 finite=1
+ang_from_pinfy=-1.5707963267948966 nan=0 inf=0 finite=1
+ang_from_ninfy=1.5707963267948966 nan=0 inf=0 finite=1
+ang_to_nanx=nan nan=1 inf=0 finite=0
+ang_to_nany=nan nan=1 inf=0 finite=0
+ang_to_pinfx=0 nan=0 inf=0 finite=1
+ang_to_ninfx=3.1415926535897931 nan=0 inf=0 finite=1
+ang_to_pinfy=1.5707963267948966 nan=0 inf=0 finite=1
+ang_to_ninfy=-1.5707963267948966 nan=0 inf=0 finite=1
+ang_dmax=0 nan=0 inf=0 finite=1
+ang_env=0.78539816339744828 nan=0 inf=0 finite=1
+ang_neg=3.1415926535897931 nan=0 inf=0 finite=1
+ang_szero=0 nan=0 inf=0 finite=1
+ang_fb0_bits=0x3fedac670561bb4f
+ang_fb1_bits=0x4003fc176b7a8560
+ang_fb2_bits=0xbffe47df3d0dd4d1
+ang_fb3_bits=0xbfe4978fa3269ee1
+sa_sq=100 nan=0 inf=0 finite=1
+sa_cw=-100 nan=0 inf=0 finite=1
+sa_two=0 nan=0 inf=0 finite=1
+sa_empty=0 nan=0 inf=0 finite=1
+sa_two_nan=0 nan=0 inf=0 finite=1
+sa_two_inf=0 nan=0 inf=0 finite=1
+sa_nan=nan nan=1 inf=0 finite=0
+sa_inf=inf nan=0 inf=1 finite=0
+sa_ninf=-inf nan=0 inf=1 finite=0
+sa_nan_y=nan nan=1 inf=0 finite=0
+sa_env=40000000000000000 nan=0 inf=0 finite=1
+sa_dmax=inf nan=0 inf=1 finite=0
+p2d_nan=0 nan=0 inf=0 finite=1
+p2d_two_nan=0 nan=0 inf=0 finite=1
+caller_abs_gt0=0 caller_gt0=0 caller_lt0=0
+finite_abs_gt0=1 finite_gt0=1 finite_lt0=0
+bulge_sq=100 nan=0 inf=0 finite=1
+bulge_two_nan=0 nan=0 inf=0 finite=1
+bulge_nan=nan nan=1 inf=0 finite=0
+off_ok_n=4 empty=0
+off_ok_v0=1,1
+off_ok_v1=9,1
+off_excess_nan_n=4 empty=0
+off_excess_nan_v0=1,1
+off_excess_nan_v1=9,1
+off_excess_pinf_n=4 empty=0
+off_excess_pinf_v0=1,1
+off_excess_pinf_v1=9,1
+off_excess_ninf_n=4 empty=0
+off_excess_ninf_v0=1,1
+off_excess_ninf_v1=9,1
+off_excess_fin_n=4 empty=0
+off_excess_fin_v0=1,1
+off_excess_fin_v1=9,1
+off_inspan_nan_n=0 empty=1
+off_inspan_inf_n=0 empty=1
+off_short_n=0 empty=1
+off_env_n=4 empty=0
+off_env_v0=-99999999,-99999999
+off_env_v1=99999999,-99999999
+oe_ok_n=4 oe_excess_nan_n=4 oe_excess_nan_empty=0
+arc_nan=0
+--- stderr ---
+--- end ---

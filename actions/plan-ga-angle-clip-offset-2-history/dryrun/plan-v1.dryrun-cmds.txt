@@ -1,0 +1,9 @@
+git archive be05970a37f2c2a7d61701aa0251193076de257d nscad | tar -x -f - -C /tmp/nscad-dryrun-plan-v1-7d4f1rzo
+cmake -S /tmp/nscad-dryrun-plan-v1-7d4f1rzo/nscad -B /tmp/nscad-dryrun-plan-v1-7d4f1rzo/build-O0 -G Ninja -DCMAKE_MAKE_PROGRAM=/Library/Frameworks/Python.framework/Versions/3.14/bin/ninja -DNSCAD_BUILD_TESTS=ON -DCMAKE_BUILD_TYPE=Release '-DCMAKE_CXX_FLAGS_RELEASE=-O0 -DNDEBUG'
+cmake --build /tmp/nscad-dryrun-plan-v1-7d4f1rzo/build-O0 -j 8
+/tmp/nscad-dryrun-plan-v1-7d4f1rzo/build-O0/kernel_tests  # timeout 300s
+(cd /tmp/nscad-dryrun-plan-v1-7d4f1rzo/build-O0 && ctest --output-on-failure)
+cmake -S /tmp/nscad-dryrun-plan-v1-7d4f1rzo/nscad -B /tmp/nscad-dryrun-plan-v1-7d4f1rzo/build-O2 -G Ninja -DCMAKE_MAKE_PROGRAM=/Library/Frameworks/Python.framework/Versions/3.14/bin/ninja -DNSCAD_BUILD_TESTS=ON -DCMAKE_BUILD_TYPE=Release '-DCMAKE_CXX_FLAGS_RELEASE=-O2 -DNDEBUG'
+cmake --build /tmp/nscad-dryrun-plan-v1-7d4f1rzo/build-O2 -j 8
+/tmp/nscad-dryrun-plan-v1-7d4f1rzo/build-O2/kernel_tests  # timeout 300s
+(cd /tmp/nscad-dryrun-plan-v1-7d4f1rzo/build-O2 && ctest --output-on-failure)

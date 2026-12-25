@@ -1,0 +1,15 @@
+# NSCAD red-test result (AGENTS.md Section 9)
+tool: scripts/run_red_test.py
+base_commit: be05970a37f2c2a7d61701aa0251193076de257d
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+overlay: nscad/tests/input_gate/geometry_non_finite.cpp
+
+| Test | base -O0 | base -O2 |
+|---|---|---|
+| Angle_NonFiniteReturnsNaN | RED | RED |
+| SignedArea_NonFiniteReturnsNaN | RED | RED |
+| OffsetPolygonVariable_ExcessNaNRejected | RED | RED |
+| OffsetPolygonVariable_ExcessInfRejected | RED | RED |
+
+verdict: ALL RED ON BASE
+exit: 0

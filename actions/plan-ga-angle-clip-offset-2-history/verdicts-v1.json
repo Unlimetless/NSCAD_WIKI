@@ -1,0 +1,1162 @@
+{
+  "schema": "plan-verdicts-v1",
+  "plan_file": "plan-v1.md",
+  "prep_file": "plan-prep.json",
+  "entries": [
+    {
+      "file": "nscad/include/nscad/entities.hpp",
+      "line": 179,
+      "verdict": "NOT_SAME_PATTERN",
+      "reason": "Payload static_assert; not a finite fallback on non-finite geometric input.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/include/nscad/entities.hpp",
+      "line": 180,
+      "verdict": "NOT_SAME_PATTERN",
+      "reason": "Payload alternative 0 is LineData; compile-time layout check, not a geometric NaN fallback.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/include/nscad/entities.hpp",
+      "line": 181,
+      "verdict": "NOT_SAME_PATTERN",
+      "reason": "Payload alternative 1 is PolylineData; compile-time layout check, not a geometric NaN fallback.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/include/nscad/entities.hpp",
+      "line": 182,
+      "verdict": "NOT_SAME_PATTERN",
+      "reason": "Payload alternative 2 is ArcData; compile-time layout check, not a geometric NaN fallback.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/include/nscad/entities.hpp",
+      "line": 183,
+      "verdict": "NOT_SAME_PATTERN",
+      "reason": "Payload alternative 3 is CircleData; compile-time layout check, not a geometric NaN fallback.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/include/nscad/entities.hpp",
+      "line": 184,
+      "verdict": "NOT_SAME_PATTERN",
+      "reason": "Payload alternative 4 is TextData; compile-time layout check, not a geometric NaN fallback.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/include/nscad/entities.hpp",
+      "line": 185,
+      "verdict": "NOT_SAME_PATTERN",
+      "reason": "Payload alternative 5 is DimensionData; compile-time layout check, not a geometric NaN fallback.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/include/nscad/entities.hpp",
+      "line": 186,
+      "verdict": "NOT_SAME_PATTERN",
+      "reason": "Payload alternative 6 is EllipseData; compile-time layout check, not a geometric NaN fallback.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/include/nscad/entities.hpp",
+      "line": 187,
+      "verdict": "NOT_SAME_PATTERN",
+      "reason": "Payload alternative 7 is InsertData; compile-time layout check, not a geometric NaN fallback.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/include/nscad/entities.hpp",
+      "line": 188,
+      "verdict": "NOT_SAME_PATTERN",
+      "reason": "Payload alternative 8 is HatchKernel; compile-time layout check, not a geometric NaN fallback.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/include/nscad/entities.hpp",
+      "line": 189,
+      "verdict": "NOT_SAME_PATTERN",
+      "reason": "Payload alternative 9 is LeaderData; compile-time layout check, not a geometric NaN fallback.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/include/nscad/entities.hpp",
+      "line": 190,
+      "verdict": "NOT_SAME_PATTERN",
+      "reason": "Payload alternative 10 is MTextData; compile-time layout check, not a geometric NaN fallback.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/include/nscad/entities.hpp",
+      "line": 191,
+      "verdict": "NOT_SAME_PATTERN",
+      "reason": "EntityType::Line index static_assert; compile-time enum check, not a geometric NaN fallback.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/include/nscad/entities.hpp",
+      "line": 192,
+      "verdict": "NOT_SAME_PATTERN",
+      "reason": "EntityType::Polyline index static_assert; compile-time enum check, not a geometric NaN fallback.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/include/nscad/entities.hpp",
+      "line": 193,
+      "verdict": "NOT_SAME_PATTERN",
+      "reason": "EntityType::Arc index static_assert; compile-time enum check, not a geometric NaN fallback.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/include/nscad/entities.hpp",
+      "line": 194,
+      "verdict": "NOT_SAME_PATTERN",
+      "reason": "EntityType::Circle index static_assert; compile-time enum check, not a geometric NaN fallback.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/include/nscad/entities.hpp",
+      "line": 195,
+      "verdict": "NOT_SAME_PATTERN",
+      "reason": "EntityType::Text index static_assert; compile-time enum check, not a geometric NaN fallback.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/include/nscad/entities.hpp",
+      "line": 196,
+      "verdict": "NOT_SAME_PATTERN",
+      "reason": "EntityType::Dimension index static_assert; compile-time enum check, not a geometric NaN fallback.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/include/nscad/entities.hpp",
+      "line": 197,
+      "verdict": "NOT_SAME_PATTERN",
+      "reason": "EntityType::Ellipse index static_assert; compile-time enum check, not a geometric NaN fallback.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/include/nscad/entities.hpp",
+      "line": 198,
+      "verdict": "NOT_SAME_PATTERN",
+      "reason": "EntityType::Insert index static_assert; compile-time enum check, not a geometric NaN fallback.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/include/nscad/entities.hpp",
+      "line": 199,
+      "verdict": "NOT_SAME_PATTERN",
+      "reason": "EntityType::Hatch index static_assert; compile-time enum check, not a geometric NaN fallback.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/include/nscad/entities.hpp",
+      "line": 200,
+      "verdict": "NOT_SAME_PATTERN",
+      "reason": "EntityType::Leader index static_assert; compile-time enum check, not a geometric NaN fallback.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/include/nscad/entities.hpp",
+      "line": 201,
+      "verdict": "NOT_SAME_PATTERN",
+      "reason": "EntityType::MText index static_assert; compile-time enum check, not a geometric NaN fallback.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/include/nscad/geometry.hpp",
+      "line": 519,
+      "verdict": "INCLUDED",
+      "reason": "Geometry::angle declaration; batch 2 documents the non-finite quiet NaN rule.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/include/nscad/geometry.hpp",
+      "line": 526,
+      "verdict": "INCLUDED",
+      "reason": "Geometry::signed_area declaration; batch 2 documents quiet NaN for a NaN or Inf vertex.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/include/nscad/geometry.hpp",
+      "line": 528,
+      "verdict": "INCLUDED",
+      "reason": "offset_polygon_variable declaration; batch 2 documents the full-span non-finite inset reject.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/include/nscad/geometry.hpp",
+      "line": 627,
+      "verdict": "NOT_SAME_PATTERN",
+      "reason": "Polygon2D::signed_area declaration; owner decision leaves the documented 0 unchanged.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/include/nscad/policy.hpp",
+      "line": 181,
+      "verdict": "NOT_SAME_PATTERN",
+      "reason": "policy.hpp static_assert; ACT-POLICY-004 targets lines 194-203 and does not overlap this line.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/include/nscad/policy.hpp",
+      "line": 183,
+      "verdict": "NOT_SAME_PATTERN",
+      "reason": "policy.hpp static_assert; ACT-POLICY-004 targets lines 194-203 and does not overlap this line.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/include/nscad/region.hpp",
+      "line": 51,
+      "verdict": "NOT_SAME_PATTERN",
+      "reason": "Region signed_area declaration; it calls Polygon2D::signed_area, not Geometry::signed_area.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/src/boolean/PolygonBoolean.cpp",
+      "line": 1668,
+      "verdict": "NOT_SAME_PATTERN",
+      "reason": "trace_loops caller of Geometry::signed_area; finite loops stay on the measured area-100 path and the caller is not edited.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/src/boolean/PolygonBoolean.cpp",
+      "line": 1682,
+      "verdict": "NOT_SAME_PATTERN",
+      "reason": "as_clockwise caller of Geometry::signed_area; finite CCW loops still reverse and the caller is not edited.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/src/boolean/PolygonBoolean.cpp",
+      "line": 1770,
+      "verdict": "NOT_SAME_PATTERN",
+      "reason": "loops_to_result outer/hole caller of Geometry::signed_area; finite loops keep the measured sign and the caller is not edited.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/src/boolean/PolygonBoolean.cpp",
+      "line": 1796,
+      "verdict": "NOT_SAME_PATTERN",
+      "reason": "loops_to_result abs-area rank caller of Geometry::signed_area; finite outers keep area 100 and the caller is not edited.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/src/geometry/Geometry.cpp",
+      "line": 103,
+      "verdict": "NOT_SAME_PATTERN",
+      "reason": "closest_point_on_segment already returns quiet NaN for non-finite input; not a batch-2 function.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/src/geometry/Geometry.cpp",
+      "line": 127,
+      "verdict": "NOT_SAME_PATTERN",
+      "reason": "distance_to_segment already returns quiet NaN for non-finite input; not a batch-2 function.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/src/geometry/Geometry.cpp",
+      "line": 299,
+      "verdict": "ALREADY_FIXED",
+      "reason": "normalize_angle already returns quiet NaN for non-finite input after batch 1.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/src/geometry/Geometry.cpp",
+      "line": 424,
+      "verdict": "ALREADY_FIXED",
+      "reason": "extend_segment already returns quiet NaN endpoints for a non-finite length after batch 1.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/src/geometry/Geometry.cpp",
+      "line": 583,
+      "verdict": "NOT_SAME_PATTERN",
+      "reason": "bulge_ring_signed_area caller of signed_area; finite rings stay 100 and this caller is not edited in batch 2.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/src/geometry/Point.cpp",
+      "line": 26,
+      "verdict": "ALREADY_AUDITED",
+      "reason": "Closed external non-caller unit geometry-primitives (not a shared header or direct caller).",
+      "ref": ""
+    },
+    {
+      "file": "nscad/src/geometry/Transform2D.cpp",
+      "line": 79,
+      "verdict": "ALREADY_AUDITED",
+      "reason": "Closed external non-caller unit transform2d (not a shared header or direct caller).",
+      "ref": ""
+    },
+    {
+      "file": "nscad/src/internal/exact_crossing.hpp",
+      "line": 243,
+      "verdict": "NOT_SAME_PATTERN",
+      "reason": "div_term_to_double debug assert on empty denominator; already fail-closed, not a batch-2 function.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/src/internal/exact_crossing.hpp",
+      "line": 245,
+      "verdict": "NOT_SAME_PATTERN",
+      "reason": "div_term_to_double already returns quiet_NaN on empty denominator; not a batch-2 function.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/src/internal/exact_orient.hpp",
+      "line": 72,
+      "verdict": "NOT_SAME_PATTERN",
+      "reason": "orient_sign debug assert on exact_range_ok; not a finite fallback and not a batch-2 function.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/src/internal/json_dom.hpp",
+      "line": 194,
+      "verdict": "NOT_SAME_PATTERN",
+      "reason": "checked_int_narrow integral-type static_assert; not a geometric NaN fallback.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/src/internal/json_dom.hpp",
+      "line": 195,
+      "verdict": "NOT_SAME_PATTERN",
+      "reason": "checked_int_narrow narrowing-size static_assert; not a geometric NaN fallback.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/src/internal/polygon_boolean_internal.hpp",
+      "line": 25,
+      "verdict": "NOT_SAME_PATTERN",
+      "reason": "normalize_ccw caller of Geometry::signed_area; finite CCW rings stay unreversed and this caller is not edited. ACT-GEOMETRY-032 targets lines 48-71, not this line.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/src/internal/polygon_boolean_internal.hpp",
+      "line": 133,
+      "verdict": "NOT_SAME_PATTERN",
+      "reason": "split_repeated_vertices caller of Geometry::signed_area; finite loops stay kept and this caller is not edited.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/src/internal/polygon_boolean_internal.hpp",
+      "line": 159,
+      "verdict": "NOT_SAME_PATTERN",
+      "reason": "split_repeated_vertices second signed_area call site; finite loops stay kept and this caller is not edited.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/src/internal/polygon_boolean_internal.hpp",
+      "line": 242,
+      "verdict": "NOT_SAME_PATTERN",
+      "reason": "chain_loops caller of Geometry::signed_area; finite closed loops stay kept and this caller is not edited.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/src/internal/tolerance.hpp",
+      "line": 53,
+      "verdict": "NOT_SAME_PATTERN",
+      "reason": "arc_angle_tol already returns quiet_NaN for a non-positive or non-finite radius; not a batch-2 function.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/src/polygon/Polygon.cpp",
+      "line": 75,
+      "verdict": "NOT_SAME_PATTERN",
+      "reason": "Polygon2D::area calls Polygon2D::signed_area, which already returns the documented 0 for a non-finite vertex.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/src/polygon/Polygon.cpp",
+      "line": 79,
+      "verdict": "NOT_SAME_PATTERN",
+      "reason": "Polygon2D::is_ccw calls Polygon2D::signed_area, which already returns the documented 0 for a non-finite vertex.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/src/polygon/Polygon.cpp",
+      "line": 83,
+      "verdict": "NOT_SAME_PATTERN",
+      "reason": "Polygon2D::ensure_ccw calls Polygon2D::signed_area, which already returns the documented 0 for a non-finite vertex.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/src/polygon/Polygon.cpp",
+      "line": 96,
+      "verdict": "NOT_SAME_PATTERN",
+      "reason": "Polygon2D::centroid calls Polygon2D::signed_area after the non-finite gate; owner decision leaves that documented 0 unchanged.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/src/polygon/Region.cpp",
+      "line": 123,
+      "verdict": "NOT_SAME_PATTERN",
+      "reason": "Region signed_area definition calls Polygon2D::signed_area, not Geometry::signed_area.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/atomicity/constraint_solve_all_or_nothing.cpp",
+      "line": 16,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/atomicity/edit_guards_stretch_grip.cpp",
+      "line": 224,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/atomicity/journal_before_mutate.cpp",
+      "line": 20,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/atomicity/measure_chain_all_or_nothing.cpp",
+      "line": 13,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/atomicity/register_entity_ids.cpp",
+      "line": 37,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/edit/edit_fillet.cpp",
+      "line": 67,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/edit/edit_offset.cpp",
+      "line": 305,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/edit/edit_offset.cpp",
+      "line": 313,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/edit/edit_trim.cpp",
+      "line": 192,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/edit/edit_trim.cpp",
+      "line": 234,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/geometry/attribute_explode_metrics.cpp",
+      "line": 124,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/geometry/boolean_basics.cpp",
+      "line": 140,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/geometry/bulge.cpp",
+      "line": 297,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/geometry/bulge_polyline_shapes.cpp",
+      "line": 213,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/geometry/constraint_solver.cpp",
+      "line": 1197,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/geometry/geometry_primitives.cpp",
+      "line": 469,
+      "verdict": "TEST_ONLY",
+      "reason": "In-span NaN inset already expects empty offset; this test does not pin the excess-inset defect.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/geometry/geometry_primitives.cpp",
+      "line": 511,
+      "verdict": "TEST_ONLY",
+      "reason": "policy::checked_floor_to_int64 NaN reject test; unrelated to angle, signed_area, or offset_polygon_variable.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/geometry/geometry_primitives.cpp",
+      "line": 512,
+      "verdict": "TEST_ONLY",
+      "reason": "policy::checked_ceil_to_int64 NaN reject test; unrelated to angle, signed_area, or offset_polygon_variable.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/geometry/geometry_primitives.cpp",
+      "line": 513,
+      "verdict": "TEST_ONLY",
+      "reason": "policy::checked_floor_to_size NaN reject test; unrelated to angle, signed_area, or offset_polygon_variable.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/geometry/geometry_primitives.cpp",
+      "line": 514,
+      "verdict": "TEST_ONLY",
+      "reason": "policy::checked_ceil_to_size NaN reject test; unrelated to angle, signed_area, or offset_polygon_variable.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/geometry/geometry_primitives.cpp",
+      "line": 663,
+      "verdict": "TEST_ONLY",
+      "reason": "policy::is_zero NaN test; unrelated to angle, signed_area, or offset_polygon_variable.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/geometry/geometry_primitives.cpp",
+      "line": 758,
+      "verdict": "TEST_ONLY",
+      "reason": "Point divide-zero IEEE sibling test; unrelated to angle, signed_area, or offset_polygon_variable.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/geometry/geometry_primitives.cpp",
+      "line": 835,
+      "verdict": "TEST_ONLY",
+      "reason": "Point nearly_equals non-finite reject test; unrelated to angle, signed_area, or offset_polygon_variable.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/geometry/intersect_circle_circle.cpp",
+      "line": 43,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/geometry/polygon_basics.cpp",
+      "line": 95,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/geometry/polygon_offset.cpp",
+      "line": 499,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/geometry/polygon_offset.cpp",
+      "line": 924,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/geometry/polygon_slice.cpp",
+      "line": 30,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/geometry/region_basics.cpp",
+      "line": 103,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/geometry/selection_set_transforms.cpp",
+      "line": 521,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/geometry/selection_set_transforms.cpp",
+      "line": 537,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/geometry/snap_engine.cpp",
+      "line": 206,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/geometry/snap_engine.cpp",
+      "line": 207,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/geometry/snap_engine.cpp",
+      "line": 208,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/geometry/snap_engine.cpp",
+      "line": 209,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/geometry/snap_engine.cpp",
+      "line": 210,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/geometry/snap_engine.cpp",
+      "line": 211,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/geometry/snap_engine.cpp",
+      "line": 214,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/geometry/snap_engine.cpp",
+      "line": 215,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/geometry/snap_engine.cpp",
+      "line": 216,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/geometry/snap_engine.cpp",
+      "line": 217,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/geometry/snap_engine.cpp",
+      "line": 218,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/geometry/snap_engine.cpp",
+      "line": 221,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/geometry/snap_engine.cpp",
+      "line": 222,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/geometry/snap_engine.cpp",
+      "line": 223,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/geometry/snap_engine.cpp",
+      "line": 224,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/geometry/snap_engine.cpp",
+      "line": 225,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/geometry/snap_engine.cpp",
+      "line": 226,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/geometry/snap_engine.cpp",
+      "line": 229,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/geometry/snap_engine.cpp",
+      "line": 230,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/geometry/snap_engine.cpp",
+      "line": 231,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/geometry/snap_engine.cpp",
+      "line": 232,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/geometry/snap_engine.cpp",
+      "line": 233,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/geometry/snap_engine.cpp",
+      "line": 234,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/geometry/snap_engine.cpp",
+      "line": 237,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/geometry/snap_engine.cpp",
+      "line": 238,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/geometry/snap_engine.cpp",
+      "line": 239,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/geometry/snap_engine.cpp",
+      "line": 558,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/geometry/snap_engine.cpp",
+      "line": 898,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/geometry/snap_engine.cpp",
+      "line": 912,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/geometry/snap_engine.cpp",
+      "line": 928,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/geometry/transform2d_basics.cpp",
+      "line": 334,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/geometry/transform2d_basics.cpp",
+      "line": 347,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/geometry/transform2d_basics.cpp",
+      "line": 410,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/hatch/pattern_table.cpp",
+      "line": 15,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/hatch/pattern_table.cpp",
+      "line": 16,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/input_gate/attdef_rule.cpp",
+      "line": 34,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/input_gate/bounds_non_finite.cpp",
+      "line": 13,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/input_gate/dimension_calculate_errors.cpp",
+      "line": 12,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/input_gate/dimension_style_contract.cpp",
+      "line": 13,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/input_gate/edit_api_errors.cpp",
+      "line": 12,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/input_gate/entity_common_fields.cpp",
+      "line": 59,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/input_gate/entity_type_fields.cpp",
+      "line": 36,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/input_gate/geometry_non_finite.cpp",
+      "line": 10,
+      "verdict": "TEST_ONLY",
+      "reason": "Shared NaN constant in the input-gate file; batch 2 appends new cases and does not rewrite this line.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/input_gate/layer_record_rule.cpp",
+      "line": 33,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/input_gate/measure_input.cpp",
+      "line": 25,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/input_gate/mtext_leader_no_repair.cpp",
+      "line": 19,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/input_gate/operation_result_errors.cpp",
+      "line": 12,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/input_gate/polygon_validation.cpp",
+      "line": 13,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/input_gate/semantic_field.cpp",
+      "line": 121,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/input_gate/style_tables_measure_errors.cpp",
+      "line": 12,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/input_gate/transform_snap_errors.cpp",
+      "line": 12,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/internal/exact_predicates.cpp",
+      "line": 38,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/internal/exact_predicates.cpp",
+      "line": 90,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/internal/exact_predicates.cpp",
+      "line": 205,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/internal/exact_predicates.cpp",
+      "line": 239,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/internal/exact_predicates.cpp",
+      "line": 251,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/persistence/hostile_characterization.cpp",
+      "line": 53,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/persistence/hostile_characterization.cpp",
+      "line": 62,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/persistence/hostile_characterization.cpp",
+      "line": 72,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/refint/hatch.cpp",
+      "line": 319,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/test_database.cpp",
+      "line": 419,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/test_determinism_corpus.cpp",
+      "line": 84,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/test_determinism_corpus.cpp",
+      "line": 87,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/test_determinism_corpus.cpp",
+      "line": 94,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/test_determinism_corpus.cpp",
+      "line": 97,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/test_math_arc.cpp",
+      "line": 190,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/test_math_arc.cpp",
+      "line": 200,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/test_math_inverse.cpp",
+      "line": 92,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/test_math_inverse.cpp",
+      "line": 138,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/test_math_inverse.cpp",
+      "line": 194,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/test_math_migration_geometry.cpp",
+      "line": 152,
+      "verdict": "TEST_ONLY",
+      "reason": "Transform2D::rotation NaN test; FrozenBits angle pins stay unchanged after the finite-angle gate.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/test_math_migration_geometry.cpp",
+      "line": 174,
+      "verdict": "TEST_ONLY",
+      "reason": "reduce_large_angle NaN test; unrelated to Geometry::angle, signed_area, or offset_polygon_variable.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/test_math_trig.cpp",
+      "line": 167,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/test_mtext.cpp",
+      "line": 65,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/test_mtext.cpp",
+      "line": 78,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/test_r412_cleanup.cpp",
+      "line": 12,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/test_styles.cpp",
+      "line": 93,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    },
+    {
+      "file": "nscad/tests/test_styles.cpp",
+      "line": 162,
+      "verdict": "TEST_FILE",
+      "reason": "Test file outside batch existing_tests and FrozenBits pin files.",
+      "ref": ""
+    }
+  ]
+}

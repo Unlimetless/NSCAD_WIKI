@@ -1,0 +1,73 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_red_test.py
+commit: be05970a37f2c2a7d61701aa0251193076de257d
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O0
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/be05970a37f2c2a7d61701aa0251193076de257d/build-O0/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/be05970a37f2c2a7d61701aa0251193076de257d/src/nscad/include -I/tmp/nscad-evidence/be05970a37f2c2a7d61701aa0251193076de257d/build-O0/include -I/tmp/nscad-evidence/be05970a37f2c2a7d61701aa0251193076de257d/src/nscad/src -O0 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: overlay nscad/tests/input_gate/geometry_non_finite.cpp sha256=015bbba7281834b682e40de825732cfce00db0b19b16861b1c3daa7670be2844
+phase: base
+run: redtest-gaco_b2_red-base-O0
+status: EXIT 1
+--- stdout ---
+
+=======================================================
+  NSCAD Kernel Unit Tests (C++20 Standalone)
+=======================================================
+
+[ RUN      ] IntersectLines_PreserveOutputOnFailure
+[       OK ] IntersectLines_PreserveOutputOnFailure
+[ RUN      ] SegmentsOverlap_NonFiniteReturnsFalse
+[       OK ] SegmentsOverlap_NonFiniteReturnsFalse
+[ RUN      ] SegmentsOverlap_DmaxIntermediateRejected
+[       OK ] SegmentsOverlap_DmaxIntermediateRejected
+[ RUN      ] IntersectLines
+[       OK ] IntersectLines
+[ RUN      ] IntersectSegments
+[       OK ] IntersectSegments
+[ RUN      ] IntersectSegments_TheOtherPoints
+[       OK ] IntersectSegments_TheOtherPoints
+[ RUN      ] IntersectLineCircle
+[       OK ] IntersectLineCircle
+[ RUN      ] IntersectCircleCircle
+[       OK ] IntersectCircleCircle
+[ RUN      ] BulgeToArc
+[       OK ] BulgeToArc
+[ RUN      ] ArcSegmentBounds
+[       OK ] ArcSegmentBounds
+[ RUN      ] ClipLine
+[       OK ] ClipLine
+[ RUN      ] OffsetPolygonVariable
+[       OK ] OffsetPolygonVariable
+[ RUN      ] BoundsIgnoresNaN
+[       OK ] BoundsIgnoresNaN
+[ RUN      ] ClosestPoint_NonFiniteReturnsNaN
+[       OK ] ClosestPoint_NonFiniteReturnsNaN
+[ RUN      ] DistanceToSegment_NonFiniteReturnsNaN
+[       OK ] DistanceToSegment_NonFiniteReturnsNaN
+[ RUN      ] ClipLine_NaNBoxRejected
+[       OK ] ClipLine_NaNBoxRejected
+[ RUN      ] ClipLine_DblMaxSpanRejected
+[       OK ] ClipLine_DblMaxSpanRejected
+[ RUN      ] ExtendSegment_OverflowNaN
+[       OK ] ExtendSegment_OverflowNaN
+[ RUN      ] Angle_NonFiniteReturnsNaN
+[  FAILED  ] Angle_NonFiniteReturnsNaN
+[ RUN      ] SignedArea_NonFiniteReturnsNaN
+[  FAILED  ] SignedArea_NonFiniteReturnsNaN
+[ RUN      ] OffsetPolygonVariable_ExcessNaNRejected
+[  FAILED  ] OffsetPolygonVariable_ExcessNaNRejected
+[ RUN      ] OffsetPolygonVariable_ExcessInfRejected
+[  FAILED  ] OffsetPolygonVariable_ExcessInfRejected
+
+-------------------------------------------------------
+Total Tests: 22 | Passed: 18 | Failed: 4
+=======================================================
+
+--- stderr ---
+  Assertion failed: (std::isnan(Geometry::angle(Point2D{Inf, 0.0}, origin))) at /tmp/nscad-evidence/be05970a37f2c2a7d61701aa0251193076de257d/runs/ddce773a167e2d4e/nscad/tests/input_gate/geometry_non_finite.cpp:327
+  Assertion failed: (std::isnan(Geometry::signed_area(two_nan))) at /tmp/nscad-evidence/be05970a37f2c2a7d61701aa0251193076de257d/runs/ddce773a167e2d4e/nscad/tests/input_gate/geometry_non_finite.cpp:346
+  Assertion failed: (Geometry::offset_polygon_variable(rect, excess_nan).empty()) at /tmp/nscad-evidence/be05970a37f2c2a7d61701aa0251193076de257d/runs/ddce773a167e2d4e/nscad/tests/input_gate/geometry_non_finite.cpp:368
+  Assertion failed: (Geometry::offset_polygon_variable(rect, excess_pinf).empty()) at /tmp/nscad-evidence/be05970a37f2c2a7d61701aa0251193076de257d/runs/ddce773a167e2d4e/nscad/tests/input_gate/geometry_non_finite.cpp:376
+--- end ---

@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "source_commit": "be05970",
+  "source_commit": "5fbfe27",
   "vertical_units": [
     {
       "id": "policy",
@@ -89,7 +89,7 @@
       "id": "ga-angle-clip-offset",
       "archive_dir": "audits/ga-angle-clip-offset",
       "card": "wiki/sources/mod-geometry.md",
-      "status": "PENDING",
+      "status": "AUDITED (5fbfe27)",
       "focus": "Signed area, angle, angle normalization, line clipping to a box, segment extension, variable polygon offset.",
       "files": [
         "nscad/src/geometry/Geometry.cpp"

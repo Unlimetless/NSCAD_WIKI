@@ -1,0 +1,16 @@
+# NSCAD plan dry-run summary
+schema: plan-dryrun-v1
+commit: be05970a37f2c2a7d61701aa0251193076de257d
+plan: plan-v1.md
+mode: ctest
+levels: -O0, -O2
+touched_files: nscad/include/nscad/geometry.hpp, nscad/src/geometry/Geometry.cpp, nscad/tests/input_gate/geometry_non_finite.cpp
+q4_tests: Angle_NonFiniteReturnsNaN, OffsetPolygonVariable_ExcessNaNRejected, OffsetPolygonVariable_ExcessInfRejected, SignedArea_NonFiniteReturnsNaN
+
+| Level | Status | Warnings | kernel_tests | Q4 non-GREEN | ctest |
+|---|---|---:|---|---|---|
+| -O0 | PASS | 0 | 0 | none | 0 |
+| -O2 | PASS | 0 | 0 | none | 0 |
+
+verdict: PASS
+exit: 0

@@ -1,0 +1,333 @@
+{
+  "cases": [
+    {
+      "op": "signed_area",
+      "id": "tri_ccw",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          8,
+          0
+        ],
+        [
+          0,
+          6
+        ]
+      ],
+      "measured": {
+        "area": "24"
+      },
+      "measured_from": "evidence/zrev-v1-shape-O0.txt:15",
+      "tol": {
+        "area": "0",
+        "ulp": 0
+      }
+    },
+    {
+      "op": "signed_area",
+      "id": "pent_ccw",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          8,
+          0
+        ],
+        [
+          8,
+          4
+        ],
+        [
+          4,
+          8
+        ],
+        [
+          0,
+          4
+        ]
+      ],
+      "measured": {
+        "area": "48"
+      },
+      "measured_from": "evidence/zrev-v1-shape-O0.txt:16",
+      "tol": {
+        "area": "0",
+        "ulp": 0
+      }
+    },
+    {
+      "op": "signed_area",
+      "id": "pent_cw",
+      "points": [
+        [
+          0,
+          4
+        ],
+        [
+          4,
+          8
+        ],
+        [
+          8,
+          4
+        ],
+        [
+          8,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "measured": {
+        "area": "-48"
+      },
+      "measured_from": "evidence/zrev-v1-shape-O0.txt:17",
+      "tol": {
+        "area": "0",
+        "ulp": 0
+      }
+    },
+    {
+      "op": "signed_area",
+      "id": "sq_ccw",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          10,
+          0
+        ],
+        [
+          10,
+          10
+        ],
+        [
+          0,
+          10
+        ]
+      ],
+      "measured": {
+        "area": "100"
+      },
+      "measured_from": "evidence/zrev-v1-gaco-O0.txt:45",
+      "tol": {
+        "area": "0",
+        "ulp": 0
+      }
+    },
+    {
+      "op": "signed_area",
+      "id": "sq_cw",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          10
+        ],
+        [
+          10,
+          10
+        ],
+        [
+          10,
+          0
+        ]
+      ],
+      "measured": {
+        "area": "-100"
+      },
+      "measured_from": "evidence/zrev-v1-gaco-O0.txt:46",
+      "tol": {
+        "area": "0",
+        "ulp": 0
+      }
+    },
+    {
+      "op": "signed_area",
+      "id": "env_sq",
+      "points": [
+        [
+          -100000000,
+          -100000000
+        ],
+        [
+          100000000,
+          -100000000
+        ],
+        [
+          100000000,
+          100000000
+        ],
+        [
+          -100000000,
+          100000000
+        ]
+      ],
+      "measured": {
+        "area": "40000000000000000"
+      },
+      "measured_from": "evidence/zrev-v1-gaco-O0.txt:47",
+      "tol": {
+        "area": "0",
+        "ulp": 0
+      }
+    },
+    {
+      "op": "offset_edges_miter",
+      "id": "sq_inset_1",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          10,
+          0
+        ],
+        [
+          10,
+          10
+        ],
+        [
+          0,
+          10
+        ]
+      ],
+      "distances": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "measured": {
+        "v0_x": "1",
+        "v0_y": "1"
+      },
+      "measured_from": "evidence/zrev-v1-gaco-O0.txt:72",
+      "tol": {
+        "length": "0",
+        "ulp": 0
+      }
+    },
+    {
+      "op": "offset_edges_miter",
+      "id": "env_inset_1",
+      "points": [
+        [
+          -100000000,
+          -100000000
+        ],
+        [
+          100000000,
+          -100000000
+        ],
+        [
+          100000000,
+          100000000
+        ],
+        [
+          -100000000,
+          100000000
+        ]
+      ],
+      "distances": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "measured": {
+        "v0_x": "-99999999",
+        "v0_y": "-99999999"
+      },
+      "measured_from": "evidence/zrev-v1-gaco-O0.txt:73",
+      "tol": {
+        "length": "0",
+        "ulp": 0
+      }
+    },
+    {
+      "op": "offset_edges_miter",
+      "id": "rect_inset_2",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          20,
+          0
+        ],
+        [
+          20,
+          30
+        ],
+        [
+          0,
+          30
+        ]
+      ],
+      "distances": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "measured": {
+        "v0_x": "2",
+        "v0_y": "2",
+        "v1_x": "18",
+        "v1_y": "2"
+      },
+      "measured_from": "evidence/zrev-v1-shape-O0.txt:19",
+      "tol": {
+        "length": "0",
+        "ulp": 0
+      }
+    },
+    {
+      "op": "offset_edges_miter",
+      "id": "tri_inset_1",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          8,
+          0
+        ],
+        [
+          0,
+          6
+        ]
+      ],
+      "distances": [
+        1,
+        1,
+        1
+      ],
+      "measured": {
+        "v0_x": "1",
+        "v0_y": "1"
+      },
+      "measured_from": "evidence/zrev-v1-shape-O0.txt:21",
+      "tol": {
+        "length": "1e-9",
+        "ulp": 8
+      }
+    }
+  ]
+}

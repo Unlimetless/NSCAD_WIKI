@@ -1,0 +1,9 @@
+{
+  "schema": "plan-prep-q5-v1",
+  "unit": "ga-angle-clip-offset",
+  "batch": 2,
+  "plan_file": "plan-v1.md",
+  "prep_file": "plan-prep.json",
+  "new_helper_names": [],
+  "verdict_hits": []
+}

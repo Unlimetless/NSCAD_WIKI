@@ -1,0 +1,2 @@
+compare: zrev-v1-gaco-O0.txt vs zrev-v1-gaco-O2.txt (header excluded)
+result: IDENTICAL

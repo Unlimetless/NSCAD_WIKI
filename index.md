@@ -51,7 +51,7 @@ This root catalog lists all technical indexes, module source cards, C++ entities
 - [cad-entity.md](wiki/entities/cad-entity.md) - `CadEntity` (`struct`): referenced in 13 modules (`nscad/include/nscad/entities.hpp:175`).
 - [entity-type.md](wiki/entities/entity-type.md) - `EntityType` (`enum`): referenced in 11 modules (`nscad/include/nscad/entities.hpp:28`).
 - [cad-database.md](wiki/entities/cad-database.md) - `CadDatabase` (`class`): referenced in 10 modules (`nscad/include/nscad/database.hpp:77`).
-- [polygon2d.md](wiki/entities/polygon2d.md) - `Polygon2D` (`class`): referenced in 10 modules (`nscad/include/nscad/geometry.hpp:611`).
+- [polygon2d.md](wiki/entities/polygon2d.md) - `Polygon2D` (`class`): referenced in 10 modules (`nscad/include/nscad/geometry.hpp:618`).
 - [region.md](wiki/entities/region.md) - `Region` (`struct`): referenced in 10 modules (`nscad/include/nscad/region.hpp:17`).
 - [dim-style.md](wiki/entities/dim-style.md) - `DimStyle` (`struct`): referenced in 9 modules (`nscad/include/nscad/dimensions.hpp:19`).
 - [cad-block.md](wiki/entities/cad-block.md) - `CadBlock` (`struct`): referenced in 8 modules (`nscad/include/nscad/entities.hpp:495`).

@@ -1,0 +1,26 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: be05970a37f2c2a7d61701aa0251193076de257d
+plan: plan-v1.md
+q5_sha256: d9348a41b1d18092e65b8c52eeb9bf5ef48144b7e1903ae57bd5867feb766edf
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O2
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/be05970a37f2c2a7d61701aa0251193076de257d-plan-d9348a41b1d1/build-O2/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/be05970a37f2c2a7d61701aa0251193076de257d-plan-d9348a41b1d1/src/nscad/include -I/tmp/nscad-evidence/be05970a37f2c2a7d61701aa0251193076de257d-plan-d9348a41b1d1/build-O2/include -I/tmp/nscad-evidence/be05970a37f2c2a7d61701aa0251193076de257d-plan-d9348a41b1d1/src/nscad/src -O2 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver zrev_v1_shape.cpp sha256=c00be9be8bb078bc3c448a2e67f28b7da0c35afa419abb208048fb651105a59c
+run: probe-zrev-v1-shape-O2
+status: EXIT 0
+--- stdout ---
+ORACLE sa_tri area=24
+ORACLE sa_pent area=48
+ORACLE sa_pent_cw area=-48
+off_rect size=4 empty=0
+ORACLE off_rect v0_x=2 v0_y=2 v1_x=18 v1_y=2
+off_tri size=3 empty=0
+off_tri v0=1,1
+off_tri v1=5.0000000000000009,1
+off_tri v2=0.99999999999999911,4.0000000000000009
+angle_tri value=0.64350110879328437
+--- stderr ---
+--- end ---

@@ -1,0 +1,46 @@
+{
+  "cases": [
+    {
+      "op": "signed_area",
+      "id": "ccw_10",
+      "points": [[0.0, 0.0], [10.0, 0.0], [10.0, 10.0], [0.0, 10.0]],
+      "measured": {"area": "100"},
+      "measured_from": "evidence/gaco_b2_post-O0.txt:38",
+      "tol": {"area": "0", "ulp": 0}
+    },
+    {
+      "op": "signed_area",
+      "id": "cw_10",
+      "points": [[0.0, 0.0], [0.0, 10.0], [10.0, 10.0], [10.0, 0.0]],
+      "measured": {"area": "-100"},
+      "measured_from": "evidence/gaco_b2_post-O0.txt:39",
+      "tol": {"area": "0", "ulp": 0}
+    },
+    {
+      "op": "signed_area",
+      "id": "env_1e8",
+      "points": [[-1e8, -1e8], [1e8, -1e8], [1e8, 1e8], [-1e8, 1e8]],
+      "measured": {"area": "40000000000000000"},
+      "measured_from": "evidence/gaco_b2_post-O0.txt:48",
+      "tol": {"area": "0", "ulp": 0}
+    },
+    {
+      "op": "offset_edges_miter",
+      "id": "square_inset_1",
+      "points": [[0.0, 0.0], [10.0, 0.0], [10.0, 10.0], [0.0, 10.0]],
+      "distances": [1.0, 1.0, 1.0, 1.0],
+      "measured": {"v0_x": "1", "v0_y": "1"},
+      "measured_from": "evidence/gaco_b2_post-O0.txt:58",
+      "tol": {"length": "0", "ulp": 0}
+    },
+    {
+      "op": "offset_edges_miter",
+      "id": "env_inset_1",
+      "points": [[-1e8, -1e8], [1e8, -1e8], [1e8, 1e8], [-1e8, 1e8]],
+      "distances": [1.0, 1.0, 1.0, 1.0],
+      "measured": {"v0_x": "-99999999", "v0_y": "-99999999"},
+      "measured_from": "evidence/gaco_b2_post-O0.txt:70",
+      "tol": {"length": "0", "ulp": 0}
+    }
+  ]
+}

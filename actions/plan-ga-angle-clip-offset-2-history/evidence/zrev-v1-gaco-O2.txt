@@ -1,0 +1,109 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: be05970a37f2c2a7d61701aa0251193076de257d
+plan: plan-v1.md
+q5_sha256: d9348a41b1d18092e65b8c52eeb9bf5ef48144b7e1903ae57bd5867feb766edf
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O2
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/be05970a37f2c2a7d61701aa0251193076de257d-plan-d9348a41b1d1/build-O2/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/be05970a37f2c2a7d61701aa0251193076de257d-plan-d9348a41b1d1/src/nscad/include -I/tmp/nscad-evidence/be05970a37f2c2a7d61701aa0251193076de257d-plan-d9348a41b1d1/build-O2/include -I/tmp/nscad-evidence/be05970a37f2c2a7d61701aa0251193076de257d-plan-d9348a41b1d1/src/nscad/src -O2 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver zrev_v1_gaco.cpp sha256=2a2fd7b45f26e28cdbb6a7f6500a165571e0989fdd89274da9b6e87ce906924c
+run: probe-zrev-v1-gaco-O2
+status: EXIT 0
+--- stdout ---
+ang_axis_x value=0 isnan=0 isinf=0 finite=1
+ang_axis_y value=1.5707963267948966 isnan=0 isinf=0 finite=1
+ang_coincident value=0 isnan=0 isinf=0 finite=1
+ang_axis_x bits=0x0000000000000000
+ang_coincident bits=0x0000000000000000
+ang_neg_x value=3.1415926535897931 isnan=0 isinf=0 finite=1
+ang_from_nan_x value=nan isnan=1 isinf=0 finite=0
+ang_from_nan_y value=nan isnan=1 isinf=0 finite=0
+ang_to_nan_x value=nan isnan=1 isinf=0 finite=0
+ang_to_nan_y value=nan isnan=1 isinf=0 finite=0
+ang_from_pinf_x value=nan isnan=1 isinf=0 finite=0
+ang_from_ninf_x value=nan isnan=1 isinf=0 finite=0
+ang_from_pinf_y value=nan isnan=1 isinf=0 finite=0
+ang_from_ninf_y value=nan isnan=1 isinf=0 finite=0
+ang_to_pinf_x value=nan isnan=1 isinf=0 finite=0
+ang_to_ninf_x value=nan isnan=1 isinf=0 finite=0
+ang_to_pinf_y value=nan isnan=1 isinf=0 finite=0
+ang_to_ninf_y value=nan isnan=1 isinf=0 finite=0
+dbl_max label value=1.7976931348623157e+308
+ang_dbl_max_to value=0 isnan=0 isinf=0 finite=1
+ang_dbl_max_span value=0 isnan=0 isinf=0 finite=1
+ang_dbl_max_diag value=0.78539816339744828 isnan=0 isinf=0 finite=1
+envelope coords 100000000 -100000000
+ang_env value=0.78539816339744828 isnan=0 isinf=0 finite=1
+ang_frozen_0 bits=0x3fedac670561bb4f
+ang_frozen_1 bits=0x4003fc176b7a8560
+ang_frozen_2 bits=0xbffe47df3d0dd4d1
+ang_frozen_3 bits=0xbfe4978fa3269ee1
+THRESH angle below_eps len=1e-07 value=0.78539816339744828 isnan=0 isinf=0 finite=1
+THRESH angle above_eps len=1e-05 value=0.78539816339744828 isnan=0 isinf=0 finite=1
+ORACLE sa_ccw10 area=100
+ORACLE sa_cw10 area=-100
+ORACLE sa_env area=40000000000000000
+sa_ccw value=100 isnan=0 isinf=0 finite=1
+sa_cw value=-100 isnan=0 isinf=0 finite=1
+sa_two value=0 isnan=0 isinf=0 finite=1
+sa_empty value=0 isnan=0 isinf=0 finite=1
+sa_two_nan value=nan isnan=1 isinf=0 finite=0
+sa_two_inf value=nan isnan=1 isinf=0 finite=0
+sa_nan_sq value=nan isnan=1 isinf=0 finite=0
+sa_inf_sq value=nan isnan=1 isinf=0 finite=0
+sa_ninf_sq value=nan isnan=1 isinf=0 finite=0
+sa_nan_y value=nan isnan=1 isinf=0 finite=0
+sa_env value=40000000000000000 isnan=0 isinf=0 finite=1
+sa_dbl_max value=inf isnan=0 isinf=1 finite=0
+sa_ccw bits=0x4059000000000000
+sa_two bits=0x0000000000000000
+THRESH sa below_eps ext=1e-07 value=9.9999999999999984e-15 isnan=0 isinf=0 finite=1
+THRESH sa above_eps ext=1e-05 value=1.0000000000000002e-10 isnan=0 isinf=0 finite=1
+branch abs_gt0 nan=0 inf=0 finite=1
+branch gt0 nan=0 inf=0 finite=1
+branch lt0 nan=0 inf=0 finite=0
+bulge_two_nan value=nan isnan=1 isinf=0 finite=0
+bulge_sq value=100 isnan=0 isinf=0 finite=1
+p2d_nan_sq value=0 isnan=0 isinf=0 finite=1
+p2d_two_nan value=0 isnan=0 isinf=0 finite=1
+arc_gate nan_angle=0
+ORACLE off_sq v0_x=1 v0_y=1
+ORACLE off_env v0_x=-99999999 v0_y=-99999999
+off_ok size=4 empty=0
+off_ok v0=1,1
+off_ok v1=9,1
+off_ok v2=9,9
+off_ok v3=1,9
+off_env size=4 empty=0
+off_env v0=-99999999,-99999999
+off_env v1=99999999,-99999999
+off_env v2=99999999,99999999
+off_env v3=-99999999,99999999
+off_excess_nan size=0 empty=1
+off_excess_pinf size=0 empty=1
+off_excess_ninf size=0 empty=1
+off_excess_fin size=4 empty=0
+off_excess_fin v0=1,1
+off_excess_fin v1=9,1
+off_excess_fin v2=9,9
+off_excess_fin v3=1,9
+off_inspan_nan size=0 empty=1
+off_inspan_inf size=0 empty=1
+off_short size=0 empty=1
+off_nan_vertex size=0 empty=1
+THRESH off below_eps inset=1e-07 size=4 empty=0
+THRESH off below_eps inset=1e-07 v0=9.9999999999999995e-08,9.9999999392252903e-08
+THRESH off below_eps inset=1e-07 v1=9.9999999000000006,9.9999999999999995e-08
+THRESH off below_eps inset=1e-07 v2=9.9999999000000006,9.9999999000000006
+THRESH off below_eps inset=1e-07 v3=9.9999999392252903e-08,9.9999999000000006
+THRESH off above_eps inset=1e-05 size=4 empty=0
+THRESH off above_eps inset=1e-05 v0=1.0000000000000001e-05,9.9999999996214228e-06
+THRESH off above_eps inset=1e-05 v1=9.9999900000000004,1.0000000000000001e-05
+THRESH off above_eps inset=1e-05 v2=9.9999900000000004,9.9999900000000004
+THRESH off above_eps inset=1e-05 v3=9.9999999996214228e-06,9.9999900000000004
+off_dbl_max_inset size=0 empty=1
+twin offset_edges excess_nan size=4 empty=0
+--- stderr ---
+--- end ---

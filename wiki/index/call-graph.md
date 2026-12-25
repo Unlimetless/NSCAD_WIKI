@@ -7,7 +7,7 @@ tags: [index, call-graph, ast, blast-radius]
 authored_by: "build_index.py"
 created: "2026-12-25"
 updated: "2026-12-25"
-source_commit: "be05970"
+source_commit: "5fbfe27"
 human_approved: false
 ---
 
@@ -29,9 +29,9 @@ Parent: [Main Index](../../index.md) | Symbol Index: [symbol-index.md](symbol-in
 | `nscad::kernel::Point2D::operator+` | [geometry](../sources/mod-geometry.md) | `nscad/include/nscad/geometry.hpp:297` | 45 | 170 | 194 | no |
 | `nscad::kernel::Point2D::cross` | [geometry](../sources/mod-geometry.md) | `nscad/include/nscad/geometry.hpp:317` | 21 | 153 | 194 | no |
 | `nscad::kernel::math::detail::quiet_nan` | [math](../sources/mod-math.md) | `nscad/src/math/TrigReduce.hpp:27` | 9 | 153 | 197 | no |
+| `nscad::kernel::(anon)::finite_pt` | [geometry](../sources/mod-geometry.md) | `nscad/src/geometry/Geometry.cpp:23` | 14 | 152 | 194 | no |
 | `nscad::kernel::Point2D::dot` | [geometry](../sources/mod-geometry.md) | `nscad/include/nscad/geometry.hpp:316` | 30 | 151 | 191 | no |
 | `nscad::kernel::CadEntity::type` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:210` | 53 | 138 | 157 | no |
-| `nscad::kernel::(anon)::finite_pt` | [geometry](../sources/mod-geometry.md) | `nscad/src/geometry/Geometry.cpp:23` | 12 | 138 | 180 | no |
 | `nscad::kernel::math::detail::two_sum` | [math](../sources/mod-math.md) | `nscad/src/math/TrigReduce.hpp:60` | 5 | 133 | 168 | no |
 | `nscad::kernel::math::detail::reduce_pio2` | [math](../sources/mod-math.md) | `nscad/src/math/TrigReduce.hpp:72` | 3 | 129 | 168 | no |
 | `nscad::kernel::math::atan` | [math](../sources/mod-math.md) | `nscad/src/math/TrigInverse.cpp:63` | 2 | 128 | 189 | no |
@@ -49,7 +49,7 @@ Parent: [Main Index](../../index.md) | Symbol Index: [symbol-index.md](symbol-in
 | `nscad::kernel::(anon)::dd_negative` | [geometry](../sources/mod-geometry.md) | `nscad/src/geometry/Geometry.cpp:44` | 1 | 111 | 162 | no |
 | `nscad::kernel::(anon)::dd_to_double` | [geometry](../sources/mod-geometry.md) | `nscad/src/geometry/Geometry.cpp:52` | 1 | 111 | 162 | no |
 | `nscad::kernel::(anon)::dd_zero` | [geometry](../sources/mod-geometry.md) | `nscad/src/geometry/Geometry.cpp:48` | 1 | 111 | 162 | no |
-| `nscad::kernel::normalize_angle` | [geometry](../sources/mod-geometry.md) | `nscad/src/geometry/Geometry.cpp:297` | 18 | 110 | 162 | no |
+| `nscad::kernel::normalize_angle` | [geometry](../sources/mod-geometry.md) | `nscad/src/geometry/Geometry.cpp:305` | 18 | 110 | 162 | no |
 | `nscad::kernel::nearly_equals` | [geometry](../sources/mod-geometry.md) | `nscad/src/geometry/Point.cpp:12` | 11 | 110 | 192 | no |
 | `nscad::kernel::CadEntity::points` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:275` | 19 | 109 | 154 | no |
 | `nscad::kernel::distance_to_sq` | [geometry](../sources/mod-geometry.md) | `nscad/src/geometry/Point.cpp:39` | 5 | 106 | 175 | no |
@@ -64,7 +64,7 @@ Parent: [Main Index](../../index.md) | Symbol Index: [symbol-index.md](symbol-in
 | `nscad::kernel::distance_to` | [geometry](../sources/mod-geometry.md) | `nscad/src/geometry/Point.cpp:35` | 16 | 101 | 174 | no |
 | `nscad::kernel::CadEntity::bulges` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:281` | 10 | 101 | 154 | no |
 | `nscad::kernel::internal::all_finite` | [polygon](../sources/mod-polygon.md) | `nscad/src/polygon/Polygon.cpp:34` | 4 | 97 | 190 | no |
-| `nscad::kernel::bulge_kind` | [geometry](../sources/mod-geometry.md) | `nscad/src/geometry/Geometry.cpp:463` | 4 | 96 | 154 | no |
+| `nscad::kernel::bulge_kind` | [geometry](../sources/mod-geometry.md) | `nscad/src/geometry/Geometry.cpp:473` | 4 | 96 | 154 | no |
 | `nscad::kernel::CadEntity::one` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:486` | 2 | 96 | 152 | no |
 | `nscad::kernel::CadEntity::is_closed` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:267` | 11 | 94 | 152 | no |
 | `nscad::kernel::CadEntity::one` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:486` | 2 | 94 | 152 | no |

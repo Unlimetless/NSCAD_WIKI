@@ -1,6 +1,6 @@
 {
   "schema_version": "1.1",
-  "source_commit": "be05970",
+  "source_commit": "5fbfe27",
   "source_date": "2026-12-25",
   "compiler_version": "Apple clang version 21.0.0 (clang-2100.1.1.101)",
   "static_analysis_note": "Call graph and blast radius are static AST lower bounds ('at least these are affected'); virtual calls, function pointers, std::function/callbacks, and uninstantiated templates may add runtime callers.",
@@ -28,11 +28,11 @@
     "compiled_cpp": 271,
     "disabled_by_option_cpp": 1,
     "uncompiled_cpp": 8,
-    "core_loc": 28813,
-    "test_loc": 53287,
-    "ast_functions": 5384,
+    "core_loc": 28830,
+    "test_loc": 53352,
+    "ast_functions": 5392,
     "core_ast_functions": 1095,
-    "ast_types": 1990
+    "ast_types": 1994
   },
   "modules": [
     {
@@ -240,7 +240,7 @@
       "name": "Polygon2D",
       "kind": "class",
       "file": "include/nscad/geometry.hpp",
-      "line": 611,
+      "line": 618,
       "referenced_by_modules": [
         "block",
         "boolean",
@@ -1120,7 +1120,7 @@
         "constant": "ANGLE_EPS",
         "file": "src/geometry/Geometry.cpp",
         "module": "geometry",
-        "line": 720,
+        "line": 730,
         "qualified": false,
         "snippet": "return cur <= span + policy::ANGLE_EPS || cur >= TWO_PI - policy::ANGLE_EPS;"
       },
@@ -1978,7 +1978,7 @@
         "constant": "GEOMETRIC_EPS",
         "file": "src/geometry/Geometry.cpp",
         "module": "geometry",
-        "line": 472,
+        "line": 482,
         "qualified": false,
         "snippet": "if (sagitta <= policy::GEOMETRIC_EPS) {"
       },
@@ -1986,7 +1986,7 @@
         "constant": "GEOMETRIC_EPS",
         "file": "src/geometry/Geometry.cpp",
         "module": "geometry",
-        "line": 475,
+        "line": 485,
         "qualified": false,
         "snippet": "if (chord <= policy::GEOMETRIC_EPS) {"
       },
@@ -1994,7 +1994,7 @@
         "constant": "GEOMETRIC_EPS",
         "file": "src/geometry/Geometry.cpp",
         "module": "geometry",
-        "line": 743,
+        "line": 753,
         "qualified": false,
         "snippet": "if (h > radius + policy::GEOMETRIC_EPS) {"
       },
@@ -2002,7 +2002,7 @@
         "constant": "GEOMETRIC_EPS",
         "file": "src/geometry/Geometry.cpp",
         "module": "geometry",
-        "line": 747,
+        "line": 757,
         "qualified": false,
         "snippet": "if (2.0 * w <= policy::GEOMETRIC_EPS) {"
       },
@@ -2010,7 +2010,7 @@
         "constant": "GEOMETRIC_EPS",
         "file": "src/geometry/Geometry.cpp",
         "module": "geometry",
-        "line": 776,
+        "line": 786,
         "qualified": false,
         "snippet": "if (dist < policy::GEOMETRIC_EPS) {"
       },
@@ -2018,7 +2018,7 @@
         "constant": "GEOMETRIC_EPS",
         "file": "src/geometry/Geometry.cpp",
         "module": "geometry",
-        "line": 779,
+        "line": 789,
         "qualified": false,
         "snippet": "if (dist > r1 + r2 + policy::GEOMETRIC_EPS) {"
       },
@@ -2026,7 +2026,7 @@
         "constant": "GEOMETRIC_EPS",
         "file": "src/geometry/Geometry.cpp",
         "module": "geometry",
-        "line": 782,
+        "line": 792,
         "qualified": false,
         "snippet": "if (dist < std::abs(r1 - r2) - policy::GEOMETRIC_EPS) {"
       },
@@ -2034,7 +2034,7 @@
         "constant": "GEOMETRIC_EPS",
         "file": "src/geometry/Geometry.cpp",
         "module": "geometry",
-        "line": 794,
+        "line": 804,
         "qualified": false,
         "snippet": "if (2.0 * h <= policy::GEOMETRIC_EPS) {"
       },
@@ -3542,7 +3542,7 @@
         "constant": "MIN_LEN_SQ",
         "file": "src/geometry/Geometry.cpp",
         "module": "geometry",
-        "line": 733,
+        "line": 743,
         "qualified": false,
         "snippet": "if (a < policy::MIN_LEN_SQ) return false;"
       },
@@ -3738,7 +3738,7 @@
         "constant": "TESSELLATION_CHORD_ERROR",
         "file": "include/nscad/geometry.hpp",
         "module": "geometry",
-        "line": 582,
+        "line": 589,
         "qualified": false,
         "snippet": "double max_chord_error = policy::TESSELLATION_CHORD_ERROR);"
       },
@@ -3746,7 +3746,7 @@
         "constant": "TESSELLATION_CHORD_ERROR",
         "file": "include/nscad/geometry.hpp",
         "module": "geometry",
-        "line": 598,
+        "line": 605,
         "qualified": false,
         "snippet": "double max_chord_error = policy::TESSELLATION_CHORD_ERROR) noexcept;"
       },
@@ -3971,7 +3971,7 @@
     {
       "file": "src/geometry/Geometry.cpp",
       "module": "geometry",
-      "line": 316,
+      "line": 324,
       "snippet": "if (ax > 1048576.0) {"
     },
     {
@@ -4096,7 +4096,7 @@
         "func": "math::acos",
         "file": "src/geometry/Geometry.cpp",
         "module": "geometry",
-        "line": 681,
+        "line": 691,
         "snippet": "dtheta = 2.0 * math::acos(cos_half);"
       },
       {
@@ -4112,7 +4112,7 @@
         "func": "math::atan",
         "file": "src/geometry/Geometry.cpp",
         "module": "geometry",
-        "line": 512,
+        "line": 522,
         "snippet": "arc.sweep = 4.0 * math::atan(b);"
       }
     ],
@@ -4261,35 +4261,35 @@
         "func": "math::atan2",
         "file": "src/geometry/Geometry.cpp",
         "module": "geometry",
-        "line": 294,
+        "line": 302,
         "snippet": "return math::atan2(to.y - from.y, to.x - from.x);"
       },
       {
         "func": "math::atan2",
         "file": "src/geometry/Geometry.cpp",
         "module": "geometry",
-        "line": 513,
+        "line": 523,
         "snippet": "arc.start_angle = normalize_angle(math::atan2(p1.y - arc.center.y, p1.x - arc.center.x));"
       },
       {
         "func": "math::atan2",
         "file": "src/geometry/Geometry.cpp",
         "module": "geometry",
-        "line": 640,
+        "line": 650,
         "snippet": "const double phi = math::atan2(d.dot(f.t), d.dot(f.n));"
       },
       {
         "func": "math::atan2",
         "file": "src/geometry/Geometry.cpp",
         "module": "geometry",
-        "line": 831,
+        "line": 841,
         "snippet": "const double a1 = math::atan2(c1.y - center.y, c1.x - center.x);"
       },
       {
         "func": "math::atan2",
         "file": "src/geometry/Geometry.cpp",
         "module": "geometry",
-        "line": 837,
+        "line": 847,
         "snippet": "const double a2 = math::atan2(c2.y - center.y, c2.x - center.x);"
       },
       {
@@ -4482,7 +4482,7 @@
         "func": "math::sin",
         "file": "src/geometry/Geometry.cpp",
         "module": "geometry",
-        "line": 568,
+        "line": 578,
         "snippet": "double t_minus_sin = t - math::sin(t);"
       }
     ],
@@ -4699,7 +4699,7 @@
       "func": "math::sin",
       "file": "src/geometry/Geometry.cpp",
       "module": "geometry",
-      "line": 568,
+      "line": 578,
       "snippet": "double t_minus_sin = t - math::sin(t);"
     },
     {
@@ -4750,7 +4750,7 @@
       "func": "math::acos",
       "file": "src/geometry/Geometry.cpp",
       "module": "geometry",
-      "line": 681,
+      "line": 691,
       "snippet": "dtheta = 2.0 * math::acos(cos_half);"
     },
     {
@@ -5229,84 +5229,84 @@
       "func": "std::fabs",
       "file": "src/geometry/Geometry.cpp",
       "module": "geometry",
-      "line": 312,
+      "line": 320,
       "snippet": "const double ax = std::fabs(rad);"
     },
     {
       "func": "std::abs",
       "file": "src/geometry/Geometry.cpp",
       "module": "geometry",
-      "line": 471,
+      "line": 481,
       "snippet": "const double sagitta = 0.5 * std::abs(bulge) * chord;"
     },
     {
       "func": "std::sqrt",
       "file": "src/geometry/Geometry.cpp",
       "module": "geometry",
-      "line": 505,
+      "line": 515,
       "snippet": "const double chord = std::sqrt(chord_sq);"
     },
     {
       "func": "std::abs",
       "file": "src/geometry/Geometry.cpp",
       "module": "geometry",
-      "line": 509,
+      "line": 519,
       "snippet": "arc.radius = chord * (1.0 + b * b) / (4.0 * std::abs(b));"
     },
     {
       "func": "std::abs",
       "file": "src/geometry/Geometry.cpp",
       "module": "geometry",
-      "line": 549,
+      "line": 559,
       "snippet": "return arc.radius * std::abs(arc.sweep);"
     },
     {
       "func": "std::abs",
       "file": "src/geometry/Geometry.cpp",
       "module": "geometry",
-      "line": 567,
+      "line": 577,
       "snippet": "const double t = std::abs(arc.sweep);"
     },
     {
       "func": "std::abs",
       "file": "src/geometry/Geometry.cpp",
       "module": "geometry",
-      "line": 647,
+      "line": 657,
       "snippet": "if (std::abs(phi) < f.half) {"
     },
     {
       "func": "std::abs",
       "file": "src/geometry/Geometry.cpp",
       "module": "geometry",
-      "line": 690,
+      "line": 700,
       "snippet": "if (policy::checked_ceil_to_size(std::abs(sweep) / dtheta, converted)) {"
     },
     {
       "func": "std::sqrt",
       "file": "src/geometry/Geometry.cpp",
       "module": "geometry",
-      "line": 740,
+      "line": 750,
       "snippet": "const Point2D u = d * (1.0 / std::sqrt(a));"
     },
     {
       "func": "std::sqrt",
       "file": "src/geometry/Geometry.cpp",
       "module": "geometry",
-      "line": 746,
+      "line": 756,
       "snippet": "const double w = h < radius ? std::sqrt((radius - h) * (radius + h)) : 0.0;"
     },
     {
       "func": "std::abs",
       "file": "src/geometry/Geometry.cpp",
       "module": "geometry",
-      "line": 782,
+      "line": 792,
       "snippet": "if (dist < std::abs(r1 - r2) - policy::GEOMETRIC_EPS) {"
     },
     {
       "func": "std::sqrt",
       "file": "src/geometry/Geometry.cpp",
       "module": "geometry",
-      "line": 792,
+      "line": 802,
       "snippet": "const double h = std::sqrt(std::max(0.0, h2));"
     },
     {
@@ -6438,35 +6438,35 @@
         "func": "two_sum",
         "file": "src/geometry/Geometry.cpp",
         "module": "geometry",
-        "line": 336,
+        "line": 344,
         "snippet": "math::detail::two_sum(-hi, -lo, nhi, nlo);"
       },
       {
         "func": "two_sum",
         "file": "src/geometry/Geometry.cpp",
         "module": "geometry",
-        "line": 344,
+        "line": 352,
         "snippet": "math::detail::two_sum(thi, -hi, s1, e1);"
       },
       {
         "func": "two_sum",
         "file": "src/geometry/Geometry.cpp",
         "module": "geometry",
-        "line": 347,
+        "line": 355,
         "snippet": "math::detail::two_sum(tlo, -lo, s2, e2);"
       },
       {
         "func": "two_sum",
         "file": "src/geometry/Geometry.cpp",
         "module": "geometry",
-        "line": 350,
+        "line": 358,
         "snippet": "math::detail::two_sum(s1, s2, s3, e3);"
       },
       {
         "func": "two_sum",
         "file": "src/geometry/Geometry.cpp",
         "module": "geometry",
-        "line": 353,
+        "line": 361,
         "snippet": "math::detail::two_sum(s3, e1 + e2 + e3, mhi, mlo);"
       },
       {
@@ -6705,13 +6705,13 @@
     {
       "file": "src/geometry/Geometry.cpp",
       "module": "geometry",
-      "line": 317,
+      "line": 325,
       "snippet": "n = static_cast<std::int64_t>(math::detail::reduce_pio2_large(ax, r_hi, r_lo));"
     },
     {
       "file": "src/geometry/Geometry.cpp",
       "module": "geometry",
-      "line": 321,
+      "line": 329,
       "snippet": "const int q = static_cast<int>(n % 4);"
     },
     {
@@ -9541,6 +9541,15 @@
       "kind": "struct",
       "file": "tests/geometry/normalize_angle_range.cpp",
       "line": 68,
+      "module": "tests",
+      "fields": []
+    },
+    {
+      "qualified_name": "(anon)::TestRegistrar_Angle_NonFiniteReturnsNaN",
+      "name": "TestRegistrar_Angle_NonFiniteReturnsNaN",
+      "kind": "struct",
+      "file": "tests/input_gate/geometry_non_finite.cpp",
+      "line": 316,
       "module": "tests",
       "fields": []
     },
@@ -19598,6 +19607,24 @@
       "fields": []
     },
     {
+      "qualified_name": "(anon)::TestRegistrar_OffsetPolygonVariable_ExcessInfRejected",
+      "name": "TestRegistrar_OffsetPolygonVariable_ExcessInfRejected",
+      "kind": "struct",
+      "file": "tests/input_gate/geometry_non_finite.cpp",
+      "line": 372,
+      "module": "tests",
+      "fields": []
+    },
+    {
+      "qualified_name": "(anon)::TestRegistrar_OffsetPolygonVariable_ExcessNaNRejected",
+      "name": "TestRegistrar_OffsetPolygonVariable_ExcessNaNRejected",
+      "kind": "struct",
+      "file": "tests/input_gate/geometry_non_finite.cpp",
+      "line": 361,
+      "module": "tests",
+      "fields": []
+    },
+    {
       "qualified_name": "(anon)::TestRegistrar_OffsetRings_AcuteNotch_UOrEmpty",
       "name": "TestRegistrar_OffsetRings_AcuteNotch_UOrEmpty",
       "kind": "struct",
@@ -22033,6 +22060,15 @@
       "kind": "struct",
       "file": "tests/geometry/boolean_coincident_touching.cpp",
       "line": 122,
+      "module": "tests",
+      "fields": []
+    },
+    {
+      "qualified_name": "(anon)::TestRegistrar_SignedArea_NonFiniteReturnsNaN",
+      "name": "TestRegistrar_SignedArea_NonFiniteReturnsNaN",
+      "kind": "struct",
+      "file": "tests/input_gate/geometry_non_finite.cpp",
+      "line": 338,
       "module": "tests",
       "fields": []
     },
@@ -27417,7 +27453,7 @@
       "name": "Polygon2D",
       "kind": "class",
       "file": "include/nscad/geometry.hpp",
-      "line": 611,
+      "line": 618,
       "module": "geometry",
       "fields": [
         {
@@ -69978,7 +70014,7 @@
       "name": "bulge_kind",
       "signature": "BulgeKind (const Point2D &, const Point2D &, double) noexcept",
       "file": "src/geometry/Geometry.cpp",
-      "line": 463,
+      "line": 473,
       "is_definition": true,
       "layer": "src",
       "module": "geometry",
@@ -70289,7 +70325,7 @@
       "name": "deg_to_rad",
       "signature": "double (double) noexcept",
       "file": "include/nscad/geometry.hpp",
-      "line": 523,
+      "line": 524,
       "is_definition": true,
       "layer": "include",
       "module": "geometry",
@@ -70334,7 +70370,7 @@
       "name": "rad_to_deg",
       "signature": "double (double) noexcept",
       "file": "include/nscad/geometry.hpp",
-      "line": 524,
+      "line": 525,
       "is_definition": true,
       "layer": "include",
       "module": "geometry",
@@ -70380,7 +70416,8 @@
       "owner_type": "nscad::kernel::Geometry",
       "callees": [
         "__ZNK5nscad6kernel7Point2D5crossERKS1_",
-        "__ZNK5nscad6kernel7Point2DmiERKS1_"
+        "__ZNK5nscad6kernel7Point2DmiERKS1_",
+        "src/geometry/Geometry.cpp::__ZN5nscad6kernel12_GLOBAL__N_19finite_ptERKNS0_7Point2DE|bool (const Point2D &) noexcept"
       ],
       "callers": [
         "__ZN5nscad6kernel8Geometry22bulge_ring_signed_areaENSt3__14spanIKNS0_7Point2DELm18446744073709551615EEENS3_IKdLm18446744073709551615EEE",
@@ -70423,7 +70460,8 @@
         "tests/geometry/boolean_holes.cpp",
         "tests/geometry/boolean_regularized_contracts.cpp",
         "tests/geometry/bulge_arc_math.cpp",
-        "tests/geometry/concave_ortho_shapes.h"
+        "tests/geometry/concave_ortho_shapes.h",
+        "tests/input_gate/geometry_non_finite.cpp"
       ],
       "transitive_tests": [
         "tests/atomicity/edit_all_or_nothing.cpp",
@@ -70458,6 +70496,7 @@
         "tests/geometry/polygon_offset.cpp",
         "tests/geometry/region_basics.cpp",
         "tests/input_gate/edit_api_errors.cpp",
+        "tests/input_gate/geometry_non_finite.cpp",
         "tests/input_gate/operation_result_errors.cpp",
         "tests/input_gate/semantic_field.cpp",
         "tests/performance/allocation_failure_policy.cpp",
@@ -70479,7 +70518,7 @@
       "name": "bulge_to_arc",
       "signature": "bool (const Point2D &, const Point2D &, double, Point2D &, double &, double &, double &) noexcept",
       "file": "src/geometry/Geometry.cpp",
-      "line": 524,
+      "line": 534,
       "is_definition": true,
       "layer": "src",
       "module": "geometry",
@@ -70545,7 +70584,7 @@
       "name": "is_arc_bulge",
       "signature": "bool (const Point2D &, const Point2D &, double) noexcept",
       "file": "src/geometry/Geometry.cpp",
-      "line": 481,
+      "line": 491,
       "is_definition": true,
       "layer": "src",
       "module": "geometry",
@@ -70620,7 +70659,7 @@
       "name": "bulge_midpoint",
       "signature": "Point2D (const Point2D &, const Point2D &, double) noexcept",
       "file": "src/geometry/Geometry.cpp",
-      "line": 538,
+      "line": 548,
       "is_definition": true,
       "layer": "src",
       "module": "geometry",
@@ -70693,7 +70732,7 @@
       "name": "extend_segment",
       "signature": "std::pair<Point2D, Point2D> (const Point2D &, const Point2D &, double, double) noexcept",
       "file": "src/geometry/Geometry.cpp",
-      "line": 419,
+      "line": 427,
       "is_definition": true,
       "layer": "src",
       "module": "geometry",
@@ -70858,7 +70897,7 @@
       "name": "is_angle_on_arc",
       "signature": "bool (double, double, double) noexcept",
       "file": "src/geometry/Geometry.cpp",
-      "line": 712,
+      "line": 722,
       "is_definition": true,
       "layer": "src",
       "module": "geometry",
@@ -70935,7 +70974,7 @@
       "name": "normalize_angle",
       "signature": "double (double) noexcept",
       "file": "src/geometry/Geometry.cpp",
-      "line": 297,
+      "line": 305,
       "is_definition": true,
       "layer": "src",
       "module": "geometry",
@@ -71280,7 +71319,7 @@
       "name": "clip_line_to_box",
       "signature": "Geometry::ClipLineResult (const Point2D &, const Point2D &, const Bounds2D &) noexcept",
       "file": "src/geometry/Geometry.cpp",
-      "line": 365,
+      "line": 373,
       "is_definition": true,
       "layer": "src",
       "module": "geometry",
@@ -71379,7 +71418,7 @@
       "name": "tessellate_bulge",
       "signature": "std::vector<Point2D> (const Point2D &, const Point2D &, double, double) noexcept",
       "file": "src/geometry/Geometry.cpp",
-      "line": 654,
+      "line": 664,
       "is_definition": true,
       "layer": "src",
       "module": "geometry",
@@ -71471,7 +71510,7 @@
       "name": "arc_segment_bounds",
       "signature": "Bounds2D (const Point2D &, const Point2D &, double) noexcept",
       "file": "src/geometry/Geometry.cpp",
-      "line": 620,
+      "line": 630,
       "is_definition": true,
       "layer": "src",
       "module": "geometry",
@@ -71750,7 +71789,7 @@
       "name": "bulge_segment_area",
       "signature": "double (const Point2D &, const Point2D &, double) noexcept",
       "file": "src/geometry/Geometry.cpp",
-      "line": 554,
+      "line": 564,
       "is_definition": true,
       "layer": "src",
       "module": "geometry",
@@ -71801,7 +71840,7 @@
       "name": "intersect_line_arc",
       "signature": "bool (const Point2D &, const Point2D &, const Point2D &, double, double, double, Point2D &, Point2D &, int &) noexcept",
       "file": "src/geometry/Geometry.cpp",
-      "line": 817,
+      "line": 827,
       "is_definition": true,
       "layer": "src",
       "module": "geometry",
@@ -72309,7 +72348,7 @@
       "name": "tessellate_polyline",
       "signature": "std::vector<Point2D> (std::span<const Point2D>, std::span<const double>, bool, double)",
       "file": "src/geometry/Geometry.cpp",
-      "line": 590,
+      "line": 600,
       "is_definition": true,
       "layer": "src",
       "module": "geometry",
@@ -72391,7 +72430,7 @@
       "name": "bulge_segment_length",
       "signature": "double (const Point2D &, const Point2D &, double) noexcept",
       "file": "src/geometry/Geometry.cpp",
-      "line": 546,
+      "line": 556,
       "is_definition": true,
       "layer": "src",
       "module": "geometry",
@@ -72435,7 +72474,7 @@
       "name": "intersect_line_circle",
       "signature": "bool (const Point2D &, const Point2D &, const Point2D &, double, Point2D &, Point2D &, int &) noexcept",
       "file": "src/geometry/Geometry.cpp",
-      "line": 723,
+      "line": 733,
       "is_definition": true,
       "layer": "src",
       "module": "geometry",
@@ -72538,7 +72577,7 @@
       "name": "bulge_ring_signed_area",
       "signature": "double (std::span<const Point2D>, std::span<const double>) noexcept",
       "file": "src/geometry/Geometry.cpp",
-      "line": 577,
+      "line": 587,
       "is_definition": true,
       "layer": "src",
       "module": "geometry",
@@ -72578,7 +72617,7 @@
       "name": "intersect_circle_circle",
       "signature": "bool (const Point2D &, double, const Point2D &, double, Point2D &, Point2D &, int &) noexcept",
       "file": "src/geometry/Geometry.cpp",
-      "line": 766,
+      "line": 776,
       "is_definition": true,
       "layer": "src",
       "module": "geometry",
@@ -72674,7 +72713,7 @@
       "name": "offset_polygon_variable",
       "signature": "std::vector<Point2D> (const std::vector<Point2D> &, std::span<const double>) noexcept",
       "file": "src/geometry/Geometry.cpp",
-      "line": 434,
+      "line": 442,
       "is_definition": true,
       "layer": "src",
       "module": "geometry",
@@ -73030,7 +73069,7 @@
       "name": "angle",
       "signature": "double (const Point2D &, const Point2D &) noexcept",
       "file": "src/geometry/Geometry.cpp",
-      "line": 293,
+      "line": 298,
       "is_definition": true,
       "layer": "src",
       "module": "geometry",
@@ -73048,7 +73087,8 @@
       "is_static_method": true,
       "owner_type": "nscad::kernel::Geometry",
       "callees": [
-        "__ZN5nscad6kernel4math5atan2Edd"
+        "__ZN5nscad6kernel4math5atan2Edd",
+        "src/geometry/Geometry.cpp::__ZN5nscad6kernel12_GLOBAL__N_19finite_ptERKNS0_7Point2DE|bool (const Point2D &) noexcept"
       ],
       "callers": [],
       "transitive_callers": [],
@@ -73056,11 +73096,13 @@
       "direct_tests": [
         "tests/geometry/geometry_primitives.cpp",
         "tests/geometry/normalize_angle_range.cpp",
+        "tests/input_gate/geometry_non_finite.cpp",
         "tests/test_math_migration_geometry.cpp"
       ],
       "transitive_tests": [
         "tests/geometry/geometry_primitives.cpp",
         "tests/geometry/normalize_angle_range.cpp",
+        "tests/input_gate/geometry_non_finite.cpp",
         "tests/test_math_migration_geometry.cpp"
       ],
       "has_indirect_calls": false
@@ -73373,7 +73415,7 @@
       "name": "bulge_arc",
       "signature": "bool (const Point2D &, const Point2D &, double, BulgeArc &) noexcept",
       "file": "src/geometry/Geometry.cpp",
-      "line": 485,
+      "line": 495,
       "is_definition": true,
       "layer": "src",
       "module": "geometry",
@@ -86270,7 +86312,7 @@
       "name": "add_vertex",
       "signature": "void (const Point2D &)",
       "file": "include/nscad/geometry.hpp",
-      "line": 625,
+      "line": 632,
       "is_definition": true,
       "layer": "include",
       "module": "geometry",
@@ -86434,7 +86476,7 @@
       "name": "Polygon2D",
       "signature": "void (std::vector<Point2D>)",
       "file": "include/nscad/geometry.hpp",
-      "line": 617,
+      "line": 624,
       "is_definition": true,
       "layer": "include",
       "module": "geometry",
@@ -86459,7 +86501,7 @@
       "name": "Polygon2D",
       "signature": "void (std::initializer_list<Point2D>)",
       "file": "include/nscad/geometry.hpp",
-      "line": 616,
+      "line": 623,
       "is_definition": true,
       "layer": "include",
       "module": "geometry",
@@ -86484,7 +86526,7 @@
       "name": "Polygon2D",
       "signature": "void () noexcept",
       "file": "include/nscad/geometry.hpp",
-      "line": 615,
+      "line": 622,
       "is_definition": true,
       "layer": "include",
       "module": "geometry",
@@ -86504,7 +86546,7 @@
       "name": "operator[]",
       "signature": "Point2D &(std::size_t) noexcept",
       "file": "include/nscad/geometry.hpp",
-      "line": 624,
+      "line": 631,
       "is_definition": true,
       "layer": "include",
       "module": "geometry",
@@ -124762,7 +124804,7 @@
       "name": "size",
       "signature": "std::size_t () const noexcept",
       "file": "include/nscad/geometry.hpp",
-      "line": 619,
+      "line": 626,
       "is_definition": true,
       "layer": "include",
       "module": "geometry",
@@ -124868,7 +124910,7 @@
       "name": "empty",
       "signature": "bool () const noexcept",
       "file": "include/nscad/geometry.hpp",
-      "line": 620,
+      "line": 627,
       "is_definition": true,
       "layer": "include",
       "module": "geometry",
@@ -125692,7 +125734,7 @@
       "name": "operator[]",
       "signature": "const Point2D &(std::size_t) const noexcept",
       "file": "include/nscad/geometry.hpp",
-      "line": 623,
+      "line": 630,
       "is_definition": true,
       "layer": "include",
       "module": "geometry",
@@ -144668,6 +144710,7 @@
       "callees": [],
       "callers": [
         "__ZN5nscad6kernel8Geometry10bulge_kindERKNS0_7Point2DES4_d",
+        "__ZN5nscad6kernel8Geometry11signed_areaENSt3__14spanIKNS0_7Point2DELm18446744073709551615EEE",
         "__ZN5nscad6kernel8Geometry15intersect_linesERKNS0_7Point2DES4_S4_S4_RS2_",
         "__ZN5nscad6kernel8Geometry16clip_line_to_boxERKNS0_7Point2DES4_RKNS0_8Bounds2DE",
         "__ZN5nscad6kernel8Geometry16segments_overlapERKNS0_7Point2DES4_S4_S4_",
@@ -144678,6 +144721,7 @@
         "__ZN5nscad6kernel8Geometry23intersect_circle_circleERKNS0_7Point2DEdS4_dRS2_S5_Ri",
         "__ZN5nscad6kernel8Geometry23offset_polygon_variableERKNSt3__16vectorINS0_7Point2DENS2_9allocatorIS4_EEEENS2_4spanIKdLm18446744073709551615EEE",
         "__ZN5nscad6kernel8Geometry24closest_point_on_segmentERKNS0_7Point2DES4_S4_",
+        "__ZN5nscad6kernel8Geometry5angleERKNS0_7Point2DES4_",
         "__ZN5nscad6kernel8Geometry9bulge_arcERKNS0_7Point2DES4_dRNS0_8BulgeArcE"
       ],
       "transitive_callers": [
@@ -144731,6 +144775,7 @@
         "__ZN5nscad6kernel12offset_ringsERKNS0_9Polygon2DEdd",
         "__ZN5nscad6kernel13load_databaseERNS0_11CadDatabaseERKNSt3__112basic_stringIcNS3_11char_traitsIcEENS3_9allocatorIcEEEE",
         "__ZN5nscad6kernel15is_point_insideERKNS0_6RegionENS0_7Point2DEd",
+        "__ZN5nscad6kernel15polygon_booleanENSt3__14spanIKNS0_7Point2DELm18446744073709551615EEES5_NS0_13PolygonBoolOpE",
         "__ZN5nscad6kernel16ConstraintSolver5solveERNS0_11CadDatabaseE",
         "__ZN5nscad6kernel16TransactionGuard8rollbackEv",
         "__ZN5nscad6kernel16TransactionGuardD1Ev",
@@ -144738,12 +144783,18 @@
         "__ZN5nscad6kernel20region_union_polygonERKNS0_6RegionERKNS0_9Polygon2DE",
         "__ZN5nscad6kernel29decompose_into_simple_regionsERKNS0_6RegionE",
         "__ZN5nscad6kernel6detail11hatch_loopsERKNSt3__16vectorIPKNS0_9CadEntityENS2_9allocatorIS6_EEEERNS3_INS0_6RegionENS7_ISC_EEEE",
+        "__ZN5nscad6kernel6detail11inset_partsERKNS0_9Polygon2DERKNSt3__16vectorINS6_INS0_7Point2DENS5_9allocatorIS7_EEEENS8_ISA_EEEERNS6_IS2_NS8_IS2_EEEERNS1_23OffsetConstructionStatsE",
+        "__ZN5nscad6kernel6detail11union_pieceERNS1_12OutsetRegionERKNSt3__16vectorINS0_7Point2DENS4_9allocatorIS6_EEEERNS1_23OffsetConstructionStatsE",
+        "__ZN5nscad6kernel6detail12outset_partsERKNS0_9Polygon2DERKNSt3__16vectorINS6_INS0_7Point2DENS5_9allocatorIS7_EEEENS8_ISA_EEEERNS6_IS2_NS8_IS2_EEEERNS1_23OffsetConstructionStatsE",
+        "__ZN5nscad6kernel6detail12shrink_holesERNS1_12OutsetRegionERKNSt3__16vectorINS0_7Point2DENS4_9allocatorIS6_EEEERNS1_23OffsetConstructionStatsE",
+        "__ZN5nscad6kernel6detail14subtract_pieceERNSt3__16vectorINS0_9Polygon2DENS2_9allocatorIS4_EEEERKNS3_INS0_7Point2DENS5_IS9_EEEERNS1_23OffsetConstructionStatsE",
         "__ZN5nscad6kernel6detail17is_hatch_boundaryERKNS0_9CadEntityE",
         "__ZN5nscad6kernel6detail18settle_hatch_loopsERKNSt3__16vectorIPKNS0_9CadEntityENS2_9allocatorIS6_EEEERNS3_INS0_6RegionENS7_ISC_EEEE",
         "__ZN5nscad6kernel6detail21loops_from_boundariesERKNS0_11CadDatabaseERKNS0_9CadEntityERKNS0_7Point2DERNSt3__16vectorINS0_6RegionENSB_9allocatorISD_EEEE",
         "__ZN5nscad6kernel6detail23offset_rings_by_booleanERKNS0_9Polygon2DEddPNS1_23OffsetConstructionStatsE",
         "__ZN5nscad6kernel6offsetERKNS0_9Polygon2DEdd",
         "__ZN5nscad6kernel8Geometry10bulge_kindERKNS0_7Point2DES4_d",
+        "__ZN5nscad6kernel8Geometry11signed_areaENSt3__14spanIKNS0_7Point2DELm18446744073709551615EEE",
         "__ZN5nscad6kernel8Geometry12bulge_to_arcERKNS0_7Point2DES4_dRS2_RdS6_S6_",
         "__ZN5nscad6kernel8Geometry12is_arc_bulgeERKNS0_7Point2DES4_d",
         "__ZN5nscad6kernel8Geometry14bulge_midpointERKNS0_7Point2DES4_d",
@@ -144763,7 +144814,11 @@
         "__ZN5nscad6kernel8Geometry23intersect_circle_circleERKNS0_7Point2DEdS4_dRS2_S5_Ri",
         "__ZN5nscad6kernel8Geometry23offset_polygon_variableERKNSt3__16vectorINS0_7Point2DENS2_9allocatorIS4_EEEENS2_4spanIKdLm18446744073709551615EEE",
         "__ZN5nscad6kernel8Geometry24closest_point_on_segmentERKNS0_7Point2DES4_S4_",
+        "__ZN5nscad6kernel8Geometry5angleERKNS0_7Point2DES4_",
         "__ZN5nscad6kernel8Geometry9bulge_arcERKNS0_7Point2DES4_dRNS0_8BulgeArcE",
+        "__ZN5nscad6kernel8internal11chain_loopsERNSt3__16vectorINS1_4EdgeENS2_9allocatorIS4_EEEEPb",
+        "__ZN5nscad6kernel8internal13normalize_ccwENSt3__14spanIKNS0_7Point2DELm18446744073709551615EEE",
+        "__ZN5nscad6kernel8internal23split_repeated_verticesENSt3__16vectorINS0_7Point2DENS2_9allocatorIS4_EEEE",
         "__ZN5nscad6kernel9Dimension10insert_allERNS0_11CadDatabaseERNSt3__16vectorINS0_9CadEntityENS4_9allocatorIS6_EEEERKNS0_8DimStyleE",
         "__ZN5nscad6kernel9Dimension13measure_chainERNS0_11CadDatabaseENSt3__14spanIKNS0_7Point2DELm18446744073709551615EEEdRKNS0_8DimStyleERKNS4_12basic_stringIcNS4_11char_traitsIcEENS4_9allocatorIcEEEE",
         "__ZN5nscad6kernel9Dimension14measure_pointsERNS0_11CadDatabaseERKNS0_7Point2DES6_S6_RKNS0_8DimStyleERKNSt3__112basic_stringIcNSA_11char_traitsIcEENSA_9allocatorIcEEEE",
@@ -144793,6 +144848,9 @@
         "__ZNK5nscad6kernel9Polygon2D36is_simple_ignoring_zero_length_edgesEv",
         "__ZNK5nscad6kernel9Polygon2D9is_simpleEv",
         "src/block/BlockResolve.cpp::__ZN5nscad6kernel12_GLOBAL__N_120expand_block_cornersERKNS0_8CadBlockERKNS0_11CadDatabaseERKNS0_11Transform2DEmRNS0_13ResolveBudgetERNS0_8Bounds2DE|void (const CadBlock &, const CadDatabase &, const Transform2D &, std::size_t, ResolveBudget &, Bounds2D &)",
+        "src/boolean/PolygonBoolean.cpp::__ZN5nscad6kernel12_GLOBAL__N_111trace_loopsERKNS1_11ArrangementERKNSt3__16vectorINS1_12BoundaryEdgeENS5_9allocatorIS7_EEEERb|std::vector<std::vector<Point2D>> (const Arrangement &, const std::vector<BoundaryEdge> &, bool &)",
+        "src/boolean/PolygonBoolean.cpp::__ZN5nscad6kernel12_GLOBAL__N_112as_clockwiseERKNSt3__16vectorINS0_7Point2DENS2_9allocatorIS4_EEEE|std::vector<Point2D> (const std::vector<Point2D> &)",
+        "src/boolean/PolygonBoolean.cpp::__ZN5nscad6kernel12_GLOBAL__N_115loops_to_resultENSt3__16vectorINS3_INS0_7Point2DENS2_9allocatorIS4_EEEENS5_IS7_EEEE|PolyBoolResult (std::vector<std::vector<Point2D>>)",
         "src/database/DatabaseValidation.cpp::__ZN5nscad6kernel12_GLOBAL__N_116hatch_loop_errorERKNS0_9Polygon2DE|KernelError (const Polygon2D &) noexcept",
         "src/database/DatabaseValidation.cpp::__ZN5nscad6kernel12_GLOBAL__N_120polyline_bulge_errorERKNS0_9CadEntityE|KernelError (const CadEntity &) noexcept",
         "src/edit/EditFillet.cpp::__ZN5nscad6kernel12_GLOBAL__N_112corner_frameERKNS0_9CadEntityES4_RNS0_7Point2DES6_S6_|KernelError (const CadEntity &, const CadEntity &, Point2D &, Point2D &, Point2D &)",
@@ -144822,6 +144880,7 @@
       ],
       "affected_modules": [
         "block",
+        "boolean",
         "constraint",
         "database",
         "dimension",
@@ -144868,6 +144927,7 @@
         "tests/atomicity/undo_empty_history.cpp",
         "tests/atomicity/undo_ring.cpp",
         "tests/atomicity/undo_stack.cpp",
+        "tests/boolean/coincidence_predicate_contract.cpp",
         "tests/boolean/eps_boundary_contract.cpp",
         "tests/boolean/near_collinear_contract.cpp",
         "tests/edit/edit_fillet.cpp",
@@ -144878,14 +144938,22 @@
         "tests/geometry/block_resolve_semantics.cpp",
         "tests/geometry/block_transform_parity.cpp",
         "tests/geometry/block_transform_shapes.cpp",
+        "tests/geometry/boolean_basics.cpp",
+        "tests/geometry/boolean_characterization.cpp",
+        "tests/geometry/boolean_coincident_touching.cpp",
+        "tests/geometry/boolean_holes.cpp",
+        "tests/geometry/boolean_opposite_shared_edge.cpp",
         "tests/geometry/boolean_pinch.cpp",
         "tests/geometry/boolean_regularized_contracts.cpp",
+        "tests/geometry/boolean_self_intersection.cpp",
+        "tests/geometry/boolean_xor.cpp",
         "tests/geometry/bulge.cpp",
         "tests/geometry/bulge_arc_math.cpp",
         "tests/geometry/bulge_polyline_shapes.cpp",
         "tests/geometry/bulge_tessellation_endpoints.cpp",
         "tests/geometry/concave_ortho_boolean_difference.cpp",
         "tests/geometry/concave_ortho_boolean_intersection.cpp",
+        "tests/geometry/concave_ortho_boolean_placement.cpp",
         "tests/geometry/concave_ortho_boolean_union.cpp",
         "tests/geometry/concave_ortho_boolean_xor.cpp",
         "tests/geometry/concave_ortho_offset.cpp",
@@ -144909,6 +144977,7 @@
         "tests/geometry/intersect_circle_circle.cpp",
         "tests/geometry/intersect_line_circle.cpp",
         "tests/geometry/leader_layout.cpp",
+        "tests/geometry/normalize_angle_range.cpp",
         "tests/geometry/offset_rings.cpp",
         "tests/geometry/polygon_basics.cpp",
         "tests/geometry/polygon_offset.cpp",
@@ -144938,6 +145007,7 @@
         "tests/input_gate/layer_record_rule.cpp",
         "tests/input_gate/measure_input.cpp",
         "tests/input_gate/mtext_leader_no_repair.cpp",
+        "tests/input_gate/operation_result_errors.cpp",
         "tests/input_gate/polygon_validation.cpp",
         "tests/input_gate/polyline_bulge_rule.cpp",
         "tests/input_gate/polyline_repeated_point.cpp",
@@ -145000,6 +145070,7 @@
         "tests/test_includes.cpp",
         "tests/test_main.cpp",
         "tests/test_math_migration_annotation.cpp",
+        "tests/test_math_migration_boolean.cpp",
         "tests/test_math_migration_edit.cpp",
         "tests/test_math_migration_geometry.cpp",
         "tests/test_mtext.cpp",
@@ -145009,6 +145080,8 @@
         "tests/test_standard_layers.cpp",
         "tests/test_ub_characterization.cpp",
         "tests/tolerance/arc_trim_cut_distance.cpp",
+        "tests/tolerance/boolean_chain_distance.cpp",
+        "tests/tolerance/chain_loops_characterization.cpp",
         "tests/tolerance/concave_ortho_near_tolerance.cpp",
         "tests/tolerance/extend_reach.cpp",
         "tests/tolerance/fillet_chamfer_reach.cpp",
@@ -198820,6 +198893,22 @@
       ]
     },
     {
+      "key": "tests/input_gate/geometry_non_finite.cpp::__ZL35test_func_Angle_NonFiniteReturnsNaNv|bool ()",
+      "qualified_name": "test_func_Angle_NonFiniteReturnsNaN",
+      "name": "test_func_Angle_NonFiniteReturnsNaN",
+      "signature": "bool ()",
+      "file": "tests/input_gate/geometry_non_finite.cpp",
+      "line": 316,
+      "is_definition": true,
+      "layer": "tests",
+      "module": "tests",
+      "params": [],
+      "kind": "FunctionDecl",
+      "callees": [
+        "__ZN5nscad6kernel8Geometry5angleERKNS0_7Point2DES4_"
+      ]
+    },
+    {
       "key": "tests/input_gate/geometry_non_finite.cpp::__ZL35test_func_ExtendSegment_OverflowNaNv|bool ()",
       "qualified_name": "test_func_ExtendSegment_OverflowNaN",
       "name": "test_func_ExtendSegment_OverflowNaN",
@@ -198849,6 +198938,22 @@
       "kind": "FunctionDecl",
       "callees": [
         "__ZN5nscad6kernel8Geometry16clip_line_to_boxERKNS0_7Point2DES4_RKNS0_8Bounds2DE"
+      ]
+    },
+    {
+      "key": "tests/input_gate/geometry_non_finite.cpp::__ZL40test_func_SignedArea_NonFiniteReturnsNaNv|bool ()",
+      "qualified_name": "test_func_SignedArea_NonFiniteReturnsNaN",
+      "name": "test_func_SignedArea_NonFiniteReturnsNaN",
+      "signature": "bool ()",
+      "file": "tests/input_gate/geometry_non_finite.cpp",
+      "line": 338,
+      "is_definition": true,
+      "layer": "tests",
+      "module": "tests",
+      "params": [],
+      "kind": "FunctionDecl",
+      "callees": [
+        "__ZN5nscad6kernel8Geometry11signed_areaENSt3__14spanIKNS0_7Point2DELm18446744073709551615EEE"
       ]
     },
     {
@@ -198930,6 +199035,38 @@
       "callees": [
         "__ZN5nscad6kernel8Geometry15intersect_linesERKNS0_7Point2DES4_S4_S4_RS2_",
         "__ZN5nscad6kernel8Geometry18intersect_segmentsERKNS0_7Point2DES4_S4_S4_RS2_"
+      ]
+    },
+    {
+      "key": "tests/input_gate/geometry_non_finite.cpp::__ZL49test_func_OffsetPolygonVariable_ExcessInfRejectedv|bool ()",
+      "qualified_name": "test_func_OffsetPolygonVariable_ExcessInfRejected",
+      "name": "test_func_OffsetPolygonVariable_ExcessInfRejected",
+      "signature": "bool ()",
+      "file": "tests/input_gate/geometry_non_finite.cpp",
+      "line": 372,
+      "is_definition": true,
+      "layer": "tests",
+      "module": "tests",
+      "params": [],
+      "kind": "FunctionDecl",
+      "callees": [
+        "__ZN5nscad6kernel8Geometry23offset_polygon_variableERKNSt3__16vectorINS0_7Point2DENS2_9allocatorIS4_EEEENS2_4spanIKdLm18446744073709551615EEE"
+      ]
+    },
+    {
+      "key": "tests/input_gate/geometry_non_finite.cpp::__ZL49test_func_OffsetPolygonVariable_ExcessNaNRejectedv|bool ()",
+      "qualified_name": "test_func_OffsetPolygonVariable_ExcessNaNRejected",
+      "name": "test_func_OffsetPolygonVariable_ExcessNaNRejected",
+      "signature": "bool ()",
+      "file": "tests/input_gate/geometry_non_finite.cpp",
+      "line": 361,
+      "is_definition": true,
+      "layer": "tests",
+      "module": "tests",
+      "params": [],
+      "kind": "FunctionDecl",
+      "callees": [
+        "__ZN5nscad6kernel8Geometry23offset_polygon_variableERKNSt3__16vectorINS0_7Point2DENS2_9allocatorIS4_EEEENS2_4spanIKdLm18446744073709551615EEE"
       ]
     },
     {
@@ -199089,6 +199226,20 @@
       "callees": []
     },
     {
+      "key": "tests/input_gate/geometry_non_finite.cpp::__ZN12_GLOBAL__N_139TestRegistrar_Angle_NonFiniteReturnsNaNC1Ev|void ()",
+      "qualified_name": "(anon)::TestRegistrar_Angle_NonFiniteReturnsNaN::TestRegistrar_Angle_NonFiniteReturnsNaN",
+      "name": "TestRegistrar_Angle_NonFiniteReturnsNaN",
+      "signature": "void ()",
+      "file": "tests/input_gate/geometry_non_finite.cpp",
+      "line": 316,
+      "is_definition": true,
+      "layer": "tests",
+      "module": "tests",
+      "params": [],
+      "kind": "CXXConstructorDecl",
+      "callees": []
+    },
+    {
       "key": "tests/input_gate/geometry_non_finite.cpp::__ZN12_GLOBAL__N_139TestRegistrar_ExtendSegment_OverflowNaNC1Ev|void ()",
       "qualified_name": "(anon)::TestRegistrar_ExtendSegment_OverflowNaN::TestRegistrar_ExtendSegment_OverflowNaN",
       "name": "TestRegistrar_ExtendSegment_OverflowNaN",
@@ -199109,6 +199260,20 @@
       "signature": "void ()",
       "file": "tests/input_gate/geometry_non_finite.cpp",
       "line": 299,
+      "is_definition": true,
+      "layer": "tests",
+      "module": "tests",
+      "params": [],
+      "kind": "CXXConstructorDecl",
+      "callees": []
+    },
+    {
+      "key": "tests/input_gate/geometry_non_finite.cpp::__ZN12_GLOBAL__N_144TestRegistrar_SignedArea_NonFiniteReturnsNaNC1Ev|void ()",
+      "qualified_name": "(anon)::TestRegistrar_SignedArea_NonFiniteReturnsNaN::TestRegistrar_SignedArea_NonFiniteReturnsNaN",
+      "name": "TestRegistrar_SignedArea_NonFiniteReturnsNaN",
+      "signature": "void ()",
+      "file": "tests/input_gate/geometry_non_finite.cpp",
+      "line": 338,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -199179,6 +199344,34 @@
       "signature": "void ()",
       "file": "tests/input_gate/geometry_non_finite.cpp",
       "line": 14,
+      "is_definition": true,
+      "layer": "tests",
+      "module": "tests",
+      "params": [],
+      "kind": "CXXConstructorDecl",
+      "callees": []
+    },
+    {
+      "key": "tests/input_gate/geometry_non_finite.cpp::__ZN12_GLOBAL__N_153TestRegistrar_OffsetPolygonVariable_ExcessInfRejectedC1Ev|void ()",
+      "qualified_name": "(anon)::TestRegistrar_OffsetPolygonVariable_ExcessInfRejected::TestRegistrar_OffsetPolygonVariable_ExcessInfRejected",
+      "name": "TestRegistrar_OffsetPolygonVariable_ExcessInfRejected",
+      "signature": "void ()",
+      "file": "tests/input_gate/geometry_non_finite.cpp",
+      "line": 372,
+      "is_definition": true,
+      "layer": "tests",
+      "module": "tests",
+      "params": [],
+      "kind": "CXXConstructorDecl",
+      "callees": []
+    },
+    {
+      "key": "tests/input_gate/geometry_non_finite.cpp::__ZN12_GLOBAL__N_153TestRegistrar_OffsetPolygonVariable_ExcessNaNRejectedC1Ev|void ()",
+      "qualified_name": "(anon)::TestRegistrar_OffsetPolygonVariable_ExcessNaNRejected::TestRegistrar_OffsetPolygonVariable_ExcessNaNRejected",
+      "name": "TestRegistrar_OffsetPolygonVariable_ExcessNaNRejected",
+      "signature": "void ()",
+      "file": "tests/input_gate/geometry_non_finite.cpp",
+      "line": 361,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -228567,9 +228760,9 @@
       "path": "include/nscad/geometry.hpp",
       "layer": "include",
       "module": "geometry",
-      "lines": 662,
-      "bytes": 39381,
-      "sha256": "98ab1a3c73849b52474c15a7d676a7c8266ffe804ef8a77ffab7bf29e17c0f72",
+      "lines": 669,
+      "bytes": 39823,
+      "sha256": "116eaaf0fc2603ff5bf3b6b5fdd5598a961b43658bd85f29a9fe22a49c7318ee",
       "compile_status": "n/a",
       "includes": [
         {
@@ -231216,9 +231409,9 @@
       "path": "src/geometry/Geometry.cpp",
       "layer": "src",
       "module": "geometry",
-      "lines": 849,
-      "bytes": 30899,
-      "sha256": "76f458e6305b20d9721770cc49af189f1827a8668ba223d3f0001ca9da5b9ad2",
+      "lines": 859,
+      "bytes": 31191,
+      "sha256": "625aceaa1182b4b7fd96872266c6c9767f146675c8e530c3d2848c4491fe60ca",
       "compile_status": "compiled",
       "includes": [
         {
@@ -240428,9 +240621,9 @@
       "path": "tests/input_gate/geometry_non_finite.cpp",
       "layer": "tests",
       "module": "tests",
-      "lines": 314,
-      "bytes": 15425,
-      "sha256": "d0bad8e03ad996da8d078d1308e244b0aa1c8d4fbf3b13595d853890beadfb8d",
+      "lines": 379,
+      "bytes": 18721,
+      "sha256": "015bbba7281834b682e40de825732cfce00db0b19b16861b1c3daa7670be2844",
       "compile_status": "compiled",
       "includes": [
         {

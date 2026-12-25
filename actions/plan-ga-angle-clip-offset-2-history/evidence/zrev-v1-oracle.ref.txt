@@ -1,0 +1,64 @@
+# NSCAD reference evidence (AGENTS.md Section 9, EV:REFERENCE)
+tool: scripts/ref_oracle.py
+arithmetic: exact rationals; sqrt and pi to >= 256 bits; mpmath not used
+input: spec zrev-v1-oracle.ref.json sha256=085deea7cd97887a524e47457eb85af69f125e1ad667c0d8251b0593f1594bdf
+tolerances: length in kernel coordinate units, area in units^2, angle in rad, ratio unitless
+run: reference
+case 1 id=tri_ccw op=signed_area input: points=[[0.0, 0.0], [8.0, 0.0], [0.0, 6.0]]
+case 1 measured_from: evidence/zrev-v1-shape-O0.txt:15 (every measured value found in that line)
+case 1 area [area]: ref 24.0 ~ 2.400000000000000000000000000000000000000e+1 (exact) | measured 24 | abs 0 | rel 0 | ulp 0 | tol area<=0, ulp<=0 -> WITHIN
+case 2 id=pent_ccw op=signed_area input: points=[[0.0, 0.0], [8.0, 0.0], [8.0, 4.0], [4.0, 8.0], [0.0, 4.0]]
+case 2 measured_from: evidence/zrev-v1-shape-O0.txt:16 (every measured value found in that line)
+case 2 area [area]: ref 48.0 ~ 4.800000000000000000000000000000000000000e+1 (exact) | measured 48 | abs 0 | rel 0 | ulp 0 | tol area<=0, ulp<=0 -> WITHIN
+case 3 id=pent_cw op=signed_area input: points=[[0.0, 4.0], [4.0, 8.0], [8.0, 4.0], [8.0, 0.0], [0.0, 0.0]]
+case 3 measured_from: evidence/zrev-v1-shape-O0.txt:17 (every measured value found in that line)
+case 3 area [area]: ref -48.0 ~ -4.800000000000000000000000000000000000000e+1 (exact) | measured -48 | abs 0 | rel 0 | ulp 0 | tol area<=0, ulp<=0 -> WITHIN
+case 4 id=sq_ccw op=signed_area input: points=[[0.0, 0.0], [10.0, 0.0], [10.0, 10.0], [0.0, 10.0]]
+case 4 measured_from: evidence/zrev-v1-gaco-O0.txt:45 (every measured value found in that line)
+case 4 area [area]: ref 100.0 ~ 1.000000000000000000000000000000000000000e+2 (exact) | measured 100 | abs 0 | rel 0 | ulp 0 | tol area<=0, ulp<=0 -> WITHIN
+case 5 id=sq_cw op=signed_area input: points=[[0.0, 0.0], [0.0, 10.0], [10.0, 10.0], [10.0, 0.0]]
+case 5 measured_from: evidence/zrev-v1-gaco-O0.txt:46 (every measured value found in that line)
+case 5 area [area]: ref -100.0 ~ -1.000000000000000000000000000000000000000e+2 (exact) | measured -100 | abs 0 | rel 0 | ulp 0 | tol area<=0, ulp<=0 -> WITHIN
+case 6 id=env_sq op=signed_area input: points=[[-100000000.0, -100000000.0], [100000000.0, -100000000.0], [100000000.0, 100000000.0], [-100000000.0, 100000000.0]]
+case 6 measured_from: evidence/zrev-v1-gaco-O0.txt:47 (every measured value found in that line)
+case 6 area [area]: ref 4e+16 ~ 4.000000000000000000000000000000000000000e+16 (exact) | measured 40000000000000000 | abs 0 | rel 0 | ulp 0 | tol area<=0, ulp<=0 -> WITHIN
+case 7 id=sq_inset_1 op=offset_edges_miter input: points=[[0.0, 0.0], [10.0, 0.0], [10.0, 10.0], [0.0, 10.0]] distances=[1.0, 1.0, 1.0, 1.0]
+case 7 measured_from: evidence/zrev-v1-gaco-O0.txt:72 (every measured value found in that line)
+case 7 v0_x [length]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (256-bit) | measured 1 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=0 -> WITHIN
+case 7 v0_y [length]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (256-bit) | measured 1 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=0 -> WITHIN
+case 7 v1_x [length]: ref 9.0 ~ 9.000000000000000000000000000000000000000e+0 (256-bit)
+case 7 v1_y [length]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (256-bit)
+case 7 v2_x [length]: ref 9.0 ~ 9.000000000000000000000000000000000000000e+0 (256-bit)
+case 7 v2_y [length]: ref 9.0 ~ 9.000000000000000000000000000000000000000e+0 (256-bit)
+case 7 v3_x [length]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (256-bit)
+case 7 v3_y [length]: ref 9.0 ~ 9.000000000000000000000000000000000000000e+0 (256-bit)
+case 8 id=env_inset_1 op=offset_edges_miter input: points=[[-100000000.0, -100000000.0], [100000000.0, -100000000.0], [100000000.0, 100000000.0], [-100000000.0, 100000000.0]] distances=[1.0, 1.0, 1.0, 1.0]
+case 8 measured_from: evidence/zrev-v1-gaco-O0.txt:73 (every measured value found in that line)
+case 8 v0_x [length]: ref -99999999.0 ~ -9.999999900000000000000000000000000000000e+7 (256-bit) | measured -99999999 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=0 -> WITHIN
+case 8 v0_y [length]: ref -99999999.0 ~ -9.999999900000000000000000000000000000000e+7 (256-bit) | measured -99999999 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=0 -> WITHIN
+case 8 v1_x [length]: ref 99999999.0 ~ 9.999999900000000000000000000000000000000e+7 (256-bit)
+case 8 v1_y [length]: ref -99999999.0 ~ -9.999999900000000000000000000000000000000e+7 (256-bit)
+case 8 v2_x [length]: ref 99999999.0 ~ 9.999999900000000000000000000000000000000e+7 (256-bit)
+case 8 v2_y [length]: ref 99999999.0 ~ 9.999999900000000000000000000000000000000e+7 (256-bit)
+case 8 v3_x [length]: ref -99999999.0 ~ -9.999999900000000000000000000000000000000e+7 (256-bit)
+case 8 v3_y [length]: ref 99999999.0 ~ 9.999999900000000000000000000000000000000e+7 (256-bit)
+case 9 id=rect_inset_2 op=offset_edges_miter input: points=[[0.0, 0.0], [20.0, 0.0], [20.0, 30.0], [0.0, 30.0]] distances=[2.0, 2.0, 2.0, 2.0]
+case 9 measured_from: evidence/zrev-v1-shape-O0.txt:19 (every measured value found in that line)
+case 9 v0_x [length]: ref 2.0 ~ 2.000000000000000000000000000000000000000e+0 (256-bit) | measured 2 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=0 -> WITHIN
+case 9 v0_y [length]: ref 2.0 ~ 2.000000000000000000000000000000000000000e+0 (256-bit) | measured 2 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=0 -> WITHIN
+case 9 v1_x [length]: ref 18.0 ~ 1.800000000000000000000000000000000000000e+1 (256-bit) | measured 18 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=0 -> WITHIN
+case 9 v1_y [length]: ref 2.0 ~ 2.000000000000000000000000000000000000000e+0 (256-bit) | measured 2 | abs 0 | rel 0 | ulp 0 | tol length<=0, ulp<=0 -> WITHIN
+case 9 v2_x [length]: ref 18.0 ~ 1.800000000000000000000000000000000000000e+1 (256-bit)
+case 9 v2_y [length]: ref 28.0 ~ 2.800000000000000000000000000000000000000e+1 (256-bit)
+case 9 v3_x [length]: ref 2.0 ~ 2.000000000000000000000000000000000000000e+0 (256-bit)
+case 9 v3_y [length]: ref 28.0 ~ 2.800000000000000000000000000000000000000e+1 (256-bit)
+case 10 id=tri_inset_1 op=offset_edges_miter input: points=[[0.0, 0.0], [8.0, 0.0], [0.0, 6.0]] distances=[1.0, 1.0, 1.0]
+case 10 measured_from: evidence/zrev-v1-shape-O0.txt:21 (every measured value found in that line)
+case 10 v0_x [length]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (256-bit) | measured 1 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-9, ulp<=8 -> WITHIN
+case 10 v0_y [length]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (256-bit) | measured 1 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-9, ulp<=8 -> WITHIN
+case 10 v1_x [length]: ref 5.0 ~ 5.000000000000000000000000000000000000000e+0 (256-bit)
+case 10 v1_y [length]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (256-bit)
+case 10 v2_x [length]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (256-bit)
+case 10 v2_y [length]: ref 4.0 ~ 4.000000000000000000000000000000000000000e+0 (256-bit)
+result: 10 case(s); 16 WITHIN, 0 OUTSIDE, 0 MATCH, 0 MISMATCH
+--- end ---
