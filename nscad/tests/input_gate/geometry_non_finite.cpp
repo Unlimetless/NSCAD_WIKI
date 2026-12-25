@@ -285,3 +285,30 @@ TEST_CASE(DistanceToSegment_NonFiniteReturnsNaN) {
     ASSERT_TRUE(std::isnan(Geometry::distance_to_segment(q, a, Point2D{10.0, ninf})));
     return true;
 }
+
+TEST_CASE(ClipLine_NaNBoxRejected) {
+    Bounds2D box(Point2D{0.0, 0.0}, Point2D{10.0, 10.0});
+    box.empty = false;
+    box.min_pt.x = NaN;
+    const Geometry::ClipLineResult res =
+        Geometry::clip_line_to_box(Point2D{-1.0, 5.0}, Point2D{11.0, 5.0}, box);
+    ASSERT_FALSE(res.intersects);
+    return true;
+}
+
+TEST_CASE(ClipLine_DblMaxSpanRejected) {
+    const double dmax = std::numeric_limits<double>::max();
+    const Bounds2D box(Point2D{-1.0, -1.0}, Point2D{1.0, 1.0});
+    const Geometry::ClipLineResult res =
+        Geometry::clip_line_to_box(Point2D{-dmax, 0.0}, Point2D{dmax, 0.0}, box);
+    ASSERT_FALSE(res.intersects);
+    return true;
+}
+
+TEST_CASE(ExtendSegment_OverflowNaN) {
+    const double dmax = std::numeric_limits<double>::max();
+    const auto ext = Geometry::extend_segment(Point2D{0.0, 0.0}, Point2D{dmax, 0.0}, 1.0, 1.0);
+    ASSERT_TRUE(std::isnan(ext.first.x) && std::isnan(ext.first.y));
+    ASSERT_TRUE(std::isnan(ext.second.x) && std::isnan(ext.second.y));
+    return true;
+}

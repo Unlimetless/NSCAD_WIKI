@@ -507,14 +507,18 @@ public:
         Point2D enter{0.0, 0.0};
         Point2D exit{0.0, 0.0};
     };
-    /// Returns false (no result) for non-finite input or overflowing output.
+    /// Returns false (no result) for non-finite input, a box with a non-finite corner, or overflowing output.
     [[nodiscard]] static ClipLineResult clip_line_to_box(const Point2D& p1, const Point2D& p2, const Bounds2D& box) noexcept;
+    /// Extends p1 backward by d1 and p2 forward by d2. A finite length at or below
+    /// GEOMETRIC_EPS returns {p1, p2}, matching Point2D::normalized() returning {0, 0}.
+    /// A non-finite length returns quiet NaN endpoints.
     [[nodiscard]] static std::pair<Point2D, Point2D> extend_segment(const Point2D& p1, const Point2D& p2,
                                                                    double d1, double d2) noexcept;
 
     /// Direction from 'from' to 'to' in (-pi, pi]. Returns 0 when the points coincide (direction undefined).
     [[nodiscard]] static double angle(const Point2D& from, const Point2D& to) noexcept;
-    /// Returns rad mapped into [0, 2*pi). Non-finite input returns NaN.
+    /// Returns rad mapped into [0, TWO_PI). A value already in [0, TWO_PI) is unchanged.
+    /// A result that rounds to TWO_PI is folded to 0. Non-finite input returns NaN.
     [[nodiscard]] static double normalize_angle(double rad) noexcept;
     [[nodiscard]] static constexpr double deg_to_rad(double d) noexcept { return d * PI / 180.0; }
     [[nodiscard]] static constexpr double rad_to_deg(double r) noexcept { return r * 180.0 / PI; }

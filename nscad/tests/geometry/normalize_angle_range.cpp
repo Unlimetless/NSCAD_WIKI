@@ -28,6 +28,7 @@ TEST_CASE(NormalizeAngle_TinyNegative) {
 TEST_CASE(NormalizeAngle_MinusTwoPi) {
     const double r = Geometry::normalize_angle(-TWO_PI);
     ASSERT_TRUE(in_range(r));
+    ASSERT_NEAR(r, 2.4492935982947064e-16, 0.0);
 
     return true;
 }
@@ -67,6 +68,14 @@ TEST_CASE(NormalizeAngle_Infinity_IsNaN) {
 TEST_CASE(Angle_CoincidentPoints_Zero) {
     const double a = Geometry::angle({1.0, 1.0}, {1.0, 1.0});
     ASSERT_TRUE(a >= 0.0 && a <= 0.0);  // exactly zero without float ==
+
+    return true;
+}
+
+TEST_CASE(NormalizeAngle_Large1e7) {
+    const double r = Geometry::normalize_angle(1e7);
+    ASSERT_TRUE(in_range(r));
+    ASSERT_NEAR(r, 2.707543636322236, 0.0);
 
     return true;
 }

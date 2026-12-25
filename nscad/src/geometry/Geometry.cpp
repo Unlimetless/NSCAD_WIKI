@@ -11,6 +11,9 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
+#include "math/TrigPayneHanek.hpp"
+#include "math/TrigReduce.hpp"
+#include <cstdint>
 
 namespace nscad::kernel {
 
@@ -18,6 +21,40 @@ namespace {
 // Finite-input predicate shared by the geometric predicates below:
 // a single NaN/Inf coordinate must never turn into a "successful" result.
 [[nodiscard]] bool finite_pt(const Point2D& p) noexcept { return std::isfinite(p.x) && std::isfinite(p.y); }
+
+void add_chunk(double& hi, double& lo, double c) noexcept {
+    double s = 0.0;
+    double e = 0.0;
+    math::detail::two_sum(hi, c, s, e);
+    hi = s;
+    lo += e;
+}
+
+void add_pio2_q(int q, double r_hi, double r_lo, double& hi, double& lo) noexcept {
+    hi = r_hi;
+    lo = r_lo;
+    const double qn = static_cast<double>(q);
+    add_chunk(hi, lo, qn * math::detail::PIO2_1);
+    add_chunk(hi, lo, qn * math::detail::PIO2_2);
+    add_chunk(hi, lo, qn * math::detail::PIO2_3);
+    add_chunk(hi, lo, qn * math::detail::PIO2_3T);
+    math::detail::two_sum(hi, lo, hi, lo);
+}
+
+[[nodiscard]] bool dd_negative(double hi, double lo) noexcept {
+    return hi < 0.0 || (hi <= 0.0 && lo < 0.0);
+}
+
+[[nodiscard]] bool dd_zero(double hi, double lo) noexcept {
+    return !(hi > 0.0 || lo > 0.0 || hi < 0.0 || lo < 0.0);
+}
+
+[[nodiscard]] double dd_to_double(double hi, double lo) noexcept {
+    double s = 0.0;
+    double e = 0.0;
+    math::detail::two_sum(hi, lo, s, e);
+    return s + e;
+}
 
 // Relative parallelism tolerance: |det| <= tol * |d1| * |d2|.
 // Calibrated for the coordinate envelope (|coord| <= policy::MAX_COORDINATE) with >= 1 m edges:
@@ -258,17 +295,76 @@ double Geometry::angle(const Point2D& from, const Point2D& to) noexcept {
 }
 
 double Geometry::normalize_angle(double rad) noexcept {
-    rad = std::fmod(rad, TWO_PI);
-    if (rad < 0.0) {
-        rad += TWO_PI;
+    if (!std::isfinite(rad)) {
+        return std::numeric_limits<double>::quiet_NaN();
     }
-    if (rad >= TWO_PI) { rad = 0.0; }  // rounding of tiny negative + TWO_PI can give exactly TWO_PI
-    return rad;
+    if (rad >= 0.0 && rad < TWO_PI) {
+        return rad;
+    }
+    if (rad < 0.0 && rad > -TWO_PI) {
+        double r = rad + TWO_PI;
+        if (r >= TWO_PI) {
+            r = 0.0;
+        }
+        return r;
+    }
+    const bool neg = rad < 0.0;
+    const double ax = std::fabs(rad);
+    double r_hi = 0.0;
+    double r_lo = 0.0;
+    std::int64_t n = 0;
+    if (ax > 1048576.0) {
+        n = static_cast<std::int64_t>(math::detail::reduce_pio2_large(ax, r_hi, r_lo));
+    } else {
+        n = math::detail::reduce_pio2(ax, r_hi, r_lo);
+    }
+    const int q = static_cast<int>(n % 4);
+    double hi = 0.0;
+    double lo = 0.0;
+    add_pio2_q(q, r_hi, r_lo, hi, lo);
+    double out = 0.0;
+    if (!neg) {
+        if (dd_negative(hi, lo)) {
+            add_pio2_q(4, hi, lo, hi, lo);
+        }
+        out = dd_to_double(hi, lo);
+    } else if (dd_zero(hi, lo)) {
+        out = 0.0;
+    } else if (dd_negative(hi, lo)) {
+        double nhi = 0.0;
+        double nlo = 0.0;
+        math::detail::two_sum(-hi, -lo, nhi, nlo);
+        out = dd_to_double(nhi, nlo);
+    } else {
+        double thi = 0.0;
+        double tlo = 0.0;
+        add_pio2_q(4, 0.0, 0.0, thi, tlo);
+        double s1 = 0.0;
+        double e1 = 0.0;
+        math::detail::two_sum(thi, -hi, s1, e1);
+        double s2 = 0.0;
+        double e2 = 0.0;
+        math::detail::two_sum(tlo, -lo, s2, e2);
+        double s3 = 0.0;
+        double e3 = 0.0;
+        math::detail::two_sum(s1, s2, s3, e3);
+        double mhi = 0.0;
+        double mlo = 0.0;
+        math::detail::two_sum(s3, e1 + e2 + e3, mhi, mlo);
+        out = dd_to_double(mhi, mlo);
+    }
+    if (out >= TWO_PI) {
+        out = 0.0;
+    }
+    if (out < 0.0) {
+        out = 0.0;
+    }
+    return out;
 }
 
 Geometry::ClipLineResult Geometry::clip_line_to_box(const Point2D& p1, const Point2D& p2, const Bounds2D& box) noexcept {
     // non-finite input or overflow -> failure, never a NaN success
-    if (!finite_pt(p1) || !finite_pt(p2)) {
+    if (!finite_pt(p1) || !finite_pt(p2) || !finite_pt(box.min_pt) || !finite_pt(box.max_pt)) {
         return ClipLineResult{false, {0.0, 0.0}, {0.0, 0.0}};
     }
     if (box.is_empty()) {
@@ -314,6 +410,9 @@ Geometry::ClipLineResult Geometry::clip_line_to_box(const Point2D& p1, const Poi
     exit.x = std::clamp(exit.x, xmin, xmax);
     exit.y = std::clamp(exit.y, ymin, ymax);
 
+    if (!finite_pt(enter) || !finite_pt(exit)) {
+        return ClipLineResult{false, {0.0, 0.0}, {0.0, 0.0}};
+    }
     return ClipLineResult{true, enter, exit};
 }
 
@@ -321,6 +420,10 @@ std::pair<Point2D, Point2D> Geometry::extend_segment(const Point2D& p1, const Po
                                                      double d1, double d2) noexcept {
     const Point2D v = p2 - p1;
     const double len = v.length();
+    if (!std::isfinite(len)) {
+        const double nan = std::numeric_limits<double>::quiet_NaN();
+        return {Point2D{nan, nan}, Point2D{nan, nan}};
+    }
     if (policy::is_zero(len)) {
         return {p1, p2};
     }
