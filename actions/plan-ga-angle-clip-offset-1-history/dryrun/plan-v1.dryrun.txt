@@ -1,0 +1,16 @@
+# NSCAD plan dry-run summary
+schema: plan-dryrun-v1
+commit: 8fc33c51f252636e5f4cd4167f5174f526ff78a2
+plan: plan-v1.md
+mode: ctest
+levels: -O0, -O2
+touched_files: nscad/include/nscad/geometry.hpp, nscad/src/geometry/Geometry.cpp, nscad/tests/geometry/normalize_angle_range.cpp, nscad/tests/input_gate/geometry_non_finite.cpp
+q4_tests: NormalizeAngle_Large1e7, ClipLine_NaNBoxRejected, ClipLine_DblMaxSpanRejected, ExtendSegment_OverflowNaN, NormalizeAngle_MinusTwoPi
+
+| Level | Status | Warnings | kernel_tests | Q4 non-GREEN | ctest |
+|---|---|---:|---|---|---|
+| -O0 | PASS | 0 | 0 | none | 0 |
+| -O2 | PASS | 0 | 0 | none | 0 |
+
+verdict: PASS
+exit: 0

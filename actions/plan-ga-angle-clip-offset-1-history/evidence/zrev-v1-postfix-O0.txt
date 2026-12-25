@@ -1,0 +1,53 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 8fc33c51f252636e5f4cd4167f5174f526ff78a2
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O0
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/8fc33c51f252636e5f4cd4167f5174f526ff78a2/build-O0/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/8fc33c51f252636e5f4cd4167f5174f526ff78a2/src/nscad/include -I/tmp/nscad-evidence/8fc33c51f252636e5f4cd4167f5174f526ff78a2/build-O0/include -I/tmp/nscad-evidence/8fc33c51f252636e5f4cd4167f5174f526ff78a2/src/nscad/src -O0 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver zrev_postfix_driver.cpp sha256=eda1c46d839ac434218305219bbd0b6770d03f9ac8d354d649b6a3289a2a29ef
+run: probe-zrev-v1-postfix-O0
+status: EXIT 0
+--- stdout ---
+na id=two_pi x=6.2831853071795862 out=0
+na id=four_pi x=12.566370614359172 out=0
+na id=neg_two_pi x=-6.2831853071795862 out=2.4492935982947064e-16
+na id=neg_four_pi x=-12.566370614359172 out=4.8985871965894128e-16
+na id=three_two_pi x=18.849555921538759 out=6.2831853071795853
+na id=two_half_pi x=7.8539816339744828 out=1.5707963267948963
+na id=one_e6 x=1000000 out=5.9256211400938517
+na id=pow20 x=1048576 out=0.33682602753121182
+na id=pow20_plus x=1048577 out=1.3368260275312118
+na id=one_e7 x=10000000 out=2.707543636322236
+na id=neg_one_e7 x=-10000000 out=3.5756416708573506
+na id=one_e8 x=100000000 out=1.9426951345040144
+na id=neg_one_e8 x=-100000000 out=4.3404901726755716
+na id=one_e300 x=1.0000000000000001e+300 out=4.0993128230273541
+na id=neg_one_e300 x=-1.0000000000000001e+300 out=2.1838724841522326
+na id=in_half_pi x=1.5707963267948966 out=1.5707963267948966
+na id=in_neg_pi x=-3.1415926535897931 out=3.1415926535897931
+na id=in_tiny_neg x=-1.0000000000000001e-17 out=0
+na id=in_zero x=0 out=0
+na id=nonfinite_nan x=nan out=nan
+na id=nonfinite_inf x=inf out=nan
+na id=nonfinite_ninf x=-inf out=nan
+clip dbl_max_span p1x=-1.7976931348623157e+308 p2x=1.7976931348623157e+308 intersects=false enter_x=0 exit_x=0
+clip nan_box_minx intersects=false enter_x=0 exit_x=0
+clip inf_box_minx intersects=false enter_x=0 exit_x=0
+clip ninf_box_minx intersects=false enter_x=0 exit_x=0
+clip nan_p1 intersects=false enter_x=0 exit_x=0
+clip finite_span intersects=true enter_x=-1 exit_x=1
+clip maxcoord_span enter_x=-100000000 exit_x=100000000 intersects=true
+clip short_dx dx=4.9999999999999998e-07 intersects=true enter_x=0 exit_x=4.9999999999999998e-07
+clip above_dx dx=1.5e-06 intersects=true enter_x=0 exit_x=1.5e-06
+ext dbl_max_len ax=nan ay=nan bx=nan by=nan
+ext nan_p1 ax=nan bx=nan
+ext inf_p2 ax=nan bx=nan
+ext short_len len=4.9999999999999998e-07 ax=0 bx=4.9999999999999998e-07
+ext eps_len len=9.9999999999999995e-07 ax=0 bx=9.9999999999999995e-07
+ext above_len len=1.5e-06 ax=-1 bx=1.0000015
+ext ok_len len=10 ax=-1 bx=12
+ext maxcoord_len len=100000000 ax=-1 bx=100000001
+--- stderr ---
+--- end ---

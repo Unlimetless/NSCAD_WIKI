@@ -1,0 +1,83 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_red_test.py
+commit: 8fc33c51f252636e5f4cd4167f5174f526ff78a2
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O2
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/8fc33c51f252636e5f4cd4167f5174f526ff78a2/build-O2/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/8fc33c51f252636e5f4cd4167f5174f526ff78a2/src/nscad/include -I/tmp/nscad-evidence/8fc33c51f252636e5f4cd4167f5174f526ff78a2/build-O2/include -I/tmp/nscad-evidence/8fc33c51f252636e5f4cd4167f5174f526ff78a2/src/nscad/src -O2 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: overlay nscad/tests/geometry/normalize_angle_range.cpp sha256=05b4bd08e7d1ceaf71aa5ac151aa2dde7cf2f20564bbb4fce80007327bad06f7
+input: overlay nscad/tests/input_gate/geometry_non_finite.cpp sha256=d0bad8e03ad996da8d078d1308e244b0aa1c8d4fbf3b13595d853890beadfb8d
+phase: base
+run: redtest-gaco_b1_red-base-O2
+status: EXIT 1
+--- stdout ---
+
+=======================================================
+  NSCAD Kernel Unit Tests (C++20 Standalone)
+=======================================================
+
+[ RUN      ] NormalizeAngle_TinyNegative
+[       OK ] NormalizeAngle_TinyNegative
+[ RUN      ] NormalizeAngle_MinusTwoPi
+[  FAILED  ] NormalizeAngle_MinusTwoPi
+[ RUN      ] NormalizeAngle_TwoPi
+[       OK ] NormalizeAngle_TwoPi
+[ RUN      ] NormalizeAngle_FourPi
+[       OK ] NormalizeAngle_FourPi
+[ RUN      ] NormalizeAngle_MinusPi
+[       OK ] NormalizeAngle_MinusPi
+[ RUN      ] NormalizeAngle_Infinity_IsNaN
+[       OK ] NormalizeAngle_Infinity_IsNaN
+[ RUN      ] NormalizeAngle_Large1e7
+[  FAILED  ] NormalizeAngle_Large1e7
+[ RUN      ] Angle_CoincidentPoints_Zero
+[       OK ] Angle_CoincidentPoints_Zero
+[ RUN      ] IntersectLines_PreserveOutputOnFailure
+[       OK ] IntersectLines_PreserveOutputOnFailure
+[ RUN      ] SegmentsOverlap_NonFiniteReturnsFalse
+[       OK ] SegmentsOverlap_NonFiniteReturnsFalse
+[ RUN      ] SegmentsOverlap_DmaxIntermediateRejected
+[       OK ] SegmentsOverlap_DmaxIntermediateRejected
+[ RUN      ] IntersectLines
+[       OK ] IntersectLines
+[ RUN      ] IntersectSegments
+[       OK ] IntersectSegments
+[ RUN      ] IntersectSegments_TheOtherPoints
+[       OK ] IntersectSegments_TheOtherPoints
+[ RUN      ] IntersectLineCircle
+[       OK ] IntersectLineCircle
+[ RUN      ] IntersectCircleCircle
+[       OK ] IntersectCircleCircle
+[ RUN      ] BulgeToArc
+[       OK ] BulgeToArc
+[ RUN      ] ArcSegmentBounds
+[       OK ] ArcSegmentBounds
+[ RUN      ] ClipLine
+[       OK ] ClipLine
+[ RUN      ] OffsetPolygonVariable
+[       OK ] OffsetPolygonVariable
+[ RUN      ] BoundsIgnoresNaN
+[       OK ] BoundsIgnoresNaN
+[ RUN      ] ClosestPoint_NonFiniteReturnsNaN
+[       OK ] ClosestPoint_NonFiniteReturnsNaN
+[ RUN      ] DistanceToSegment_NonFiniteReturnsNaN
+[       OK ] DistanceToSegment_NonFiniteReturnsNaN
+[ RUN      ] ClipLine_NaNBoxRejected
+[  FAILED  ] ClipLine_NaNBoxRejected
+[ RUN      ] ClipLine_DblMaxSpanRejected
+[  FAILED  ] ClipLine_DblMaxSpanRejected
+[ RUN      ] ExtendSegment_OverflowNaN
+[  FAILED  ] ExtendSegment_OverflowNaN
+
+-------------------------------------------------------
+Total Tests: 26 | Passed: 21 | Failed: 5
+=======================================================
+
+--- stderr ---
+  Assertion failed: |r - 2.4492935982947064e-16| <= 0.0 (diff: 2.44929e-16 vs 0) at /tmp/nscad-evidence/8fc33c51f252636e5f4cd4167f5174f526ff78a2/runs/8cc802aa5f43dca5/nscad/tests/geometry/normalize_angle_range.cpp:31
+  Assertion failed: |r - 2.707543636322236| <= 0.0 (diff: 3.89817e-10 vs 0) at /tmp/nscad-evidence/8fc33c51f252636e5f4cd4167f5174f526ff78a2/runs/8cc802aa5f43dca5/nscad/tests/geometry/normalize_angle_range.cpp:69
+  Assertion failed: !(res.intersects) at /tmp/nscad-evidence/8fc33c51f252636e5f4cd4167f5174f526ff78a2/runs/8cc802aa5f43dca5/nscad/tests/input_gate/geometry_non_finite.cpp:295
+  Assertion failed: !(res.intersects) at /tmp/nscad-evidence/8fc33c51f252636e5f4cd4167f5174f526ff78a2/runs/8cc802aa5f43dca5/nscad/tests/input_gate/geometry_non_finite.cpp:304
+  Assertion failed: (std::isnan(ext.first.x) && std::isnan(ext.first.y)) at /tmp/nscad-evidence/8fc33c51f252636e5f4cd4167f5174f526ff78a2/runs/8cc802aa5f43dca5/nscad/tests/input_gate/geometry_non_finite.cpp:311
+--- end ---

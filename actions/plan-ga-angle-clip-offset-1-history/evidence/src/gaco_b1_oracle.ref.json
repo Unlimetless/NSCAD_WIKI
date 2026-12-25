@@ -1,0 +1,14 @@
+{
+  "cases": [
+    {"op": "normalize_angle", "id": "two_pi", "x": 6.283185307179586, "measured": {"mod_2pi": "0.0"}, "tol": {"ulp": 0}},
+    {"op": "normalize_angle", "id": "four_pi", "x": 12.566370614359172, "measured": {"mod_2pi": "0.0"}, "tol": {"ulp": 0}},
+    {"op": "normalize_angle", "id": "neg_two_pi", "x": -6.283185307179586, "measured": {"mod_2pi": "2.4492935982947064e-16"}, "tol": {"ulp": 0}},
+    {"op": "normalize_angle", "id": "neg_four_pi", "x": -12.566370614359172, "measured": {"mod_2pi": "4.8985871965894128e-16"}, "tol": {"ulp": 0}},
+    {"op": "normalize_angle", "id": "1e7", "x": 10000000.0, "measured": {"mod_2pi": "2.707543636322236"}, "tol": {"ulp": 0}},
+    {"op": "normalize_angle", "id": "neg_1e7", "x": -10000000.0, "measured": {"mod_2pi": "3.5756416708573506"}, "tol": {"ulp": 0}},
+    {"op": "normalize_angle", "id": "1e8", "x": 100000000.0, "measured": {"mod_2pi": "1.9426951345040144"}, "tol": {"ulp": 0}},
+    {"op": "normalize_angle", "id": "neg_1e8", "x": -100000000.0, "measured": {"mod_2pi": "4.3404901726755716"}, "tol": {"ulp": 0}},
+    {"op": "normalize_angle", "id": "three_two_pi", "x": 18.84955592153876, "measured": {"mod_2pi": "6.2831853071795853"}, "tol": {"ulp": 0}},
+    {"op": "normalize_angle", "id": "two_half_pi", "x": 7.853981633974483, "measured": {"mod_2pi": "1.5707963267948963"}, "tol": {"ulp": 0}}
+  ]
+}

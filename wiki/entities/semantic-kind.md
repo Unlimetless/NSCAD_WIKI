@@ -5,9 +5,9 @@ description: "nscad::kernel::SemanticKind (enum): referenced by 2 core modules, 
 resource: "nscad/include/nscad/semantic.hpp"
 tags: [entity, database, semantic-kind, core-type]
 authored_by: "build_index.py"
-created: "2026-12-20"
-updated: "2026-12-20"
-source_commit: "8fc33c5"
+created: "2026-12-25"
+updated: "2026-12-25"
+source_commit: "be05970"
 human_approved: false
 ---
 

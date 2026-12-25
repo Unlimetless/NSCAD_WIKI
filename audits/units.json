@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "source_commit": "0a2ff18",
+  "source_commit": "be05970",
   "vertical_units": [
     {
       "id": "policy",
@@ -95,6 +95,11 @@
         "nscad/src/geometry/Geometry.cpp"
       ],
       "functions": [
+        "nscad::kernel::(anon)::add_chunk",
+        "nscad::kernel::(anon)::add_pio2_q",
+        "nscad::kernel::(anon)::dd_negative",
+        "nscad::kernel::(anon)::dd_zero",
+        "nscad::kernel::(anon)::dd_to_double",
         "nscad::kernel::signed_area",
         "nscad::kernel::angle",
         "nscad::kernel::normalize_angle",

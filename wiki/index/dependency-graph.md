@@ -5,9 +5,9 @@ description: "Inter-module #include dependencies, fan-out table and header fan-i
 resource: "nscad/include/kernel.h"
 tags: [index, dependencies, dag]
 authored_by: "build_index.py"
-created: "2026-12-20"
-updated: "2026-12-20"
-source_commit: "8fc33c5"
+created: "2026-12-25"
+updated: "2026-12-25"
+source_commit: "be05970"
 human_approved: false
 ---
 
@@ -155,13 +155,13 @@ flowchart LR
 | `nscad/include/nscad/hatch.hpp` | 6 | `include/kernel.h`, `include/nscad/database.hpp`, `include/nscad/entities.hpp`, `src/database/DatabaseCrud.cpp`, `src/database/DatabaseValidation.cpp` *(+1)* |
 | `nscad/include/nscad/polygon_boolean.hpp` | 6 | `include/kernel.h`, `include/nscad/hatch.hpp`, `src/boolean/PolygonBoolean.cpp`, `src/hatch/HatchLoops.cpp`, `src/polygon/OffsetRings.cpp` *(+1)* |
 | `nscad/src/internal/angle_reduce.hpp` | 6 | `src/block/BlockMath.cpp`, `src/edit/Grip.cpp`, `src/geometry/Entity.cpp`, `src/geometry/Transform2D.cpp`, `src/snap/SnapEngine.cpp` *(+1)* |
+| `nscad/src/math/TrigReduce.hpp` | 6 | `src/geometry/Geometry.cpp`, `src/math/Hypot.cpp`, `src/math/TrigArc.cpp`, `src/math/TrigInverse.cpp`, `src/math/TrigSinCos.cpp` *(+1)* |
 | `nscad/include/nscad/constraint.hpp` | 5 | `include/kernel.h`, `include/nscad/database.hpp`, `include/nscad/transaction.hpp`, `src/constraint/Constraint.cpp`, `src/database/CadDatabase.cpp` |
 | `nscad/include/nscad/grip.hpp` | 5 | `include/kernel.h`, `include/nscad/database.hpp`, `src/edit/Grip.cpp`, `src/selection/Selection.cpp`, `src/snap/SnapEngine.cpp` |
 | `nscad/include/nscad/mtext.hpp` | 5 | `include/kernel.h`, `src/database/DatabaseCrud.cpp`, `src/format/PersistenceEntity.cpp`, `src/geometry/Entity.cpp`, `src/text/MText.cpp` |
 | `nscad/src/internal/name_checks.hpp` | 5 | `src/block/Attribute.cpp`, `src/block/BlockApi.cpp`, `src/database/DatabaseValidation.cpp`, `src/dimension/Dimension.cpp`, `src/tables/StyleTables.cpp` |
 | `nscad/src/internal/polygon_boolean_internal.hpp` | 5 | `src/boolean/PolygonBoolean.cpp`, `src/polygon/OffsetRings.cpp`, `src/polygon/PolygonOffset.cpp`, `src/polygon/PolygonValidate.cpp`, `src/polygon/Region.cpp` |
 | `nscad/src/internal/polygon_internal.hpp` | 5 | `src/edit/EditOffset.cpp`, `src/polygon/OffsetRings.cpp`, `src/polygon/Polygon.cpp`, `src/polygon/PolygonOffset.cpp`, `src/polygon/PolygonValidate.cpp` |
-| `nscad/src/math/TrigReduce.hpp` | 5 | `src/math/Hypot.cpp`, `src/math/TrigArc.cpp`, `src/math/TrigInverse.cpp`, `src/math/TrigSinCos.cpp`, `src/math/TrigTan.cpp` |
 | `nscad/include/nscad/leader.hpp` | 4 | `include/kernel.h`, `src/database/DatabaseCrud.cpp`, `src/format/PersistenceEntity.cpp`, `src/text/Leader.cpp` |
 | `nscad/include/nscad/polygon_offset.hpp` | 4 | `include/kernel.h`, `src/geometry/Geometry.cpp`, `src/polygon/OffsetRings.cpp`, `src/polygon/PolygonOffset.cpp` |
 | `nscad/src/internal/json_dom.hpp` | 4 | `src/format/Persistence.cpp`, `src/internal/attribute_persistence.hpp`, `src/internal/persistence_entities.hpp`, `src/internal/semantic_persistence.hpp` |
@@ -180,6 +180,7 @@ flowchart LR
 | `nscad/src/internal/edit_internal.hpp` | 3 | `src/edit/EditFillet.cpp`, `src/edit/EditOffset.cpp`, `src/edit/EditTrim.cpp` |
 | `nscad/src/internal/loop_width.hpp` | 3 | `src/boolean/PolygonBoolean.cpp`, `src/polygon/PolygonOffset.cpp`, `src/polygon/PolygonValidate.cpp` |
 | `nscad/src/internal/tolerance.hpp` | 3 | `src/edit/EditFillet.cpp`, `src/edit/EditTrim.cpp`, `src/geometry/Geometry.cpp` |
+| `nscad/src/math/TrigPayneHanek.hpp` | 3 | `src/geometry/Geometry.cpp`, `src/internal/angle_reduce.hpp`, `src/math/TrigSinCos.cpp` |
 | `nscad/include/nscad/persistence.hpp` | 2 | `include/kernel.h`, `src/format/Persistence.cpp` |
 | `nscad/include/nscad/polygon_slice.hpp` | 2 | `include/kernel.h`, `src/polygon/PolygonSlice.cpp` |
 | `nscad/include/nscad/simplify.hpp` | 2 | `include/kernel.h`, `src/polygon/Simplify.cpp` |
@@ -190,7 +191,6 @@ flowchart LR
 | `nscad/src/internal/persistence_entities.hpp` | 2 | `src/format/Persistence.cpp`, `src/format/PersistenceEntity.cpp` |
 | `nscad/src/internal/semantic_persistence.hpp` | 2 | `src/format/Persistence.cpp`, `src/format/PersistenceEntity.cpp` |
 | `nscad/src/internal/text_angle.hpp` | 2 | `src/dimension/Dimension.cpp`, `src/selection/Selection.cpp` |
-| `nscad/src/math/TrigPayneHanek.hpp` | 2 | `src/internal/angle_reduce.hpp`, `src/math/TrigSinCos.cpp` |
 | `nscad/include/nscad/version.hpp (generated)` | 1 | `include/nscad/geometry.hpp` |
 | `nscad/src/internal/exact_crossing.hpp` | 1 | `src/boolean/PolygonBoolean.cpp` |
 | `nscad/src/internal/partial_bulge.hpp` | 1 | `src/edit/EditTrim.cpp` |

@@ -5,9 +5,9 @@ description: "nscad::kernel::PolygonBoolOp (enum): referenced by 2 core modules,
 resource: "nscad/include/nscad/polygon_boolean.hpp"
 tags: [entity, boolean, polygon-bool-op, core-type]
 authored_by: "build_index.py"
-created: "2026-12-20"
-updated: "2026-12-20"
-source_commit: "8fc33c5"
+created: "2026-12-25"
+updated: "2026-12-25"
+source_commit: "be05970"
 human_approved: false
 ---
 

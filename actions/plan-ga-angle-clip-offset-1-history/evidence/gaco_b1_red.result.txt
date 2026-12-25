@@ -1,0 +1,17 @@
+# NSCAD red-test result (AGENTS.md Section 9)
+tool: scripts/run_red_test.py
+base_commit: 8fc33c51f252636e5f4cd4167f5174f526ff78a2
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+overlay: nscad/tests/geometry/normalize_angle_range.cpp
+overlay: nscad/tests/input_gate/geometry_non_finite.cpp
+
+| Test | base -O0 | base -O2 |
+|---|---|---|
+| NormalizeAngle_MinusTwoPi | RED | RED |
+| NormalizeAngle_Large1e7 | RED | RED |
+| ClipLine_NaNBoxRejected | RED | RED |
+| ClipLine_DblMaxSpanRejected | RED | RED |
+| ExtendSegment_OverflowNaN | RED | RED |
+
+verdict: ALL RED ON BASE
+exit: 0

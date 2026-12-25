@@ -1,0 +1,19 @@
+{
+  "cases": [
+    {"op": "normalize_angle", "id": "rev_two_pi", "x": "6.2831853071795862", "measured": {"mod_2pi": "0"}, "measured_from": "evidence/zrev-v1-postfix-O0.txt:13", "tol": {"ulp": 0}},
+    {"op": "normalize_angle", "id": "rev_four_pi", "x": "12.566370614359172", "measured": {"mod_2pi": "0"}, "measured_from": "evidence/zrev-v1-postfix-O0.txt:14", "tol": {"ulp": 0}},
+    {"op": "normalize_angle", "id": "rev_neg_two_pi", "x": "-6.2831853071795862", "measured": {"mod_2pi": "2.4492935982947064e-16"}, "measured_from": "evidence/zrev-v1-postfix-O0.txt:15", "tol": {"ulp": 0}},
+    {"op": "normalize_angle", "id": "rev_neg_four_pi", "x": "-12.566370614359172", "measured": {"mod_2pi": "4.8985871965894128e-16"}, "measured_from": "evidence/zrev-v1-postfix-O0.txt:16", "tol": {"ulp": 0}},
+    {"op": "normalize_angle", "id": "rev_three_two_pi", "x": "18.849555921538759", "measured": {"mod_2pi": "6.2831853071795853"}, "measured_from": "evidence/zrev-v1-postfix-O0.txt:17", "tol": {"ulp": 0}},
+    {"op": "normalize_angle", "id": "rev_two_half_pi", "x": "7.8539816339744828", "measured": {"mod_2pi": "1.5707963267948963"}, "measured_from": "evidence/zrev-v1-postfix-O0.txt:18", "tol": {"ulp": 0}},
+    {"op": "normalize_angle", "id": "rev_one_e6", "x": "1000000", "measured": {"mod_2pi": "5.9256211400938517"}, "measured_from": "evidence/zrev-v1-postfix-O0.txt:19", "tol": {"ulp": 0}},
+    {"op": "normalize_angle", "id": "rev_pow20", "x": "1048576", "measured": {"mod_2pi": "0.33682602753121182"}, "measured_from": "evidence/zrev-v1-postfix-O0.txt:20", "tol": {"ulp": 0}},
+    {"op": "normalize_angle", "id": "rev_pow20_plus", "x": "1048577", "measured": {"mod_2pi": "1.3368260275312118"}, "measured_from": "evidence/zrev-v1-postfix-O0.txt:21", "tol": {"ulp": 0}},
+    {"op": "normalize_angle", "id": "rev_one_e7", "x": "10000000", "measured": {"mod_2pi": "2.707543636322236"}, "measured_from": "evidence/zrev-v1-postfix-O0.txt:22", "tol": {"ulp": 0}},
+    {"op": "normalize_angle", "id": "rev_neg_one_e7", "x": "-10000000", "measured": {"mod_2pi": "3.5756416708573506"}, "measured_from": "evidence/zrev-v1-postfix-O0.txt:23", "tol": {"ulp": 0}},
+    {"op": "normalize_angle", "id": "rev_one_e8", "x": "100000000", "measured": {"mod_2pi": "1.9426951345040144"}, "measured_from": "evidence/zrev-v1-postfix-O0.txt:24", "tol": {"ulp": 0}},
+    {"op": "normalize_angle", "id": "rev_neg_one_e8", "x": "-100000000", "measured": {"mod_2pi": "4.3404901726755716"}, "measured_from": "evidence/zrev-v1-postfix-O0.txt:25", "tol": {"ulp": 0}},
+    {"op": "normalize_angle", "id": "rev_one_e300", "x": "1.0000000000000001e+300", "measured": {"mod_2pi": "4.0993128230273541"}, "measured_from": "evidence/zrev-v1-postfix-O0.txt:26", "tol": {"ulp": 0}},
+    {"op": "normalize_angle", "id": "rev_neg_one_e300", "x": "-1.0000000000000001e+300", "measured": {"mod_2pi": "2.1838724841522326"}, "measured_from": "evidence/zrev-v1-postfix-O0.txt:27", "tol": {"ulp": 0}}
+  ]
+}

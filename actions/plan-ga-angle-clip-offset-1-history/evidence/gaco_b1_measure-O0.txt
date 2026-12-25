@@ -1,0 +1,77 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 8fc33c51f252636e5f4cd4167f5174f526ff78a2
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O0
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/8fc33c51f252636e5f4cd4167f5174f526ff78a2/build-O0/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/8fc33c51f252636e5f4cd4167f5174f526ff78a2/src/nscad/include -I/tmp/nscad-evidence/8fc33c51f252636e5f4cd4167f5174f526ff78a2/build-O0/include -I/tmp/nscad-evidence/8fc33c51f252636e5f4cd4167f5174f526ff78a2/src/nscad/src -O0 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver gaco_b1_measure.cpp sha256=c64c322c997e329d6c1fa1f15e6a9122fec2847c24e8c3099cb153ebad665690
+run: probe-gaco_b1_measure-O0
+status: EXIT 0
+--- stdout ---
+na two_pi base=0 prop=0 same=1
+na four_pi base=0 prop=0 same=1
+na neg_two_pi base=-0 prop=2.4492935982947064e-16 same=0
+na tiny_neg base=0 prop=0 same=1
+na one_e7 base=2.7075436367120531 prop=2.707543636322236 same=0
+na neg_1e8 base=4.3404901687774 prop=4.3404901726755716 same=0
+na neg_1e7 base=3.5756416704675331 prop=3.5756416708573506 same=0
+na one_e8 base=1.9426951384021862 prop=1.9426951345040144 same=0
+na neg_four_pi base=-0 prop=4.8985871965894128e-16 same=0
+na three_two_pi base=0 prop=6.2831853071795853 same=0
+na two_half_pi base=1.5707963267948966 prop=1.5707963267948963 same=0
+na neg_pi base=3.1415926535897931 prop=3.1415926535897931 same=1
+na zero base=0 prop=0 same=1
+na half_pi base=1.5707963267948966 prop=1.5707963267948966 same=1
+na nan base=nan prop=nan same=1
+na inf base=nan prop=nan same=1
+na ninf base=nan prop=nan same=1
+na deg20 base=0.3490658503988659 prop=0.3490658503988659 same=1
+na deg30 base=0.52359877559829882 prop=0.52359877559829882 same=1
+na deg45 base=0.78539816339744828 prop=0.78539816339744828 same=1
+na deg110 base=1.9198621771937625 prop=1.9198621771937625 same=1
+na deg135 base=2.3561944901923448 prop=2.3561944901923448 same=1
+na deg137 base=2.3911010752322315 prop=2.3911010752322315 same=1
+na sum_20_45 base=1.1344640137963142 prop=1.1344640137963142 same=1
+na sum_110_45 base=2.7052603405912108 prop=2.7052603405912108 same=1
+na four_pi_plus_quarter base=0.78539816339744917 prop=0.78539816339744872 same=0
+na trim_quarter base=0.78539816339744828 prop=0.78539816339744828 same=1
+bulge_semi ok=1 end=0
+clip nan_minx base_hit=1 prop_hit=0 base_enterx=-1 prop_enterx=0 prop_exitx=0
+clip nan_miny base_hit=1 prop_hit=0 base_enterx=0 prop_enterx=0 prop_exitx=0
+clip nan_maxx base_hit=1 prop_hit=0 base_enterx=0 prop_enterx=0 prop_exitx=0
+clip nan_maxy base_hit=1 prop_hit=0 base_enterx=0 prop_enterx=0 prop_exitx=0
+clip pinf_minx base_hit=0 prop_hit=0 base_enterx=0 prop_enterx=0 prop_exitx=0
+clip ninf_minx base_hit=1 prop_hit=0 base_enterx=-1 prop_enterx=0 prop_exitx=0
+clip pinf_miny base_hit=0 prop_hit=0 base_enterx=0 prop_enterx=0 prop_exitx=0
+clip ninf_miny base_hit=1 prop_hit=0 base_enterx=0 prop_enterx=0 prop_exitx=0
+clip pinf_maxx base_hit=1 prop_hit=0 base_enterx=0 prop_enterx=0 prop_exitx=0
+clip ninf_maxx base_hit=0 prop_hit=0 base_enterx=0 prop_enterx=0 prop_exitx=0
+clip pinf_maxy base_hit=1 prop_hit=0 base_enterx=0 prop_enterx=0 prop_exitx=0
+clip ninf_maxy base_hit=0 prop_hit=0 base_enterx=0 prop_enterx=0 prop_exitx=0
+clip dmax base_hit=1 prop_hit=0 base_enterx=nan prop_enterx=0 prop_exitx=0
+clip finite base_hit=1 prop_hit=1 base_enterx=-1 prop_enterx=-1 prop_exitx=1
+clip maxcoord base_hit=1 prop_hit=1 base_enterx=-100000000 prop_enterx=-100000000 prop_exitx=100000000
+clip nan_p1 base_hit=0 prop_hit=0 base_enterx=0 prop_enterx=0 prop_exitx=0
+ext dmax base_ax=0 base_bx=1.7976931348623157e+308 prop_ax_nan=1 prop_bx_nan=1 norm_nan=1
+ext short base_ax=0 prop_ax=0 prop_bx=4.9999999999999998e-07 norm_x=0
+ext eps prop_ax=0 prop_bx=9.9999999999999995e-07 norm_x=0
+ext above prop_ax=-1 prop_bx=1.0000009999999999
+ext ok prop_ax=-1 prop_bx=12
+ext 1e8 prop_ax=-1 prop_bx=100000001
+ext nan_p1 prop_ax_nan=1 ext inf_p2 prop_ax_nan=1
+fillet phi_2eps no_intersect
+fillet phi_1e-6 phi=1.0000444493033419e-06 gated=0
+fillet phi_1e-6 a2_a1=-3.1415916530720471 gap_twopi=3.1415936541075391 base_norm=3.1415936541075391 prop_norm=3.1415936541075391
+fillet phi_pi_minus_1e-6 phi=3.1415916535453441 gated=0
+fillet phi_pi_minus_1e-6 a2_a1=-1.0000444490287919e-06 gap_twopi=6.2831843071351372 base_norm=6.2831843071351372 prop_norm=6.2831843071351372
+fillet 90deg phi=1.5707963267948966 gated=0
+fillet 90deg a2_a1=4.7123889803846888 gap_twopi=1.5707963267948974 base_norm=4.7123889803846888 prop_norm=4.7123889803846888
+fillet 45deg phi=0.78539816339744828 gated=0
+fillet 45deg a2_a1=3.9269908169872414 gap_twopi=2.3561944901923448 base_norm=3.9269908169872414 prop_norm=3.9269908169872414
+fillet 135deg phi=2.3561944901923448 gated=0
+fillet 135deg a2_a1=-0.78539816339744828 gap_twopi=5.497787143782138 base_norm=5.497787143782138 prop_norm=5.497787143782138
+raw_branch diff=-6.2831853071795862 base_norm=-0 prop_norm=2.4492935982947064e-16
+--- stderr ---
+--- end ---

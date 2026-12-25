@@ -1,0 +1,68 @@
+# NSCAD reference evidence (AGENTS.md Section 9, EV:REFERENCE)
+tool: scripts/ref_oracle.py
+arithmetic: exact rationals; sqrt and pi to >= 256 bits; mpmath not used
+input: spec zrev-v1-oracle.ref.json sha256=b673edeffe9707bf36bfdc806d894cf57ecabaff9f75b6c256cc28b7b67b5ff1
+tolerances: length in kernel coordinate units, area in units^2, angle in rad, ratio unitless
+run: reference
+case 1 id=rev_two_pi op=normalize_angle input: x=6.283185307179586
+case 1 measured_from: evidence/zrev-v1-postfix-O0.txt:13 (every measured value found in that line)
+case 1 mod_2pi [angle]: ref 6.283185307179586 ~ 6.283185307179586231995926937088370323181e+0 (256-bit) | measured 0 | abs 6.28319e+0 | rel 1.00000e+0 | ulp 4618760256179416344 | tol ulp<=0 -> OUTSIDE
+case 1 mod_double_2pi [angle]: ref 0.0 ~ 0 (exact)
+case 2 id=rev_four_pi op=normalize_angle input: x=12.566370614359172
+case 2 measured_from: evidence/zrev-v1-postfix-O0.txt:14 (every measured value found in that line)
+case 2 mod_2pi [angle]: ref 6.283185307179586 ~ 6.283185307179585987066567107617734877968e+0 (256-bit) | measured 0 | abs 6.28319e+0 | rel 1.00000e+0 | ulp 4618760256179416344 | tol ulp<=0 -> OUTSIDE
+case 2 mod_double_2pi [angle]: ref 0.0 ~ 0 (exact)
+case 3 id=rev_neg_two_pi op=normalize_angle input: x=-6.283185307179586
+case 3 measured_from: evidence/zrev-v1-postfix-O0.txt:15 (every measured value found in that line)
+case 3 mod_2pi [angle]: ref 2.4492935982947064e-16 ~ 2.449293598294706354452131864550002116419e-16 (256-bit) | measured 2.4492935982947064e-16 | abs 5.98954e-33 | rel 2.44542e-17 | ulp 0 | tol ulp<=0 -> WITHIN
+case 3 mod_double_2pi [angle]: ref 0.0 ~ 0 (exact)
+case 4 id=rev_neg_four_pi op=normalize_angle input: x=-12.566370614359172
+case 4 measured_from: evidence/zrev-v1-postfix-O0.txt:16 (every measured value found in that line)
+case 4 mod_2pi [angle]: ref 4.898587196589413e-16 ~ 4.898587196589412708904263729100004232839e-16 (256-bit) | measured 4.8985871965894128e-16 | abs 1.19791e-32 | rel 2.44542e-17 | ulp 0 | tol ulp<=0 -> WITHIN
+case 4 mod_double_2pi [angle]: ref 0.0 ~ 0 (exact)
+case 5 id=rev_three_two_pi op=normalize_angle input: x=18.84955592153876
+case 5 measured_from: evidence/zrev-v1-postfix-O0.txt:17 (every measured value found in that line)
+case 5 mod_2pi [angle]: ref 6.283185307179585 ~ 6.283185307179585742137207278147099432755e+0 (256-bit) | measured 6.2831853071795853 | abs 3.98320e-16 | rel 6.33945e-17 | ulp 0 | tol ulp<=0 -> WITHIN
+case 5 mod_double_2pi [angle]: ref 0.0 ~ 0 (exact)
+case 6 id=rev_two_half_pi op=normalize_angle input: x=7.853981633974483
+case 6 measured_from: evidence/zrev-v1-postfix-O0.txt:18 (every measured value found in that line)
+case 6 mod_2pi [angle]: ref 1.5707963267948963 ~ 1.570796326794896313069621904801457135582e+0 (256-bit) | measured 1.5707963267948963 | abs 2.28848e-17 | rel 1.45689e-17 | ulp 0 | tol ulp<=0 -> WITHIN
+case 6 mod_double_2pi [angle]: ref 1.5707963267948966 ~ 1.570796326794896557998981734272092580795e+0 (exact)
+case 7 id=rev_one_e6 op=normalize_angle input: x=1000000.0
+case 7 measured_from: evidence/zrev-v1-postfix-O0.txt:19 (every measured value found in that line)
+case 7 mod_2pi [angle]: ref 5.925621140093852 ~ 5.925621140093851432909955067995936967403e+0 (256-bit) | measured 5.9256211400938517 | abs 2.24672e-16 | rel 3.79154e-17 | ulp 0 | tol ulp<=0 -> WITHIN
+case 7 mod_double_2pi [angle]: ref 5.925621140132833 ~ 5.925621140132832920244254637509584426880e+0 (exact)
+case 8 id=rev_pow20 op=normalize_angle input: x=1048576.0
+case 8 measured_from: evidence/zrev-v1-postfix-O0.txt:20 (every measured value found in that line)
+case 8 mod_2pi [angle]: ref 0.3368260275312118 ~ 3.368260275312118465926760337633357423752e-1 (256-bit) | measured 0.33682602753121182 | abs 2.19977e-17 | rel 6.53089e-17 | ulp 0 | tol ulp<=0 -> WITHIN
+case 8 mod_double_2pi [angle]: ref 0.3368260275720871 ~ 3.368260275720871277371770702302455902100e-1 (exact)
+case 9 id=rev_pow20_plus op=normalize_angle input: x=1048577.0
+case 9 measured_from: evidence/zrev-v1-postfix-O0.txt:21 (every measured value found in that line)
+case 9 mod_2pi [angle]: ref 1.3368260275312118 ~ 1.336826027531211846592676033763335742375e+0 (256-bit) | measured 1.3368260275312118 | abs 2.19977e-17 | rel 1.64552e-17 | ulp 0 | tol ulp<=0 -> WITHIN
+case 9 mod_double_2pi [angle]: ref 1.3368260275720871 ~ 1.336826027572087127737177070230245590210e+0 (exact)
+case 10 id=rev_one_e7 op=normalize_angle input: x=10000000.0
+case 10 measured_from: evidence/zrev-v1-postfix-O0.txt:22 (every measured value found in that line)
+case 10 mod_2pi [angle]: ref 2.707543636322236 ~ 2.707543636322236036771969780928317758479e+0 (256-bit) | measured 2.707543636322236 | abs 1.01929e-17 | rel 3.76465e-18 | ulp 0 | tol ulp<=0 -> WITHIN
+case 10 mod_double_2pi [angle]: ref 2.707543636712053 ~ 2.707543636712053114479203941300511360168e+0 (exact)
+case 11 id=rev_neg_one_e7 op=normalize_angle input: x=-10000000.0
+case 11 measured_from: evidence/zrev-v1-postfix-O0.txt:23 (every measured value found in that line)
+case 11 mod_2pi [angle]: ref 3.5756416708573506 ~ 3.575641670857350440153316985630688009915e+0 (256-bit) | measured 3.5756416708573506 | abs 1.88967e-16 | rel 5.28484e-17 | ulp 0 | tol ulp<=0 -> WITHIN
+case 11 mod_double_2pi [angle]: ref 3.575641670467533 ~ 3.575641670467533117516722995787858963013e+0 (exact)
+case 12 id=rev_one_e8 op=normalize_angle input: x=100000000.0
+case 12 measured_from: evidence/zrev-v1-postfix-O0.txt:24 (every measured value found in that line)
+case 12 mod_2pi [angle]: ref 1.9426951345040144 ~ 1.942695134504014460018550743047154511215e+0 (256-bit) | measured 1.9426951345040144 | abs 2.85761e-17 | rel 1.47095e-17 | ulp 0 | tol ulp<=0 -> WITHIN
+case 12 mod_double_2pi [angle]: ref 1.9426951384021862 ~ 1.942695138402186216808331664651632308960e+0 (exact)
+case 13 id=rev_neg_one_e8 op=normalize_angle input: x=-100000000.0
+case 13 measured_from: evidence/zrev-v1-postfix-O0.txt:25 (every measured value found in that line)
+case 13 mod_2pi [angle]: ref 4.340490172675572 ~ 4.340490172675572016906736023511851257180e+0 (256-bit) | measured 4.3404901726755716 | abs 4.38398e-16 | rel 1.01002e-16 | ulp 0 | tol ulp<=0 -> WITHIN
+case 13 mod_double_2pi [angle]: ref 4.3404901687774 ~ 4.340490168777400015187595272436738014221e+0 (exact)
+case 14 id=rev_one_e300 op=normalize_angle input: x=1e+300
+case 14 measured_from: evidence/zrev-v1-postfix-O0.txt:26 (every measured value found in that line)
+case 14 mod_2pi [angle]: ref 4.099312823027354 ~ 4.099312823027353865200725991239260776802e+0 (256-bit) | measured 4.0993128230273541 | abs 2.48291e-16 | rel 6.05690e-17 | ulp 0 | tol ulp<=0 -> WITHIN
+case 14 mod_double_2pi [angle]: ref 5.559758606652565 ~ 5.559758606652565049444092437624931335449e+0 (exact)
+case 15 id=rev_neg_one_e300 op=normalize_angle input: x=-1e+300
+case 15 measured_from: evidence/zrev-v1-postfix-O0.txt:27 (every measured value found in that line)
+case 15 mod_2pi [angle]: ref 2.1838724841522326 ~ 2.183872484152232611724560775319744991593e+0 (256-bit) | measured 2.1838724841522326 | abs 4.91315e-17 | rel 2.24974e-17 | ulp 0 | tol ulp<=0 -> WITHIN
+case 15 mod_double_2pi [angle]: ref 0.7234267005270212 ~ 7.234267005270211825518344994634389877319e-1 (exact)
+result: 15 case(s); 13 WITHIN, 2 OUTSIDE, 0 MATCH, 0 MISMATCH
+--- end ---

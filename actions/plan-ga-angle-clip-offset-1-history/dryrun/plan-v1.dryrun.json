@@ -1,0 +1,76 @@
+{
+  "schema": "plan-dryrun-v1",
+  "commit": "8fc33c51f252636e5f4cd4167f5174f526ff78a2",
+  "plan": "plan-v1.md",
+  "mode": "ctest",
+  "levels": [
+    "-O0",
+    "-O2"
+  ],
+  "touched_files": [
+    "nscad/include/nscad/geometry.hpp",
+    "nscad/src/geometry/Geometry.cpp",
+    "nscad/tests/geometry/normalize_angle_range.cpp",
+    "nscad/tests/input_gate/geometry_non_finite.cpp"
+  ],
+  "q4_tests": [
+    "NormalizeAngle_Large1e7",
+    "ClipLine_NaNBoxRejected",
+    "ClipLine_DblMaxSpanRejected",
+    "ExtendSegment_OverflowNaN",
+    "NormalizeAngle_MinusTwoPi"
+  ],
+  "level_results": [
+    {
+      "level": "-O0",
+      "build_type": "Release",
+      "cxx_flags_release": "-O0 -DNDEBUG",
+      "configure_rc": 0,
+      "build_rc": 0,
+      "warnings_count": 0,
+      "warnings": [],
+      "kernel_tests_rc": 0,
+      "kernel_tests_timed_out": false,
+      "failed_tests": [],
+      "q4_states": {
+        "NormalizeAngle_Large1e7": "GREEN",
+        "ClipLine_NaNBoxRejected": "GREEN",
+        "ClipLine_DblMaxSpanRejected": "GREEN",
+        "ExtendSegment_OverflowNaN": "GREEN",
+        "NormalizeAngle_MinusTwoPi": "GREEN"
+      },
+      "ctest_rc": 0,
+      "ctest_timed_out": false,
+      "failure_excerpt": [],
+      "status": "PASS",
+      "ok": true
+    },
+    {
+      "level": "-O2",
+      "build_type": "Release",
+      "cxx_flags_release": "-O2 -DNDEBUG",
+      "configure_rc": 0,
+      "build_rc": 0,
+      "warnings_count": 0,
+      "warnings": [],
+      "kernel_tests_rc": 0,
+      "kernel_tests_timed_out": false,
+      "failed_tests": [],
+      "q4_states": {
+        "NormalizeAngle_Large1e7": "GREEN",
+        "ClipLine_NaNBoxRejected": "GREEN",
+        "ClipLine_DblMaxSpanRejected": "GREEN",
+        "ExtendSegment_OverflowNaN": "GREEN",
+        "NormalizeAngle_MinusTwoPi": "GREEN"
+      },
+      "ctest_rc": 0,
+      "ctest_timed_out": false,
+      "failure_excerpt": [],
+      "status": "PASS",
+      "ok": true
+    }
+  ],
+  "problems": [],
+  "verdict": "PASS",
+  "exit_code": 0
+}

@@ -5,9 +5,9 @@ description: "Clang AST based call graph summary and function change blast radiu
 resource: "nscad/src/"
 tags: [index, call-graph, ast, blast-radius]
 authored_by: "build_index.py"
-created: "2026-12-20"
-updated: "2026-12-20"
-source_commit: "8fc33c5"
+created: "2026-12-25"
+updated: "2026-12-25"
+source_commit: "be05970"
 human_approved: false
 ---
 
@@ -31,16 +31,27 @@ Parent: [Main Index](../../index.md) | Symbol Index: [symbol-index.md](symbol-in
 | `nscad::kernel::math::detail::quiet_nan` | [math](../sources/mod-math.md) | `nscad/src/math/TrigReduce.hpp:27` | 9 | 153 | 197 | no |
 | `nscad::kernel::Point2D::dot` | [geometry](../sources/mod-geometry.md) | `nscad/include/nscad/geometry.hpp:316` | 30 | 151 | 191 | no |
 | `nscad::kernel::CadEntity::type` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:210` | 53 | 138 | 157 | no |
-| `nscad::kernel::(anon)::finite_pt` | [geometry](../sources/mod-geometry.md) | `nscad/src/geometry/Geometry.cpp:20` | 12 | 138 | 180 | no |
+| `nscad::kernel::(anon)::finite_pt` | [geometry](../sources/mod-geometry.md) | `nscad/src/geometry/Geometry.cpp:23` | 12 | 138 | 180 | no |
+| `nscad::kernel::math::detail::two_sum` | [math](../sources/mod-math.md) | `nscad/src/math/TrigReduce.hpp:60` | 5 | 133 | 168 | no |
+| `nscad::kernel::math::detail::reduce_pio2` | [math](../sources/mod-math.md) | `nscad/src/math/TrigReduce.hpp:72` | 3 | 129 | 168 | no |
 | `nscad::kernel::math::atan` | [math](../sources/mod-math.md) | `nscad/src/math/TrigInverse.cpp:63` | 2 | 128 | 189 | no |
 | `nscad::kernel::math::atan2` | [math](../sources/mod-math.md) | `nscad/src/math/TrigInverse.cpp:112` | 26 | 127 | 189 | no |
 | `nscad::kernel::detail::to_ascii_upper` | [internal](../sources/mod-internal.md) | `nscad/src/internal/ascii_utils.hpp:21` | 3 | 121 | 152 | no |
+| `nscad::kernel::math::detail::load_bits` | [math](../sources/mod-math.md) | `nscad/src/math/TrigPayneHanek.hpp:71` | 1 | 120 | 164 | no |
+| `nscad::kernel::math::detail::pack_normal` | [math](../sources/mod-math.md) | `nscad/src/math/TrigPayneHanek.hpp:90` | 1 | 120 | 164 | no |
+| `nscad::kernel::math::detail::add_at` | [math](../sources/mod-math.md) | `nscad/src/math/TrigPayneHanek.hpp:54` | 1 | 119 | 164 | no |
+| `nscad::kernel::math::detail::mul_wide` | [math](../sources/mod-math.md) | `nscad/src/math/TrigPayneHanek.hpp:39` | 1 | 119 | 164 | no |
+| `nscad::kernel::math::detail::split_scaled` | [math](../sources/mod-math.md) | `nscad/src/math/TrigPayneHanek.hpp:103` | 1 | 119 | 164 | no |
+| `nscad::kernel::math::detail::reduce_pio2_large` | [math](../sources/mod-math.md) | `nscad/src/math/TrigPayneHanek.hpp:132` | 3 | 118 | 164 | no |
 | `nscad::kernel::detail::ascii_equals_ci` | [internal](../sources/mod-internal.md) | `nscad/src/internal/ascii_utils.hpp:29` | 27 | 112 | 152 | no |
-| `nscad::kernel::normalize_angle` | [geometry](../sources/mod-geometry.md) | `nscad/src/geometry/Geometry.cpp:260` | 18 | 110 | 162 | no |
+| `nscad::kernel::(anon)::add_chunk` | [geometry](../sources/mod-geometry.md) | `nscad/src/geometry/Geometry.cpp:25` | 1 | 112 | 162 | no |
+| `nscad::kernel::(anon)::add_pio2_q` | [geometry](../sources/mod-geometry.md) | `nscad/src/geometry/Geometry.cpp:33` | 1 | 111 | 162 | no |
+| `nscad::kernel::(anon)::dd_negative` | [geometry](../sources/mod-geometry.md) | `nscad/src/geometry/Geometry.cpp:44` | 1 | 111 | 162 | no |
+| `nscad::kernel::(anon)::dd_to_double` | [geometry](../sources/mod-geometry.md) | `nscad/src/geometry/Geometry.cpp:52` | 1 | 111 | 162 | no |
+| `nscad::kernel::(anon)::dd_zero` | [geometry](../sources/mod-geometry.md) | `nscad/src/geometry/Geometry.cpp:48` | 1 | 111 | 162 | no |
+| `nscad::kernel::normalize_angle` | [geometry](../sources/mod-geometry.md) | `nscad/src/geometry/Geometry.cpp:297` | 18 | 110 | 162 | no |
 | `nscad::kernel::nearly_equals` | [geometry](../sources/mod-geometry.md) | `nscad/src/geometry/Point.cpp:12` | 11 | 110 | 192 | no |
 | `nscad::kernel::CadEntity::points` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:275` | 19 | 109 | 154 | no |
-| `nscad::kernel::math::detail::two_sum` | [math](../sources/mod-math.md) | `nscad/src/math/TrigReduce.hpp:60` | 1 | 108 | 165 | no |
-| `nscad::kernel::math::detail::reduce_pio2` | [math](../sources/mod-math.md) | `nscad/src/math/TrigReduce.hpp:72` | 2 | 107 | 165 | no |
 | `nscad::kernel::distance_to_sq` | [geometry](../sources/mod-geometry.md) | `nscad/src/geometry/Point.cpp:39` | 5 | 106 | 175 | no |
 | `nscad::kernel::math::detail::eval_quadrant` | [math](../sources/mod-math.md) | `nscad/src/math/TrigReduce.hpp:138` | 3 | 106 | 164 | no |
 | `nscad::kernel::math::detail::kernel_cos` | [math](../sources/mod-math.md) | `nscad/src/math/TrigReduce.hpp:116` | 3 | 106 | 164 | no |
@@ -53,7 +64,7 @@ Parent: [Main Index](../../index.md) | Symbol Index: [symbol-index.md](symbol-in
 | `nscad::kernel::distance_to` | [geometry](../sources/mod-geometry.md) | `nscad/src/geometry/Point.cpp:35` | 16 | 101 | 174 | no |
 | `nscad::kernel::CadEntity::bulges` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:281` | 10 | 101 | 154 | no |
 | `nscad::kernel::internal::all_finite` | [polygon](../sources/mod-polygon.md) | `nscad/src/polygon/Polygon.cpp:34` | 4 | 97 | 190 | no |
-| `nscad::kernel::bulge_kind` | [geometry](../sources/mod-geometry.md) | `nscad/src/geometry/Geometry.cpp:360` | 4 | 96 | 154 | no |
+| `nscad::kernel::bulge_kind` | [geometry](../sources/mod-geometry.md) | `nscad/src/geometry/Geometry.cpp:463` | 4 | 96 | 154 | no |
 | `nscad::kernel::CadEntity::one` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:486` | 2 | 96 | 152 | no |
 | `nscad::kernel::CadEntity::is_closed` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:267` | 11 | 94 | 152 | no |
 | `nscad::kernel::CadEntity::one` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:486` | 2 | 94 | 152 | no |
@@ -61,17 +72,6 @@ Parent: [Main Index](../../index.md) | Symbol Index: [symbol-index.md](symbol-in
 | `nscad::kernel::CadEntity::start_pt` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:263` | 18 | 92 | 152 | no |
 | `nscad::kernel::CadEntity::center_pt` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:288` | 16 | 92 | 152 | no |
 | `nscad::kernel::CadEntity::one` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:486` | 1 | 91 | 152 | no |
-| `nscad::kernel::CadEntity::block_name` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:403` | 14 | 90 | 152 | no |
-| `nscad::kernel::CadEntity::radius` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:299` | 13 | 90 | 152 | no |
-| `nscad::kernel::expand` | [geometry](../sources/mod-geometry.md) | `nscad/src/geometry/Bounds.cpp:33` | 10 | 90 | 163 | no |
-| `nscad::kernel::detail::placement_ulp` | [internal](../sources/mod-internal.md) | `nscad/src/internal/loop_width.hpp:51` | 3 | 90 | 190 | no |
-| `nscad::kernel::detail::loop_width` | [internal](../sources/mod-internal.md) | `nscad/src/internal/loop_width.hpp:21` | 2 | 90 | 190 | no |
-| `nscad::kernel::detail::is_control_char` | [internal](../sources/mod-internal.md) | `nscad/src/internal/name_checks.hpp:42` | 1 | 89 | 153 | no |
-| `nscad::kernel::CadEntity::end_angle` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:319` | 11 | 88 | 152 | no |
-| `nscad::kernel::CadEntity::start_angle` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:309` | 11 | 88 | 152 | no |
-| `nscad::kernel::detail::has_control_chars` | [internal](../sources/mod-internal.md) | `nscad/src/internal/name_checks.hpp:48` | 4 | 88 | 153 | no |
-| `nscad::kernel::detail::thinner_than_width_cut` | [internal](../sources/mod-internal.md) | `nscad/src/internal/loop_width.hpp:64` | 2 | 88 | 190 | no |
-| `nscad::kernel::CadEntity::one` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:486` | 1 | 88 | 154 | no |
 
 ## Core Functions Containing Indirect Calls (`has_indirect_calls: true` - 18 items)
 
