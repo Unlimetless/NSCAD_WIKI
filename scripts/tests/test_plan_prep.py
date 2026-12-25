@@ -569,11 +569,13 @@ class PlanPrepTests(unittest.TestCase):
         import evidence_check as evc
         import plan_schema
 
-        with tempfile.TemporaryDirectory() as td:
+        with tempfile.TemporaryDirectory() as td, tempfile.TemporaryDirectory() as draft_td:
             out = Path(td)
+            draft_out = Path(draft_td)
             res = run_cli(
                 "--unit", "ga-angle-clip-offset", "--batch", "2",
                 "--out-dir", str(out),
+                "--draft-dir", str(draft_out),
             )
             self.assertEqual(res.returncode, 0, msg=res.stderr)
             prep = json.loads((out / "plan-prep.json").read_text(encoding="utf-8"))
@@ -582,19 +584,33 @@ class PlanPrepTests(unittest.TestCase):
                 ["ACT-GEOMETRY-048", "ACT-GEOMETRY-049", "ACT-GEOMETRY-050", "ACT-GEOMETRY-053"],
             )
 
-            # Changed functions must bind current be05970 lines despite stale backlog Targets
+            # Changed functions must bind current be05970 start-end lines despite stale backlog Targets
             by_name = {f["name"]: f for f in prep["changed_functions"]}
             self.assertEqual(sorted(by_name), ["angle", "offset_polygon_variable", "signed_area"])
             self.assertEqual(by_name["signed_area"]["file"], "nscad/src/geometry/Geometry.cpp")
             self.assertEqual(by_name["signed_area"]["line"], 276)
+            self.assertEqual(by_name["signed_area"]["end_line"], 291)
             self.assertEqual(by_name["angle"]["file"], "nscad/src/geometry/Geometry.cpp")
             self.assertEqual(by_name["angle"]["line"], 293)
+            self.assertEqual(by_name["angle"]["end_line"], 295)
             self.assertEqual(by_name["offset_polygon_variable"]["file"], "nscad/src/geometry/Geometry.cpp")
             self.assertEqual(by_name["offset_polygon_variable"]["line"], 434)
+            self.assertEqual(by_name["offset_polygon_variable"]["end_line"], 458)
 
-            # New prep sets q1_requires_caller_functions and lists all 7 caller names in plan-prep.md
+            # New prep sets q1_requires_caller_functions and lists start-end + all 7 caller names
             self.assertTrue(prep.get("q1_requires_caller_functions"))
             md_text = (out / "plan-prep.md").read_text(encoding="utf-8")
+            self.assertIn("nscad/src/geometry/Geometry.cpp:276-291", md_text)
+            self.assertIn("nscad/src/geometry/Geometry.cpp:293-295", md_text)
+            self.assertIn("nscad/src/geometry/Geometry.cpp:434-458", md_text)
+
+            # Skeleton Q1 must give each direct caller in PolygonBoolean.cpp its own bullet
+            skel_lines = (draft_out / "plan-skeleton.md").read_text(encoding="utf-8").splitlines()
+            pb_bullets = [ln for ln in skel_lines if "PolygonBoolean.cpp" in ln and ln.startswith("- ")]
+            self.assertEqual(len(pb_bullets), 3, pb_bullets)
+            self.assertTrue(any("`trace_loops`" in ln and "`loops_to_result`" not in ln for ln in pb_bullets), pb_bullets)
+            self.assertTrue(any("`as_clockwise`" in ln and "`trace_loops`" not in ln for ln in pb_bullets), pb_bullets)
+            self.assertTrue(any("`loops_to_result`" in ln and "`trace_loops`" not in ln for ln in pb_bullets), pb_bullets)
             expected_callers = [
                 "bulge_ring_signed_area",
                 "normalize_ccw",
@@ -615,6 +631,41 @@ class PlanPrepTests(unittest.TestCase):
             self.assertIn("nscad/src/boolean/PolygonBoolean.cpp", caller_files)
             self.assertIn("nscad/src/internal/polygon_boolean_internal.hpp", caller_files)
             self.assertIn("nscad/src/geometry/Geometry.cpp", caller_files)
+
+            # Verify exact call_site_lines per direct caller and resolved batch_items spans
+            self.assertTrue(prep.get("q1_requires_caller_bullets"))
+            self.assertTrue(prep.get("changed_functions_require_end_line"))
+            cs_by_short = {
+                c["qualified_name"].rsplit("::", 1)[-1]: c.get("call_site_lines", [])
+                for c in sa_callers
+            }
+            self.assertEqual(cs_by_short["trace_loops"], [1668])
+            self.assertEqual(cs_by_short["as_clockwise"], [1682])
+            self.assertEqual(cs_by_short["loops_to_result"], [1770, 1796])
+            self.assertEqual(cs_by_short["bulge_ring_signed_area"], [583])
+            self.assertEqual(cs_by_short["normalize_ccw"], [25])
+            self.assertEqual(cs_by_short["split_repeated_vertices"], [133, 159])
+            self.assertEqual(cs_by_short["chain_loops"], [242])
+
+            bi_spans = {bi["id"]: bi.get("changed_function_spans", []) for bi in prep["batch_items"]}
+            self.assertEqual(bi_spans["ACT-GEOMETRY-048"], ["nscad/src/geometry/Geometry.cpp:293-295"])
+            self.assertEqual(bi_spans["ACT-GEOMETRY-049"], ["nscad/src/geometry/Geometry.cpp:434-458"])
+            self.assertEqual(bi_spans["ACT-GEOMETRY-050"], ["nscad/src/geometry/Geometry.cpp:276-291"])
+            self.assertEqual(bi_spans["ACT-GEOMETRY-053"], [])
+            # plan-prep.md ACT table must print resolved spans, not stale 8fc33c5 backlog lines
+            act_table_block = md_text.split("## Batch ACT Rows and Verdict Item Mapping", 1)[1].split(
+                "## Batch Verdict Item Texts", 1
+            )[0]
+            self.assertIn("`nscad/src/geometry/Geometry.cpp:293-295`", act_table_block)
+            self.assertIn("`nscad/src/geometry/Geometry.cpp:434-458`", act_table_block)
+            self.assertIn("`nscad/src/geometry/Geometry.cpp:276-291`", act_table_block)
+            self.assertNotIn("Geometry.cpp:256-257", act_table_block)
+            self.assertNotIn("Geometry.cpp:335-341", act_table_block)
+            self.assertNotIn("Geometry.cpp:239-253", act_table_block)
+
+            skel_text = (draft_out / "plan-skeleton.md").read_text(encoding="utf-8")
+            self.assertIn("`nscad/src/geometry/Geometry.cpp:434-458`", skel_text)
+            self.assertNotIn("Geometry.cpp:335-341", skel_text)
 
             # Static-method call-site scan must find Geometry::signed_area( sites in boolean files
             sa_sites = [
@@ -654,14 +705,32 @@ class PlanPrepTests(unittest.TestCase):
                 f"- `{c['name']}` has {c['tolerance_refs_count']} refs (`{c['test_grep_count']}` test hits)."
                 for c in prep["policy_constants"]
             ]
-            undoc_sections = []
-            for u in prep["undocumented_contracts"]["batch_items"]:
-                undoc_sections.extend([
-                    f"## Section {u['act_id']}",
+            scope_rows = [
+                "## 1. Scope",
+                "",
+                "| ID | Kind | Target | Included? | Edit |",
+                "|---|---|---|---|---|",
+            ]
+            for bi in prep["batch_items"]:
+                spans = bi.get("changed_function_spans") or []
+                tgt = ", ".join(f"`{s}`" for s in spans) if spans else bi["target"]
+                scope_rows.append(f"| `{bi['id']}` | `{bi['kind']}` | {tgt} | Yes | fix |")
+
+            act_sections = []
+            undoc_ids = {u["act_id"] for u in prep["undocumented_contracts"]["batch_items"]}
+            for idx_i, bi in enumerate(prep["batch_items"], start=3):
+                spans = bi.get("changed_function_spans") or []
+                hdr_tgt = ", ".join(f"`{s}`" for s in spans) if spans else bi["target"]
+                act_sections.extend([
+                    f"## {idx_i}. {bi['id']} - {bi['kind']} ({hdr_tgt})",
                     "",
                     "### Q2. Breakage and contract risk",
                     "",
-                    "- Undocumented contract: CHANGE. EV:SOURCE nscad/src/geometry/Geometry.cpp:276",
+                    (
+                        "- Undocumented contract: CHANGE. EV:SOURCE nscad/src/geometry/Geometry.cpp:276"
+                        if bi["id"] in undoc_ids
+                        else "- Covered. EV:SOURCE nscad/src/geometry/Geometry.cpp:276"
+                    ),
                     "",
                 ])
             plan_missing_bool = "\n".join([
@@ -673,20 +742,24 @@ class PlanPrepTests(unittest.TestCase):
                 "",
                 "- `nscad/src/geometry/Geometry.cpp`",
                 "",
+                *scope_rows,
+                "",
                 "## Constants",
                 "",
                 *const_lines,
                 "",
                 "### Q1. Impact map",
                 "",
-                "- Changed: `signed_area`, `angle`, `offset_polygon_variable`",
+                "- Changed functions: `signed_area` (`nscad/src/geometry/Geometry.cpp:276-291`), "
+                "`angle` (`nscad/src/geometry/Geometry.cpp:293-295`), "
+                "`offset_polygon_variable` (`nscad/src/geometry/Geometry.cpp:434-458`).",
                 "- `nscad/src/geometry/Geometry.cpp`",
                 "",
                 "### Q3. Existing tests",
                 "",
                 *[f"- `{tf}`" for tf in all_test_files],
                 "",
-                *undoc_sections,
+                *act_sections,
                 "## Proposed Backlog Additions",
                 "",
                 "| ID | Target | Summary |",
@@ -706,22 +779,35 @@ class PlanPrepTests(unittest.TestCase):
                 probs,
             )
 
-            # Naming both boolean files while omitting ONE of the 7 caller functions must fail
+            # Naming both boolean files while merging callers on one line must fail
             all_src_files = sorted({
                 c["file"] for c in sa_callers if c.get("file")
             } | {
                 cs["file"] for cs in prep["callers"]["src_call_sites"] if cs["file"].startswith("nscad/src/")
             })
-            six_callers = [c for c in expected_callers if c != "as_clockwise"]
+            caller_files_with_dc = {c["file"] for c in sa_callers}
+            extra_src_files = [cf for cf in all_src_files if cf not in caller_files_with_dc]
+            per_caller_bullets = []
+            for c in sa_callers:
+                short = c["qualified_name"].rsplit("::", 1)[-1]
+                req_lns = c.get("call_site_lines") or [c["line"]]
+                ev_str = " ".join(f"EV:SOURCE {c['file']}:{ln}" for ln in req_lns)
+                per_caller_bullets.append(f"- `{c['file']}:{req_lns[0]}` (`{short}`): branch outcome. {ev_str}")
+
             q1_six = "\n".join([
-                "- Changed: `signed_area`, `angle`, `offset_polygon_variable`",
-                *[f"- `{cf}`" for cf in all_src_files],
-                "- Direct callers: " + ", ".join(f"`{c}`" for c in six_callers),
+                "- Changed functions: `signed_area` (`nscad/src/geometry/Geometry.cpp:276-291`), "
+                "`angle` (`nscad/src/geometry/Geometry.cpp:293-295`), "
+                "`offset_polygon_variable` (`nscad/src/geometry/Geometry.cpp:434-458`).",
+                *[f"- `{cf}`: unaffected." for cf in extra_src_files],
+                *[b for b in per_caller_bullets if "`as_clockwise`" not in b],
             ])
-            plan_missing_one_fn = plan_missing_bool.replace(
-                "- Changed: `signed_area`, `angle`, `offset_polygon_variable`\n- `nscad/src/geometry/Geometry.cpp`",
-                q1_six,
+            old_q1_block = (
+                "- Changed functions: `signed_area` (`nscad/src/geometry/Geometry.cpp:276-291`), "
+                "`angle` (`nscad/src/geometry/Geometry.cpp:293-295`), "
+                "`offset_polygon_variable` (`nscad/src/geometry/Geometry.cpp:434-458`).\n"
+                "- `nscad/src/geometry/Geometry.cpp`"
             )
+            plan_missing_one_fn = plan_missing_bool.replace(old_q1_block, q1_six)
             _, probs_fn = plan_schema.validate_prep_coverage(
                 ctx, plan_missing_one_fn, "plan-v1.md", permitted=["nscad/src/geometry/Geometry.cpp"]
             )
@@ -730,15 +816,74 @@ class PlanPrepTests(unittest.TestCase):
                 probs_fn,
             )
 
-            # Adding the 7th caller short name (even though index qualified_name has (anon)) passes
-            plan_all_seven = plan_missing_one_fn.replace(
-                "`loops_to_result`",
-                "`loops_to_result`, `as_clockwise`",
-            )
+            # Adding all 7 dedicated per-caller bullets with exact file:line citations passes
+            q1_seven = "\n".join([
+                "- Changed functions: `signed_area` (`nscad/src/geometry/Geometry.cpp:276-291`), "
+                "`angle` (`nscad/src/geometry/Geometry.cpp:293-295`), "
+                "`offset_polygon_variable` (`nscad/src/geometry/Geometry.cpp:434-458`).",
+                *[f"- `{cf}`: unaffected." for cf in extra_src_files],
+                *per_caller_bullets,
+            ])
+            plan_all_seven = plan_missing_bool.replace(old_q1_block, q1_seven)
             _, probs_ok = plan_schema.validate_prep_coverage(
                 ctx, plan_all_seven, "plan-v1.md", permitted=["nscad/src/geometry/Geometry.cpp"]
             )
             self.assertEqual(probs_ok, [])
+
+    def test_resolve_function_end_line_fail_closed_and_single_line(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            cpp = root / "nscad" / "src" / "demo.cpp"
+            cpp.parent.mkdir(parents=True)
+            cpp.write_text(
+                "namespace nscad::kernel {\n"
+                "double one_liner(double x) { return x; }\n"
+                "double multi(double x) {\n"
+                "    return x + 1.0;\n"
+                "}\n"
+                "} // namespace\n",
+                encoding="utf-8",
+            )
+            cache: dict = {}
+            self.assertEqual(
+                plan_prep._resolve_function_end_line(
+                    root, {"file": "src/demo.cpp", "line": 2, "qualified_name": "nscad::kernel::one_liner"}, cache
+                ),
+                2,
+            )
+            self.assertEqual(
+                plan_prep._resolve_function_end_line(
+                    root, {"file": "src/demo.cpp", "line": 3, "qualified_name": "nscad::kernel::multi"}, cache
+                ),
+                5,
+            )
+            # Unresolvable line or missing file must fail closed with Refused
+            with self.assertRaises(plan_prep.Refused):
+                plan_prep._resolve_function_end_line(
+                    root, {"file": "src/demo.cpp", "line": 99, "qualified_name": "nscad::kernel::missing"}, cache
+                )
+            with self.assertRaises(plan_prep.Refused):
+                plan_prep._resolve_function_end_line(
+                    root, {"file": "src/nope.cpp", "line": 1, "qualified_name": "nscad::kernel::nope"}, cache
+                )
+            # Direct caller span and call_site_lines resolution must also fail closed
+            self.assertEqual(
+                plan_prep._resolve_direct_caller_call_sites(
+                    root, "nscad::kernel::multi", "nscad/src/demo.cpp", 3,
+                    "nscad::kernel::callee", {"nscad/src/demo.cpp": [4]}, cache,
+                ),
+                (5, [4]),
+            )
+            with self.assertRaises(plan_prep.Refused):
+                plan_prep._resolve_direct_caller_call_sites(
+                    root, "nscad::kernel::missing", "nscad/src/demo.cpp", 99,
+                    "nscad::kernel::callee", {"nscad/src/demo.cpp": [4]}, cache,
+                )
+            with self.assertRaises(plan_prep.Refused):
+                plan_prep._resolve_direct_caller_call_sites(
+                    root, "nscad::kernel::multi", "nscad/src/demo.cpp", 3,
+                    "nscad::kernel::callee", {"nscad/src/demo.cpp": []}, cache,
+                )
 
     def test_open_acts_for_hit_distinguishes_same_file_overloads(self) -> None:
         idx = {

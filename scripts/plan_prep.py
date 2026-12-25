@@ -728,6 +728,84 @@ def deduplicate_verdict_hits(hits: list[dict[str, Any]]) -> list[dict[str, Any]]
 # Main builder
 # ---------------------------------------------------------------------------
 
+def _resolve_function_span(
+    root: Path,
+    rel: str,
+    start: int,
+    parsed_cache: dict[str, list[dict[str, Any]]],
+) -> tuple[int, int] | None:
+    """Return (start_line, end_line) of the narrowest C++ definition covering rel:start, or None."""
+    if start <= 0:
+        return None
+    if rel not in parsed_cache:
+        fpath = root / rel
+        parsed_cache[rel] = lib.parse_cpp_functions(lib.read_text(fpath)) if fpath.is_file() else []
+    matches = [
+        f for f in parsed_cache[rel]
+        if f.get("is_definition") and int(f["start_line"]) <= start <= int(f["end_line"])
+    ]
+    if not matches:
+        return None
+    matches.sort(
+        key=lambda f: (int(f["end_line"]) - int(f["start_line"]), abs(int(f["start_line"]) - start))
+    )
+    best = matches[0]
+    return int(best["start_line"]), int(best["end_line"])
+
+
+def _resolve_function_end_line(
+    root: Path,
+    fn: dict[str, Any],
+    parsed_cache: dict[str, list[dict[str, Any]]],
+) -> int:
+    """Return the 1-based closing '}' line of fn in the current tree; fail closed if unresolvable."""
+    rel = "nscad/" + str(fn.get("file", ""))
+    start = int(fn.get("line", 0))
+    qn = str(fn.get("qualified_name") or fn.get("name") or "<unknown>")
+    span = _resolve_function_span(root, rel, start, parsed_cache)
+    if span is None or span[1] < start:
+        raise Refused(
+            f"could not resolve end_line for changed function {qn} at {rel}:{start}"
+        )
+    return span[1]
+
+
+def _resolve_direct_caller_call_sites(
+    root: Path,
+    cf_qn: str,
+    cf_file: str,
+    cf_line: int,
+    fn_qn: str,
+    fn_sites_by_file: dict[str, list[int]],
+    parsed_cache: dict[str, list[dict[str, Any]]],
+) -> tuple[int, list[int]]:
+    """Resolve (end_line, call_site_lines) for a direct caller; fail closed if unresolvable."""
+    cf_span = _resolve_function_span(root, cf_file, cf_line, parsed_cache)
+    if cf_span is None or cf_span[1] < cf_line:
+        raise Refused(
+            f"could not resolve span for direct caller {cf_qn} at {cf_file}:{cf_line}"
+        )
+    c_lo, c_hi = cf_span
+    call_lines = sorted({
+        ln for ln in fn_sites_by_file.get(cf_file, [])
+        if c_lo <= ln <= c_hi
+    })
+    if not call_lines:
+        raise Refused(
+            f"could not resolve call_site_lines for direct caller {cf_qn} "
+            f"({cf_file}:{c_lo}-{c_hi}) calling {fn_qn}"
+        )
+    return c_hi, call_lines
+
+
+def _format_fn_loc(fn: dict[str, Any]) -> str:
+    sline = int(fn.get("line", 0))
+    eline = int(fn.get("end_line", 0))
+    if eline > sline > 0:
+        return f"{fn['file']}:{sline}-{eline}"
+    return f"{fn['file']}:{sline}"
+
+
 def build_prep(
     root: Path,
     unit_id: str,
@@ -817,8 +895,11 @@ def build_prep(
 
     # Changed functions ONLY (this batch's non-TEST_GAP ACT rows)
     changed_sids: set[str] = set()
+    row_sids: dict[str, list[str]] = {}
     for row in batch_rows:
-        changed_sids.update(plan_batches.row_symbols(row, idx, root))
+        sids = sorted(plan_batches.row_symbols(row, idx, root))
+        row_sids[row.act_id] = sids
+        changed_sids.update(sids)
     changed_fns: list[dict[str, Any]] = []
     for sid in sorted(changed_sids):
         fn = def_map.get(sid)
@@ -870,17 +951,35 @@ def build_prep(
             })
 
     # List 1: Callers (Q1 required list)
+    parsed_fn_cache: dict[str, list[dict[str, Any]]] = {}
+    fn_end_lines: dict[int, int] = {
+        id(fn): _resolve_function_end_line(root, fn, parsed_fn_cache)
+        for fn in changed_fns
+    }
     callers_by_fn: list[dict[str, Any]] = []
     src_call_sites = scan_call_sites(root, changed_fns, ("nscad/src", "nscad/include"), exclude_defs=True)
     for fn in changed_fns:
+        fn_qn = str(fn.get("qualified_name", ""))
+        fn_sites_by_file: dict[str, list[int]] = {}
+        for cs in src_call_sites:
+            if fn_qn in cs.get("functions", []):
+                fn_sites_by_file.setdefault(str(cs.get("file", "")), []).append(int(cs.get("line", 0)))
         direct_callers = []
         for ck in fn.get("callers", []):
             cf = kmap.get(str(ck))
             if cf is not None:
+                cf_qn = str(cf.get("qualified_name", ""))
+                cf_file = "nscad/" + str(cf.get("file", ""))
+                cf_line = int(cf.get("line", 0))
+                cf_end, call_lines = _resolve_direct_caller_call_sites(
+                    root, cf_qn, cf_file, cf_line, fn_qn, fn_sites_by_file, parsed_fn_cache
+                )
                 direct_callers.append({
-                    "qualified_name": str(cf.get("qualified_name", "")),
-                    "file": "nscad/" + str(cf.get("file", "")),
-                    "line": int(cf.get("line", 0)),
+                    "qualified_name": cf_qn,
+                    "file": cf_file,
+                    "line": cf_line,
+                    "end_line": cf_end,
+                    "call_site_lines": call_lines,
                     "module": str(cf.get("module", "")),
                 })
         direct_callers.sort(key=lambda c: (c["file"], c["line"], c["qualified_name"]))
@@ -890,6 +989,7 @@ def build_prep(
             "name": str(fn.get("name", "")),
             "file": "nscad/" + str(fn.get("file", "")),
             "line": int(fn.get("line", 0)),
+            "end_line": fn_end_lines[id(fn)],
             "signature": str(fn.get("signature", "")),
             "direct_callers_count": len(direct_callers),
             "direct_callers": direct_callers,
@@ -1059,6 +1159,15 @@ def build_prep(
                 "id": row.act_id,
                 "kind": row.kind,
                 "target": row.target,
+                "changed_function_spans": sorted(dict.fromkeys(
+                    _format_fn_loc({
+                        "file": "nscad/" + str(def_map[sid].get("file", "")),
+                        "line": int(def_map[sid].get("line", 0)),
+                        "end_line": fn_end_lines[id(def_map[sid])],
+                    })
+                    for sid in row_sids.get(row.act_id, [])
+                    if sid in def_map and id(def_map[sid]) in fn_end_lines
+                )),
                 "status": row.status,
                 "decision": extract_decision(row.summary),
                 "summary": row.summary,
@@ -1087,6 +1196,7 @@ def build_prep(
                 "name": str(fn.get("name", "")),
                 "file": "nscad/" + str(fn.get("file", "")),
                 "line": int(fn.get("line", 0)),
+                "end_line": fn_end_lines[id(fn)],
                 "signature": str(fn.get("signature", "")),
             }
             for fn in changed_fns
@@ -1096,6 +1206,8 @@ def build_prep(
             "related_correct_items": undoc_related,
         },
         "q1_requires_caller_functions": True,
+        "q1_requires_caller_bullets": True,
+        "changed_functions_require_end_line": True,
         "callers": {
             "functions": callers_by_fn,
             "src_call_sites": src_call_sites,
@@ -1136,8 +1248,10 @@ def render_markdown(data: dict[str, Any]) -> str:
     for bi in data["batch_items"]:
         vitems = ", ".join(f"Item {x['number']}" for x in bi["verdict_items"]) or "none"
         dec = bi["decision"] or "(none)"
+        spans = bi.get("changed_function_spans") or []
+        tgt_disp = ", ".join(f"`{s}`" for s in spans) if spans else bi["target"]
         lines.append(
-            f"| `{bi['id']}` | `{bi['kind']}` | {bi['target']} | {vitems} | {lib.escape_pipes(dec)} |"
+            f"| `{bi['id']}` | `{bi['kind']}` | {tgt_disp} | {vitems} | {lib.escape_pipes(dec)} |"
         )
 
     lines.extend(["", "## Batch Verdict Item Texts", ""])
@@ -1180,7 +1294,7 @@ def render_markdown(data: dict[str, Any]) -> str:
 
     lines.extend(["", "## Changed Functions (this batch only)", ""])
     for fn in data["changed_functions"]:
-        lines.append(f"- `{fn['qualified_name']}` @ `{fn['file']}:{fn['line']}` `{fn['signature']}`")
+        lines.append(f"- `{fn['qualified_name']}` @ `{_format_fn_loc(fn)}` `{fn['signature']}`")
 
     lines.extend(["", "## Undocumented Contracts", ""])
     lines.append("### Required (batch items - Q2 must carry DOCUMENT or CHANGE)")
@@ -1213,8 +1327,15 @@ def render_markdown(data: dict[str, Any]) -> str:
             qn = str(dc.get("qualified_name", ""))
             short = qn.rsplit("::", 1)[-1] if qn else ""
             if qn:
+                cfile = str(dc.get("file", ""))
+                cs_lines = [int(x) for x in dc.get("call_site_lines", []) if int(x) > 0]
+                cs_part = (
+                    " (call sites: " + ", ".join(f"`{cfile}:{ln}`" for ln in cs_lines) + ")"
+                    if cs_lines
+                    else ""
+                )
                 lines.append(
-                    f"  - direct caller: `{qn}` (short: `{short}`) @ `{dc.get('file', '')}:{dc.get('line', 0)}`"
+                    f"  - direct caller: `{qn}` (short: `{short}`) @ `{cfile}:{dc.get('line', 0)}`{cs_part}"
                 )
     lines.append("")
     unique_caller_files = sorted(
@@ -1447,8 +1568,10 @@ def build_plan_skeleton(data: dict[str, Any]) -> str:
     ]
     for bi in data["batch_items"]:
         dec = bi["decision"] or "(none)"
+        spans = bi.get("changed_function_spans") or []
+        tgt_disp = ", ".join(f"`{s}`" for s in spans) if spans else bi["target"]
         lines.append(
-            f"| `{bi['id']}` | `{bi['kind']}` | {bi['target']} | Yes | TODO ({lib.escape_pipes(dec)}) |"
+            f"| `{bi['id']}` | `{bi['kind']}` | {tgt_disp} | Yes | TODO ({lib.escape_pipes(dec)}) |"
         )
 
     lines.extend(["", "### Later Batches (APPROVED, not deferred)", ""])
@@ -1485,28 +1608,45 @@ def build_plan_skeleton(data: dict[str, Any]) -> str:
     )
     changed_names = [str(fn["name"]) for fn in data["changed_functions"]]
 
-    direct_callers_by_file: dict[str, list[str]] = {}
+    direct_callers_by_file: dict[str, dict[tuple[int, str], list[int]]] = {}
     for fn in data["callers"]["functions"]:
         for dc in fn.get("direct_callers", []):
             cf = str(dc.get("file", ""))
             qn = str(dc.get("qualified_name", ""))
+            dline = int(dc.get("line", 0))
             short = qn.rsplit("::", 1)[-1] if qn else ""
-            if cf and short and short not in direct_callers_by_file.setdefault(cf, []):
-                direct_callers_by_file[cf].append(short)
+            cs_lines = [int(x) for x in dc.get("call_site_lines", []) if int(x) > 0]
+            if cf and short:
+                bucket = direct_callers_by_file.setdefault(cf, {}).setdefault((dline, short), [])
+                for ln in cs_lines:
+                    if ln not in bucket:
+                        bucket.append(ln)
+                bucket.sort()
 
     lines.extend(["", "## 2. Batch Callers and Existing Tests", ""])
     lines.append("### Q1. Impact map")
     lines.append("")
-    if changed_names:
+    if data["changed_functions"]:
+        fn_parts = [f"`{fn['name']}` (`{_format_fn_loc(fn)}`)" for fn in data["changed_functions"]]
+        ev_parts = [f"EV:SOURCE {_format_fn_loc(fn)}" for fn in data["changed_functions"]]
+        lines.append("- Changed functions: " + ", ".join(fn_parts) + ". " + " ".join(ev_parts))
+    elif changed_names:
         lines.append("- Changed functions: " + ", ".join(f"`{n}`" for n in changed_names))
     if caller_files:
         for cf in caller_files:
-            dc_names = direct_callers_by_file.get(cf, [])
-            if dc_names:
-                names_s = ", ".join(f"`{n}`" for n in dc_names)
-                lines.append(f"- `{cf}` ({names_s}): TODO caller impact note.")
+            dc_map = direct_callers_by_file.get(cf, {})
+            if dc_map:
+                for (dline, short), cs_lines in sorted(dc_map.items()):
+                    req_lines = cs_lines if cs_lines else ([dline] if dline > 0 else [])
+                    head_loc = f"`{cf}:{req_lines[0]}`" if req_lines else f"`{cf}`"
+                    ev_tags = " ".join(f"EV:SOURCE {cf}:{ln}" for ln in req_lines)
+                    ev_suffix = f" {ev_tags}" if ev_tags else ""
+                    lines.append(
+                        f"- {head_loc} (`{short}`): TODO state exact branch outcome at each call site "
+                        f"(one bullet per direct caller; cite exact `file:line`).{ev_suffix}"
+                    )
             else:
-                lines.append(f"- `{cf}`: TODO caller impact note.")
+                lines.append(f"- `{cf}`: TODO caller/declaration impact note.")
     else:
         lines.append("- No external caller files found.")
     lines.append("")
@@ -1524,9 +1664,11 @@ def build_plan_skeleton(data: dict[str, Any]) -> str:
 
     for idx_i, bi in enumerate(data["batch_items"], start=3):
         aid = bi["id"]
+        spans = bi.get("changed_function_spans") or []
+        hdr_tgt = ", ".join(f"`{s}`" for s in spans) if spans else bi["target"]
         lines.extend([
             "",
-            f"## {idx_i}. {aid} - {bi['kind']} ({bi['target']})",
+            f"## {idx_i}. {aid} - {bi['kind']} ({hdr_tgt})",
             "",
             "### Q2. Breakage and contract risk",
             "",
@@ -1720,6 +1862,8 @@ def freeze_prep(
     frozen = dict(data)
     frozen["schema"] = "plan-prep-frozen-v1"
     frozen["q1_requires_caller_functions"] = True
+    frozen["q1_requires_caller_bullets"] = True
+    frozen["changed_functions_require_end_line"] = True
     frozen["frozen_from_review"] = review_path.name
     frozen["round1_extra_commands"] = extra_cmds
     frozen["round1_extra_hits_count"] = added_count

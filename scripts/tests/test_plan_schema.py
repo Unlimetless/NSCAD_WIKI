@@ -964,18 +964,35 @@ class PlanSchemaTests(unittest.TestCase):
                 for cs in prep["callers"]["src_call_sites"]
                 if cs["file"].startswith("nscad/src/")
             })
-            changed_names = [fn["name"] for fn in prep["callers"]["functions"]]
-            direct_caller_shorts = sorted({
-                c["qualified_name"].rsplit("::", 1)[-1]
-                for fn in prep["callers"]["functions"]
-                for c in fn.get("direct_callers", [])
-                if c.get("qualified_name")
-            })
+            changed_fn_parts = [
+                (
+                    f"`{fn['name']}` (`{fn['file']}:{fn['line']}-{fn['end_line']}`)"
+                    if int(fn.get("end_line", 0)) > int(fn.get("line", 0))
+                    else f"`{fn['name']}` (`{fn['file']}:{fn['line']}`)"
+                )
+                for fn in prep["changed_functions"]
+            ]
+            dc_dedup: dict[tuple[str, str], dict] = {}
+            for fn in prep["callers"]["functions"]:
+                for c in fn.get("direct_callers", []):
+                    key = (c["file"], c["qualified_name"])
+                    rec = dc_dedup.setdefault(
+                        key,
+                        {"file": c["file"], "qn": c["qualified_name"], "line": c["line"], "cs": set()},
+                    )
+                    for ln in c.get("call_site_lines", []):
+                        rec["cs"].add(int(ln))
+            dc_bullets = []
+            dc_files = set()
+            for (cfile, qn), rec in sorted(dc_dedup.items()):
+                dc_files.add(cfile)
+                short = qn.rsplit("::", 1)[-1]
+                req_lns = sorted(rec["cs"]) if rec["cs"] else [rec["line"]]
+                ev_str = " ".join(f"EV:SOURCE {cfile}:{ln}" for ln in req_lns)
+                dc_bullets.append(f"- `{cfile}:{req_lns[0]}` (`{short}`): impact note. {ev_str}")
+            extra_caller_files = [cf for cf in caller_files if cf not in dc_files]
+
             test_files = [tf["file"] for tf in prep["existing_tests"]["files"]]
-            test_call_sites = sorted({
-                f"{cs['file']}:{cs['line']}"
-                for cs in prep["existing_tests"]["call_sites"]
-            })
             const_lines = [
                 f"- `{c['name']}` has {c['tolerance_refs_count']} refs (`{c['test_grep_count']}` test hits)."
                 for c in prep["policy_constants"]
@@ -996,14 +1013,32 @@ class PlanSchemaTests(unittest.TestCase):
                 prep_file="plan-prep.json",
                 entries=verdict_entries,
             )
-            undoc_sections = []
-            for u in prep["undocumented_contracts"]["batch_items"]:
-                undoc_sections.extend([
-                    f"## Section {u['act_id']}",
+            scope_rows = [
+                "## 1. Scope",
+                "",
+                "| ID | Kind | Target | Included? | Edit |",
+                "|---|---|---|---|---|",
+            ]
+            for bi in prep["batch_items"]:
+                spans = bi.get("changed_function_spans") or []
+                tgt = ", ".join(f"`{s}`" for s in spans) if spans else bi["target"]
+                scope_rows.append(f"| `{bi['id']}` | `{bi['kind']}` | {tgt} | Yes | fix |")
+
+            undoc_ids = {u["act_id"] for u in prep["undocumented_contracts"]["batch_items"]}
+            act_sections = []
+            for idx_i, bi in enumerate(prep["batch_items"], start=3):
+                spans = bi.get("changed_function_spans") or []
+                hdr_tgt = ", ".join(f"`{s}`" for s in spans) if spans else bi["target"]
+                act_sections.extend([
+                    f"## {idx_i}. {bi['id']} - {bi['kind']} ({hdr_tgt})",
                     "",
                     "### Q2. Breakage and contract risk",
                     "",
-                    "- Undocumented contract: DOCUMENT. EV:SOURCE nscad/src/geometry/Geometry.cpp:320",
+                    (
+                        "- Undocumented contract: DOCUMENT. EV:SOURCE nscad/src/geometry/Geometry.cpp:320"
+                        if bi["id"] in undoc_ids
+                        else "- Covered. EV:SOURCE nscad/src/geometry/Geometry.cpp:320"
+                    ),
                     "",
                 ])
             syn_plan = "\n".join([
@@ -1015,6 +1050,8 @@ class PlanSchemaTests(unittest.TestCase):
                 "",
                 f"- {BT}nscad/src/geometry/Geometry.cpp{BT}",
                 "",
+                *scope_rows,
+                "",
                 "## Constants",
                 "",
                 *const_lines,
@@ -1023,15 +1060,15 @@ class PlanSchemaTests(unittest.TestCase):
                 "",
                 "### Q1. Impact map",
                 "",
-                "- Changed: " + ", ".join(f"`{n}`" for n in changed_names),
-                "- Direct callers: " + ", ".join(f"`{n}`" for n in direct_caller_shorts),
-                *[f"- `{cf}`" for cf in caller_files],
+                "- Changed functions: " + ", ".join(changed_fn_parts),
+                *dc_bullets,
+                *[f"- `{cf}`: unaffected." for cf in extra_caller_files],
                 "",
                 "### Q3. Existing tests",
                 "",
                 *[f"- `{tf}`" for tf in test_files],
                 "",
-                *undoc_sections,
+                *act_sections,
                 "## Proposed Backlog Additions",
                 "",
                 "| ID | Target | Summary |",
@@ -2066,6 +2103,323 @@ class PlanSchemaTests(unittest.TestCase):
             # Idempotent rerun
             changed2, _ = fbfu.rewrite_future_unit(root, "ACT-GEOMETRY-041", "polygon-validate", "polygon-core-slice")
             self.assertFalse(changed2)
+
+    def test_validate_changed_function_ranges(self):
+        prep_with_end = {
+            "changed_functions": [
+                {
+                    "qualified_name": "nscad::kernel::signed_area",
+                    "name": "signed_area",
+                    "file": "nscad/src/geometry/Geometry.cpp",
+                    "line": 276,
+                    "end_line": 291,
+                },
+                {
+                    "qualified_name": "nscad::kernel::angle",
+                    "name": "angle",
+                    "file": "nscad/src/geometry/Geometry.cpp",
+                    "line": 293,
+                    "end_line": 295,
+                },
+                {
+                    "qualified_name": "nscad::kernel::offset_polygon_variable",
+                    "name": "offset_polygon_variable",
+                    "file": "nscad/src/geometry/Geometry.cpp",
+                    "line": 434,
+                    "end_line": 458,
+                },
+            ]
+        }
+
+        bad_plan = "\n".join([
+            "## 1. Scope",
+            "",
+            "| ID | Kind | Target | Included? | Edit |",
+            "|---|---|---|---|---|",
+            "| `ACT-GEOMETRY-048` | `DEFECT` | `nscad/src/geometry/Geometry.cpp:293-295` | Yes | ok |",
+            "| `ACT-GEOMETRY-049` | `DEFECT` | `nscad/src/geometry/Geometry.cpp:434-457` | Yes | off by one |",
+            "| `ACT-GEOMETRY-050` | `DESIGN_DECISION` | `nscad/src/geometry/Geometry.cpp:276-291` | Yes | ok |",
+            "",
+            "## 2. Batch Callers and Existing Tests",
+            "",
+            "### Q1. Impact map",
+            "",
+            "- Changed: `signed_area`, `angle`, `offset_polygon_variable`. "
+            "EV:SOURCE nscad/src/geometry/Geometry.cpp:276-295 "
+            "EV:SOURCE nscad/src/geometry/Geometry.cpp:434-457",
+            "",
+            "## 4. ACT-GEOMETRY-049 - DEFECT (`nscad/src/geometry/Geometry.cpp:434-457`)",
+            "",
+            "### Q2. Breakage and contract risk",
+            "",
+            "- Interior loop EV:SOURCE nscad/src/geometry/Geometry.cpp:441-448",
+            "",
+            "### Q5. Edit specification",
+            "",
+            "#### OP: REPLACE",
+            "- **FILE:** `nscad/src/geometry/Geometry.cpp`",
+            "- **LINES:** `434-458`",
+            "- **REPLACEMENT:**",
+            "```cpp",
+            "// ok",
+            "```",
+        ]) + "\n"
+
+        # Catches all three 434-457 leftovers (Scope, Q1, Section heading) while allowing Q1 276-295
+        probs = plan_schema.validate_changed_function_ranges(bad_plan, "plan-v1.md", prep_with_end)
+        self.assertEqual(len(probs), 3, probs)
+        self.assertTrue(all("434-457" in p and "434-458" in p for p in probs), probs)
+
+        # Fixing 434-457 -> 434-458 clears all errors (276-295 multi-function Q1 span still allowed)
+        good_plan = bad_plan.replace("434-457", "434-458")
+        self.assertEqual(
+            plan_schema.validate_changed_function_ranges(good_plan, "plan-v1.md", prep_with_end),
+            [],
+        )
+
+        # Off-by-one start (435-458) and Q1 bad multi-function end (276-294) are rejected
+        bad_start = good_plan.replace(
+            "| `ACT-GEOMETRY-049` | `DEFECT` | `nscad/src/geometry/Geometry.cpp:434-458` |",
+            "| `ACT-GEOMETRY-049` | `DEFECT` | `nscad/src/geometry/Geometry.cpp:435-458` |",
+        ).replace("Geometry.cpp:276-295", "Geometry.cpp:276-294")
+        probs_bs = plan_schema.validate_changed_function_ranges(bad_start, "plan-v1.md", prep_with_end)
+        self.assertEqual(len(probs_bs), 2, probs_bs)
+
+        # Interior sub-range mismatch against section's own Q5 OP: REPLACE is rejected
+        sub_mismatch = good_plan.replace(
+            "| `ACT-GEOMETRY-049` | `DEFECT` | `nscad/src/geometry/Geometry.cpp:434-458` |",
+            "| `ACT-GEOMETRY-049` | `DEFECT` | `nscad/src/geometry/Geometry.cpp:441-447` |",
+        ).replace("- **LINES:** `434-458`", "- **LINES:** `441-448`")
+        probs_sub = plan_schema.validate_changed_function_ranges(sub_mismatch, "plan-v1.md", prep_with_end)
+        self.assertEqual(len(probs_sub), 1, probs_sub)
+        self.assertIn("441-447", probs_sub[0])
+        self.assertIn("441-448", probs_sub[0])
+
+        # Archived pre-end_line prep (no end_line field and no strict flag) is skipped so Batch 1 stays lint-clean
+        prep_legacy = {
+            "changed_functions": [
+                {
+                    "qualified_name": "nscad::kernel::offset_polygon_variable",
+                    "name": "offset_polygon_variable",
+                    "file": "nscad/src/geometry/Geometry.cpp",
+                    "line": 434,
+                }
+            ]
+        }
+        self.assertEqual(
+            plan_schema.validate_changed_function_ranges(bad_plan, "plan-v1.md", prep_legacy),
+            [],
+        )
+
+        # Fail-closed: new prep with changed_functions_require_end_line=True rejects missing end_line
+        prep_strict_missing_end = {
+            "changed_functions_require_end_line": True,
+            "changed_functions": [
+                {
+                    "qualified_name": "nscad::kernel::offset_polygon_variable",
+                    "name": "offset_polygon_variable",
+                    "file": "nscad/src/geometry/Geometry.cpp",
+                    "line": 434,
+                }
+            ],
+        }
+        probs_no_end = plan_schema.validate_changed_function_ranges(good_plan, "plan-v1.md", prep_strict_missing_end)
+        self.assertTrue(any("missing a valid end_line" in p for p in probs_no_end), probs_no_end)
+
+        # Strict mode requires full file:start-end separately in Scope, ACT heading, and Q1 (:434 alone fails;
+        # merged 276-295 without separate 276-291 and 293-295 fails; 1-line end_line==line passes)
+        prep_strict = {
+            "changed_functions_require_end_line": True,
+            "changed_functions": [
+                *prep_with_end["changed_functions"],
+                {
+                    "qualified_name": "nscad::kernel::tiny_helper",
+                    "name": "tiny_helper",
+                    "file": "nscad/src/geometry/Geometry.cpp",
+                    "line": 20,
+                    "end_line": 20,
+                },
+            ],
+            "batch_items": [
+                {"id": "ACT-GEOMETRY-048", "changed_function_spans": ["nscad/src/geometry/Geometry.cpp:293-295"]},
+                {"id": "ACT-GEOMETRY-049", "changed_function_spans": ["nscad/src/geometry/Geometry.cpp:434-458"]},
+                {"id": "ACT-GEOMETRY-050", "changed_function_spans": ["nscad/src/geometry/Geometry.cpp:276-291"]},
+                {"id": "ACT-GEOMETRY-053", "changed_function_spans": []},
+            ],
+        }
+        strict_good = "\n".join([
+            "## 1. Scope",
+            "",
+            "| ID | Kind | Target | Included? | Edit |",
+            "|---|---|---|---|---|",
+            "| `ACT-GEOMETRY-048` | `DEFECT` | `nscad/src/geometry/Geometry.cpp:293-295` | Yes | ok |",
+            "| `ACT-GEOMETRY-049` | `DEFECT` | `nscad/src/geometry/Geometry.cpp:434-458` | Yes | ok |",
+            "| `ACT-GEOMETRY-050` | `DESIGN_DECISION` | `nscad/src/geometry/Geometry.cpp:276-291` | Yes | ok |",
+            "| `ACT-GEOMETRY-053` | `TEST_GAP` | `nscad/tests/input_gate/geometry_non_finite.cpp:169-183` | Yes | ok |",
+            "",
+            "## 2. Batch Callers",
+            "",
+            "### Q1. Impact map",
+            "",
+            "- Changed functions: `signed_area` (`nscad/src/geometry/Geometry.cpp:276-291`), "
+            "`angle` (`nscad/src/geometry/Geometry.cpp:293-295`), "
+            "`offset_polygon_variable` (`nscad/src/geometry/Geometry.cpp:434-458`), "
+            "`tiny_helper` (`nscad/src/geometry/Geometry.cpp:20`).",
+            "",
+            "## 3. ACT-GEOMETRY-048 - DEFECT (`nscad/src/geometry/Geometry.cpp:293-295`)",
+            "## 4. ACT-GEOMETRY-049 - DEFECT (`nscad/src/geometry/Geometry.cpp:434-458`)",
+            "## 5. ACT-GEOMETRY-050 - DESIGN_DECISION (`nscad/src/geometry/Geometry.cpp:276-291`)",
+            "## 6. ACT-GEOMETRY-053 - TEST_GAP (`nscad/tests/input_gate/geometry_non_finite.cpp:169-183`)",
+        ]) + "\n"
+        self.assertEqual(
+            plan_schema.validate_changed_function_ranges(strict_good, "plan-v1.md", prep_strict),
+            [],
+        )
+
+        # Bare :434 in Scope/heading/Q1 must fail even though 434 is the start line
+        bare_434 = strict_good.replace("Geometry.cpp:434-458", "Geometry.cpp:434")
+        probs_bare = plan_schema.validate_changed_function_ranges(bare_434, "plan-v1.md", prep_strict)
+        self.assertEqual(len(probs_bare), 3, probs_bare)
+        self.assertTrue(all("434-458" in p for p in probs_bare), probs_bare)
+
+        # Merged 276-295 in Q1 without separate 276-291 and 293-295 fails
+        merged_q1 = strict_good.replace(
+            "`signed_area` (`nscad/src/geometry/Geometry.cpp:276-291`), "
+            "`angle` (`nscad/src/geometry/Geometry.cpp:293-295`)",
+            "`signed_area`, `angle` (`nscad/src/geometry/Geometry.cpp:276-295`)",
+        )
+        probs_mq1 = plan_schema.validate_changed_function_ranges(merged_q1, "plan-v1.md", prep_strict)
+        self.assertEqual(len(probs_mq1), 2, probs_mq1)
+
+    def test_validate_q1_caller_bullets(self):
+        prep = {
+            "q1_requires_caller_bullets": True,
+            "callers": {
+                "functions": [
+                    {
+                        "qualified_name": "nscad::kernel::signed_area",
+                        "name": "signed_area",
+                        "direct_callers": [
+                            {
+                                "qualified_name": "nscad::kernel::(anon)::trace_loops",
+                                "file": "nscad/src/boolean/PolygonBoolean.cpp",
+                                "line": 1621,
+                                "call_site_lines": [1668],
+                            },
+                            {
+                                "qualified_name": "nscad::kernel::(anon)::as_clockwise",
+                                "file": "nscad/src/boolean/PolygonBoolean.cpp",
+                                "line": 1680,
+                                "call_site_lines": [1682],
+                            },
+                            {
+                                "qualified_name": "nscad::kernel::(anon)::loops_to_result",
+                                "file": "nscad/src/boolean/PolygonBoolean.cpp",
+                                "line": 1757,
+                                "call_site_lines": [1770, 1796],
+                            },
+                            {
+                                "qualified_name": "nscad::kernel::bulge_ring_signed_area",
+                                "file": "nscad/src/geometry/Geometry.cpp",
+                                "line": 577,
+                                "call_site_lines": [583],
+                            },
+                            {
+                                "qualified_name": "nscad::kernel::internal::normalize_ccw",
+                                "file": "nscad/src/internal/polygon_boolean_internal.hpp",
+                                "line": 23,
+                                "call_site_lines": [25],
+                            },
+                            {
+                                "qualified_name": "nscad::kernel::internal::split_repeated_vertices",
+                                "file": "nscad/src/internal/polygon_boolean_internal.hpp",
+                                "line": 130,
+                                "call_site_lines": [133, 159],
+                            },
+                            {
+                                "qualified_name": "nscad::kernel::internal::chain_loops",
+                                "file": "nscad/src/internal/polygon_boolean_internal.hpp",
+                                "line": 187,
+                                "call_site_lines": [242],
+                            },
+                        ],
+                    }
+                ]
+            },
+        }
+
+        # Live plan-v1.md:58-60 failure modes: same-file merge (58 & 60) + range instead of exact line (59)
+        merged_plan = "\n".join([
+            "## 2. Batch Callers",
+            "### Q1. Impact map",
+            "",
+            "- Changed functions: `signed_area`, `angle`, `offset_polygon_variable`.",
+            "- `nscad/src/boolean/PolygonBoolean.cpp` (`trace_loops`, `as_clockwise`, `loops_to_result`): "
+            "dropped or left unreversed. EV:SOURCE nscad/src/boolean/PolygonBoolean.cpp:1668 "
+            "EV:SOURCE nscad/src/boolean/PolygonBoolean.cpp:1682 "
+            "EV:SOURCE nscad/src/boolean/PolygonBoolean.cpp:1770 "
+            "EV:SOURCE nscad/src/boolean/PolygonBoolean.cpp:1796",
+            "- `nscad/src/geometry/Geometry.cpp` (`bulge_ring_signed_area`): returns NaN. "
+            "EV:SOURCE nscad/src/geometry/Geometry.cpp:577-587",
+            "- `nscad/src/internal/polygon_boolean_internal.hpp` (`normalize_ccw`, `split_repeated_vertices`, `chain_loops`): "
+            "false on NaN. EV:SOURCE nscad/src/internal/polygon_boolean_internal.hpp:25 "
+            "EV:SOURCE nscad/src/internal/polygon_boolean_internal.hpp:133 "
+            "EV:SOURCE nscad/src/internal/polygon_boolean_internal.hpp:159 "
+            "EV:SOURCE nscad/src/internal/polygon_boolean_internal.hpp:242",
+        ]) + "\n"
+        probs_m = plan_schema.validate_q1_caller_bullets(merged_plan, "plan-v1.md", prep)
+        self.assertTrue(any("merges multiple direct callers" in p and "trace_loops" in p for p in probs_m), probs_m)
+        self.assertTrue(any("merges multiple direct callers" in p and "normalize_ccw" in p for p in probs_m), probs_m)
+        self.assertTrue(any("missing exact call-site citation nscad/src/geometry/Geometry.cpp:583" in p for p in probs_m), probs_m)
+
+        # Clean separated bullets: changed-function summary allowed; reachability note mentioning trace_loops
+        # inside loops_to_result body after ':' is allowed; exact file:line citations pass.
+        clean_plan = "\n".join([
+            "## 2. Batch Callers",
+            "### Q1. Impact map",
+            "",
+            "- Changed functions: `signed_area`, `angle`, `offset_polygon_variable`.",
+            "- `nscad/src/boolean/PolygonBoolean.cpp:1668` (`trace_loops`): drops NaN loop. EV:SOURCE nscad/src/boolean/PolygonBoolean.cpp:1668",
+            "- `nscad/src/boolean/PolygonBoolean.cpp:1682` (`as_clockwise`): leaves NaN loop unreversed. EV:SOURCE nscad/src/boolean/PolygonBoolean.cpp:1682",
+            "- `nscad/src/boolean/PolygonBoolean.cpp:1770` (`loops_to_result`): surviving NaN loop takes else/hole branch at nscad/src/boolean/PolygonBoolean.cpp:1770 and outer area check at nscad/src/boolean/PolygonBoolean.cpp:1796; live trace_loops drops it earlier. EV:SOURCE nscad/src/boolean/PolygonBoolean.cpp:1770 EV:SOURCE nscad/src/boolean/PolygonBoolean.cpp:1796",
+            "- `nscad/src/geometry/Geometry.cpp:583` (`bulge_ring_signed_area`): propagates NaN. EV:SOURCE nscad/src/geometry/Geometry.cpp:583",
+            "- `nscad/src/internal/polygon_boolean_internal.hpp:25` (`normalize_ccw`): leaves unreversed. EV:SOURCE nscad/src/internal/polygon_boolean_internal.hpp:25",
+            "- `nscad/src/internal/polygon_boolean_internal.hpp:133` (`split_repeated_vertices`): drops NaN loop at both sites. EV:SOURCE nscad/src/internal/polygon_boolean_internal.hpp:133 EV:SOURCE nscad/src/internal/polygon_boolean_internal.hpp:159",
+            "- `nscad/src/internal/polygon_boolean_internal.hpp:242` (`chain_loops`): drops NaN loop. EV:SOURCE nscad/src/internal/polygon_boolean_internal.hpp:242",
+        ]) + "\n"
+        self.assertEqual(plan_schema.validate_q1_caller_bullets(clean_plan, "plan-v1.md", prep), [])
+
+        # Cross-file merge of two callers in one bullet must fail
+        cross_merge = clean_plan.replace(
+            "- `nscad/src/boolean/PolygonBoolean.cpp:1668` (`trace_loops`): drops NaN loop. EV:SOURCE nscad/src/boolean/PolygonBoolean.cpp:1668\n"
+            "- `nscad/src/boolean/PolygonBoolean.cpp:1682` (`as_clockwise`): leaves NaN loop unreversed. EV:SOURCE nscad/src/boolean/PolygonBoolean.cpp:1682\n",
+            "",
+        ).replace(
+            "- `nscad/src/geometry/Geometry.cpp:583` (`bulge_ring_signed_area`): propagates NaN. EV:SOURCE nscad/src/geometry/Geometry.cpp:583",
+            "- `bulge_ring_signed_area` and `trace_loops` and `as_clockwise`: combined. EV:SOURCE nscad/src/geometry/Geometry.cpp:583 EV:SOURCE nscad/src/boolean/PolygonBoolean.cpp:1668 EV:SOURCE nscad/src/boolean/PolygonBoolean.cpp:1682",
+        )
+        probs_cross = plan_schema.validate_q1_caller_bullets(cross_merge, "plan-v1.md", prep)
+        self.assertTrue(any("merges multiple direct callers" in p for p in probs_cross), probs_cross)
+
+        # Bare :1668 without full file path must fail
+        bare_line = clean_plan.replace(
+            "nscad/src/boolean/PolygonBoolean.cpp:1668",
+            ":1668",
+        )
+        probs_bl = plan_schema.validate_q1_caller_bullets(bare_line, "plan-v1.md", prep)
+        self.assertTrue(
+            any("missing exact call-site citation nscad/src/boolean/PolygonBoolean.cpp:1668" in p for p in probs_bl),
+            probs_bl,
+        )
+
+        # Fail-closed: empty call_site_lines in prep must fail rather than falling back to definition line
+        prep_empty_cs = json.loads(json.dumps(prep))
+        prep_empty_cs["callers"]["functions"][0]["direct_callers"][0]["call_site_lines"] = []
+        probs_empty_cs = plan_schema.validate_q1_caller_bullets(clean_plan, "plan-v1.md", prep_empty_cs)
+        self.assertTrue(
+            any("missing call_site_lines" in p and "trace_loops" in p for p in probs_empty_cs),
+            probs_empty_cs,
+        )
 
 
 if __name__ == "__main__":

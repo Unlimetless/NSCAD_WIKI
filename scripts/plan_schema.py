@@ -1652,6 +1652,13 @@ def validate_prep_coverage(
                 "'Undocumented contract: DOCUMENT' or 'Undocumented contract: CHANGE'"
             )
 
+    # Q1 per-caller dedicated bullets + exact file:line call-site citations (new prep)
+    if prep.get("q1_requires_caller_bullets"):
+        probs.extend(validate_q1_caller_bullets(text, label, prep))
+
+    # Changed function and Q5 OP: REPLACE line-range consistency (new prep with end_line)
+    probs.extend(validate_changed_function_ranges(text, label, prep))
+
     return stats, probs
 
 
@@ -2125,6 +2132,376 @@ def validate_fixes_applied(
                 probs.append(f"{where}: stale residue match for {pat!r}")
 
     return len(fixes), probs
+
+
+_FILE_RANGE_RE = re.compile(r"(nscad/[A-Za-z0-9_./-]+):(\d+)-(\d+)\b")
+_Q1_BULLET_RE = re.compile(r"^\s*[-*]\s+(.*)$")
+
+
+def _has_exact_file_loc(text: str, loc: str) -> bool:
+    """True when text contains exact `nscad/...:N` or `nscad/...:N-M` (not prefix of another number/range)."""
+    return bool(re.search(rf"(?<![A-Za-z0-9_./-]){re.escape(loc)}(?![-\d])", text))
+
+
+def _q1_bullet_blocks(text: str) -> list[tuple[int, str]]:
+    """Return (start_line_1based, full_bullet_text) for every bullet under any `### Q1.` section."""
+    bullets: list[tuple[int, str]] = []
+    for _, heading_lno, body in _q_sections_with_h2(text, "Q1"):
+        fence_len = 0
+        cur_lno: int | None = None
+        cur_lines: list[str] = []
+
+        def flush() -> None:
+            nonlocal cur_lno, cur_lines
+            if cur_lno is not None and cur_lines:
+                bullets.append((cur_lno, "\n".join(cur_lines)))
+            cur_lno = None
+            cur_lines = []
+
+        for offset, ln in enumerate(body.splitlines(), start=1):
+            lno = heading_lno + offset
+            fm = FENCE_OPEN_RE.match(ln)
+            if fm:
+                flen = len(fm.group(1))
+                if fence_len == 0:
+                    fence_len = flen
+                elif flen >= fence_len and ln.strip() == BT * flen:
+                    fence_len = 0
+                continue
+            if fence_len:
+                continue
+            bm = _Q1_BULLET_RE.match(ln)
+            if bm:
+                flush()
+                cur_lno = lno
+                cur_lines = [bm.group(1)]
+            elif cur_lno is not None:
+                if not ln.strip():
+                    flush()
+                else:
+                    cur_lines.append(ln.strip())
+        flush()
+    return bullets
+
+
+def _caller_matches_text(dc: dict[str, Any], text: str) -> bool:
+    qn = str(dc["qualified_name"])
+    short = str(dc["short"])
+    if qn and qn in text:
+        return True
+    if short and re.search(rf"(?<![A-Za-z0-9_]){re.escape(short)}(?![A-Za-z0-9_])", text):
+        return True
+    return False
+
+
+def validate_q1_caller_bullets(
+    text: str,
+    label: str,
+    prep: dict[str, Any],
+) -> list[str]:
+    """Enforce 1-per-bullet direct-caller isolation and exact `file:line` call-site citations in Q1.
+
+    Activated when prep sets `q1_requires_caller_bullets: true`. Changed-function summary bullets
+    (which name changed functions rather than direct callers) are unaffected. Reachability notes
+    mentioning an upstream caller in a bullet body after `:` are allowed as long as each direct
+    caller has its own dedicated bullet whose subject names ONLY that caller.
+    """
+    callers_by_key: dict[tuple[str, str], dict[str, Any]] = {}
+    for fn in prep.get("callers", {}).get("functions", []):
+        for c in fn.get("direct_callers", []):
+            qn = str(c.get("qualified_name", ""))
+            cfile = str(c.get("file", ""))
+            if not qn or not cfile:
+                continue
+            short = qn.rsplit("::", 1)[-1]
+            key = (cfile, qn)
+            rec = callers_by_key.setdefault(
+                key,
+                {
+                    "qualified_name": qn,
+                    "short": short,
+                    "file": cfile,
+                    "line": int(c.get("line", 0)),
+                    "call_site_lines": set(),
+                },
+            )
+            for ln in c.get("call_site_lines", []):
+                if int(ln) > 0:
+                    rec["call_site_lines"].add(int(ln))
+    if not callers_by_key:
+        return []
+
+    bullets = _q1_bullet_blocks(text)
+    probs: list[str] = []
+    dedicated: dict[tuple[str, str], list[tuple[int, str]]] = {}
+
+    for lno, btext in bullets:
+        first_line = btext.splitlines()[0]
+        parts = re.split(r":\s+", first_line, maxsplit=1)
+        subject = parts[0] if len(parts) == 2 else btext
+        # Strip file paths so directory/file segments like `nscad/src/snap/...` never match short function names like `snap`.
+        subject_no_paths = re.sub(r"nscad/[A-Za-z0-9_./-]+(?::\d+(?:-\d+)?)?", " ", subject)
+
+        matched: list[tuple[str, str]] = []
+        for key, dc in callers_by_key.items():
+            if _caller_matches_text(dc, subject_no_paths):
+                matched.append(key)
+
+        # If two callers in different files share a short name and subject names one file, narrow.
+        if len(matched) > 1:
+            files_in_subj = {f for f, _ in matched if f in subject}
+            if files_in_subj:
+                narrowed = [k for k in matched if k[0] in files_in_subj]
+                if narrowed:
+                    matched = narrowed
+
+        if len(matched) > 1:
+            names = ", ".join(sorted(f"{callers_by_key[k]['short']} ({k[0]})" for k in matched))
+            probs.append(
+                f"{label}:{lno}: Q1 bullet merges multiple direct callers ({names}); "
+                "each direct caller must have its own Q1 bullet"
+            )
+        elif len(matched) == 1:
+            dedicated.setdefault(matched[0], []).append((lno, btext))
+
+    for key in sorted(callers_by_key):
+        dc = callers_by_key[key]
+        req_lines = sorted(dc["call_site_lines"])
+        if not req_lines:
+            probs.append(
+                f"{label}: prep direct caller {dc['qualified_name']!r} ({dc['file']}:{dc['line']}) "
+                "is missing call_site_lines"
+            )
+            continue
+        entries = dedicated.get(key, [])
+        if not entries:
+            probs.append(
+                f"{label}: Q1 direct caller {dc['qualified_name']!r} ({dc['short']!r}) "
+                "has no dedicated single-caller bullet"
+            )
+            continue
+        combined = "\n".join(btext for _, btext in entries)
+        first_lno = entries[0][0]
+        for rline in req_lines:
+            loc = f"{dc['file']}:{rline}"
+            if not _has_exact_file_loc(combined, loc):
+                probs.append(
+                    f"{label}:{first_lno}: Q1 bullet for direct caller {dc['short']!r} "
+                    f"missing exact call-site citation {loc}"
+                )
+    return probs
+
+
+def validate_changed_function_ranges(
+    text: str,
+    label: str,
+    prep: dict[str, Any],
+    ops: list[Q5Op] | None = None,
+) -> list[str]:
+    """Validate changed-function `file:start-end` spans across Scope, ACT headings, Q1, and Q5.
+
+    - Fail-closed when `changed_functions_require_end_line: true`: missing/invalid `end_line`
+      in prep is an error; exact `file:start-end` (or `file:line` when `end_line == line`) is
+      required separately in Q1 for every changed function and in Scope + ACT headings for each
+      batch item's `changed_function_spans`.
+    - Supports single-line definitions (`end_line == line`).
+    - Rejects off-by-one/truncated multi-line ranges against both `changed_functions` and
+      per-ACT Q5 `OP: REPLACE` `LINES:`.
+    - Backward-compatible with archived pre-end_line plans (where neither the flag nor
+      `end_line` is present).
+    """
+    strict_end = bool(prep.get("changed_functions_require_end_line"))
+    probs: list[str] = []
+    changed_spans: dict[str, list[tuple[int, int, str]]] = {}
+    for fn in prep.get("changed_functions", []):
+        frel = str(fn.get("file", ""))
+        sline = int(fn.get("line", 0))
+        raw_end = fn.get("end_line")
+        qn = str(fn.get("qualified_name") or fn.get("name") or "")
+        valid_end = isinstance(raw_end, int) and not isinstance(raw_end, bool) and sline > 0 and raw_end >= sline
+        if not valid_end:
+            if strict_end:
+                probs.append(
+                    f"{label}: prep changed_functions entry {qn!r} ({frel}:{sline}) "
+                    "is missing a valid end_line"
+                )
+            continue
+        if frel:
+            changed_spans.setdefault(frel, []).append((sline, raw_end, qn))
+    if not changed_spans and not strict_end:
+        return probs
+
+    if ops is None:
+        ops, _ = parse_q5_ops(text, label)
+
+    q5_replace_by_act_file: dict[tuple[str, str], list[tuple[int, int]]] = {}
+    for op in ops:
+        if op.kind != "REPLACE" or op.lines is None:
+            continue
+        x, y = op.lines
+        if y <= x:
+            continue
+        am = lib.ACT_ID_RE.search(op.section_h2)
+        if am:
+            q5_replace_by_act_file.setdefault((am.group(0), op.file), []).append((x, y))
+
+    # Collect (line_no, act_id_or_None, file, start, end, allow_multi_fn)
+    checks: list[tuple[int, str | None, str, int, int, bool]] = []
+    scope_rows_by_act: dict[str, list[tuple[int, str]]] = {}
+    headings_by_act: dict[str, list[tuple[int, str]]] = {}
+    q1_lines: list[str] = []
+
+    lines = text.splitlines()
+    i = 0
+    in_fence = False
+    in_q1 = False
+    while i < len(lines):
+        ln = lines[i]
+        if ln.strip().startswith("```"):
+            in_fence = not in_fence
+            i += 1
+            continue
+        if in_fence:
+            i += 1
+            continue
+
+        if ln.startswith("## "):
+            in_q1 = False
+            am = lib.ACT_ID_RE.search(ln)
+            if am:
+                act_id = am.group(0)
+                headings_by_act.setdefault(act_id, []).append((i + 1, ln))
+                for m in _FILE_RANGE_RE.finditer(ln):
+                    a, b = int(m.group(2)), int(m.group(3))
+                    if b > a:
+                        checks.append((i + 1, act_id, m.group(1), a, b, False))
+            i += 1
+            continue
+
+        if ln.startswith("### "):
+            in_q1 = bool(re.match(r"^###\s+Q1\b", ln))
+            i += 1
+            continue
+
+        if in_q1:
+            q1_lines.append(ln)
+            for m in _FILE_RANGE_RE.finditer(ln):
+                a, b = int(m.group(2)), int(m.group(3))
+                if b > a:
+                    checks.append((i + 1, None, m.group(1), a, b, True))
+            i += 1
+            continue
+
+        if ln.strip().startswith("|"):
+            header = [_strip_cell(c) for c in lib.split_cells(ln)]
+            id_col = next((k for k, c in enumerate(header) if c in ("ID", "ACT ID")), None)
+            tgt_col = next((k for k, c in enumerate(header) if c == "Target"), None)
+            inc_col = next((k for k, c in enumerate(header) if c.startswith("Included")), None)
+            if id_col is not None and tgt_col is not None and inc_col is not None:
+                j = i + 2
+                while j < len(lines) and lines[j].strip().startswith("|"):
+                    cells = lib.split_cells(lines[j])
+                    if len(cells) == len(header):
+                        inc_val = _strip_cell(cells[inc_col]).lower()
+                        id_cell = cells[id_col]
+                        if inc_val.startswith("yes") and not lib.PROPOSED_ACT_RE.search(id_cell):
+                            am = lib.ACT_ID_RE.search(id_cell)
+                            if am:
+                                act_id = am.group(0)
+                                scope_rows_by_act.setdefault(act_id, []).append((j + 1, cells[tgt_col]))
+                                for m in _FILE_RANGE_RE.finditer(cells[tgt_col]):
+                                    a, b = int(m.group(2)), int(m.group(3))
+                                    if b > a:
+                                        checks.append((j + 1, act_id, m.group(1), a, b, False))
+                    j += 1
+                i = j
+                continue
+        i += 1
+
+    # Strict exact-span presence checks (new prep with changed_functions_require_end_line)
+    if strict_end:
+        q1_blob = "\n".join(q1_lines)
+        for frel, spans in sorted(changed_spans.items()):
+            for sline, eline, qn in spans:
+                span_tok = f"{frel}:{sline}-{eline}" if eline > sline else f"{frel}:{sline}"
+                if not _has_exact_file_loc(q1_blob, span_tok):
+                    probs.append(
+                        f"{label}: Q1 missing exact changed function span {span_tok} for {qn}"
+                    )
+        for bi in prep.get("batch_items", []):
+            aid = str(bi.get("id", ""))
+            req_spans = [str(s) for s in bi.get("changed_function_spans", []) if s]
+            if not aid or not req_spans:
+                continue
+            s_rows = scope_rows_by_act.get(aid, [])
+            if not s_rows:
+                probs.append(f"{label}: Scope table missing Included? = Yes row for {aid}")
+            else:
+                s_blob = "\n".join(cell for _, cell in s_rows)
+                s_lno = s_rows[0][0]
+                for sp in req_spans:
+                    if not _has_exact_file_loc(s_blob, sp):
+                        probs.append(
+                            f"{label}:{s_lno}: Scope row {aid} missing exact function span {sp}"
+                        )
+            h_rows = headings_by_act.get(aid, [])
+            if not h_rows:
+                probs.append(f"{label}: plan missing ACT section heading for {aid}")
+            else:
+                h_blob = "\n".join(hl for _, hl in h_rows)
+                h_lno = h_rows[0][0]
+                for sp in req_spans:
+                    if not _has_exact_file_loc(h_blob, sp):
+                        probs.append(
+                            f"{label}:{h_lno}: ACT heading {aid} missing exact function span {sp}"
+                        )
+
+    # Off-by-one / truncated range mismatch checks
+    reported: set[tuple[int, str, int, int]] = set()
+    for lno, act_id, frel, a, b, allow_multi_fn in checks:
+        key = (lno, frel, a, b)
+        if key in reported:
+            continue
+        spans = changed_spans.get(frel, [])
+        valid_ends = {end for _, end, _ in spans}
+        valid_starts = {start for start, _, _ in spans}
+
+        bad = False
+        for start, end, qn in spans:
+            if a == start and b != end:
+                if allow_multi_fn and b > end and b in valid_ends:
+                    continue
+                exp_tok = f"{frel}:{start}-{end}" if end > start else f"{frel}:{start}"
+                probs.append(
+                    f"{label}:{lno}: range {frel}:{a}-{b} mismatches changed function "
+                    f"{qn} ({exp_tok})"
+                )
+                reported.add(key)
+                bad = True
+                break
+            if b == end and a != start and start - 1 <= a <= start + 1:
+                if allow_multi_fn and a < start and a in valid_starts:
+                    continue
+                exp_tok = f"{frel}:{start}-{end}" if end > start else f"{frel}:{start}"
+                probs.append(
+                    f"{label}:{lno}: range {frel}:{a}-{b} mismatches changed function "
+                    f"{qn} ({exp_tok})"
+                )
+                reported.add(key)
+                bad = True
+                break
+        if bad or act_id is None:
+            continue
+
+        for x, y in q5_replace_by_act_file.get((act_id, frel), []):
+            if (a == x and b != y) or (b == y and a != x and x - 1 <= a <= x + 1):
+                probs.append(
+                    f"{label}:{lno}: {act_id} cites {frel}:{a}-{b} but its Q5 OP: REPLACE on "
+                    f"{frel} targets {x}-{y}"
+                )
+                reported.add(key)
+                break
+    return probs
 
 
 # ---------------------------------------------------------------------------
