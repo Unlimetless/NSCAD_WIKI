@@ -529,18 +529,30 @@ class CommitAwareTargetResolutionTests(unittest.TestCase):
 
         row42 = bl.find("ACT-GEOMETRY-042")
         row43 = bl.find("ACT-GEOMETRY-043")
+        row70 = bl.find("ACT-GEOMETRY-070")
+        row72 = bl.find("ACT-GEOMETRY-072")
         self.assertIsNotNone(row42)
         self.assertIsNotNone(row43)
-        self.assertEqual(lib.resolve_row_commit(row42, root), "5fbfe27")
-        self.assertEqual(lib.resolve_row_commit(row43, root), "5fbfe27")
+        self.assertIsNotNone(row70)
+        self.assertIsNotNone(row72)
+        self.assertEqual(lib.resolve_row_commit(row42, root), "6cc6630")
+        self.assertEqual(lib.resolve_row_commit(row43, root), "6cc6630")
+        self.assertEqual(lib.resolve_row_commit(row70, root), "6cc6630")
+        self.assertEqual(lib.resolve_row_commit(row72, root), "6cc6630")
 
-        # Resolve current refreshed Targets (758 / 805) directly to their exact functions, not just family set
-        fns42 = lib.resolve_target_functions(row42, "nscad/src/geometry/Geometry.cpp", 758, 758, funcs, root)
-        fns43 = lib.resolve_target_functions(row43, "nscad/src/geometry/Geometry.cpp", 805, 805, funcs, root)
+        # Resolve current refreshed Targets directly to their exact functions, not just family set
+        fns42 = lib.resolve_target_functions(row42, "nscad/src/geometry/Geometry.cpp", 820, 820, funcs, root)
+        fns43 = lib.resolve_target_functions(row43, "nscad/src/geometry/Geometry.cpp", 867, 867, funcs, root)
+        fns70 = lib.resolve_target_functions(row70, "nscad/src/geometry/Geometry.cpp", 692, 704, funcs, root)
+        fns72 = lib.resolve_target_functions(row72, "nscad/src/geometry/Geometry.cpp", 672, 683, funcs, root)
         self.assertEqual([f["qualified_name"] for f in fns42], ["nscad::kernel::intersect_line_circle"])
         self.assertEqual([f["qualified_name"] for f in fns43], ["nscad::kernel::intersect_circle_circle"])
+        self.assertEqual([f["qualified_name"] for f in fns70], ["nscad::kernel::arc_segment_bounds"])
+        self.assertEqual([f["qualified_name"] for f in fns72], ["nscad::kernel::tessellate_polyline"])
         self.assertEqual(lib.row_families(row42, units, root, funcs), {"ga-tessellate-curves"})
         self.assertEqual(lib.row_families(row43, units, root, funcs), {"ga-tessellate-curves"})
+        self.assertEqual(lib.row_families(row70, units, root, funcs), {"ga-tessellate-curves"})
+        self.assertEqual(lib.row_families(row72, units, root, funcs), {"ga-tessellate-curves"})
 
         # Out-of-range lines on an unstamped historical commit (335f131 has 694 lines) must fail closed, never clamp
         unstamped = self._item(
@@ -556,7 +568,10 @@ class CommitAwareTargetResolutionTests(unittest.TestCase):
         ub_bulge = ub.build(root, "ga-bulge-arc", ["OPEN"])
         self.assertEqual(ub_bulge["count"], 0, ub_bulge["items"])
         ub_tess = ub.build(root, "ga-tessellate-curves", ["OPEN"])
-        self.assertEqual([it["id"] for it in ub_tess["items"]], ["ACT-GEOMETRY-042", "ACT-GEOMETRY-043"])
+        self.assertEqual(
+            [it["id"] for it in ub_tess["items"]],
+            ["ACT-GEOMETRY-042", "ACT-GEOMETRY-043", "ACT-GEOMETRY-070", "ACT-GEOMETRY-072"],
+        )
 
         batches_gaco, rem_gaco = pb.compute_batches(root, "ga-angle-clip-offset")
         self.assertEqual(batches_gaco, [])

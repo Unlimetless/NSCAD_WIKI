@@ -2010,6 +2010,117 @@ sys.exit(0)
             entries = run_unit._report_end_status(repo)
             self.assertEqual(entries, ["?? GATE"])
 
+    def test_wait_done_keeps_waiting_on_fix_turn_when_output_already_exists_and_screen_working(self):
+        # Fix turns (inc-*-f1, pln-*-f1) pass an expected_output that ALREADY exists on disk.
+        # 1) While screen shows Thinking... and file is unchanged, wait_done must keep waiting.
+        # 2) Once the file IS updated and screen is no longer working, wait_done finishes.
+        # 3) If the file stays unchanged and screen is idle, wait_done requires 3 idle checks.
+        existing_out = self.tmp / "plan-review-v1.md"
+        existing_out.write_text("OLD BROKEN REVIEW\n", encoding="utf-8")
+        poll_cnt = self.tmp / "fix_turn_polls.txt"
+        poll_cnt.write_text("0", encoding="utf-8")
+        mock_hc = self.tmp / "fix_turn_idle_hc"
+        write_executable(
+            mock_hc,
+            f"""#!/usr/bin/env python3
+import json, sys
+from pathlib import Path
+cnt_f = Path({str(poll_cnt)!r})
+out_f = Path({str(existing_out)!r})
+args = sys.argv[1:]
+if args and args[0] == "get":
+    print(json.dumps({{"state": "live", "status": {{"app": "grok", "state": "idle"}}, "first_message": {{"sent": True}}}}))
+elif args and args[0] == "read":
+    c = int(cnt_f.read_text(encoding="utf-8")) + 1
+    cnt_f.write_text(str(c), encoding="utf-8")
+    if c <= 2:
+        print("Thinking... 0.0s\\n21s [stop]\\n[hc] only its screen: it is working; read again once it stops for its history")
+    elif c == 3:
+        # Even after updating the file, if screen still shows Thinking..., keep waiting
+        out_f.write_text("FIXED REVIEW\\n", encoding="utf-8")
+        print("Thinking... 1.0s")
+    else:
+        print("Done fixing citations.")
+elif args and args[0] == "wait":
+    print("done")
+else:
+    print("ok")
+sys.exit(0)
+""",
+        )
+        client = run_unit.HerdrClient(
+            str(mock_hc), self.repo, idle_poll_sec=0.0, idle_confirm_checks=3
+        )
+        res = client.wait_done(["inc-demo-b2-f1-fb"], expected_outputs={"inc-demo-b2-f1-fb": existing_out})
+        self.assertEqual(run_unit.hc_status_state(res["inc-demo-b2-f1-fb"]), "idle")
+        self.assertEqual(existing_out.read_text(encoding="utf-8"), "FIXED REVIEW\n")
+        self.assertEqual(int(poll_cnt.read_text(encoding="utf-8")), 4)
+
+        # Case 3: existing file NEVER changes and screen is quiet -> requires 3 idle checks
+        unchanged_out = self.tmp / "unchanged-review.md"
+        unchanged_out.write_text("UNCHANGED\n", encoding="utf-8")
+        quiet_cnt = self.tmp / "quiet_polls.txt"
+        quiet_cnt.write_text("0", encoding="utf-8")
+        mock_hc2 = self.tmp / "fix_turn_unchanged_hc"
+        write_executable(
+            mock_hc2,
+            f"""#!/usr/bin/env python3
+import json, sys
+from pathlib import Path
+cnt_f = Path({str(quiet_cnt)!r})
+args = sys.argv[1:]
+if args and args[0] == "get":
+    print(json.dumps({{"state": "live", "status": {{"app": "grok", "state": "idle"}}}}))
+elif args and args[0] == "read":
+    c = int(cnt_f.read_text(encoding="utf-8")) + 1
+    cnt_f.write_text(str(c), encoding="utf-8")
+    print("Idle prompt.")
+elif args and args[0] == "wait":
+    print("done")
+else:
+    print("ok")
+sys.exit(0)
+""",
+        )
+        client2 = run_unit.HerdrClient(
+            str(mock_hc2), self.repo, idle_poll_sec=0.0, idle_confirm_checks=3
+        )
+        res2 = client2.wait_done(["inc-demo-b2-f1"], expected_outputs={"inc-demo-b2-f1": unchanged_out})
+        self.assertEqual(run_unit.hc_status_state(res2["inc-demo-b2-f1"]), "idle")
+        self.assertEqual(int(quiet_cnt.read_text(encoding="utf-8")), 3)
+
+    def test_wait_done_waits_through_working_screen_even_without_expected_output(self):
+        poll_cnt = self.tmp / "no_exp_polls.txt"
+        poll_cnt.write_text("0", encoding="utf-8")
+        mock_hc = self.tmp / "no_exp_idle_hc"
+        write_executable(
+            mock_hc,
+            f"""#!/usr/bin/env python3
+import json, sys
+from pathlib import Path
+cnt_f = Path({str(poll_cnt)!r})
+args = sys.argv[1:]
+if args and args[0] == "get":
+    print(json.dumps({{"state": "live", "status": {{"app": "grok", "state": "idle"}}}}))
+elif args and args[0] == "read":
+    c = int(cnt_f.read_text(encoding="utf-8")) + 1
+    cnt_f.write_text(str(c), encoding="utf-8")
+    if c == 1:
+        print("Thinking...\\n[hc] only its screen: it is working")
+    else:
+        print("Completed.")
+elif args and args[0] == "wait":
+    print("done")
+else:
+    print("ok")
+sys.exit(0)
+""",
+        )
+        client = run_unit.HerdrClient(str(mock_hc), self.repo, idle_poll_sec=0.0)
+        res = client.wait_done(["kap-demo"])
+        self.assertEqual(run_unit.hc_status_state(res["kap-demo"]), "idle")
+        self.assertEqual(int(poll_cnt.read_text(encoding="utf-8")), 2)
+
     def test_new_and_modified_scripts_are_pure_ascii(self):
         targets = (
             SCRIPTS / "apply_plan_q5.py",
@@ -2027,6 +2138,7 @@ sys.exit(0)
             SCRIPTS / "run_unit.py",
             SCRIPTS / "tests" / "test_archive_audit_target_header.py",
             SCRIPTS / "tests" / "test_audit_stage.py",
+            SCRIPTS / "tests" / "test_lessons_gates.py",
             SCRIPTS / "tests" / "test_plan_prep.py",
             SCRIPTS / "tests" / "test_plan_schema.py",
             SCRIPTS / "tests" / "test_q5_probe_gates.py",

@@ -1201,6 +1201,68 @@ def _load_backlog_map(root: Path) -> dict[str, tuple[str, list[tuple[str, int, i
     return {it.act_id: (it.status, _parse_target_spans(it.target)) for it in backlog.items()}
 
 
+def _load_backlog_items(root: Path) -> dict[str, Any]:
+    """Return {act_id: BacklogItem} from actions/backlog.md (empty if absent)."""
+    bpath = root / "actions" / "backlog.md"
+    if not bpath.is_file():
+        return {}
+    backlog = lib.Backlog(lib.read_text(bpath))
+    return {it.act_id: it for it in backlog.items()}
+
+
+def _funcs_at_commit(
+    root: Path,
+    sha: str,
+    rel_file: str,
+    cache: dict[tuple[str, str], list[dict[str, Any]]],
+) -> list[dict[str, Any]]:
+    key = (sha, rel_file)
+    if key not in cache:
+        src = lib._git_show_file(root, sha, rel_file)
+        cache[key] = lib.parse_cpp_functions(src, include_decls=False) if src is not None else []
+    return cache[key]
+
+
+def _target_overlaps_entry(
+    ctx: Any,
+    item: Any,
+    spans: list[tuple[str, int, int]],
+    ef: str,
+    el: int,
+    fn_cache: dict[tuple[str, str], list[dict[str, Any]]],
+) -> bool:
+    """True when backlog target spans overlap ef:el directly or via same function across refreshed commits."""
+    if any(sf == ef and lo <= el <= hi for sf, lo, hi in spans):
+        return True
+    if item is None:
+        return False
+    plan_sha = str(getattr(ctx, "source_commit", None) or getattr(ctx, "base_commit", None) or "").strip()
+    if not plan_sha:
+        return False
+    row_sha = str(lib.resolve_row_commit(item, ctx.root) or "").strip()
+    if not row_sha or row_sha.startswith(plan_sha) or plan_sha.startswith(row_sha):
+        return False
+    same_file_spans = [(lo, hi) for sf, lo, hi in spans if sf == ef]
+    if not same_file_spans:
+        return False
+    plan_funcs = _funcs_at_commit(ctx.root, plan_sha, ef, fn_cache)
+    row_funcs = _funcs_at_commit(ctx.root, row_sha, ef, fn_cache)
+    if not plan_funcs or not row_funcs:
+        return False
+    plan_keys = {
+        (str(f.get("owner_qual", "")), str(f.get("short_name", "")))
+        for f in plan_funcs
+        if int(f["start_line"]) <= el <= int(f["end_line"])
+    }
+    row_keys = {
+        (str(f.get("owner_qual", "")), str(f.get("short_name", "")))
+        for lo, hi in same_file_spans
+        for f in row_funcs
+        if int(f["start_line"]) <= hi and lo <= int(f["end_line"])
+    }
+    return bool(plan_keys and row_keys and (plan_keys & row_keys))
+
+
 def _proposed_acts_declared_in_plan(text: str) -> set[str]:
     """Collect PROPOSED:ACT- ids declared in Included? = No rows or ## Proposed Backlog Additions."""
     declared: set[str] = set()
@@ -1445,6 +1507,8 @@ def validate_verdicts_json(
                 probs.append(f"{label}: {q5_scan_path.name} must be a JSON object")
 
     backlog_map = _load_backlog_map(ctx.root)
+    backlog_items = _load_backlog_items(ctx.root)
+    fn_commit_cache: dict[tuple[str, str], list[dict[str, Any]]] = {}
     declared_proposed = _proposed_acts_declared_in_plan(plan_text)
     seen_entries: dict[tuple[str, int], dict[str, Any]] = {}
 
@@ -1517,7 +1581,7 @@ def validate_verdicts_json(
                 probs.append(f"{where} ({loc}): ALREADY_TRACKED ref {ref_s} not found in actions/backlog.md")
             else:
                 _, spans = backlog_map[ref_s]
-                if not any(sf == ef and lo <= el <= hi for sf, lo, hi in spans):
+                if not _target_overlaps_entry(ctx, backlog_items.get(ref_s), spans, ef, el, fn_commit_cache):
                     probs.append(
                         f"{where} ({loc}): ALREADY_TRACKED ref {ref_s} target does not overlap {loc}"
                     )
@@ -1535,7 +1599,7 @@ def validate_verdicts_json(
                         probs.append(
                             f"{where} ({loc}): DEFERRED ref {ref_s} status is {status!r}, expected 'OPEN'"
                         )
-                    elif not any(sf == ef and lo <= el <= hi for sf, lo, hi in spans):
+                    elif not _target_overlaps_entry(ctx, backlog_items.get(ref_s), spans, ef, el, fn_commit_cache):
                         probs.append(
                             f"{where} ({loc}): DEFERRED ref {ref_s} target does not overlap {loc}"
                         )

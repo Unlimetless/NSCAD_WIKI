@@ -798,8 +798,25 @@ def gate_post_p5(rep: Report, a: argparse.Namespace) -> None:
     if LESSONS_MD.is_file():
         probs = ascii_problems(LESSONS_MD)
         rep.add("lessons.md is pure ASCII", not probs, summarize(probs) if probs else "ok")
+        l_text = LESSONS_MD.read_text(encoding="utf-8", errors="replace")
+        fm_m = re.match(r"^---\n(.*?)\n---", l_text, re.S)
+        l_commit = None
+        if fm_m:
+            cm = re.search(r'^source_commit:\s*"?([0-9a-f]+)"?\s*$', fm_m.group(1), re.M)
+            if cm:
+                l_commit = cm.group(1)
+        rep.add(
+            "lessons.md source_commit == nscad HEAD",
+            same_commit(l_commit, head),
+            f"lessons={l_commit} nscad_head={head}",
+        )
+        ec_rc, ec_out = run([sys.executable, str(ROOT_DIR / "scripts" / "evidence_check.py"), "--lessons"])
+        ec_lines = [ln.strip() for ln in ec_out.strip().splitlines() if ln.strip()]
+        rep.add("evidence_check.py --lessons", ec_rc == 0, summarize(ec_lines[-4:]))
     else:
         rep.add("lessons.md is pure ASCII", False, "lessons.md missing")
+        rep.add("lessons.md source_commit == nscad HEAD", False, "lessons.md missing")
+        rep.add("evidence_check.py --lessons", False, "lessons.md missing")
     rc, out = git("diff", "--check")
     rep.add("git diff --check", rc == 0, "clean" if rc == 0 else summarize(out.strip().splitlines()))
 

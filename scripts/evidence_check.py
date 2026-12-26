@@ -2914,13 +2914,518 @@ def check_archive(root: Path, rel_dir: str) -> list[str]:
     return [f"{rel_dir}: {x}" for x in probs]
 
 
+MD_ANCHOR_LINK_RE = re.compile(
+    r"\[([^\]]+)\]\(((?:actions/backlog\.md|audits/[A-Za-z0-9_./-]+/verdict\.md))#L(\d+)(?:-L(\d+))?\)"
+)
+NSCAD_REF_WITH_RANGE_RE = re.compile(
+    r"(?<![A-Za-z0-9_./-])nscad/([A-Za-z0-9_./-]+\.(?:hpp|h|cpp|c|cc|txt|md|cmake|sh)):(\d+)(?:-(\d+))?(?![0-9])"
+)
+BACKTICK_TOKEN_RE = re.compile(r"`([^`\n]+)`")
+
+
+def _parse_verdict_items(verdict_lines: list[str]) -> dict[int, list[str]]:
+    """Map item number N -> lines belonging to '## Item N ...' section in verdict.md."""
+    items: dict[int, list[str]] = {}
+    i = 0
+    while i < len(verdict_lines):
+        m = ITEM_HEAD_RE.match(verdict_lines[i])
+        if not m:
+            i += 1
+            continue
+        num = int(m.group(1))
+        j = i + 1
+        while j < len(verdict_lines) and not verdict_lines[j].startswith("## "):
+            j += 1
+        items[num] = verdict_lines[i:j]
+        i = j
+    return items
+
+
+def _label_verdict_item_nums(label: str, line_before: str) -> list[int]:
+    """Extract verdict item numbers referenced by a Markdown link label."""
+    m_range = re.search(r"\bitems?\s+(\d+)\s*[-\u2013]\s*(\d+)\b", label, re.I)
+    if m_range:
+        lo, hi = int(m_range.group(1)), int(m_range.group(2))
+        return list(range(lo, hi + 1)) if lo <= hi else [lo, hi]
+    m_list = re.search(r"\bitems\s+(\d+(?:\s*(?:,|and)\s*\d+)+)\b", label, re.I)
+    if m_list:
+        return [int(x) for x in re.findall(r"\d+", m_list.group(1))]
+    m_item = re.search(r"\bitem\s+(\d+)\b", label, re.I)
+    if m_item:
+        return [int(m_item.group(1))]
+    m_bare = re.fullmatch(r"(\d+)[a-z]?", label.strip())
+    if m_bare and re.search(r"\bitems\b", line_before, re.I):
+        return [int(m_bare.group(1))]
+    return []
+
+
+def _slice_matches_verdict_item(slice_lines: list[str], num: int, raw_label: str) -> bool:
+    """True when verdict.md lines start at '## Item N' or a table row naming Item N."""
+    item_tok = raw_label.strip() if re.fullmatch(r"\d+[a-z]", raw_label.strip()) else str(num)
+    head_re = re.compile(rf"^##\s+Item\s+{num}\b", re.I)
+    tbl_item_re = re.compile(rf"\bitem\s*{re.escape(item_tok)}\b", re.I)
+    tbl_col_re = re.compile(rf"^\|\s*`?{re.escape(item_tok)}`?\s*(?:\||\u00b7)")
+    tbl_act_re = re.compile(rf"^\|\s*`?ACT-[A-Z0-9-]+`?\s*\|.*\bitem\s*{re.escape(item_tok)}\b", re.I)
+    for ln in slice_lines:
+        s = ln.strip()
+        if head_re.match(s):
+            return True
+        if s.startswith("|") and (tbl_item_re.search(s) or tbl_col_re.match(s) or tbl_act_re.match(s)):
+            return True
+    return False
+
+
+def _lessons_anchor_problems(root: Path, lines: list[str], ctx: Ctx) -> list[str]:
+    """Verify #L anchor targets for actions/backlog.md and audits/.../verdict.md links in lessons.md."""
+    probs: list[str] = []
+    for idx, line in enumerate(lines, start=1):
+        for m in MD_ANCHOR_LINK_RE.finditer(line):
+            label, rel_target, s_str, e_str = m.group(1), m.group(2), m.group(3), m.group(4)
+            s = int(s_str)
+            e = int(e_str) if e_str else s
+            tpath = root / rel_target
+            tlines = ctx.lines_of(tpath)
+            if tlines is None:
+                continue
+            if s < 1 or e < s or e > len(tlines):
+                probs.append(
+                    f"lessons.md:{idx}: link '[{label}]({rel_target}#L{s_str})' line out of range (1..{len(tlines)})"
+                )
+                continue
+            sliced = tlines[s - 1 : e]
+            if rel_target == "actions/backlog.md":
+                act_m = re.search(r"\b(ACT-[A-Z]+-[0-9]{3})\b", label)
+                if act_m:
+                    act_id = act_m.group(1)
+                    if not any(act_id in ln for ln in sliced):
+                        found = sliced[0].strip()[:80]
+                        probs.append(
+                            f"lessons.md:{idx}: backlog link '[{label}]({rel_target}#L{s})' "
+                            f"does not land on {act_id} (found: {found!r})"
+                        )
+            elif rel_target.endswith("/verdict.md"):
+                before = line[: m.start()]
+                nums = _label_verdict_item_nums(label, before)
+                sections = _parse_verdict_items(tlines)
+                for num in nums:
+                    if num in sections:
+                        # Archive has '## Item N' headings: require landing directly on the heading,
+                        # never an Action Items table row.
+                        head_re = re.compile(rf"^##\s+Item\s+{num}\b", re.I)
+                        ok = any(head_re.match(ln.strip()) for ln in sliced)
+                        if not ok:
+                            found = sliced[0].strip()[:80]
+                            probs.append(
+                                f"lessons.md:{idx}: verdict link '[{label}]({rel_target}#L{s})' "
+                                f"must land on '## Item {num}' heading (found: {found!r})"
+                            )
+                    elif not _slice_matches_verdict_item(sliced, num, label):
+                        found = sliced[0].strip()[:80]
+                        probs.append(
+                            f"lessons.md:{idx}: verdict link '[{label}]({rel_target}#L{s})' "
+                            f"does not land on Item {num} (found: {found!r})"
+                        )
+                if not nums:
+                    if re.fullmatch(r"L\d+(?:-L\d+)?", label.strip()):
+                        probs.append(
+                            f"lessons.md:{idx}: verdict link '[{label}]({rel_target}#L{s})' "
+                            "uses a raw line label instead of an item or C-section label"
+                        )
+                    else:
+                        cm = re.search(r"\b(C[0-9]{2})\b", label)
+                        if cm:
+                            cid = cm.group(1)
+                            if not any(re.search(rf"\b{re.escape(cid)}\b", ln) for ln in sliced):
+                                found = sliced[0].strip()[:80]
+                                probs.append(
+                                    f"lessons.md:{idx}: verdict link '[{label}]({rel_target}#L{s})' "
+                                    f"does not land on {cid} (found: {found!r})"
+                                )
+    return probs
+
+
+def _extract_expr_tokens(expr: str) -> list[str]:
+    """Extract concrete C++ identifier tokens required to appear at a Helper: ref line."""
+    e = expr.strip()
+    if not e or "/" in e and not e.startswith(("operator/", "Point2D::operator/")):
+        return []
+    # Call expression like std::isfinite(bulge) or std::numeric_limits<double>::quiet_NaN()
+    m_call = re.fullmatch(r"([A-Za-z_][A-Za-z0-9_:<>]*)\(([^()]*)\)", e)
+    if m_call:
+        fn_part = m_call.group(1).split("::")[-1]
+        arg_part = m_call.group(2).strip()
+        toks = [fn_part] if len(fn_part) >= 3 else []
+        if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", arg_part) and len(arg_part) >= 3:
+            toks.append(arg_part)
+        return toks
+    # Operator like Point2D::operator/ or Point2D::operator/=
+    m_op = re.search(r"(operator\s*(?:/=|/|==|!=|<=|>=|\[\]|\(\)|[+\-*=]))$", e)
+    if m_op:
+        return [m_op.group(1)]
+    # Qualified or unqualified identifier like policy::checked_ceil_to_size or finite_pt
+    if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_:]*", e):
+        short = e.split("::")[-1]
+        if len(short) >= 3 and short not in ("none", "true", "false"):
+            return [short]
+    return []
+
+
+def _cpp_funcs_for(
+    root: Path,
+    rel_nscad: str,
+    include_decls: bool,
+    cache: dict[tuple[str, bool], list[dict[str, Any]]],
+) -> list[dict[str, Any]]:
+    key = (rel_nscad, include_decls)
+    if key not in cache:
+        p = root / rel_nscad
+        if not p.is_file():
+            cache[key] = []
+        else:
+            cache[key] = lib.parse_cpp_functions(lib.read_text(p), include_decls=include_decls)
+    return cache[key]
+
+
+def _slice_contains_token(slice_text: str, tok: str) -> bool:
+    if tok.startswith("operator"):
+        op_tail = tok[len("operator") :].strip()
+        return bool(re.search(rf"\boperator\s*{re.escape(op_tail)}", slice_text))
+    return bool(re.search(rf"(?<![A-Za-z0-9_]){re.escape(tok)}(?![A-Za-z0-9_])", slice_text))
+
+
+def _lessons_tree_helper_problems(
+    root: Path,
+    lines: list[str],
+    ctx: Ctx,
+    cpp_cache: dict[tuple[str, bool], list[dict[str, Any]]],
+) -> list[str]:
+    """Verify live nscad/<path>:<line> symbol/content citations in Kernel Design Tree Helper: lines."""
+    probs: list[str] = []
+    in_tree = False
+    for idx, line in enumerate(lines, start=1):
+        if line.startswith("## "):
+            in_tree = line.strip() == "## Kernel Design Tree"
+            continue
+        if not in_tree or "- Helper:" not in line:
+            continue
+
+        # 1. "`<helper>` (`nscad/...`) gates <fn_list> (<ref_list>)"
+        m_gates = re.search(
+            r"`([A-Za-z_][A-Za-z0-9_:]*)`\s*\(`nscad/[^`]+`\)\s+gates\s+([^(]+)\(([^)]+)\)",
+            line,
+        )
+        if m_gates:
+            helper_tok = m_gates.group(1).split("::")[-1]
+            fn_names = [fn.split("::")[-1] for fn in BACKTICK_TOKEN_RE.findall(m_gates.group(2))]
+            refs = list(NSCAD_REF_WITH_RANGE_RE.finditer(m_gates.group(3)))
+            for r_i, rm in enumerate(refs):
+                rel = "nscad/" + rm.group(1)
+                s = int(rm.group(2))
+                e = int(rm.group(3)) if rm.group(3) else s
+                flines = ctx.lines_of(root / rel)
+                if not flines or s < 1 or e > len(flines):
+                    continue
+                slice_text = "\n".join(flines[s - 1 : e])
+                if not _slice_contains_token(slice_text, helper_tok):
+                    probs.append(
+                        f"lessons.md:{idx}: Tree Helper gates ref {rel}:{s}"
+                        + (f"-{e}" if e != s else "")
+                        + f" does not contain '{helper_tok}'"
+                    )
+                if len(fn_names) == len(refs):
+                    want_fn = fn_names[r_i]
+                    funcs = _cpp_funcs_for(root, rel, include_decls=False, cache=cpp_cache)
+                    matching = [f for f in funcs if f["short_name"] == want_fn]
+                    if matching and not any(
+                        int(f["start_line"]) <= e and s <= int(f["end_line"]) for f in matching
+                    ):
+                        probs.append(
+                            f"lessons.md:{idx}: Tree Helper gates ref {rel}:{s}"
+                            + (f"-{e}" if e != s else "")
+                            + f" is outside '{want_fn}'"
+                        )
+
+        # 2. Direct "`<expr>` (`nscad/<path>:<line>[-<end>]` ...)" pairs
+        for dm in re.finditer(r"`([^`\n]+)`\s*\(([^)]+)\)", line):
+            expr = dm.group(1)
+            paren_body = dm.group(2)
+            # Skip "gates" paren_body (already checked above; preceding backtick is last fn name)
+            if m_gates and dm.start(2) == m_gates.start(3):
+                continue
+            toks = _extract_expr_tokens(expr)
+            if not toks:
+                continue
+            refs = list(NSCAD_REF_WITH_RANGE_RE.finditer(paren_body))
+            if not refs:
+                continue
+            # Only check the first ref when paren_body mentions another named symbol (e.g. default eps ...)
+            check_refs = refs[:1] if re.search(r",\s*default\b|,\s*defined\b", paren_body) else refs
+            for rm in check_refs:
+                rel = "nscad/" + rm.group(1)
+                s = int(rm.group(2))
+                e = int(rm.group(3)) if rm.group(3) else s
+                flines = ctx.lines_of(root / rel)
+                if not flines or s < 1 or e > len(flines):
+                    continue
+                slice_text = "\n".join(flines[s - 1 : e])
+                matched = all(_slice_contains_token(slice_text, t) for t in toks)
+                # For non-call function/method names (e.g. `Geometry::intersect_segments` (`...:203`)),
+                # also accept a line strictly inside that named function's definition body.
+                if not matched and "(" not in expr and len(toks) == 1:
+                    funcs = _cpp_funcs_for(root, rel, include_decls=False, cache=cpp_cache)
+                    tok0 = toks[0]
+                    matched = any(
+                        (f["short_name"] == tok0 or f["short_name"].replace(" ", "") == tok0.replace(" ", ""))
+                        and int(f["start_line"]) <= e
+                        and s <= int(f["end_line"])
+                        for f in funcs
+                    )
+                if not matched:
+                    probs.append(
+                        f"lessons.md:{idx}: Tree Helper ref {rel}:{s}"
+                        + (f"-{e}" if e != s else "")
+                        + f" does not match `{expr}` (expected {', '.join(toks)})"
+                    )
+
+        # 3. Sentence starting with "`<call_expr>` ... (`nscad/...:L1`, `nscad/...:L2`, ...)"
+        #    e.g. "`std::isfinite(bulge)` is checked inline beside `finite_pt` on bulge metrics (`nscad/...:474`, ...)."
+        for sent in re.split(r"\.\s+", line):
+            ms = re.match(r"^\s*`([A-Za-z_][A-Za-z0-9_:<>]*\([^()]*\))`", sent)
+            if not ms:
+                continue
+            expr = ms.group(1)
+            toks = _extract_expr_tokens(expr)
+            if not toks:
+                continue
+            mp = re.search(r"\(([^)]*nscad/[^)]*)\)\s*\.?\s*$", sent)
+            if not mp:
+                continue
+            for rm in NSCAD_REF_WITH_RANGE_RE.finditer(mp.group(1)):
+                rel = "nscad/" + rm.group(1)
+                s = int(rm.group(2))
+                e = int(rm.group(3)) if rm.group(3) else s
+                flines = ctx.lines_of(root / rel)
+                if not flines or s < 1 or e > len(flines):
+                    continue
+                slice_text = "\n".join(flines[s - 1 : e])
+                if not all(_slice_contains_token(slice_text, t) for t in toks):
+                    probs.append(
+                        f"lessons.md:{idx}: Tree Helper clause `{expr}` ref {rel}:{s}"
+                        + (f"-{e}" if e != s else "")
+                        + f" does not contain {', '.join(toks)}"
+                    )
+    return probs
+
+
+_CUE_TOKEN_RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
+    ("step clamp", ("steps", "256", "clamp")),
+    ("documented cap", ("256", "cap", "clamp")),
+    ("no angular floor", ("dtheta", "acos", "cos_half")),
+)
+
+
+def _entry_named_symbols(entry_text: str) -> set[str]:
+    """Collect candidate C++ function/method short names explicitly mentioned in a LES entry."""
+    names: set[str] = set()
+    # Backticked tokens: `foo`, `Cls::foo`, `foo()`, `Cls::foo(int)`
+    for bt in BACKTICK_TOKEN_RE.findall(entry_text):
+        for m in re.finditer(r"(?:[A-Za-z_][A-Za-z0-9_]*::)*([A-Za-z_][A-Za-z0-9_]*)", bt):
+            short = m.group(1)
+            if len(short) >= 3:
+                names.add(short)
+    # Also bare snake_case words in the entry heading line (e.g. "Bulge_kind classifies..." or "normalize_angle")
+    first_line = entry_text.splitlines()[0] if entry_text else ""
+    for m in re.finditer(r"\b([A-Za-z_][A-Za-z0-9_]*_[A-Za-z0-9_]+)\b", first_line):
+        names.add(m.group(1))
+        names.add(m.group(1).lower())
+    return names
+
+
+def _lessons_source_content_problems(
+    root: Path,
+    les: str,
+    entry_lines: list[str],
+    field_at: int,
+    field_end: int,
+    ctx: Ctx,
+    cpp_cache: dict[tuple[str, bool], list[dict[str, Any]]],
+) -> list[str]:
+    """Verify live nscad/<path>:<line> citations in a LES-* Source Evidence block match live code."""
+    probs: list[str] = []
+    entry_text = "\n".join(entry_lines)
+    named = _entry_named_symbols(entry_text)
+    named_lower = {n.lower() for n in named}
+
+    for k in range(field_at, field_end):
+        line = entry_lines[k]
+        lineno = k  # caller passes 1-based offset via wrapper
+        for rm in NSCAD_REF_WITH_RANGE_RE.finditer(line):
+            rel = "nscad/" + rm.group(1)
+            if rel.startswith("nscad/tests/"):
+                continue
+            s = int(rm.group(2))
+            e = int(rm.group(3)) if rm.group(3) else s
+            flines = ctx.lines_of(root / rel)
+            if not flines or s < 1 or e < s or e > len(flines):
+                continue
+            slice_text = "\n".join(flines[s - 1 : e])
+            tail_after = line[rm.end() : rm.end() + 45]
+
+            # 1. Parenthesized cue check, e.g. "(step clamp)", "(documented cap)", "(no angular floor now)"
+            m_cue = re.match(r"`?\s*\(([^)]+)\)", tail_after)
+            if m_cue:
+                cue_low = m_cue.group(1).lower()
+                for cue_key, want_any in _CUE_TOKEN_RULES:
+                    if cue_key in cue_low:
+                        if not any(tok in slice_text.lower() for tok in want_any):
+                            probs.append(
+                                f"lessons.md:{lineno}: {les} live ref {rel}:{s}"
+                                + (f"-{e}" if e != s else "")
+                                + f" ({m_cue.group(1)}) does not contain any of {want_any}"
+                            )
+
+            # 2. Enclosing AST/parsed function check for nscad/src/ files
+            if rel.startswith("nscad/src/") and rel.endswith((".cpp", ".cc", ".c", ".hpp", ".h")):
+                funcs = _cpp_funcs_for(root, rel, include_decls=False, cache=cpp_cache)
+                file_fn_names = {f["short_name"] for f in funcs}
+                mentioned_in_file = {
+                    fn for fn in file_fn_names if fn in named or fn.lower() in named_lower
+                }
+                if mentioned_in_file:
+                    overlapping = [
+                        f for f in funcs if int(f["start_line"]) <= e and s <= int(f["end_line"])
+                    ]
+                    if overlapping and not any(f["short_name"] in mentioned_in_file for f in overlapping):
+                        got_names = sorted({f["short_name"] for f in overlapping})
+                        probs.append(
+                            f"lessons.md:{lineno}: {les} live ref {rel}:{s}"
+                            + (f"-{e}" if e != s else "")
+                            + f" falls in {', '.join(got_names)}, not in entry functions "
+                            + f"{', '.join(sorted(mentioned_in_file))}"
+                        )
+
+            # 3. Header declaration/doc-comment check for nscad/include/ files
+            if rel.startswith("nscad/include/") and rel.endswith((".hpp", ".h")):
+                decls = _cpp_funcs_for(root, rel, include_decls=True, cache=cpp_cache)
+                hdr_fn_names = {f["short_name"] for f in decls}
+                mentioned_in_hdr = {
+                    fn for fn in hdr_fn_names if fn in named or fn.lower() in named_lower
+                }
+                if mentioned_in_hdr:
+                    # Doc comments sit directly above their declaration; look up to +6 lines below e
+                    win_end = min(len(flines), e + 6)
+                    win_text = "\n".join(flines[s - 1 : win_end])
+                    overlapping_decls = [
+                        f for f in decls if int(f["start_line"]) <= win_end and s <= int(f["end_line"])
+                    ]
+                    if overlapping_decls and not any(
+                        f["short_name"] in mentioned_in_hdr for f in overlapping_decls
+                    ) and not any(_slice_contains_token(win_text, fn) for fn in mentioned_in_hdr):
+                        got_names = sorted({f["short_name"] for f in overlapping_decls})
+                        probs.append(
+                            f"lessons.md:{lineno}: {les} live header ref {rel}:{s}"
+                            + (f"-{e}" if e != s else "")
+                            + f" lands on {', '.join(got_names)}, not on entry symbols "
+                            + f"{', '.join(sorted(mentioned_in_hdr))}"
+                        )
+    return probs
+
+
+def _evidence_stem_key(fname: str) -> str:
+    """Normalize -O0.txt / -O2.txt pair to one probe stem so identical -O0/-O2 pairs need one citation."""
+    if fname.endswith("-O0.txt"):
+        return fname[:-7]
+    if fname.endswith("-O2.txt"):
+        return fname[:-7]
+    return fname
+
+
+def _lessons_measured_coverage_problems(
+    root: Path,
+    les: str,
+    field_start_lineno: int,
+    field_lines: list[str],
+    tags: list[Tag],
+    ctx: Ctx,
+) -> list[str]:
+    """Verify every EV:MEASURED range of every cited verdict.md Item N is covered (no zero-overlap gaps)."""
+    probs: list[str] = []
+    # Group lesson EV:MEASURED covered line numbers by (archive_rel_dir, normalized_probe_stem)
+    covered: dict[tuple[str, str], set[int]] = {}
+    for t in tags:
+        if t.kind != "MEASURED" or not t.target.startswith("audits/"):
+            continue
+        p = Path(t.target)
+        if p.parent.name != "evidence":
+            continue
+        arch_dir = p.parent.parent.as_posix()
+        key = (arch_dir, _evidence_stem_key(p.name))
+        covered.setdefault(key, set()).update(range(t.start, t.end + 1))
+
+    # Collect verdict.md item numbers cited in Source Evidence
+    verdict_items_cited: dict[str, list[int]] = {}
+    for line in field_lines:
+        for m in MD_ANCHOR_LINK_RE.finditer(line):
+            label, rel_target = m.group(1), m.group(2)
+            if not rel_target.endswith("/verdict.md"):
+                continue
+            nums = _label_verdict_item_nums(label, line[: m.start()])
+            if nums:
+                bucket = verdict_items_cited.setdefault(rel_target, [])
+                for n in nums:
+                    if n not in bucket:
+                        bucket.append(n)
+
+    for rel_verdict, item_nums in verdict_items_cited.items():
+        vlines = ctx.lines_of(root / rel_verdict)
+        if not vlines:
+            continue
+        arch_dir = Path(rel_verdict).parent.as_posix()
+        sections = _parse_verdict_items(vlines)
+        for num in item_nums:
+            sec = sections.get(num)
+            if not sec:
+                continue
+            # Deduplicate identical (stem_key, vs, ve) pairs across -O0/-O2 in the verdict item
+            seen_ranges: dict[tuple[str, int, int], str] = {}
+            for sln in sec:
+                for tm in FILE_TAG_RE.finditer(sln):
+                    if tm.group(1) != "MEASURED":
+                        continue
+                    targ = tm.group(2)
+                    if not targ.startswith("evidence/"):
+                        continue
+                    fname = Path(targ).name
+                    stem_key = _evidence_stem_key(fname)
+                    vs = int(tm.group(3))
+                    ve = int(tm.group(4)) if tm.group(4) else vs
+                    rkey = (stem_key, vs, ve)
+                    if rkey not in seen_ranges or fname.endswith("-O0.txt"):
+                        seen_ranges[rkey] = fname
+            for (stem_key, vs, ve), display_fname in seen_ranges.items():
+                cov = covered.get((arch_dir, stem_key), set())
+                rng = set(range(vs, ve + 1))
+                missing = sorted(rng - cov)
+                if missing:
+                    rdesc = f"{vs}-{ve}" if vs != ve else str(vs)
+                    probs.append(
+                        f"lessons.md:{field_start_lineno}: {les} EV:MEASURED misses verdict.md "
+                        f"Item {num} {display_fname}:{rdesc} "
+                        f"(missing line(s): {', '.join(str(x) for x in missing)})"
+                    )
+    return probs
+
+
 def lessons_problems(root: Path) -> list[str]:
     path = root / "lessons.md"
     if not path.is_file():
         return []
     lines = lib.read_text(path).splitlines()
     ctx = Ctx(root, root, repo_evidence=True)
+    cpp_cache: dict[tuple[str, bool], list[dict[str, Any]]] = {}
     probs: list[str] = []
+    probs.extend(_lessons_anchor_problems(root, lines, ctx))
+    probs.extend(_lessons_tree_helper_problems(root, lines, ctx, cpp_cache))
     i = 0
     while i < len(lines):
         m = re.match(r"^### (LES-[A-Z]+-[0-9]{3})\b", lines[i])
@@ -2931,8 +3436,25 @@ def lessons_problems(root: Path) -> list[str]:
         j = i + 1
         while j < len(lines) and not lines[j].startswith(("### ", "## ")):
             j += 1
+        field_at = next((k for k in range(i, j) if lines[k].startswith("- **Source Evidence")), None)
+        if field_at is not None:
+            end = next((k for k in range(field_at + 1, j) if lines[k].startswith("- **")), j)
+            # Live nscad/<path>:<line> content/function check runs on ALL entries (including legacy)
+            # because lessons.md states all live nscad line numbers are at current source_commit.
+            entry_slice = lines[i:j]
+            raw_content_probs = _lessons_source_content_problems(
+                root, les, entry_slice, field_at - i, end - i, ctx, cpp_cache
+            )
+            for p in raw_content_probs:
+                # Adjust relative offset k (0-based inside entry_slice) -> 1-based line in lessons.md
+                probs.append(
+                    re.sub(
+                        r"^lessons\.md:(\d+):",
+                        lambda mm: f"lessons.md:{i + int(mm.group(1)) + 1}:",
+                        p,
+                    )
+                )
         if les not in LEGACY_LESSONS:
-            field_at = next((k for k in range(i, j) if lines[k].startswith("- **Source Evidence")), None)
             if field_at is None:
                 probs.append(f"lessons.md:{i + 1}: {les} has no '- **Source Evidence**' field")
             else:
@@ -2950,6 +3472,11 @@ def lessons_problems(root: Path) -> list[str]:
                         ctx.base_commit = (header_value(hdr, "commit") or header_value(hdr, "base_commit")) if hdr else None
                     probs.extend(check_tag(ctx, t, "lessons.md"))
                     ctx.base_commit = None
+                probs.extend(
+                    _lessons_measured_coverage_problems(
+                        root, les, field_at + 1, lines[field_at:end], tags, ctx
+                    )
+                )
         i = j
     return probs
 

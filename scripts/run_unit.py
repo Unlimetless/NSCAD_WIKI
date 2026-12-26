@@ -661,6 +661,7 @@ class HerdrClient:
         names: list[str],
         templates: dict[str, str] | None = None,
         expected_outputs: dict[str, Path] | None = None,
+        pre_launch_sigs: dict[str, str | None] | None = None,
     ) -> dict[str, dict[str, Any]]:
         if not names:
             return {}
@@ -675,6 +676,12 @@ class HerdrClient:
         idle_checks: dict[str, int] = {}
         tmpl_map = templates or {}
         exp_map = expected_outputs or {}
+        pre_sigs: dict[str, str | None] = {}
+        for n, ep in exp_map.items():
+            if pre_launch_sigs is not None and n in pre_launch_sigs:
+                pre_sigs[n] = pre_launch_sigs[n]
+            else:
+                pre_sigs[n] = sha256_file(ep) if ep.is_file() else None
         while pending:
             if retries >= WAIT_CAP_RETRIES:
                 quota_hits: dict[str, dict[str, Any]] = {}
@@ -743,7 +750,7 @@ class HerdrClient:
                         still.append(n)
                     else:
                         results[n] = info
-                elif st == "idle" and n in exp_map and not exp_map[n].is_file():
+                elif st == "idle" and n in exp_map:
                     screen = self.read(n, 25)
                     if tmpl and tmpl in QUOTA_FALLBACKS:
                         qerr = detect_quota_error(tmpl, screen)
@@ -756,13 +763,32 @@ class HerdrClient:
                         sleep_sec = max(sleep_sec, self.idle_poll_sec)
                         still.append(n)
                     else:
-                        idle_checks[n] = idle_checks.get(n, 0) + 1
-                        if idle_checks[n] < self.idle_confirm_checks:
-                            saw_transient = True
-                            sleep_sec = max(sleep_sec, self.idle_poll_sec)
-                            still.append(n)
-                        else:
+                        ep = exp_map[n]
+                        cur_sig = sha256_file(ep) if ep.is_file() else None
+                        if cur_sig is not None and cur_sig != pre_sigs.get(n):
                             results[n] = info
+                        else:
+                            idle_checks[n] = idle_checks.get(n, 0) + 1
+                            if idle_checks[n] < self.idle_confirm_checks:
+                                saw_transient = True
+                                sleep_sec = max(sleep_sec, self.idle_poll_sec)
+                                still.append(n)
+                            else:
+                                results[n] = info
+                elif st == "idle":
+                    screen = self.read(n, 25)
+                    if tmpl and tmpl in QUOTA_FALLBACKS:
+                        qerr = detect_quota_error(tmpl, screen)
+                        if qerr is not None:
+                            results[n] = {"status": "blocked", "quota_error": qerr, "raw": info}
+                            continue
+                    if is_working_screen(screen):
+                        idle_checks[n] = 0
+                        saw_transient = True
+                        sleep_sec = max(sleep_sec, self.idle_poll_sec)
+                        still.append(n)
+                    else:
+                        results[n] = info
                 else:
                     results[n] = info
             if saw_transient:
@@ -864,9 +890,17 @@ class Orchestrator:
         cleanup_on_success: bool = True,
     ) -> str:
         name = safe_worker_name(name)
+        pre_sig = (
+            sha256_file(expected_output)
+            if (expected_output is not None and not self.dry_run and expected_output.is_file())
+            else None
+        )
         self.hc.launch(name, template, task)
         exp_map = {name: expected_output} if expected_output is not None else None
-        res = self.hc.wait_done([name], templates={name: template}, expected_outputs=exp_map)[name]
+        sig_map = {name: pre_sig} if expected_output is not None else None
+        res = self.hc.wait_done(
+            [name], templates={name: template}, expected_outputs=exp_map, pre_launch_sigs=sig_map
+        )[name]
         st = hc_status_state(res)
         missing = expected_output is not None and not self.dry_run and not expected_output.is_file()
         if st in ("error", "blocked") or missing or res.get("quota_error"):
@@ -883,10 +917,18 @@ class Orchestrator:
             if qerr is not None:
                 self.hc.cleanup(name)
                 fb_name = fallback_worker_name(name)
+                fb_pre_sig = (
+                    sha256_file(expected_output)
+                    if (expected_output is not None and not self.dry_run and expected_output.is_file())
+                    else None
+                )
                 fb_info = self.hc.launch_fallback(fb_name, template, task)
                 self._record_fallback(fb_info)
                 fb_exp = {fb_name: expected_output} if expected_output is not None else None
-                fb_res = self.hc.wait_done([fb_name], expected_outputs=fb_exp)[fb_name]
+                fb_sig = {fb_name: fb_pre_sig} if expected_output is not None else None
+                fb_res = self.hc.wait_done(
+                    [fb_name], expected_outputs=fb_exp, pre_launch_sigs=fb_sig
+                )[fb_name]
                 fb_st = hc_status_state(fb_res)
                 fb_missing = expected_output is not None and not self.dry_run and not expected_output.is_file()
                 fb_screen = self.hc.read(fb_name, 40)
