@@ -289,7 +289,44 @@ def project_rules_text() -> str:
     )
 
 
+NO_HC_SEND_NOTE = (
+    "Do not call hc send; write your output file and stop "
+    "(run_unit.py polls completion directly). No subagents."
+)
+
+
+def _flush_tty_stdin() -> None:
+    """Best-effort defense-in-depth: discard any queued TTY stdin bytes before returning to zsh."""
+    try:
+        if not sys.stdin or not sys.stdin.isatty():
+            return
+        import termios  # POSIX only
+
+        termios.tcflush(sys.stdin.fileno(), termios.TCIFLUSH)
+    except Exception:
+        pass
+
+
+def _report_end_status(root: Path) -> list[str]:
+    """Read-only end-of-run git status summary (never edits files or makes decisions)."""
+    if not lib.is_git_root(root):
+        return []
+    rc, out = lib.git(root, "status", "--short")
+    if rc != 0:
+        print(f"[summary] git status: unavailable (exit {rc})", flush=True)
+        return []
+    lines = [ln for ln in out.splitlines() if ln.strip()]
+    if not lines:
+        print("[summary] git status: clean", flush=True)
+    else:
+        preview = ", ".join(lines[:10])
+        suffix = f" (+{len(lines) - 10} more)" if len(lines) > 10 else ""
+        print(f"[summary] git status ({len(lines)} entries): {preview}{suffix}", flush=True)
+    return lines
+
+
 def evidence_brief(manager_id: str, evidence_dir: str, extra: str = "") -> str:
+    _ = manager_id
     parts = [
         "Read /Users/ibrahim/NSCAD_WIKI/AGENTS.md Section 9 (Evidence Rule) in full and tag every claim.",
         f"Evidence folder: {evidence_dir}.",
@@ -298,11 +335,12 @@ def evidence_brief(manager_id: str, evidence_dir: str, extra: str = "") -> str:
     if extra:
         parts.append(extra)
     parts.append(project_rules_text())
-    parts.append(f"Report with hc send {manager_id} when done or stuck; no subagents.")
+    parts.append(NO_HC_SEND_NOTE)
     return " ".join(parts)
 
 
 def round1_plan_brief(manager_id: str, evidence_dir: str, extra: str = "") -> str:
+    _ = manager_id
     parts = [
         "Read /Users/ibrahim/NSCAD_WIKI/AGENTS.md Section 9 (Evidence Rule) in full and tag every claim.",
         f"Evidence folder: {evidence_dir}.",
@@ -316,11 +354,12 @@ def round1_plan_brief(manager_id: str, evidence_dir: str, extra: str = "") -> st
     if extra:
         parts.append(extra)
     parts.append(project_rules_text())
-    parts.append(f"Report with hc send {manager_id} when done or stuck; no subagents.")
+    parts.append(NO_HC_SEND_NOTE)
     return " ".join(parts)
 
 
 def fix_brief(manager_id: str, evidence_dir: str, extra: str = "") -> str:
+    _ = manager_id
     parts = [
         f"Pre-review fix turn only (not a new plan). Evidence folder: {evidence_dir}.",
         "Read only the gate failure below, the current plan-vN.md, verdicts-vN.json, plan-prep-q5-vN.md if named, "
@@ -332,11 +371,12 @@ def fix_brief(manager_id: str, evidence_dir: str, extra: str = "") -> str:
     if extra:
         parts.append(extra)
     parts.append(project_rules_text())
-    parts.append(f"Report with hc send {manager_id} when done or stuck; no subagents.")
+    parts.append(NO_HC_SEND_NOTE)
     return " ".join(parts)
 
 
 def rev_brief(manager_id: str, evidence_dir: str, extra: str = "") -> str:
+    _ = manager_id
     parts = [
         f"Revision turn only (do not restart Round 1 reads). Evidence folder: {evidence_dir}.",
         "If Q5 changed, re-run post-fix probes with run_probe.py --plan plan-vN.md (no local Q5 copies).",
@@ -346,11 +386,12 @@ def rev_brief(manager_id: str, evidence_dir: str, extra: str = "") -> str:
     if extra:
         parts.append(extra)
     parts.append(project_rules_text())
-    parts.append(f"Report with hc send {manager_id} when done or stuck; no subagents.")
+    parts.append(NO_HC_SEND_NOTE)
     return " ".join(parts)
 
 
 def review_brief(manager_id: str, evidence_dir: str, extra: str = "") -> str:
+    _ = manager_id
     parts = [
         f"Independent plan review. Evidence folder: {evidence_dir}.",
         "Judge the plan for engineering correctness and run independent Q5-tree post-fix checks "
@@ -364,7 +405,7 @@ def review_brief(manager_id: str, evidence_dir: str, extra: str = "") -> str:
     if extra:
         parts.append(extra)
     parts.append(project_rules_text())
-    parts.append(f"Report with hc send {manager_id} when done or stuck; no subagents.")
+    parts.append(NO_HC_SEND_NOTE)
     return " ".join(parts)
 
 
@@ -1007,7 +1048,7 @@ class Orchestrator:
         task = (
             f"Unit: {self.unit_id}. Function family / concepts: {funcs or focus}. "
             f"Output: {out_file}. Strictly blind web research: do not read nscad/, lessons.md, or audits/. "
-            f"{project_rules_text()} Report with hc send {self.manager_id} when done or stuck; no subagents."
+            f"{project_rules_text()} {NO_HC_SEND_NOTE}"
         )
         self._run_worker_with_fallback(f"web-{self.unit_id}", "nscad-web-arastirmaci", task, expected_output=out_file)
 
@@ -1607,6 +1648,8 @@ class Orchestrator:
             print(f"=== STEP: {step} ===")
             fn = getattr(self, "step_" + step.replace("-", "_"))
             fn()
+        if not self.dry_run:
+            _report_end_status(self.root)
 
 
 def main() -> int:
@@ -1658,6 +1701,8 @@ def main() -> int:
     except PipelineStop as exc:
         print(f"PIPELINE_STOP: {exc}", file=sys.stderr)
         return 1
+    finally:
+        _flush_tty_stdin()
 
 
 if __name__ == "__main__":

@@ -1142,7 +1142,10 @@ sys.exit(0)
         self.assertIn("plan-v1.dryrun.txt", runs[1])
         self.assertNotIn("Read AGENTS.md Section 9 in full", runs[1])
         self.assertNotIn("Read lessons.md in full", runs[1])
-        self.assertIn("hc send", runs[1])
+        self.assertIn("Do not call hc send", runs[1])
+        for cmd in runs:
+            self.assertNotIn("Report with hc send", cmd)
+            self.assertIn("Do not call hc send", cmd)
         self.assertIn("inc-demo-b1 ", runs[2])
         self.assertIn("--plan", runs[2])
         self.assertIn("measured_from", runs[2])
@@ -1981,6 +1984,31 @@ sys.exit(0)
         # No Herdr worker launched for plan-v2-schema Phase 4!
         runs = [c for c in self.hc_calls() if c and c[0] == "run"]
         self.assertEqual(runs, [], runs)
+
+    def test_worker_briefs_forbid_hc_send_and_end_status_report(self):
+        for fn in (
+            run_unit.evidence_brief,
+            run_unit.round1_plan_brief,
+            run_unit.fix_brief,
+            run_unit.rev_brief,
+            run_unit.review_brief,
+        ):
+            txt = fn("t166", "/tmp/ev")
+            self.assertIn("Do not call hc send", txt)
+            self.assertNotIn("Report with hc send", txt)
+            self.assertNotIn("t166", txt)
+
+        # _flush_tty_stdin is a safe no-op when stdin is not a TTY
+        run_unit._flush_tty_stdin()
+
+        # _report_end_status detects a stray untracked file in a real git repo
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            subprocess.run(["git", "init", "-q"], cwd=repo, check=True)
+            self.assertEqual(run_unit._report_end_status(repo), [])
+            (repo / "GATE").write_text("", encoding="utf-8")
+            entries = run_unit._report_end_status(repo)
+            self.assertEqual(entries, ["?? GATE"])
 
     def test_new_and_modified_scripts_are_pure_ascii(self):
         targets = (
