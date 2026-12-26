@@ -546,19 +546,47 @@ bool Geometry::bulge_to_arc(const Point2D& p1, const Point2D& p2, double bulge,
 }
 
 Point2D Geometry::bulge_midpoint(const Point2D& p1, const Point2D& p2, double bulge) noexcept {
+    // Non-finite input stays first: a NaN or Inf coordinate or bulge is not a chord.
+    if (!finite_pt(p1) || !finite_pt(p2) || !std::isfinite(bulge)) {
+        const double nan = std::numeric_limits<double>::quiet_NaN();
+        return {nan, nan};
+    }
     BulgeArc arc;
     if (bulge_arc(p1, p2, bulge, arc)) {
         return arc.midpoint;
     }
-    return (p1 + p2) * 0.5;
+    const double chord = (p2 - p1).length();
+    // Overflowing chord, or an Arc whose formula overflowed: quiet NaN.
+    // Finite Straight and finite short-chord Degenerate keep the chord midpoint
+    // unless (p1 + p2) * 0.5 itself overflows.
+    if (!std::isfinite(chord) || bulge_kind(p1, p2, bulge) == BulgeKind::Arc) {
+        const double nan = std::numeric_limits<double>::quiet_NaN();
+        return {nan, nan};
+    }
+    const Point2D mid = (p1 + p2) * 0.5;
+    if (!finite_pt(mid)) {
+        const double nan = std::numeric_limits<double>::quiet_NaN();
+        return {nan, nan};
+    }
+    return mid;
 }
 
 double Geometry::bulge_segment_length(const Point2D& p1, const Point2D& p2, double bulge) noexcept {
+    // Non-finite input stays first: a NaN or Inf coordinate or bulge is not a chord.
+    if (!finite_pt(p1) || !finite_pt(p2) || !std::isfinite(bulge)) {
+        return std::numeric_limits<double>::quiet_NaN();
+    }
     BulgeArc arc;
     if (bulge_arc(p1, p2, bulge, arc)) {
         return arc.radius * std::abs(arc.sweep);
     }
-    return p1.distance_to(p2);
+    const double chord = (p2 - p1).length();
+    // Overflowing chord, or an Arc whose formula overflowed: quiet NaN.
+    // Finite Straight and finite short-chord Degenerate keep the chord length.
+    if (!std::isfinite(chord) || bulge_kind(p1, p2, bulge) == BulgeKind::Arc) {
+        return std::numeric_limits<double>::quiet_NaN();
+    }
+    return chord;
 }
 
 double Geometry::bulge_segment_area(const Point2D& p1, const Point2D& p2, double bulge) noexcept {

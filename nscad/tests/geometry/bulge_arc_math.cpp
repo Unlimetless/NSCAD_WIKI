@@ -21,6 +21,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <initializer_list>
+#include <limits>
 #include <vector>
 
 using namespace nscad::kernel;
@@ -306,9 +307,9 @@ TEST_CASE(TessellatePolyline_VerticesAndClosedRing) {
     return true;
 }
 
-// No arc: no bulge, a sagitta of at most 1e-6, a zero chord or a non-finite
-// value. bulge_arc reports false, the midpoint is the chord midpoint and
-// the area is 0.
+// No arc: no bulge, a sagitta of at most 1e-6, or a zero chord. A finite
+// Straight segment keeps the chord midpoint. A NaN bulge is not a finite
+// chord fallback: the midpoint and the length are quiet NaN.
 TEST_CASE(BulgeArc_NoArcCases) {
     BulgeArc arc;
     arc.radius = 7.0;
@@ -320,6 +321,10 @@ TEST_CASE(BulgeArc_NoArcCases) {
     ASSERT_NEAR(arc.radius, 7.0, 0.0);
     ASSERT_TRUE(near_pt(Geometry::bulge_midpoint({0.0, 0.0}, {2.0, 4.0}, 1e-13), {1.0, 2.0}, 0.0));
     ASSERT_NEAR(Geometry::bulge_segment_area({0.0, 0.0}, {2.0, 0.0}, 0.0), 0.0, 0.0);
+    const double nan = std::numeric_limits<double>::quiet_NaN();
+    const Point2D nan_mid = Geometry::bulge_midpoint({0.0, 0.0}, {2.0, 0.0}, nan);
+    ASSERT_TRUE(std::isnan(nan_mid.x) && std::isnan(nan_mid.y));
+    ASSERT_TRUE(std::isnan(Geometry::bulge_segment_length({0.0, 0.0}, {2.0, 0.0}, nan)));
     return true;
 }
 
@@ -494,5 +499,76 @@ TEST_CASE(HatchLoops_FollowTheArcs) {
     const CadEntity* moved = db.get_entity(hatch);
     ASSERT_EQ(moved->hatch().boundary_loops.size(), 1u);
     ASSERT_TRUE(loop_follows_outline(moved->hatch().boundary_loops[0].outer, {5.0, 0.0}));
+    return true;
+}
+
+// Invalid NaN, Inf, overflowing chord and Arc overflow return quiet NaN.
+// Finite Straight and finite short-chord Degenerate keep the chord midpoint
+// and the chord length, except when (p1 + p2) * 0.5 overflows.
+TEST_CASE(BulgeMidpointLength_InvalidInputsReturnNaN) {
+    const Point2D p1{0.0, 0.0};
+    const Point2D p2{2.0, 0.0};
+    const double nan = std::numeric_limits<double>::quiet_NaN();
+    const double inf = std::numeric_limits<double>::infinity();
+    const double ninf = -inf;
+    const double dmax = std::numeric_limits<double>::max();
+
+    const Point2D nan_mid = Geometry::bulge_midpoint(p1, p2, nan);
+    ASSERT_TRUE(std::isnan(nan_mid.x) && std::isnan(nan_mid.y));
+    ASSERT_TRUE(std::isnan(Geometry::bulge_segment_length(p1, p2, nan)));
+    const Point2D pinf_mid = Geometry::bulge_midpoint(p1, p2, inf);
+    ASSERT_TRUE(std::isnan(pinf_mid.x) && std::isnan(pinf_mid.y));
+    ASSERT_TRUE(std::isnan(Geometry::bulge_segment_length(p1, p2, inf)));
+    const Point2D ninf_mid = Geometry::bulge_midpoint(p1, p2, ninf);
+    ASSERT_TRUE(std::isnan(ninf_mid.x) && std::isnan(ninf_mid.y));
+    ASSERT_TRUE(std::isnan(Geometry::bulge_segment_length(p1, p2, ninf)));
+
+    const Point2D nan_p1 = Geometry::bulge_midpoint(Point2D{nan, 0.0}, p2, 1.0);
+    ASSERT_TRUE(std::isnan(nan_p1.x) && std::isnan(nan_p1.y));
+    ASSERT_TRUE(std::isnan(Geometry::bulge_segment_length(Point2D{nan, 0.0}, p2, 1.0)));
+    const Point2D inf_p1 = Geometry::bulge_midpoint(Point2D{inf, 0.0}, p2, 1.0);
+    ASSERT_TRUE(std::isnan(inf_p1.x) && std::isnan(inf_p1.y));
+    ASSERT_TRUE(std::isnan(Geometry::bulge_segment_length(Point2D{inf, 0.0}, p2, 1.0)));
+
+    const Point2D west{1.0e308, 0.0};
+    const Point2D east{-1.0e308, 0.0};
+    const Point2D ovf_mid = Geometry::bulge_midpoint(west, east, 1.0);
+    ASSERT_TRUE(std::isnan(ovf_mid.x) && std::isnan(ovf_mid.y));
+    ASSERT_TRUE(std::isnan(Geometry::bulge_segment_length(west, east, 1.0)));
+
+    const Point2D arc_ovf = Geometry::bulge_midpoint(p1, p2, 1e300);
+    ASSERT_TRUE(std::isnan(arc_ovf.x) && std::isnan(arc_ovf.y));
+    ASSERT_TRUE(std::isnan(Geometry::bulge_segment_length(p1, p2, 1e300)));
+    const Point2D dmax_mid = Geometry::bulge_midpoint(p1, p2, dmax);
+    ASSERT_TRUE(std::isnan(dmax_mid.x) && std::isnan(dmax_mid.y));
+    ASSERT_TRUE(std::isnan(Geometry::bulge_segment_length(p1, p2, dmax)));
+    const Point2D dmax_pt = Geometry::bulge_midpoint(p1, Point2D{dmax, 0.0}, 1.0);
+    ASSERT_TRUE(std::isnan(dmax_pt.x) && std::isnan(dmax_pt.y));
+    ASSERT_TRUE(std::isnan(Geometry::bulge_segment_length(p1, Point2D{dmax, 0.0}, 1.0)));
+
+    ASSERT_TRUE(near_pt(Geometry::bulge_midpoint(p1, p2, 0.0), {1.0, 0.0}, 0.0));
+    ASSERT_NEAR(Geometry::bulge_segment_length(p1, p2, 0.0), 2.0, 0.0);
+    ASSERT_TRUE(Geometry::bulge_kind(Point2D{0.0, 0.0}, Point2D{1e-6, 0.0}, 3.0) == BulgeKind::Degenerate);
+    ASSERT_TRUE(near_pt(Geometry::bulge_midpoint({0.0, 0.0}, {1e-6, 0.0}, 3.0), {5e-7, 0.0}, 0.0));
+    ASSERT_NEAR(Geometry::bulge_segment_length({0.0, 0.0}, {1e-6, 0.0}, 3.0), 1e-6, 0.0);
+
+    ASSERT_TRUE(near_pt(Geometry::bulge_midpoint(p1, p2, 1.0), {1.0, -1.0}, 0.0));
+    ASSERT_NEAR(Geometry::bulge_segment_length(p1, p2, 1.0), PI, 1e-15);
+    ASSERT_TRUE(near_pt(Geometry::bulge_midpoint({-1e8, 0.0}, {1e8, 0.0}, 1.0), {0.0, -1e8}, 0.0));
+    ASSERT_NEAR(Geometry::bulge_segment_length({-1e8, 0.0}, {1e8, 0.0}, 1.0), PI * 1e8, 1e-6);
+
+    const Point2D sum_a{1.5e308, 0.0};
+    const Point2D sum_b{1.5e308, 0.0};
+    ASSERT_TRUE(Geometry::bulge_kind(sum_a, sum_b, 0.0) == BulgeKind::Straight);
+    const Point2D sum_mid = Geometry::bulge_midpoint(sum_a, sum_b, 0.0);
+    ASSERT_TRUE(std::isnan(sum_mid.x) && std::isnan(sum_mid.y));
+    ASSERT_NEAR(Geometry::bulge_segment_length(sum_a, sum_b, 0.0), 0.0, 0.0);
+
+    const Point2D deg_sum_a{1.5e308, 0.0};
+    const Point2D deg_sum_b{1.5e308, 5e-7};
+    ASSERT_TRUE(Geometry::bulge_kind(deg_sum_a, deg_sum_b, 5.0) == BulgeKind::Degenerate);
+    const Point2D deg_sum_mid = Geometry::bulge_midpoint(deg_sum_a, deg_sum_b, 5.0);
+    ASSERT_TRUE(std::isnan(deg_sum_mid.x) && std::isnan(deg_sum_mid.y));
+    ASSERT_NEAR(Geometry::bulge_segment_length(deg_sum_a, deg_sum_b, 5.0), 5e-7, 0.0);
     return true;
 }

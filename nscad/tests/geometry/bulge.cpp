@@ -317,3 +317,38 @@ TEST_CASE(Bulge_AChordThatOverflowsIsNotAnArc) {
     ASSERT_EQ(Geometry::bulge_kind(Point2D{0.0, 0.0}, Point2D{10.0, 0.0}, 1.0), BulgeKind::Arc);
     return true;
 }
+
+// is_arc_bulge is true only when bulge_kind is Arc. A NaN bulge is not an
+// arc, and the midpoint of that input is quiet NaN.
+TEST_CASE(Bulge_IsArcBulgeMatchesKind) {
+    const Point2D p1{0.0, 0.0};
+    const Point2D p2{2.0, 0.0};
+    const double nan = std::numeric_limits<double>::quiet_NaN();
+    const double inf = std::numeric_limits<double>::infinity();
+
+    ASSERT_FALSE(Geometry::is_arc_bulge(p1, p2, 0.0));
+    ASSERT_TRUE(Geometry::bulge_kind(p1, p2, 0.0) == BulgeKind::Straight);
+    ASSERT_FALSE(Geometry::is_arc_bulge(p1, p2, 1e-6));
+    ASSERT_TRUE(Geometry::bulge_kind(p1, p2, 1e-6) == BulgeKind::Straight);
+    ASSERT_TRUE(Geometry::is_arc_bulge(p1, p2, 1.0));
+    ASSERT_TRUE(Geometry::bulge_kind(p1, p2, 1.0) == BulgeKind::Arc);
+    ASSERT_TRUE(Geometry::is_arc_bulge(p1, p2, -1.0));
+    ASSERT_TRUE(Geometry::is_arc_bulge(p1, p2, 2e-6));
+
+    ASSERT_FALSE(Geometry::is_arc_bulge(Point2D{0.0, 0.0}, Point2D{1e-6, 0.0}, 3.0));
+    ASSERT_TRUE(Geometry::bulge_kind(Point2D{0.0, 0.0}, Point2D{1e-6, 0.0}, 3.0) == BulgeKind::Degenerate);
+    ASSERT_FALSE(Geometry::is_arc_bulge(Point2D{1.0e308, 0.0}, Point2D{-1.0e308, 0.0}, 1.0));
+    ASSERT_TRUE(Geometry::bulge_kind(Point2D{1.0e308, 0.0}, Point2D{-1.0e308, 0.0}, 1.0) == BulgeKind::Degenerate);
+
+    ASSERT_FALSE(Geometry::is_arc_bulge(p1, p2, nan));
+    ASSERT_TRUE(Geometry::bulge_kind(p1, p2, nan) == BulgeKind::Degenerate);
+    ASSERT_FALSE(Geometry::is_arc_bulge(p1, p2, inf));
+    ASSERT_FALSE(Geometry::is_arc_bulge(p1, p2, -inf));
+    ASSERT_FALSE(Geometry::is_arc_bulge(Point2D{nan, 0.0}, p2, 1.0));
+    ASSERT_FALSE(Geometry::is_arc_bulge(p1, Point2D{2.0, inf}, 1.0));
+
+    const Point2D nan_mid = Geometry::bulge_midpoint(p1, p2, nan);
+    ASSERT_TRUE(std::isnan(nan_mid.x) && std::isnan(nan_mid.y));
+    ASSERT_TRUE(std::isnan(Geometry::bulge_segment_length(p1, p2, nan)));
+    return true;
+}

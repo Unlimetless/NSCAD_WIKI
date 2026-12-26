@@ -567,9 +567,16 @@ public:
     [[nodiscard]] static bool bulge_arc(const Point2D& p1, const Point2D& p2, double bulge,
                                         BulgeArc& out) noexcept;
     /// The point halfway along the segment: the arc midpoint, or the chord
-    /// midpoint when the segment has no arc.
+    /// midpoint when the finite segment is Straight or short-chord Degenerate
+    /// and (p1 + p2) * 0.5 stays finite. A non-finite point or bulge, an
+    /// overflowing chord, an Arc whose formula overflows, or a finite Straight
+    /// or short-chord Degenerate segment whose (p1 + p2) * 0.5 overflows
+    /// returns a quiet NaN point.
     [[nodiscard]] static Point2D bulge_midpoint(const Point2D& p1, const Point2D& p2, double bulge) noexcept;
-    /// The length along the segment: the arc length, or the chord length.
+    /// The length along the segment: the arc length, or the chord length when
+    /// the finite segment is Straight or short-chord Degenerate. A non-finite
+    /// point or bulge, an overflowing chord, or an Arc whose formula overflows
+    /// returns quiet NaN.
     [[nodiscard]] static double bulge_segment_length(const Point2D& p1, const Point2D& p2, double bulge) noexcept;
     /// The signed area between the chord and the arc: positive for a
     /// positive bulge (the arc lies to the right of p1 to p2, outside a
