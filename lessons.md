@@ -6,8 +6,8 @@ resource: "lessons.md"
 tags: [lessons, audits, actions, training-corpus]
 authored_by: "phase5-executor"
 created: "2026-12-12"
-updated: "2026-12-25"
-source_commit: "5fbfe27"
+updated: "2026-12-26"
+source_commit: "6cc6630"
 human_approved: false
 ---
 
@@ -24,7 +24,7 @@ Distilled, verified engineering lessons for NSCAD kernel audits and fixes. Two r
 - Only findings verified in `audits/` (verdict.md) and `actions/` (backlog.md, plan-*.md) are recorded. Nothing is inferred. Open items are marked OPEN and are not presented as rules beyond what the evidence supports.
 - IDs are immutable: `LES-<MODULE>-NNN`, never renumbered, never reused. A wrong record is corrected by a new record that names the old ID in its Anti-Pattern field.
 - This file is pure ASCII English (0 non-ASCII bytes), checked by `python3 scripts/lint_wiki.py --strict` (`[lessons-non-ascii]`).
-- Every Source Evidence link must resolve (`[broken-links]`), and every `nscad/<path>:<line>` reference must be in range in the working tree (`[invalid-source-ref]`). nscad line numbers below are those of `nscad/` commit `5fbfe27`. Historical lines of earlier commits are cited only through the linked audit or plan files.
+- Every Source Evidence link must resolve (`[broken-links]`), and every `nscad/<path>:<line>` reference must be in range in the working tree (`[invalid-source-ref]`). nscad line numbers below are those of `nscad/` commit `6cc6630`. Historical lines of earlier commits are cited only through the linked audit or plan files.
 - ACT-* IDs are backlog IDs from [backlog.md](actions/backlog.md). The numbering of the action table at the end of a verdict.md is local and differs (see LES-POLICY-013).
 - Record format: one H3 per record, `<ID> - <title>`, then fields Category, Anti-Pattern, Verified Rule, Principle, Sweep, Source Evidence, Applies To. Principle is the general rule in one sentence, with no file path and no unit ID. Sweep is the search that finds every copy of the pattern (a `scripts/query_index.py` command and a text search over `nscad/`), or the words `Not a code search` plus the check that is applied instead; the search lists every hit, and Tree 3.2 decides which hits are fixed now. Applies To is a code pattern, not a unit ID: a new unit is covered by running the Sweep, not by being listed.
 - `## Kernel Design Tree` is a compact, living contract map of cross-unit invariants grounded in `LES-*` records below; Phase 5 updates or revises a branch only when a closed unit adds or supersedes a cross-unit kernel contract.
@@ -43,26 +43,28 @@ Living architectural contracts for the NSCAD CAD kernel. Each branch states an a
   - **1.4 Deterministic Trig & Reduction:** Reduce large angles with high-precision `(hi, lo)` remainder pairs, never rounded `fmod(2*pi)`; list every surviving `libm` call as a determinism exception (`LES-MATH-001`, `LES-MATH-002`, `LES-MATH-009`, `LES-GEOMETRY-013`).
     - Helper: `detail::sincos_reduced` (`nscad/src/internal/angle_reduce.hpp:31`, defined at `nscad/src/math/TrigSinCos.cpp:135`) for every stored-angle sine and cosine. `Geometry::normalize_angle` (`nscad/src/geometry/Geometry.cpp:305-370`) uses `math::detail::reduce_pio2` and `reduce_pio2_large` for `[0, TWO_PI)` (LES-GEOMETRY-013). `detail::reduce_large_angle` (`nscad/src/internal/angle_reduce.hpp:33`) is only a fold into (-pi, pi], not the 1 ULP path (LES-MATH-002). The surviving libm calls are not behind a helper; they are the residual list of LES-MATH-009.
 - **2. Failure, Invalid-Input & Non-Finite Channels (`exact-predicates`, `transform2d`)**
-  - **2.1 NaN / Inf Rejection First:** Public gates, ordered equality, matrix and point `nearly_equals`, bounds query ops, segment closest-point and overlap predicates, line clip, segment extend, direction angle, shoelace area, variable polygon offset, and `inverse` reject non-finite inputs (`NaN`, `Inf`) before any numeric comparison or division (`LES-MATH-004`, `LES-INTERNAL-001`, `LES-GEOMETRY-002`, `LES-GEOMETRY-003`, `LES-GEOMETRY-006`, `LES-GEOMETRY-007`, `LES-GEOMETRY-012`, `LES-GEOMETRY-014`, `LES-GEOMETRY-015`, `LES-GEOMETRY-016`, `LES-GEOMETRY-017`, `LES-GEOMETRY-018`).
-    - Helper: `finite_pt` (`nscad/src/geometry/Geometry.cpp:23`) gates `closest_point_on_segment`, `distance_to_segment`, `intersect_lines`, `intersect_segments`, `segments_overlap`, `signed_area`, `angle`, `clip_line_to_box`, `offset_polygon_variable`, and bulge helpers (`nscad/src/geometry/Geometry.cpp:102`, `nscad/src/geometry/Geometry.cpp:126`, `nscad/src/geometry/Geometry.cpp:137`, `nscad/src/geometry/Geometry.cpp:174`, `nscad/src/geometry/Geometry.cpp:218`, `nscad/src/geometry/Geometry.cpp:278`, `nscad/src/geometry/Geometry.cpp:299`, `nscad/src/geometry/Geometry.cpp:375`, `nscad/src/geometry/Geometry.cpp:456`). Other checks: `same_value` (`nscad/src/internal/exact_orient.hpp:115`), `corners_finite` (`nscad/src/geometry/Bounds.cpp:13`), inline `std::isfinite` in `Point2D::nearly_equals` (`nscad/src/geometry/Point.cpp:12`) and `Transform2D::nearly_equals` (`nscad/src/geometry/Transform2D.cpp:209`), `all_finite` (`nscad/src/internal/polygon_internal.hpp:17`, `nscad/src/polygon/Simplify.cpp:17`), `finite_point` (`nscad/src/snap/SnapEngine.cpp:579`).
-  - **2.2 Explicit Failure Signals (No Silent Fallback):** Misuse and degenerate-input paths return `quiet_NaN` or fail-closed booleans (or empty `Bounds2D` when any mapped corner is non-finite) rather than arbitrary finite sentinels such as `{+0,+0}` from a NaN divisor, clamping an `Inf` query onto a finite segment endpoint, a finite direction from a non-finite `angle` endpoint, a successful line clip with NaN enter/exit, or silently dropping a segment extension when length overflows (`LES-INTERNAL-002`, `LES-GEOMETRY-004`, `LES-GEOMETRY-005`, `LES-GEOMETRY-008`, `LES-GEOMETRY-012`, `LES-GEOMETRY-014`, `LES-GEOMETRY-015`, `LES-GEOMETRY-016`). Boolean out-parameters stay untouched on failure (`LES-GEOMETRY-009`). Variable-offset failure returns an empty vertex list (`LES-GEOMETRY-017`).
+  - **2.1 NaN / Inf Rejection First:** Public gates, ordered equality, matrix and point `nearly_equals`, bounds query ops, segment closest-point and overlap predicates, line clip, segment extend, direction angle, shoelace area, variable polygon offset, bulge segment and ring metrics, and `inverse` reject non-finite inputs (`NaN`, `Inf`) before any numeric comparison or division (`LES-MATH-004`, `LES-INTERNAL-001`, `LES-GEOMETRY-002`, `LES-GEOMETRY-003`, `LES-GEOMETRY-006`, `LES-GEOMETRY-007`, `LES-GEOMETRY-012`, `LES-GEOMETRY-014`, `LES-GEOMETRY-015`, `LES-GEOMETRY-016`, `LES-GEOMETRY-017`, `LES-GEOMETRY-018`, `LES-GEOMETRY-019`, `LES-GEOMETRY-020`, `LES-GEOMETRY-021`).
+    - Helper: `finite_pt` (`nscad/src/geometry/Geometry.cpp:23`) gates `closest_point_on_segment`, `distance_to_segment`, `intersect_lines`, `intersect_segments`, `segments_overlap`, `signed_area`, `angle`, `clip_line_to_box`, `offset_polygon_variable`, `bulge_kind`, `bulge_midpoint`, `bulge_segment_length`, `bulge_segment_area`, and `bulge_ring_signed_area` (`nscad/src/geometry/Geometry.cpp:102`, `nscad/src/geometry/Geometry.cpp:126`, `nscad/src/geometry/Geometry.cpp:137`, `nscad/src/geometry/Geometry.cpp:174`, `nscad/src/geometry/Geometry.cpp:218`, `nscad/src/geometry/Geometry.cpp:278`, `nscad/src/geometry/Geometry.cpp:299`, `nscad/src/geometry/Geometry.cpp:375`, `nscad/src/geometry/Geometry.cpp:456`, `nscad/src/geometry/Geometry.cpp:474`, `nscad/src/geometry/Geometry.cpp:550`, `nscad/src/geometry/Geometry.cpp:576`, `nscad/src/geometry/Geometry.cpp:594`, `nscad/src/geometry/Geometry.cpp:631-637`). `std::isfinite(bulge)` is checked inline beside `finite_pt` on bulge metrics (`nscad/src/geometry/Geometry.cpp:474`, `nscad/src/geometry/Geometry.cpp:550`, `nscad/src/geometry/Geometry.cpp:576`, `nscad/src/geometry/Geometry.cpp:594`). Other checks: `same_value` (`nscad/src/internal/exact_orient.hpp:115`), `corners_finite` (`nscad/src/geometry/Bounds.cpp:13`), inline `std::isfinite` in `Point2D::nearly_equals` (`nscad/src/geometry/Point.cpp:12`) and `Transform2D::nearly_equals` (`nscad/src/geometry/Transform2D.cpp:209`), `all_finite` (`nscad/src/internal/polygon_internal.hpp:17`, `nscad/src/polygon/Simplify.cpp:17`), `finite_point` (`nscad/src/snap/SnapEngine.cpp:579`).
+  - **2.2 Explicit Failure Signals (No Silent Fallback):** Misuse and degenerate-input paths return `quiet_NaN` or fail-closed booleans (or empty `Bounds2D` when any mapped corner is non-finite) rather than arbitrary finite sentinels such as `{+0,+0}` from a NaN divisor, clamping an `Inf` query onto a finite segment endpoint, a finite chord midpoint or length from a poisoned bulge, area `0` masking NaN or overflow on a bulge segment, a finite direction from a non-finite `angle` endpoint, a successful line clip with NaN enter/exit, or silently dropping a segment extension when length overflows (`LES-INTERNAL-002`, `LES-GEOMETRY-004`, `LES-GEOMETRY-005`, `LES-GEOMETRY-008`, `LES-GEOMETRY-012`, `LES-GEOMETRY-014`, `LES-GEOMETRY-015`, `LES-GEOMETRY-016`, `LES-GEOMETRY-019`, `LES-GEOMETRY-020`, `LES-GEOMETRY-021`). Boolean out-parameters stay untouched on failure (`LES-GEOMETRY-009`). Variable-offset failure returns an empty vertex list (`LES-GEOMETRY-017`).
     - Helper: none shared. Quiet NaN is produced inline with `std::numeric_limits<double>::quiet_NaN()` (for example `nscad/src/geometry/Point.cpp:23`, `nscad/src/geometry/Geometry.cpp:103`, `nscad/src/geometry/Geometry.cpp:300`, `nscad/src/geometry/Geometry.cpp:432`, `nscad/src/internal/tolerance.hpp:48`, `nscad/src/internal/exact_crossing.hpp:242`), and the empty `Bounds2D` for a non-finite mapped corner is returned inline in `nscad/src/geometry/Transform2D.cpp:188`. `intersect_lines` and `intersect_segments` write hits only after every finiteness check (`nscad/src/geometry/Geometry.cpp:166-167`, `nscad/src/geometry/Geometry.cpp:209-210`). `clip_line_to_box` returns `intersects=false` when enter or exit is non-finite (`nscad/src/geometry/Geometry.cpp:421-422`).
   - **2.3 Preconditions & Checked Conversions:** Every caller of a checked conversion defines its failure behavior; document and debug-assert preconditions instead of widening narrow integer return codes (`LES-POLICY-009`, `LES-INTERNAL-003`).
     - Helper: `policy::checked_floor_to_int64` (`nscad/include/nscad/policy.hpp:151`), `policy::checked_ceil_to_int64` (`nscad/include/nscad/policy.hpp:162`), `policy::checked_floor_to_size` (`nscad/include/nscad/policy.hpp:189`), `policy::checked_ceil_to_size` (`nscad/include/nscad/policy.hpp:200`) and `policy::checked_stream_size` (`nscad/include/nscad/policy.hpp:239`); the precondition predicate is `exact::exact_range_ok` (`nscad/src/internal/exact_orient.hpp:59`), asserted at `nscad/src/internal/exact_orient.hpp:72`.
 - **3. Sibling API Consistency & Zero-Debt Evolution (All Kernel Units)**
-  - **3.1 Sibling Agreement:** Sibling methods on the same type (`validate`, `is_invertible`, `inverse`, `nearly_equals`, `is_identity`, `operator/` and `operator/=`) must agree on every valid, boundary, singular, and non-finite input (`LES-POLICY-004`, `LES-GEOMETRY-002`, `LES-GEOMETRY-003`, `LES-GEOMETRY-005`).
+  - **3.1 Sibling Agreement:** Sibling methods on the same type (`validate`, `is_invertible`, `inverse`, `nearly_equals`, `is_identity`, `operator/` and `operator/=`) and bulge segment metrics (`bulge_midpoint`, `bulge_segment_length`, `bulge_segment_area` on the same endpoints) must agree on every valid, boundary, singular, and non-finite input (`LES-POLICY-004`, `LES-GEOMETRY-002`, `LES-GEOMETRY-003`, `LES-GEOMETRY-005`, `LES-GEOMETRY-019`, `LES-GEOMETRY-020`).
     - Helper: one per type, no single shared helper. `Point2D::operator/` (`nscad/include/nscad/geometry.hpp:303`) and `Point2D::operator/=` (`nscad/include/nscad/geometry.hpp:310`) both call `Point2D::is_zero_divisor` (`nscad/include/nscad/geometry.hpp:355`). `Transform2D::inverse` (`nscad/src/geometry/Transform2D.cpp:133`) and `Transform2D::validate` (`nscad/src/geometry/Transform2D.cpp:161`) both call `is_invertible` (`nscad/include/nscad/transform2d.hpp:114`). `Transform2D::nearly_equals` repeats its own `std::isfinite` loop (`nscad/src/geometry/Transform2D.cpp:214`) beside the one in `validate` (`nscad/src/geometry/Transform2D.cpp:157`); no helper is shared between them.
   - **3.2 Whole-Surface Sweeps:** When fixing a predicate or composition pattern, find and list every copy/callsite (each record's `Sweep` field gives the search) and rewrite tests that pin wrong behavior in the same step. A copy in the audited unit, in an already-audited shared header, in a direct caller, or in a test of the unit's behavior is fixed in the same step. A copy in a future unaudited unit is fixed now only if it is fixed mechanically through the same shared helper (Tree 1.3) without changing that unit's sibling methods, signatures or contract; if the branch names no shared helper, or there is any doubt, the copy is deferred and listed as an `Included?` = `No` row with a `PROPOSED:ACT-` id (`LES-POLICY-011`, `LES-POLICY-012`, `LES-MATH-003`).
     - Helper: none in kernel code; this branch is a process rule. Tools: `scripts/query_index.py` (`--tolerance`, `--callers`, `--impact`, `--tests`; its own note says the static call graph is a lower bound) plus a text search over `nscad/src`, `nscad/include` and `nscad/tests`.
 - **4. Unit-Group Kernel Layers (units `#5`..`#44`; a group holds contracts only for units that are closed)**
-  - **4.1 Primitive & Curve Geometry** (units `#5`..`#7`; the contracts are under 4.1.1)
+  - **4.1 Primitive & Curve Geometry** (units `#5`..`#8`; the contracts are under 4.1.1)
     - **4.1.1 Closed, unit `#5` `geometry-primitives` (audited at `0730f1e`):** `Point2D` divide siblings share one zero-divisor predicate (only `+0` and `-0` give `{+0,+0}`); `Point2D::nearly_equals` and `Bounds2D` `intersects`/`contains`/`expand` reject non-finite state before any tolerance test; `Point2D::normalized()` returns `{NaN,NaN}` when the length is non-finite, not `{+0,+0}` (`LES-GEOMETRY-005`, `LES-GEOMETRY-006`, `LES-GEOMETRY-007`, `LES-GEOMETRY-008`).
       - Helper: `Point2D::is_zero_divisor` (`nscad/include/nscad/geometry.hpp:355`); `corners_finite` (`nscad/src/geometry/Bounds.cpp:13`, file-local); `Point2D::nearly_equals` (`nscad/src/geometry/Point.cpp:12`) and `Point2D::normalized` (`nscad/src/geometry/Point.cpp:23`) carry their own inline checks. The same contracts are also stated under 2.1, 2.2 and 3.1.
     - **4.1.2 Closed, unit `#6` `ga-distance-intersect` (audited at `0a2ff18`):** Unscaled distance, closest point, and intersection arithmetic stay inside `[-MAX_COORDINATE, MAX_COORDINATE]`; segment crossing uses `detail::param_on_segment`; intersection out-parameters are preserved on failure; `segments_overlap` is symmetric in the two segments (`LES-GEOMETRY-009`, `LES-GEOMETRY-010`, `LES-GEOMETRY-011`, `LES-GEOMETRY-012`).
       - Helper: `finite_pt` (`nscad/src/geometry/Geometry.cpp:23`); `detail::param_on_segment` (`nscad/src/internal/tolerance.hpp:33`). Parallel and overlap tolerance tests use inline `std::isfinite` plus `!(std::abs(det) > PARALLEL_REL_TOL * len1 * len2)` or perpendicular-distance divides (`nscad/src/geometry/Geometry.cpp:148-149`, `nscad/src/geometry/Geometry.cpp:240-243`).
     - **4.1.3 Closed, unit `#7` `ga-angle-clip-offset` (audited at `5fbfe27`):** `normalize_angle` uses Payne-Hanek reduction into `[0, TWO_PI)`; `clip_line_to_box` and `offset_polygon_variable` fail closed like `Bounds2D`; `extend_segment` and `angle` reject non-finite length or coordinates before division or `atan2`; `Geometry::signed_area` documents quiet NaN for any non-finite vertex (`LES-GEOMETRY-013`, `LES-GEOMETRY-014`, `LES-GEOMETRY-015`, `LES-GEOMETRY-016`, `LES-GEOMETRY-017`, `LES-GEOMETRY-018`).
       - Helper: `finite_pt` (`nscad/src/geometry/Geometry.cpp:23`); `math::detail::reduce_pio2` and `reduce_pio2_large` inside `Geometry::normalize_angle` (`nscad/src/geometry/Geometry.cpp:324-328`). Clip and extend finiteness checks are inline at `nscad/src/geometry/Geometry.cpp:375-376` and `nscad/src/geometry/Geometry.cpp:431-434`.
-  - **4.2 Polygon, Offset & Boolean Topology** (`#8`..`#12`) -- pending
+    - **4.1.4 Closed, unit `#8` `ga-bulge-arc` (audited at `6cc6630`):** `bulge_kind` classifies from sagitta against `GEOMETRIC_EPS`; every consumer shares it; bulge midpoint, length, and area return quiet NaN on invalid input instead of finite chord sentinels; `bulge_ring_signed_area` scans every vertex and the full bulges span before `n < 2` (`LES-GEOMETRY-019`, `LES-GEOMETRY-020`, `LES-GEOMETRY-021`, `LES-GEOMETRY-022`).
+      - Helper: `bulge_kind` (`nscad/src/geometry/Geometry.cpp:473`); `finite_pt` (`nscad/src/geometry/Geometry.cpp:23`) on every bulge metric; `bulge_arc` (`nscad/src/geometry/Geometry.cpp:495`) is the single arc conversion for midpoint, length, and area.
+  - **4.2 Polygon, Offset & Boolean Topology** (`#9`..`#12`) -- pending
   - **4.3 Editing, Snap, Selection & Constraints** (`#13`..`#23`) -- pending
   - **4.4 Document, Annotations, Blocks, Spatial Index & Persistence** (`#24`..`#44`) -- pending
 
@@ -114,6 +116,10 @@ Living architectural contracts for the NSCAD CAD kernel. Each branch states an a
 | LES-GEOMETRY-016 | API_CONTRACT | Geometry angle finite_pt-gates before atan2 |
 | LES-GEOMETRY-017 | API_CONTRACT | Variable polygon offset scans every inset in the span |
 | LES-GEOMETRY-018 | API_CONTRACT | Geometry signed_area documents NaN for non-finite vertices |
+| LES-GEOMETRY-019 | API_CONTRACT | Bulge midpoint and length reject invalid input before chord fallback |
+| LES-GEOMETRY-020 | API_CONTRACT | Bulge segment area uses quiet NaN not zero on non-finite input |
+| LES-GEOMETRY-021 | API_CONTRACT | Bulge ring signed area scans full spans and propagates segment errors |
+| LES-GEOMETRY-022 | NUMERIC_POLICY | Bulge_kind classifies from sagitta against GEOMETRIC_EPS |
 
 ---
 
@@ -200,7 +206,7 @@ Living architectural contracts for the NSCAD CAD kernel. Each branch states an a
   - [verdict.md C06](audits/mod-policy/c1d496b/verdict.md#L156)
   - [ACT-POLICY-005](actions/backlog.md#L26), FIXED (9106f00)
   - [plan-mod-policy-3.md section 3](actions/plan-mod-policy-3.md#L82) and [Q4](actions/plan-mod-policy-3.md#L130)
-  - `nscad/src/geometry/Geometry.cpp:687-693` (no angular floor now), `nscad/src/geometry/Geometry.cpp:703-704` (step clamp), `nscad/include/nscad/geometry.hpp:601-602` (documented cap), test `nscad/tests/geometry/bulge.cpp:239`
+  - `nscad/src/geometry/Geometry.cpp:749-755` (no angular floor now), `nscad/src/geometry/Geometry.cpp:765-766` (step clamp), `nscad/include/nscad/geometry.hpp:616-617` (documented cap), test `nscad/tests/geometry/bulge.cpp:239`
 - **Applies To**: a clamp (`std::max`, `std::min`, `std::clamp`, `if (steps > N)`) applied to a caller-supplied tolerance, step or error bound
 
 ### LES-POLICY-007 - Trace the sole caller before reporting a count defect
@@ -213,7 +219,7 @@ Living architectural contracts for the NSCAD CAD kernel. Each branch states an a
 - **Source Evidence**:
   - [verdict.md C07](audits/mod-policy/c1d496b/verdict.md#L179)
   - verdict.md items [18](audits/mod-policy/8b747d5-2/verdict.md#L43) and [5b](audits/mod-policy/8b747d5-2/verdict.md#L29)
-  - `nscad/src/geometry/Geometry.cpp:623-625`, `nscad/include/nscad/policy.hpp:117-118`
+  - `nscad/src/geometry/Geometry.cpp:685-687`, `nscad/include/nscad/policy.hpp:117-118`
 - **Applies To**: an audit claim of a count, off-by-one or comment-count defect on a function whose result a caller post-processes
 
 ### LES-POLICY-008 - Reproduce floating-point flag and codegen claims at -O0 and -O2
@@ -237,7 +243,7 @@ Living architectural contracts for the NSCAD CAD kernel. Each branch states an a
 - **Source Evidence**:
   - [verdict.md C15](audits/mod-policy/c1d496b/verdict.md#L343) and [C13](audits/mod-policy/c1d496b/verdict.md#L301)
   - [ACT-POLICY-013](actions/backlog.md#L39) OPEN, [ACT-POLICY-004](actions/backlog.md#L25) OPEN
-  - `nscad/src/text/MText.cpp:69-80`, `nscad/src/hatch/HatchEngine.cpp:278`, `nscad/src/hatch/HatchEngine.cpp:296`, `nscad/src/geometry/Geometry.cpp:698-702`
+  - `nscad/src/text/MText.cpp:69-80`, `nscad/src/hatch/HatchEngine.cpp:278`, `nscad/src/hatch/HatchEngine.cpp:296`, `nscad/src/geometry/Geometry.cpp:760-764`
 - **Applies To**: a call to `policy::checked_floor_to_int64`, `checked_ceil_to_int64`, `checked_floor_to_size`, `checked_ceil_to_size` or `checked_stream_size` whose false branch is undocumented or silently changes meaning
 
 ### LES-POLICY-010 - Prove absolute epsilons at MAX_COORDINATE with non-degenerate inputs
@@ -756,4 +762,74 @@ Living architectural contracts for the NSCAD CAD kernel. Each branch states an a
   - EV:SOURCE nscad/include/nscad/geometry.hpp:527-530
   - test `nscad/tests/input_gate/geometry_non_finite.cpp:338-358`
 - **Applies To**: a free-function shoelace signed-area on a point span distinct from a polygon class method
+
+### LES-GEOMETRY-019 - Bulge midpoint and length reject invalid input before chord fallback
+
+- **Category**: `API_CONTRACT`
+- **Anti-Pattern**: `bulge_midpoint` and `bulge_segment_length` returned the finite chord midpoint `(1, 0)` and length `2` on `(0, 0)-(2, 0)` with a NaN, `+Inf`, or `-Inf` bulge while `bulge_kind` was `Degenerate` and `bulge_arc` rejected the segment (`val_out_x=1 val_out=2 val_finite=1` on the NaN bulge drives; see LES-INTERNAL-002).
+- **Verified Rule**: Gate endpoints with `finite_pt` and the bulge with `std::isfinite` first; call `bulge_arc` on `Arc` segments; on failure return quiet NaN unless the segment is finite Straight or finite short-chord Degenerate with a finite chord and a finite `(p1 + p2) * 0.5`. Document the contract on `geometry.hpp`.
+- **Principle**: Bulge segment metrics must not publish finite chord values when classification already treated the bulge as invalid.
+- **Sweep**: Search: `python3 scripts/query_index.py --callers bulge_midpoint`; `python3 scripts/query_index.py --callers bulge_segment_length`; `grep -rnE 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests`. Every copy must match the `bulge_kind` / `bulge_arc` gate order of `Geometry.cpp`.
+- **Source Evidence**:
+  - [verdict.md item 7](audits/ga-bulge-arc/5fbfe27/verdict.md#L148) (Item 7), [item 8](audits/ga-bulge-arc/5fbfe27/verdict.md#L168) (Item 8)
+  - [ACT-GEOMETRY-060](actions/backlog.md#L175), [ACT-GEOMETRY-061](actions/backlog.md#L176), FIXED (e633e43)
+  - EV:MEASURED audits/ga-bulge-arc/5fbfe27/evidence/vf_gba_w1-O0.txt:13-16
+  - EV:SOURCE nscad/src/geometry/Geometry.cpp:548-589
+  - EV:SOURCE nscad/include/nscad/geometry.hpp:569-579
+  - EV:SOURCE LES-INTERNAL-002
+  - test `nscad/tests/geometry/bulge_arc_math.cpp:508-531`
+- **Applies To**: a bulge segment helper that falls back to chord midpoint or chord length when `bulge_arc` fails
+
+### LES-GEOMETRY-020 - Bulge segment area uses quiet NaN not zero on non-finite input
+
+- **Category**: `API_CONTRACT`
+- **Anti-Pattern**: `bulge_segment_area` returned the finite sentinel `0` on NaN or Inf coordinates or bulge while `bulge_midpoint` and `bulge_segment_length` on the same drives were quiet NaN or `+Inf`, and returned `0` on DBL_MAX or `1e300` overflow while `bulge_kind` still classified `Arc` (`nan_x_out=0`, `dmax_out=0`, `huge_kind=1`; see LES-INTERNAL-002, Tree-3.1).
+- **Verified Rule**: Apply the same non-finite and overflow gates as `bulge_segment_length`; return area `0` only on finite Straight or finite short-chord Degenerate segments with no arc; return quiet NaN on any other invalid or overflowing input, including a non-finite computed circular-segment area.
+- **Principle**: Zero area must not mask invalid bulge input when sibling segment metrics already signal failure.
+- **Sweep**: Search: `python3 scripts/query_index.py --callers bulge_segment_area`; `grep -rn 'bulge_segment_area' nscad/src nscad/include nscad/tests`. Each callsite must propagate quiet NaN from the callee.
+- **Source Evidence**:
+  - [verdict.md item 9](audits/ga-bulge-arc/5fbfe27/verdict.md#L188) (Item 9), [item 10](audits/ga-bulge-arc/5fbfe27/verdict.md#L208) (Item 10)
+  - [ACT-GEOMETRY-062](actions/backlog.md#L177), [ACT-GEOMETRY-063](actions/backlog.md#L178), FIXED (6cc6630)
+  - EV:MEASURED audits/ga-bulge-arc/5fbfe27/evidence/vf_gba_w1-O0.txt:17-26
+  - EV:SOURCE nscad/src/geometry/Geometry.cpp:592-625
+  - EV:SOURCE nscad/include/nscad/geometry.hpp:581-586
+  - EV:SOURCE LES-INTERNAL-002
+  - test `nscad/tests/geometry/bulge_arc_math.cpp:578-615`
+- **Applies To**: a signed circular-segment area helper on a polyline bulge segment
+
+### LES-GEOMETRY-021 - Bulge ring signed area scans full spans and propagates segment errors
+
+- **Category**: `API_CONTRACT`
+- **Anti-Pattern**: `bulge_ring_signed_area` absorbed a NaN or Inf bulge as segment area `0`, returned `0` on a one-point NaN span before scanning vertices, ignored excess poisoned bulges past the vertex count, and returned `0` when a `DBL_MAX` vertex or bulge overflowed (`nan_first_ring=4`, `ONENAN ring=0`, `over_nan_out=3.1415926535897931`, `dmax_out=0`; see LES-GEOMETRY-017, LES-GEOMETRY-018).
+- **Verified Rule**: Scan every vertex with `finite_pt` and every bulge in the full span with `std::isfinite` before the `n < 2` return; accumulate shoelace area and each `bulge_segment_area`, returning quiet NaN when any intermediate value is non-finite. Document vertex scan, full bulges span, short-span `0`, and overflow on `geometry.hpp`.
+- **Principle**: A ring aggregator must validate every parallel span element before early length returns and must not treat a failed segment as zero area.
+- **Sweep**: Search: `python3 scripts/query_index.py --callers bulge_ring_signed_area`; `grep -rn 'bulge_ring_signed_area' nscad/src nscad/include nscad/tests`. Parallel-span APIs must scan the entire bulges span like `offset_polygon_variable` (LES-GEOMETRY-017).
+- **Source Evidence**:
+  - [verdict.md item 11](audits/ga-bulge-arc/5fbfe27/verdict.md#L228) (Item 11), [item 12](audits/ga-bulge-arc/5fbfe27/verdict.md#L248) (Item 12), [item 13](audits/ga-bulge-arc/5fbfe27/verdict.md#L268) (Item 13), [item 14](audits/ga-bulge-arc/5fbfe27/verdict.md#L288) (Item 14), [item 20](audits/ga-bulge-arc/5fbfe27/verdict.md#L408) (Item 20)
+  - [ACT-GEOMETRY-064](actions/backlog.md#L179), [ACT-GEOMETRY-065](actions/backlog.md#L180), [ACT-GEOMETRY-066](actions/backlog.md#L181), [ACT-GEOMETRY-067](actions/backlog.md#L182), [ACT-GEOMETRY-075](actions/backlog.md#L190), FIXED (6cc6630)
+  - EV:MEASURED audits/ga-bulge-arc/5fbfe27/evidence/vf_gba_w1-O0.txt:27-35
+  - EV:SOURCE nscad/src/geometry/Geometry.cpp:628-659
+  - EV:SOURCE nscad/include/nscad/geometry.hpp:588-595
+  - EV:SOURCE LES-GEOMETRY-017
+  - EV:SOURCE LES-GEOMETRY-018
+  - test `nscad/tests/geometry/bulge_arc_math.cpp:618-660`
+- **Applies To**: a signed ring area built from shoelace plus per-segment bulge corrections over parallel point and bulge spans
+
+### LES-GEOMETRY-022 - Bulge_kind classifies from sagitta against GEOMETRIC_EPS
+
+- **Category**: `NUMERIC_POLICY`
+- **Anti-Pattern**: Comparing a raw bulge magnitude against a dimensionless epsilon in each consumer, so a small bulge on a long chord could be misclassified as straight or arc independently in different helpers.
+- **Verified Rule**: Classify only in `bulge_kind`: reject non-finite input first; compute sagitta `0.5 * std::abs(bulge) * chord`; return `Straight` when sagitta is at most `GEOMETRIC_EPS`, `Degenerate` when the chord is at most `GEOMETRIC_EPS`, otherwise `Arc`. `is_arc_bulge` compares to `BulgeKind::Arc` only. Document the rule on `geometry.hpp`.
+- **Principle**: One dimensioned sagitta test against `GEOMETRIC_EPS` decides whether a bulge segment is straight, arc, or degenerate for every consumer.
+- **Sweep**: Search: `grep -rnE 'bulge_kind|is_arc_bulge|BULGE_EPS|GEOMETRIC_EPS.*bulge' nscad/src nscad/include`; `python3 scripts/query_index.py --callers bulge_kind`. No consumer may compare `|bulge|` to its own threshold instead of calling `bulge_kind`.
+- **Source Evidence**:
+  - [verdict.md item 1](audits/ga-bulge-arc/5fbfe27/verdict.md#L28) (Item 1), [item 2](audits/ga-bulge-arc/5fbfe27/verdict.md#L48) (Item 2)
+  - EV:MEASURED audits/ga-bulge-arc/5fbfe27/evidence/vf_gba_w1-O0.txt:36-39
+  - EV:SOURCE nscad/src/geometry/Geometry.cpp:470-492
+  - EV:SOURCE nscad/include/nscad/geometry.hpp:416-422
+  - EV:SOURCE nscad/include/nscad/geometry.hpp:557-563
+  - EV:SOURCE Tree-1.1
+  - EV:SOURCE Tree-1.3
+  - test `nscad/tests/geometry/bulge.cpp:323-340`
+- **Applies To**: any polyline bulge consumer before calling `bulge_arc` or chord fallbacks
 

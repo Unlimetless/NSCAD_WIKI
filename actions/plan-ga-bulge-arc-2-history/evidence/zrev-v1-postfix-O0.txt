@@ -1,0 +1,110 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: e633e43a7b56b33c5e4fcc9b9be422179899352a
+plan: plan-v1.md
+q5_sha256: f3b6397093b097e69d53e11bf8fdfe13bdf6bef4d3261834e329bd930c00e111
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O0
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/e633e43a7b56b33c5e4fcc9b9be422179899352a-plan-f3b6397093b0/build-O0/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/e633e43a7b56b33c5e4fcc9b9be422179899352a-plan-f3b6397093b0/src/nscad/include -I/tmp/nscad-evidence/e633e43a7b56b33c5e4fcc9b9be422179899352a-plan-f3b6397093b0/build-O0/include -I/tmp/nscad-evidence/e633e43a7b56b33c5e4fcc9b9be422179899352a-plan-f3b6397093b0/src/nscad/src -O0 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver zrev_v1_postfix.cpp sha256=ad0791070b73ce2ab1494893cf39db6745330bff8651ad6f6aec972829ecb0cb
+run: probe-zrev-v1-postfix-O0
+status: EXIT 0
+--- stdout ---
+=== TEST_CASE BulgeSegmentArea_InvalidInputsReturnNaN ===
+seg_nan_bulge val=nan nan=1 inf=0 finite=0 bits=0x7ff8000000000000
+seg_pinf_bulge val=nan nan=1 inf=0 finite=0 bits=0x7ff8000000000000
+seg_ninf_bulge val=nan nan=1 inf=0 finite=0 bits=0x7ff8000000000000
+seg_nan_p1x val=nan nan=1 inf=0 finite=0 bits=0x7ff8000000000000
+seg_nan_p1y val=nan nan=1 inf=0 finite=0 bits=0x7ff8000000000000
+seg_nan_p2x val=nan nan=1 inf=0 finite=0 bits=0x7ff8000000000000
+seg_nan_p2y val=nan nan=1 inf=0 finite=0 bits=0x7ff8000000000000
+seg_pinf_p1x val=nan nan=1 inf=0 finite=0 bits=0x7ff8000000000000
+seg_ninf_p1x val=nan nan=1 inf=0 finite=0 bits=0x7ff8000000000000
+seg_pinf_p2y val=nan nan=1 inf=0 finite=0 bits=0x7ff8000000000000
+seg_ninf_p2y val=nan nan=1 inf=0 finite=0 bits=0x7ff8000000000000
+seg_dblmax_p1x val=nan nan=1 inf=0 finite=0 bits=0x7ff8000000000000
+seg_dblmax_p2x val=nan nan=1 inf=0 finite=0 bits=0x7ff8000000000000
+seg_dblmax_bulge val=nan nan=1 inf=0 finite=0 bits=0x7ff8000000000000
+seg_1e300_bulge val=nan nan=1 inf=0 finite=0 bits=0x7ff8000000000000
+seg_chord_overflow val=nan nan=1 inf=0 finite=0 bits=0x7ff8000000000000
+seg_straight0 val=0 nan=0 inf=0 finite=1 bits=0x0
+seg_straight_1e6 val=0 nan=0 inf=0 finite=1 bits=0x0
+seg_arc_2e6 val=2.6666666666687997e-06 nan=0 inf=0 finite=1 bits=0x3ec65e9f80f2a5be
+kind_degen_short=1
+seg_degen_short val=0 nan=0 inf=0 finite=1 bits=0x0
+seg_semi val=1.5707963267948966 nan=0 inf=0 finite=1 bits=0x3ff921fb54442d18
+seg_semi_neg val=-1.5707963267948966 nan=0 inf=0 finite=1 bits=0xbff921fb54442d18
+seg_env_semi val=15707963267948966 nan=0 inf=0 finite=1 bits=0x434be727995d90d3
+seg_env_semi_negx val=15707963267948966 nan=0 inf=0 finite=1 bits=0x434be727995d90d3
+seg_sum_overflow_straight val=0 nan=0 inf=0 finite=1 bits=0x0
+=== TEST_CASE BulgeRingSignedArea_InvalidInputsReturnNaN ===
+ring_nan0 val=nan nan=1 inf=0 finite=0 bits=0x7ff8000000000000
+ring_nan1 val=nan nan=1 inf=0 finite=0 bits=0x7ff8000000000000
+ring_pinf0 val=nan nan=1 inf=0 finite=0 bits=0x7ff8000000000000
+ring_ninf0 val=nan nan=1 inf=0 finite=0 bits=0x7ff8000000000000
+ring_pinf1 val=nan nan=1 inf=0 finite=0 bits=0x7ff8000000000000
+ring_ninf1 val=nan nan=1 inf=0 finite=0 bits=0x7ff8000000000000
+ring_square_nan0 val=nan nan=1 inf=0 finite=0 bits=0x7ff8000000000000
+ring_one_nan_x val=nan nan=1 inf=0 finite=0 bits=0x7ff8000000000000
+ring_one_nan_y val=nan nan=1 inf=0 finite=0 bits=0x7ff8000000000000
+ring_one_pinf_x val=nan nan=1 inf=0 finite=0 bits=0x7ff8000000000000
+signed_area_one_nan_x val=nan nan=1 inf=0 finite=0 bits=0x7ff8000000000000
+ring_excess_nan val=nan nan=1 inf=0 finite=0 bits=0x7ff8000000000000
+ring_excess_pinf val=nan nan=1 inf=0 finite=0 bits=0x7ff8000000000000
+ring_excess_ninf val=nan nan=1 inf=0 finite=0 bits=0x7ff8000000000000
+ring_square_excess_nan val=nan nan=1 inf=0 finite=0 bits=0x7ff8000000000000
+ring_two_dmax val=nan nan=1 inf=0 finite=0 bits=0x7ff8000000000000
+ring_dmax_bulge val=nan nan=1 inf=0 finite=0 bits=0x7ff8000000000000
+ring_donut_11 val=3.1415926535897931 nan=0 inf=0 finite=1 bits=0x400921fb54442d18
+ring_square_zero val=4 nan=0 inf=0 finite=1 bits=0x4010000000000000
+ring_square_empty val=4 nan=0 inf=0 finite=1 bits=0x4010000000000000
+ring_one_finite val=0 nan=0 inf=0 finite=1 bits=0x0
+ring_empty val=0 nan=0 inf=0 finite=1 bits=0x0
+ring_excess_finite val=3.1415926535897931 nan=0 inf=0 finite=1 bits=0x400921fb54442d18
+ring_env_two val=31415926535897932 nan=0 inf=0 finite=1 bits=0x435be727995d90d3
+ring_maxc_bulge val=7853981633974485 nan=0 inf=0 finite=1 bits=0x433be727995d90d5
+ring_two_maxc val=7853981633974483 nan=0 inf=0 finite=1 bits=0x433be727995d90d3
+ring_square_semi val=5.5707963267948966 nan=0 inf=0 finite=1 bits=0x4016487ed5110b46
+=== envelope cad 1e8 ===
+cad_plus_1e8 val=100000000 nan=0 inf=0 finite=1 bits=0x4197d78400000000
+cad_minus_1e8 val=-100000000 nan=0 inf=0 finite=1 bits=0xc197d78400000000
+seg_plus_1e8_chord val=3926990816987241.5 nan=0 inf=0 finite=1 bits=0x432be727995d90d3
+seg_minus_1e8_chord val=3926990816987241.5 nan=0 inf=0 finite=1 bits=0x432be727995d90d3
+=== dbl_max overflow ===
+dbl_max val=1.7976931348623157e+308 nan=0 inf=0 finite=1 bits=0x7fefffffffffffff
+overflow_dblmax_area val=nan nan=1 inf=0 finite=0 bits=0x7ff8000000000000
+=== nan inf returns ===
+nan_area val=nan nan=1 inf=0 finite=0 bits=0x7ff8000000000000
+inf_area val=nan nan=1 inf=0 finite=0 bits=0x7ff8000000000000
+nan_ring val=nan nan=1 inf=0 finite=0 bits=0x7ff8000000000000
+inf_ring val=nan nan=1 inf=0 finite=0 bits=0x7ff8000000000000
+=== threshold straddle 1e-6 ===
+eps_geometric val=9.9999999999999995e-07 nan=0 inf=0 finite=1 bits=0x3eb0c6f7a0b5ed8d
+below_eps_nextafter val=0 nan=0 inf=0 finite=1 bits=0x0
+at_eps_1e6 val=0 nan=0 inf=0 finite=1 bits=0x0
+above_eps_nextafter val=1.3333333333336007e-06 nan=0 inf=0 finite=1 bits=0x3eb65e9f80f29700
+above_eps_2e6 val=2.6666666666687997e-06 nan=0 inf=0 finite=1 bits=0x3ec65e9f80f2a5be
+straddle_short_1e4 val=0.00013333333359999999 nan=0 inf=0 finite=1 bits=0x3f2179ec9d53a0d5
+kind_below=0
+kind_at=0
+kind_above=1
+zero_straight_area_is_zero=1
+square_area_is_four=1
+=== bulge_arc oracle anchors ===
+semi_arc_ok=1
+semi_mid_x val=1 nan=0 inf=0 finite=1 bits=0x3ff0000000000000
+semi_mid_y val=-1 nan=0 inf=0 finite=1 bits=0xbff0000000000000
+semi_radius val=1 nan=0 inf=0 finite=1 bits=0x3ff0000000000000
+semi_sweep val=3.1415926535897931 nan=0 inf=0 finite=1 bits=0x400921fb54442d18
+env_arc_ok=1
+env_mid_x val=0 nan=0 inf=0 finite=1 bits=0x0
+env_mid_y val=-100000000 nan=0 inf=0 finite=1 bits=0xc197d78400000000
+env_radius val=100000000 nan=0 inf=0 finite=1 bits=0x4197d78400000000
+square_signed_area val=4 nan=0 inf=0 finite=1 bits=0x4010000000000000
+seg_long_5e13 val=66.666666666666657 nan=0 inf=0 finite=1 bits=0x4050aaaaaaaaaaaa
+seg_neg_2e6 val=-2.6666666666687997e-06 nan=0 inf=0 finite=1 bits=0xbec65e9f80f2a5be
+seg_straight_m1e6 val=0 nan=0 inf=0 finite=1 bits=0x0
+--- stderr ---
+--- end ---

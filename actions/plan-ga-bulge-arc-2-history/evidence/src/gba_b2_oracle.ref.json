@@ -1,0 +1,62 @@
+{
+  "cases": [
+    {
+      "op": "bulge_arc",
+      "id": "semi_x",
+      "p1": [0.0, 0.0],
+      "p2": [2.0, 0.0],
+      "bulge": 1.0,
+      "measured": {"arc_mid_x": "1"},
+      "measured_from": "evidence/gba_b2_q5-O0.txt:44",
+      "tol": {"length": "0"}
+    },
+    {
+      "op": "bulge_arc",
+      "id": "semi_y",
+      "p1": [0.0, 0.0],
+      "p2": [2.0, 0.0],
+      "bulge": 1.0,
+      "measured": {"arc_mid_y": "-1"},
+      "measured_from": "evidence/gba_b2_q5-O0.txt:45",
+      "tol": {"length": "0"}
+    },
+    {
+      "op": "bulge_arc",
+      "id": "env_x",
+      "p1": [-100000000.0, 0.0],
+      "p2": [100000000.0, 0.0],
+      "bulge": 1.0,
+      "measured": {"arc_mid_x": "0"},
+      "measured_from": "evidence/gba_b2_q5-O0.txt:64",
+      "tol": {"length": "0"}
+    },
+    {
+      "op": "bulge_arc",
+      "id": "env_y",
+      "p1": [-100000000.0, 0.0],
+      "p2": [100000000.0, 0.0],
+      "bulge": 1.0,
+      "measured": {"arc_mid_y": "-100000000"},
+      "measured_from": "evidence/gba_b2_q5-O0.txt:65",
+      "tol": {"length": "0"}
+    },
+    {
+      "op": "bulge_angles",
+      "id": "semi_len",
+      "p1": [0.0, 0.0],
+      "p2": [2.0, 0.0],
+      "bulge": 1.0,
+      "measured": {"arc_length": "3.1415926535897931"},
+      "measured_from": "evidence/gba_b2_q5-O0.txt:43",
+      "tol": {"length": "1e-15"}
+    },
+    {
+      "op": "signed_area",
+      "id": "square",
+      "points": [[0.0, 0.0], [2.0, 0.0], [2.0, 2.0], [0.0, 2.0]],
+      "measured": {"area": "4"},
+      "measured_from": "evidence/gba_b2_q5-O0.txt:205",
+      "tol": {"area": "0"}
+    }
+  ]
+}

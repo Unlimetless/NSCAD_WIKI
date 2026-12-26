@@ -1,0 +1,4489 @@
+{
+  "schema": "plan-prep-v1",
+  "unit": "ga-bulge-arc",
+  "batch": 2,
+  "archive_dir": "audits/ga-bulge-arc",
+  "card": "wiki/sources/mod-geometry.md",
+  "unit_files": [
+    "nscad/src/geometry/Geometry.cpp"
+  ],
+  "base_commit": "e633e43",
+  "batch_act_ids": [
+    "ACT-GEOMETRY-062",
+    "ACT-GEOMETRY-063",
+    "ACT-GEOMETRY-064",
+    "ACT-GEOMETRY-065",
+    "ACT-GEOMETRY-066",
+    "ACT-GEOMETRY-067",
+    "ACT-GEOMETRY-075"
+  ],
+  "remaining_approved": 7,
+  "later_batches": [],
+  "next_proposed_act": "PROPOSED:ACT-GEOMETRY-076",
+  "verdict_files": [
+    "audits/ga-bulge-arc/5fbfe27/verdict.md"
+  ],
+  "batch_items": [
+    {
+      "id": "ACT-GEOMETRY-062",
+      "kind": "DEFECT",
+      "target": "`nscad/src/geometry/Geometry.cpp:564-567`",
+      "changed_function_spans": [
+        "nscad/src/geometry/Geometry.cpp:592-613"
+      ],
+      "status": "APPROVED",
+      "decision": "Finite Straight and finite short-chord Degenerate keep chord midpoint, chord length and area 0. Invalid NaN Inf overflowing chord or Arc overflow returns quiet_NaN. Non-finite check stays first. BulgeKind stays Straight Arc Degenerate. Ring scans all finite pts and the full bulges span before n<2.",
+      "summary": "bulge_segment_area returns the finite sentinel 0 for a NaN or Inf point coordinate and for a NaN or Inf bulge, while the midpoint and the length of the same non-finite point inputs are NaN or Inf; undocumented contract: the header at nscad/include/nscad/geometry.hpp:574-576 states 0 when the segment has no arc and does not name NaN or Inf. Decision: Finite Straight and finite short-chord Degenerate keep chord midpoint, chord length and area 0. Invalid NaN Inf overflowing chord or Arc overflow returns quiet_NaN. Non-finite check stays first. BulgeKind stays Straight Arc Degenerate. Ring scans all finite pts and the full bulges span before n<2.",
+      "verdict_items": [
+        {
+          "number": 9,
+          "title": "bulge_segment_area returns the finite sentinel 0 on NaN or Inf input",
+          "verdict": "DEFECT",
+          "verdict_file": "audits/ga-bulge-arc/5fbfe27/verdict.md",
+          "has_undocumented_contract": true,
+          "les_ids": [
+            "LES-INTERNAL-002"
+          ],
+          "body": "**Verdict:** DEFECT\n\n**Difference:** clear_defect. undocumented contract. The header states 0 when the segment has no arc and does not name NaN or Inf (nscad/include/nscad/geometry.hpp:574-576). GEOS documents the enclosed arc-chord area (research.md:291-292, https://libgeos.org/doxygen/classgeos_1_1geom_1_1CircularArc.html). On a NaN point the midpoint and the length of the same input are NaN, while the area is 0. On a NaN or Inf bulge the area is 0 while kind is Degenerate.\n\n**Criteria:**\n\n- Mathematical correctness: NaN p1.x returns area 0 with mid_x nan and length nan. NaN p1.y, Inf p1, NaN p2 and Inf p2 all return area 0. NaN bulge returns area 0 with val_finite=1. +Inf and -Inf bulge return area 0.\n- Numerical stability and determinism: identical at -O0 and -O2.\n- 2D CAD scale: a poisoned coordinate still yields a legal area 0.\n- Kernel simplicity: quiet NaN on non-finite input aligns F07 with F05 and F06 on the same point drives.\n- Kernel Design Tree consistency: Tree-2.2, Tree-3.1 and LES-INTERNAL-002 are contradicted.\n\n**Tree:** EV:SOURCE Tree-2.2 (non-pending, contradicted). EV:SOURCE Tree-3.1 (non-pending, contradicted).\n\n**Evidence:** EV:CELL F07.p1.C1 evidence/vf_gba_w1 EV:CELL F07.p1.C2 evidence/vf_gba_w1 EV:CELL F07.p2.C1 evidence/vf_gba_w1 EV:CELL F07.p2.C2 evidence/vf_gba_w1 EV:CELL F07.bulge.C1 evidence/vf_gba_w1 EV:CELL F07.bulge.C2 evidence/vf_gba_w1 EV:MEASURED evidence/vf_gba_w1-O0.txt:17-22 EV:MEASURED evidence/vf_gba_w1-O2.txt:17-22 EV:MEASURED evidence/vf_gba_sign-O0.txt:14 EV:MEASURED evidence/vf_gba_sign-O2.txt:14 EV:SOURCE nscad/include/nscad/geometry.hpp:574-576 EV:SOURCE nscad/src/geometry/Geometry.cpp:564-567 EV:SOURCE LES-INTERNAL-002 EV:SOURCE Tree-2.2 EV:SOURCE Tree-3.1\n\n**Sources:** internal.md:37-44, internal.md:60, internal.md:69; passes/probe-matrix/b5/cells.md:7-22; passes/siblings/report.md:39; passes/copy-sweep/report.md:27; verify.md:34, verify.md:44, verify.md:54 (all VERIFIED); research.md:291-292, research.md:475-482."
+        }
+      ]
+    },
+    {
+      "id": "ACT-GEOMETRY-063",
+      "kind": "DEFECT",
+      "target": "`nscad/src/geometry/Geometry.cpp:564-567`",
+      "changed_function_spans": [
+        "nscad/src/geometry/Geometry.cpp:592-613"
+      ],
+      "status": "APPROVED",
+      "decision": "Finite Straight and finite short-chord Degenerate keep chord midpoint, chord length and area 0. Invalid NaN Inf overflowing chord or Arc overflow returns quiet_NaN. Non-finite check stays first. BulgeKind stays Straight Arc Degenerate. Ring scans all finite pts and the full bulges span before n<2.",
+      "summary": "bulge_segment_area returns 0 for a DBL_MAX endpoint, a DBL_MAX bulge and a 1e300 bulge, while the sibling length of a DBL_MAX endpoint is +Inf and bulge_kind of the 1e300 bulge is Arc; undocumented contract: the header states 0 when the segment has no arc and does not name overflow. Decision: Finite Straight and finite short-chord Degenerate keep chord midpoint, chord length and area 0. Invalid NaN Inf overflowing chord or Arc overflow returns quiet_NaN. Non-finite check stays first. BulgeKind stays Straight Arc Degenerate. Ring scans all finite pts and the full bulges span before n<2.",
+      "verdict_items": [
+        {
+          "number": 10,
+          "title": "bulge_segment_area returns 0 when a DBL_MAX or 1e300 input overflows the arc",
+          "verdict": "DEFECT",
+          "verdict_file": "audits/ga-bulge-arc/5fbfe27/verdict.md",
+          "has_undocumented_contract": true,
+          "les_ids": [
+            "LES-GEOMETRY-008",
+            "LES-INTERNAL-002"
+          ],
+          "body": "**Verdict:** DEFECT\n\n**Difference:** clear_defect. undocumented contract. The header states 0 when the segment has no arc (nscad/include/nscad/geometry.hpp:574-576). On a 1e300 bulge, kind is Arc (huge_kind=1) and the area is 0. Open CASCADE treats abs(R) > 1e100 as infinite (research.md:442-443, https://occt3d.com/dev/doc/refman/html/class_precision.html). Clipper2 reports a range error and returns an empty path (research.md:356-360). LES-GEOMETRY-008 requires quiet NaN when a computed length is non-finite, rather than the short-vector sentinel. The header of bulge_arc documents overflow as a failed conversion; F07 then publishes the finite sentinel 0. Tree-2.2 forbids that sentinel, so the header fallback is not a design choice grounded in Tree-2.2.\n\n**Criteria:**\n\n- Mathematical correctness: DBL_MAX p1.x returns area 0 while the length of the same input is +Inf and the midpoint x is 8.9884656743115785e+307. DBL_MAX p2, DBL_MAX bulge and 1e300 bulge all return area 0. huge_kind=1 shows the 1e300 bulge is still classified Arc.\n- Numerical stability and determinism: identical at -O0 and -O2. The three fallback siblings disagree on the DBL_MAX endpoint: midpoint finite, length +Inf, area 0.\n- 2D CAD scale: DBL_MAX and 1e300 sit outside the 1e8 m envelope. The envelope chord (-1e8,0)-(1e8,0) with bulge 1 still returns the finite area 15707963267948966. The overflow path is the one LES-GEOMETRY-008 names.\n- Kernel simplicity: quiet NaN on overflow matches the explicit failure of bulge_arc.\n- Kernel Design Tree consistency: Tree-2.2, Tree-3.1 and LES-GEOMETRY-008 are contradicted.\n\n**Tree:** EV:SOURCE Tree-2.2 (non-pending, contradicted). EV:SOURCE Tree-3.1 (non-pending, contradicted).\n\n**Evidence:** EV:CELL F07.p1.C5 evidence/vf_gba_w1 EV:CELL F07.p2.C5 evidence/vf_gba_w1 EV:CELL F07.bulge.C5 evidence/vf_gba_w1 EV:CELL F07.C10 evidence/vf_gba_w1 EV:MEASURED evidence/vf_gba_w1-O0.txt:23-26 EV:MEASURED evidence/vf_gba_w1-O2.txt:23-26 EV:MEASURED evidence/vf_gba_sign-O0.txt:14 EV:MEASURED evidence/vf_gba_sign-O2.txt:14 EV:SOURCE nscad/include/nscad/geometry.hpp:564-568 EV:SOURCE nscad/include/nscad/geometry.hpp:574-576 EV:SOURCE nscad/src/geometry/Geometry.cpp:564-567 EV:SOURCE LES-GEOMETRY-008 EV:SOURCE LES-INTERNAL-002 EV:SOURCE Tree-2.2 EV:SOURCE Tree-3.1\n\n**Sources:** internal.md:39, internal.md:42, internal.md:45-46, internal.md:60; passes/probe-matrix/b5/cells.md:11, passes/probe-matrix/b5/cells.md:18, passes/probe-matrix/b5/cells.md:25, passes/probe-matrix/b5/cells.md:30; verify.md:35, verify.md:70-72 (VERIFIED); research.md:356-360, https://raw.githubusercontent.com/AngusJohnson/Clipper2/main/CPP/Clipper2Lib/include/clipper2/clipper.core.h; research.md:442-443, https://occt3d.com/dev/doc/refman/html/class_precision.html."
+        }
+      ]
+    },
+    {
+      "id": "ACT-GEOMETRY-064",
+      "kind": "DEFECT",
+      "target": "`nscad/src/geometry/Geometry.cpp:587-596`",
+      "changed_function_spans": [
+        "nscad/src/geometry/Geometry.cpp:615-626"
+      ],
+      "status": "APPROVED",
+      "decision": "Finite Straight and finite short-chord Degenerate keep chord midpoint, chord length and area 0. Invalid NaN Inf overflowing chord or Arc overflow returns quiet_NaN. Non-finite check stays first. BulgeKind stays Straight Arc Degenerate. Ring scans all finite pts and the full bulges span before n<2.",
+      "summary": "bulge_ring_signed_area absorbs a NaN, +Inf or -Inf bulge as a zero segment area, so a two-point ring stays at 1.5707963267948966 and a unit square with a NaN first bulge returns 4; undocumented contract: the header at nscad/include/nscad/geometry.hpp:578-581 states that a missing bulge reads as 0 and does not name a non-finite bulge. Decision: Finite Straight and finite short-chord Degenerate keep chord midpoint, chord length and area 0. Invalid NaN Inf overflowing chord or Arc overflow returns quiet_NaN. Non-finite check stays first. BulgeKind stays Straight Arc Degenerate. Ring scans all finite pts and the full bulges span before n<2.",
+      "verdict_items": [
+        {
+          "number": 11,
+          "title": "bulge_ring_signed_area absorbs a NaN or Inf bulge as a zero segment",
+          "verdict": "DEFECT",
+          "verdict_file": "audits/ga-bulge-arc/5fbfe27/verdict.md",
+          "has_undocumented_contract": true,
+          "les_ids": [
+            "LES-INTERNAL-002"
+          ],
+          "body": "**Verdict:** DEFECT\n\n**Difference:** clear_defect. undocumented contract. The header states that a missing bulge reads as 0 and does not name a non-finite bulge (nscad/include/nscad/geometry.hpp:578-581). A NaN, +Inf or -Inf bulge in the two-point ring is absorbed as segment area 0, so the ring stays at the one-semicircle value 1.5707963267948966. A NaN first bulge on the unit square returns 4, equal to the zero-bulge ring. Clipper2 returns 0 for a short polygon (research.md:317-318, https://raw.githubusercontent.com/AngusJohnson/Clipper2/main/CPP/Clipper2Lib/include/clipper2/clipper.core.h); that rule does not license absorbing a poisoned bulge as a straight segment.\n\n**Criteria:**\n\n- Mathematical correctness: two-point ring with bulges (nan,1) or (1,nan) returns 1.5707963267948966. The same holds for +Inf and -Inf in either slot. Unit square with a NaN first bulge returns 4, equal to the zero-bulge ring.\n- Numerical stability and determinism: identical at -O0 and -O2.\n- 2D CAD scale: a poisoned bulge on an otherwise finite ring still yields a legal area.\n- Kernel simplicity: scanning each used bulge for finiteness before adding the segment area is one gate.\n- Kernel Design Tree consistency: Tree-2.1 requires shoelace area to reject non-finite input. Tree-2.2 forbids the silent zero. Both are contradicted.\n\n**Tree:** EV:SOURCE Tree-2.1 (non-pending, contradicted). EV:SOURCE Tree-2.2 (non-pending, contradicted).\n\n**Evidence:** EV:CELL F08.bulges.C1 evidence/vf_gba_w1 EV:CELL F08.bulges.C2 evidence/vf_gba_w1 EV:MEASURED evidence/vf_gba_w1-O0.txt:28-30 EV:MEASURED evidence/vf_gba_w1-O2.txt:28-30 EV:MEASURED evidence/vf_gba_w1-O0.txt:33 EV:MEASURED evidence/vf_gba_w1-O2.txt:33 EV:SOURCE nscad/include/nscad/geometry.hpp:578-581 EV:SOURCE nscad/src/geometry/Geometry.cpp:587-596 EV:SOURCE LES-INTERNAL-002 EV:SOURCE Tree-2.1 EV:SOURCE Tree-2.2\n\n**Sources:** internal.md:48-49, internal.md:61, internal.md:67; passes/probe-matrix/b5/cells.md:41-42; passes/siblings/report.md:40; passes/copy-sweep/report.md:26; verify.md:37, verify.md:46, verify.md:55 (all VERIFIED); research.md:317-318, research.md:475-482. F08.bulges.C5 is Item 20."
+        }
+      ]
+    },
+    {
+      "id": "ACT-GEOMETRY-065",
+      "kind": "DEFECT",
+      "target": "`nscad/src/geometry/Geometry.cpp:589-591`",
+      "changed_function_spans": [
+        "nscad/src/geometry/Geometry.cpp:615-626"
+      ],
+      "status": "APPROVED",
+      "decision": "Finite Straight and finite short-chord Degenerate keep chord midpoint, chord length and area 0. Invalid NaN Inf overflowing chord or Arc overflow returns quiet_NaN. Non-finite check stays first. BulgeKind stays Straight Arc Degenerate. Ring scans all finite pts and the full bulges span before n<2.",
+      "summary": "a one-point span with a NaN vertex returns bulge_ring_signed_area 0 while sibling signed_area returns nan, because n < 2 returns before the finite_pt scan; undocumented contract: the ring header states neither the n < 2 return nor the non-finite vertex rule. Decision: Finite Straight and finite short-chord Degenerate keep chord midpoint, chord length and area 0. Invalid NaN Inf overflowing chord or Arc overflow returns quiet_NaN. Non-finite check stays first. BulgeKind stays Straight Arc Degenerate. Ring scans all finite pts and the full bulges span before n<2.",
+      "verdict_items": [
+        {
+          "number": 12,
+          "title": "a one-point NaN span returns ring area 0 while signed_area returns NaN",
+          "verdict": "DEFECT",
+          "verdict_file": "audits/ga-bulge-arc/5fbfe27/verdict.md",
+          "has_undocumented_contract": true,
+          "les_ids": [
+            "LES-GEOMETRY-018"
+          ],
+          "body": "**Verdict:** DEFECT\n\n**Difference:** clear_defect. undocumented contract. Geometry::signed_area documents quiet NaN for any NaN or Inf vertex, including a span shorter than 3 (nscad/include/nscad/geometry.hpp:527-530). bulge_ring_signed_area returns 0 when n < 2 before that scan (nscad/src/geometry/Geometry.cpp:589-591). LES-GEOMETRY-018 requires the stricter NaN rule to be documented when two signed-area entry points differ. The ring header states neither the n < 2 return nor the non-finite rule. Clipper2 returns 0 for a path with fewer than three points (research.md:317-318, https://raw.githubusercontent.com/AngusJohnson/Clipper2/main/CPP/Clipper2Lib/include/clipper2/clipper.core.h).\n\n**Criteria:**\n\n- Mathematical correctness: one-point NaN span returns ring 0 while signed_area returns nan. Two-point NaN span returns nan on both functions.\n- Numerical stability and determinism: identical at -O0 and -O2.\n- 2D CAD scale: the short-span gate fires before any coordinate magnitude test.\n- Kernel simplicity: scanning vertices with finite_pt before the n < 2 return aligns F08 with signed_area.\n- Kernel Design Tree consistency: Tree-2.1 names shoelace area among the gates that reject non-finite input. Tree-4.1.3 records the signed_area NaN contract. Both are contradicted on the one-point NaN span.\n\n**Tree:** EV:SOURCE Tree-2.1 (non-pending, contradicted). EV:SOURCE Tree-4.1.3 (non-pending, contradicted).\n\n**Evidence:** EV:MEASURED evidence/vf_gba_w1-O0.txt:34-35 EV:MEASURED evidence/vf_gba_w1-O2.txt:34-35 EV:SOURCE nscad/include/nscad/geometry.hpp:527-530 EV:SOURCE nscad/include/nscad/geometry.hpp:578-581 EV:SOURCE nscad/src/geometry/Geometry.cpp:276-284 EV:SOURCE nscad/src/geometry/Geometry.cpp:587-593 EV:SOURCE LES-GEOMETRY-018 EV:SOURCE Tree-2.1 EV:SOURCE Tree-4.1.3\n\n**Sources:** internal.md:62; passes/siblings/report.md:41; passes/lessons/report.md:26; verify.md:47 (VERIFIED); research.md:317-318."
+        }
+      ]
+    },
+    {
+      "id": "ACT-GEOMETRY-066",
+      "kind": "DEFECT",
+      "target": "`nscad/src/geometry/Geometry.cpp:594-596`",
+      "changed_function_spans": [
+        "nscad/src/geometry/Geometry.cpp:615-626"
+      ],
+      "status": "APPROVED",
+      "decision": "Finite Straight and finite short-chord Degenerate keep chord midpoint, chord length and area 0. Invalid NaN Inf overflowing chord or Arc overflow returns quiet_NaN. Non-finite check stays first. BulgeKind stays Straight Arc Degenerate. Ring scans all finite pts and the full bulges span before n<2.",
+      "summary": "bulge_ring_signed_area ignores an excess NaN, +Inf or -Inf bulge past the vertex count, leaving the two-point ring at 3.1415926535897931 and the semicircle square at 5.5707963267948966; undocumented contract: the header states that a missing bulge reads as 0 and does not state the excess-span rule. Decision: Finite Straight and finite short-chord Degenerate keep chord midpoint, chord length and area 0. Invalid NaN Inf overflowing chord or Arc overflow returns quiet_NaN. Non-finite check stays first. BulgeKind stays Straight Arc Degenerate. Ring scans all finite pts and the full bulges span before n<2.",
+      "verdict_items": [
+        {
+          "number": 13,
+          "title": "bulge_ring_signed_area ignores an excess NaN or Inf bulge past the vertex count",
+          "verdict": "DEFECT",
+          "verdict_file": "audits/ga-bulge-arc/5fbfe27/verdict.md",
+          "has_undocumented_contract": true,
+          "les_ids": [
+            "LES-GEOMETRY-017"
+          ],
+          "body": "**Verdict:** DEFECT\n\n**Difference:** clear_defect. undocumented contract. The header states that bulges is empty or has one value per point and that a missing value reads as 0; it does not state the excess-span rule (nscad/include/nscad/geometry.hpp:578-581). LES-GEOMETRY-017 requires a span-validated API to scan the whole span. An excess NaN, +Inf or -Inf bulge past two vertices leaves the ring at 3.1415926535897931. An excess NaN after four square points and four finite bulges leaves 5.5707963267948966.\n\n**Criteria:**\n\n- Mathematical correctness: base_n=2 base_out=3.1415926535897931; over_nan, over_pinf and over_ninf keep that same value. Square semicircle ring with an excess NaN stays 5.5707963267948966.\n- Numerical stability and determinism: identical at -O0 and -O2.\n- 2D CAD scale: the ignored entry is a count error, independent of the envelope.\n- Kernel simplicity: looping the full bulges span is the same rule already used by offset_polygon_variable.\n- Kernel Design Tree consistency: LES-GEOMETRY-017 and Tree-2.1 are contradicted. The loop stops at i < n && i < bulges.size().\n\n**Tree:** EV:SOURCE Tree-2.1 (non-pending, contradicted).\n\n**Evidence:** EV:CELL F08.C11 evidence/vf_gba_w1 EV:MEASURED evidence/vf_gba_w1-O0.txt:31 EV:MEASURED evidence/vf_gba_w1-O2.txt:31 EV:MEASURED evidence/vf_gba_w1-O0.txt:33 EV:MEASURED evidence/vf_gba_w1-O2.txt:33 EV:PROPERTY evidence/vf_gba_ref-O0.txt:17 EV:PROPERTY evidence/vf_gba_ref-O2.txt:17 EV:SOURCE nscad/include/nscad/geometry.hpp:578-581 EV:SOURCE nscad/src/geometry/Geometry.cpp:594-596 EV:SOURCE LES-GEOMETRY-017 EV:SOURCE Tree-2.1\n\n**Sources:** internal.md:51, internal.md:63, internal.md:68; passes/probe-matrix/b5/cells.md:51; passes/siblings/report.md:42; passes/copy-sweep/report.md:26; passes/lessons/report.md:25; verify.md:38, verify.md:48, verify.md:56 (all VERIFIED); research.md:475-482. No researched system documents an excess-bulge rule for a mixed ring."
+        }
+      ]
+    },
+    {
+      "id": "ACT-GEOMETRY-067",
+      "kind": "DEFECT",
+      "target": "`nscad/src/geometry/Geometry.cpp:587-596`",
+      "changed_function_spans": [
+        "nscad/src/geometry/Geometry.cpp:615-626"
+      ],
+      "status": "APPROVED",
+      "decision": "Finite Straight and finite short-chord Degenerate keep chord midpoint, chord length and area 0. Invalid NaN Inf overflowing chord or Arc overflow returns quiet_NaN. Non-finite check stays first. BulgeKind stays Straight Arc Degenerate. Ring scans all finite pts and the full bulges span before n<2.",
+      "summary": "the two-point ring with bulges (1,1) and a DBL_MAX second vertex returns 0, while the same cell at MAX_COORDINATE returns 31415926535897932; undocumented contract: the ring header does not name overflow. Decision: Finite Straight and finite short-chord Degenerate keep chord midpoint, chord length and area 0. Invalid NaN Inf overflowing chord or Arc overflow returns quiet_NaN. Non-finite check stays first. BulgeKind stays Straight Arc Degenerate. Ring scans all finite pts and the full bulges span before n<2.",
+      "verdict_items": [
+        {
+          "number": 14,
+          "title": "a two-point ring with a DBL_MAX vertex returns 0",
+          "verdict": "DEFECT",
+          "verdict_file": "audits/ga-bulge-arc/5fbfe27/verdict.md",
+          "has_undocumented_contract": true,
+          "les_ids": [
+            "LES-GEOMETRY-008"
+          ],
+          "body": "**Verdict:** DEFECT\n\n**Difference:** clear_defect. undocumented contract. The header states the signed ring area and does not name overflow (nscad/include/nscad/geometry.hpp:578-581). The two-point ring with bulges (1,1) and a DBL_MAX second vertex returns 0. The envelope two-point ring (-1e8,0)-(1e8,0) with the same bulges returns 31415926535897932. LES-GEOMETRY-008 and Tree-2.2 require an explicit non-finite failure when a computed quantity overflows, rather than the finite sentinel 0. Open CASCADE treats abs(R) > 1e100 as infinite (research.md:442-443, https://occt3d.com/dev/doc/refman/html/class_precision.html).\n\n**Criteria:**\n\n- Mathematical correctness: dmax_out=0 on F08.pts.C5. The same cell at MAX_COORDINATE returns 31415926535897932.\n- Numerical stability and determinism: identical at -O0 and -O2.\n- 2D CAD scale: MAX_COORDINATE stays finite; DBL_MAX collapses to 0.\n- Kernel simplicity: returning quiet NaN when signed_area or a segment area is non-finite is one check after the accumulation.\n- Kernel Design Tree consistency: Tree-2.2 and LES-GEOMETRY-008 are contradicted.\n\n**Tree:** EV:SOURCE Tree-2.2 (non-pending, contradicted).\n\n**Evidence:** EV:CELL F08.pts.C5 evidence/vf_gba_w1 EV:MEASURED evidence/vf_gba_w1-O0.txt:27 EV:MEASURED evidence/vf_gba_w1-O2.txt:27 EV:SOURCE nscad/include/nscad/geometry.hpp:578-581 EV:SOURCE nscad/src/geometry/Geometry.cpp:587-596 EV:SOURCE LES-GEOMETRY-008 EV:SOURCE Tree-2.2\n\n**Sources:** internal.md:47; passes/probe-matrix/b5/cells.md:38; verify.md:36 (VERIFIED); research.md:442-443, https://occt3d.com/dev/doc/refman/html/class_precision.html."
+        }
+      ]
+    },
+    {
+      "id": "ACT-GEOMETRY-075",
+      "kind": "DEFECT",
+      "target": "`nscad/src/geometry/Geometry.cpp:587-596`",
+      "changed_function_spans": [
+        "nscad/src/geometry/Geometry.cpp:615-626"
+      ],
+      "status": "APPROVED",
+      "decision": "Finite Straight and finite short-chord Degenerate keep chord midpoint, chord length and area 0. Invalid NaN Inf overflowing chord or Arc overflow returns quiet_NaN. Non-finite check stays first. BulgeKind stays Straight Arc Degenerate. Ring scans all finite pts and the full bulges span before n<2.",
+      "summary": "the two-point ring (0,0)-(2,0) with bulges (DBL_MAX, 1) returns 1.5707963267948966, absorbing the overflow bulge as a zero segment, while the same ring with a MAX_COORDINATE first bulge returns 7853981633974485; undocumented contract: the header at nscad/include/nscad/geometry.hpp:578-581 states that a missing bulge reads as 0 and does not name overflow. Decision: Finite Straight and finite short-chord Degenerate keep chord midpoint, chord length and area 0. Invalid NaN Inf overflowing chord or Arc overflow returns quiet_NaN. Non-finite check stays first. BulgeKind stays Straight Arc Degenerate. Ring scans all finite pts and the full bulges span before n<2.",
+      "verdict_items": [
+        {
+          "number": 20,
+          "title": "a two-point ring absorbs a DBL_MAX bulge as a zero segment",
+          "verdict": "DEFECT",
+          "verdict_file": "audits/ga-bulge-arc/5fbfe27/verdict.md",
+          "has_undocumented_contract": true,
+          "les_ids": [
+            "LES-GEOMETRY-008",
+            "LES-INTERNAL-002"
+          ],
+          "body": "**Verdict:** DEFECT\n\n**Difference:** clear_defect. undocumented contract. The header states that a missing bulge reads as 0 and does not name overflow (nscad/include/nscad/geometry.hpp:578-581). On the two-point ring (0,0)-(2,0) with bulges (DBL_MAX, 1), the ring stays at the one-semicircle value 1.5707963267948966. The same ring with a MAX_COORDINATE first bulge returns 7853981633974485. Open CASCADE treats abs(R) > 1e100 as infinite (research.md:442-443, https://occt3d.com/dev/doc/refman/html/class_precision.html). Clipper2 reports a range error and returns an empty path (research.md:356-360, https://raw.githubusercontent.com/AngusJohnson/Clipper2/main/CPP/Clipper2Lib/include/clipper2/clipper.core.h). LES-GEOMETRY-008 and Tree-2.2 require an explicit non-finite failure when a computed quantity overflows, rather than absorbing the overflow as a finite zero segment.\n\n**Criteria:**\n\n- Mathematical correctness: F08.bulges.C5 dmax_out=1.5707963267948966. The same cell at MAX_COORDINATE returns 7853981633974485.\n- Numerical stability and determinism: identical at -O0 and -O2.\n- 2D CAD scale: MAX_COORDINATE on the bulge stays finite; DBL_MAX collapses the first segment to the zero-area fallback and leaves a legal ring area.\n- Kernel simplicity: returning quiet NaN when a used bulge overflows the arc matches the explicit failure of bulge_arc.\n- Kernel Design Tree consistency: Tree-2.2 and LES-GEOMETRY-008 are contradicted. The header fallback of 0 when the segment has no arc does not license a finite ring result after overflow.\n\n**Tree:** EV:SOURCE Tree-2.2 (non-pending, contradicted).\n\n**Evidence:** EV:CELL F08.bulges.C5 evidence/vf_gba_w1 EV:MEASURED evidence/vf_gba_w1-O0.txt:30 EV:MEASURED evidence/vf_gba_w1-O2.txt:30 EV:SOURCE nscad/include/nscad/geometry.hpp:578-581 EV:SOURCE nscad/src/geometry/Geometry.cpp:587-596 EV:SOURCE LES-GEOMETRY-008 EV:SOURCE LES-INTERNAL-002 EV:SOURCE Tree-2.2\n\n**Sources:** internal.md:50; passes/probe-matrix/b5/cells.md:45; verify.md:37 (VERIFIED F08.bulges.C5); research.md:356-360, research.md:442-443."
+        }
+      ]
+    }
+  ],
+  "open_unit_rows": [
+    {
+      "id": "ACT-GEOMETRY-068",
+      "kind": "DEFECT",
+      "target": "`nscad/src/edit/Grip.cpp:47-48`",
+      "summary": "grip_points on an in-memory open polyline (0,0)-(2,0) with a NaN or +Inf bulge yields 3 grips and a finite midpoint grip (1,0), inheriting Item 7; undocumented contract: the bulge_midpoint header does not name a non-finite bulge. Future unit `edit-grip`. (deferred to `edit-grip` audit unit; out of scope here)"
+    },
+    {
+      "id": "ACT-GEOMETRY-069",
+      "kind": "DEFECT",
+      "target": "`nscad/src/snap/SnapEngine.cpp:295-296`",
+      "summary": "snap on an in-memory NaN or +Inf bulge snaps to the finite midpoint (1,0), inheriting Item 7; undocumented contract: the bulge_midpoint header does not name a non-finite bulge. Future unit `snap-engine`. (deferred to `snap-engine` audit unit; out of scope here)"
+    },
+    {
+      "id": "ACT-GEOMETRY-071",
+      "kind": "DEFECT",
+      "target": "`nscad/src/geometry/Entity.cpp:36-42`",
+      "summary": "CadEntity::bounds on the in-memory NaN-bulge polyline returns a non-empty box with min y=0 and max y=0; the same polyline with bulge 1 has min y=-1; undocumented contract: Entity.cpp states no non-finite bulge rule. Future unit `entity-bounds`. (deferred to `entity-bounds` audit unit; out of scope here)"
+    }
+  ],
+  "changed_functions": [
+    {
+      "qualified_name": "nscad::kernel::bulge_segment_area",
+      "name": "bulge_segment_area",
+      "file": "nscad/src/geometry/Geometry.cpp",
+      "line": 592,
+      "end_line": 613,
+      "signature": "double (const Point2D &, const Point2D &, double) noexcept",
+      "kind": "CXXMethodDecl",
+      "is_static_method": true,
+      "owner_type": "nscad::kernel::Geometry",
+      "internal_linkage": false,
+      "probe_entry_functions": []
+    },
+    {
+      "qualified_name": "nscad::kernel::bulge_ring_signed_area",
+      "name": "bulge_ring_signed_area",
+      "file": "nscad/src/geometry/Geometry.cpp",
+      "line": 615,
+      "end_line": 626,
+      "signature": "double (std::span<const Point2D>, std::span<const double>) noexcept",
+      "kind": "CXXMethodDecl",
+      "is_static_method": true,
+      "owner_type": "nscad::kernel::Geometry",
+      "internal_linkage": false,
+      "probe_entry_functions": []
+    }
+  ],
+  "undocumented_contracts": {
+    "batch_items": [
+      {
+        "act_id": "ACT-GEOMETRY-062",
+        "item": 9,
+        "title": "bulge_segment_area returns the finite sentinel 0 on NaN or Inf input",
+        "verdict": "DEFECT",
+        "verdict_file": "audits/ga-bulge-arc/5fbfe27/verdict.md",
+        "batch_required": true
+      },
+      {
+        "act_id": "ACT-GEOMETRY-063",
+        "item": 10,
+        "title": "bulge_segment_area returns 0 when a DBL_MAX or 1e300 input overflows the arc",
+        "verdict": "DEFECT",
+        "verdict_file": "audits/ga-bulge-arc/5fbfe27/verdict.md",
+        "batch_required": true
+      },
+      {
+        "act_id": "ACT-GEOMETRY-064",
+        "item": 11,
+        "title": "bulge_ring_signed_area absorbs a NaN or Inf bulge as a zero segment",
+        "verdict": "DEFECT",
+        "verdict_file": "audits/ga-bulge-arc/5fbfe27/verdict.md",
+        "batch_required": true
+      },
+      {
+        "act_id": "ACT-GEOMETRY-065",
+        "item": 12,
+        "title": "a one-point NaN span returns ring area 0 while signed_area returns NaN",
+        "verdict": "DEFECT",
+        "verdict_file": "audits/ga-bulge-arc/5fbfe27/verdict.md",
+        "batch_required": true
+      },
+      {
+        "act_id": "ACT-GEOMETRY-066",
+        "item": 13,
+        "title": "bulge_ring_signed_area ignores an excess NaN or Inf bulge past the vertex count",
+        "verdict": "DEFECT",
+        "verdict_file": "audits/ga-bulge-arc/5fbfe27/verdict.md",
+        "batch_required": true
+      },
+      {
+        "act_id": "ACT-GEOMETRY-067",
+        "item": 14,
+        "title": "a two-point ring with a DBL_MAX vertex returns 0",
+        "verdict": "DEFECT",
+        "verdict_file": "audits/ga-bulge-arc/5fbfe27/verdict.md",
+        "batch_required": true
+      },
+      {
+        "act_id": "ACT-GEOMETRY-075",
+        "item": 20,
+        "title": "a two-point ring absorbs a DBL_MAX bulge as a zero segment",
+        "verdict": "DEFECT",
+        "verdict_file": "audits/ga-bulge-arc/5fbfe27/verdict.md",
+        "batch_required": true
+      }
+    ],
+    "related_correct_items": []
+  },
+  "q1_requires_caller_functions": true,
+  "q1_requires_caller_bullets": true,
+  "changed_functions_require_end_line": true,
+  "review_requires_q5_probe": true,
+  "callers": {
+    "functions": [
+      {
+        "qualified_name": "nscad::kernel::bulge_segment_area",
+        "name": "bulge_segment_area",
+        "file": "nscad/src/geometry/Geometry.cpp",
+        "line": 592,
+        "end_line": 613,
+        "signature": "double (const Point2D &, const Point2D &, double) noexcept",
+        "direct_callers_count": 1,
+        "direct_callers": [
+          {
+            "qualified_name": "nscad::kernel::bulge_ring_signed_area",
+            "file": "nscad/src/geometry/Geometry.cpp",
+            "line": 615,
+            "end_line": 626,
+            "call_site_lines": [
+              623
+            ],
+            "module": "geometry"
+          }
+        ],
+        "callees_count": 2,
+        "affected_modules_count": 1,
+        "affected_modules": [
+          "geometry"
+        ],
+        "transitive_blast_radius_count": 1
+      },
+      {
+        "qualified_name": "nscad::kernel::bulge_ring_signed_area",
+        "name": "bulge_ring_signed_area",
+        "file": "nscad/src/geometry/Geometry.cpp",
+        "line": 615,
+        "end_line": 626,
+        "signature": "double (std::span<const Point2D>, std::span<const double>) noexcept",
+        "direct_callers_count": 0,
+        "direct_callers": [],
+        "callees_count": 2,
+        "affected_modules_count": 0,
+        "affected_modules": [],
+        "transitive_blast_radius_count": 0
+      }
+    ],
+    "src_call_sites": [
+      {
+        "file": "nscad/include/nscad/geometry.hpp",
+        "line": 584,
+        "functions": [
+          "nscad::kernel::bulge_segment_area"
+        ],
+        "snippet": "[[nodiscard]] static double bulge_segment_area(const Point2D& p1, const Point2D& p2, double bulge) noexcept;"
+      },
+      {
+        "file": "nscad/include/nscad/geometry.hpp",
+        "line": 588,
+        "functions": [
+          "nscad::kernel::bulge_ring_signed_area"
+        ],
+        "snippet": "[[nodiscard]] static double bulge_ring_signed_area(std::span<const Point2D> pts,"
+      },
+      {
+        "file": "nscad/src/geometry/Geometry.cpp",
+        "line": 623,
+        "functions": [
+          "nscad::kernel::bulge_segment_area"
+        ],
+        "snippet": "area += bulge_segment_area(pts[i], pts[(i + 1) % n], bulges[i]);"
+      }
+    ]
+  },
+  "existing_tests": {
+    "files": [
+      {
+        "file": "nscad/tests/geometry/bulge.cpp",
+        "origin": "direct AST test"
+      },
+      {
+        "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+        "origin": "direct AST test"
+      },
+      {
+        "file": "nscad/tests/refint/hatch.cpp",
+        "origin": "direct AST test"
+      }
+    ],
+    "call_sites": [
+      {
+        "file": "nscad/tests/geometry/bulge.cpp",
+        "line": 27,
+        "functions": [
+          "nscad::kernel::bulge_segment_area"
+        ],
+        "snippet": "ASSERT_NEAR(Geometry::bulge_segment_area(p1, p2, -1e-6), 0.0, 0.0);"
+      },
+      {
+        "file": "nscad/tests/geometry/bulge.cpp",
+        "line": 48,
+        "functions": [
+          "nscad::kernel::bulge_segment_area"
+        ],
+        "snippet": "ASSERT_NEAR(Geometry::bulge_segment_area(p1, p2, 2e-6), 8.0 / 3.0 * 1e-6 * (1.0 + 8e-13), 1e-19);"
+      },
+      {
+        "file": "nscad/tests/geometry/bulge.cpp",
+        "line": 82,
+        "functions": [
+          "nscad::kernel::bulge_segment_area"
+        ],
+        "snippet": "ASSERT_NEAR(Geometry::bulge_segment_area(p1, p2, 5e-13), 200.0 / 3.0, 1e-10);"
+      },
+      {
+        "file": "nscad/tests/geometry/bulge.cpp",
+        "line": 213,
+        "functions": [
+          "nscad::kernel::bulge_segment_area"
+        ],
+        "snippet": "const double area = Geometry::bulge_segment_area(p1, p2, b);"
+      },
+      {
+        "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+        "line": 234,
+        "functions": [
+          "nscad::kernel::bulge_ring_signed_area"
+        ],
+        "snippet": "ASSERT_NEAR(Geometry::bulge_ring_signed_area(donut, std::vector<double>{1.0, 1.0}), PI, 1e-15);"
+      },
+      {
+        "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+        "line": 235,
+        "functions": [
+          "nscad::kernel::bulge_ring_signed_area"
+        ],
+        "snippet": "ASSERT_NEAR(Geometry::bulge_ring_signed_area(donut, std::vector<double>{-1.0, -1.0}), -PI, 1e-15);"
+      },
+      {
+        "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+        "line": 239,
+        "functions": [
+          "nscad::kernel::bulge_ring_signed_area"
+        ],
+        "snippet": "return Geometry::bulge_ring_signed_area(square, std::vector<double>{b, 0.0, 0.0, 0.0});"
+      },
+      {
+        "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+        "line": 242,
+        "functions": [
+          "nscad::kernel::bulge_ring_signed_area"
+        ],
+        "snippet": "ASSERT_NEAR(Geometry::bulge_ring_signed_area(square, {}), 4.0, 0.0);"
+      },
+      {
+        "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+        "line": 250,
+        "functions": [
+          "nscad::kernel::bulge_segment_area"
+        ],
+        "snippet": "ASSERT_NEAR(Geometry::bulge_segment_area({0.0, 0.0}, {2.0, 0.0}, 2e-6), 8.0 / 3.0 * 1e-6 * (1.0 + 8e-13), 1e-19);"
+      },
+      {
+        "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+        "line": 251,
+        "functions": [
+          "nscad::kernel::bulge_segment_area"
+        ],
+        "snippet": "ASSERT_NEAR(Geometry::bulge_segment_area({0.0, 0.0}, {2.0, 0.0}, -2e-6), -8.0 / 3.0 * 1e-6 * (1.0 + 8e-13), 1e-19);"
+      },
+      {
+        "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+        "line": 252,
+        "functions": [
+          "nscad::kernel::bulge_segment_area"
+        ],
+        "snippet": "ASSERT_NEAR(Geometry::bulge_segment_area({0.0, 0.0}, {2.0, 0.0}, 1e-6), 0.0, 0.0);"
+      },
+      {
+        "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+        "line": 261,
+        "functions": [
+          "nscad::kernel::bulge_segment_area"
+        ],
+        "snippet": "const double sum = Geometry::bulge_segment_area(p1, p2, a.bulge) +"
+      },
+      {
+        "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+        "line": 262,
+        "functions": [
+          "nscad::kernel::bulge_segment_area"
+        ],
+        "snippet": "Geometry::bulge_segment_area(p1, p2, 1.0 / a.bulge);"
+      },
+      {
+        "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+        "line": 279,
+        "functions": [
+          "nscad::kernel::bulge_ring_signed_area"
+        ],
+        "snippet": "ASSERT_NEAR(Geometry::bulge_ring_signed_area(one, one_bulge), 0.0, 0.0);"
+      },
+      {
+        "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+        "line": 300,
+        "functions": [
+          "nscad::kernel::bulge_ring_signed_area"
+        ],
+        "snippet": "const double want = Geometry::bulge_ring_signed_area(square, bulges);"
+      },
+      {
+        "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+        "line": 323,
+        "functions": [
+          "nscad::kernel::bulge_segment_area"
+        ],
+        "snippet": "ASSERT_NEAR(Geometry::bulge_segment_area({0.0, 0.0}, {2.0, 0.0}, 0.0), 0.0, 0.0);"
+      },
+      {
+        "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+        "line": 363,
+        "functions": [
+          "nscad::kernel::bulge_ring_signed_area"
+        ],
+        "snippet": "const double want = Geometry::bulge_ring_signed_area(OUTLINE, OUTLINE_BULGES);"
+      },
+      {
+        "file": "nscad/tests/refint/hatch.cpp",
+        "line": 255,
+        "functions": [
+          "nscad::kernel::bulge_ring_signed_area"
+        ],
+        "snippet": "ASSERT_NEAR(Geometry::bulge_ring_signed_area(pts, bulges), PI, 1e-15);"
+      }
+    ],
+    "per_function": [
+      {
+        "qualified_name": "nscad::kernel::bulge_segment_area",
+        "direct_tests": [
+          "nscad/tests/geometry/bulge.cpp",
+          "nscad/tests/geometry/bulge_arc_math.cpp"
+        ],
+        "transitive_tests_count": 3
+      },
+      {
+        "qualified_name": "nscad::kernel::bulge_ring_signed_area",
+        "direct_tests": [
+          "nscad/tests/geometry/bulge_arc_math.cpp",
+          "nscad/tests/refint/hatch.cpp"
+        ],
+        "transitive_tests_count": 2
+      }
+    ]
+  },
+  "policy_constants": [
+    {
+      "name": "MAX_COORDINATE",
+      "command": "python3 scripts/query_index.py --tolerance MAX_COORDINATE",
+      "tolerance_refs_count": 19,
+      "tolerance_refs": [
+        {
+          "file": "nscad/include/nscad/geometry.hpp",
+          "line": 32,
+          "module": "geometry",
+          "snippet": "inline constexpr double MAX_COORDINATE = policy::MAX_COORDINATE;"
+        },
+        {
+          "file": "nscad/include/nscad/policy.hpp",
+          "line": 17,
+          "module": "policy",
+          "snippet": "inline constexpr double MAX_COORDINATE       = 1e8;"
+        },
+        {
+          "file": "nscad/include/nscad/policy.hpp",
+          "line": 32,
+          "module": "policy",
+          "snippet": "inline constexpr double ANGLE_ABS            = GEOMETRIC_EPS / MAX_COORDINATE;"
+        },
+        {
+          "file": "nscad/src/database/DatabaseValidation.cpp",
+          "line": 38,
+          "module": "database",
+          "snippet": "if (std::abs(p.x) > MAX_COORDINATE || std::abs(p.y) > MAX_COORDINATE) {"
+        },
+        {
+          "file": "nscad/src/database/DatabaseValidation.cpp",
+          "line": 49,
+          "module": "database",
+          "snippet": "if (r > MAX_COORDINATE) {"
+        },
+        {
+          "file": "nscad/src/database/DatabaseValidation.cpp",
+          "line": 596,
+          "module": "database",
+          "snippet": "if (!(entity.text_height() >= 0.0 && entity.text_height() <= policy::MAX_COORDINATE)) {"
+        },
+        {
+          "file": "nscad/src/database/DatabaseValidation.cpp",
+          "line": 611,
+          "module": "database",
+          "snippet": "std::abs(entity.major_axis().x) > MAX_COORDINATE || std::abs(entity.major_axis().y) > MAX_COORDINATE ||"
+        },
+        {
+          "file": "nscad/src/dimension/Dimension.cpp",
+          "line": 38,
+          "module": "dimension",
+          "snippet": "return std::abs(p.x) <= policy::MAX_COORDINATE && std::abs(p.y) <= policy::MAX_COORDINATE;"
+        },
+        {
+          "file": "nscad/src/dimension/Dimension.cpp",
+          "line": 63,
+          "module": "dimension",
+          "snippet": "const auto length_ok = [](double v) noexcept { return v >= 0.0 && v <= policy::MAX_COORDINATE; };"
+        },
+        {
+          "file": "nscad/src/edit/Grip.cpp",
+          "line": 283,
+          "module": "edit",
+          "snippet": "std::abs(new_pos.x) > policy::MAX_COORDINATE || std::abs(new_pos.y) > policy::MAX_COORDINATE) {"
+        },
+        {
+          "file": "nscad/src/internal/exact_orient.hpp",
+          "line": 63,
+          "module": "internal",
+          "snippet": "return std::isfinite(v) && a <= policy::MAX_COORDINATE && (std::fpclassify(v) == FP_ZERO || a >= tiny);"
+        },
+        {
+          "file": "nscad/src/polygon/PolygonOffset.cpp",
+          "line": 917,
+          "module": "polygon",
+          "snippet": "policy::MAX_COORDINATE;"
+        },
+        {
+          "file": "nscad/src/polygon/PolygonValidate.cpp",
+          "line": 202,
+          "module": "polygon",
+          "snippet": "if (std::abs(v.x) > policy::MAX_COORDINATE || std::abs(v.y) > policy::MAX_COORDINATE) {"
+        },
+        {
+          "file": "nscad/src/selection/Selection.cpp",
+          "line": 180,
+          "module": "selection",
+          "snippet": "std::abs(shifted.x) <= policy::MAX_COORDINATE &&"
+        },
+        {
+          "file": "nscad/src/selection/Selection.cpp",
+          "line": 181,
+          "module": "selection",
+          "snippet": "std::abs(shifted.y) <= policy::MAX_COORDINATE;"
+        },
+        {
+          "file": "nscad/src/selection/Selection.cpp",
+          "line": 309,
+          "module": "selection",
+          "snippet": "std::abs(p.x) <= policy::MAX_COORDINATE &&"
+        },
+        {
+          "file": "nscad/src/selection/Selection.cpp",
+          "line": 310,
+          "module": "selection",
+          "snippet": "std::abs(p.y) <= policy::MAX_COORDINATE;"
+        },
+        {
+          "file": "nscad/src/selection/Selection.cpp",
+          "line": 328,
+          "module": "selection",
+          "snippet": "std::abs(ent.major_axis().x) <= policy::MAX_COORDINATE &&"
+        },
+        {
+          "file": "nscad/src/selection/Selection.cpp",
+          "line": 329,
+          "module": "selection",
+          "snippet": "std::abs(ent.major_axis().y) <= policy::MAX_COORDINATE;"
+        }
+      ],
+      "test_grep_command": "grep -En '\\bMAX_COORDINATE\\b' nscad/tests",
+      "test_grep_count": 40,
+      "test_grep_files": [
+        "nscad/tests/atomicity/register_entity_ids.cpp",
+        "nscad/tests/geometry/bulge.cpp",
+        "nscad/tests/geometry/concave_ortho_boolean_placement.cpp",
+        "nscad/tests/geometry/concave_ortho_offset_closure.cpp",
+        "nscad/tests/geometry/concave_ortho_placement_locks.cpp",
+        "nscad/tests/geometry/constraint_solver.cpp",
+        "nscad/tests/geometry/dimension_entities.cpp",
+        "nscad/tests/geometry/geometry_primitives.cpp",
+        "nscad/tests/geometry/grip_points_stretch.cpp",
+        "nscad/tests/geometry/hatch.cpp",
+        "nscad/tests/geometry/selection_set_transforms.cpp",
+        "nscad/tests/input_gate/coordinate_envelope.cpp",
+        "nscad/tests/input_gate/dimension_calculate_errors.cpp",
+        "nscad/tests/input_gate/dimension_entity_fields.cpp",
+        "nscad/tests/input_gate/dimension_style_fields.cpp",
+        "nscad/tests/input_gate/geometry_non_finite.cpp",
+        "nscad/tests/input_gate/operation_result_errors.cpp",
+        "nscad/tests/internal/exact_predicates.cpp",
+        "nscad/tests/test_includes.cpp",
+        "nscad/tests/tolerance/polygon_degenerate_area.cpp"
+      ]
+    }
+  ],
+  "helper_symbols": [],
+  "sweep_lessons": [
+    {
+      "id": "LES-GEOMETRY-008",
+      "title": "Point2D normalized returns {NaN,NaN} when length is non-finite",
+      "category": "API_CONTRACT",
+      "anti_pattern": "When `length_sq` overflow made `length()` `+Inf`, `normalized()` divided by `Inf` and returned `{+0,+0}`, conflating component overflow with the `{+0,+0}` short-vector sentinel from `policy::is_zero` (see LES-POLICY-004).",
+      "verified_rule": "After `length()` is computed, if `!std::isfinite(len)` return `{quiet_NaN, quiet_NaN}` before `policy::is_zero(len)`. `{+0,+0}` remains only for finite length inside the `is_zero` branch. In-envelope vectors are unchanged because their length stays finite below overflow.",
+      "principle": "A normalize or divide-by-length result tells overflow (non-finite length) apart from a short vector: overflow returns quiet NaN, not the short-vector sentinel.",
+      "sweep": "Search: `python3 scripts/query_index.py --callers normalized`; `grep -rnE '/ *(len|length)( |;|\\))' nscad/src nscad/include`. Each division by a computed length needs `std::isfinite(len)` before the `is_zero` test.",
+      "applies_to": "a divide by a computed length where the length can overflow to infinity before the short-vector test",
+      "commands": [
+        "grep -En '/ *(len|length)( |;|\\))' nscad/src nscad/include nscad/tests"
+      ]
+    },
+    {
+      "id": "LES-GEOMETRY-017",
+      "title": "Variable polygon offset scans every inset in the span",
+      "category": "API_CONTRACT",
+      "anti_pattern": "`offset_polygon_variable` validated only the first `n` inset distances, so an excess NaN past the vertex count still returned a four-vertex offset (`ov_nan_n=4` with a fifth NaN inset in the probe matrix).",
+      "verified_rule": "Reject with an empty result when any entry in `edge_insets` is non-finite, including entries past the vertex count, before calling `offset_edges`. Document the full-span rule on `geometry.hpp`.",
+      "principle": "A span-validated API must scan the entire span for non-finite scalars, not only the prefix used by the core algorithm.",
+      "sweep": "Search: `grep -rn 'offset_polygon_variable\\|offset_edges\\|edge_insets' nscad/src nscad/include`. Each variable-offset entry point must loop all span elements for finiteness.",
+      "applies_to": "a function taking `std::span<const double>` distances that may be longer than the immediate vertex count",
+      "commands": [
+        "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests"
+      ]
+    },
+    {
+      "id": "LES-INTERNAL-002",
+      "title": "Misuse paths return quiet_NaN, not arbitrary finite sentinels",
+      "category": "API_CONTRACT",
+      "anti_pattern": "Returning `4.0` on empty `BigInt` denominator or silently using `ANGLE_ABS` when `arc_angle_tol` receives a negative, NaN, or infinite radius hides caller bugs and poisons downstream geometry.",
+      "verified_rule": "`div_term_to_double` asserts `!den.mag.limbs.empty()` in debug and returns `quiet_NaN` on empty denominator in all builds. `arc_angle_tol` keeps signed zero as `+Inf` radius semantics but returns `quiet_NaN` when `r` is not a positive finite radius.",
+      "principle": "Misuse and out-of-domain paths return quiet NaN or a fail-closed result, never an arbitrary finite sentinel.",
+      "sweep": "Search: `grep -rn 'quiet_NaN' nscad/src nscad/include`; `grep -rn 'assert(' nscad/src/internal`. In every function with a documented precondition, check that no branch returns a finite fallback constant.",
+      "applies_to": "a function that returns a finite fallback constant (for example `4.0` or `ANGLE_ABS`) on empty, negative, NaN or infinite input",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+        "grep -En 'assert\\(' nscad/src nscad/include nscad/tests"
+      ]
+    }
+  ],
+  "reference_lessons": [
+    {
+      "id": "LES-GEOMETRY-018",
+      "title": "Geometry signed_area documents NaN for non-finite vertices",
+      "category": "API_CONTRACT",
+      "anti_pattern": "`Geometry::signed_area` returned NaN on non-finite vertices without a documented contract while `Polygon2D::signed_area` documents `0` for degenerate rings; callers could not rely on one rule.",
+      "verified_rule": "Scan every vertex with `finite_pt` first; any NaN or Inf coordinate returns quiet NaN (including spans shorter than three). A finite span with fewer than three vertices still returns `0`. Document both rules on `geometry.hpp`; leave `Polygon2D::signed_area` unchanged.",
+      "principle": "When two signed-area entry points differ on non-finite input, document the stricter rule explicitly instead of leaving it implicit.",
+      "sweep": "Not a code search; read every `signed_area` declaration in `nscad/include/nscad/geometry.hpp` and `nscad/include/nscad/polygon.hpp` and confirm non-finite behavior is stated.",
+      "applies_to": "a free-function shoelace signed-area on a point span distinct from a polygon class method"
+    }
+  ],
+  "verdict_hits": [
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En 'assert\\(' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'assert\\(' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/include/nscad/entities.hpp",
+      "line": 179,
+      "owning_unit": {
+        "unit": "entities-semantic",
+        "status": "PENDING"
+      },
+      "existing_open_acts": [],
+      "snippet": "static_assert(std::variant_size_v<Payload> == 11);"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En 'assert\\(' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'assert\\(' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/include/nscad/entities.hpp",
+      "line": 180,
+      "owning_unit": {
+        "unit": "entities-semantic",
+        "status": "PENDING"
+      },
+      "existing_open_acts": [],
+      "snippet": "static_assert(std::is_same_v<std::variant_alternative_t<0, Payload>, LineData>);"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En 'assert\\(' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'assert\\(' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/include/nscad/entities.hpp",
+      "line": 181,
+      "owning_unit": {
+        "unit": "entities-semantic",
+        "status": "PENDING"
+      },
+      "existing_open_acts": [],
+      "snippet": "static_assert(std::is_same_v<std::variant_alternative_t<1, Payload>, PolylineData>);"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En 'assert\\(' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'assert\\(' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/include/nscad/entities.hpp",
+      "line": 182,
+      "owning_unit": {
+        "unit": "entities-semantic",
+        "status": "PENDING"
+      },
+      "existing_open_acts": [],
+      "snippet": "static_assert(std::is_same_v<std::variant_alternative_t<2, Payload>, ArcData>);"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En 'assert\\(' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'assert\\(' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/include/nscad/entities.hpp",
+      "line": 183,
+      "owning_unit": {
+        "unit": "entities-semantic",
+        "status": "PENDING"
+      },
+      "existing_open_acts": [],
+      "snippet": "static_assert(std::is_same_v<std::variant_alternative_t<3, Payload>, CircleData>);"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En 'assert\\(' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'assert\\(' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/include/nscad/entities.hpp",
+      "line": 184,
+      "owning_unit": {
+        "unit": "entities-semantic",
+        "status": "PENDING"
+      },
+      "existing_open_acts": [],
+      "snippet": "static_assert(std::is_same_v<std::variant_alternative_t<4, Payload>, TextData>);"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En 'assert\\(' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'assert\\(' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/include/nscad/entities.hpp",
+      "line": 185,
+      "owning_unit": {
+        "unit": "entities-semantic",
+        "status": "PENDING"
+      },
+      "existing_open_acts": [],
+      "snippet": "static_assert(std::is_same_v<std::variant_alternative_t<5, Payload>, DimensionData>);"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En 'assert\\(' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'assert\\(' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/include/nscad/entities.hpp",
+      "line": 186,
+      "owning_unit": {
+        "unit": "entities-semantic",
+        "status": "PENDING"
+      },
+      "existing_open_acts": [],
+      "snippet": "static_assert(std::is_same_v<std::variant_alternative_t<6, Payload>, EllipseData>);"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En 'assert\\(' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'assert\\(' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/include/nscad/entities.hpp",
+      "line": 187,
+      "owning_unit": {
+        "unit": "entities-semantic",
+        "status": "PENDING"
+      },
+      "existing_open_acts": [],
+      "snippet": "static_assert(std::is_same_v<std::variant_alternative_t<7, Payload>, InsertData>);"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En 'assert\\(' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'assert\\(' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/include/nscad/entities.hpp",
+      "line": 188,
+      "owning_unit": {
+        "unit": "entities-semantic",
+        "status": "PENDING"
+      },
+      "existing_open_acts": [],
+      "snippet": "static_assert(std::is_same_v<std::variant_alternative_t<8, Payload>, HatchKernel>);"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En 'assert\\(' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'assert\\(' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/include/nscad/entities.hpp",
+      "line": 189,
+      "owning_unit": {
+        "unit": "entities-semantic",
+        "status": "PENDING"
+      },
+      "existing_open_acts": [],
+      "snippet": "static_assert(std::is_same_v<std::variant_alternative_t<9, Payload>, LeaderData>);"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En 'assert\\(' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'assert\\(' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/include/nscad/entities.hpp",
+      "line": 190,
+      "owning_unit": {
+        "unit": "entities-semantic",
+        "status": "PENDING"
+      },
+      "existing_open_acts": [],
+      "snippet": "static_assert(std::is_same_v<std::variant_alternative_t<10, Payload>, MTextData>);"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En 'assert\\(' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'assert\\(' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/include/nscad/entities.hpp",
+      "line": 191,
+      "owning_unit": {
+        "unit": "entities-semantic",
+        "status": "PENDING"
+      },
+      "existing_open_acts": [],
+      "snippet": "static_assert(static_cast<std::size_t>(EntityType::Line) == 0);"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En 'assert\\(' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'assert\\(' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/include/nscad/entities.hpp",
+      "line": 192,
+      "owning_unit": {
+        "unit": "entities-semantic",
+        "status": "PENDING"
+      },
+      "existing_open_acts": [],
+      "snippet": "static_assert(static_cast<std::size_t>(EntityType::Polyline) == 1);"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En 'assert\\(' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'assert\\(' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/include/nscad/entities.hpp",
+      "line": 193,
+      "owning_unit": {
+        "unit": "entities-semantic",
+        "status": "PENDING"
+      },
+      "existing_open_acts": [],
+      "snippet": "static_assert(static_cast<std::size_t>(EntityType::Arc) == 2);"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En 'assert\\(' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'assert\\(' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/include/nscad/entities.hpp",
+      "line": 194,
+      "owning_unit": {
+        "unit": "entities-semantic",
+        "status": "PENDING"
+      },
+      "existing_open_acts": [],
+      "snippet": "static_assert(static_cast<std::size_t>(EntityType::Circle) == 3);"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En 'assert\\(' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'assert\\(' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/include/nscad/entities.hpp",
+      "line": 195,
+      "owning_unit": {
+        "unit": "entities-semantic",
+        "status": "PENDING"
+      },
+      "existing_open_acts": [],
+      "snippet": "static_assert(static_cast<std::size_t>(EntityType::Text) == 4);"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En 'assert\\(' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'assert\\(' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/include/nscad/entities.hpp",
+      "line": 196,
+      "owning_unit": {
+        "unit": "entities-semantic",
+        "status": "PENDING"
+      },
+      "existing_open_acts": [],
+      "snippet": "static_assert(static_cast<std::size_t>(EntityType::Dimension) == 5);"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En 'assert\\(' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'assert\\(' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/include/nscad/entities.hpp",
+      "line": 197,
+      "owning_unit": {
+        "unit": "entities-semantic",
+        "status": "PENDING"
+      },
+      "existing_open_acts": [],
+      "snippet": "static_assert(static_cast<std::size_t>(EntityType::Ellipse) == 6);"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En 'assert\\(' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'assert\\(' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/include/nscad/entities.hpp",
+      "line": 198,
+      "owning_unit": {
+        "unit": "entities-semantic",
+        "status": "PENDING"
+      },
+      "existing_open_acts": [],
+      "snippet": "static_assert(static_cast<std::size_t>(EntityType::Insert) == 7);"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En 'assert\\(' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'assert\\(' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/include/nscad/entities.hpp",
+      "line": 199,
+      "owning_unit": {
+        "unit": "entities-semantic",
+        "status": "PENDING"
+      },
+      "existing_open_acts": [],
+      "snippet": "static_assert(static_cast<std::size_t>(EntityType::Hatch) == 8);"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En 'assert\\(' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'assert\\(' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/include/nscad/entities.hpp",
+      "line": 200,
+      "owning_unit": {
+        "unit": "entities-semantic",
+        "status": "PENDING"
+      },
+      "existing_open_acts": [],
+      "snippet": "static_assert(static_cast<std::size_t>(EntityType::Leader) == 9);"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En 'assert\\(' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'assert\\(' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/include/nscad/entities.hpp",
+      "line": 201,
+      "owning_unit": {
+        "unit": "entities-semantic",
+        "status": "PENDING"
+      },
+      "existing_open_acts": [],
+      "snippet": "static_assert(static_cast<std::size_t>(EntityType::MText) == 10);"
+    },
+    {
+      "source": "LES-GEOMETRY-017",
+      "sources": [
+        "LES-GEOMETRY-017"
+      ],
+      "command": "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/include/nscad/geometry.hpp",
+      "line": 535,
+      "owning_unit": {
+        "unit": "geometry-primitives",
+        "status": "AUDITED (0730f1e)"
+      },
+      "existing_open_acts": [],
+      "snippet": "[[nodiscard]] static std::vector<Point2D> offset_polygon_variable("
+    },
+    {
+      "source": "LES-GEOMETRY-017",
+      "sources": [
+        "LES-GEOMETRY-017"
+      ],
+      "command": "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/include/nscad/geometry.hpp",
+      "line": 537,
+      "owning_unit": {
+        "unit": "geometry-primitives",
+        "status": "AUDITED (0730f1e)"
+      },
+      "existing_open_acts": [],
+      "snippet": "std::span<const double> edge_insets) noexcept;"
+    },
+    {
+      "source": "changed-fn:nscad::kernel::bulge_segment_area",
+      "sources": [
+        "changed-fn:nscad::kernel::bulge_segment_area"
+      ],
+      "command": "grep -En '(?<![A-Za-z0-9_])bulge_segment_area\\s*\\(' nscad/src nscad/include",
+      "commands": [
+        "grep -En '(?<![A-Za-z0-9_])bulge_segment_area\\s*\\(' nscad/src nscad/include"
+      ],
+      "file": "nscad/include/nscad/geometry.hpp",
+      "line": 584,
+      "owning_unit": {
+        "unit": "geometry-primitives",
+        "status": "AUDITED (0730f1e)"
+      },
+      "existing_open_acts": [],
+      "snippet": "[[nodiscard]] static double bulge_segment_area(const Point2D& p1, const Point2D& p2, double bulge) noexcept;"
+    },
+    {
+      "source": "changed-fn:nscad::kernel::bulge_ring_signed_area",
+      "sources": [
+        "changed-fn:nscad::kernel::bulge_ring_signed_area"
+      ],
+      "command": "grep -En '(?<![A-Za-z0-9_])bulge_ring_signed_area\\s*\\(' nscad/src nscad/include",
+      "commands": [
+        "grep -En '(?<![A-Za-z0-9_])bulge_ring_signed_area\\s*\\(' nscad/src nscad/include"
+      ],
+      "file": "nscad/include/nscad/geometry.hpp",
+      "line": 588,
+      "owning_unit": {
+        "unit": "geometry-primitives",
+        "status": "AUDITED (0730f1e)"
+      },
+      "existing_open_acts": [],
+      "snippet": "[[nodiscard]] static double bulge_ring_signed_area(std::span<const Point2D> pts,"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En 'assert\\(' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'assert\\(' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/include/nscad/policy.hpp",
+      "line": 181,
+      "owning_unit": {
+        "unit": "policy",
+        "status": "AUDITED (c1d496b)"
+      },
+      "existing_open_acts": [
+        "ACT-POLICY-004"
+      ],
+      "snippet": "static_assert(MAX_SIZE_FROM_DOUBLE >= 0.0 && MAX_SIZE_FROM_DOUBLE <= MAX_SAFE_INTEGRAL,"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En 'assert\\(' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'assert\\(' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/include/nscad/policy.hpp",
+      "line": 183,
+      "owning_unit": {
+        "unit": "policy",
+        "status": "AUDITED (c1d496b)"
+      },
+      "existing_open_acts": [
+        "ACT-POLICY-004"
+      ],
+      "snippet": "static_assert(static_cast<std::uint64_t>(MAX_SIZE_FROM_DOUBLE) <= static_cast<std::uint64_t>(SIZE_MAX),"
+    },
+    {
+      "source": "LES-GEOMETRY-017",
+      "sources": [
+        "LES-GEOMETRY-017"
+      ],
+      "command": "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/include/nscad/polygon_offset.hpp",
+      "line": 59,
+      "owning_unit": {
+        "unit": "polygon-offset",
+        "status": "PENDING"
+      },
+      "existing_open_acts": [],
+      "snippet": "[[nodiscard]] Polygon2D offset_edges(const Polygon2D& polygon, std::span<const double> distances, double miter_limit = 4.0);"
+    },
+    {
+      "source": "LES-GEOMETRY-008",
+      "sources": [
+        "LES-GEOMETRY-008"
+      ],
+      "command": "grep -En '/ *(len|length)( |;|\\))' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En '/ *(len|length)( |;|\\))' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/src/geometry/Entity.cpp",
+      "line": 261,
+      "owning_unit": {
+        "unit": "entity-bounds",
+        "status": "PENDING"
+      },
+      "existing_open_acts": [
+        "ACT-GEOMETRY-039",
+        "ACT-GEOMETRY-054",
+        "ACT-GEOMETRY-071"
+      ],
+      "snippet": "const Point2D u = delta / len;"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/src/geometry/Geometry.cpp",
+      "line": 103,
+      "owning_unit": {
+        "unit": "ga-distance-intersect",
+        "status": "AUDITED (0a2ff18)",
+        "enclosing_function": "nscad::kernel::closest_point_on_segment"
+      },
+      "existing_open_acts": [],
+      "snippet": "const double nan = std::numeric_limits<double>::quiet_NaN();"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/src/geometry/Geometry.cpp",
+      "line": 127,
+      "owning_unit": {
+        "unit": "ga-distance-intersect",
+        "status": "AUDITED (0a2ff18)",
+        "enclosing_function": "nscad::kernel::distance_to_segment"
+      },
+      "existing_open_acts": [],
+      "snippet": "return std::numeric_limits<double>::quiet_NaN();"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/src/geometry/Geometry.cpp",
+      "line": 279,
+      "owning_unit": {
+        "unit": "ga-angle-clip-offset",
+        "status": "AUDITED (5fbfe27)",
+        "enclosing_function": "nscad::kernel::signed_area"
+      },
+      "existing_open_acts": [],
+      "snippet": "return std::numeric_limits<double>::quiet_NaN();"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/src/geometry/Geometry.cpp",
+      "line": 300,
+      "owning_unit": {
+        "unit": "ga-angle-clip-offset",
+        "status": "AUDITED (5fbfe27)",
+        "enclosing_function": "nscad::kernel::angle"
+      },
+      "existing_open_acts": [],
+      "snippet": "return std::numeric_limits<double>::quiet_NaN();"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/src/geometry/Geometry.cpp",
+      "line": 307,
+      "owning_unit": {
+        "unit": "ga-angle-clip-offset",
+        "status": "AUDITED (5fbfe27)",
+        "enclosing_function": "nscad::kernel::normalize_angle"
+      },
+      "existing_open_acts": [],
+      "snippet": "return std::numeric_limits<double>::quiet_NaN();"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/src/geometry/Geometry.cpp",
+      "line": 432,
+      "owning_unit": {
+        "unit": "ga-angle-clip-offset",
+        "status": "AUDITED (5fbfe27)",
+        "enclosing_function": "nscad::kernel::extend_segment"
+      },
+      "existing_open_acts": [],
+      "snippet": "const double nan = std::numeric_limits<double>::quiet_NaN();"
+    },
+    {
+      "source": "LES-GEOMETRY-008",
+      "sources": [
+        "LES-GEOMETRY-008"
+      ],
+      "command": "grep -En '/ *(len|length)( |;|\\))' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En '/ *(len|length)( |;|\\))' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/src/geometry/Geometry.cpp",
+      "line": 438,
+      "owning_unit": {
+        "unit": "ga-angle-clip-offset",
+        "status": "AUDITED (5fbfe27)",
+        "enclosing_function": "nscad::kernel::extend_segment"
+      },
+      "existing_open_acts": [],
+      "snippet": "const Point2D u = v / len;"
+    },
+    {
+      "source": "LES-GEOMETRY-017",
+      "sources": [
+        "LES-GEOMETRY-017"
+      ],
+      "command": "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/src/geometry/Geometry.cpp",
+      "line": 442,
+      "owning_unit": {
+        "unit": "ga-angle-clip-offset",
+        "status": "AUDITED (5fbfe27)",
+        "enclosing_function": "nscad::kernel::offset_polygon_variable"
+      },
+      "existing_open_acts": [],
+      "snippet": "std::vector<Point2D> Geometry::offset_polygon_variable("
+    },
+    {
+      "source": "LES-GEOMETRY-017",
+      "sources": [
+        "LES-GEOMETRY-017"
+      ],
+      "command": "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/src/geometry/Geometry.cpp",
+      "line": 444,
+      "owning_unit": {
+        "unit": "ga-angle-clip-offset",
+        "status": "AUDITED (5fbfe27)",
+        "enclosing_function": "nscad::kernel::offset_polygon_variable"
+      },
+      "existing_open_acts": [],
+      "snippet": "std::span<const double> edge_insets) noexcept {"
+    },
+    {
+      "source": "LES-GEOMETRY-017",
+      "sources": [
+        "LES-GEOMETRY-017"
+      ],
+      "command": "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/src/geometry/Geometry.cpp",
+      "line": 446,
+      "owning_unit": {
+        "unit": "ga-angle-clip-offset",
+        "status": "AUDITED (5fbfe27)",
+        "enclosing_function": "nscad::kernel::offset_polygon_variable"
+      },
+      "existing_open_acts": [],
+      "snippet": "if (n < 3 || edge_insets.size() < n) {"
+    },
+    {
+      "source": "LES-GEOMETRY-017",
+      "sources": [
+        "LES-GEOMETRY-017"
+      ],
+      "command": "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/src/geometry/Geometry.cpp",
+      "line": 450,
+      "owning_unit": {
+        "unit": "ga-angle-clip-offset",
+        "status": "AUDITED (5fbfe27)",
+        "enclosing_function": "nscad::kernel::offset_polygon_variable"
+      },
+      "existing_open_acts": [],
+      "snippet": "for (const double inset : edge_insets) {"
+    },
+    {
+      "source": "LES-GEOMETRY-017",
+      "sources": [
+        "LES-GEOMETRY-017"
+      ],
+      "command": "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/src/geometry/Geometry.cpp",
+      "line": 461,
+      "owning_unit": {
+        "unit": "ga-angle-clip-offset",
+        "status": "AUDITED (5fbfe27)",
+        "enclosing_function": "nscad::kernel::offset_polygon_variable"
+      },
+      "existing_open_acts": [],
+      "snippet": "Polygon2D result = offset_edges(poly, edge_insets);"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/src/geometry/Geometry.cpp",
+      "line": 551,
+      "owning_unit": {
+        "unit": "ga-bulge-arc",
+        "status": "PENDING",
+        "enclosing_function": "nscad::kernel::bulge_midpoint"
+      },
+      "existing_open_acts": [],
+      "snippet": "const double nan = std::numeric_limits<double>::quiet_NaN();"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/src/geometry/Geometry.cpp",
+      "line": 563,
+      "owning_unit": {
+        "unit": "ga-bulge-arc",
+        "status": "PENDING",
+        "enclosing_function": "nscad::kernel::bulge_midpoint"
+      },
+      "existing_open_acts": [],
+      "snippet": "const double nan = std::numeric_limits<double>::quiet_NaN();"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/src/geometry/Geometry.cpp",
+      "line": 568,
+      "owning_unit": {
+        "unit": "ga-bulge-arc",
+        "status": "PENDING",
+        "enclosing_function": "nscad::kernel::bulge_midpoint"
+      },
+      "existing_open_acts": [],
+      "snippet": "const double nan = std::numeric_limits<double>::quiet_NaN();"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/src/geometry/Geometry.cpp",
+      "line": 577,
+      "owning_unit": {
+        "unit": "ga-bulge-arc",
+        "status": "PENDING",
+        "enclosing_function": "nscad::kernel::bulge_segment_length"
+      },
+      "existing_open_acts": [],
+      "snippet": "return std::numeric_limits<double>::quiet_NaN();"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/src/geometry/Geometry.cpp",
+      "line": 587,
+      "owning_unit": {
+        "unit": "ga-bulge-arc",
+        "status": "PENDING",
+        "enclosing_function": "nscad::kernel::bulge_segment_length"
+      },
+      "existing_open_acts": [
+        "ACT-GEOMETRY-072"
+      ],
+      "snippet": "return std::numeric_limits<double>::quiet_NaN();"
+    },
+    {
+      "source": "changed-fn:nscad::kernel::bulge_segment_area",
+      "sources": [
+        "changed-fn:nscad::kernel::bulge_segment_area"
+      ],
+      "command": "grep -En '(?<![A-Za-z0-9_])bulge_segment_area\\s*\\(' nscad/src nscad/include",
+      "commands": [
+        "grep -En '(?<![A-Za-z0-9_])bulge_segment_area\\s*\\(' nscad/src nscad/include"
+      ],
+      "file": "nscad/src/geometry/Geometry.cpp",
+      "line": 623,
+      "owning_unit": {
+        "unit": "ga-bulge-arc",
+        "status": "PENDING",
+        "enclosing_function": "nscad::kernel::bulge_ring_signed_area"
+      },
+      "existing_open_acts": [
+        "ACT-GEOMETRY-070",
+        "ACT-GEOMETRY-072"
+      ],
+      "snippet": "area += bulge_segment_area(pts[i], pts[(i + 1) % n], bulges[i]);"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/src/geometry/Point.cpp",
+      "line": 26,
+      "owning_unit": {
+        "unit": "geometry-primitives",
+        "status": "AUDITED (0730f1e)"
+      },
+      "existing_open_acts": [],
+      "snippet": "const double nan = std::numeric_limits<double>::quiet_NaN();"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/src/geometry/Transform2D.cpp",
+      "line": 79,
+      "owning_unit": {
+        "unit": "transform2d",
+        "status": "AUDITED (3a57002)"
+      },
+      "existing_open_acts": [],
+      "snippet": "const double nan = std::numeric_limits<double>::quiet_NaN();"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En 'assert\\(' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'assert\\(' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/src/internal/exact_crossing.hpp",
+      "line": 243,
+      "owning_unit": {
+        "unit": "exact-predicates",
+        "status": "AUDITED (e84897a)"
+      },
+      "existing_open_acts": [],
+      "snippet": "assert(!den.mag.limbs.empty());"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/src/internal/exact_crossing.hpp",
+      "line": 245,
+      "owning_unit": {
+        "unit": "exact-predicates",
+        "status": "AUDITED (e84897a)"
+      },
+      "existing_open_acts": [],
+      "snippet": "return std::numeric_limits<double>::quiet_NaN();"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En 'assert\\(' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'assert\\(' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/src/internal/exact_orient.hpp",
+      "line": 72,
+      "owning_unit": {
+        "unit": "exact-predicates",
+        "status": "AUDITED (e84897a)"
+      },
+      "existing_open_acts": [],
+      "snippet": "assert(exact_range_ok(a) && exact_range_ok(b) && exact_range_ok(c));"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En 'assert\\(' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'assert\\(' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/src/internal/json_dom.hpp",
+      "line": 194,
+      "owning_unit": {
+        "unit": "json-dom",
+        "status": "PENDING"
+      },
+      "existing_open_acts": [],
+      "snippet": "static_assert(std::is_integral_v<T> && std::is_integral_v<U>, \"integer types required\");"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En 'assert\\(' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'assert\\(' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/src/internal/json_dom.hpp",
+      "line": 195,
+      "owning_unit": {
+        "unit": "json-dom",
+        "status": "PENDING"
+      },
+      "existing_open_acts": [],
+      "snippet": "static_assert(sizeof(T) <= sizeof(U), \"narrowing conversion only\");"
+    },
+    {
+      "source": "LES-GEOMETRY-008",
+      "sources": [
+        "LES-GEOMETRY-008"
+      ],
+      "command": "grep -En '/ *(len|length)( |;|\\))' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En '/ *(len|length)( |;|\\))' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/src/internal/loop_width.hpp",
+      "line": 35,
+      "owning_unit": {
+        "unit": "offset-rings",
+        "status": "PENDING"
+      },
+      "existing_open_acts": [
+        "ACT-GEOMETRY-055"
+      ],
+      "snippet": "const double dist = std::abs((p - a).cross(dir)) / len;"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/src/internal/tolerance.hpp",
+      "line": 53,
+      "owning_unit": {
+        "unit": "exact-predicates",
+        "status": "AUDITED (e84897a)"
+      },
+      "existing_open_acts": [],
+      "snippet": "return std::numeric_limits<double>::quiet_NaN();"
+    },
+    {
+      "source": "LES-GEOMETRY-008",
+      "sources": [
+        "LES-GEOMETRY-008"
+      ],
+      "command": "grep -En '/ *(len|length)( |;|\\))' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En '/ *(len|length)( |;|\\))' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/src/polygon/OffsetRingsCheck.cpp",
+      "line": 87,
+      "owning_unit": {
+        "unit": "offset-rings",
+        "status": "PENDING"
+      },
+      "existing_open_acts": [
+        "ACT-GEOMETRY-056"
+      ],
+      "snippet": "return num / len * (1.0 - kSlack);"
+    },
+    {
+      "source": "LES-GEOMETRY-008",
+      "sources": [
+        "LES-GEOMETRY-008"
+      ],
+      "command": "grep -En '/ *(len|length)( |;|\\))' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En '/ *(len|length)( |;|\\))' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/src/polygon/PolygonOffset.cpp",
+      "line": 171,
+      "owning_unit": {
+        "unit": "polygon-offset",
+        "status": "PENDING"
+      },
+      "existing_open_acts": [],
+      "snippet": "const Point2D u = delta / len;"
+    },
+    {
+      "source": "LES-GEOMETRY-008",
+      "sources": [
+        "LES-GEOMETRY-008"
+      ],
+      "command": "grep -En '/ *(len|length)( |;|\\))' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En '/ *(len|length)( |;|\\))' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/src/polygon/PolygonOffset.cpp",
+      "line": 254,
+      "owning_unit": {
+        "unit": "polygon-offset",
+        "status": "PENDING"
+      },
+      "existing_open_acts": [
+        "ACT-GEOMETRY-057"
+      ],
+      "snippet": "const Point2D tangent = edge / len;"
+    },
+    {
+      "source": "LES-GEOMETRY-017",
+      "sources": [
+        "LES-GEOMETRY-017"
+      ],
+      "command": "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/src/polygon/PolygonOffset.cpp",
+      "line": 947,
+      "owning_unit": {
+        "unit": "polygon-offset",
+        "status": "PENDING"
+      },
+      "existing_open_acts": [
+        "ACT-GEOMETRY-059"
+      ],
+      "snippet": "return offset_edges(polygon, dists, miter_limit);"
+    },
+    {
+      "source": "LES-GEOMETRY-017",
+      "sources": [
+        "LES-GEOMETRY-017"
+      ],
+      "command": "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/src/polygon/PolygonOffset.cpp",
+      "line": 950,
+      "owning_unit": {
+        "unit": "polygon-offset",
+        "status": "PENDING"
+      },
+      "existing_open_acts": [
+        "ACT-GEOMETRY-059"
+      ],
+      "snippet": "Polygon2D offset_edges(const Polygon2D& polygon, std::span<const double> distances, double miter_limit) {"
+    },
+    {
+      "source": "LES-GEOMETRY-008",
+      "sources": [
+        "LES-GEOMETRY-008"
+      ],
+      "command": "grep -En '/ *(len|length)( |;|\\))' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En '/ *(len|length)( |;|\\))' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/src/text/Leader.cpp",
+      "line": 34,
+      "owning_unit": {
+        "unit": "text-leader-mtext",
+        "status": "PENDING"
+      },
+      "existing_open_acts": [
+        "ACT-GEOMETRY-058"
+      ],
+      "snippet": "const Point2D u = delta / len;"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/atomicity/constraint_solve_all_or_nothing.cpp",
+      "line": 16,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "return std::numeric_limits<double>::quiet_NaN();"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/atomicity/edit_guards_stretch_grip.cpp",
+      "line": 224,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const double nan = std::numeric_limits<double>::quiet_NaN();"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/atomicity/journal_before_mutate.cpp",
+      "line": 20,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "constexpr double NaN = std::numeric_limits<double>::quiet_NaN();"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/atomicity/measure_chain_all_or_nothing.cpp",
+      "line": 13,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const double NaN = std::numeric_limits<double>::quiet_NaN();"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/atomicity/register_entity_ids.cpp",
+      "line": 37,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const double nan = std::numeric_limits<double>::quiet_NaN();"
+    },
+    {
+      "source": "LES-GEOMETRY-008",
+      "sources": [
+        "LES-GEOMETRY-008"
+      ],
+      "command": "grep -En '/ *(len|length)( |;|\\))' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En '/ *(len|length)( |;|\\))' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/boolean/near_collinear_contract.cpp",
+      "line": 367,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "return std::abs((point - origin).cross(dir)) / len;"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/edit/edit_fillet.cpp",
+      "line": 67,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_EQ(db.chamfer_lines(line, circle, std::numeric_limits<double>::quiet_NaN(), 1.0), std::uint64_t{0});"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/edit/edit_offset.cpp",
+      "line": 305,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_TRUE(db.offset_entity(line, std::numeric_limits<double>::quiet_NaN()).empty());"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/edit/edit_offset.cpp",
+      "line": 313,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_FALSE(db.trim_entity(line, {other}, {std::numeric_limits<double>::quiet_NaN(), 0.0}));"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/edit/edit_trim.cpp",
+      "line": 192,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_FALSE(db.extend_entity(line, {}, {std::numeric_limits<double>::quiet_NaN(), 0.0}));"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/edit/edit_trim.cpp",
+      "line": 234,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const double nan = std::numeric_limits<double>::quiet_NaN();"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/attribute_explode_metrics.cpp",
+      "line": 124,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "nan_def.text_height = std::numeric_limits<double>::quiet_NaN();"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/boolean_basics.cpp",
+      "line": 140,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "{10.0, std::numeric_limits<double>::quiet_NaN()},"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge.cpp",
+      "line": 297,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const double nan = std::numeric_limits<double>::quiet_NaN();"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge.cpp",
+      "line": 326,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const double nan = std::numeric_limits<double>::quiet_NaN();"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 324,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const double nan = std::numeric_limits<double>::quiet_NaN();"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 511,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const double nan = std::numeric_limits<double>::quiet_NaN();"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_polyline_shapes.cpp",
+      "line": 213,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const double nan = std::numeric_limits<double>::quiet_NaN();"
+    },
+    {
+      "source": "LES-GEOMETRY-017",
+      "sources": [
+        "LES-GEOMETRY-017"
+      ],
+      "command": "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/concave_ortho_offset.cpp",
+      "line": 123,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const Polygon2D out = offset_edges(Polygon2D(l_ccw()), distances);"
+    },
+    {
+      "source": "LES-GEOMETRY-017",
+      "sources": [
+        "LES-GEOMETRY-017"
+      ],
+      "command": "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/concave_ortho_offset.cpp",
+      "line": 134,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const std::vector<Point2D> variable = Geometry::offset_polygon_variable(l_ccw(), distances);"
+    },
+    {
+      "source": "LES-GEOMETRY-017",
+      "sources": [
+        "LES-GEOMETRY-017"
+      ],
+      "command": "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/concave_ortho_offset_notch.cpp",
+      "line": 220,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const Polygon2D edges = offset_edges(Polygon2D(u_ccw()), dist);"
+    },
+    {
+      "source": "LES-GEOMETRY-017",
+      "sources": [
+        "LES-GEOMETRY-017"
+      ],
+      "command": "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/concave_ortho_offset_notch.cpp",
+      "line": 225,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const std::vector<Point2D> variable = Geometry::offset_polygon_variable(u_ccw(), dist);"
+    },
+    {
+      "source": "LES-GEOMETRY-017",
+      "sources": [
+        "LES-GEOMETRY-017"
+      ],
+      "command": "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/concave_ortho_offset_notch.cpp",
+      "line": 250,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_TRUE(no_spike(offset_edges(Polygon2D(l_ccw()), ed)));"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/constraint_solver.cpp",
+      "line": 1197,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "lost.anchor_b = {std::numeric_limits<double>::quiet_NaN(), 0.0};"
+    },
+    {
+      "source": "LES-GEOMETRY-017",
+      "sources": [
+        "LES-GEOMETRY-017"
+      ],
+      "command": "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/geometry_primitives.cpp",
+      "line": 377,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const auto res = Geometry::offset_polygon_variable(rect, insets);"
+    },
+    {
+      "source": "LES-GEOMETRY-017",
+      "sources": [
+        "LES-GEOMETRY-017"
+      ],
+      "command": "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/geometry_primitives.cpp",
+      "line": 405,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const auto inset_poly = Geometry::offset_polygon_variable(polygon, insets);"
+    },
+    {
+      "source": "LES-GEOMETRY-017",
+      "sources": [
+        "LES-GEOMETRY-017"
+      ],
+      "command": "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/geometry_primitives.cpp",
+      "line": 431,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const auto res = Geometry::offset_polygon_variable(l_shape, insets);"
+    },
+    {
+      "source": "LES-GEOMETRY-017",
+      "sources": [
+        "LES-GEOMETRY-017"
+      ],
+      "command": "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/geometry_primitives.cpp",
+      "line": 458,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const auto res = Geometry::offset_polygon_variable(rect, insets);"
+    },
+    {
+      "source": "LES-GEOMETRY-017",
+      "sources": [
+        "LES-GEOMETRY-017"
+      ],
+      "command": "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/geometry_primitives.cpp",
+      "line": 466,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_TRUE(Geometry::offset_polygon_variable(degen, insets).empty());"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/geometry_primitives.cpp",
+      "line": 469,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const double nan_insets[4] = {1.0, std::numeric_limits<double>::quiet_NaN(), 1.0, 1.0};"
+    },
+    {
+      "source": "LES-GEOMETRY-017",
+      "sources": [
+        "LES-GEOMETRY-017"
+      ],
+      "command": "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/geometry_primitives.cpp",
+      "line": 470,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_TRUE(Geometry::offset_polygon_variable(rect, nan_insets).empty());"
+    },
+    {
+      "source": "LES-GEOMETRY-017",
+      "sources": [
+        "LES-GEOMETRY-017"
+      ],
+      "command": "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/geometry_primitives.cpp",
+      "line": 478,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const auto res = Geometry::offset_polygon_variable(rect, excessive_insets);"
+    },
+    {
+      "source": "LES-GEOMETRY-017",
+      "sources": [
+        "LES-GEOMETRY-017"
+      ],
+      "command": "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/geometry_primitives.cpp",
+      "line": 487,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const auto res = Geometry::offset_polygon_variable(rect, crossing_insets);"
+    },
+    {
+      "source": "LES-GEOMETRY-017",
+      "sources": [
+        "LES-GEOMETRY-017"
+      ],
+      "command": "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/geometry_primitives.cpp",
+      "line": 496,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const auto res = Geometry::offset_polygon_variable(rect, zero_area_insets);"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/geometry_primitives.cpp",
+      "line": 511,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_FALSE(policy::checked_floor_to_int64(std::numeric_limits<double>::quiet_NaN(), i64));"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/geometry_primitives.cpp",
+      "line": 512,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_FALSE(policy::checked_ceil_to_int64(std::numeric_limits<double>::quiet_NaN(), i64));"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/geometry_primitives.cpp",
+      "line": 513,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_FALSE(policy::checked_floor_to_size(std::numeric_limits<double>::quiet_NaN(), sz));"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/geometry_primitives.cpp",
+      "line": 514,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_FALSE(policy::checked_ceil_to_size(std::numeric_limits<double>::quiet_NaN(), sz));"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/geometry_primitives.cpp",
+      "line": 663,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const double qnan = std::numeric_limits<double>::quiet_NaN();"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/geometry_primitives.cpp",
+      "line": 758,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "volatile double qnan = std::numeric_limits<double>::quiet_NaN();"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/geometry_primitives.cpp",
+      "line": 835,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "volatile double nan = std::numeric_limits<double>::quiet_NaN();"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/intersect_circle_circle.cpp",
+      "line": 43,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const double nan = std::numeric_limits<double>::quiet_NaN();"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/polygon_basics.cpp",
+      "line": 95,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const double nan = std::numeric_limits<double>::quiet_NaN();"
+    },
+    {
+      "source": "LES-GEOMETRY-017",
+      "sources": [
+        "LES-GEOMETRY-017"
+      ],
+      "command": "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/polygon_offset.cpp",
+      "line": 411,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "Polygon2D buildable = offset_edges(plot, offsets);"
+    },
+    {
+      "source": "LES-GEOMETRY-017",
+      "sources": [
+        "LES-GEOMETRY-017"
+      ],
+      "command": "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/polygon_offset.cpp",
+      "line": 483,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const Polygon2D edges = offset_edges(wedge, dists, 4.0);"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/polygon_offset.cpp",
+      "line": 499,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "std::numeric_limits<double>::quiet_NaN(),"
+    },
+    {
+      "source": "LES-GEOMETRY-017",
+      "sources": [
+        "LES-GEOMETRY-017"
+      ],
+      "command": "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/polygon_offset.cpp",
+      "line": 505,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const Polygon2D per_edge = offset_edges(rect, dists, lim);"
+    },
+    {
+      "source": "LES-GEOMETRY-017",
+      "sources": [
+        "LES-GEOMETRY-017"
+      ],
+      "command": "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/polygon_offset.cpp",
+      "line": 917,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_TRUE(offset_edges(rect, bad_dists).empty());"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/polygon_offset.cpp",
+      "line": 924,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const double nan = std::numeric_limits<double>::quiet_NaN();"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/polygon_slice.cpp",
+      "line": 30,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const double nan = std::numeric_limits<double>::quiet_NaN();"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/region_basics.cpp",
+      "line": 103,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const double nan = std::numeric_limits<double>::quiet_NaN();"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/selection_set_transforms.cpp",
+      "line": 521,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_EQ(db.move_selection({std::numeric_limits<double>::quiet_NaN(), 0.0}), std::size_t{0});"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/selection_set_transforms.cpp",
+      "line": 537,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "std::numeric_limits<double>::quiet_NaN(), 0.0)),"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En 'assert\\(' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'assert\\(' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/snap_engine.cpp",
+      "line": 206,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "static_assert(snap_supports(EntityType::Line, SnapMode::Endpoint));"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En 'assert\\(' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'assert\\(' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/snap_engine.cpp",
+      "line": 207,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "static_assert(snap_supports(EntityType::Line, SnapMode::Midpoint));"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En 'assert\\(' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'assert\\(' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/snap_engine.cpp",
+      "line": 208,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "static_assert(snap_supports(EntityType::Line, SnapMode::Perpendicular));"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En 'assert\\(' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'assert\\(' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/snap_engine.cpp",
+      "line": 209,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "static_assert(snap_supports(EntityType::Line, SnapMode::Nearest));"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En 'assert\\(' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'assert\\(' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/snap_engine.cpp",
+      "line": 210,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "static_assert(!snap_supports(EntityType::Line, SnapMode::Center));"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En 'assert\\(' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'assert\\(' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/snap_engine.cpp",
+      "line": 211,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "static_assert(!snap_supports(EntityType::Line, SnapMode::None));"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En 'assert\\(' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'assert\\(' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/snap_engine.cpp",
+      "line": 214,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "static_assert(snap_supports(EntityType::Polyline, SnapMode::Endpoint));"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En 'assert\\(' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'assert\\(' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/snap_engine.cpp",
+      "line": 215,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "static_assert(snap_supports(EntityType::Polyline, SnapMode::Midpoint));"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En 'assert\\(' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'assert\\(' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/snap_engine.cpp",
+      "line": 216,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "static_assert(snap_supports(EntityType::Polyline, SnapMode::Perpendicular));"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En 'assert\\(' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'assert\\(' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/snap_engine.cpp",
+      "line": 217,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "static_assert(snap_supports(EntityType::Polyline, SnapMode::Nearest));"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En 'assert\\(' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'assert\\(' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/snap_engine.cpp",
+      "line": 218,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "static_assert(!snap_supports(EntityType::Polyline, SnapMode::Center));"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En 'assert\\(' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'assert\\(' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/snap_engine.cpp",
+      "line": 221,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "static_assert(snap_supports(EntityType::Arc, SnapMode::Endpoint));"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En 'assert\\(' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'assert\\(' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/snap_engine.cpp",
+      "line": 222,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "static_assert(snap_supports(EntityType::Arc, SnapMode::Midpoint));"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En 'assert\\(' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'assert\\(' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/snap_engine.cpp",
+      "line": 223,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "static_assert(snap_supports(EntityType::Arc, SnapMode::Center));"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En 'assert\\(' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'assert\\(' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/snap_engine.cpp",
+      "line": 224,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "static_assert(snap_supports(EntityType::Arc, SnapMode::Nearest));"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En 'assert\\(' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'assert\\(' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/snap_engine.cpp",
+      "line": 225,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "static_assert(snap_supports(EntityType::Arc, SnapMode::Tangent));"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En 'assert\\(' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'assert\\(' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/snap_engine.cpp",
+      "line": 226,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "static_assert(!snap_supports(EntityType::Arc, SnapMode::Perpendicular));"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En 'assert\\(' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'assert\\(' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/snap_engine.cpp",
+      "line": 229,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "static_assert(snap_supports(EntityType::Circle, SnapMode::Center));"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En 'assert\\(' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'assert\\(' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/snap_engine.cpp",
+      "line": 230,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "static_assert(snap_supports(EntityType::Circle, SnapMode::Nearest));"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En 'assert\\(' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'assert\\(' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/snap_engine.cpp",
+      "line": 231,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "static_assert(snap_supports(EntityType::Circle, SnapMode::Tangent));"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En 'assert\\(' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'assert\\(' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/snap_engine.cpp",
+      "line": 232,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "static_assert(!snap_supports(EntityType::Circle, SnapMode::Endpoint));"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En 'assert\\(' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'assert\\(' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/snap_engine.cpp",
+      "line": 233,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "static_assert(!snap_supports(EntityType::Line, SnapMode::Tangent));"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En 'assert\\(' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'assert\\(' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/snap_engine.cpp",
+      "line": 234,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "static_assert(!snap_supports(EntityType::Circle, SnapMode::Midpoint));"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En 'assert\\(' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'assert\\(' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/snap_engine.cpp",
+      "line": 237,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "static_assert(!snap_supports(EntityType::Text, SnapMode::Endpoint));"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En 'assert\\(' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'assert\\(' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/snap_engine.cpp",
+      "line": 238,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "static_assert(!snap_supports(EntityType::Dimension, SnapMode::Nearest));"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En 'assert\\(' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'assert\\(' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/snap_engine.cpp",
+      "line": 239,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "static_assert(!snap_supports(EntityType::Insert, SnapMode::Center));"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/snap_engine.cpp",
+      "line": 558,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const SnapResult bad = ends.snap(Point2D{std::numeric_limits<double>::quiet_NaN(), 0.0}, line_only);"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/snap_engine.cpp",
+      "line": 898,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "broken.end_pt() = {std::numeric_limits<double>::quiet_NaN(), 0.0};"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/snap_engine.cpp",
+      "line": 912,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const SnapResult bad = engine.snap(Point2D{std::numeric_limits<double>::quiet_NaN(), 0.0}, db);"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/snap_engine.cpp",
+      "line": 928,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "circle.radius() = std::numeric_limits<double>::quiet_NaN();"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/transform2d_basics.cpp",
+      "line": 334,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const double nan = std::numeric_limits<double>::quiet_NaN();"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/transform2d_basics.cpp",
+      "line": 347,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "volatile double nan = std::numeric_limits<double>::quiet_NaN();"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/transform2d_basics.cpp",
+      "line": 410,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "nan_box.max_pt.x = std::numeric_limits<double>::quiet_NaN();"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En 'assert\\(' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'assert\\(' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/hatch/pattern_table.cpp",
+      "line": 15,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "static_assert(!Registers<PatternTable>);"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En 'assert\\(' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'assert\\(' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/hatch/pattern_table.cpp",
+      "line": 16,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "static_assert(!std::is_default_constructible_v<PatternTable>);"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/input_gate/attdef_rule.cpp",
+      "line": 34,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "constexpr double NaN = std::numeric_limits<double>::quiet_NaN();"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/input_gate/bounds_non_finite.cpp",
+      "line": 13,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const double NaN = std::numeric_limits<double>::quiet_NaN();"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/input_gate/dimension_calculate_errors.cpp",
+      "line": 12,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const double NaN = std::numeric_limits<double>::quiet_NaN();"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/input_gate/dimension_style_contract.cpp",
+      "line": 13,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const double NaN = std::numeric_limits<double>::quiet_NaN();"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/input_gate/edit_api_errors.cpp",
+      "line": 12,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const double NaN = std::numeric_limits<double>::quiet_NaN();"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/input_gate/entity_common_fields.cpp",
+      "line": 59,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "std::numeric_limits<double>::quiet_NaN()};"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/input_gate/entity_type_fields.cpp",
+      "line": 36,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "constexpr double NaN = std::numeric_limits<double>::quiet_NaN();"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/input_gate/geometry_non_finite.cpp",
+      "line": 10,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const double NaN = std::numeric_limits<double>::quiet_NaN();"
+    },
+    {
+      "source": "LES-GEOMETRY-017",
+      "sources": [
+        "LES-GEOMETRY-017"
+      ],
+      "command": "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/input_gate/geometry_non_finite.cpp",
+      "line": 173,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const std::vector<Point2D> res_bad = Geometry::offset_polygon_variable(bad_poly, insets);"
+    },
+    {
+      "source": "LES-GEOMETRY-017",
+      "sources": [
+        "LES-GEOMETRY-017"
+      ],
+      "command": "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/input_gate/geometry_non_finite.cpp",
+      "line": 178,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const std::vector<Point2D> res = Geometry::offset_polygon_variable(poly, insets);"
+    },
+    {
+      "source": "LES-GEOMETRY-017",
+      "sources": [
+        "LES-GEOMETRY-017"
+      ],
+      "command": "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/input_gate/geometry_non_finite.cpp",
+      "line": 364,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const std::vector<Point2D> ok = Geometry::offset_polygon_variable(rect, insets);"
+    },
+    {
+      "source": "LES-GEOMETRY-017",
+      "sources": [
+        "LES-GEOMETRY-017"
+      ],
+      "command": "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/input_gate/geometry_non_finite.cpp",
+      "line": 368,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_TRUE(Geometry::offset_polygon_variable(rect, excess_nan).empty());"
+    },
+    {
+      "source": "LES-GEOMETRY-017",
+      "sources": [
+        "LES-GEOMETRY-017"
+      ],
+      "command": "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/input_gate/geometry_non_finite.cpp",
+      "line": 376,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_TRUE(Geometry::offset_polygon_variable(rect, excess_pinf).empty());"
+    },
+    {
+      "source": "LES-GEOMETRY-017",
+      "sources": [
+        "LES-GEOMETRY-017"
+      ],
+      "command": "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/input_gate/geometry_non_finite.cpp",
+      "line": 377,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_TRUE(Geometry::offset_polygon_variable(rect, excess_ninf).empty());"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/input_gate/layer_record_rule.cpp",
+      "line": 33,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "std::numeric_limits<double>::quiet_NaN()};"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/input_gate/measure_input.cpp",
+      "line": 25,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "constexpr double kNaN = std::numeric_limits<double>::quiet_NaN();"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/input_gate/mtext_leader_no_repair.cpp",
+      "line": 19,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "constexpr double kNaN = std::numeric_limits<double>::quiet_NaN();"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/input_gate/operation_result_errors.cpp",
+      "line": 12,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const double NaN = std::numeric_limits<double>::quiet_NaN();"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/input_gate/polygon_validation.cpp",
+      "line": 13,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const double NaN = std::numeric_limits<double>::quiet_NaN();"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/input_gate/semantic_field.cpp",
+      "line": 121,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_TRUE(refused(segment({field(\"w\", real_value(std::numeric_limits<double>::quiet_NaN()))})));"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/input_gate/style_tables_measure_errors.cpp",
+      "line": 12,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const double NaN = std::numeric_limits<double>::quiet_NaN();"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/input_gate/transform_snap_errors.cpp",
+      "line": 12,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const double NaN = std::numeric_limits<double>::quiet_NaN();"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/internal/exact_predicates.cpp",
+      "line": 38,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "volatile double nan = std::numeric_limits<double>::quiet_NaN();"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/internal/exact_predicates.cpp",
+      "line": 90,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const double nan = std::numeric_limits<double>::quiet_NaN();"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/internal/exact_predicates.cpp",
+      "line": 205,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "volatile double nan = std::numeric_limits<double>::quiet_NaN();"
+    },
+    {
+      "source": "LES-GEOMETRY-008",
+      "sources": [
+        "LES-GEOMETRY-008"
+      ],
+      "command": "grep -En '/ *(len|length)( |;|\\))' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En '/ *(len|length)( |;|\\))' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/internal/exact_predicates.cpp",
+      "line": 218,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const double t_edge = GEOMETRIC_EPS / len;"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/internal/exact_predicates.cpp",
+      "line": 239,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "volatile double nan = std::numeric_limits<double>::quiet_NaN();"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/internal/exact_predicates.cpp",
+      "line": 251,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "volatile double nan = std::numeric_limits<double>::quiet_NaN();"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/persistence/hostile_characterization.cpp",
+      "line": 53,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "edit.start_pt().x = std::numeric_limits<double>::quiet_NaN();"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/persistence/hostile_characterization.cpp",
+      "line": 62,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "bad_layer.line_weight = std::numeric_limits<double>::quiet_NaN();"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/persistence/hostile_characterization.cpp",
+      "line": 72,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "weighted.line_weight = std::numeric_limits<double>::quiet_NaN();"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/refint/hatch.cpp",
+      "line": 319,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "bad.hatch().angle_rad = std::numeric_limits<double>::quiet_NaN();"
+    },
+    {
+      "source": "LES-GEOMETRY-017",
+      "sources": [
+        "LES-GEOMETRY-017"
+      ],
+      "command": "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/test_correctness.cpp",
+      "line": 188,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_TRUE(offset_edges(rect, nan_d).empty());   // audit T6: silent (nan,nan)"
+    },
+    {
+      "source": "LES-GEOMETRY-017",
+      "sources": [
+        "LES-GEOMETRY-017"
+      ],
+      "command": "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/test_correctness.cpp",
+      "line": 191,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_TRUE(offset_edges(rect, inf_d).empty());"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/test_database.cpp",
+      "line": 419,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "bad.end_pt().x = std::numeric_limits<double>::quiet_NaN();"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En 'assert\\(' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'assert\\(' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/test_determinism_corpus.cpp",
+      "line": 84,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "static_assert(sizeof(CadEntity) == 248, \"CadEntity size must be 248 bytes (wasm32)\");"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En 'assert\\(' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'assert\\(' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/test_determinism_corpus.cpp",
+      "line": 87,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "static_assert(sizeof(CadEntity) == 352, \"CadEntity size must be 352 bytes (MSVC, x64)\");"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En 'assert\\(' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'assert\\(' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/test_determinism_corpus.cpp",
+      "line": 94,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "static_assert(sizeof(CadEntity) == 312, \"CadEntity size must be 312 bytes (libc++, 64-bit)\");"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En 'assert\\(' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'assert\\(' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/test_determinism_corpus.cpp",
+      "line": 97,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "static_assert(sizeof(CadEntity) == 352, \"CadEntity size must be 352 bytes (libstdc++, 64-bit)\");"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/test_math_arc.cpp",
+      "line": 190,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const double qnan = std::numeric_limits<double>::quiet_NaN();"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/test_math_arc.cpp",
+      "line": 200,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const double qnan = std::numeric_limits<double>::quiet_NaN();"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/test_math_inverse.cpp",
+      "line": 92,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_TRUE(std::isnan(nm::tan(std::numeric_limits<double>::quiet_NaN())));"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/test_math_inverse.cpp",
+      "line": 138,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_TRUE(std::isnan(nm::atan(std::numeric_limits<double>::quiet_NaN())));"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/test_math_inverse.cpp",
+      "line": 194,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const double qnan = std::numeric_limits<double>::quiet_NaN();"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/test_math_migration_geometry.cpp",
+      "line": 152,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const double qnan = std::numeric_limits<double>::quiet_NaN();"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/test_math_migration_geometry.cpp",
+      "line": 174,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_TRUE(std::isnan(nd::reduce_large_angle(std::numeric_limits<double>::quiet_NaN())));"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/test_math_trig.cpp",
+      "line": 167,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const double qnan = std::numeric_limits<double>::quiet_NaN();"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/test_mtext.cpp",
+      "line": 65,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const auto nan_width = MText::wrap(\"hello world\", std::numeric_limits<double>::quiet_NaN(), 1e-3);"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/test_mtext.cpp",
+      "line": 78,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const auto nan_height = MText::wrap(\"hello world\", 1.0, std::numeric_limits<double>::quiet_NaN());"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/test_r412_cleanup.cpp",
+      "line": 12,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const double NaN = std::numeric_limits<double>::quiet_NaN();"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/test_styles.cpp",
+      "line": 93,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "nan_pattern.pattern = {10.0, std::numeric_limits<double>::quiet_NaN()};"
+    },
+    {
+      "source": "LES-INTERNAL-002",
+      "sources": [
+        "LES-INTERNAL-002"
+      ],
+      "command": "grep -En quiet_NaN nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En quiet_NaN nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/test_styles.cpp",
+      "line": 162,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "bad.oblique_angle_rad = std::numeric_limits<double>::quiet_NaN();"
+    }
+  ],
+  "internal_helper_files": [
+    "nscad/src/internal/angle_reduce.hpp",
+    "nscad/src/internal/exact_crossing.hpp",
+    "nscad/src/internal/exact_orient.hpp",
+    "nscad/src/internal/polygon_internal.hpp",
+    "nscad/src/internal/tolerance.hpp"
+  ],
+  "internal_helpers_count": 33
+}

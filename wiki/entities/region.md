@@ -7,7 +7,7 @@ tags: [entity, polygon, region, core-type]
 authored_by: "build_index.py"
 created: "2026-12-26"
 updated: "2026-12-26"
-source_commit: "e633e43"
+source_commit: "6cc6630"
 human_approved: false
 ---
 

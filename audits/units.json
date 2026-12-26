@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "source_commit": "e633e43",
+  "source_commit": "6cc6630",
   "vertical_units": [
     {
       "id": "policy",
@@ -112,7 +112,7 @@
       "id": "ga-bulge-arc",
       "archive_dir": "audits/ga-bulge-arc",
       "card": "wiki/sources/mod-geometry.md",
-      "status": "PENDING",
+      "status": "AUDITED (6cc6630)",
       "focus": "Bulge classification, bulge arc construction, bulge midpoint, length and area.",
       "files": [
         "nscad/src/geometry/Geometry.cpp"

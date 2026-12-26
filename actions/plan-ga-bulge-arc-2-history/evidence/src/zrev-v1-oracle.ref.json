@@ -1,0 +1,82 @@
+{
+  "cases": [
+    {
+      "op": "bulge_arc",
+      "id": "zrev_semi_mid_x",
+      "p1": [0.0, 0.0],
+      "p2": [2.0, 0.0],
+      "bulge": 1.0,
+      "measured": {"arc_mid_x": "1"},
+      "measured_from": "evidence/zrev-v1-postfix-O0.txt:97",
+      "tol": {"length": "0"}
+    },
+    {
+      "op": "bulge_arc",
+      "id": "zrev_semi_mid_y",
+      "p1": [0.0, 0.0],
+      "p2": [2.0, 0.0],
+      "bulge": 1.0,
+      "measured": {"arc_mid_y": "-1"},
+      "measured_from": "evidence/zrev-v1-postfix-O0.txt:98",
+      "tol": {"length": "0"}
+    },
+    {
+      "op": "bulge_arc",
+      "id": "zrev_semi_radius",
+      "p1": [0.0, 0.0],
+      "p2": [2.0, 0.0],
+      "bulge": 1.0,
+      "measured": {"radius": "1"},
+      "measured_from": "evidence/zrev-v1-postfix-O0.txt:99",
+      "tol": {"length": "0"}
+    },
+    {
+      "op": "bulge_arc",
+      "id": "zrev_env_mid_x",
+      "p1": [-100000000.0, 0.0],
+      "p2": [100000000.0, 0.0],
+      "bulge": 1.0,
+      "measured": {"arc_mid_x": "0"},
+      "measured_from": "evidence/zrev-v1-postfix-O0.txt:102",
+      "tol": {"length": "0"}
+    },
+    {
+      "op": "bulge_arc",
+      "id": "zrev_env_mid_y",
+      "p1": [-100000000.0, 0.0],
+      "p2": [100000000.0, 0.0],
+      "bulge": 1.0,
+      "measured": {"arc_mid_y": "-100000000"},
+      "measured_from": "evidence/zrev-v1-postfix-O0.txt:103",
+      "tol": {"length": "0"}
+    },
+    {
+      "op": "bulge_arc",
+      "id": "zrev_env_radius",
+      "p1": [-100000000.0, 0.0],
+      "p2": [100000000.0, 0.0],
+      "bulge": 1.0,
+      "measured": {"radius": "100000000"},
+      "measured_from": "evidence/zrev-v1-postfix-O0.txt:104",
+      "tol": {"length": "0"}
+    },
+    {
+      "op": "bulge_angles",
+      "id": "zrev_semi_sweep",
+      "p1": [0.0, 0.0],
+      "p2": [2.0, 0.0],
+      "bulge": 1.0,
+      "measured": {"sweep": "3.1415926535897931"},
+      "measured_from": "evidence/zrev-v1-postfix-O0.txt:100",
+      "tol": {"angle": "1e-15"}
+    },
+    {
+      "op": "signed_area",
+      "id": "zrev_square",
+      "points": [[0.0, 0.0], [2.0, 0.0], [2.0, 2.0], [0.0, 2.0]],
+      "measured": {"area": "4"},
+      "measured_from": "evidence/zrev-v1-postfix-O0.txt:105",
+      "tol": {"area": "0"}
+    }
+  ]
+}

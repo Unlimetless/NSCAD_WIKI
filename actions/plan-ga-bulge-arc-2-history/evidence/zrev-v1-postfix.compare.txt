@@ -1,0 +1,2 @@
+compare: zrev-v1-postfix-O0.txt vs zrev-v1-postfix-O2.txt (header excluded)
+result: IDENTICAL

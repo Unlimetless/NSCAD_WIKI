@@ -1,6 +1,6 @@
 {
   "schema_version": "1.1",
-  "source_commit": "e633e43",
+  "source_commit": "6cc6630",
   "source_date": "2026-12-26",
   "compiler_version": "Apple clang version 21.0.0 (clang-2100.1.1.101)",
   "static_analysis_note": "Call graph and blast radius are static AST lower bounds ('at least these are affected'); virtual calls, function pointers, std::function/callbacks, and uninstantiated templates may add runtime callers.",
@@ -28,11 +28,11 @@
     "compiled_cpp": 271,
     "disabled_by_option_cpp": 1,
     "uncompiled_cpp": 8,
-    "core_loc": 28865,
-    "test_loc": 53463,
-    "ast_functions": 5396,
+    "core_loc": 28907,
+    "test_loc": 53549,
+    "ast_functions": 5400,
     "core_ast_functions": 1095,
-    "ast_types": 1996
+    "ast_types": 1998
   },
   "modules": [
     {
@@ -240,7 +240,7 @@
       "name": "Polygon2D",
       "kind": "class",
       "file": "include/nscad/geometry.hpp",
-      "line": 625,
+      "line": 633,
       "referenced_by_modules": [
         "block",
         "boolean",
@@ -1120,7 +1120,7 @@
         "constant": "ANGLE_EPS",
         "file": "src/geometry/Geometry.cpp",
         "module": "geometry",
-        "line": 758,
+        "line": 792,
         "qualified": false,
         "snippet": "return cur <= span + policy::ANGLE_EPS || cur >= TWO_PI - policy::ANGLE_EPS;"
       },
@@ -1994,7 +1994,7 @@
         "constant": "GEOMETRIC_EPS",
         "file": "src/geometry/Geometry.cpp",
         "module": "geometry",
-        "line": 781,
+        "line": 815,
         "qualified": false,
         "snippet": "if (h > radius + policy::GEOMETRIC_EPS) {"
       },
@@ -2002,7 +2002,7 @@
         "constant": "GEOMETRIC_EPS",
         "file": "src/geometry/Geometry.cpp",
         "module": "geometry",
-        "line": 785,
+        "line": 819,
         "qualified": false,
         "snippet": "if (2.0 * w <= policy::GEOMETRIC_EPS) {"
       },
@@ -2010,7 +2010,7 @@
         "constant": "GEOMETRIC_EPS",
         "file": "src/geometry/Geometry.cpp",
         "module": "geometry",
-        "line": 814,
+        "line": 848,
         "qualified": false,
         "snippet": "if (dist < policy::GEOMETRIC_EPS) {"
       },
@@ -2018,7 +2018,7 @@
         "constant": "GEOMETRIC_EPS",
         "file": "src/geometry/Geometry.cpp",
         "module": "geometry",
-        "line": 817,
+        "line": 851,
         "qualified": false,
         "snippet": "if (dist > r1 + r2 + policy::GEOMETRIC_EPS) {"
       },
@@ -2026,7 +2026,7 @@
         "constant": "GEOMETRIC_EPS",
         "file": "src/geometry/Geometry.cpp",
         "module": "geometry",
-        "line": 820,
+        "line": 854,
         "qualified": false,
         "snippet": "if (dist < std::abs(r1 - r2) - policy::GEOMETRIC_EPS) {"
       },
@@ -2034,7 +2034,7 @@
         "constant": "GEOMETRIC_EPS",
         "file": "src/geometry/Geometry.cpp",
         "module": "geometry",
-        "line": 832,
+        "line": 866,
         "qualified": false,
         "snippet": "if (2.0 * h <= policy::GEOMETRIC_EPS) {"
       },
@@ -3542,7 +3542,7 @@
         "constant": "MIN_LEN_SQ",
         "file": "src/geometry/Geometry.cpp",
         "module": "geometry",
-        "line": 771,
+        "line": 805,
         "qualified": false,
         "snippet": "if (a < policy::MIN_LEN_SQ) return false;"
       },
@@ -3738,7 +3738,7 @@
         "constant": "TESSELLATION_CHORD_ERROR",
         "file": "include/nscad/geometry.hpp",
         "module": "geometry",
-        "line": 596,
+        "line": 604,
         "qualified": false,
         "snippet": "double max_chord_error = policy::TESSELLATION_CHORD_ERROR);"
       },
@@ -3746,7 +3746,7 @@
         "constant": "TESSELLATION_CHORD_ERROR",
         "file": "include/nscad/geometry.hpp",
         "module": "geometry",
-        "line": 612,
+        "line": 620,
         "qualified": false,
         "snippet": "double max_chord_error = policy::TESSELLATION_CHORD_ERROR) noexcept;"
       },
@@ -4096,7 +4096,7 @@
         "func": "math::acos",
         "file": "src/geometry/Geometry.cpp",
         "module": "geometry",
-        "line": 719,
+        "line": 753,
         "snippet": "dtheta = 2.0 * math::acos(cos_half);"
       },
       {
@@ -4275,21 +4275,21 @@
         "func": "math::atan2",
         "file": "src/geometry/Geometry.cpp",
         "module": "geometry",
-        "line": 678,
+        "line": 712,
         "snippet": "const double phi = math::atan2(d.dot(f.t), d.dot(f.n));"
       },
       {
         "func": "math::atan2",
         "file": "src/geometry/Geometry.cpp",
         "module": "geometry",
-        "line": 869,
+        "line": 903,
         "snippet": "const double a1 = math::atan2(c1.y - center.y, c1.x - center.x);"
       },
       {
         "func": "math::atan2",
         "file": "src/geometry/Geometry.cpp",
         "module": "geometry",
-        "line": 875,
+        "line": 909,
         "snippet": "const double a2 = math::atan2(c2.y - center.y, c2.x - center.x);"
       },
       {
@@ -4482,7 +4482,7 @@
         "func": "math::sin",
         "file": "src/geometry/Geometry.cpp",
         "module": "geometry",
-        "line": 606,
+        "line": 616,
         "snippet": "double t_minus_sin = t - math::sin(t);"
       }
     ],
@@ -4699,7 +4699,7 @@
       "func": "math::sin",
       "file": "src/geometry/Geometry.cpp",
       "module": "geometry",
-      "line": 606,
+      "line": 616,
       "snippet": "double t_minus_sin = t - math::sin(t);"
     },
     {
@@ -4750,7 +4750,7 @@
       "func": "math::acos",
       "file": "src/geometry/Geometry.cpp",
       "module": "geometry",
-      "line": 719,
+      "line": 753,
       "snippet": "dtheta = 2.0 * math::acos(cos_half);"
     },
     {
@@ -5264,49 +5264,49 @@
       "func": "std::abs",
       "file": "src/geometry/Geometry.cpp",
       "module": "geometry",
-      "line": 605,
+      "line": 615,
       "snippet": "const double t = std::abs(arc.sweep);"
     },
     {
       "func": "std::abs",
       "file": "src/geometry/Geometry.cpp",
       "module": "geometry",
-      "line": 685,
+      "line": 719,
       "snippet": "if (std::abs(phi) < f.half) {"
     },
     {
       "func": "std::abs",
       "file": "src/geometry/Geometry.cpp",
       "module": "geometry",
-      "line": 728,
+      "line": 762,
       "snippet": "if (policy::checked_ceil_to_size(std::abs(sweep) / dtheta, converted)) {"
     },
     {
       "func": "std::sqrt",
       "file": "src/geometry/Geometry.cpp",
       "module": "geometry",
-      "line": 778,
+      "line": 812,
       "snippet": "const Point2D u = d * (1.0 / std::sqrt(a));"
     },
     {
       "func": "std::sqrt",
       "file": "src/geometry/Geometry.cpp",
       "module": "geometry",
-      "line": 784,
+      "line": 818,
       "snippet": "const double w = h < radius ? std::sqrt((radius - h) * (radius + h)) : 0.0;"
     },
     {
       "func": "std::abs",
       "file": "src/geometry/Geometry.cpp",
       "module": "geometry",
-      "line": 820,
+      "line": 854,
       "snippet": "if (dist < std::abs(r1 - r2) - policy::GEOMETRIC_EPS) {"
     },
     {
       "func": "std::sqrt",
       "file": "src/geometry/Geometry.cpp",
       "module": "geometry",
-      "line": 830,
+      "line": 864,
       "snippet": "const double h = std::sqrt(std::max(0.0, h2));"
     },
     {
@@ -11053,6 +11053,24 @@
       "kind": "struct",
       "file": "tests/geometry/bulge_arc_math.cpp",
       "line": 232,
+      "module": "tests",
+      "fields": []
+    },
+    {
+      "qualified_name": "(anon)::TestRegistrar_BulgeRingSignedArea_InvalidInputsReturnNaN",
+      "name": "TestRegistrar_BulgeRingSignedArea_InvalidInputsReturnNaN",
+      "kind": "struct",
+      "file": "tests/geometry/bulge_arc_math.cpp",
+      "line": 618,
+      "module": "tests",
+      "fields": []
+    },
+    {
+      "qualified_name": "(anon)::TestRegistrar_BulgeSegmentArea_InvalidInputsReturnNaN",
+      "name": "TestRegistrar_BulgeSegmentArea_InvalidInputsReturnNaN",
+      "kind": "struct",
+      "file": "tests/geometry/bulge_arc_math.cpp",
+      "line": 578,
       "module": "tests",
       "fields": []
     },
@@ -27471,7 +27489,7 @@
       "name": "Polygon2D",
       "kind": "class",
       "file": "include/nscad/geometry.hpp",
-      "line": 625,
+      "line": 633,
       "module": "geometry",
       "fields": [
         {
@@ -70062,6 +70080,7 @@
         "__ZN5nscad6kernel6detail17is_hatch_boundaryERKNS0_9CadEntityE",
         "__ZN5nscad6kernel8Geometry12is_arc_bulgeERKNS0_7Point2DES4_d",
         "__ZN5nscad6kernel8Geometry14bulge_midpointERKNS0_7Point2DES4_d",
+        "__ZN5nscad6kernel8Geometry18bulge_segment_areaERKNS0_7Point2DES4_d",
         "__ZN5nscad6kernel8Geometry20bulge_segment_lengthERKNS0_7Point2DES4_d",
         "__ZN5nscad6kernel8Geometry9bulge_arcERKNS0_7Point2DES4_dRNS0_8BulgeArcE",
         "src/database/DatabaseValidation.cpp::__ZN5nscad6kernel12_GLOBAL__N_120polyline_bulge_errorERKNS0_9CadEntityE|KernelError (const CadEntity &) noexcept"
@@ -70924,7 +70943,7 @@
       "name": "is_angle_on_arc",
       "signature": "bool (double, double, double) noexcept",
       "file": "src/geometry/Geometry.cpp",
-      "line": 750,
+      "line": 784,
       "is_definition": true,
       "layer": "src",
       "module": "geometry",
@@ -71445,7 +71464,7 @@
       "name": "tessellate_bulge",
       "signature": "std::vector<Point2D> (const Point2D &, const Point2D &, double, double) noexcept",
       "file": "src/geometry/Geometry.cpp",
-      "line": 692,
+      "line": 726,
       "is_definition": true,
       "layer": "src",
       "module": "geometry",
@@ -71537,7 +71556,7 @@
       "name": "arc_segment_bounds",
       "signature": "Bounds2D (const Point2D &, const Point2D &, double) noexcept",
       "file": "src/geometry/Geometry.cpp",
-      "line": 658,
+      "line": 692,
       "is_definition": true,
       "layer": "src",
       "module": "geometry",
@@ -71839,7 +71858,11 @@
       "owner_type": "nscad::kernel::Geometry",
       "callees": [
         "__ZN5nscad6kernel4math3sinEd",
-        "__ZN5nscad6kernel8Geometry9bulge_arcERKNS0_7Point2DES4_dRNS0_8BulgeArcE"
+        "__ZN5nscad6kernel8Geometry10bulge_kindERKNS0_7Point2DES4_d",
+        "__ZN5nscad6kernel8Geometry9bulge_arcERKNS0_7Point2DES4_dRNS0_8BulgeArcE",
+        "__ZNK5nscad6kernel7Point2D6lengthEv",
+        "__ZNK5nscad6kernel7Point2DmiERKS1_",
+        "src/geometry/Geometry.cpp::__ZN5nscad6kernel12_GLOBAL__N_19finite_ptERKNS0_7Point2DE|bool (const Point2D &) noexcept"
       ],
       "callers": [
         "__ZN5nscad6kernel8Geometry22bulge_ring_signed_areaENSt3__14spanIKNS0_7Point2DELm18446744073709551615EEENS3_IKdLm18446744073709551615EEE"
@@ -71867,7 +71890,7 @@
       "name": "intersect_line_arc",
       "signature": "bool (const Point2D &, const Point2D &, const Point2D &, double, double, double, Point2D &, Point2D &, int &) noexcept",
       "file": "src/geometry/Geometry.cpp",
-      "line": 855,
+      "line": 889,
       "is_definition": true,
       "layer": "src",
       "module": "geometry",
@@ -72375,7 +72398,7 @@
       "name": "tessellate_polyline",
       "signature": "std::vector<Point2D> (std::span<const Point2D>, std::span<const double>, bool, double)",
       "file": "src/geometry/Geometry.cpp",
-      "line": 628,
+      "line": 662,
       "is_definition": true,
       "layer": "src",
       "module": "geometry",
@@ -72504,7 +72527,7 @@
       "name": "intersect_line_circle",
       "signature": "bool (const Point2D &, const Point2D &, const Point2D &, double, Point2D &, Point2D &, int &) noexcept",
       "file": "src/geometry/Geometry.cpp",
-      "line": 761,
+      "line": 795,
       "is_definition": true,
       "layer": "src",
       "module": "geometry",
@@ -72607,7 +72630,7 @@
       "name": "bulge_ring_signed_area",
       "signature": "double (std::span<const Point2D>, std::span<const double>) noexcept",
       "file": "src/geometry/Geometry.cpp",
-      "line": 615,
+      "line": 628,
       "is_definition": true,
       "layer": "src",
       "module": "geometry",
@@ -72626,7 +72649,8 @@
       "owner_type": "nscad::kernel::Geometry",
       "callees": [
         "__ZN5nscad6kernel8Geometry11signed_areaENSt3__14spanIKNS0_7Point2DELm18446744073709551615EEE",
-        "__ZN5nscad6kernel8Geometry18bulge_segment_areaERKNS0_7Point2DES4_d"
+        "__ZN5nscad6kernel8Geometry18bulge_segment_areaERKNS0_7Point2DES4_d",
+        "src/geometry/Geometry.cpp::__ZN5nscad6kernel12_GLOBAL__N_19finite_ptERKNS0_7Point2DE|bool (const Point2D &) noexcept"
       ],
       "callers": [],
       "transitive_callers": [],
@@ -72647,7 +72671,7 @@
       "name": "intersect_circle_circle",
       "signature": "bool (const Point2D &, double, const Point2D &, double, Point2D &, Point2D &, int &) noexcept",
       "file": "src/geometry/Geometry.cpp",
-      "line": 804,
+      "line": 838,
       "is_definition": true,
       "layer": "src",
       "module": "geometry",
@@ -86342,7 +86366,7 @@
       "name": "add_vertex",
       "signature": "void (const Point2D &)",
       "file": "include/nscad/geometry.hpp",
-      "line": 639,
+      "line": 647,
       "is_definition": true,
       "layer": "include",
       "module": "geometry",
@@ -86506,7 +86530,7 @@
       "name": "Polygon2D",
       "signature": "void (std::vector<Point2D>)",
       "file": "include/nscad/geometry.hpp",
-      "line": 631,
+      "line": 639,
       "is_definition": true,
       "layer": "include",
       "module": "geometry",
@@ -86531,7 +86555,7 @@
       "name": "Polygon2D",
       "signature": "void (std::initializer_list<Point2D>)",
       "file": "include/nscad/geometry.hpp",
-      "line": 630,
+      "line": 638,
       "is_definition": true,
       "layer": "include",
       "module": "geometry",
@@ -86556,7 +86580,7 @@
       "name": "Polygon2D",
       "signature": "void () noexcept",
       "file": "include/nscad/geometry.hpp",
-      "line": 629,
+      "line": 637,
       "is_definition": true,
       "layer": "include",
       "module": "geometry",
@@ -86576,7 +86600,7 @@
       "name": "operator[]",
       "signature": "Point2D &(std::size_t) noexcept",
       "file": "include/nscad/geometry.hpp",
-      "line": 638,
+      "line": 646,
       "is_definition": true,
       "layer": "include",
       "module": "geometry",
@@ -103163,6 +103187,7 @@
         "__ZN5nscad6kernel8Geometry14extend_segmentERKNS0_7Point2DES4_dd",
         "__ZN5nscad6kernel8Geometry15intersect_linesERKNS0_7Point2DES4_S4_S4_RS2_",
         "__ZN5nscad6kernel8Geometry16segments_overlapERKNS0_7Point2DES4_S4_S4_",
+        "__ZN5nscad6kernel8Geometry18bulge_segment_areaERKNS0_7Point2DES4_d",
         "__ZN5nscad6kernel8Geometry18intersect_segmentsERKNS0_7Point2DES4_S4_S4_RS2_",
         "__ZN5nscad6kernel8Geometry20bulge_segment_lengthERKNS0_7Point2DES4_d",
         "__ZN5nscad6kernel8Geometry21intersect_line_circleERKNS0_7Point2DES4_S4_dRS2_S5_Ri",
@@ -104431,6 +104456,7 @@
         "__ZN5nscad6kernel8Geometry14extend_segmentERKNS0_7Point2DES4_dd",
         "__ZN5nscad6kernel8Geometry15intersect_linesERKNS0_7Point2DES4_S4_S4_RS2_",
         "__ZN5nscad6kernel8Geometry16segments_overlapERKNS0_7Point2DES4_S4_S4_",
+        "__ZN5nscad6kernel8Geometry18bulge_segment_areaERKNS0_7Point2DES4_d",
         "__ZN5nscad6kernel8Geometry18intersect_segmentsERKNS0_7Point2DES4_S4_S4_RS2_",
         "__ZN5nscad6kernel8Geometry20bulge_segment_lengthERKNS0_7Point2DES4_d",
         "__ZN5nscad6kernel8Geometry21intersect_line_circleERKNS0_7Point2DES4_S4_dRS2_S5_Ri",
@@ -124835,7 +124861,7 @@
       "name": "size",
       "signature": "std::size_t () const noexcept",
       "file": "include/nscad/geometry.hpp",
-      "line": 633,
+      "line": 641,
       "is_definition": true,
       "layer": "include",
       "module": "geometry",
@@ -124941,7 +124967,7 @@
       "name": "empty",
       "signature": "bool () const noexcept",
       "file": "include/nscad/geometry.hpp",
-      "line": 634,
+      "line": 642,
       "is_definition": true,
       "layer": "include",
       "module": "geometry",
@@ -125765,7 +125791,7 @@
       "name": "operator[]",
       "signature": "const Point2D &(std::size_t) const noexcept",
       "file": "include/nscad/geometry.hpp",
-      "line": 637,
+      "line": 645,
       "is_definition": true,
       "layer": "include",
       "module": "geometry",
@@ -144747,10 +144773,12 @@
         "__ZN5nscad6kernel8Geometry16clip_line_to_boxERKNS0_7Point2DES4_RKNS0_8Bounds2DE",
         "__ZN5nscad6kernel8Geometry16segments_overlapERKNS0_7Point2DES4_S4_S4_",
         "__ZN5nscad6kernel8Geometry18arc_segment_boundsERKNS0_7Point2DES4_d",
+        "__ZN5nscad6kernel8Geometry18bulge_segment_areaERKNS0_7Point2DES4_d",
         "__ZN5nscad6kernel8Geometry18intersect_segmentsERKNS0_7Point2DES4_S4_S4_RS2_",
         "__ZN5nscad6kernel8Geometry19distance_to_segmentERKNS0_7Point2DES4_S4_",
         "__ZN5nscad6kernel8Geometry20bulge_segment_lengthERKNS0_7Point2DES4_d",
         "__ZN5nscad6kernel8Geometry21intersect_line_circleERKNS0_7Point2DES4_S4_dRS2_S5_Ri",
+        "__ZN5nscad6kernel8Geometry22bulge_ring_signed_areaENSt3__14spanIKNS0_7Point2DELm18446744073709551615EEENS3_IKdLm18446744073709551615EEE",
         "__ZN5nscad6kernel8Geometry23intersect_circle_circleERKNS0_7Point2DEdS4_dRS2_S5_Ri",
         "__ZN5nscad6kernel8Geometry23offset_polygon_variableERKNSt3__16vectorINS0_7Point2DENS2_9allocatorIS4_EEEENS2_4spanIKdLm18446744073709551615EEE",
         "__ZN5nscad6kernel8Geometry24closest_point_on_segmentERKNS0_7Point2DES4_S4_",
@@ -171395,6 +171423,23 @@
       ]
     },
     {
+      "key": "tests/geometry/bulge_arc_math.cpp::__ZL49test_func_BulgeSegmentArea_InvalidInputsReturnNaNv|bool ()",
+      "qualified_name": "test_func_BulgeSegmentArea_InvalidInputsReturnNaN",
+      "name": "test_func_BulgeSegmentArea_InvalidInputsReturnNaN",
+      "signature": "bool ()",
+      "file": "tests/geometry/bulge_arc_math.cpp",
+      "line": 578,
+      "is_definition": true,
+      "layer": "tests",
+      "module": "tests",
+      "params": [],
+      "kind": "FunctionDecl",
+      "callees": [
+        "__ZN5nscad6kernel8Geometry10bulge_kindERKNS0_7Point2DES4_d",
+        "__ZN5nscad6kernel8Geometry18bulge_segment_areaERKNS0_7Point2DES4_d"
+      ]
+    },
+    {
       "key": "tests/geometry/bulge_arc_math.cpp::__ZL50test_func_TessellateBulge_PointsOnTheArcAndItsSidev|bool ()",
       "qualified_name": "test_func_TessellateBulge_PointsOnTheArcAndItsSide",
       "name": "test_func_TessellateBulge_PointsOnTheArcAndItsSide",
@@ -171450,6 +171495,23 @@
         "__ZN5nscad6kernel8Geometry10bulge_kindERKNS0_7Point2DES4_d",
         "__ZN5nscad6kernel8Geometry14bulge_midpointERKNS0_7Point2DES4_d",
         "__ZN5nscad6kernel8Geometry20bulge_segment_lengthERKNS0_7Point2DES4_d"
+      ]
+    },
+    {
+      "key": "tests/geometry/bulge_arc_math.cpp::__ZL52test_func_BulgeRingSignedArea_InvalidInputsReturnNaNv|bool ()",
+      "qualified_name": "test_func_BulgeRingSignedArea_InvalidInputsReturnNaN",
+      "name": "test_func_BulgeRingSignedArea_InvalidInputsReturnNaN",
+      "signature": "bool ()",
+      "file": "tests/geometry/bulge_arc_math.cpp",
+      "line": 618,
+      "is_definition": true,
+      "layer": "tests",
+      "module": "tests",
+      "params": [],
+      "kind": "FunctionDecl",
+      "callees": [
+        "__ZN5nscad6kernel8Geometry11signed_areaENSt3__14spanIKNS0_7Point2DELm18446744073709551615EEE",
+        "__ZN5nscad6kernel8Geometry22bulge_ring_signed_areaENSt3__14spanIKNS0_7Point2DELm18446744073709551615EEENS3_IKdLm18446744073709551615EEE"
       ]
     },
     {
@@ -171609,6 +171671,20 @@
       "callees": []
     },
     {
+      "key": "tests/geometry/bulge_arc_math.cpp::__ZN12_GLOBAL__N_153TestRegistrar_BulgeSegmentArea_InvalidInputsReturnNaNC1Ev|void ()",
+      "qualified_name": "(anon)::TestRegistrar_BulgeSegmentArea_InvalidInputsReturnNaN::TestRegistrar_BulgeSegmentArea_InvalidInputsReturnNaN",
+      "name": "TestRegistrar_BulgeSegmentArea_InvalidInputsReturnNaN",
+      "signature": "void ()",
+      "file": "tests/geometry/bulge_arc_math.cpp",
+      "line": 578,
+      "is_definition": true,
+      "layer": "tests",
+      "module": "tests",
+      "params": [],
+      "kind": "CXXConstructorDecl",
+      "callees": []
+    },
+    {
       "key": "tests/geometry/bulge_arc_math.cpp::__ZN12_GLOBAL__N_154TestRegistrar_TessellateBulge_PointsOnTheArcAndItsSideC1Ev|void ()",
       "qualified_name": "(anon)::TestRegistrar_TessellateBulge_PointsOnTheArcAndItsSide::TestRegistrar_TessellateBulge_PointsOnTheArcAndItsSide",
       "name": "TestRegistrar_TessellateBulge_PointsOnTheArcAndItsSide",
@@ -171643,6 +171719,20 @@
       "signature": "void ()",
       "file": "tests/geometry/bulge_arc_math.cpp",
       "line": 508,
+      "is_definition": true,
+      "layer": "tests",
+      "module": "tests",
+      "params": [],
+      "kind": "CXXConstructorDecl",
+      "callees": []
+    },
+    {
+      "key": "tests/geometry/bulge_arc_math.cpp::__ZN12_GLOBAL__N_156TestRegistrar_BulgeRingSignedArea_InvalidInputsReturnNaNC1Ev|void ()",
+      "qualified_name": "(anon)::TestRegistrar_BulgeRingSignedArea_InvalidInputsReturnNaN::TestRegistrar_BulgeRingSignedArea_InvalidInputsReturnNaN",
+      "name": "TestRegistrar_BulgeRingSignedArea_InvalidInputsReturnNaN",
+      "signature": "void ()",
+      "file": "tests/geometry/bulge_arc_math.cpp",
+      "line": 618,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -228859,9 +228949,9 @@
       "path": "include/nscad/geometry.hpp",
       "layer": "include",
       "module": "geometry",
-      "lines": 676,
-      "bytes": 40309,
-      "sha256": "fd12f0770baa18e5075642a802cab74404d570366a7e6ce7faac8ffe35ebd767",
+      "lines": 684,
+      "bytes": 40887,
+      "sha256": "80f15e9929579ec4aa5fb1450d5501a79a3ea2de87238b5aa8454cef3804751e",
       "compile_status": "n/a",
       "includes": [
         {
@@ -231508,9 +231598,9 @@
       "path": "src/geometry/Geometry.cpp",
       "layer": "src",
       "module": "geometry",
-      "lines": 887,
-      "bytes": 32581,
-      "sha256": "93e24de5ffc155fdaf917f26d0789be49813a3053c7d65882e0793cc12ef522b",
+      "lines": 921,
+      "bytes": 33951,
+      "sha256": "e010bd733fd0c653ff0ac62e4fb3766e0e7e756fb51f58ce9813259961bb82d4",
       "compile_status": "compiled",
       "includes": [
         {
@@ -238104,9 +238194,9 @@
       "path": "tests/geometry/bulge_arc_math.cpp",
       "layer": "tests",
       "module": "tests",
-      "lines": 574,
-      "bytes": 28282,
-      "sha256": "f407604494faa945d58dab7b32cb1356b08fdf1800b1016da5ef09cc1a369d33",
+      "lines": 660,
+      "bytes": 34492,
+      "sha256": "4b4e22f14dba6c96b473523acdace87327e36c02fdafbe34ce8286979581b2d1",
       "compile_status": "compiled",
       "includes": [
         {

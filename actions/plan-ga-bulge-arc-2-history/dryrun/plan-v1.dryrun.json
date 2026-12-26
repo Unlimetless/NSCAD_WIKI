@@ -1,0 +1,66 @@
+{
+  "schema": "plan-dryrun-v1",
+  "commit": "e633e43a7b56b33c5e4fcc9b9be422179899352a",
+  "plan": "plan-v1.md",
+  "mode": "ctest",
+  "levels": [
+    "-O0",
+    "-O2"
+  ],
+  "touched_files": [
+    "nscad/include/nscad/geometry.hpp",
+    "nscad/src/geometry/Geometry.cpp",
+    "nscad/tests/geometry/bulge_arc_math.cpp"
+  ],
+  "q4_tests": [
+    "BulgeSegmentArea_InvalidInputsReturnNaN",
+    "BulgeRingSignedArea_InvalidInputsReturnNaN"
+  ],
+  "level_results": [
+    {
+      "level": "-O0",
+      "build_type": "Release",
+      "cxx_flags_release": "-O0 -DNDEBUG",
+      "configure_rc": 0,
+      "build_rc": 0,
+      "warnings_count": 0,
+      "warnings": [],
+      "kernel_tests_rc": 0,
+      "kernel_tests_timed_out": false,
+      "failed_tests": [],
+      "q4_states": {
+        "BulgeSegmentArea_InvalidInputsReturnNaN": "GREEN",
+        "BulgeRingSignedArea_InvalidInputsReturnNaN": "GREEN"
+      },
+      "ctest_rc": 0,
+      "ctest_timed_out": false,
+      "failure_excerpt": [],
+      "status": "PASS",
+      "ok": true
+    },
+    {
+      "level": "-O2",
+      "build_type": "Release",
+      "cxx_flags_release": "-O2 -DNDEBUG",
+      "configure_rc": 0,
+      "build_rc": 0,
+      "warnings_count": 0,
+      "warnings": [],
+      "kernel_tests_rc": 0,
+      "kernel_tests_timed_out": false,
+      "failed_tests": [],
+      "q4_states": {
+        "BulgeSegmentArea_InvalidInputsReturnNaN": "GREEN",
+        "BulgeRingSignedArea_InvalidInputsReturnNaN": "GREEN"
+      },
+      "ctest_rc": 0,
+      "ctest_timed_out": false,
+      "failure_excerpt": [],
+      "status": "PASS",
+      "ok": true
+    }
+  ],
+  "problems": [],
+  "verdict": "PASS",
+  "exit_code": 0
+}

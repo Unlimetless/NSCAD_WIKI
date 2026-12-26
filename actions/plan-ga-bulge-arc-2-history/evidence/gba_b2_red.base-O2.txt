@@ -1,0 +1,59 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_red_test.py
+commit: e633e43a7b56b33c5e4fcc9b9be422179899352a
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O2
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/e633e43a7b56b33c5e4fcc9b9be422179899352a/build-O2/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/e633e43a7b56b33c5e4fcc9b9be422179899352a/src/nscad/include -I/tmp/nscad-evidence/e633e43a7b56b33c5e4fcc9b9be422179899352a/build-O2/include -I/tmp/nscad-evidence/e633e43a7b56b33c5e4fcc9b9be422179899352a/src/nscad/src -O2 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: overlay nscad/tests/geometry/bulge_arc_math.cpp sha256=4b4e22f14dba6c96b473523acdace87327e36c02fdafbe34ce8286979581b2d1
+phase: base
+run: redtest-gba_b2_red-base-O2
+status: EXIT 1
+--- stdout ---
+
+=======================================================
+  NSCAD Kernel Unit Tests (C++20 Standalone)
+=======================================================
+
+[ RUN      ] BulgeToArc_CentreRadiusAndEndsOnEveryChord
+[       OK ] BulgeToArc_CentreRadiusAndEndsOnEveryChord
+[ RUN      ] BulgeArc_SweepAndMidpointAreOnTheArc
+[       OK ] BulgeArc_SweepAndMidpointAreOnTheArc
+[ RUN      ] ArcSegmentBounds_ExactBoxOnEveryChord
+[       OK ] ArcSegmentBounds_ExactBoxOnEveryChord
+[ RUN      ] TessellateBulge_PointsOnTheArcAndItsSide
+[       OK ] TessellateBulge_PointsOnTheArcAndItsSide
+[ RUN      ] BulgeSegmentLength_ClosedForm
+[       OK ] BulgeSegmentLength_ClosedForm
+[ RUN      ] BulgeRingSignedArea_ClosedForm
+[       OK ] BulgeRingSignedArea_ClosedForm
+[ RUN      ] TessellatePolyline_VerticesAndClosedRing
+[       OK ] TessellatePolyline_VerticesAndClosedRing
+[ RUN      ] BulgeArc_NoArcCases
+[       OK ] BulgeArc_NoArcCases
+[ RUN      ] PolylineBounds_UseTheArc
+[       OK ] PolylineBounds_UseTheArc
+[ RUN      ] GripAndSnapMidpoint_AreTheArcMidpoint
+[       OK ] GripAndSnapMidpoint_AreTheArcMidpoint
+[ RUN      ] StretchMidpointGrip_MovesBySameDelta
+[       OK ] StretchMidpointGrip_MovesBySameDelta
+[ RUN      ] ExplodeInsert_KeepsTheArc
+[       OK ] ExplodeInsert_KeepsTheArc
+[ RUN      ] HatchLoops_FollowTheArcs
+[       OK ] HatchLoops_FollowTheArcs
+[ RUN      ] BulgeMidpointLength_InvalidInputsReturnNaN
+[       OK ] BulgeMidpointLength_InvalidInputsReturnNaN
+[ RUN      ] BulgeSegmentArea_InvalidInputsReturnNaN
+[  FAILED  ] BulgeSegmentArea_InvalidInputsReturnNaN
+[ RUN      ] BulgeRingSignedArea_InvalidInputsReturnNaN
+[  FAILED  ] BulgeRingSignedArea_InvalidInputsReturnNaN
+
+-------------------------------------------------------
+Total Tests: 16 | Passed: 14 | Failed: 2
+=======================================================
+
+--- stderr ---
+  Assertion failed: (std::isnan(Geometry::bulge_segment_area(p1, p2, nan))) at /tmp/nscad-evidence/e633e43a7b56b33c5e4fcc9b9be422179899352a/runs/5d0f440997bd113e/nscad/tests/geometry/bulge_arc_math.cpp:586
+  Assertion failed: (std::isnan(Geometry::bulge_ring_signed_area(donut, std::vector<double>{nan, 1.0}))) at /tmp/nscad-evidence/e633e43a7b56b33c5e4fcc9b9be422179899352a/runs/5d0f440997bd113e/nscad/tests/geometry/bulge_arc_math.cpp:626
+--- end ---

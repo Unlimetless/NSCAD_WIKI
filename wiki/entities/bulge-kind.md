@@ -7,7 +7,7 @@ tags: [entity, geometry, bulge-kind, core-type]
 authored_by: "build_index.py"
 created: "2026-12-26"
 updated: "2026-12-26"
-source_commit: "e633e43"
+source_commit: "6cc6630"
 human_approved: false
 ---
 
@@ -38,4 +38,7 @@ Parent: [Main Index](../../index.md) | Source Module: [mod-geometry](../sources/
 
 ## Synthesis
 
-*(No manual synthesis note yet.)*
+## Main Claims
+
+- `BulgeKind` is `Straight`, `Arc`, or `Degenerate`; every bulge consumer asks `bulge_kind` and none compares a raw bulge against its own threshold (`nscad/include/nscad/geometry.hpp:416-422`, `nscad/include/nscad/geometry.hpp:557-560`, `nscad/src/geometry/Geometry.cpp:470-488`).
+- Classification uses sagitta `0.5 * std::abs(bulge) * chord` against `policy::GEOMETRIC_EPS`; non-finite endpoints, bulge, or chord length returns `Degenerate` (`nscad/src/geometry/Geometry.cpp:474-487`, `nscad/include/nscad/policy.hpp:26`).

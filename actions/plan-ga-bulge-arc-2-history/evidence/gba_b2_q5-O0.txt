@@ -1,0 +1,262 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: e633e43a7b56b33c5e4fcc9b9be422179899352a
+plan: plan-v1.md
+q5_sha256: f3b6397093b097e69d53e11bf8fdfe13bdf6bef4d3261834e329bd930c00e111
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O0
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/e633e43a7b56b33c5e4fcc9b9be422179899352a-plan-f3b6397093b0/build-O0/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/e633e43a7b56b33c5e4fcc9b9be422179899352a-plan-f3b6397093b0/src/nscad/include -I/tmp/nscad-evidence/e633e43a7b56b33c5e4fcc9b9be422179899352a-plan-f3b6397093b0/build-O0/include -I/tmp/nscad-evidence/e633e43a7b56b33c5e4fcc9b9be422179899352a-plan-f3b6397093b0/src/nscad/src -O0 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver gba_b2_q5.cpp sha256=a6dd88e7f6294429fe64a763bcde3a864d0dcec0faa0dd8f7b1851f0e09875d1
+run: probe-gba_b2_q5-O0
+status: EXIT 0
+--- stdout ---
+=== finite keep ===
+straight0 kind=0 arc_ok=0
+  area=0 nan=0 inf=0 finite=1
+  length=2 nan=0 inf=0 finite=1
+  mid_x=1 nan=0 inf=0 finite=1
+  mid_y=0 nan=0 inf=0 finite=1
+straight_1e6 kind=0 arc_ok=0
+  area=0 nan=0 inf=0 finite=1
+  length=2 nan=0 inf=0 finite=1
+  mid_x=1 nan=0 inf=0 finite=1
+  mid_y=0 nan=0 inf=0 finite=1
+straight_m1e6 kind=0 arc_ok=0
+  area=0 nan=0 inf=0 finite=1
+  length=2 nan=0 inf=0 finite=1
+  mid_x=1 nan=0 inf=0 finite=1
+  mid_y=0 nan=0 inf=0 finite=1
+arc_2e6 kind=1 arc_ok=1
+  area=2.6666666666687997e-06 nan=0 inf=0 finite=1
+  length=2.0000000000053331 nan=0 inf=0 finite=1
+  mid_x=1 nan=0 inf=0 finite=1
+  mid_y=-1.9999999999999999e-06 nan=0 inf=0 finite=1
+arc_m2e6 kind=1 arc_ok=1
+  area=-2.6666666666687997e-06 nan=0 inf=0 finite=1
+  length=2.0000000000053331 nan=0 inf=0 finite=1
+  mid_x=1 nan=0 inf=0 finite=1
+  mid_y=1.9999999999999999e-06 nan=0 inf=0 finite=1
+semi kind=1 arc_ok=1
+  area=1.5707963267948966 nan=0 inf=0 finite=1
+  length=3.1415926535897931 nan=0 inf=0 finite=1
+  mid_x=1 nan=0 inf=0 finite=1
+  mid_y=-1 nan=0 inf=0 finite=1
+semi_neg kind=1 arc_ok=1
+  area=-1.5707963267948966 nan=0 inf=0 finite=1
+  length=3.1415926535897931 nan=0 inf=0 finite=1
+  mid_x=1 nan=0 inf=0 finite=1
+  mid_y=1 nan=0 inf=0 finite=1
+tiny_1e13 kind=0 arc_ok=0
+  area=0 nan=0 inf=0 finite=1
+  length=4.4721359549995796 nan=0 inf=0 finite=1
+  mid_x=1 nan=0 inf=0 finite=1
+  mid_y=2 nan=0 inf=0 finite=1
+degen_short kind=2 arc_ok=0
+  area=0 nan=0 inf=0 finite=1
+  length=9.9999999999999995e-07 nan=0 inf=0 finite=1
+  mid_x=4.9999999999999998e-07 nan=0 inf=0 finite=1
+  mid_y=0 nan=0 inf=0 finite=1
+env_semi kind=1 arc_ok=1
+  area=15707963267948966 nan=0 inf=0 finite=1
+  length=314159265.35897928 nan=0 inf=0 finite=1
+  mid_x=0 nan=0 inf=0 finite=1
+  mid_y=-100000000 nan=0 inf=0 finite=1
+maxcoord_semi kind=1 arc_ok=1
+  area=3926990816987241.5 nan=0 inf=0 finite=1
+  length=157079632.67948964 nan=0 inf=0 finite=1
+  mid_x=50000000 nan=0 inf=0 finite=1
+  mid_y=-50000000 nan=0 inf=0 finite=1
+sum_overflow_mid_straight kind=0 arc_ok=0
+  area=0 nan=0 inf=0 finite=1
+  length=0 nan=0 inf=0 finite=1
+  mid_x=nan nan=1 inf=0 finite=0
+  mid_y=nan nan=1 inf=0 finite=0
+sum_overflow_mid_degen kind=2 arc_ok=0
+  area=0 nan=0 inf=0 finite=1
+  length=4.9999999999999998e-07 nan=0 inf=0 finite=1
+  mid_x=nan nan=1 inf=0 finite=0
+  mid_y=nan nan=1 inf=0 finite=0
+=== nan inf points and bulge ===
+nan_p1x kind=2 arc_ok=0
+  area=nan nan=1 inf=0 finite=0
+  length=nan nan=1 inf=0 finite=0
+  mid_x=nan nan=1 inf=0 finite=0
+  mid_y=nan nan=1 inf=0 finite=0
+nan_p1y kind=2 arc_ok=0
+  area=nan nan=1 inf=0 finite=0
+  length=nan nan=1 inf=0 finite=0
+  mid_x=nan nan=1 inf=0 finite=0
+  mid_y=nan nan=1 inf=0 finite=0
+nan_p2x kind=2 arc_ok=0
+  area=nan nan=1 inf=0 finite=0
+  length=nan nan=1 inf=0 finite=0
+  mid_x=nan nan=1 inf=0 finite=0
+  mid_y=nan nan=1 inf=0 finite=0
+nan_p2y kind=2 arc_ok=0
+  area=nan nan=1 inf=0 finite=0
+  length=nan nan=1 inf=0 finite=0
+  mid_x=nan nan=1 inf=0 finite=0
+  mid_y=nan nan=1 inf=0 finite=0
+inf_p1x kind=2 arc_ok=0
+  area=nan nan=1 inf=0 finite=0
+  length=nan nan=1 inf=0 finite=0
+  mid_x=nan nan=1 inf=0 finite=0
+  mid_y=nan nan=1 inf=0 finite=0
+ninf_p1x kind=2 arc_ok=0
+  area=nan nan=1 inf=0 finite=0
+  length=nan nan=1 inf=0 finite=0
+  mid_x=nan nan=1 inf=0 finite=0
+  mid_y=nan nan=1 inf=0 finite=0
+inf_p2y kind=2 arc_ok=0
+  area=nan nan=1 inf=0 finite=0
+  length=nan nan=1 inf=0 finite=0
+  mid_x=nan nan=1 inf=0 finite=0
+  mid_y=nan nan=1 inf=0 finite=0
+ninf_p2y kind=2 arc_ok=0
+  area=nan nan=1 inf=0 finite=0
+  length=nan nan=1 inf=0 finite=0
+  mid_x=nan nan=1 inf=0 finite=0
+  mid_y=nan nan=1 inf=0 finite=0
+nan_bulge kind=2 arc_ok=0
+  area=nan nan=1 inf=0 finite=0
+  length=nan nan=1 inf=0 finite=0
+  mid_x=nan nan=1 inf=0 finite=0
+  mid_y=nan nan=1 inf=0 finite=0
+inf_bulge kind=2 arc_ok=0
+  area=nan nan=1 inf=0 finite=0
+  length=nan nan=1 inf=0 finite=0
+  mid_x=nan nan=1 inf=0 finite=0
+  mid_y=nan nan=1 inf=0 finite=0
+ninf_bulge kind=2 arc_ok=0
+  area=nan nan=1 inf=0 finite=0
+  length=nan nan=1 inf=0 finite=0
+  mid_x=nan nan=1 inf=0 finite=0
+  mid_y=nan nan=1 inf=0 finite=0
+=== overflow ===
+dmax_p1x kind=2 arc_ok=0
+  area=nan nan=1 inf=0 finite=0
+  length=nan nan=1 inf=0 finite=0
+  mid_x=nan nan=1 inf=0 finite=0
+  mid_y=nan nan=1 inf=0 finite=0
+dmax_p2x kind=2 arc_ok=0
+  area=nan nan=1 inf=0 finite=0
+  length=nan nan=1 inf=0 finite=0
+  mid_x=nan nan=1 inf=0 finite=0
+  mid_y=nan nan=1 inf=0 finite=0
+dmax_bulge kind=1 arc_ok=0
+  area=nan nan=1 inf=0 finite=0
+  length=nan nan=1 inf=0 finite=0
+  mid_x=nan nan=1 inf=0 finite=0
+  mid_y=nan nan=1 inf=0 finite=0
+bulge_1e300 kind=1 arc_ok=0
+  area=nan nan=1 inf=0 finite=0
+  length=nan nan=1 inf=0 finite=0
+  mid_x=nan nan=1 inf=0 finite=0
+  mid_y=nan nan=1 inf=0 finite=0
+chord_overflow kind=2 arc_ok=0
+  area=nan nan=1 inf=0 finite=0
+  length=nan nan=1 inf=0 finite=0
+  mid_x=nan nan=1 inf=0 finite=0
+  mid_y=nan nan=1 inf=0 finite=0
+=== rings ===
+donut_11 n=2 nb=2
+  ring=3.1415926535897931 nan=0 inf=0 finite=1
+  signed_area=0 nan=0 inf=0 finite=1
+donut_nan0 n=2 nb=2
+  ring=nan nan=1 inf=0 finite=0
+  signed_area=0 nan=0 inf=0 finite=1
+donut_nan1 n=2 nb=2
+  ring=nan nan=1 inf=0 finite=0
+  signed_area=0 nan=0 inf=0 finite=1
+donut_pinf0 n=2 nb=2
+  ring=nan nan=1 inf=0 finite=0
+  signed_area=0 nan=0 inf=0 finite=1
+donut_ninf0 n=2 nb=2
+  ring=nan nan=1 inf=0 finite=0
+  signed_area=0 nan=0 inf=0 finite=1
+donut_pinf1 n=2 nb=2
+  ring=nan nan=1 inf=0 finite=0
+  signed_area=0 nan=0 inf=0 finite=1
+donut_ninf1 n=2 nb=2
+  ring=nan nan=1 inf=0 finite=0
+  signed_area=0 nan=0 inf=0 finite=1
+donut_dmax0 n=2 nb=2
+  ring=nan nan=1 inf=0 finite=0
+  signed_area=0 nan=0 inf=0 finite=1
+donut_maxc0 n=2 nb=2
+  ring=7853981633974485 nan=0 inf=0 finite=1
+  signed_area=0 nan=0 inf=0 finite=1
+donut_excess_nan n=2 nb=3
+  ring=nan nan=1 inf=0 finite=0
+  signed_area=0 nan=0 inf=0 finite=1
+donut_excess_pinf n=2 nb=3
+  ring=nan nan=1 inf=0 finite=0
+  signed_area=0 nan=0 inf=0 finite=1
+donut_excess_ninf n=2 nb=3
+  ring=nan nan=1 inf=0 finite=0
+  signed_area=0 nan=0 inf=0 finite=1
+donut_excess_finite n=2 nb=3
+  ring=3.1415926535897931 nan=0 inf=0 finite=1
+  signed_area=0 nan=0 inf=0 finite=1
+square_zero n=4 nb=4
+  ring=4 nan=0 inf=0 finite=1
+  signed_area=4 nan=0 inf=0 finite=1
+square_empty_b n=4 nb=0
+  ring=4 nan=0 inf=0 finite=1
+  signed_area=4 nan=0 inf=0 finite=1
+square_nan0 n=4 nb=4
+  ring=nan nan=1 inf=0 finite=0
+  signed_area=4 nan=0 inf=0 finite=1
+square_semi n=4 nb=4
+  ring=5.5707963267948966 nan=0 inf=0 finite=1
+  signed_area=4 nan=0 inf=0 finite=1
+square_excess_nan n=4 nb=5
+  ring=nan nan=1 inf=0 finite=0
+  signed_area=4 nan=0 inf=0 finite=1
+one_finite n=1 nb=1
+  ring=0 nan=0 inf=0 finite=1
+  signed_area=0 nan=0 inf=0 finite=1
+one_nan_x n=1 nb=1
+  ring=nan nan=1 inf=0 finite=0
+  signed_area=nan nan=1 inf=0 finite=0
+one_nan_y n=1 nb=1
+  ring=nan nan=1 inf=0 finite=0
+  signed_area=nan nan=1 inf=0 finite=0
+one_inf n=1 nb=1
+  ring=nan nan=1 inf=0 finite=0
+  signed_area=nan nan=1 inf=0 finite=0
+empty_pts n=0 nb=0
+  ring=0 nan=0 inf=0 finite=1
+  signed_area=0 nan=0 inf=0 finite=1
+two_nan_pt n=2 nb=2
+  ring=nan nan=1 inf=0 finite=0
+  signed_area=nan nan=1 inf=0 finite=0
+two_dmax n=2 nb=2
+  ring=nan nan=1 inf=0 finite=0
+  signed_area=0 nan=0 inf=0 finite=1
+two_maxc n=2 nb=2
+  ring=7853981633974483 nan=0 inf=0 finite=1
+  signed_area=0 nan=0 inf=0 finite=1
+env_two n=2 nb=2
+  ring=31415926535897932 nan=0 inf=0 finite=1
+  signed_area=0 nan=0 inf=0 finite=1
+square_nan_pt n=4 nb=4
+  ring=nan nan=1 inf=0 finite=0
+  signed_area=nan nan=1 inf=0 finite=0
+=== threshold straddle ===
+below_eps_1e6 kind=0 arc_ok=0
+  area=0 nan=0 inf=0 finite=1
+  length=2 nan=0 inf=0 finite=1
+  mid_x=1 nan=0 inf=0 finite=1
+  mid_y=0 nan=0 inf=0 finite=1
+above_eps_2e6 kind=1 arc_ok=1
+  area=2.6666666666687997e-06 nan=0 inf=0 finite=1
+  length=2.0000000000053331 nan=0 inf=0 finite=1
+  mid_x=1 nan=0 inf=0 finite=1
+  mid_y=-1.9999999999999999e-06 nan=0 inf=0 finite=1
+geom_eps=9.9999999999999995e-07 nan=0 inf=0 finite=1
+max_coord=100000000 nan=0 inf=0 finite=1
+--- stderr ---
+--- end ---

@@ -7,7 +7,7 @@ tags: [entity, geometry, bulge-arc, core-type]
 authored_by: "build_index.py"
 created: "2026-12-26"
 updated: "2026-12-26"
-source_commit: "e633e43"
+source_commit: "6cc6630"
 human_approved: false
 ---
 
@@ -38,4 +38,7 @@ Parent: [Main Index](../../index.md) | Source Module: [mod-geometry](../sources/
 
 ## Synthesis
 
-*(No manual synthesis note yet.)*
+## Main Claims
+
+- `bulge_arc` is the single conversion from DXF bulge to centre, radius, signed sweep, and arc midpoint; it returns `false` when `bulge_kind` is not `Arc` or when any computed field is non-finite (`nscad/include/nscad/geometry.hpp:403-414`, `nscad/include/nscad/geometry.hpp:564-568`, `nscad/src/geometry/Geometry.cpp:495-531`).
+- `bulge_midpoint`, `bulge_segment_length`, and `bulge_segment_area` call `bulge_arc` on `Arc` segments and fall back to chord metrics only for finite Straight or finite short-chord Degenerate segments; invalid input returns quiet NaN (`nscad/src/geometry/Geometry.cpp:548-625`, `nscad/include/nscad/geometry.hpp:569-586`).

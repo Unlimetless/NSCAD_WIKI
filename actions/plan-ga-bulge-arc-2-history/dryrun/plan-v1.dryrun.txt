@@ -1,0 +1,16 @@
+# NSCAD plan dry-run summary
+schema: plan-dryrun-v1
+commit: e633e43a7b56b33c5e4fcc9b9be422179899352a
+plan: plan-v1.md
+mode: ctest
+levels: -O0, -O2
+touched_files: nscad/include/nscad/geometry.hpp, nscad/src/geometry/Geometry.cpp, nscad/tests/geometry/bulge_arc_math.cpp
+q4_tests: BulgeSegmentArea_InvalidInputsReturnNaN, BulgeRingSignedArea_InvalidInputsReturnNaN
+
+| Level | Status | Warnings | kernel_tests | Q4 non-GREEN | ctest |
+|---|---|---:|---|---|---|
+| -O0 | PASS | 0 | 0 | none | 0 |
+| -O2 | PASS | 0 | 0 | none | 0 |
+
+verdict: PASS
+exit: 0
