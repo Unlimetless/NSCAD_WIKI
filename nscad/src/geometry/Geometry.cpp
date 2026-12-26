@@ -590,8 +590,18 @@ double Geometry::bulge_segment_length(const Point2D& p1, const Point2D& p2, doub
 }
 
 double Geometry::bulge_segment_area(const Point2D& p1, const Point2D& p2, double bulge) noexcept {
+    // Non-finite input stays first: a NaN or Inf coordinate or bulge is not a chord.
+    if (!finite_pt(p1) || !finite_pt(p2) || !std::isfinite(bulge)) {
+        return std::numeric_limits<double>::quiet_NaN();
+    }
     BulgeArc arc;
     if (!bulge_arc(p1, p2, bulge, arc)) {
+        const double chord = (p2 - p1).length();
+        // Overflowing chord, or an Arc whose formula overflowed: quiet NaN.
+        // Finite Straight and finite short-chord Degenerate keep area 0.
+        if (!std::isfinite(chord) || bulge_kind(p1, p2, bulge) == BulgeKind::Arc) {
+            return std::numeric_limits<double>::quiet_NaN();
+        }
         return 0.0;
     }
     // Circular segment r^2 (t - sin t) / 2 with t the included angle. For a
@@ -609,18 +619,42 @@ double Geometry::bulge_segment_area(const Point2D& p1, const Point2D& p2, double
         t_minus_sin = t * t2 / 6.0 * (1.0 - t2 / 20.0 * (1.0 - t2 / 42.0 * (1.0 - t2 / 72.0)));
     }
     const double area = 0.5 * arc.radius * arc.radius * t_minus_sin;
+    if (!std::isfinite(area)) {
+        return std::numeric_limits<double>::quiet_NaN();
+    }
     return (bulge > 0.0) ? area : -area;
 }
 
 double Geometry::bulge_ring_signed_area(std::span<const Point2D> pts,
                                         std::span<const double> bulges) noexcept {
+    // Scan every vertex and the full bulges span before the n < 2 return.
+    for (const Point2D& p : pts) {
+        if (!finite_pt(p)) {
+            return std::numeric_limits<double>::quiet_NaN();
+        }
+    }
+    for (const double b : bulges) {
+        if (!std::isfinite(b)) {
+            return std::numeric_limits<double>::quiet_NaN();
+        }
+    }
     const std::size_t n = pts.size();
     if (n < 2) {
         return 0.0;
     }
     double area = signed_area(pts);
+    if (!std::isfinite(area)) {
+        return std::numeric_limits<double>::quiet_NaN();
+    }
     for (std::size_t i = 0; i < n && i < bulges.size(); ++i) {
-        area += bulge_segment_area(pts[i], pts[(i + 1) % n], bulges[i]);
+        const double seg = bulge_segment_area(pts[i], pts[(i + 1) % n], bulges[i]);
+        if (!std::isfinite(seg)) {
+            return std::numeric_limits<double>::quiet_NaN();
+        }
+        area += seg;
+        if (!std::isfinite(area)) {
+            return std::numeric_limits<double>::quiet_NaN();
+        }
     }
     return area;
 }

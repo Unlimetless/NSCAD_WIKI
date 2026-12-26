@@ -580,11 +580,19 @@ public:
     [[nodiscard]] static double bulge_segment_length(const Point2D& p1, const Point2D& p2, double bulge) noexcept;
     /// The signed area between the chord and the arc: positive for a
     /// positive bulge (the arc lies to the right of p1 to p2, outside a
-    /// counter-clockwise ring), 0 when the segment has no arc.
+    /// counter-clockwise ring), 0 when the finite segment is Straight or
+    /// short-chord Degenerate. A non-finite point or bulge, an overflowing
+    /// chord, or an Arc whose formula or computed area overflows returns
+    /// quiet NaN.
     [[nodiscard]] static double bulge_segment_area(const Point2D& p1, const Point2D& p2, double bulge) noexcept;
     /// The signed area of the closed ring pts with its bulges, positive when
     /// counter-clockwise. bulges is empty or has one value per point; a
-    /// missing value reads as 0.
+    /// missing value reads as 0. Every vertex is scanned first: any NaN or
+    /// Inf coordinate returns quiet NaN, including a span shorter than 2.
+    /// Every bulge in the full span is scanned: any NaN or Inf bulge
+    /// returns quiet NaN, including entries past the vertex count. A finite
+    /// span shorter than 2 returns 0. An overflowing chord, Arc overflow,
+    /// or a non-finite accumulated area returns quiet NaN.
     [[nodiscard]] static double bulge_ring_signed_area(std::span<const Point2D> pts,
                                                        std::span<const double> bulges) noexcept;
     /// The vertices of the polyline with every arc segment replaced by its

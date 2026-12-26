@@ -572,3 +572,89 @@ TEST_CASE(BulgeMidpointLength_InvalidInputsReturnNaN) {
     ASSERT_NEAR(Geometry::bulge_segment_length(deg_sum_a, deg_sum_b, 5.0), 5e-7, 0.0);
     return true;
 }
+
+// Invalid NaN, Inf, overflowing chord and Arc overflow return quiet NaN.
+// Finite Straight and finite short-chord Degenerate keep area 0.
+TEST_CASE(BulgeSegmentArea_InvalidInputsReturnNaN) {
+    const Point2D p1{0.0, 0.0};
+    const Point2D p2{2.0, 0.0};
+    const double nan = std::numeric_limits<double>::quiet_NaN();
+    const double inf = std::numeric_limits<double>::infinity();
+    const double ninf = -inf;
+    const double dmax = std::numeric_limits<double>::max();
+
+    ASSERT_TRUE(std::isnan(Geometry::bulge_segment_area(p1, p2, nan)));
+    ASSERT_TRUE(std::isnan(Geometry::bulge_segment_area(p1, p2, inf)));
+    ASSERT_TRUE(std::isnan(Geometry::bulge_segment_area(p1, p2, ninf)));
+    ASSERT_TRUE(std::isnan(Geometry::bulge_segment_area(Point2D{nan, 0.0}, p2, 1.0)));
+    ASSERT_TRUE(std::isnan(Geometry::bulge_segment_area(Point2D{0.0, nan}, p2, 1.0)));
+    ASSERT_TRUE(std::isnan(Geometry::bulge_segment_area(p1, Point2D{nan, 0.0}, 1.0)));
+    ASSERT_TRUE(std::isnan(Geometry::bulge_segment_area(p1, Point2D{2.0, nan}, 1.0)));
+    ASSERT_TRUE(std::isnan(Geometry::bulge_segment_area(Point2D{inf, 0.0}, p2, 1.0)));
+    ASSERT_TRUE(std::isnan(Geometry::bulge_segment_area(Point2D{ninf, 0.0}, p2, 1.0)));
+    ASSERT_TRUE(std::isnan(Geometry::bulge_segment_area(p1, Point2D{2.0, inf}, 1.0)));
+    ASSERT_TRUE(std::isnan(Geometry::bulge_segment_area(p1, Point2D{2.0, ninf}, 1.0)));
+
+    ASSERT_TRUE(std::isnan(Geometry::bulge_segment_area(Point2D{dmax, 0.0}, p2, 1.0)));
+    ASSERT_TRUE(std::isnan(Geometry::bulge_segment_area(p1, Point2D{dmax, 0.0}, 1.0)));
+    ASSERT_TRUE(std::isnan(Geometry::bulge_segment_area(p1, p2, dmax)));
+    ASSERT_TRUE(std::isnan(Geometry::bulge_segment_area(p1, p2, 1e300)));
+    ASSERT_TRUE(std::isnan(Geometry::bulge_segment_area(Point2D{1.0e308, 0.0}, Point2D{-1.0e308, 0.0}, 1.0)));
+
+    ASSERT_NEAR(Geometry::bulge_segment_area(p1, p2, 0.0), 0.0, 0.0);
+    ASSERT_NEAR(Geometry::bulge_segment_area(p1, p2, 1e-6), 0.0, 0.0);
+    ASSERT_NEAR(Geometry::bulge_segment_area(p1, p2, 2e-6), 8.0 / 3.0 * 1e-6 * (1.0 + 8e-13), 1e-19);
+    ASSERT_TRUE(Geometry::bulge_kind(Point2D{0.0, 0.0}, Point2D{1e-6, 0.0}, 3.0) == BulgeKind::Degenerate);
+    ASSERT_NEAR(Geometry::bulge_segment_area({0.0, 0.0}, {1e-6, 0.0}, 3.0), 0.0, 0.0);
+    ASSERT_NEAR(Geometry::bulge_segment_area(p1, p2, 1.0), 1.5707963267948966, 1e-15);
+    ASSERT_NEAR(Geometry::bulge_segment_area(p1, p2, -1.0), -1.5707963267948966, 1e-15);
+    ASSERT_NEAR(Geometry::bulge_segment_area({-1e8, 0.0}, {1e8, 0.0}, 1.0), 15707963267948966.0, 1.0);
+    ASSERT_NEAR(Geometry::bulge_segment_area(Point2D{1.5e308, 0.0}, Point2D{1.5e308, 0.0}, 0.0), 0.0, 0.0);
+    return true;
+}
+
+// Ring scans every finite vertex and the full bulges span before n < 2.
+// Invalid NaN, Inf, overflowing chord and Arc overflow return quiet NaN.
+TEST_CASE(BulgeRingSignedArea_InvalidInputsReturnNaN) {
+    const double nan = std::numeric_limits<double>::quiet_NaN();
+    const double inf = std::numeric_limits<double>::infinity();
+    const double ninf = -inf;
+    const double dmax = std::numeric_limits<double>::max();
+    const std::vector<Point2D> donut{{0.0, 0.0}, {2.0, 0.0}};
+    const std::vector<Point2D> square{{0.0, 0.0}, {2.0, 0.0}, {2.0, 2.0}, {0.0, 2.0}};
+
+    ASSERT_TRUE(std::isnan(Geometry::bulge_ring_signed_area(donut, std::vector<double>{nan, 1.0})));
+    ASSERT_TRUE(std::isnan(Geometry::bulge_ring_signed_area(donut, std::vector<double>{1.0, nan})));
+    ASSERT_TRUE(std::isnan(Geometry::bulge_ring_signed_area(donut, std::vector<double>{inf, 1.0})));
+    ASSERT_TRUE(std::isnan(Geometry::bulge_ring_signed_area(donut, std::vector<double>{ninf, 1.0})));
+    ASSERT_TRUE(std::isnan(Geometry::bulge_ring_signed_area(donut, std::vector<double>{1.0, inf})));
+    ASSERT_TRUE(std::isnan(Geometry::bulge_ring_signed_area(donut, std::vector<double>{1.0, ninf})));
+    ASSERT_TRUE(std::isnan(Geometry::bulge_ring_signed_area(square, std::vector<double>{nan, 0.0, 0.0, 0.0})));
+
+    ASSERT_TRUE(std::isnan(Geometry::bulge_ring_signed_area(std::vector<Point2D>{{nan, 4.0}}, std::vector<double>{1.0})));
+    ASSERT_TRUE(std::isnan(Geometry::bulge_ring_signed_area(std::vector<Point2D>{{3.0, nan}}, std::vector<double>{1.0})));
+    ASSERT_TRUE(std::isnan(Geometry::bulge_ring_signed_area(std::vector<Point2D>{{inf, 4.0}}, std::vector<double>{1.0})));
+    ASSERT_TRUE(std::isnan(Geometry::signed_area(std::vector<Point2D>{{nan, 4.0}})));
+
+    ASSERT_TRUE(std::isnan(Geometry::bulge_ring_signed_area(donut, std::vector<double>{1.0, 1.0, nan})));
+    ASSERT_TRUE(std::isnan(Geometry::bulge_ring_signed_area(donut, std::vector<double>{1.0, 1.0, inf})));
+    ASSERT_TRUE(std::isnan(Geometry::bulge_ring_signed_area(donut, std::vector<double>{1.0, 1.0, ninf})));
+    ASSERT_TRUE(std::isnan(Geometry::bulge_ring_signed_area(square, std::vector<double>{1.0, 0.0, 0.0, 0.0, nan})));
+
+    ASSERT_TRUE(std::isnan(Geometry::bulge_ring_signed_area(std::vector<Point2D>{{0.0, 0.0}, {dmax, 0.0}},
+                                                           std::vector<double>{1.0, 1.0})));
+    ASSERT_TRUE(std::isnan(Geometry::bulge_ring_signed_area(donut, std::vector<double>{dmax, 1.0})));
+
+    ASSERT_NEAR(Geometry::bulge_ring_signed_area(donut, std::vector<double>{1.0, 1.0}), 3.1415926535897931, 1e-15);
+    ASSERT_NEAR(Geometry::bulge_ring_signed_area(square, std::vector<double>{0.0, 0.0, 0.0, 0.0}), 4.0, 0.0);
+    ASSERT_NEAR(Geometry::bulge_ring_signed_area(square, std::vector<double>{}), 4.0, 0.0);
+    ASSERT_NEAR(Geometry::bulge_ring_signed_area(std::vector<Point2D>{{3.0, 4.0}}, std::vector<double>{1.0}), 0.0, 0.0);
+    ASSERT_NEAR(Geometry::bulge_ring_signed_area(std::vector<Point2D>{}, std::vector<double>{}), 0.0, 0.0);
+    ASSERT_NEAR(Geometry::bulge_ring_signed_area(donut, std::vector<double>{1.0, 1.0, 0.5}), 3.1415926535897931, 1e-15);
+    ASSERT_NEAR(Geometry::bulge_ring_signed_area(std::vector<Point2D>{{-1e8, 0.0}, {1e8, 0.0}},
+                                                std::vector<double>{1.0, 1.0}),
+                31415926535897932.0, 1.0);
+    ASSERT_NEAR(Geometry::bulge_ring_signed_area(donut, std::vector<double>{MAX_COORDINATE, 1.0}),
+                7853981633974485.0, 1.0);
+    return true;
+}
