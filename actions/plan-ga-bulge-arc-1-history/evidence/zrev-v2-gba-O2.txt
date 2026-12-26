@@ -1,0 +1,116 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 5fbfe271437e2935ca31dc5a17bc62be059c8589
+plan: plan-v2.md
+q5_sha256: b23650996274614133135042aa01637735edb3dca6f3eb10d4956fb236ee22ba
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O2
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/5fbfe271437e2935ca31dc5a17bc62be059c8589-plan-b23650996274/build-O2/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/5fbfe271437e2935ca31dc5a17bc62be059c8589-plan-b23650996274/src/nscad/include -I/tmp/nscad-evidence/5fbfe271437e2935ca31dc5a17bc62be059c8589-plan-b23650996274/build-O2/include -I/tmp/nscad-evidence/5fbfe271437e2935ca31dc5a17bc62be059c8589-plan-b23650996274/src/nscad/src -O2 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver zrev_v2_gba.cpp sha256=957ba00fb8dd45fb19e92a6a8f66e3076a4fc325221f5819938b8ca10dd2fa6f
+run: probe-zrev-v2-gba-O2
+status: EXIT 0
+--- stdout ---
+noarc_calls b0=0 b1=0 b2=0 b3=0 b4=0
+noarc_radius v=7
+noarc_area v=0
+noarc_diag_1e13 x=1 y=2 isnan_x=0 isnan_y=0
+nan_bulge kind=Degenerate is_arc=0 arc_hit=0
+nan_bulge_mid x=nan y=nan isnan_x=1 isnan_y=1
+nan_bulge_len v=nan isnan_v=1 isinf_v=0
+pinf_bulge kind=Degenerate is_arc=0 arc_hit=0
+pinf_bulge_mid x=nan y=nan isnan_x=1 isnan_y=1
+pinf_bulge_len v=nan isnan_v=1 isinf_v=0
+ninf_bulge kind=Degenerate is_arc=0 arc_hit=0
+ninf_bulge_mid x=nan y=nan isnan_x=1 isnan_y=1
+ninf_bulge_len v=nan isnan_v=1 isinf_v=0
+nan_p1x kind=Degenerate is_arc=0 arc_hit=0
+nan_p1x_mid x=nan y=nan isnan_x=1 isnan_y=1
+nan_p1x_len v=nan isnan_v=1 isinf_v=0
+inf_p1x kind=Degenerate is_arc=0 arc_hit=0
+inf_p1x_mid x=nan y=nan isnan_x=1 isnan_y=1
+inf_p1x_len v=nan isnan_v=1 isinf_v=0
+overflow_chord kind=Degenerate is_arc=0 arc_hit=0
+overflow_chord_mid x=nan y=nan isnan_x=1 isnan_y=1
+overflow_chord_len v=nan isnan_v=1 isinf_v=0
+arc_ovf_1e300 kind=Arc is_arc=1 arc_hit=0
+arc_ovf_1e300_mid x=nan y=nan isnan_x=1 isnan_y=1
+arc_ovf_1e300_len v=nan isnan_v=1 isinf_v=0
+dbl_max_bulge kind=Arc is_arc=1 arc_hit=0
+dbl_max_bulge_mid x=nan y=nan isnan_x=1 isnan_y=1
+dbl_max_bulge_len v=nan isnan_v=1 isinf_v=0
+dbl_max_point kind=Degenerate is_arc=0 arc_hit=0
+dbl_max_point_mid x=nan y=nan isnan_x=1 isnan_y=1
+dbl_max_point_len v=nan isnan_v=1 isinf_v=0
+straight_0 kind=Straight is_arc=0 arc_hit=0
+straight_0_mid x=1 y=0 isnan_x=0 isnan_y=0
+straight_0_len v=2 isnan_v=0 isinf_v=0
+short_deg_1e6 kind=Degenerate is_arc=0 arc_hit=0
+short_deg_1e6_mid x=4.9999999999999998e-07 y=0 isnan_x=0 isnan_y=0
+short_deg_1e6_len v=9.9999999999999995e-07 isnan_v=0 isinf_v=0
+semicircle kind=Arc is_arc=1 arc_hit=1
+semicircle_mid x=1 y=-1 isnan_x=0 isnan_y=0
+semicircle_len v=3.1415926535897931 isnan_v=0 isinf_v=0
+envelope_1e8 kind=Arc is_arc=1 arc_hit=1
+envelope_1e8_mid x=0 y=-100000000 isnan_x=0 isnan_y=0
+envelope_1e8_len v=314159265.35897928 isnan_v=0 isinf_v=0
+sum_ovf_straight kind=Straight is_arc=0 arc_hit=0
+sum_ovf_straight_mid x=nan y=nan isnan_x=1 isnan_y=1
+sum_ovf_straight_len v=0 isnan_v=0 isinf_v=0
+sum_ovf_deg kind=Degenerate is_arc=0 arc_hit=0
+sum_ovf_deg_mid x=nan y=nan isnan_x=1 isnan_y=1
+sum_ovf_deg_len v=4.9999999999999998e-07 isnan_v=0 isinf_v=0
+kind_0 kind=Straight is_arc=0 arc_hit=0
+kind_0_mid x=1 y=0 isnan_x=0 isnan_y=0
+kind_0_len v=2 isnan_v=0 isinf_v=0
+kind_1e6 kind=Straight is_arc=0 arc_hit=0
+kind_1e6_mid x=1 y=0 isnan_x=0 isnan_y=0
+kind_1e6_len v=2 isnan_v=0 isinf_v=0
+kind_1 kind=Arc is_arc=1 arc_hit=1
+kind_1_mid x=1 y=-1 isnan_x=0 isnan_y=0
+kind_1_len v=3.1415926535897931 isnan_v=0 isinf_v=0
+kind_neg1 kind=Arc is_arc=1 arc_hit=1
+kind_neg1_mid x=1 y=1 isnan_x=0 isnan_y=0
+kind_neg1_len v=3.1415926535897931 isnan_v=0 isinf_v=0
+kind_2e6 kind=Arc is_arc=1 arc_hit=1
+kind_2e6_mid x=1 y=-1.9999999999999999e-06 isnan_x=0 isnan_y=0
+kind_2e6_len v=2.0000000000053331 isnan_v=0 isinf_v=0
+kind_short3 kind=Degenerate is_arc=0 arc_hit=0
+kind_short3_mid x=4.9999999999999998e-07 y=0 isnan_x=0 isnan_y=0
+kind_short3_len v=9.9999999999999995e-07 isnan_v=0 isinf_v=0
+kind_ovf kind=Degenerate is_arc=0 arc_hit=0
+kind_ovf_mid x=nan y=nan isnan_x=1 isnan_y=1
+kind_ovf_len v=nan isnan_v=1 isinf_v=0
+kind_nan kind=Degenerate is_arc=0 arc_hit=0
+kind_nan_mid x=nan y=nan isnan_x=1 isnan_y=1
+kind_nan_len v=nan isnan_v=1 isinf_v=0
+kind_inf kind=Degenerate is_arc=0 arc_hit=0
+kind_inf_mid x=nan y=nan isnan_x=1 isnan_y=1
+kind_inf_len v=nan isnan_v=1 isinf_v=0
+kind_ninf kind=Degenerate is_arc=0 arc_hit=0
+kind_ninf_mid x=nan y=nan isnan_x=1 isnan_y=1
+kind_ninf_len v=nan isnan_v=1 isinf_v=0
+kind_nan_p1 kind=Degenerate is_arc=0 arc_hit=0
+kind_nan_p1_mid x=nan y=nan isnan_x=1 isnan_y=1
+kind_nan_p1_len v=nan isnan_v=1 isinf_v=0
+kind_inf_p2 kind=Degenerate is_arc=0 arc_hit=0
+kind_inf_p2_mid x=nan y=nan isnan_x=1 isnan_y=1
+kind_inf_p2_len v=nan isnan_v=1 isinf_v=0
+straddle_eps_below_5e7 kind=Straight is_arc=0 arc_hit=0
+straddle_eps_below_5e7_mid x=1 y=0 isnan_x=0 isnan_y=0
+straddle_eps_below_5e7_len v=2 isnan_v=0 isinf_v=0
+straddle_eps_at_1e6 kind=Straight is_arc=0 arc_hit=0
+straddle_eps_at_1e6_mid x=1 y=0 isnan_x=0 isnan_y=0
+straddle_eps_at_1e6_len v=2 isnan_v=0 isinf_v=0
+straddle_eps_above_2e6 kind=Arc is_arc=1 arc_hit=1
+straddle_eps_above_2e6_mid x=1 y=-1.9999999999999999e-06 isnan_x=0 isnan_y=0
+straddle_eps_above_2e6_len v=2.0000000000053331 isnan_v=0 isinf_v=0
+straddle_eps_above_1e4 kind=Arc is_arc=1 arc_hit=1
+straddle_eps_above_1e4_mid x=1 y=-0.0001 isnan_x=0 isnan_y=0
+straddle_eps_above_1e4_len v=2.0000000133333331 isnan_v=0 isinf_v=0
+arc_05 kind=Arc is_arc=1 arc_hit=1
+arc_05_mid x=1 y=-0.5 isnan_x=0 isnan_y=0
+arc_05_len v=2.3182380450040303 isnan_v=0 isinf_v=0
+--- stderr ---
+--- end ---

@@ -1,0 +1,27 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 5fbfe271437e2935ca31dc5a17bc62be059c8589
+plan: plan-v3.md
+q5_sha256: b23650996274614133135042aa01637735edb3dca6f3eb10d4956fb236ee22ba
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O2
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/5fbfe271437e2935ca31dc5a17bc62be059c8589-plan-b23650996274/build-O2/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/5fbfe271437e2935ca31dc5a17bc62be059c8589-plan-b23650996274/src/nscad/include -I/tmp/nscad-evidence/5fbfe271437e2935ca31dc5a17bc62be059c8589-plan-b23650996274/build-O2/include -I/tmp/nscad-evidence/5fbfe271437e2935ca31dc5a17bc62be059c8589-plan-b23650996274/src/nscad/src -O2 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver gba_b1_q5v3.cpp sha256=aa64e55304fc618eaf9f7a62ba9294ba0d3b43b2350c37dfeb3aa7d332edf292
+run: probe-gba_b1_q5v3-O2
+status: EXIT 0
+--- stdout ---
+sum_ovf_deg kind=2 is_arc=0
+sum_ovf_deg_mid x=nan y=nan nanx=1 nany=1 infx=0 infy=0
+sum_ovf_deg_len v=4.9999999999999998e-07 nan=0 inf=0
+sum_ovf_deg_len_pin pin=4.9999999999999998e-07
+sum_ovf_straight kind=0
+sum_ovf_straight_mid x=nan y=nan nanx=1 nany=1 infx=0 infy=0
+sum_ovf_straight_len v=0 nan=0 inf=0
+nan_bulge_mid x=nan y=nan nanx=1 nany=1 infx=0 infy=0
+nan_bulge_len v=nan nan=1 inf=0
+straight0_mid x=1 y=0 nanx=0 nany=0 infx=0 infy=0
+straight0_len v=2 nan=0 inf=0
+--- stderr ---
+--- end ---

@@ -1,0 +1,28 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 5fbfe271437e2935ca31dc5a17bc62be059c8589
+plan: plan-v2.md
+q5_sha256: b23650996274614133135042aa01637735edb3dca6f3eb10d4956fb236ee22ba
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O2
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/5fbfe271437e2935ca31dc5a17bc62be059c8589-plan-b23650996274/build-O2/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/5fbfe271437e2935ca31dc5a17bc62be059c8589-plan-b23650996274/src/nscad/include -I/tmp/nscad-evidence/5fbfe271437e2935ca31dc5a17bc62be059c8589-plan-b23650996274/build-O2/include -I/tmp/nscad-evidence/5fbfe271437e2935ca31dc5a17bc62be059c8589-plan-b23650996274/src/nscad/src -O2 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver zrev_v2_residue.cpp sha256=bbc73284ee7a57886aeb6713d4bd0b159bdc4e10080215b2a6da53a93cc46972
+run: probe-zrev-v2-residue-O2
+status: EXIT 0
+--- stdout ---
+kernel straight_mid x=1 y=0
+kernel straight_len v=2
+kernel straight is_arc=0 kind_arc=0
+plan_lines=422
+cmd1 pattern=gba_b1_q[5]- hits=0
+cmd2 pattern=gba_b1_oracl[e]-2 hits=0
+cmd3 hit plan-v2.md:388 text=Changed or removed from `plan-v1.md`: the first-round post-fix probe stem; the first-round post-fix oracle stem; the first-round plan file named by the Q5 probe command; the first-round red-run citation of the invalid-inputs test; the header comment that omitted the finite endpoint-sum overflow; the scope sentence that kept every finite Straight midpoint; and the invalid-inputs test comment that omitted the overflow exception.
+cmd3 pattern=plan-v[1]\.md hits=1
+cmd4 pattern=gba_b1_re[d]\.result\.txt:1[1] hits=0
+cmd5 pattern=midpoint when the finite segment is Straight or short-chord Degenerate[.] hits=0
+cmd6 pattern=keep the finite chord midpoint on Straight and short-chord Degenerate[.] hits=0
+cmd7 pattern=and the chord length[.] hits=0
+--- stderr ---
+--- end ---

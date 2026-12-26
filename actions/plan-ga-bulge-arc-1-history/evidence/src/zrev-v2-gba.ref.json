@@ -1,0 +1,62 @@
+{
+  "cases": [
+    {
+      "op": "bulge_arc",
+      "id": "rev_semi",
+      "p1": [0.0, 0.0],
+      "p2": [2.0, 0.0],
+      "bulge": 1.0,
+      "measured": {"arc_mid_x": "1", "arc_mid_y": "-1"},
+      "measured_from": "evidence/zrev-v2-gba-O0.txt:53",
+      "tol": {"length": "0"}
+    },
+    {
+      "op": "bulge_arc",
+      "id": "rev_env",
+      "p1": [-100000000.0, 0.0],
+      "p2": [100000000.0, 0.0],
+      "bulge": 1.0,
+      "measured": {"arc_mid_x": "0", "arc_mid_y": "-100000000"},
+      "measured_from": "evidence/zrev-v2-gba-O0.txt:56",
+      "tol": {"length": "0"}
+    },
+    {
+      "op": "bulge_angles",
+      "id": "rev_semi_len",
+      "p1": [0.0, 0.0],
+      "p2": [2.0, 0.0],
+      "bulge": 1.0,
+      "measured": {"arc_length": "3.1415926535897931"},
+      "measured_from": "evidence/zrev-v2-gba-O0.txt:54",
+      "tol": {"length": "1e-15"}
+    },
+    {
+      "op": "bulge_angles",
+      "id": "rev_env_len",
+      "p1": [-100000000.0, 0.0],
+      "p2": [100000000.0, 0.0],
+      "bulge": 1.0,
+      "measured": {"arc_length": "314159265.35897928"},
+      "measured_from": "evidence/zrev-v2-gba-O0.txt:57",
+      "tol": {"length": "1e-6"}
+    },
+    {
+      "op": "distance",
+      "id": "rev_straight",
+      "a": [0.0, 0.0],
+      "b": [2.0, 0.0],
+      "measured": {"d": "2"},
+      "measured_from": "evidence/zrev-v2-gba-O0.txt:48",
+      "tol": {"length": "0"}
+    },
+    {
+      "op": "distance",
+      "id": "rev_short",
+      "a": [0.0, 0.0],
+      "b": [1e-6, 0.0],
+      "measured": {"d": "9.9999999999999995e-07"},
+      "measured_from": "evidence/zrev-v2-gba-O0.txt:51",
+      "tol": {"length": "0"}
+    }
+  ]
+}

@@ -5,9 +5,9 @@ description: "nscad::kernel::GripPoint (struct): referenced by 3 core modules, c
 resource: "nscad/include/nscad/grip.hpp"
 tags: [entity, edit, grip-point, core-type]
 authored_by: "build_index.py"
-created: "2026-12-25"
-updated: "2026-12-25"
-source_commit: "5fbfe27"
+created: "2026-12-26"
+updated: "2026-12-26"
+source_commit: "e633e43"
 human_approved: false
 ---
 

@@ -1,0 +1,42 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 5fbfe271437e2935ca31dc5a17bc62be059c8589
+plan: plan-v2.md
+q5_sha256: b23650996274614133135042aa01637735edb3dca6f3eb10d4956fb236ee22ba
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O0
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/5fbfe271437e2935ca31dc5a17bc62be059c8589-plan-b23650996274/build-O0/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/5fbfe271437e2935ca31dc5a17bc62be059c8589-plan-b23650996274/src/nscad/include -I/tmp/nscad-evidence/5fbfe271437e2935ca31dc5a17bc62be059c8589-plan-b23650996274/build-O0/include -I/tmp/nscad-evidence/5fbfe271437e2935ca31dc5a17bc62be059c8589-plan-b23650996274/src/nscad/src -O0 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver zrev_v2_residue_b.cpp sha256=be368569aebdbe543105c610f2ecb3947e8cf2de6602e12bbb10e7b367292091
+run: probe-zrev-v2-residue-b-O0
+status: EXIT 0
+--- stdout ---
+case=finite_straight kind=Straight is_arc=false mid_x=1 mid_y=0 mid_isnan=false len=2 len_isnan=false len_isinf=false
+case=finite_semicircle kind=Arc is_arc=true mid_x=1 mid_y=-1 mid_isnan=false len=3.1415926535897931 len_isnan=false len_isinf=false
+case=short_chord_degenerate kind=Degenerate is_arc=false mid_x=4.9999999999999998e-07 mid_y=0 mid_isnan=false len=9.9999999999999995e-07 len_isnan=false len_isinf=false
+case=envelope_semicircle kind=Arc is_arc=true mid_x=0 mid_y=-100000000 mid_isnan=false len=314159265.35897928 len_isnan=false len_isinf=false
+case=nan_bulge kind=Degenerate is_arc=false mid_x=nan mid_y=nan mid_isnan=true len=nan len_isnan=true len_isinf=false
+case=pos_inf_bulge kind=Degenerate is_arc=false mid_x=nan mid_y=nan mid_isnan=true len=nan len_isnan=true len_isinf=false
+case=neg_inf_bulge kind=Degenerate is_arc=false mid_x=nan mid_y=nan mid_isnan=true len=nan len_isnan=true len_isinf=false
+case=nan_coord kind=Degenerate is_arc=false mid_x=nan mid_y=nan mid_isnan=true len=nan len_isnan=true len_isinf=false
+case=inf_coord kind=Degenerate is_arc=false mid_x=nan mid_y=nan mid_isnan=true len=nan len_isnan=true len_isinf=false
+case=overflow_chord kind=Degenerate is_arc=false mid_x=nan mid_y=nan mid_isnan=true len=nan len_isnan=true len_isinf=false
+case=arc_overflow kind=Arc is_arc=true mid_x=nan mid_y=nan mid_isnan=true len=nan len_isnan=true len_isinf=false
+case=dbl_max_bulge kind=Arc is_arc=true mid_x=nan mid_y=nan mid_isnan=true len=nan len_isnan=true len_isinf=false
+case=dbl_max_endpoint kind=Degenerate is_arc=false mid_x=nan mid_y=nan mid_isnan=true len=nan len_isnan=true len_isinf=false
+case=sum_overflow_straight kind=Straight is_arc=false mid_x=nan mid_y=nan mid_isnan=true len=0 len_isnan=false len_isinf=false
+case=sum_overflow_short_chord kind=Degenerate is_arc=false mid_x=nan mid_y=nan mid_isnan=true len=4.9999999999999998e-07 len_isnan=false len_isinf=false
+case=sagitta_below_eps kind=Straight is_arc=false mid_x=1 mid_y=0 mid_isnan=false len=2 len_isnan=false len_isinf=false
+case=sagitta_above_eps kind=Arc is_arc=true mid_x=1 mid_y=-1.9999999999999999e-06 mid_isnan=false len=2.0000000000053331 len_isnan=false len_isinf=false
+plan_lines=422
+cmd1 pattern=gba_b1_q[5]- hits=0
+cmd2 pattern=gba_b1_oracl[e]-2 hits=0
+cmd3 hit plan-v2.md:388 text=Changed or removed from `plan-v1.md`: the first-round post-fix probe stem; the first-round post-fix oracle stem; the first-round plan file named by the Q5 probe command; the first-round red-run citation of the invalid-inputs test; the header comment that omitted the finite endpoint-sum overflow; the scope sentence that kept every finite Straight midpoint; and the invalid-inputs test comment that omitted the overflow exception.
+cmd3 pattern=plan-v[1]\.md hits=1
+cmd4 pattern=gba_b1_re[d]\.result\.txt:1[1] hits=0
+cmd5 pattern=midpoint when the finite segment is Straight or short-chord Degenerate[.] hits=0
+cmd6 pattern=keep the finite chord midpoint on Straight and short-chord Degenerate[.] hits=0
+cmd7 pattern=and the chord length[.] hits=0
+--- stderr ---
+--- end ---

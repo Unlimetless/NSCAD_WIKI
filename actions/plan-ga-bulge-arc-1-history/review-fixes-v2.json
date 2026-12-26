@@ -1,0 +1,43 @@
+{
+  "schema": "plan-review-fixes-v1",
+  "review_file": "plan-review-v2.md",
+  "plan_file": "plan-v2.md",
+  "fixes": [
+    {
+      "id": "F1",
+      "kind": "plan_text",
+      "target": {
+        "section": "Scope"
+      },
+      "required_action": "Rewrite the ACT-GEOMETRY-061 Scope row at plan-v2.md:25 so that it no longer claims quiet NaN on the same invalid inputs as ACT-GEOMETRY-060: name the four invalid-input classes on which bulge_segment_length returns quiet NaN (NaN, Inf, overflowing chord, Arc overflow) and state that a finite Straight or short-chord Degenerate segment whose (p1 + p2) * 0.5 overflows keeps the finite chord length.",
+      "required_citations": [
+        "nscad/src/geometry/Geometry.cpp:556-562"
+      ],
+      "forbidden_strings": [
+        "on the same invalid inputs"
+      ]
+    },
+    {
+      "id": "F2",
+      "kind": "residue",
+      "target": {
+        "section": "Residue grep"
+      },
+      "required_action": "Correct the Residue grep block at plan-v2.md:397-398: the declared command grep -En 'plan-v[1]\\.md' /tmp/nscad-plan/ga-bulge-arc-1/plan-v2.md returns 1 hit at plan-v2.md:388, not 0 stale hits. Either reword plan-v2.md:388 so the declared regex genuinely returns 0 hits, or narrow the declared regex to command and citation lines and state the true hit count.",
+      "residue_patterns": [
+        "plan-v\\[1\\]\\.md"
+      ]
+    },
+    {
+      "id": "F3",
+      "kind": "q4_test",
+      "target": {
+        "test": "BulgeMidpointLength_InvalidInputsReturnNaN"
+      },
+      "required_action": "Add a drive to BulgeMidpointLength_InvalidInputsReturnNaN that pins the quiet-NaN midpoint of a finite short-chord Degenerate segment whose (p1 + p2) * 0.5 overflows (for example (1.5e308, 0) to (1.5e308, 5e-7) with bulge 5) beside the finite chord length of bulge_segment_length on the same input, with its own base-commit RED row.",
+      "required_test_names": [
+        "BulgeMidpointLength_InvalidInputsReturnNaN"
+      ]
+    }
+  ]
+}

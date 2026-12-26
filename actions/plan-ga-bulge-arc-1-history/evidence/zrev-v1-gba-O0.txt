@@ -1,0 +1,87 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 5fbfe271437e2935ca31dc5a17bc62be059c8589
+plan: plan-v1.md
+q5_sha256: 388403c385ff9d5d65b8aaca138754a92540f3ff02cf4df3255d75185e4f00b1
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O0
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/5fbfe271437e2935ca31dc5a17bc62be059c8589-plan-388403c385ff/build-O0/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/5fbfe271437e2935ca31dc5a17bc62be059c8589-plan-388403c385ff/src/nscad/include -I/tmp/nscad-evidence/5fbfe271437e2935ca31dc5a17bc62be059c8589-plan-388403c385ff/build-O0/include -I/tmp/nscad-evidence/5fbfe271437e2935ca31dc5a17bc62be059c8589-plan-388403c385ff/src/nscad/src -O0 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver zrev_gba.cpp sha256=310b77aad033b8518bbc5612c28aaabf360fee616bf46d27e176dd9e7ba17b2b
+run: probe-zrev-v1-gba-O0
+status: EXIT 0
+--- stdout ---
+nan_bulge_mid x=nan y=nan nan_flag=1 inf_flag=0
+nan_bulge_len v=nan nan_flag=1 inf_flag=0
+pinf_bulge_mid x=nan y=nan nan_flag=1 inf_flag=0
+pinf_bulge_len v=nan nan_flag=1 inf_flag=0
+ninf_bulge_mid x=nan y=nan nan_flag=1 inf_flag=0
+ninf_bulge_len v=nan nan_flag=1 inf_flag=0
+nan_p1x_mid x=nan y=nan nan_flag=1 inf_flag=0
+nan_p1x_len v=nan nan_flag=1 inf_flag=0
+inf_p1x_mid x=nan y=nan nan_flag=1 inf_flag=0
+inf_p1x_len v=nan nan_flag=1 inf_flag=0
+nan_p2y_mid x=nan y=nan nan_flag=1 inf_flag=0
+nan_p2y_len v=nan nan_flag=1 inf_flag=0
+ninf_p2y_mid x=nan y=nan nan_flag=1 inf_flag=0
+ninf_p2y_len v=nan nan_flag=1 inf_flag=0
+ovf_chord_mid x=nan y=nan nan_flag=1 inf_flag=0
+ovf_chord_len v=nan nan_flag=1 inf_flag=0
+dbl_max_p2_mid x=nan y=nan nan_flag=1 inf_flag=0
+dbl_max_p2_len v=nan nan_flag=1 inf_flag=0
+arc_ovf_1e300_mid x=nan y=nan nan_flag=1 inf_flag=0
+arc_ovf_1e300_len v=nan nan_flag=1 inf_flag=0
+arc_ovf_dbl_max_mid x=nan y=nan nan_flag=1 inf_flag=0
+arc_ovf_dbl_max_len v=nan nan_flag=1 inf_flag=0
+straight_mid x=1 y=0 nan_flag=0 inf_flag=0
+straight_len v=2 nan_flag=0 inf_flag=0
+tiny_diag_mid x=1 y=2 nan_flag=0 inf_flag=0
+tiny_diag_len v=4.4721359549995796 nan_flag=0 inf_flag=0
+short_degenerate_mid x=4.9999999999999998e-07 y=0 nan_flag=0 inf_flag=0
+short_degenerate_len v=9.9999999999999995e-07 nan_flag=0 inf_flag=0
+semi_mid x=1 y=-1 nan_flag=0 inf_flag=0
+semi_len v=3.1415926535897931 nan_flag=0 inf_flag=0
+semi_neg_mid x=1 y=1 nan_flag=0 inf_flag=0
+semi_neg_len v=3.1415926535897931 nan_flag=0 inf_flag=0
+arc05_mid x=1 y=-0.5 nan_flag=0 inf_flag=0
+arc05_len v=2.3182380450040303 nan_flag=0 inf_flag=0
+env_semi_mid x=0 y=-100000000 nan_flag=0 inf_flag=0
+env_semi_len v=314159265.35897928 nan_flag=0 inf_flag=0
+area_straight_pin v=0 nan_flag=0 inf_flag=0
+keep_nan_bulge bulge_arc=false
+keep_1e300 bulge_arc=false
+keep_radius_pin v=7
+kind_straight kind=Straight
+kind_eps kind=Straight
+kind_arc kind=Arc
+kind_short_degenerate kind=Degenerate
+kind_ovf_chord kind=Degenerate
+kind_nan_bulge kind=Degenerate
+is_arc_0 is_arc_bulge=false
+is_arc_eps is_arc_bulge=false
+is_arc_1 is_arc_bulge=true
+is_arc_2e6 is_arc_bulge=true
+eps_below_mid x=1 y=0 nan_flag=0 inf_flag=0
+eps_below_len v=2 nan_flag=0 inf_flag=0
+eps_below kind=Straight
+eps_straddle_at_mid x=1 y=0 nan_flag=0 inf_flag=0
+eps_straddle_at_len v=2 nan_flag=0 inf_flag=0
+eps_straddle_at kind=Straight
+eps_above_mid x=1 y=-1.9999999999999999e-06 nan_flag=0 inf_flag=0
+eps_above_len v=2.0000000000053331 nan_flag=0 inf_flag=0
+eps_above kind=Arc
+eps_above_far_mid x=1 y=-0.0001 nan_flag=0 inf_flag=0
+eps_above_far_len v=2.0000000133333331 nan_flag=0 inf_flag=0
+eps_above_far kind=Arc
+sum_ovf_kind kind=Straight
+sum_ovf_straight_mid x=nan y=nan nan_flag=1 inf_flag=0
+sum_ovf_straight_len v=0 nan_flag=0 inf_flag=0
+len_ovf bulge_arc=false
+len_ovf_kind kind=Arc
+len_ovf_radius v=0
+len_ovf_sweep v=0
+len_ovf_mid x=nan y=nan nan_flag=1 inf_flag=0
+len_ovf_len v=nan nan_flag=1 inf_flag=0
+--- stderr ---
+--- end ---

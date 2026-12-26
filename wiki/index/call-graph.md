@@ -5,9 +5,9 @@ description: "Clang AST based call graph summary and function change blast radiu
 resource: "nscad/src/"
 tags: [index, call-graph, ast, blast-radius]
 authored_by: "build_index.py"
-created: "2026-12-25"
-updated: "2026-12-25"
-source_commit: "5fbfe27"
+created: "2026-12-26"
+updated: "2026-12-26"
+source_commit: "e633e43"
 human_approved: false
 ---
 
@@ -22,14 +22,14 @@ Parent: [Main Index](../../index.md) | Symbol Index: [symbol-index.md](symbol-in
 
 | Function | Module | Location | Direct Callers | Total Impact (N-Hop) | Covering Tests | Indirect Calls |
 |---|---|---|---|---|---|---|
-| `nscad::kernel::Point2D::operator-` | [geometry](../sources/mod-geometry.md) | `nscad/include/nscad/geometry.hpp:298` | 74 | 240 | 201 | no |
+| `nscad::kernel::Point2D::operator-` | [geometry](../sources/mod-geometry.md) | `nscad/include/nscad/geometry.hpp:298` | 76 | 240 | 201 | no |
 | `nscad::kernel::Point2D::length_sq` | [geometry](../sources/mod-geometry.md) | `nscad/include/nscad/geometry.hpp:318` | 19 | 194 | 200 | no |
 | `nscad::kernel::Point2D::operator*` | [geometry](../sources/mod-geometry.md) | `nscad/include/nscad/geometry.hpp:300` | 45 | 176 | 194 | no |
-| `nscad::kernel::Point2D::length` | [geometry](../sources/mod-geometry.md) | `nscad/include/nscad/geometry.hpp:326` | 42 | 174 | 199 | no |
+| `nscad::kernel::Point2D::length` | [geometry](../sources/mod-geometry.md) | `nscad/include/nscad/geometry.hpp:326` | 44 | 174 | 199 | no |
 | `nscad::kernel::Point2D::operator+` | [geometry](../sources/mod-geometry.md) | `nscad/include/nscad/geometry.hpp:297` | 45 | 170 | 194 | no |
 | `nscad::kernel::Point2D::cross` | [geometry](../sources/mod-geometry.md) | `nscad/include/nscad/geometry.hpp:317` | 21 | 153 | 194 | no |
 | `nscad::kernel::math::detail::quiet_nan` | [math](../sources/mod-math.md) | `nscad/src/math/TrigReduce.hpp:27` | 9 | 153 | 197 | no |
-| `nscad::kernel::(anon)::finite_pt` | [geometry](../sources/mod-geometry.md) | `nscad/src/geometry/Geometry.cpp:23` | 14 | 152 | 194 | no |
+| `nscad::kernel::(anon)::finite_pt` | [geometry](../sources/mod-geometry.md) | `nscad/src/geometry/Geometry.cpp:23` | 16 | 152 | 194 | no |
 | `nscad::kernel::Point2D::dot` | [geometry](../sources/mod-geometry.md) | `nscad/include/nscad/geometry.hpp:316` | 30 | 151 | 191 | no |
 | `nscad::kernel::CadEntity::type` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:210` | 53 | 138 | 157 | no |
 | `nscad::kernel::math::detail::two_sum` | [math](../sources/mod-math.md) | `nscad/src/math/TrigReduce.hpp:60` | 5 | 133 | 168 | no |
@@ -52,19 +52,19 @@ Parent: [Main Index](../../index.md) | Symbol Index: [symbol-index.md](symbol-in
 | `nscad::kernel::normalize_angle` | [geometry](../sources/mod-geometry.md) | `nscad/src/geometry/Geometry.cpp:305` | 18 | 110 | 162 | no |
 | `nscad::kernel::nearly_equals` | [geometry](../sources/mod-geometry.md) | `nscad/src/geometry/Point.cpp:12` | 11 | 110 | 192 | no |
 | `nscad::kernel::CadEntity::points` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:275` | 19 | 109 | 154 | no |
-| `nscad::kernel::distance_to_sq` | [geometry](../sources/mod-geometry.md) | `nscad/src/geometry/Point.cpp:39` | 5 | 106 | 175 | no |
 | `nscad::kernel::math::detail::eval_quadrant` | [math](../sources/mod-math.md) | `nscad/src/math/TrigReduce.hpp:138` | 3 | 106 | 164 | no |
 | `nscad::kernel::math::detail::kernel_cos` | [math](../sources/mod-math.md) | `nscad/src/math/TrigReduce.hpp:116` | 3 | 106 | 164 | no |
 | `nscad::kernel::math::detail::kernel_sin` | [math](../sources/mod-math.md) | `nscad/src/math/TrigReduce.hpp:101` | 3 | 106 | 164 | no |
 | `nscad::kernel::CadEntity::hatch` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:422` | 16 | 105 | 154 | no |
+| `nscad::kernel::distance_to_sq` | [geometry](../sources/mod-geometry.md) | `nscad/src/geometry/Point.cpp:39` | 5 | 105 | 175 | no |
 | `nscad::kernel::Point2D::is_zero_divisor` | [geometry](../sources/mod-geometry.md) | `nscad/include/nscad/geometry.hpp:355` | 2 | 103 | 163 | no |
 | `nscad::kernel::math::sincos` | [math](../sources/mod-math.md) | `nscad/src/math/TrigSinCos.cpp:18` | 9 | 102 | 164 | no |
 | `nscad::kernel::CadEntity::one` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:486` | 1 | 102 | 154 | no |
 | `nscad::kernel::Point2D::operator/` | [geometry](../sources/mod-geometry.md) | `nscad/include/nscad/geometry.hpp:302` | 18 | 101 | 163 | no |
-| `nscad::kernel::distance_to` | [geometry](../sources/mod-geometry.md) | `nscad/src/geometry/Point.cpp:35` | 16 | 101 | 174 | no |
 | `nscad::kernel::CadEntity::bulges` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:281` | 10 | 101 | 154 | no |
+| `nscad::kernel::distance_to` | [geometry](../sources/mod-geometry.md) | `nscad/src/geometry/Point.cpp:35` | 15 | 100 | 174 | no |
 | `nscad::kernel::internal::all_finite` | [polygon](../sources/mod-polygon.md) | `nscad/src/polygon/Polygon.cpp:34` | 4 | 97 | 190 | no |
-| `nscad::kernel::bulge_kind` | [geometry](../sources/mod-geometry.md) | `nscad/src/geometry/Geometry.cpp:473` | 4 | 96 | 154 | no |
+| `nscad::kernel::bulge_kind` | [geometry](../sources/mod-geometry.md) | `nscad/src/geometry/Geometry.cpp:473` | 6 | 96 | 154 | no |
 | `nscad::kernel::CadEntity::one` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:486` | 2 | 96 | 152 | no |
 | `nscad::kernel::CadEntity::is_closed` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:267` | 11 | 94 | 152 | no |
 | `nscad::kernel::CadEntity::one` | [database](../sources/mod-database.md) | `nscad/include/nscad/entities.hpp:486` | 2 | 94 | 152 | no |

@@ -1,0 +1,87 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_red_test.py
+commit: 5fbfe271437e2935ca31dc5a17bc62be059c8589
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O2
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/5fbfe271437e2935ca31dc5a17bc62be059c8589/build-O2/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/5fbfe271437e2935ca31dc5a17bc62be059c8589/src/nscad/include -I/tmp/nscad-evidence/5fbfe271437e2935ca31dc5a17bc62be059c8589/build-O2/include -I/tmp/nscad-evidence/5fbfe271437e2935ca31dc5a17bc62be059c8589/src/nscad/src -O2 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: overlay nscad/tests/geometry/bulge_arc_math.cpp sha256=813f1052b36694a5086557ca76057e99faff7b2eef9c33af9b0ec4a0e4e359ba
+input: overlay nscad/tests/geometry/bulge.cpp sha256=078be1b0b4bf2a5eaba67db2731e24ece857ccf9cf2e700b0f5c43226c5c2c3f
+phase: base
+run: redtest-gba_b1_red-base-O2
+status: EXIT 1
+--- stdout ---
+
+=======================================================
+  NSCAD Kernel Unit Tests (C++20 Standalone)
+=======================================================
+
+[ RUN      ] BulgeToArc_CentreRadiusAndEndsOnEveryChord
+[       OK ] BulgeToArc_CentreRadiusAndEndsOnEveryChord
+[ RUN      ] BulgeArc_SweepAndMidpointAreOnTheArc
+[       OK ] BulgeArc_SweepAndMidpointAreOnTheArc
+[ RUN      ] ArcSegmentBounds_ExactBoxOnEveryChord
+[       OK ] ArcSegmentBounds_ExactBoxOnEveryChord
+[ RUN      ] TessellateBulge_PointsOnTheArcAndItsSide
+[       OK ] TessellateBulge_PointsOnTheArcAndItsSide
+[ RUN      ] BulgeSegmentLength_ClosedForm
+[       OK ] BulgeSegmentLength_ClosedForm
+[ RUN      ] BulgeRingSignedArea_ClosedForm
+[       OK ] BulgeRingSignedArea_ClosedForm
+[ RUN      ] TessellatePolyline_VerticesAndClosedRing
+[       OK ] TessellatePolyline_VerticesAndClosedRing
+[ RUN      ] BulgeArc_NoArcCases
+[  FAILED  ] BulgeArc_NoArcCases
+[ RUN      ] PolylineBounds_UseTheArc
+[       OK ] PolylineBounds_UseTheArc
+[ RUN      ] GripAndSnapMidpoint_AreTheArcMidpoint
+[       OK ] GripAndSnapMidpoint_AreTheArcMidpoint
+[ RUN      ] StretchMidpointGrip_MovesBySameDelta
+[       OK ] StretchMidpointGrip_MovesBySameDelta
+[ RUN      ] ExplodeInsert_KeepsTheArc
+[       OK ] ExplodeInsert_KeepsTheArc
+[ RUN      ] HatchLoops_FollowTheArcs
+[       OK ] HatchLoops_FollowTheArcs
+[ RUN      ] BulgeMidpointLength_InvalidInputsReturnNaN
+[  FAILED  ] BulgeMidpointLength_InvalidInputsReturnNaN
+[ RUN      ] Bulge_SagittaAtDistIsStraight
+[       OK ] Bulge_SagittaAtDistIsStraight
+[ RUN      ] Bulge_SagittaAboveDistIsArc
+[       OK ] Bulge_SagittaAboveDistIsArc
+[ RUN      ] Bulge_LongChordSmallBulgeIsArc
+[       OK ] Bulge_LongChordSmallBulgeIsArc
+[ RUN      ] Bulge_EveryCheckAgrees
+[       OK ] Bulge_EveryCheckAgrees
+[ RUN      ] Bulge_AllZeroVerticesStoreNoBulges
+[       OK ] Bulge_AllZeroVerticesStoreNoBulges
+[ RUN      ] FlatArc_BoundsContainApexOnLongChord
+[       OK ] FlatArc_BoundsContainApexOnLongChord
+[ RUN      ] FlatArc_TessellatedPointsOnArc
+[       OK ] FlatArc_TessellatedPointsOnArc
+[ RUN      ] FlatArc_BoundsFollowQuarterTurns
+[       OK ] FlatArc_BoundsFollowQuarterTurns
+[ RUN      ] FlatArc_EnvelopeCheckUsesTrueBox
+[       OK ] FlatArc_EnvelopeCheckUsesTrueBox
+[ RUN      ] Bulge_SegmentAreaContinuousAtSeriesSwitch
+[       OK ] Bulge_SegmentAreaContinuousAtSeriesSwitch
+[ RUN      ] Bulge_TessellationDefaultIsPolicyChordError
+[       OK ] Bulge_TessellationDefaultIsPolicyChordError
+[ RUN      ] TessellateBulge_ChordErrorHoldsBelowStepCap
+[       OK ] TessellateBulge_ChordErrorHoldsBelowStepCap
+[ RUN      ] Bulge_OneVertexAndABrokenBulgeAreRefused
+[       OK ] Bulge_OneVertexAndABrokenBulgeAreRefused
+[ RUN      ] Bulge_AChordThatOverflowsIsNotAnArc
+[       OK ] Bulge_AChordThatOverflowsIsNotAnArc
+[ RUN      ] Bulge_IsArcBulgeMatchesKind
+[  FAILED  ] Bulge_IsArcBulgeMatchesKind
+
+-------------------------------------------------------
+Total Tests: 29 | Passed: 26 | Failed: 3
+=======================================================
+
+--- stderr ---
+  Assertion failed: (std::isnan(nan_mid.x) && std::isnan(nan_mid.y)) at /tmp/nscad-evidence/5fbfe271437e2935ca31dc5a17bc62be059c8589/runs/9e9f2a5cc2548597/nscad/tests/geometry/bulge_arc_math.cpp:326
+  Assertion failed: (std::isnan(nan_mid.x) && std::isnan(nan_mid.y)) at /tmp/nscad-evidence/5fbfe271437e2935ca31dc5a17bc62be059c8589/runs/9e9f2a5cc2548597/nscad/tests/geometry/bulge_arc_math.cpp:517
+  Assertion failed: (std::isnan(nan_mid.x) && std::isnan(nan_mid.y)) at /tmp/nscad-evidence/5fbfe271437e2935ca31dc5a17bc62be059c8589/runs/9e9f2a5cc2548597/nscad/tests/geometry/bulge.cpp:351
+--- end ---

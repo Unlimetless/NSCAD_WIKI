@@ -1,0 +1,9 @@
+{
+  "schema": "plan-prep-q5-v1",
+  "unit": "ga-bulge-arc",
+  "batch": 1,
+  "plan_file": "plan-v3.md",
+  "prep_file": "plan-prep-frozen.json",
+  "new_helper_names": [],
+  "verdict_hits": []
+}

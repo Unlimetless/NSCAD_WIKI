@@ -5,9 +5,9 @@ description: "nscad::kernel::CadEntity (struct): referenced by 13 core modules, 
 resource: "nscad/include/nscad/entities.hpp"
 tags: [entity, database, cad-entity, core-type]
 authored_by: "build_index.py"
-created: "2026-12-25"
-updated: "2026-12-25"
-source_commit: "5fbfe27"
+created: "2026-12-26"
+updated: "2026-12-26"
+source_commit: "e633e43"
 human_approved: false
 ---
 

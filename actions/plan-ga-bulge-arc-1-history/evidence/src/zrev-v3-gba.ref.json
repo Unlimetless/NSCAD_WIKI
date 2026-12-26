@@ -1,0 +1,80 @@
+{
+  "cases": [
+    {
+      "op": "bulge_arc",
+      "id": "v3_semi",
+      "p1": [0.0, 0.0],
+      "p2": [2.0, 0.0],
+      "bulge": 1.0,
+      "measured": {"arc_mid_x": "1", "arc_mid_y": "-1"},
+      "measured_from": "evidence/zrev-v3-gba-O0.txt:35",
+      "tol": {"length": "0"}
+    },
+    {
+      "op": "bulge_arc",
+      "id": "v3_env",
+      "p1": [-100000000.0, 0.0],
+      "p2": [100000000.0, 0.0],
+      "bulge": 1.0,
+      "measured": {"arc_mid_x": "0", "arc_mid_y": "-100000000"},
+      "measured_from": "evidence/zrev-v3-gba-O0.txt:36",
+      "tol": {"length": "0"}
+    },
+    {
+      "op": "bulge_angles",
+      "id": "v3_semi_len",
+      "p1": [0.0, 0.0],
+      "p2": [2.0, 0.0],
+      "bulge": 1.0,
+      "measured": {"arc_length": "3.1415926535897931"},
+      "measured_from": "evidence/zrev-v3-gba-O0.txt:35",
+      "tol": {"length": "1e-15"}
+    },
+    {
+      "op": "bulge_angles",
+      "id": "v3_env_len",
+      "p1": [-100000000.0, 0.0],
+      "p2": [100000000.0, 0.0],
+      "bulge": 1.0,
+      "measured": {"arc_length": "314159265.35897928"},
+      "measured_from": "evidence/zrev-v3-gba-O0.txt:36",
+      "tol": {"length": "1e-6"}
+    },
+    {
+      "op": "distance",
+      "id": "v3_straight",
+      "a": [0.0, 0.0],
+      "b": [2.0, 0.0],
+      "measured": {"d": "2"},
+      "measured_from": "evidence/zrev-v3-gba-O0.txt:32",
+      "tol": {"length": "0"}
+    },
+    {
+      "op": "distance",
+      "id": "v3_short",
+      "a": [0.0, 0.0],
+      "b": [1e-6, 0.0],
+      "measured": {"d": "9.9999999999999995e-07"},
+      "measured_from": "evidence/zrev-v3-gba-O0.txt:34",
+      "tol": {"length": "0"}
+    },
+    {
+      "op": "distance",
+      "id": "v3_diag",
+      "a": [0.0, 0.0],
+      "b": [2.0, 4.0],
+      "measured": {"d": "4.4721359549995796"},
+      "measured_from": "evidence/zrev-v3-gba-O0.txt:33",
+      "tol": {"length": "0"}
+    },
+    {
+      "op": "distance",
+      "id": "v3_sum_deg",
+      "a": [1.5e308, 0.0],
+      "b": [1.5e308, 5e-7],
+      "measured": {"d": "4.9999999999999998e-07"},
+      "measured_from": "evidence/zrev-v3-gba-O0.txt:38",
+      "tol": {"length": "0"}
+    }
+  ]
+}

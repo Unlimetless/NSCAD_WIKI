@@ -5,9 +5,9 @@ description: "nscad::kernel::KernelError (enum): referenced by 14 core modules, 
 resource: "nscad/include/nscad/geometry.hpp"
 tags: [entity, geometry, kernel-error, core-type]
 authored_by: "build_index.py"
-created: "2026-12-25"
-updated: "2026-12-25"
-source_commit: "5fbfe27"
+created: "2026-12-26"
+updated: "2026-12-26"
+source_commit: "e633e43"
 human_approved: false
 ---
 

@@ -1,0 +1,41 @@
+{
+  "schema": "plan-review-fixes-v1",
+  "review_file": "plan-review-v1.md",
+  "plan_file": "plan-v1.md",
+  "fixes": [
+    {
+      "id": "F1",
+      "kind": "q5_edit",
+      "target": {
+        "file": "nscad/include/nscad/geometry.hpp"
+      },
+      "required_action": "Extend the new bulge_midpoint contract comment so that a finite Straight or short-chord Degenerate segment whose (p1 + p2) * 0.5 overflows is named as a quiet-NaN case, matching the !finite_pt(mid) branch of the Q5 body; do not drop the branch.",
+      "required_citations": [
+        "nscad/include/nscad/geometry.hpp:569-573",
+        "nscad/src/geometry/Geometry.cpp:548-554"
+      ]
+    },
+    {
+      "id": "F2",
+      "kind": "q4_test",
+      "target": {
+        "test": "BulgeMidpointLength_InvalidInputsReturnNaN"
+      },
+      "required_action": "Add a drive that pins the quiet-NaN midpoint of a finite Straight segment whose endpoint sum overflows beside the finite chord length of bulge_segment_length on the same input.",
+      "required_test_names": [
+        "BulgeMidpointLength_InvalidInputsReturnNaN"
+      ]
+    },
+    {
+      "id": "F3",
+      "kind": "plan_text",
+      "target": {
+        "section": "Q2"
+      },
+      "required_action": "Record the finite-Straight endpoint-sum overflow path of bulge_midpoint in the ACT-GEOMETRY-060 Q2 breakage list, with the reviewer post-fix measurement.",
+      "required_citations": [
+        "nscad/src/geometry/Geometry.cpp:548-554"
+      ]
+    }
+  ]
+}

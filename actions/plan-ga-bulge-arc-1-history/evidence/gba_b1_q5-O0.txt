@@ -1,0 +1,109 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 5fbfe271437e2935ca31dc5a17bc62be059c8589
+plan: plan-v1.md
+q5_sha256: 388403c385ff9d5d65b8aaca138754a92540f3ff02cf4df3255d75185e4f00b1
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O0
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/5fbfe271437e2935ca31dc5a17bc62be059c8589-plan-388403c385ff/build-O0/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/5fbfe271437e2935ca31dc5a17bc62be059c8589-plan-388403c385ff/src/nscad/include -I/tmp/nscad-evidence/5fbfe271437e2935ca31dc5a17bc62be059c8589-plan-388403c385ff/build-O0/include -I/tmp/nscad-evidence/5fbfe271437e2935ca31dc5a17bc62be059c8589-plan-388403c385ff/src/nscad/src -O0 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver gba_b1_q5.cpp sha256=bba46ff33762b0ee8c292b6603a586e238e7a4c3d0e3e4ee6d371fda5161b0d5
+run: probe-gba_b1_q5-O0
+status: EXIT 0
+--- stdout ---
+nan_bulge kind=2 is_arc=0 arc_hit=0
+nan_bulge_mid x=nan y=nan nanx=1 nany=1 infx=0 infy=0
+nan_bulge_len v=nan nan=1 inf=0
+pinf_bulge kind=2 is_arc=0 arc_hit=0
+pinf_bulge_mid x=nan y=nan nanx=1 nany=1 infx=0 infy=0
+pinf_bulge_len v=nan nan=1 inf=0
+ninf_bulge kind=2 is_arc=0 arc_hit=0
+ninf_bulge_mid x=nan y=nan nanx=1 nany=1 infx=0 infy=0
+ninf_bulge_len v=nan nan=1 inf=0
+nan_p1x kind=2 is_arc=0 arc_hit=0
+nan_p1x_mid x=nan y=nan nanx=1 nany=1 infx=0 infy=0
+nan_p1x_len v=nan nan=1 inf=0
+nan_p1y kind=2 is_arc=0 arc_hit=0
+nan_p1y_mid x=nan y=nan nanx=1 nany=1 infx=0 infy=0
+nan_p1y_len v=nan nan=1 inf=0
+nan_p2x kind=2 is_arc=0 arc_hit=0
+nan_p2x_mid x=nan y=nan nanx=1 nany=1 infx=0 infy=0
+nan_p2x_len v=nan nan=1 inf=0
+nan_p2y kind=2 is_arc=0 arc_hit=0
+nan_p2y_mid x=nan y=nan nanx=1 nany=1 infx=0 infy=0
+nan_p2y_len v=nan nan=1 inf=0
+inf_p1x kind=2 is_arc=0 arc_hit=0
+inf_p1x_mid x=nan y=nan nanx=1 nany=1 infx=0 infy=0
+inf_p1x_len v=nan nan=1 inf=0
+ninf_p2y kind=2 is_arc=0 arc_hit=0
+ninf_p2y_mid x=nan y=nan nanx=1 nany=1 infx=0 infy=0
+ninf_p2y_len v=nan nan=1 inf=0
+straight0 kind=0 is_arc=0 arc_hit=0
+straight0_mid x=1 y=0 nanx=0 nany=0 infx=0 infy=0
+straight0_len v=2 nan=0 inf=0
+straight_1e13 kind=0 is_arc=0 arc_hit=0
+straight_1e13_mid x=1 y=2 nanx=0 nany=0 infx=0 infy=0
+straight_1e13_len v=4.4721359549995796 nan=0 inf=0
+sagitta_1e6 kind=0 is_arc=0 arc_hit=0
+sagitta_1e6_mid x=1 y=0 nanx=0 nany=0 infx=0 infy=0
+sagitta_1e6_len v=2 nan=0 inf=0
+short_deg kind=2 is_arc=0 arc_hit=0
+short_deg_mid x=4.9999999999999998e-07 y=0 nanx=0 nany=0 infx=0 infy=0
+short_deg_len v=9.9999999999999995e-07 nan=0 inf=0
+zero_chord kind=0 is_arc=0 arc_hit=0
+zero_chord_mid x=1 y=1 nanx=0 nany=0 infx=0 infy=0
+zero_chord_len v=0 nan=0 inf=0
+overflow_chord kind=2 is_arc=0 arc_hit=0
+overflow_chord_mid x=nan y=nan nanx=1 nany=1 infx=0 infy=0
+overflow_chord_len v=nan nan=1 inf=0
+arc_ovf_1e300 kind=1 is_arc=1 arc_hit=0
+arc_ovf_1e300_mid x=nan y=nan nanx=1 nany=1 infx=0 infy=0
+arc_ovf_1e300_len v=nan nan=1 inf=0
+dmax_bulge kind=1 is_arc=1 arc_hit=0
+dmax_bulge_mid x=nan y=nan nanx=1 nany=1 infx=0 infy=0
+dmax_bulge_len v=nan nan=1 inf=0
+dmax_p2 kind=2 is_arc=0 arc_hit=0
+dmax_p2_mid x=nan y=nan nanx=1 nany=1 infx=0 infy=0
+dmax_p2_len v=nan nan=1 inf=0
+env_1e8 kind=1 is_arc=1 arc_hit=1
+env_1e8_mid x=0 y=-100000000 nanx=0 nany=0 infx=0 infy=0
+env_1e8_len v=314159265.35897928 nan=0 inf=0
+semi kind=1 is_arc=1 arc_hit=1
+semi_mid x=1 y=-1 nanx=0 nany=0 infx=0 infy=0
+semi_len v=3.1415926535897931 nan=0 inf=0
+neg_semi kind=1 is_arc=1 arc_hit=1
+neg_semi_mid x=1 y=1 nanx=0 nany=0 infx=0 infy=0
+neg_semi_len v=3.1415926535897931 nan=0 inf=0
+arc_05 kind=1 is_arc=1 arc_hit=1
+arc_05_mid x=1 y=-0.5 nanx=0 nany=0 infx=0 infy=0
+arc_05_len v=2.3182380450040303 nan=0 inf=0
+eps_below kind=0 is_arc=0 arc_hit=0
+eps_below_mid x=1 y=0 nanx=0 nany=0 infx=0 infy=0
+eps_below_len v=2 nan=0 inf=0
+eps_above kind=1 is_arc=1 arc_hit=1
+eps_above_mid x=1 y=-1.1000000000000001e-06 nanx=0 nany=0 infx=0 infy=0
+eps_above_len v=2.0000000000016134 nan=0 inf=0
+frozen_mid x=41234577 y=4567885 nanx=0 nany=0 infx=0 infy=0
+frozen_len v=23.182380450040306 nan=0 inf=0
+grip_nan n=3
+grip_nan_mid x=nan y=nan nanx=1 nany=1 infx=0 infy=0
+grip_inf n=3
+grip_inf_mid x=nan y=nan nanx=1 nany=1 infx=0 infy=0
+grip_semi n=3
+grip_semi_mid x=1 y=-1 nanx=0 nany=0 infx=0 infy=0
+snap_nan snapped=1 mode=2
+snap_nan_pt x=nan y=nan nanx=1 nany=1 infx=0 infy=0
+snap_inf snapped=1 mode=2
+snap_inf_pt x=nan y=nan nanx=1 nany=1 infx=0 infy=0
+snap_semi snapped=1 mode=2
+snap_semi_pt x=1 y=-1 nanx=0 nany=0 infx=0 infy=0
+add_semi id_ok=1 err=0
+stretch_grips n=3
+stretch_grip_mid x=1 y=-1 nanx=0 nany=0 infx=0 infy=0
+stretch_same result=0
+stretch_same_p1 x=0 y=0 nanx=0 nany=0 infx=0 infy=0
+stretch_same_p2 x=2 y=0 nanx=0 nany=0 infx=0 infy=0
+add_nan id_ok=0 err=1
+--- stderr ---
+--- end ---

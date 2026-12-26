@@ -1,7 +1,7 @@
 {
   "schema_version": "1.1",
-  "source_commit": "5fbfe27",
-  "source_date": "2026-12-25",
+  "source_commit": "e633e43",
+  "source_date": "2026-12-26",
   "compiler_version": "Apple clang version 21.0.0 (clang-2100.1.1.101)",
   "static_analysis_note": "Call graph and blast radius are static AST lower bounds ('at least these are affected'); virtual calls, function pointers, std::function/callbacks, and uninstantiated templates may add runtime callers.",
   "totals": {
@@ -28,11 +28,11 @@
     "compiled_cpp": 271,
     "disabled_by_option_cpp": 1,
     "uncompiled_cpp": 8,
-    "core_loc": 28830,
-    "test_loc": 53352,
-    "ast_functions": 5392,
+    "core_loc": 28865,
+    "test_loc": 53463,
+    "ast_functions": 5396,
     "core_ast_functions": 1095,
-    "ast_types": 1994
+    "ast_types": 1996
   },
   "modules": [
     {
@@ -240,7 +240,7 @@
       "name": "Polygon2D",
       "kind": "class",
       "file": "include/nscad/geometry.hpp",
-      "line": 618,
+      "line": 625,
       "referenced_by_modules": [
         "block",
         "boolean",
@@ -1120,7 +1120,7 @@
         "constant": "ANGLE_EPS",
         "file": "src/geometry/Geometry.cpp",
         "module": "geometry",
-        "line": 730,
+        "line": 758,
         "qualified": false,
         "snippet": "return cur <= span + policy::ANGLE_EPS || cur >= TWO_PI - policy::ANGLE_EPS;"
       },
@@ -1994,7 +1994,7 @@
         "constant": "GEOMETRIC_EPS",
         "file": "src/geometry/Geometry.cpp",
         "module": "geometry",
-        "line": 753,
+        "line": 781,
         "qualified": false,
         "snippet": "if (h > radius + policy::GEOMETRIC_EPS) {"
       },
@@ -2002,7 +2002,7 @@
         "constant": "GEOMETRIC_EPS",
         "file": "src/geometry/Geometry.cpp",
         "module": "geometry",
-        "line": 757,
+        "line": 785,
         "qualified": false,
         "snippet": "if (2.0 * w <= policy::GEOMETRIC_EPS) {"
       },
@@ -2010,7 +2010,7 @@
         "constant": "GEOMETRIC_EPS",
         "file": "src/geometry/Geometry.cpp",
         "module": "geometry",
-        "line": 786,
+        "line": 814,
         "qualified": false,
         "snippet": "if (dist < policy::GEOMETRIC_EPS) {"
       },
@@ -2018,7 +2018,7 @@
         "constant": "GEOMETRIC_EPS",
         "file": "src/geometry/Geometry.cpp",
         "module": "geometry",
-        "line": 789,
+        "line": 817,
         "qualified": false,
         "snippet": "if (dist > r1 + r2 + policy::GEOMETRIC_EPS) {"
       },
@@ -2026,7 +2026,7 @@
         "constant": "GEOMETRIC_EPS",
         "file": "src/geometry/Geometry.cpp",
         "module": "geometry",
-        "line": 792,
+        "line": 820,
         "qualified": false,
         "snippet": "if (dist < std::abs(r1 - r2) - policy::GEOMETRIC_EPS) {"
       },
@@ -2034,7 +2034,7 @@
         "constant": "GEOMETRIC_EPS",
         "file": "src/geometry/Geometry.cpp",
         "module": "geometry",
-        "line": 804,
+        "line": 832,
         "qualified": false,
         "snippet": "if (2.0 * h <= policy::GEOMETRIC_EPS) {"
       },
@@ -3542,7 +3542,7 @@
         "constant": "MIN_LEN_SQ",
         "file": "src/geometry/Geometry.cpp",
         "module": "geometry",
-        "line": 743,
+        "line": 771,
         "qualified": false,
         "snippet": "if (a < policy::MIN_LEN_SQ) return false;"
       },
@@ -3738,7 +3738,7 @@
         "constant": "TESSELLATION_CHORD_ERROR",
         "file": "include/nscad/geometry.hpp",
         "module": "geometry",
-        "line": 589,
+        "line": 596,
         "qualified": false,
         "snippet": "double max_chord_error = policy::TESSELLATION_CHORD_ERROR);"
       },
@@ -3746,7 +3746,7 @@
         "constant": "TESSELLATION_CHORD_ERROR",
         "file": "include/nscad/geometry.hpp",
         "module": "geometry",
-        "line": 605,
+        "line": 612,
         "qualified": false,
         "snippet": "double max_chord_error = policy::TESSELLATION_CHORD_ERROR) noexcept;"
       },
@@ -4096,7 +4096,7 @@
         "func": "math::acos",
         "file": "src/geometry/Geometry.cpp",
         "module": "geometry",
-        "line": 691,
+        "line": 719,
         "snippet": "dtheta = 2.0 * math::acos(cos_half);"
       },
       {
@@ -4275,21 +4275,21 @@
         "func": "math::atan2",
         "file": "src/geometry/Geometry.cpp",
         "module": "geometry",
-        "line": 650,
+        "line": 678,
         "snippet": "const double phi = math::atan2(d.dot(f.t), d.dot(f.n));"
       },
       {
         "func": "math::atan2",
         "file": "src/geometry/Geometry.cpp",
         "module": "geometry",
-        "line": 841,
+        "line": 869,
         "snippet": "const double a1 = math::atan2(c1.y - center.y, c1.x - center.x);"
       },
       {
         "func": "math::atan2",
         "file": "src/geometry/Geometry.cpp",
         "module": "geometry",
-        "line": 847,
+        "line": 875,
         "snippet": "const double a2 = math::atan2(c2.y - center.y, c2.x - center.x);"
       },
       {
@@ -4482,7 +4482,7 @@
         "func": "math::sin",
         "file": "src/geometry/Geometry.cpp",
         "module": "geometry",
-        "line": 578,
+        "line": 606,
         "snippet": "double t_minus_sin = t - math::sin(t);"
       }
     ],
@@ -4699,7 +4699,7 @@
       "func": "math::sin",
       "file": "src/geometry/Geometry.cpp",
       "module": "geometry",
-      "line": 578,
+      "line": 606,
       "snippet": "double t_minus_sin = t - math::sin(t);"
     },
     {
@@ -4750,7 +4750,7 @@
       "func": "math::acos",
       "file": "src/geometry/Geometry.cpp",
       "module": "geometry",
-      "line": 691,
+      "line": 719,
       "snippet": "dtheta = 2.0 * math::acos(cos_half);"
     },
     {
@@ -5257,56 +5257,56 @@
       "func": "std::abs",
       "file": "src/geometry/Geometry.cpp",
       "module": "geometry",
-      "line": 559,
+      "line": 581,
       "snippet": "return arc.radius * std::abs(arc.sweep);"
     },
     {
       "func": "std::abs",
       "file": "src/geometry/Geometry.cpp",
       "module": "geometry",
-      "line": 577,
+      "line": 605,
       "snippet": "const double t = std::abs(arc.sweep);"
     },
     {
       "func": "std::abs",
       "file": "src/geometry/Geometry.cpp",
       "module": "geometry",
-      "line": 657,
+      "line": 685,
       "snippet": "if (std::abs(phi) < f.half) {"
     },
     {
       "func": "std::abs",
       "file": "src/geometry/Geometry.cpp",
       "module": "geometry",
-      "line": 700,
+      "line": 728,
       "snippet": "if (policy::checked_ceil_to_size(std::abs(sweep) / dtheta, converted)) {"
     },
     {
       "func": "std::sqrt",
       "file": "src/geometry/Geometry.cpp",
       "module": "geometry",
-      "line": 750,
+      "line": 778,
       "snippet": "const Point2D u = d * (1.0 / std::sqrt(a));"
     },
     {
       "func": "std::sqrt",
       "file": "src/geometry/Geometry.cpp",
       "module": "geometry",
-      "line": 756,
+      "line": 784,
       "snippet": "const double w = h < radius ? std::sqrt((radius - h) * (radius + h)) : 0.0;"
     },
     {
       "func": "std::abs",
       "file": "src/geometry/Geometry.cpp",
       "module": "geometry",
-      "line": 792,
+      "line": 820,
       "snippet": "if (dist < std::abs(r1 - r2) - policy::GEOMETRIC_EPS) {"
     },
     {
       "func": "std::sqrt",
       "file": "src/geometry/Geometry.cpp",
       "module": "geometry",
-      "line": 802,
+      "line": 830,
       "snippet": "const double h = std::sqrt(std::max(0.0, h2));"
     },
     {
@@ -8195,7 +8195,7 @@
       "name": "EastArc",
       "kind": "struct",
       "file": "tests/geometry/bulge_arc_math.cpp",
-      "line": 32,
+      "line": 33,
       "module": "tests",
       "fields": [
         {
@@ -8255,7 +8255,7 @@
       "name": "Frame",
       "kind": "struct",
       "file": "tests/geometry/bulge_arc_math.cpp",
-      "line": 60,
+      "line": 61,
       "module": "tests",
       "fields": [
         {
@@ -9702,7 +9702,7 @@
       "name": "TestRegistrar_ArcSegmentBounds_ExactBoxOnEveryChord",
       "kind": "struct",
       "file": "tests/geometry/bulge_arc_math.cpp",
-      "line": 148,
+      "line": 149,
       "module": "tests",
       "fields": []
     },
@@ -11016,7 +11016,7 @@
       "name": "TestRegistrar_BulgeArc_NoArcCases",
       "kind": "struct",
       "file": "tests/geometry/bulge_arc_math.cpp",
-      "line": 312,
+      "line": 313,
       "module": "tests",
       "fields": []
     },
@@ -11025,7 +11025,7 @@
       "name": "TestRegistrar_BulgeArc_SweepAndMidpointAreOnTheArc",
       "kind": "struct",
       "file": "tests/geometry/bulge_arc_math.cpp",
-      "line": 120,
+      "line": 121,
       "module": "tests",
       "fields": []
     },
@@ -11039,11 +11039,20 @@
       "fields": []
     },
     {
+      "qualified_name": "(anon)::TestRegistrar_BulgeMidpointLength_InvalidInputsReturnNaN",
+      "name": "TestRegistrar_BulgeMidpointLength_InvalidInputsReturnNaN",
+      "kind": "struct",
+      "file": "tests/geometry/bulge_arc_math.cpp",
+      "line": 508,
+      "module": "tests",
+      "fields": []
+    },
+    {
       "qualified_name": "(anon)::TestRegistrar_BulgeRingSignedArea_ClosedForm",
       "name": "TestRegistrar_BulgeRingSignedArea_ClosedForm",
       "kind": "struct",
       "file": "tests/geometry/bulge_arc_math.cpp",
-      "line": 231,
+      "line": 232,
       "module": "tests",
       "fields": []
     },
@@ -11052,7 +11061,7 @@
       "name": "TestRegistrar_BulgeSegmentLength_ClosedForm",
       "kind": "struct",
       "file": "tests/geometry/bulge_arc_math.cpp",
-      "line": 206,
+      "line": 207,
       "module": "tests",
       "fields": []
     },
@@ -11070,7 +11079,7 @@
       "name": "TestRegistrar_BulgeToArc_CentreRadiusAndEndsOnEveryChord",
       "kind": "struct",
       "file": "tests/geometry/bulge_arc_math.cpp",
-      "line": 97,
+      "line": 98,
       "module": "tests",
       "fields": []
     },
@@ -11161,6 +11170,15 @@
       "kind": "struct",
       "file": "tests/geometry/bulge_polyline_shapes.cpp",
       "line": 26,
+      "module": "tests",
+      "fields": []
+    },
+    {
+      "qualified_name": "(anon)::TestRegistrar_Bulge_IsArcBulgeMatchesKind",
+      "name": "TestRegistrar_Bulge_IsArcBulgeMatchesKind",
+      "kind": "struct",
+      "file": "tests/geometry/bulge.cpp",
+      "line": 323,
       "module": "tests",
       "fields": []
     },
@@ -15543,7 +15561,7 @@
       "name": "TestRegistrar_ExplodeInsert_KeepsTheArc",
       "kind": "struct",
       "file": "tests/geometry/bulge_arc_math.cpp",
-      "line": 435,
+      "line": 440,
       "module": "tests",
       "fields": []
     },
@@ -16056,7 +16074,7 @@
       "name": "TestRegistrar_GripAndSnapMidpoint_AreTheArcMidpoint",
       "kind": "struct",
       "file": "tests/geometry/bulge_arc_math.cpp",
-      "line": 373,
+      "line": 378,
       "module": "tests",
       "fields": []
     },
@@ -16245,7 +16263,7 @@
       "name": "TestRegistrar_HatchLoops_FollowTheArcs",
       "kind": "struct",
       "file": "tests/geometry/bulge_arc_math.cpp",
-      "line": 479,
+      "line": 484,
       "module": "tests",
       "fields": []
     },
@@ -20880,7 +20898,7 @@
       "name": "TestRegistrar_PolylineBounds_UseTheArc",
       "kind": "struct",
       "file": "tests/geometry/bulge_arc_math.cpp",
-      "line": 327,
+      "line": 332,
       "module": "tests",
       "fields": []
     },
@@ -23193,7 +23211,7 @@
       "name": "TestRegistrar_StretchMidpointGrip_MovesBySameDelta",
       "kind": "struct",
       "file": "tests/geometry/bulge_arc_math.cpp",
-      "line": 412,
+      "line": 417,
       "module": "tests",
       "fields": []
     },
@@ -23337,7 +23355,7 @@
       "name": "TestRegistrar_TessellateBulge_PointsOnTheArcAndItsSide",
       "kind": "struct",
       "file": "tests/geometry/bulge_arc_math.cpp",
-      "line": 172,
+      "line": 173,
       "module": "tests",
       "fields": []
     },
@@ -23346,7 +23364,7 @@
       "name": "TestRegistrar_TessellatePolyline_VerticesAndClosedRing",
       "kind": "struct",
       "file": "tests/geometry/bulge_arc_math.cpp",
-      "line": 271,
+      "line": 272,
       "module": "tests",
       "fields": []
     },
@@ -27453,7 +27471,7 @@
       "name": "Polygon2D",
       "kind": "class",
       "file": "include/nscad/geometry.hpp",
-      "line": 618,
+      "line": 625,
       "module": "geometry",
       "fields": [
         {
@@ -70043,6 +70061,8 @@
       "callers": [
         "__ZN5nscad6kernel6detail17is_hatch_boundaryERKNS0_9CadEntityE",
         "__ZN5nscad6kernel8Geometry12is_arc_bulgeERKNS0_7Point2DES4_d",
+        "__ZN5nscad6kernel8Geometry14bulge_midpointERKNS0_7Point2DES4_d",
+        "__ZN5nscad6kernel8Geometry20bulge_segment_lengthERKNS0_7Point2DES4_d",
         "__ZN5nscad6kernel8Geometry9bulge_arcERKNS0_7Point2DES4_dRNS0_8BulgeArcE",
         "src/database/DatabaseValidation.cpp::__ZN5nscad6kernel12_GLOBAL__N_120polyline_bulge_errorERKNS0_9CadEntityE|KernelError (const CadEntity &) noexcept"
       ],
@@ -70159,7 +70179,8 @@
         "undo"
       ],
       "direct_tests": [
-        "tests/geometry/bulge.cpp"
+        "tests/geometry/bulge.cpp",
+        "tests/geometry/bulge_arc_math.cpp"
       ],
       "transitive_tests": [
         "tests/atomicity/alloc_commit_undo_journal.cpp",
@@ -70626,7 +70647,9 @@
         "internal",
         "selection"
       ],
-      "direct_tests": [],
+      "direct_tests": [
+        "tests/geometry/bulge.cpp"
+      ],
       "transitive_tests": [
         "tests/atomicity/alloc_copy_selection.cpp",
         "tests/atomicity/alloc_rollback_clear.cpp",
@@ -70681,9 +70704,13 @@
       "is_static_method": true,
       "owner_type": "nscad::kernel::Geometry",
       "callees": [
+        "__ZN5nscad6kernel8Geometry10bulge_kindERKNS0_7Point2DES4_d",
         "__ZN5nscad6kernel8Geometry9bulge_arcERKNS0_7Point2DES4_dRNS0_8BulgeArcE",
+        "__ZNK5nscad6kernel7Point2D6lengthEv",
+        "__ZNK5nscad6kernel7Point2DmiERKS1_",
         "__ZNK5nscad6kernel7Point2DmlEd",
-        "__ZNK5nscad6kernel7Point2DplERKS1_"
+        "__ZNK5nscad6kernel7Point2DplERKS1_",
+        "src/geometry/Geometry.cpp::__ZN5nscad6kernel12_GLOBAL__N_19finite_ptERKNS0_7Point2DE|bool (const Point2D &) noexcept"
       ],
       "callers": [
         "__ZN5nscad6kernel11CadDatabase12stretch_gripEyRKNS0_9GripPointERKNS0_7Point2DE",
@@ -70897,7 +70924,7 @@
       "name": "is_angle_on_arc",
       "signature": "bool (double, double, double) noexcept",
       "file": "src/geometry/Geometry.cpp",
-      "line": 722,
+      "line": 750,
       "is_definition": true,
       "layer": "src",
       "module": "geometry",
@@ -71418,7 +71445,7 @@
       "name": "tessellate_bulge",
       "signature": "std::vector<Point2D> (const Point2D &, const Point2D &, double, double) noexcept",
       "file": "src/geometry/Geometry.cpp",
-      "line": 664,
+      "line": 692,
       "is_definition": true,
       "layer": "src",
       "module": "geometry",
@@ -71510,7 +71537,7 @@
       "name": "arc_segment_bounds",
       "signature": "Bounds2D (const Point2D &, const Point2D &, double) noexcept",
       "file": "src/geometry/Geometry.cpp",
-      "line": 630,
+      "line": 658,
       "is_definition": true,
       "layer": "src",
       "module": "geometry",
@@ -71789,7 +71816,7 @@
       "name": "bulge_segment_area",
       "signature": "double (const Point2D &, const Point2D &, double) noexcept",
       "file": "src/geometry/Geometry.cpp",
-      "line": 564,
+      "line": 592,
       "is_definition": true,
       "layer": "src",
       "module": "geometry",
@@ -71840,7 +71867,7 @@
       "name": "intersect_line_arc",
       "signature": "bool (const Point2D &, const Point2D &, const Point2D &, double, double, double, Point2D &, Point2D &, int &) noexcept",
       "file": "src/geometry/Geometry.cpp",
-      "line": 827,
+      "line": 855,
       "is_definition": true,
       "layer": "src",
       "module": "geometry",
@@ -72348,7 +72375,7 @@
       "name": "tessellate_polyline",
       "signature": "std::vector<Point2D> (std::span<const Point2D>, std::span<const double>, bool, double)",
       "file": "src/geometry/Geometry.cpp",
-      "line": 600,
+      "line": 628,
       "is_definition": true,
       "layer": "src",
       "module": "geometry",
@@ -72430,7 +72457,7 @@
       "name": "bulge_segment_length",
       "signature": "double (const Point2D &, const Point2D &, double) noexcept",
       "file": "src/geometry/Geometry.cpp",
-      "line": 556,
+      "line": 574,
       "is_definition": true,
       "layer": "src",
       "module": "geometry",
@@ -72452,8 +72479,11 @@
       "is_static_method": true,
       "owner_type": "nscad::kernel::Geometry",
       "callees": [
+        "__ZN5nscad6kernel8Geometry10bulge_kindERKNS0_7Point2DES4_d",
         "__ZN5nscad6kernel8Geometry9bulge_arcERKNS0_7Point2DES4_dRNS0_8BulgeArcE",
-        "__ZNK5nscad6kernel7Point2D11distance_toERKS1_"
+        "__ZNK5nscad6kernel7Point2D6lengthEv",
+        "__ZNK5nscad6kernel7Point2DmiERKS1_",
+        "src/geometry/Geometry.cpp::__ZN5nscad6kernel12_GLOBAL__N_19finite_ptERKNS0_7Point2DE|bool (const Point2D &) noexcept"
       ],
       "callers": [],
       "transitive_callers": [],
@@ -72474,7 +72504,7 @@
       "name": "intersect_line_circle",
       "signature": "bool (const Point2D &, const Point2D &, const Point2D &, double, Point2D &, Point2D &, int &) noexcept",
       "file": "src/geometry/Geometry.cpp",
-      "line": 733,
+      "line": 761,
       "is_definition": true,
       "layer": "src",
       "module": "geometry",
@@ -72577,7 +72607,7 @@
       "name": "bulge_ring_signed_area",
       "signature": "double (std::span<const Point2D>, std::span<const double>) noexcept",
       "file": "src/geometry/Geometry.cpp",
-      "line": 587,
+      "line": 615,
       "is_definition": true,
       "layer": "src",
       "module": "geometry",
@@ -72617,7 +72647,7 @@
       "name": "intersect_circle_circle",
       "signature": "bool (const Point2D &, double, const Point2D &, double, Point2D &, Point2D &, int &) noexcept",
       "file": "src/geometry/Geometry.cpp",
-      "line": 776,
+      "line": 804,
       "is_definition": true,
       "layer": "src",
       "module": "geometry",
@@ -86312,7 +86342,7 @@
       "name": "add_vertex",
       "signature": "void (const Point2D &)",
       "file": "include/nscad/geometry.hpp",
-      "line": 632,
+      "line": 639,
       "is_definition": true,
       "layer": "include",
       "module": "geometry",
@@ -86476,7 +86506,7 @@
       "name": "Polygon2D",
       "signature": "void (std::vector<Point2D>)",
       "file": "include/nscad/geometry.hpp",
-      "line": 624,
+      "line": 631,
       "is_definition": true,
       "layer": "include",
       "module": "geometry",
@@ -86501,7 +86531,7 @@
       "name": "Polygon2D",
       "signature": "void (std::initializer_list<Point2D>)",
       "file": "include/nscad/geometry.hpp",
-      "line": 623,
+      "line": 630,
       "is_definition": true,
       "layer": "include",
       "module": "geometry",
@@ -86526,7 +86556,7 @@
       "name": "Polygon2D",
       "signature": "void () noexcept",
       "file": "include/nscad/geometry.hpp",
-      "line": 622,
+      "line": 629,
       "is_definition": true,
       "layer": "include",
       "module": "geometry",
@@ -86546,7 +86576,7 @@
       "name": "operator[]",
       "signature": "Point2D &(std::size_t) noexcept",
       "file": "include/nscad/geometry.hpp",
-      "line": 631,
+      "line": 638,
       "is_definition": true,
       "layer": "include",
       "module": "geometry",
@@ -101020,7 +101050,6 @@
         "__ZN5nscad6kernel11CadDatabase13extend_entityEyRKNSt3__16vectorIyNS2_9allocatorIyEEEERKNS0_7Point2DE",
         "__ZN5nscad6kernel12snap_tangentERKNS0_7Point2DES3_RKNS0_9CadEntityEd",
         "__ZN5nscad6kernel6detail16transform_entityERKNS0_9CadEntityERKNS0_11Transform2DE",
-        "__ZN5nscad6kernel8Geometry20bulge_segment_lengthERKNS0_7Point2DES4_d",
         "__ZN5nscad6kernel8Geometry8distanceERKNS0_7Point2DES4_",
         "__ZN5nscad6kernel9Dimension7explodeERKNS0_9CadEntityERKNS0_8DimStyleE",
         "__ZNK5nscad6kernel11CadDatabase12entity_errorERKNS0_9CadEntityEb",
@@ -101087,7 +101116,6 @@
         "__ZN5nscad6kernel6detail23offset_rings_by_booleanERKNS0_9Polygon2DEddPNS1_23OffsetConstructionStatsE",
         "__ZN5nscad6kernel6offsetERKNS0_9Polygon2DEdd",
         "__ZN5nscad6kernel8Geometry19distance_to_segmentERKNS0_7Point2DES4_S4_",
-        "__ZN5nscad6kernel8Geometry20bulge_segment_lengthERKNS0_7Point2DES4_d",
         "__ZN5nscad6kernel8Geometry23offset_polygon_variableERKNSt3__16vectorINS0_7Point2DENS2_9allocatorIS4_EEEENS2_4spanIKdLm18446744073709551615EEE",
         "__ZN5nscad6kernel8Geometry8distanceERKNS0_7Point2DES4_",
         "__ZN5nscad6kernel9Dimension10insert_allERNS0_11CadDatabaseERNSt3__16vectorINS0_9CadEntityENS4_9allocatorIS6_EEEERKNS0_8DimStyleE",
@@ -102010,7 +102038,6 @@
         "__ZN5nscad6kernel6detail23offset_rings_by_booleanERKNS0_9Polygon2DEddPNS1_23OffsetConstructionStatsE",
         "__ZN5nscad6kernel6offsetERKNS0_9Polygon2DEdd",
         "__ZN5nscad6kernel8Geometry19distance_to_segmentERKNS0_7Point2DES4_S4_",
-        "__ZN5nscad6kernel8Geometry20bulge_segment_lengthERKNS0_7Point2DES4_d",
         "__ZN5nscad6kernel8Geometry23offset_polygon_variableERKNSt3__16vectorINS0_7Point2DENS2_9allocatorIS4_EEEENS2_4spanIKdLm18446744073709551615EEE",
         "__ZN5nscad6kernel8Geometry8distanceERKNS0_7Point2DES4_",
         "__ZN5nscad6kernel8internal20within_geometric_epsERKNS0_7Point2DES4_",
@@ -103132,10 +103159,12 @@
         "__ZN5nscad6kernel6detail14tag_and_rotateERKNS0_9Polygon2DERKNSt3__16vectorINS1_10OffsetLineENS5_9allocatorIS7_EEEES2_",
         "__ZN5nscad6kernel6detail16lines_under_edgeERKNSt3__16vectorINS1_10OffsetLineENS2_9allocatorIS4_EEEERKNS0_7Point2DESC_d",
         "__ZN5nscad6kernel8Geometry10bulge_kindERKNS0_7Point2DES4_d",
+        "__ZN5nscad6kernel8Geometry14bulge_midpointERKNS0_7Point2DES4_d",
         "__ZN5nscad6kernel8Geometry14extend_segmentERKNS0_7Point2DES4_dd",
         "__ZN5nscad6kernel8Geometry15intersect_linesERKNS0_7Point2DES4_S4_S4_RS2_",
         "__ZN5nscad6kernel8Geometry16segments_overlapERKNS0_7Point2DES4_S4_S4_",
         "__ZN5nscad6kernel8Geometry18intersect_segmentsERKNS0_7Point2DES4_S4_S4_RS2_",
+        "__ZN5nscad6kernel8Geometry20bulge_segment_lengthERKNS0_7Point2DES4_d",
         "__ZN5nscad6kernel8Geometry21intersect_line_circleERKNS0_7Point2DES4_S4_dRS2_S5_Ri",
         "__ZN5nscad6kernel8Geometry23intersect_circle_circleERKNS0_7Point2DEdS4_dRS2_S5_Ri",
         "__ZN5nscad6kernel8internal14miter_cut_hitsERKNS0_7Point2DES4_dS4_S4_S4_S4_RS2_S5_",
@@ -104398,10 +104427,12 @@
         "__ZN5nscad6kernel6detail22drop_exactly_collinearERNS0_9Polygon2DE",
         "__ZN5nscad6kernel8Geometry10bulge_kindERKNS0_7Point2DES4_d",
         "__ZN5nscad6kernel8Geometry11signed_areaENSt3__14spanIKNS0_7Point2DELm18446744073709551615EEE",
+        "__ZN5nscad6kernel8Geometry14bulge_midpointERKNS0_7Point2DES4_d",
         "__ZN5nscad6kernel8Geometry14extend_segmentERKNS0_7Point2DES4_dd",
         "__ZN5nscad6kernel8Geometry15intersect_linesERKNS0_7Point2DES4_S4_S4_RS2_",
         "__ZN5nscad6kernel8Geometry16segments_overlapERKNS0_7Point2DES4_S4_S4_",
         "__ZN5nscad6kernel8Geometry18intersect_segmentsERKNS0_7Point2DES4_S4_S4_RS2_",
+        "__ZN5nscad6kernel8Geometry20bulge_segment_lengthERKNS0_7Point2DES4_d",
         "__ZN5nscad6kernel8Geometry21intersect_line_circleERKNS0_7Point2DES4_S4_dRS2_S5_Ri",
         "__ZN5nscad6kernel8Geometry23intersect_circle_circleERKNS0_7Point2DEdS4_dRS2_S5_Ri",
         "__ZN5nscad6kernel8Geometry24closest_point_on_segmentERKNS0_7Point2DES4_S4_",
@@ -124804,7 +124835,7 @@
       "name": "size",
       "signature": "std::size_t () const noexcept",
       "file": "include/nscad/geometry.hpp",
-      "line": 626,
+      "line": 633,
       "is_definition": true,
       "layer": "include",
       "module": "geometry",
@@ -124910,7 +124941,7 @@
       "name": "empty",
       "signature": "bool () const noexcept",
       "file": "include/nscad/geometry.hpp",
-      "line": 627,
+      "line": 634,
       "is_definition": true,
       "layer": "include",
       "module": "geometry",
@@ -125734,7 +125765,7 @@
       "name": "operator[]",
       "signature": "const Point2D &(std::size_t) const noexcept",
       "file": "include/nscad/geometry.hpp",
-      "line": 630,
+      "line": 637,
       "is_definition": true,
       "layer": "include",
       "module": "geometry",
@@ -144711,12 +144742,14 @@
       "callers": [
         "__ZN5nscad6kernel8Geometry10bulge_kindERKNS0_7Point2DES4_d",
         "__ZN5nscad6kernel8Geometry11signed_areaENSt3__14spanIKNS0_7Point2DELm18446744073709551615EEE",
+        "__ZN5nscad6kernel8Geometry14bulge_midpointERKNS0_7Point2DES4_d",
         "__ZN5nscad6kernel8Geometry15intersect_linesERKNS0_7Point2DES4_S4_S4_RS2_",
         "__ZN5nscad6kernel8Geometry16clip_line_to_boxERKNS0_7Point2DES4_RKNS0_8Bounds2DE",
         "__ZN5nscad6kernel8Geometry16segments_overlapERKNS0_7Point2DES4_S4_S4_",
         "__ZN5nscad6kernel8Geometry18arc_segment_boundsERKNS0_7Point2DES4_d",
         "__ZN5nscad6kernel8Geometry18intersect_segmentsERKNS0_7Point2DES4_S4_S4_RS2_",
         "__ZN5nscad6kernel8Geometry19distance_to_segmentERKNS0_7Point2DES4_S4_",
+        "__ZN5nscad6kernel8Geometry20bulge_segment_lengthERKNS0_7Point2DES4_d",
         "__ZN5nscad6kernel8Geometry21intersect_line_circleERKNS0_7Point2DES4_S4_dRS2_S5_Ri",
         "__ZN5nscad6kernel8Geometry23intersect_circle_circleERKNS0_7Point2DEdS4_dRS2_S5_Ri",
         "__ZN5nscad6kernel8Geometry23offset_polygon_variableERKNSt3__16vectorINS0_7Point2DENS2_9allocatorIS4_EEEENS2_4spanIKdLm18446744073709551615EEE",
@@ -170708,6 +170741,25 @@
       ]
     },
     {
+      "key": "tests/geometry/bulge.cpp::__ZL37test_func_Bulge_IsArcBulgeMatchesKindv|bool ()",
+      "qualified_name": "test_func_Bulge_IsArcBulgeMatchesKind",
+      "name": "test_func_Bulge_IsArcBulgeMatchesKind",
+      "signature": "bool ()",
+      "file": "tests/geometry/bulge.cpp",
+      "line": 323,
+      "is_definition": true,
+      "layer": "tests",
+      "module": "tests",
+      "params": [],
+      "kind": "FunctionDecl",
+      "callees": [
+        "__ZN5nscad6kernel8Geometry10bulge_kindERKNS0_7Point2DES4_d",
+        "__ZN5nscad6kernel8Geometry12is_arc_bulgeERKNS0_7Point2DES4_d",
+        "__ZN5nscad6kernel8Geometry14bulge_midpointERKNS0_7Point2DES4_d",
+        "__ZN5nscad6kernel8Geometry20bulge_segment_lengthERKNS0_7Point2DES4_d"
+      ]
+    },
+    {
       "key": "tests/geometry/bulge.cpp::__ZL37test_func_Bulge_SagittaAboveDistIsArcv|bool ()",
       "qualified_name": "test_func_Bulge_SagittaAboveDistIsArc",
       "name": "test_func_Bulge_SagittaAboveDistIsArc",
@@ -170953,6 +171005,20 @@
       "callees": []
     },
     {
+      "key": "tests/geometry/bulge.cpp::__ZN12_GLOBAL__N_141TestRegistrar_Bulge_IsArcBulgeMatchesKindC1Ev|void ()",
+      "qualified_name": "(anon)::TestRegistrar_Bulge_IsArcBulgeMatchesKind::TestRegistrar_Bulge_IsArcBulgeMatchesKind",
+      "name": "TestRegistrar_Bulge_IsArcBulgeMatchesKind",
+      "signature": "void ()",
+      "file": "tests/geometry/bulge.cpp",
+      "line": 323,
+      "is_definition": true,
+      "layer": "tests",
+      "module": "tests",
+      "params": [],
+      "kind": "CXXConstructorDecl",
+      "callees": []
+    },
+    {
       "key": "tests/geometry/bulge.cpp::__ZN12_GLOBAL__N_141TestRegistrar_Bulge_SagittaAboveDistIsArcC1Ev|void ()",
       "qualified_name": "(anon)::TestRegistrar_Bulge_SagittaAboveDistIsArc::TestRegistrar_Bulge_SagittaAboveDistIsArc",
       "name": "TestRegistrar_Bulge_SagittaAboveDistIsArc",
@@ -171140,7 +171206,7 @@
       "name": "test_func_BulgeArc_NoArcCases",
       "signature": "bool ()",
       "file": "tests/geometry/bulge_arc_math.cpp",
-      "line": 312,
+      "line": 313,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -171149,6 +171215,7 @@
       "callees": [
         "__ZN5nscad6kernel8Geometry14bulge_midpointERKNS0_7Point2DES4_d",
         "__ZN5nscad6kernel8Geometry18bulge_segment_areaERKNS0_7Point2DES4_d",
+        "__ZN5nscad6kernel8Geometry20bulge_segment_lengthERKNS0_7Point2DES4_d",
         "__ZN5nscad6kernel8Geometry9bulge_arcERKNS0_7Point2DES4_dRNS0_8BulgeArcE"
       ]
     },
@@ -171158,7 +171225,7 @@
       "name": "test_func_HatchLoops_FollowTheArcs",
       "signature": "bool ()",
       "file": "tests/geometry/bulge_arc_math.cpp",
-      "line": 479,
+      "line": 484,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -171181,7 +171248,7 @@
       "name": "test_func_PolylineBounds_UseTheArc",
       "signature": "bool ()",
       "file": "tests/geometry/bulge_arc_math.cpp",
-      "line": 327,
+      "line": 332,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -171199,7 +171266,7 @@
       "name": "test_func_ExplodeInsert_KeepsTheArc",
       "signature": "bool ()",
       "file": "tests/geometry/bulge_arc_math.cpp",
-      "line": 435,
+      "line": 440,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -171223,7 +171290,7 @@
       "name": "test_func_BulgeSegmentLength_ClosedForm",
       "signature": "bool ()",
       "file": "tests/geometry/bulge_arc_math.cpp",
-      "line": 206,
+      "line": 207,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -171239,7 +171306,7 @@
       "name": "test_func_BulgeRingSignedArea_ClosedForm",
       "signature": "bool ()",
       "file": "tests/geometry/bulge_arc_math.cpp",
-      "line": 231,
+      "line": 232,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -171256,7 +171323,7 @@
       "name": "test_func_BulgeArc_SweepAndMidpointAreOnTheArc",
       "signature": "bool ()",
       "file": "tests/geometry/bulge_arc_math.cpp",
-      "line": 120,
+      "line": 121,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -171273,7 +171340,7 @@
       "name": "test_func_StretchMidpointGrip_MovesBySameDelta",
       "signature": "bool ()",
       "file": "tests/geometry/bulge_arc_math.cpp",
-      "line": 412,
+      "line": 417,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -171294,7 +171361,7 @@
       "name": "test_func_ArcSegmentBounds_ExactBoxOnEveryChord",
       "signature": "bool ()",
       "file": "tests/geometry/bulge_arc_math.cpp",
-      "line": 148,
+      "line": 149,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -171311,7 +171378,7 @@
       "name": "test_func_GripAndSnapMidpoint_AreTheArcMidpoint",
       "signature": "bool ()",
       "file": "tests/geometry/bulge_arc_math.cpp",
-      "line": 373,
+      "line": 378,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -171333,7 +171400,7 @@
       "name": "test_func_TessellateBulge_PointsOnTheArcAndItsSide",
       "signature": "bool ()",
       "file": "tests/geometry/bulge_arc_math.cpp",
-      "line": 172,
+      "line": 173,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -171354,7 +171421,7 @@
       "name": "test_func_TessellatePolyline_VerticesAndClosedRing",
       "signature": "bool ()",
       "file": "tests/geometry/bulge_arc_math.cpp",
-      "line": 271,
+      "line": 272,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -171368,12 +171435,30 @@
       ]
     },
     {
+      "key": "tests/geometry/bulge_arc_math.cpp::__ZL52test_func_BulgeMidpointLength_InvalidInputsReturnNaNv|bool ()",
+      "qualified_name": "test_func_BulgeMidpointLength_InvalidInputsReturnNaN",
+      "name": "test_func_BulgeMidpointLength_InvalidInputsReturnNaN",
+      "signature": "bool ()",
+      "file": "tests/geometry/bulge_arc_math.cpp",
+      "line": 508,
+      "is_definition": true,
+      "layer": "tests",
+      "module": "tests",
+      "params": [],
+      "kind": "FunctionDecl",
+      "callees": [
+        "__ZN5nscad6kernel8Geometry10bulge_kindERKNS0_7Point2DES4_d",
+        "__ZN5nscad6kernel8Geometry14bulge_midpointERKNS0_7Point2DES4_d",
+        "__ZN5nscad6kernel8Geometry20bulge_segment_lengthERKNS0_7Point2DES4_d"
+      ]
+    },
+    {
       "key": "tests/geometry/bulge_arc_math.cpp::__ZL52test_func_BulgeToArc_CentreRadiusAndEndsOnEveryChordv|bool ()",
       "qualified_name": "test_func_BulgeToArc_CentreRadiusAndEndsOnEveryChord",
       "name": "test_func_BulgeToArc_CentreRadiusAndEndsOnEveryChord",
       "signature": "bool ()",
       "file": "tests/geometry/bulge_arc_math.cpp",
-      "line": 97,
+      "line": 98,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -171389,7 +171474,7 @@
       "name": "TestRegistrar_BulgeArc_NoArcCases",
       "signature": "void ()",
       "file": "tests/geometry/bulge_arc_math.cpp",
-      "line": 312,
+      "line": 313,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -171403,7 +171488,7 @@
       "name": "TestRegistrar_HatchLoops_FollowTheArcs",
       "signature": "void ()",
       "file": "tests/geometry/bulge_arc_math.cpp",
-      "line": 479,
+      "line": 484,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -171417,7 +171502,7 @@
       "name": "TestRegistrar_PolylineBounds_UseTheArc",
       "signature": "void ()",
       "file": "tests/geometry/bulge_arc_math.cpp",
-      "line": 327,
+      "line": 332,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -171431,7 +171516,7 @@
       "name": "TestRegistrar_ExplodeInsert_KeepsTheArc",
       "signature": "void ()",
       "file": "tests/geometry/bulge_arc_math.cpp",
-      "line": 435,
+      "line": 440,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -171445,7 +171530,7 @@
       "name": "TestRegistrar_BulgeSegmentLength_ClosedForm",
       "signature": "void ()",
       "file": "tests/geometry/bulge_arc_math.cpp",
-      "line": 206,
+      "line": 207,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -171459,7 +171544,7 @@
       "name": "TestRegistrar_BulgeRingSignedArea_ClosedForm",
       "signature": "void ()",
       "file": "tests/geometry/bulge_arc_math.cpp",
-      "line": 231,
+      "line": 232,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -171473,7 +171558,7 @@
       "name": "TestRegistrar_BulgeArc_SweepAndMidpointAreOnTheArc",
       "signature": "void ()",
       "file": "tests/geometry/bulge_arc_math.cpp",
-      "line": 120,
+      "line": 121,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -171487,7 +171572,7 @@
       "name": "TestRegistrar_StretchMidpointGrip_MovesBySameDelta",
       "signature": "void ()",
       "file": "tests/geometry/bulge_arc_math.cpp",
-      "line": 412,
+      "line": 417,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -171501,7 +171586,7 @@
       "name": "TestRegistrar_ArcSegmentBounds_ExactBoxOnEveryChord",
       "signature": "void ()",
       "file": "tests/geometry/bulge_arc_math.cpp",
-      "line": 148,
+      "line": 149,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -171515,7 +171600,7 @@
       "name": "TestRegistrar_GripAndSnapMidpoint_AreTheArcMidpoint",
       "signature": "void ()",
       "file": "tests/geometry/bulge_arc_math.cpp",
-      "line": 373,
+      "line": 378,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -171529,7 +171614,7 @@
       "name": "TestRegistrar_TessellateBulge_PointsOnTheArcAndItsSide",
       "signature": "void ()",
       "file": "tests/geometry/bulge_arc_math.cpp",
-      "line": 172,
+      "line": 173,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -171543,7 +171628,21 @@
       "name": "TestRegistrar_TessellatePolyline_VerticesAndClosedRing",
       "signature": "void ()",
       "file": "tests/geometry/bulge_arc_math.cpp",
-      "line": 271,
+      "line": 272,
+      "is_definition": true,
+      "layer": "tests",
+      "module": "tests",
+      "params": [],
+      "kind": "CXXConstructorDecl",
+      "callees": []
+    },
+    {
+      "key": "tests/geometry/bulge_arc_math.cpp::__ZN12_GLOBAL__N_156TestRegistrar_BulgeMidpointLength_InvalidInputsReturnNaNC1Ev|void ()",
+      "qualified_name": "(anon)::TestRegistrar_BulgeMidpointLength_InvalidInputsReturnNaN::TestRegistrar_BulgeMidpointLength_InvalidInputsReturnNaN",
+      "name": "TestRegistrar_BulgeMidpointLength_InvalidInputsReturnNaN",
+      "signature": "void ()",
+      "file": "tests/geometry/bulge_arc_math.cpp",
+      "line": 508,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -171557,7 +171656,7 @@
       "name": "TestRegistrar_BulgeToArc_CentreRadiusAndEndsOnEveryChord",
       "signature": "void ()",
       "file": "tests/geometry/bulge_arc_math.cpp",
-      "line": 97,
+      "line": 98,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -171571,7 +171670,7 @@
       "name": "near_pt",
       "signature": "bool (const Point2D &, const Point2D &, double)",
       "file": "tests/geometry/bulge_arc_math.cpp",
-      "line": 84,
+      "line": 85,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -171598,7 +171697,7 @@
       "name": "on_circle",
       "signature": "Point2D (const Point2D &, double, double)",
       "file": "tests/geometry/bulge_arc_math.cpp",
-      "line": 88,
+      "line": 89,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -171625,7 +171724,7 @@
       "name": "map",
       "signature": "Point2D (const Point2D &) const",
       "file": "tests/geometry/bulge_arc_math.cpp",
-      "line": 66,
+      "line": 67,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -171646,7 +171745,7 @@
       "name": "tol",
       "signature": "double (double) const",
       "file": "tests/geometry/bulge_arc_math.cpp",
-      "line": 71,
+      "line": 72,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -228760,9 +228859,9 @@
       "path": "include/nscad/geometry.hpp",
       "layer": "include",
       "module": "geometry",
-      "lines": 669,
-      "bytes": 39823,
-      "sha256": "116eaaf0fc2603ff5bf3b6b5fdd5598a961b43658bd85f29a9fe22a49c7318ee",
+      "lines": 676,
+      "bytes": 40309,
+      "sha256": "fd12f0770baa18e5075642a802cab74404d570366a7e6ce7faac8ffe35ebd767",
       "compile_status": "n/a",
       "includes": [
         {
@@ -231409,9 +231508,9 @@
       "path": "src/geometry/Geometry.cpp",
       "layer": "src",
       "module": "geometry",
-      "lines": 859,
-      "bytes": 31191,
-      "sha256": "625aceaa1182b4b7fd96872266c6c9767f146675c8e530c3d2848c4491fe60ca",
+      "lines": 887,
+      "bytes": 32581,
+      "sha256": "93e24de5ffc155fdaf917f26d0789be49813a3053c7d65882e0793cc12ef522b",
       "compile_status": "compiled",
       "includes": [
         {
@@ -237946,9 +238045,9 @@
       "path": "tests/geometry/bulge.cpp",
       "layer": "tests",
       "module": "tests",
-      "lines": 319,
-      "bytes": 13827,
-      "sha256": "d7c530010e03135bd86f5634b93155d1eae571571a8f65ff8425bcce07d8b6e0",
+      "lines": 354,
+      "bytes": 15702,
+      "sha256": "078be1b0b4bf2a5eaba67db2731e24ece857ccf9cf2e700b0f5c43226c5c2c3f",
       "compile_status": "compiled",
       "includes": [
         {
@@ -238005,9 +238104,9 @@
       "path": "tests/geometry/bulge_arc_math.cpp",
       "layer": "tests",
       "module": "tests",
-      "lines": 498,
-      "bytes": 23695,
-      "sha256": "2394da675537225ca1260842dd87c8e1605c7a4ffe5ac1cfd7c85875d17a9692",
+      "lines": 574,
+      "bytes": 28282,
+      "sha256": "f407604494faa945d58dab7b32cb1356b08fdf1800b1016da5ef09cc1a369d33",
       "compile_status": "compiled",
       "includes": [
         {
@@ -238054,6 +238153,12 @@
         },
         {
           "line": 24,
+          "raw": "limits",
+          "resolved": "limits",
+          "internal": false
+        },
+        {
+          "line": 25,
           "raw": "vector",
           "resolved": "vector",
           "internal": false

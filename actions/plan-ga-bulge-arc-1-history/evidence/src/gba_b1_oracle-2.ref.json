@@ -1,0 +1,91 @@
+{
+  "cases": [
+    {
+      "op": "bulge_arc",
+      "id": "semi",
+      "p1": [0.0, 0.0],
+      "p2": [2.0, 0.0],
+      "bulge": 1.0,
+      "measured": {"arc_mid_x": "1", "arc_mid_y": "-1"},
+      "measured_from": "evidence/gba_b1_q5-O0.txt:73",
+      "tol": {"length": "0"}
+    },
+    {
+      "op": "bulge_arc",
+      "id": "arc05",
+      "p1": [0.0, 0.0],
+      "p2": [2.0, 0.0],
+      "bulge": 0.5,
+      "measured": {"arc_mid_x": "1", "arc_mid_y": "-0.5"},
+      "measured_from": "evidence/gba_b1_q5-O0.txt:79",
+      "tol": {"length": "0"}
+    },
+    {
+      "op": "bulge_arc",
+      "id": "env",
+      "p1": [-100000000.0, 0.0],
+      "p2": [100000000.0, 0.0],
+      "bulge": 1.0,
+      "measured": {"arc_mid_x": "0", "arc_mid_y": "-100000000"},
+      "measured_from": "evidence/gba_b1_q5-O0.txt:70",
+      "tol": {"length": "0"}
+    },
+    {
+      "op": "bulge_angles",
+      "id": "semi_len",
+      "p1": [0.0, 0.0],
+      "p2": [2.0, 0.0],
+      "bulge": 1.0,
+      "measured": {"arc_length": "3.1415926535897931"},
+      "measured_from": "evidence/gba_b1_q5-O0.txt:74",
+      "tol": {"length": "1e-15"}
+    },
+    {
+      "op": "bulge_angles",
+      "id": "arc05_len",
+      "p1": [0.0, 0.0],
+      "p2": [2.0, 0.0],
+      "bulge": 0.5,
+      "measured": {"arc_length": "2.3182380450040303"},
+      "measured_from": "evidence/gba_b1_q5-O0.txt:80",
+      "tol": {"length": "1e-15"}
+    },
+    {
+      "op": "bulge_angles",
+      "id": "env_len",
+      "p1": [-100000000.0, 0.0],
+      "p2": [100000000.0, 0.0],
+      "bulge": 1.0,
+      "measured": {"arc_length": "314159265.35897928"},
+      "measured_from": "evidence/gba_b1_q5-O0.txt:71",
+      "tol": {"length": "1e-6"}
+    },
+    {
+      "op": "distance",
+      "id": "straight",
+      "a": [0.0, 0.0],
+      "b": [2.0, 0.0],
+      "measured": {"d": "2"},
+      "measured_from": "evidence/gba_b1_q5-O0.txt:44",
+      "tol": {"length": "0"}
+    },
+    {
+      "op": "distance",
+      "id": "short",
+      "a": [0.0, 0.0],
+      "b": [1e-6, 0.0],
+      "measured": {"d": "9.9999999999999995e-07"},
+      "measured_from": "evidence/gba_b1_q5-O0.txt:53",
+      "tol": {"length": "0"}
+    },
+    {
+      "op": "distance",
+      "id": "diag",
+      "a": [0.0, 0.0],
+      "b": [2.0, 4.0],
+      "measured": {"d": "4.4721359549995796"},
+      "measured_from": "evidence/gba_b1_q5-O0.txt:47",
+      "tol": {"length": "1e-15"}
+    }
+  ]
+}

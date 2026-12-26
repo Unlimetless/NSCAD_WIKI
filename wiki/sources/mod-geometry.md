@@ -1,13 +1,13 @@
 ---
 type: source
 title: "Module: geometry (Geometry Primitives & Transform2D)"
-description: "`Point2D`, `Bounds2D`, analytic geometry helpers, `KernelError` and `Transform2D`. (7 files, 2392 LOC)."
+description: "`Point2D`, `Bounds2D`, analytic geometry helpers, `KernelError` and `Transform2D`. (7 files, 2427 LOC)."
 resource: "nscad/include/nscad/geometry.hpp"
 tags: [module, geometry, nscad]
 authored_by: "build_index.py"
-created: "2026-12-25"
-updated: "2026-12-25"
-source_commit: "5fbfe27"
+created: "2026-12-26"
+updated: "2026-12-26"
+source_commit: "e633e43"
 human_approved: false
 ---
 
@@ -22,17 +22,17 @@ Parent: [Main Index](../../index.md) | Inventory: [codebase-inventory.md](../ind
 
 ## File & Symbol Inventory
 
-- **Total Files**: 7 (`include/`: 2, `src/`: 5), total **2392** LOC (`nscad/include/nscad/geometry.hpp:1`).
+- **Total Files**: 7 (`include/`: 2, `src/`: 5), total **2427** LOC (`nscad/include/nscad/geometry.hpp:1`).
 - **Depends On Modules**: [database](mod-database.md), [dimension](mod-dimension.md), [internal](mod-internal.md), [math](mod-math.md), [policy](mod-policy.md), [polygon](mod-polygon.md), [text](mod-text.md)
 - **Used By Modules**: [block](mod-block.md), [boolean](mod-boolean.md), [constraint](mod-constraint.md), [database](mod-database.md), [dimension](mod-dimension.md), [edit](mod-edit.md), [hatch](mod-hatch.md), [internal](mod-internal.md), [polygon](mod-polygon.md), [selection](mod-selection.md), [snap](mod-snap.md), [text](mod-text.md)
 
 | Layer | File | Lines | SHA-256 |
 |---|---|---|---|
-| `include` | `nscad/include/nscad/geometry.hpp` | 669 | `116eaaf0fc2603ff5bf3b6b5fdd5598a961b43658bd85f29a9fe22a49c7318ee` |
+| `include` | `nscad/include/nscad/geometry.hpp` | 676 | `fd12f0770baa18e5075642a802cab74404d570366a7e6ce7faac8ffe35ebd767` |
 | `include` | `nscad/include/nscad/transform2d.hpp` | 189 | `5c5371aea2f1e279625942e0ff8debbac3f9691669830aed5ac6840c3e890eb3` |
 | `src` | `nscad/src/geometry/Bounds.cpp` | 92 | `7e76c8d2b749e816222648e6e3d46b1a4512b332ca4ddb420574a400d7631fc5` |
 | `src` | `nscad/src/geometry/Entity.cpp` | 310 | `7c12509a737d774e168ae4a2540bd1f08156c2fa7be8e99db6176e00cc500295` |
-| `src` | `nscad/src/geometry/Geometry.cpp` | 859 | `625aceaa1182b4b7fd96872266c6c9767f146675c8e530c3d2848c4491fe60ca` |
+| `src` | `nscad/src/geometry/Geometry.cpp` | 887 | `93e24de5ffc155fdaf917f26d0789be49813a3053c7d65882e0793cc12ef522b` |
 | `src` | `nscad/src/geometry/Point.cpp` | 45 | `fc23a2bd8c667eb4f5cef745476790f8bbd91b2613c16870d3a72d9813ebc83b` |
 | `src` | `nscad/src/geometry/Transform2D.cpp` | 228 | `7be1b6718c42bbae859871a2ca5f823753d978daf9c72048e9218939f97858aa` |
 
@@ -46,7 +46,7 @@ Parent: [Main Index](../../index.md) | Inventory: [codebase-inventory.md](../ind
 - `class` `nscad::kernel::Geometry` type is defined in this module (`nscad/include/nscad/geometry.hpp:427`).
 - `enum` `nscad::kernel::KernelError` type is defined in this module (`nscad/include/nscad/geometry.hpp:58`).
 - `struct` `nscad::kernel::Point2D` type is defined in this module (`nscad/include/nscad/geometry.hpp:293`).
-- `class` `nscad::kernel::Polygon2D` type is defined in this module (`nscad/include/nscad/geometry.hpp:618`).
+- `class` `nscad::kernel::Polygon2D` type is defined in this module (`nscad/include/nscad/geometry.hpp:625`).
 - `struct` `nscad::kernel::ResolveBudget` type is defined in this module (`nscad/include/nscad/geometry.hpp:44`).
 - `enum` `nscad::kernel::TextHAlign` type is defined in this module (`nscad/include/nscad/geometry.hpp:278`).
 - `enum` `nscad::kernel::TextVAlign` type is defined in this module (`nscad/include/nscad/geometry.hpp:284`).
@@ -68,19 +68,19 @@ Parent: [Main Index](../../index.md) | Inventory: [codebase-inventory.md](../ind
 - `nscad::kernel::Bounds2D::Bounds2D` API entry (`nscad/include/nscad/geometry.hpp:379`) 0 direct callers / 0 transitive (including direct) and 0 direct tests.
 - `nscad::kernel::Geometry::deg_to_rad` API entry (`nscad/include/nscad/geometry.hpp:524`) 0 direct callers / 0 transitive (including direct) and 8 direct tests.
 - `nscad::kernel::Geometry::rad_to_deg` API entry (`nscad/include/nscad/geometry.hpp:525`) 0 direct callers / 0 transitive (including direct) and 1 direct tests.
-- `nscad::kernel::Polygon2D::add_vertex` API entry (`nscad/include/nscad/geometry.hpp:632`) 1 direct callers / 8 transitive (including direct) and 1 direct tests.
-- `nscad::kernel::Polygon2D::Polygon2D` API entry (`nscad/include/nscad/geometry.hpp:624`) 0 direct callers / 0 transitive (including direct) and 0 direct tests.
-- `nscad::kernel::Polygon2D::Polygon2D` API entry (`nscad/include/nscad/geometry.hpp:623`) 0 direct callers / 0 transitive (including direct) and 0 direct tests.
-- `nscad::kernel::Polygon2D::Polygon2D` API entry (`nscad/include/nscad/geometry.hpp:622`) 0 direct callers / 0 transitive (including direct) and 0 direct tests.
+- `nscad::kernel::Polygon2D::add_vertex` API entry (`nscad/include/nscad/geometry.hpp:639`) 1 direct callers / 8 transitive (including direct) and 1 direct tests.
+- `nscad::kernel::Polygon2D::Polygon2D` API entry (`nscad/include/nscad/geometry.hpp:631`) 0 direct callers / 0 transitive (including direct) and 0 direct tests.
+- `nscad::kernel::Polygon2D::Polygon2D` API entry (`nscad/include/nscad/geometry.hpp:630`) 0 direct callers / 0 transitive (including direct) and 0 direct tests.
+- `nscad::kernel::Polygon2D::Polygon2D` API entry (`nscad/include/nscad/geometry.hpp:629`) 0 direct callers / 0 transitive (including direct) and 0 direct tests.
 - The module uses the `policy::ANGLE_EPS` constant directly at 3 points (e.g. `nscad/src/geometry/Entity.cpp:63`) and defines 1 aliases (e.g. `nscad/include/nscad/geometry.hpp:30`).
 - The module uses the `policy::DET_EPS` constant at 1 points (e.g. `nscad/include/nscad/transform2d.hpp:114`).
 - The module uses the `policy::GEOMETRIC_EPS` constant directly at 9 points (e.g. `nscad/src/geometry/Entity.cpp:260`) and defines 1 aliases (e.g. `nscad/include/nscad/geometry.hpp:31`).
 - For the `policy::MAX_COORDINATE` constant, the module defines 1 aliases (e.g. `nscad/include/nscad/geometry.hpp:32`).
-- The module uses the `policy::MIN_LEN_SQ` constant at 1 points (e.g. `nscad/src/geometry/Geometry.cpp:743`).
+- The module uses the `policy::MIN_LEN_SQ` constant at 1 points (e.g. `nscad/src/geometry/Geometry.cpp:771`).
 - The module uses the `policy::PARALLEL_REL_TOL` constant directly at 3 points (e.g. `nscad/src/geometry/Geometry.cpp:149`) and defines 1 aliases (e.g. `nscad/src/geometry/Geometry.cpp:62`).
-- The module uses the `policy::TESSELLATION_CHORD_ERROR` constant at 2 points (e.g. `nscad/include/nscad/geometry.hpp:589`).
+- The module uses the `policy::TESSELLATION_CHORD_ERROR` constant at 2 points (e.g. `nscad/include/nscad/geometry.hpp:596`).
 - The module uses the `policy::TEXT_WIDTH_FACTOR` constant at 2 points (e.g. `nscad/src/geometry/Entity.cpp:113`).
-- Deterministic `math::acos` is called at 1 points (e.g. `nscad/src/geometry/Geometry.cpp:691`).
+- Deterministic `math::acos` is called at 1 points (e.g. `nscad/src/geometry/Geometry.cpp:719`).
 - Deterministic `math::atan` is called at 1 points (e.g. `nscad/src/geometry/Geometry.cpp:522`).
 - Deterministic `math::atan2` is called at 8 points (e.g. `nscad/src/geometry/Entity.cpp:188`).
 - Deterministic `math::sin` is called at 3 points (e.g. `nscad/src/geometry/Geometry.cpp:81`).

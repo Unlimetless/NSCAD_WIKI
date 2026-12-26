@@ -1,0 +1,53 @@
+# NSCAD reference evidence (AGENTS.md Section 9, EV:REFERENCE)
+tool: scripts/ref_oracle.py
+arithmetic: exact rationals; sqrt and pi to >= 256 bits; mpmath 1.3.0 at 256 bits (bulge_angles)
+input: spec zrev-v3-ref.ref.json sha256=0d83ec6560c91357cebfd2f85f42a3e52c6d422f973edd894be14dbb30aab1ee
+tolerances: length in kernel coordinate units, area in units^2, angle in rad, ratio unitless
+run: reference
+case 1 id=v3_semi op=bulge_arc input: p1=[0.0, 0.0] p2=[2.0, 0.0] bulge=1.0
+case 1 measured_from: evidence/zrev-v3-gba-O0.txt:35 (every measured value found in that line)
+case 1 class ref arc
+case 1 direction ref ccw
+case 1 chord [length]: ref 2.0 ~ 2.000000000000000000000000000000000000000e+0 (exact)
+case 1 sagitta [length]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (exact)
+case 1 radius [length]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (exact)
+case 1 center_x [length]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (exact)
+case 1 center_y [length]: ref 0.0 ~ 0 (exact)
+case 1 arc_mid_x [length]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (exact) | measured 1 | abs 0 | rel 0 | ulp 0 | tol length<=0 -> WITHIN
+case 1 arc_mid_y [length]: ref -1.0 ~ -1.000000000000000000000000000000000000000e+0 (exact) | measured -1 | abs 0 | rel 0 | ulp 0 | tol length<=0 -> WITHIN
+case 2 id=v3_env op=bulge_arc input: p1=[-100000000.0, 0.0] p2=[100000000.0, 0.0] bulge=1.0
+case 2 measured_from: evidence/zrev-v3-gba-O0.txt:36 (every measured value found in that line)
+case 2 class ref arc
+case 2 direction ref ccw
+case 2 chord [length]: ref 200000000.0 ~ 2.000000000000000000000000000000000000000e+8 (exact)
+case 2 sagitta [length]: ref 100000000.0 ~ 1.000000000000000000000000000000000000000e+8 (exact)
+case 2 radius [length]: ref 100000000.0 ~ 1.000000000000000000000000000000000000000e+8 (exact)
+case 2 center_x [length]: ref 0.0 ~ 0 (exact)
+case 2 center_y [length]: ref 0.0 ~ 0 (exact)
+case 2 arc_mid_x [length]: ref 0.0 ~ 0 (exact) | measured 0 | abs 0 | rel 0 | ulp 0 | tol length<=0 -> WITHIN
+case 2 arc_mid_y [length]: ref -100000000.0 ~ -1.000000000000000000000000000000000000000e+8 (exact) | measured -100000000 | abs 0 | rel 0 | ulp 0 | tol length<=0 -> WITHIN
+case 3 id=v3_semi_len op=bulge_angles input: p1=[0.0, 0.0] p2=[2.0, 0.0] bulge=1.0
+case 3 measured_from: evidence/zrev-v3-gba-O0.txt:35 (every measured value found in that line)
+case 3 class ref arc
+case 3 sweep [angle]: ref 3.141592653589793 ~ 3.141592653589793238462643383279502884197e+0 (256-bit)
+case 3 start_angle [angle]: ref 3.141592653589793 ~ 3.141592653589793238462643383279502884197e+0 (256-bit)
+case 3 end_angle [angle]: ref 0.0 ~ 0 (256-bit)
+case 3 arc_length [length]: ref 3.141592653589793 ~ 3.141592653589793238462643383279502884197e+0 (256-bit) | measured 3.1415926535897931 | abs 1.22465e-16 | rel 3.89817e-17 | ulp 0 | tol length<=1.00000e-15 -> WITHIN
+case 4 id=v3_env_len op=bulge_angles input: p1=[-100000000.0, 0.0] p2=[100000000.0, 0.0] bulge=1.0
+case 4 measured_from: evidence/zrev-v3-gba-O0.txt:36 (every measured value found in that line)
+case 4 class ref arc
+case 4 sweep [angle]: ref 3.141592653589793 ~ 3.141592653589793238462643383279502884197e+0 (256-bit)
+case 4 start_angle [angle]: ref 3.141592653589793 ~ 3.141592653589793238462643383279502884197e+0 (256-bit)
+case 4 end_angle [angle]: ref 0.0 ~ 0 (256-bit)
+case 4 arc_length [length]: ref 314159265.35897934 ~ 3.141592653589793238462643383279502884197e+8 (256-bit) | measured 314159265.35897928 | abs 3.90829e-8 | rel 1.24405e-16 | ulp 1 | tol length<=1.00000e-6 -> WITHIN
+case 5 id=v3_straight op=distance input: a=[0.0, 0.0] b=[2.0, 0.0]
+case 5 measured_from: evidence/zrev-v3-gba-O0.txt:32 (every measured value found in that line)
+case 5 d [length]: ref 2.0 ~ 2.000000000000000000000000000000000000000e+0 (exact) | measured 2 | abs 0 | rel 0 | ulp 0 | tol length<=0 -> WITHIN
+case 6 id=v3_short op=distance input: a=[0.0, 0.0] b=[1e-06, 0.0]
+case 6 measured_from: evidence/zrev-v3-gba-O0.txt:34 (every measured value found in that line)
+case 6 d [length]: ref 1e-06 ~ 9.999999999999999547481118258862586856139e-7 (exact) | measured 9.9999999999999995e-07 | abs 0 | rel 0 | ulp 0 | tol length<=0 -> WITHIN
+case 7 id=v3_sum_deg op=distance input: a=[1.5e+308, 0.0] b=[1.5e+308, 5e-07]
+case 7 measured_from: evidence/zrev-v3-gba-O0.txt:38 (every measured value found in that line)
+case 7 d [length]: ref 5e-07 ~ 4.999999999999999773740559129431293428070e-7 (exact) | measured 4.9999999999999998e-07 | abs 0 | rel 0 | ulp 0 | tol length<=0 -> WITHIN
+result: 7 case(s); 9 WITHIN, 0 OUTSIDE, 0 MATCH, 0 MISMATCH
+--- end ---

@@ -1,0 +1,92 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 5fbfe271437e2935ca31dc5a17bc62be059c8589
+plan: plan-v3.md
+q5_sha256: b23650996274614133135042aa01637735edb3dca6f3eb10d4956fb236ee22ba
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O0
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/5fbfe271437e2935ca31dc5a17bc62be059c8589-plan-b23650996274/build-O0/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/5fbfe271437e2935ca31dc5a17bc62be059c8589-plan-b23650996274/src/nscad/include -I/tmp/nscad-evidence/5fbfe271437e2935ca31dc5a17bc62be059c8589-plan-b23650996274/build-O0/include -I/tmp/nscad-evidence/5fbfe271437e2935ca31dc5a17bc62be059c8589-plan-b23650996274/src/nscad/src -O0 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver zrev_v3_gba.cpp sha256=2cffe62b0235e4f0f352709d859477cbf8173ae719c004d243d34198f20e5a75
+run: probe-zrev-v3-gba-O0
+status: EXIT 0
+--- stdout ---
+drive=noarc_b0 kind=Straight is_arc=0 arc_hit=0 mid_x=1 mid_y=0 mid_nan=0 len=2 len_nan=0 len_inf=0 mid_x_bits=3ff0000000000000 mid_y_bits=0000000000000000 len_bits=4000000000000000
+drive=noarc_b1e13 kind=Straight is_arc=0 arc_hit=0 mid_x=1 mid_y=0 mid_nan=0 len=2 len_nan=0 len_inf=0 mid_x_bits=3ff0000000000000 mid_y_bits=0000000000000000 len_bits=4000000000000000
+drive=noarc_zero_chord kind=Straight is_arc=0 arc_hit=0 mid_x=1 mid_y=1 mid_nan=0 len=0 len_nan=0 len_inf=0 mid_x_bits=3ff0000000000000 mid_y_bits=3ff0000000000000 len_bits=0000000000000000
+drive=noarc_b1e300 kind=Arc is_arc=1 arc_hit=0 mid_x=nan mid_y=nan mid_nan=1 len=nan len_nan=1 len_inf=0 mid_x_bits=7ff8000000000000 mid_y_bits=7ff8000000000000 len_bits=7ff8000000000000
+drive=nan_bulge kind=Degenerate is_arc=0 arc_hit=0 mid_x=nan mid_y=nan mid_nan=1 len=nan len_nan=1 len_inf=0 mid_x_bits=7ff8000000000000 mid_y_bits=7ff8000000000000 len_bits=7ff8000000000000
+drive=pinf_bulge kind=Degenerate is_arc=0 arc_hit=0 mid_x=nan mid_y=nan mid_nan=1 len=nan len_nan=1 len_inf=0 mid_x_bits=7ff8000000000000 mid_y_bits=7ff8000000000000 len_bits=7ff8000000000000
+drive=ninf_bulge kind=Degenerate is_arc=0 arc_hit=0 mid_x=nan mid_y=nan mid_nan=1 len=nan len_nan=1 len_inf=0 mid_x_bits=7ff8000000000000 mid_y_bits=7ff8000000000000 len_bits=7ff8000000000000
+drive=nan_p1x kind=Degenerate is_arc=0 arc_hit=0 mid_x=nan mid_y=nan mid_nan=1 len=nan len_nan=1 len_inf=0 mid_x_bits=7ff8000000000000 mid_y_bits=7ff8000000000000 len_bits=7ff8000000000000
+drive=nan_p1y kind=Degenerate is_arc=0 arc_hit=0 mid_x=nan mid_y=nan mid_nan=1 len=nan len_nan=1 len_inf=0 mid_x_bits=7ff8000000000000 mid_y_bits=7ff8000000000000 len_bits=7ff8000000000000
+drive=nan_p2x kind=Degenerate is_arc=0 arc_hit=0 mid_x=nan mid_y=nan mid_nan=1 len=nan len_nan=1 len_inf=0 mid_x_bits=7ff8000000000000 mid_y_bits=7ff8000000000000 len_bits=7ff8000000000000
+drive=nan_p2y kind=Degenerate is_arc=0 arc_hit=0 mid_x=nan mid_y=nan mid_nan=1 len=nan len_nan=1 len_inf=0 mid_x_bits=7ff8000000000000 mid_y_bits=7ff8000000000000 len_bits=7ff8000000000000
+drive=inf_p1x kind=Degenerate is_arc=0 arc_hit=0 mid_x=nan mid_y=nan mid_nan=1 len=nan len_nan=1 len_inf=0 mid_x_bits=7ff8000000000000 mid_y_bits=7ff8000000000000 len_bits=7ff8000000000000
+drive=ninf_p2y kind=Degenerate is_arc=0 arc_hit=0 mid_x=nan mid_y=nan mid_nan=1 len=nan len_nan=1 len_inf=0 mid_x_bits=7ff8000000000000 mid_y_bits=7ff8000000000000 len_bits=7ff8000000000000
+drive=overflow_chord kind=Degenerate is_arc=0 arc_hit=0 mid_x=nan mid_y=nan mid_nan=1 len=nan len_nan=1 len_inf=0 mid_x_bits=7ff8000000000000 mid_y_bits=7ff8000000000000 len_bits=7ff8000000000000
+drive=arc_ovf_1e300 kind=Arc is_arc=1 arc_hit=0 mid_x=nan mid_y=nan mid_nan=1 len=nan len_nan=1 len_inf=0 mid_x_bits=7ff8000000000000 mid_y_bits=7ff8000000000000 len_bits=7ff8000000000000
+drive=dbl_max_bulge kind=Arc is_arc=1 arc_hit=0 mid_x=nan mid_y=nan mid_nan=1 len=nan len_nan=1 len_inf=0 mid_x_bits=7ff8000000000000 mid_y_bits=7ff8000000000000 len_bits=7ff8000000000000
+drive=dbl_max_endpoint kind=Degenerate is_arc=0 arc_hit=0 mid_x=nan mid_y=nan mid_nan=1 len=nan len_nan=1 len_inf=0 mid_x_bits=7ff8000000000000 mid_y_bits=7ff8000000000000 len_bits=7ff8000000000000
+drive=straight0 kind=Straight is_arc=0 arc_hit=0 mid_x=1 mid_y=0 mid_nan=0 len=2 len_nan=0 len_inf=0 mid_x_bits=3ff0000000000000 mid_y_bits=0000000000000000 len_bits=4000000000000000
+drive=diag_1e13 kind=Straight is_arc=0 arc_hit=0 mid_x=1 mid_y=2 mid_nan=0 len=4.4721359549995796 len_nan=0 len_inf=0 mid_x_bits=3ff0000000000000 mid_y_bits=4000000000000000 len_bits=4011e3779b97f4a8
+drive=short_deg_1e6 kind=Degenerate is_arc=0 arc_hit=0 mid_x=4.9999999999999998e-07 mid_y=0 mid_nan=0 len=9.9999999999999995e-07 len_nan=0 len_inf=0 mid_x_bits=3ea0c6f7a0b5ed8d mid_y_bits=0000000000000000 len_bits=3eb0c6f7a0b5ed8d
+drive=semicircle kind=Arc is_arc=1 arc_hit=1 mid_x=1 mid_y=-1 mid_nan=0 len=3.1415926535897931 len_nan=0 len_inf=0 mid_x_bits=3ff0000000000000 mid_y_bits=bff0000000000000 len_bits=400921fb54442d18
+drive=envelope_1e8 kind=Arc is_arc=1 arc_hit=1 mid_x=0 mid_y=-100000000 mid_nan=0 len=314159265.35897928 len_nan=0 len_inf=0 mid_x_bits=0000000000000000 mid_y_bits=c197d78400000000 len_bits=41b2b9b0a15be611
+drive=sum_ovf_straight kind=Straight is_arc=0 arc_hit=0 mid_x=nan mid_y=nan mid_nan=1 len=0 len_nan=0 len_inf=0 mid_x_bits=7ff8000000000000 mid_y_bits=7ff8000000000000 len_bits=0000000000000000
+drive=sum_ovf_deg kind=Degenerate is_arc=0 arc_hit=0 mid_x=nan mid_y=nan mid_nan=1 len=4.9999999999999998e-07 len_nan=0 len_inf=0 mid_x_bits=7ff8000000000000 mid_y_bits=7ff8000000000000 len_bits=3ea0c6f7a0b5ed8d
+drive=kind_1e6 kind=Straight is_arc=0 arc_hit=0 mid_x=1 mid_y=0 mid_nan=0 len=2 len_nan=0 len_inf=0 mid_x_bits=3ff0000000000000 mid_y_bits=0000000000000000 len_bits=4000000000000000
+drive=kind_neg1 kind=Arc is_arc=1 arc_hit=1 mid_x=1 mid_y=1 mid_nan=0 len=3.1415926535897931 len_nan=0 len_inf=0 mid_x_bits=3ff0000000000000 mid_y_bits=3ff0000000000000 len_bits=400921fb54442d18
+drive=kind_2e6 kind=Arc is_arc=1 arc_hit=1 mid_x=1 mid_y=-1.9999999999999999e-06 mid_nan=0 len=2.0000000000053331 len_nan=0 len_inf=0 mid_x_bits=3ff0000000000000 mid_y_bits=bec0c6f7a0b5ed8d len_bits=4000000000002ee9
+drive=arc_05 kind=Arc is_arc=1 arc_hit=1 mid_x=1 mid_y=-0.5 mid_nan=0 len=2.3182380450040303 len_nan=0 len_inf=0 mid_x_bits=3ff0000000000000 mid_y_bits=bfe0000000000000 len_bits=40028bc0635d1511
+drive=straddle_below_5e7 kind=Straight is_arc=0 arc_hit=0 mid_x=1 mid_y=0 mid_nan=0 len=2 len_nan=0 len_inf=0 mid_x_bits=3ff0000000000000 mid_y_bits=0000000000000000 len_bits=4000000000000000
+drive=straddle_at_1e6 kind=Straight is_arc=0 arc_hit=0 mid_x=1 mid_y=0 mid_nan=0 len=2 len_nan=0 len_inf=0 mid_x_bits=3ff0000000000000 mid_y_bits=0000000000000000 len_bits=4000000000000000
+drive=straddle_above_2e6 kind=Arc is_arc=1 arc_hit=1 mid_x=1 mid_y=-1.9999999999999999e-06 mid_nan=0 len=2.0000000000053331 len_nan=0 len_inf=0 mid_x_bits=3ff0000000000000 mid_y_bits=bec0c6f7a0b5ed8d len_bits=4000000000002ee9
+drive=straddle_above_1e4 kind=Arc is_arc=1 arc_hit=1 mid_x=1 mid_y=-0.0001 mid_nan=0 len=2.0000000133333331 len_nan=0 len_inf=0 mid_x_bits=3ff0000000000000 mid_y_bits=bf1a36e2eb1c432d len_bits=4000000001ca213d
+drive=frozen_05 kind=Arc is_arc=1 arc_hit=1 mid_x=41234577 mid_y=4567885 mid_nan=0 len=23.182380450040306 len_nan=0 len_inf=0 mid_x_bits=4183a98488000000 mid_y_bits=41516cd340000000 len_bits=40372eb07c345a56
+noarc_calls b0=0 b1=0 b2=0 b3=0 b4=0 radius=7
+pin=noarc_radius measured=7 expected=7 tol=0 bits_eq=1 abs=0 within=1
+pin=noarc_area measured=0 expected=0 tol=0 bits_eq=1 abs=0 within=1
+pin=noarc_diag_mid mx=1 my=2 ex=1 ey=2 bits_eq=1
+pin=straight_mid mx=1 my=0 ex=1 ey=0 bits_eq=1
+pin=straight_len measured=2 expected=2 tol=0 bits_eq=1 abs=0 within=1
+pin=short_mid mx=4.9999999999999998e-07 my=0 ex=4.9999999999999998e-07 ey=0 bits_eq=1
+pin=short_len measured=9.9999999999999995e-07 expected=9.9999999999999995e-07 tol=0 bits_eq=1 abs=0 within=1
+pin=semi_mid mx=1 my=-1 ex=1 ey=-1 bits_eq=1
+pin=semi_len measured=3.1415926535897931 expected=3.1415926535897931 tol=1.0000000000000001e-15 bits_eq=1 abs=0 within=1
+pin=env_mid mx=0 my=-100000000 ex=0 ey=-100000000 bits_eq=1
+pin=env_len measured=314159265.35897928 expected=314159265.35897928 tol=9.9999999999999995e-07 bits_eq=1 abs=0 within=1
+pin=sum_straight_len measured=0 expected=0 tol=0 bits_eq=1 abs=0 within=1
+pin=sum_deg_len measured=4.9999999999999998e-07 expected=4.9999999999999998e-07 tol=0 bits_eq=1 abs=0 within=1
+grip_nan n=3
+grip_nan_mid x=nan y=nan nan=1
+grip_inf n=3
+grip_inf_mid x=nan y=nan nan=1
+grip_semi n=3
+grip_semi_mid x=1 y=-1
+snap_nan snapped=1 mode=2 x=nan y=nan nan=1
+snap_inf snapped=1 mode=2 x=nan y=nan nan=1
+snap_semi snapped=1 mode=2 x=1 y=-1
+add_semi id_ok=1 err=0
+stretch_grips n=3
+stretch_grip_mid x=1 y=-1
+stretch_same result=0
+stretch_same_p1 x=0 y=0
+stretch_same_p2 x=2 y=0
+add_nan id_ok=0 err=1
+residue_plan_lines=444
+residue_cmd=1 hits=0
+residue_cmd=2 hits=0
+residue_cmd=3 hits=0
+residue_cmd=4 hits=0
+residue_cmd=5 hits=0
+residue_cmd=6 hits=0
+residue_cmd=7 hits=0
+residue_cmd=8 hits=0
+residue_cmd=9 hits=0
+residue_cmd=10 hits=0
+residue_cmd=11 hits=0
+residue_cmd=12 hits=0
+--- stderr ---
+--- end ---

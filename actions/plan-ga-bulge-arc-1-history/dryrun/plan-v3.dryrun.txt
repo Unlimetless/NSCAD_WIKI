@@ -1,0 +1,16 @@
+# NSCAD plan dry-run summary
+schema: plan-dryrun-v1
+commit: 5fbfe271437e2935ca31dc5a17bc62be059c8589
+plan: plan-v3.md
+mode: ctest
+levels: -O0, -O2
+touched_files: nscad/include/nscad/geometry.hpp, nscad/src/geometry/Geometry.cpp, nscad/tests/geometry/bulge.cpp, nscad/tests/geometry/bulge_arc_math.cpp
+q4_tests: BulgeMidpointLength_InvalidInputsReturnNaN, Bulge_IsArcBulgeMatchesKind, BulgeArc_NoArcCases
+
+| Level | Status | Warnings | kernel_tests | Q4 non-GREEN | ctest |
+|---|---|---:|---|---|---|
+| -O0 | PASS | 0 | 0 | none | 0 |
+| -O2 | PASS | 0 | 0 | none | 0 |
+
+verdict: PASS
+exit: 0

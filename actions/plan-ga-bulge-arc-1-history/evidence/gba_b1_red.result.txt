@@ -1,0 +1,15 @@
+# NSCAD red-test result (AGENTS.md Section 9)
+tool: scripts/run_red_test.py
+base_commit: 5fbfe271437e2935ca31dc5a17bc62be059c8589
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+overlay: nscad/tests/geometry/bulge_arc_math.cpp
+overlay: nscad/tests/geometry/bulge.cpp
+
+| Test | base -O0 | base -O2 |
+|---|---|---|
+| BulgeArc_NoArcCases | RED | RED |
+| BulgeMidpointLength_InvalidInputsReturnNaN | RED | RED |
+| Bulge_IsArcBulgeMatchesKind | RED | RED |
+
+verdict: ALL RED ON BASE
+exit: 0
