@@ -1,0 +1,24 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 5fbfe271437e2935ca31dc5a17bc62be059c8589
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O2
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/5fbfe271437e2935ca31dc5a17bc62be059c8589/build-O2/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/5fbfe271437e2935ca31dc5a17bc62be059c8589/src/nscad/include -I/tmp/nscad-evidence/5fbfe271437e2935ca31dc5a17bc62be059c8589/build-O2/include -I/tmp/nscad-evidence/5fbfe271437e2935ca31dc5a17bc62be059c8589/src/nscad/src -O2 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver gba_om_area.cpp sha256=bd2cf58a4911522aee3109b8a9f52286019cfa8304b891f160071e7d94530b27
+run: probe-gba_om_area-O2
+status: EXIT 0
+--- stdout ---
+AREA unit_semi kernel=1.5707963267948966 closed=1.5707963267948966 abs=0
+AREA half kernel=0.69889877812751899 closed=0.6988987781275191 abs=1.1102230246251565e-16
+AREA neg_semi kernel=-1.5707963267948966 closed=-1.5707963267948966 abs=0
+AREA neg_pts kernel=9.8174770424681039 closed=9.8174770424681039 abs=0
+AREA envelope kernel=15707963267948966 closed=15707963267948966 abs=0
+AREA straight0 kernel=0 closed=0 abs=0
+AREA quarter kernel=0.57079632679489667 closed=0.57079632679489722 abs=5.5511151231257827e-16
+AREA above_eps kernel=2.6666666666687997e-06 closed=-1.0304904963704757 abs=1.0304931630371423
+RING square_semi kernel=5.5707963267948966 closed=5.5707963267948966 abs=0
+SINK 31415926535897952
+--- stderr ---
+--- end ---

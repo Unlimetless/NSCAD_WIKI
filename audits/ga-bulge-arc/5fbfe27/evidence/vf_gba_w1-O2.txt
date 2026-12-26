@@ -1,0 +1,42 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 5fbfe271437e2935ca31dc5a17bc62be059c8589
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O2
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/5fbfe271437e2935ca31dc5a17bc62be059c8589/build-O2/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/5fbfe271437e2935ca31dc5a17bc62be059c8589/src/nscad/include -I/tmp/nscad-evidence/5fbfe271437e2935ca31dc5a17bc62be059c8589/build-O2/include -I/tmp/nscad-evidence/5fbfe271437e2935ca31dc5a17bc62be059c8589/src/nscad/src -O2 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver vf_gba_w1.cpp sha256=84c52e771eb941af2a05083cbfe24004e0807f4ec095f369cc14efea63ca5c54
+run: probe-vf_gba_w1-O2
+status: EXIT 0
+--- stdout ---
+CELL F05.bulge.C1 val_in=nan val_kind=2 val_is_arc=0 val_arc_hit=0 val_out_x=1 val_out_y=0 val_finite=1
+CELL F05.bulge.C2 pinf_in=+inf pinf_kind=2 pinf_arc_hit=0 pinf_out_x=1 pinf_out_y=0 pinf_finite=1 ninf_in=-inf ninf_kind=2 ninf_out_x=1 ninf_out_y=0 ninf_finite=1
+CELL F06.bulge.C1 val_in=nan val_kind=2 val_arc_hit=0 val_out=2 val_finite=1
+CELL F06.bulge.C2 pinf_in=+inf pinf_out=2 pinf_finite=1 ninf_in=-inf ninf_out=2 ninf_finite=1
+CELL F07.p1.C1 nan_x_in=[nan,0] nan_x_out=0 nan_x_mid_x=nan nan_x_len=nan nan_y_in=[0,nan] nan_y_out=0 nan_y_mid_y=nan nan_y_len=nan
+CELL F07.p1.C2 pinf_x_in=[+inf,0] pinf_x_out=0 pinf_x_len=+inf ninf_x_in=[-inf,0] ninf_x_out=0 pinf_y_in=[0,+inf] pinf_y_out=0 ninf_y_in=[0,-inf] ninf_y_out=0
+CELL F07.p2.C1 nan_x_in=[nan,0] nan_x_out=0 nan_x_len=nan nan_y_in=[2,nan] nan_y_out=0 nan_y_len=nan
+CELL F07.p2.C2 pinf_x_in=[+inf,0] pinf_x_out=0 ninf_x_in=[-inf,0] ninf_x_out=0 pinf_y_in=[2,+inf] pinf_y_out=0 ninf_y_in=[2,-inf] ninf_y_out=0
+CELL F07.bulge.C1 val_in=nan val_kind=2 val_out=0 val_finite=1
+CELL F07.bulge.C2 pinf_in=+inf pinf_out=0 ninf_in=-inf ninf_out=0
+CELL F07.p1.C5 maxcoord_out=15707963267948966 dmax_out=0 dmin_out=1.5707963267948966 denorm_out=1.5707963267948966
+CELL F07.p2.C5 maxcoord_out=15707963267948966 dmax_out=0 dmin_out=0 denorm_out=0
+CELL F07.bulge.C5 dmin_out=0 denorm_out=0 dmax_out=0 maxcoord_out=7853981633974483
+CELL F07.C10 coin_out=0 zero_out=0 at_eps_out=0 above_out=2.6666666666687997e-06 huge_out=0 huge_kind=1
+CELL F08.pts.C5 maxcoord_out=31415926535897932 dmax_out=0 dmin_out=0 denorm_out=0
+CELL F08.bulges.C1 nan_i0_in=[nan,1] nan_i0_out=1.5707963267948966 nan_i1_in=[1,nan] nan_i1_out=1.5707963267948966
+CELL F08.bulges.C2 pinf_i0_in=[+inf,1] pinf_i0_out=1.5707963267948966 pinf_i1_in=[1,+inf] pinf_i1_out=1.5707963267948966 ninf_i0_in=[-inf,1] ninf_i0_out=1.5707963267948966 ninf_i1_in=[1,-inf] ninf_i1_out=1.5707963267948966
+CELL F08.bulges.C5 dmin_out=1.5707963267948966 denorm_out=1.5707963267948966 dmax_out=1.5707963267948966 maxcoord_out=7853981633974485
+CELL F08.C11 base_n=2 base_out=3.1415926535897931 over_nan_in=[1,1,nan] over_nan_out=3.1415926535897931 over_pinf_in=[1,1,+inf] over_pinf_out=3.1415926535897931 over_ninf_in=[1,1,-inf] over_ninf_out=3.1415926535897931 short_out=1.5707963267948966
+CELL F08.pts.C6 empty_out=0 one_out=0 two_out=3.1415926535897931 four_out=4
+SQ zero_ring=4 zero_signed=4 nan_first_ring=4 semi_ring=5.5707963267948966 semi_excess_ring=5.5707963267948966
+ONENAN ring=0 signed=nan
+TWONAN ring=nan signed=nan
+REF semi kind=1 mid_x=1 mid_y=-1 length=3.1415926535897931 area=1.5707963267948966
+REF half kind=1 mid_x=1 mid_y=-0.5 length=2.3182380450040303 area=0.69889877812751899
+ASYM env kind=1 mid_x=50000000 mid_y=-50000000 length=157079632.67948964 area=3926990816987241.5
+ASYM tiny kind=0 mid_x=1 mid_y=0 length=2 area=0
+SINK nan
+--- stderr ---
+--- end ---

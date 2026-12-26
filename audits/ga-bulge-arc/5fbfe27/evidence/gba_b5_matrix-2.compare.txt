@@ -1,0 +1,2 @@
+compare: gba_b5_matrix-2-O0.txt vs gba_b5_matrix-2-O2.txt (header excluded)
+result: IDENTICAL

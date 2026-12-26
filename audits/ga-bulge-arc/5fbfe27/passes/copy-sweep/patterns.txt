@@ -1,0 +1,28 @@
+# Wave 1 F05: bulge_arc failure returns the finite chord midpoint
+return \(p1 \+ p2\) \* 0\.5
+# Chord-midpoint formula used by bulge helpers and copies
+\(p1 \+ p2\) \* 0\.5
+# Wave 1 F05 definition, declaration and callers
+bulge_midpoint\(
+# Wave 1 F06: bulge_arc failure returns the finite chord length
+return p1\.distance_to\(p2\)
+# Wave 1 F06 definition, declaration and callers
+bulge_segment_length\(
+# Wave 1 F07: bulge_arc failure returns the finite sentinel 0
+if \(!bulge_arc\(
+# Wave 1 F07 definition, declaration and callers
+bulge_segment_area\(
+# Wave 1 F08 definition, declaration and callers
+bulge_ring_signed_area
+# Wave 1 F08: ring loop stops at min(n, bulges.size()) and skips excess bulges
+i < n && i < bulges\.size\(\)
+# Same-file span loop that also stops at min(segments, bulges.size())
+i < segments && i < bulges\.size\(\)
+# Wave 1 F08: n < 2 returns 0 before any finite scan
+if \(n < 2\)
+# Missing bulge reads as 0 on polyline consumers
+\(i < .*\.size\(\)\) \? .* : 0\.0
+# Callers that branch on Geometry::bulge_arc failure
+if \(!Geometry::bulge_arc\(
+# Chord-length fallback when bulge_arc fails
+\(e\.b - e\.a\)\.length\(\)

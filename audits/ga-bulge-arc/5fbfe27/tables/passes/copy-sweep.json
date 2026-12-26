@@ -1,0 +1,18 @@
+{
+  "pass": "copy-sweep",
+  "wave": 2,
+  "unit": "ga-bulge-arc",
+  "batched": false,
+  "skip_if_empty": true,
+  "empty": false,
+  "inputs": [
+    "nscad::kernel::bulge_kind",
+    "nscad::kernel::is_arc_bulge",
+    "nscad::kernel::bulge_arc",
+    "nscad::kernel::bulge_to_arc",
+    "nscad::kernel::bulge_midpoint",
+    "nscad::kernel::bulge_segment_length",
+    "nscad::kernel::bulge_segment_area",
+    "nscad::kernel::bulge_ring_signed_area"
+  ]
+}

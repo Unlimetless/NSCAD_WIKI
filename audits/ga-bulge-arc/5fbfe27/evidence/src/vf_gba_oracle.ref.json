@@ -1,0 +1,14 @@
+{"cases": [
+  {"op": "bulge_arc", "id": "unit_semi", "p1": [0, 0], "p2": [2, 0], "bulge": 1,
+   "measured": {"radius": "1", "center_x": "1", "center_y": "0", "arc_mid_x": "1", "arc_mid_y": "-1", "chord": "2"},
+   "measured_from": "evidence/vf_gba_ref-O0.txt:13", "tol": {"length": "1e-9"}},
+  {"op": "bulge_arc", "id": "half_arc", "p1": [0, 0], "p2": [2, 0], "bulge": 0.5,
+   "measured": {"radius": "1.25", "center_x": "1", "center_y": "0.75", "arc_mid_x": "1", "arc_mid_y": "-0.5", "chord": "2"},
+   "measured_from": "evidence/vf_gba_ref-O0.txt:14", "tol": {"length": "1e-9"}},
+  {"op": "signed_area", "id": "unit_square", "points": [[0, 0], [2, 0], [2, 2], [0, 2]],
+   "measured": {"area": "4"},
+   "measured_from": "evidence/vf_gba_ref-O0.txt:15", "tol": {"area": "1e-9"}},
+  {"op": "distance", "id": "chord", "a": [0, 0], "b": [2, 0],
+   "measured": {"d": "2"},
+   "measured_from": "evidence/vf_gba_ref-O0.txt:13", "tol": {"length": "1e-9"}}
+]}

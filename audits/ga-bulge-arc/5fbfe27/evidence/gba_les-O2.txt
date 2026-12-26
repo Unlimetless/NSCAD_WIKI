@@ -1,0 +1,27 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 5fbfe271437e2935ca31dc5a17bc62be059c8589
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O2
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/5fbfe271437e2935ca31dc5a17bc62be059c8589/build-O2/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/5fbfe271437e2935ca31dc5a17bc62be059c8589/src/nscad/include -I/tmp/nscad-evidence/5fbfe271437e2935ca31dc5a17bc62be059c8589/build-O2/include -I/tmp/nscad-evidence/5fbfe271437e2935ca31dc5a17bc62be059c8589/src/nscad/src -O2 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver gba_les.cpp sha256=cdd5820022dbe7f2cc5063ac9323dea916915cb7cc1042c5c4de942af82a8a42
+run: probe-gba_les-O2
+status: EXIT 0
+--- stdout ---
+LES009 arc_nan_hit=0 preserved=1 radius=7
+LES009 to_nan_hit=0 preserved=1 cx=3 r=5 st=0.25 en=0.75
+LES009 arc_ok_hit=1 radius=1 start=3.1415926535897931 sweep=3.1415926535897931
+LES013 to_ok_hit=1 start=3.1415926535897931 end=0 start_in_range=1 end_in_range=1
+LES016 nan_p1_kind=degenerate nan_p1_arc_hit=0 preserved=1
+LES016 pinf_p2_kind=degenerate is_arc=0
+NANB kind=degenerate mid_x=1 mid_y=0 mid_finite=1 len=2 area=0
+LES017 ring_base=5.5707963267948966 ring_excess_nan=5.5707963267948966 same=1
+LES018 one_nan_signed_nan=1 one_nan_ring=0 two_nan_signed_nan=1 two_nan_ring_nan=1
+LES006 short_n=257 bulge=0.0026250060293134935 max_mid_sag=0.0210285484790802 bound=0.01
+LES007 tess_n=257 poly_n=257 dropped=0
+SWAP kind_fwd=arc kind_rev=arc same=1
+UNIT bulge_kind_has_chord_error_arg=0 tessellate_has_chord_error_arg=1
+--- stderr ---
+--- end ---

@@ -1,0 +1,28 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 5fbfe271437e2935ca31dc5a17bc62be059c8589
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O2
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/5fbfe271437e2935ca31dc5a17bc62be059c8589/build-O2/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/5fbfe271437e2935ca31dc5a17bc62be059c8589/src/nscad/include -I/tmp/nscad-evidence/5fbfe271437e2935ca31dc5a17bc62be059c8589/build-O2/include -I/tmp/nscad-evidence/5fbfe271437e2935ca31dc5a17bc62be059c8589/src/nscad/src -O2 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver gba_om_core.cpp sha256=540c8036431bda1a011883ba7ca39ad3012747d97cb928a0e61a316b137d29d2
+run: probe-gba_om_core-O2
+status: EXIT 0
+--- stdout ---
+CASE unit_semi p1x=0 p1y=0 p2x=2 p2y=0 bulge=1 kind=arc is_arc=1 arc_hit=1 radius=1 cx=1 cy=0 start=3.1415926535897931 sweep=3.1415926535897931 mx=1 my=-1 to_hit=1 to_cx=1 to_cy=0 to_r=1 to_start=3.1415926535897931 to_end=0 mid_x=1 mid_y=-1 length=3.1415926535897931 area=1.5707963267948966 chord=2
+CASE half p1x=0 p1y=0 p2x=2 p2y=0 bulge=0.5 kind=arc is_arc=1 arc_hit=1 radius=1.25 cx=1 cy=0.75 start=3.7850937623830774 sweep=1.8545904360032244 mx=1 my=-0.5 to_hit=1 to_cx=1 to_cy=0.75 to_r=1.25 to_start=3.7850937623830774 to_end=5.639684198386302 mid_x=1 mid_y=-0.5 length=2.3182380450040303 area=0.69889877812751899 chord=2
+CASE neg_semi p1x=0 p1y=0 p2x=2 p2y=0 bulge=-1 kind=arc is_arc=1 arc_hit=1 radius=1 cx=1 cy=0 start=3.1415926535897931 sweep=-3.1415926535897931 mx=1 my=1 to_hit=1 to_cx=1 to_cy=0 to_r=1 to_start=3.1415926535897931 to_end=0 mid_x=1 mid_y=1 length=3.1415926535897931 area=-1.5707963267948966 chord=2
+CASE neg_pts p1x=-3 p1y=-4 p2x=0 p2y=0 bulge=1 kind=arc is_arc=1 arc_hit=1 radius=2.5 cx=-1.5 cy=-2 start=4.0688878715914054 sweep=3.1415926535897931 mx=0.5 my=-3.5 to_hit=1 to_cx=-1.5 to_cy=-2 to_r=2.5 to_start=4.0688878715914054 to_end=0.92729521800161208 mid_x=0.5 mid_y=-3.5 length=7.8539816339744828 area=9.8174770424681039 chord=5
+CASE envelope p1x=-100000000 p1y=0 p2x=100000000 p2y=0 bulge=1 kind=arc is_arc=1 arc_hit=1 radius=100000000 cx=0 cy=0 start=3.1415926535897931 sweep=3.1415926535897931 mx=0 my=-100000000 to_hit=1 to_cx=0 to_cy=0 to_r=100000000 to_start=3.1415926535897931 to_end=0 mid_x=0 mid_y=-100000000 length=314159265.35897928 area=15707963267948966 chord=200000000
+CASE straight0 p1x=0 p1y=0 p2x=2 p2y=0 bulge=0 kind=straight is_arc=0 arc_hit=0 radius=0 cx=0 cy=0 start=0 sweep=0 mx=0 my=0 to_hit=0 to_cx=0 to_cy=0 to_r=0 to_start=0 to_end=0 mid_x=1 mid_y=0 length=2 area=0 chord=2
+CASE tiny_sagitta p1x=0 p1y=0 p2x=2 p2y=0 bulge=9.9999999999999995e-08 kind=straight is_arc=0 arc_hit=0 radius=0 cx=0 cy=0 start=0 sweep=0 mx=0 my=0 to_hit=0 to_cx=0 to_cy=0 to_r=0 to_start=0 to_end=0 mid_x=1 mid_y=0 length=2 area=0 chord=2
+CASE above_eps p1x=0 p1y=0 p2x=2 p2y=0 bulge=1.9999999999999999e-06 kind=arc is_arc=1 arc_hit=1 radius=250000.00000099998 cx=1 cy=249999.99999899999 start=4.7123849803846891 sweep=7.9999999999893338e-06 mx=1 my=-1.9999999999999999e-06 to_hit=1 to_cx=1 to_cy=249999.99999899999 to_r=250000.00000099998 to_start=4.7123849803846891 to_end=4.7123929803846893 mid_x=1 mid_y=-1.9999999999999999e-06 length=2.0000000000053331 area=2.6666666666687997e-06 chord=2
+CASE short_chord p1x=0 p1y=0 p2x=9.9999999999999995e-08 p2y=0 bulge=100 kind=degenerate is_arc=0 arc_hit=0 radius=0 cx=0 cy=0 start=0 sweep=0 mx=0 my=0 to_hit=0 to_cx=0 to_cy=0 to_r=0 to_start=0 to_end=0 mid_x=4.9999999999999998e-08 mid_y=0 length=9.9999999999999995e-08 area=0 chord=9.9999999999999995e-08
+CASE coincident p1x=1 p1y=2 p2x=1 p2y=2 bulge=1 kind=straight is_arc=0 arc_hit=0 radius=0 cx=0 cy=0 start=0 sweep=0 mx=0 my=0 to_hit=0 to_cx=0 to_cy=0 to_r=0 to_start=0 to_end=0 mid_x=1 mid_y=2 length=0 area=0 chord=0
+CASE quarter p1x=0 p1y=0 p2x=2 p2y=0 bulge=0.41421356237309503 kind=arc is_arc=1 arc_hit=1 radius=1.4142135623730951 cx=1 cy=1 start=3.9269908169872414 sweep=1.5707963267948966 mx=1 my=-0.41421356237309503 to_hit=1 to_cx=1 to_cy=1 to_r=1.4142135623730951 to_start=3.9269908169872414 to_end=5.497787143782138 mid_x=1 mid_y=-0.41421356237309503 length=2.2214414690791831 area=0.57079632679489667 chord=2
+RING square_semi ring=5.5707963267948966 poly=4
+RING square_zero ring=4 poly=4
+SINK 15707963582108276
+--- stderr ---
+--- end ---

@@ -1,0 +1,6 @@
+batch	function_ids	active_cells	functions
+1	F01,F02	38	nscad::kernel::bulge_kind,nscad::kernel::is_arc_bulge
+2	F03	25	nscad::kernel::bulge_arc
+3	F04	41	nscad::kernel::bulge_to_arc
+4	F05,F06	38	nscad::kernel::bulge_midpoint,nscad::kernel::bulge_segment_length
+5	F07,F08	35	nscad::kernel::bulge_segment_area,nscad::kernel::bulge_ring_signed_area

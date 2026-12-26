@@ -1,0 +1,49 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 5fbfe271437e2935ca31dc5a17bc62be059c8589
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O2
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/5fbfe271437e2935ca31dc5a17bc62be059c8589/build-O2/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/5fbfe271437e2935ca31dc5a17bc62be059c8589/src/nscad/include -I/tmp/nscad-evidence/5fbfe271437e2935ca31dc5a17bc62be059c8589/build-O2/include -I/tmp/nscad-evidence/5fbfe271437e2935ca31dc5a17bc62be059c8589/src/nscad/src -O2 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver gba_b5_matrix.cpp sha256=43058cc96bdd81d5a7af2414f3e21c4dc8327a805b29ed64179333a3a085e46c
+run: probe-gba_b5_matrix-2-O2
+status: EXIT 0
+--- stdout ---
+CELL F07.p1.C1 nan_x_in=[nan,0] nan_x_hit=1 nan_x_out=0 nan_y_in=[0,nan] nan_y_hit=1 nan_y_out=0
+CELL F07.p1.C2 pinf_x_in=[+inf,0] pinf_x_hit=1 pinf_x_out=0 ninf_x_in=[-inf,0] ninf_x_hit=1 ninf_x_out=0 pinf_y_in=[0,+inf] pinf_y_hit=1 pinf_y_out=0 ninf_y_in=[0,-inf] ninf_y_hit=1 ninf_y_out=0
+CELL F07.p1.C3 pz_hit=1 nz_hit=1 mix_hit=1 pz_out=1.5707963267948966 nz_out=1.5707963267948966 mix_out=1.5707963267948966
+CELL F07.p1.C4 neg_hit=1 neg_out=9.8174770424681039
+CELL F07.p1.C5 maxcoord_hit=1 dmax_hit=1 dmin_hit=1 denorm_hit=1 maxcoord_out=15707963267948966 dmax_out=0 dmin_out=1.5707963267948966 denorm_out=1.5707963267948966
+CELL F07.p2.C1 nan_x_in=[nan,0] nan_x_hit=1 nan_x_out=0 nan_y_in=[2,nan] nan_y_hit=1 nan_y_out=0
+CELL F07.p2.C2 pinf_x_in=[+inf,0] pinf_x_hit=1 pinf_x_out=0 ninf_x_in=[-inf,0] ninf_x_hit=1 ninf_x_out=0 pinf_y_in=[2,+inf] pinf_y_hit=1 pinf_y_out=0 ninf_y_in=[2,-inf] ninf_y_hit=1 ninf_y_out=0
+CELL F07.p2.C3 pz_hit=1 nz_hit=1 pz_out=1.5707963267948966 nz_out=1.5707963267948966
+CELL F07.p2.C4 neg_hit=1 neg_out=9.8174770424681039
+CELL F07.p2.C5 maxcoord_hit=1 dmax_hit=1 dmin_hit=1 denorm_hit=1 maxcoord_out=15707963267948966 dmax_out=0
+CELL F07.bulge.C1 val_in=nan val_hit=1 val_out=0
+CELL F07.bulge.C2 pinf_in=+inf pinf_hit=1 pinf_out=0 ninf_in=-inf ninf_hit=1 ninf_out=0
+CELL F07.bulge.C3 pz_hit=1 nz_hit=1 pz_out=0 nz_out=0 pz_bits=1 nz_bits=1
+CELL F07.bulge.C4 neg_hit=1 neg_out=-1.5707963267948966
+CELL F07.bulge.C5 dmin_hit=1 denorm_hit=1 dmax_hit=1 maxcoord_hit=1 dmin_out=0 dmax_out=0 maxcoord_out=7853981633974483
+CELL F07.C8 fwd_hit=1 swap_same_hit=1 swap_neg_hit=1 same_swap=1 same_rec=0 opp_swap=0 opp_rec=1 fwd_out=0.69889877812751899 swap_same_out=0.69889877812751899 swap_neg_out=-0.69889877812751899
+CELL F07.C9 pos_hit=1 neg_hit=1 opp_sign=1 pos_out=0.69889877812751899 neg_out=-0.69889877812751899 refl_hit=1 refl_out=-0.69889877812751899
+CELL F07.C10 coincident_hit=1 zero_bulge_hit=1 at_eps_hit=1 above_eps_hit=1 huge_hit=1 coin_out=0 zero_out=0 at_eps_out=0 above_out=2.6666666666687997e-06 huge_out=0
+CELL F07.C11 env_hit=1 long_hit=1 tiny_hit=1 mix_hit=1 env_out=15707963267948966 long_out=66.666666666666657 mix_out=3926990816987241.5 tiny_out=0
+CELL F08.pts.C1 in_n=2 nan_i0_x_in=[nan,0,2,0] nan_i0_x_hit=0 nan_i0_x_out=nan nan_i0_y_in=[0,nan,2,0] nan_i0_y_hit=0 nan_i0_y_out=nan nan_i1_x_in=[0,0,nan,0] nan_i1_x_hit=0 nan_i1_x_out=nan nan_i1_y_in=[0,0,2,nan] nan_i1_y_hit=0 nan_i1_y_out=nan
+CELL F08.pts.C2 in_n=2 pinf_i0_x_in=[+inf,0,2,0] pinf_i0_x_hit=0 pinf_i0_x_out=nan pinf_i0_y_in=[0,+inf,2,0] pinf_i0_y_hit=0 pinf_i0_y_out=nan pinf_i1_x_in=[0,0,+inf,0] pinf_i1_x_hit=0 pinf_i1_x_out=nan pinf_i1_y_in=[0,0,2,+inf] pinf_i1_y_hit=0 pinf_i1_y_out=nan ninf_i0_x_in=[-inf,0,2,0] ninf_i0_x_hit=0 ninf_i0_x_out=nan ninf_i0_y_in=[0,-inf,2,0] ninf_i0_y_hit=0 ninf_i0_y_out=nan ninf_i1_x_in=[0,0,-inf,0] ninf_i1_x_hit=0 ninf_i1_x_out=nan ninf_i1_y_in=[0,0,2,-inf] ninf_i1_y_hit=0 ninf_i1_y_out=nan
+CELL F08.pts.C3 pz_hit=1 nz_hit=1 pz_out=3.1415926535897931 nz_out=3.1415926535897931
+CELL F08.pts.C4 neg_hit=1 neg_out=3.1415926535897931
+CELL F08.pts.C5 maxcoord_hit=1 dmax_hit=1 dmin_hit=1 denorm_hit=1 maxcoord_out=31415926535897932 dmax_out=0
+CELL F08.pts.C6 empty_hit=1 one_hit=1 two_hit=1 four_hit=1 empty_out=0 one_out=0 two_out=3.1415926535897931 four_out=4
+CELL F08.bulges.C1 in_n=2 nan_i0_val_in=[nan,1] nan_i0_val_hit=1 nan_i0_val_out=1.5707963267948966 nan_i1_val_in=[1,nan] nan_i1_val_hit=1 nan_i1_val_out=1.5707963267948966
+CELL F08.bulges.C2 in_n=2 pinf_i0_val_in=[+inf,1] pinf_i0_val_hit=1 pinf_i0_val_out=1.5707963267948966 pinf_i1_val_in=[1,+inf] pinf_i1_val_hit=1 pinf_i1_val_out=1.5707963267948966 ninf_i0_val_in=[-inf,1] ninf_i0_val_hit=1 ninf_i0_val_out=1.5707963267948966 ninf_i1_val_in=[1,-inf] ninf_i1_val_hit=1 ninf_i1_val_out=1.5707963267948966
+CELL F08.bulges.C3 pz_hit=1 nz_hit=1 pz_out=0 nz_out=0
+CELL F08.bulges.C4 neg_hit=1 neg_out=-3.1415926535897931
+CELL F08.bulges.C5 dmin_hit=1 denorm_hit=1 dmax_hit=1 maxcoord_hit=1 dmin_out=1.5707963267948966 dmax_out=1.5707963267948966 maxcoord_out=7853981633974485
+CELL F08.bulges.C6 empty_hit=1 one_hit=1 two_hit=1 three_hit=1 square_empty_hit=1 empty_out=0 one_out=1.5707963267948966 two_out=3.1415926535897931 three_out=3.1415926535897931 square_empty_out=4
+CELL F08.C8 fwd_hit=1 swap_hit=1 donut_hit=1 opp_square=1 same_donut_rev=0 fwd_out=4 swap_out=-4 donut_out=3.1415926535897931 donut_rev_out=-3.1415926535897931
+CELL F08.C9 pos_hit=1 neg_hit=1 opp_sign=1 pos_out=3.1415926535897931 neg_out=-3.1415926535897931 refl_hit=1 refl_out=-3.1415926535897931
+CELL F08.C10 empty_hit=1 one_hit=1 coin_hit=1 zero_bulge_hit=1 square_hit=1 empty_out=0 one_out=0 coin_out=0 zero_out=0 square_out=4
+CELL F08.C11 base_n=2 base_hit=1 short_hit=1 over_nan_in=[1,1,nan] over_nan_hit=1 over_nan_out=3.1415926535897931 over_pinf_in=[1,1,+inf] over_pinf_hit=1 over_pinf_out=3.1415926535897931 over_ninf_in=[1,1,-inf] over_ninf_hit=1 over_ninf_out=3.1415926535897931 base_out=3.1415926535897931 short_out=1.5707963267948966
+--- stderr ---
+--- end ---

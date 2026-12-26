@@ -1,0 +1,18 @@
+{
+  "pass": "existing-tests",
+  "wave": 2,
+  "unit": "ga-bulge-arc",
+  "batched": false,
+  "skip_if_empty": true,
+  "empty": false,
+  "inputs": [
+    "nscad/tests/geometry/bulge.cpp",
+    "nscad/tests/geometry/bulge_arc_math.cpp",
+    "nscad/tests/geometry/bulge_polyline_shapes.cpp",
+    "nscad/tests/geometry/bulge_tessellation_endpoints.cpp",
+    "nscad/tests/geometry/grip_points_stretch.cpp",
+    "nscad/tests/input_gate/geometry_non_finite.cpp",
+    "nscad/tests/input_gate/polyline_bulge_rule.cpp",
+    "nscad/tests/refint/hatch.cpp"
+  ]
+}

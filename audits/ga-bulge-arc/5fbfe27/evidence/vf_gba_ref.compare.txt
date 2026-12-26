@@ -1,0 +1,2 @@
+compare: vf_gba_ref-O0.txt vs vf_gba_ref-O2.txt (header excluded)
+result: IDENTICAL

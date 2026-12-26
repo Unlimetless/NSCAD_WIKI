@@ -1,0 +1,37 @@
+# NSCAD reference evidence (AGENTS.md Section 9, EV:REFERENCE)
+tool: scripts/ref_oracle.py
+arithmetic: exact rationals; sqrt and pi to >= 256 bits; mpmath 1.3.0 at 256 bits (bulge_angles)
+input: spec gba_om_ref.ref.json sha256=fe38cf354248937581847966ec4b5ddf7e944f8888778f4e8d6e1cac720cba6b
+tolerances: length in kernel coordinate units, area in units^2, angle in rad, ratio unitless
+run: reference
+case 1 id=neg_semi_ang op=bulge_angles input: p1=[0.0, 0.0] p2=[2.0, 0.0] bulge=-1.0
+case 1 class ref arc
+case 1 sweep [angle]: ref 3.141592653589793 ~ 3.141592653589793238462643383279502884197e+0 (256-bit)
+case 1 start_angle [angle]: ref 3.141592653589793 ~ 3.141592653589793238462643383279502884197e+0 (256-bit) | measured 3.1415926535897931 | abs 1.22465e-16 | rel 3.89817e-17 | ulp 0 | tol angle<=1.00000e-14, ulp<=4 -> WITHIN
+case 1 end_angle [angle]: ref 0.0 ~ 0 (256-bit) | measured 0 | abs 0 | rel 0 | ulp 0 | tol angle<=1.00000e-14, ulp<=4 -> WITHIN
+case 1 arc_length [length]: ref 3.141592653589793 ~ 3.141592653589793238462643383279502884197e+0 (256-bit) | measured 3.1415926535897931 | abs 1.22465e-16 | rel 3.89817e-17 | ulp 0 | tol length<=1.00000e-12, ulp<=4 -> WITHIN
+case 2 id=tiny_sagitta op=bulge_arc input: p1=[0.0, 0.0] p2=[2.0, 0.0] bulge=1e-07
+case 2 class ref arc
+case 2 direction ref ccw
+case 2 chord [length]: ref 2.0 ~ 2.000000000000000000000000000000000000000e+0 (exact)
+case 2 sagitta [length]: ref 1e-07 ~ 9.999999999999999547481118258862586856139e-8 (exact)
+case 2 radius [length]: ref 5000000.00000005 ~ 5.000000000000050226259440870566454216189e+6 (exact)
+case 2 center_x [length]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (exact)
+case 2 center_y [length]: ref 4999999.999999951 ~ 4.999999999999950226259440870570979405006e+6 (exact)
+case 2 arc_mid_x [length]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (exact)
+case 2 arc_mid_y [length]: ref -1e-07 ~ -9.999999999999999547481118258862586856139e-8 (exact)
+case 3 id=short_chord op=bulge_arc input: p1=[0.0, 0.0] p2=[1e-07, 0.0] bulge=100.0
+case 3 class ref arc
+case 3 direction ref ccw
+case 3 chord [length]: ref 1e-07 ~ 9.999999999999999547481118258862586856139e-8 (exact)
+case 3 sagitta [length]: ref 4.9999999999999996e-06 ~ 4.999999999999999773740559129431293428070e-6 (exact)
+case 3 radius [length]: ref 2.50025e-06 ~ 2.500249999999999886858966592672118278706e-6 (exact)
+case 3 center_x [length]: ref 5e-08 ~ 4.999999999999999773740559129431293428070e-8 (exact)
+case 3 center_y [length]: ref -2.49975e-06 ~ -2.499749999999999886881592536759175149363e-6 (exact)
+case 3 arc_mid_x [length]: ref 5e-08 ~ 4.999999999999999773740559129431293428070e-8 (exact)
+case 3 arc_mid_y [length]: ref -4.9999999999999996e-06 ~ -4.999999999999999773740559129431293428070e-6 (exact)
+case 4 id=two_pi_contract op=normalize_angle input: x=6.283185307179586
+case 4 mod_2pi [angle]: ref 6.283185307179586 ~ 6.283185307179586231995926937088370323181e+0 (256-bit)
+case 4 mod_double_2pi [angle]: ref 0.0 ~ 0 (exact)
+result: 4 case(s); 3 WITHIN, 0 OUTSIDE, 0 MATCH, 0 MISMATCH
+--- end ---

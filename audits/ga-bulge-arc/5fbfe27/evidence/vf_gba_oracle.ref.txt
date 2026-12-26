@@ -1,0 +1,36 @@
+# NSCAD reference evidence (AGENTS.md Section 9, EV:REFERENCE)
+tool: scripts/ref_oracle.py
+arithmetic: exact rationals; sqrt and pi to >= 256 bits; mpmath not used
+input: spec vf_gba_oracle.ref.json sha256=83ff5525284ab6f220657545f955772e3b3a54618ca1330095ecd76524218cf9
+tolerances: length in kernel coordinate units, area in units^2, angle in rad, ratio unitless
+run: reference
+case 1 id=unit_semi op=bulge_arc input: p1=[0.0, 0.0] p2=[2.0, 0.0] bulge=1.0
+case 1 measured_from: evidence/vf_gba_ref-O0.txt:13 (every measured value found in that line)
+case 1 class ref arc
+case 1 direction ref ccw
+case 1 chord [length]: ref 2.0 ~ 2.000000000000000000000000000000000000000e+0 (exact) | measured 2 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-9 -> WITHIN
+case 1 sagitta [length]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (exact)
+case 1 radius [length]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (exact) | measured 1 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-9 -> WITHIN
+case 1 center_x [length]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (exact) | measured 1 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-9 -> WITHIN
+case 1 center_y [length]: ref 0.0 ~ 0 (exact) | measured 0 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-9 -> WITHIN
+case 1 arc_mid_x [length]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (exact) | measured 1 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-9 -> WITHIN
+case 1 arc_mid_y [length]: ref -1.0 ~ -1.000000000000000000000000000000000000000e+0 (exact) | measured -1 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-9 -> WITHIN
+case 2 id=half_arc op=bulge_arc input: p1=[0.0, 0.0] p2=[2.0, 0.0] bulge=0.5
+case 2 measured_from: evidence/vf_gba_ref-O0.txt:14 (every measured value found in that line)
+case 2 class ref arc
+case 2 direction ref ccw
+case 2 chord [length]: ref 2.0 ~ 2.000000000000000000000000000000000000000e+0 (exact) | measured 2 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-9 -> WITHIN
+case 2 sagitta [length]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 2 radius [length]: ref 1.25 ~ 1.250000000000000000000000000000000000000e+0 (exact) | measured 1.25 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-9 -> WITHIN
+case 2 center_x [length]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (exact) | measured 1 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-9 -> WITHIN
+case 2 center_y [length]: ref 0.75 ~ 7.500000000000000000000000000000000000000e-1 (exact) | measured 0.75 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-9 -> WITHIN
+case 2 arc_mid_x [length]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (exact) | measured 1 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-9 -> WITHIN
+case 2 arc_mid_y [length]: ref -0.5 ~ -5.000000000000000000000000000000000000000e-1 (exact) | measured -0.5 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-9 -> WITHIN
+case 3 id=unit_square op=signed_area input: points=[[0.0, 0.0], [2.0, 0.0], [2.0, 2.0], [0.0, 2.0]]
+case 3 measured_from: evidence/vf_gba_ref-O0.txt:15 (every measured value found in that line)
+case 3 area [area]: ref 4.0 ~ 4.000000000000000000000000000000000000000e+0 (exact) | measured 4 | abs 0 | rel 0 | ulp 0 | tol area<=1.00000e-9 -> WITHIN
+case 4 id=chord op=distance input: a=[0.0, 0.0] b=[2.0, 0.0]
+case 4 measured_from: evidence/vf_gba_ref-O0.txt:13 (every measured value found in that line)
+case 4 d [length]: ref 2.0 ~ 2.000000000000000000000000000000000000000e+0 (exact) | measured 2 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-9 -> WITHIN
+result: 4 case(s); 14 WITHIN, 0 OUTSIDE, 0 MATCH, 0 MISMATCH
+--- end ---

@@ -1,0 +1,20 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 5fbfe271437e2935ca31dc5a17bc62be059c8589
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O2
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/5fbfe271437e2935ca31dc5a17bc62be059c8589/build-O2/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/5fbfe271437e2935ca31dc5a17bc62be059c8589/src/nscad/include -I/tmp/nscad-evidence/5fbfe271437e2935ca31dc5a17bc62be059c8589/build-O2/include -I/tmp/nscad-evidence/5fbfe271437e2935ca31dc5a17bc62be059c8589/src/nscad/src -O2 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver vf_gba_call.cpp sha256=f5129d0f3222136c5958a2e43fcbfa76cc626f228a2c37dcee335c1c12799c4f
+run: probe-vf_gba_call-O2
+status: EXIT 0
+--- stdout ---
+CALL nan grip_n=3 grip_found=1 grip_mid_x=1 grip_mid_y=0 snap=1 snap_x=1 snap_y=0 box_empty=0 box_min_x=0 box_min_y=0 box_max_x=2 box_max_y=0 ent_box_empty=0 ent_box_min_y=0 ent_box_max_y=0 tess_n=2
+CALL inf grip_n=3 grip_found=1 grip_mid_x=1 grip_mid_y=0 snap=1 snap_x=1 snap_y=0 box_empty=0 box_min_x=0 box_min_y=0 box_max_x=2 box_max_y=0 ent_box_empty=0 ent_box_min_y=0 ent_box_max_y=0 tess_n=2
+CALL semi grip_n=3 grip_found=1 grip_mid_x=1 grip_mid_y=-1 snap=1 snap_x=1 snap_y=-1 box_empty=0 box_min_x=0 box_min_y=-1 box_max_x=2 box_max_y=0 ent_box_empty=0 ent_box_min_y=-1 ent_box_max_y=0 tess_n=13
+POLY semi_n=15 excess_nan_n=15 excess_inf_n=15 open_nan_n=2 semi_arc=1 nan_arc=0
+DB nan_id_zero=1 nan_err=1 ok_id_nonzero=1 ok_err=0
+SINK 19
+--- stderr ---
+--- end ---

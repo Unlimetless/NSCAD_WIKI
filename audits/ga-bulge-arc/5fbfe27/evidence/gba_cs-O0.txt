@@ -1,0 +1,20 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 5fbfe271437e2935ca31dc5a17bc62be059c8589
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O0
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/5fbfe271437e2935ca31dc5a17bc62be059c8589/build-O0/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/5fbfe271437e2935ca31dc5a17bc62be059c8589/src/nscad/include -I/tmp/nscad-evidence/5fbfe271437e2935ca31dc5a17bc62be059c8589/build-O0/include -I/tmp/nscad-evidence/5fbfe271437e2935ca31dc5a17bc62be059c8589/src/nscad/src -O0 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver gba_cs.cpp sha256=ca78d04f4644471aeab9dbbe268da3eb8c113dcf59e4452c1494b364e6483c44
+run: probe-gba_cs-O0
+status: EXIT 0
+--- stdout ---
+UNIT nan_kind=2 nan_arc=0 inf_arc=0 mid_nan_x=1 mid_nan_y=0 mid_nan_finite=1 mid_inf_x=1 mid_inf_finite=1 len_nan=2 len_inf=2 area_nan=0 area_inf=0 area_nan_p=0 area_dmax=0 to_nan=0 to_r=7 box_nan_empty=0 box_nan_minx=0 box_nan_maxx=2 box_nan_miny=0 box_nan_maxy=0 box_semi_miny=-1 tess_nan_n=2 tess_nan_x1=2 tess_semi_n=13
+RING zero=4 nan=4 semi=5.5707963267948966 excess=5.5707963267948966 one_nan=0 signed_one=nan dmax=nan poly_nan_n=2 poly_excess_n=15 poly_semi_n=15
+CALL grip_nan_n=3 grip_nan_midx=1 grip_nan_midy=0 grip_nan_finite=1 grip_semi_midy=-1 snap_nan=1 snap_nan_x=1 snap_nan_y=0 snap_semi=1 snap_semi_y=-1 bounds_nan_empty=0 bounds_nan_miny=0 bounds_nan_maxy=0 bounds_semi_miny=-1
+DB nan_id=0 nan_err=1 ok_id_nonzero=0 stretch=3 trim=0 trim_err=0 rad_to_deg=180 diam_err=0 diam_len=2 diam_tx=1 diam_ty=0.14999999999999999
+FRAME hit=1 mid_x=1 mid_y=-1 chord_mid_x=1
+SINK 193.57079632679489
+--- stderr ---
+--- end ---

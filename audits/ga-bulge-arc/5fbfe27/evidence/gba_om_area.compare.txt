@@ -1,0 +1,2 @@
+compare: gba_om_area-O0.txt vs gba_om_area-O2.txt (header excluded)
+result: IDENTICAL

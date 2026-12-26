@@ -1,0 +1,19 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 5fbfe271437e2935ca31dc5a17bc62be059c8589
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O0
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/5fbfe271437e2935ca31dc5a17bc62be059c8589/build-O0/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/5fbfe271437e2935ca31dc5a17bc62be059c8589/src/nscad/include -I/tmp/nscad-evidence/5fbfe271437e2935ca31dc5a17bc62be059c8589/build-O0/include -I/tmp/nscad-evidence/5fbfe271437e2935ca31dc5a17bc62be059c8589/src/nscad/src -O0 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver gba_cs2.cpp sha256=23297dde6e133bfba7b7a0e4d2f8331ca57b419ef33759c016cf5292f3bd84fe
+run: probe-gba_cs2-O0
+status: EXIT 0
+--- stdout ---
+ADD nan_id=0 nan_err=1 short_id=0 short_err=4 ok_id_nonzero=1 ok_err=0
+STRETCH found=1 mid_x=1 mid_y=-1 result=0
+TRIM line_id_nonzero=1 line_err=0 trimmed=1 trim_err=0 after_n=2
+MEM grip_n=3 mid_found=1 mid_x=1 mid_y=0 finite=1
+SINK 1
+--- stderr ---
+--- end ---

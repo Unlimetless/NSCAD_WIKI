@@ -1,0 +1,23 @@
+{
+  "pass": "lessons",
+  "wave": 1,
+  "unit": "ga-bulge-arc",
+  "batched": false,
+  "skip_if_empty": true,
+  "empty": false,
+  "inputs": [
+    "LES-POLICY-006",
+    "LES-POLICY-007",
+    "LES-POLICY-009",
+    "LES-GEOMETRY-009",
+    "LES-GEOMETRY-010",
+    "LES-GEOMETRY-011",
+    "LES-GEOMETRY-012",
+    "LES-GEOMETRY-013",
+    "LES-GEOMETRY-014",
+    "LES-GEOMETRY-015",
+    "LES-GEOMETRY-016",
+    "LES-GEOMETRY-017",
+    "LES-GEOMETRY-018"
+  ]
+}

@@ -1,0 +1,53 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 5fbfe271437e2935ca31dc5a17bc62be059c8589
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O0
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/5fbfe271437e2935ca31dc5a17bc62be059c8589/build-O0/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/5fbfe271437e2935ca31dc5a17bc62be059c8589/src/nscad/include -I/tmp/nscad-evidence/5fbfe271437e2935ca31dc5a17bc62be059c8589/build-O0/include -I/tmp/nscad-evidence/5fbfe271437e2935ca31dc5a17bc62be059c8589/src/nscad/src -O0 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver gba_b1_matrix.cpp sha256=17b0e14acb493918ec4e0ef47a6fc12d0f082d45bd8f52ce512f76185547ec1b
+run: probe-gba_b1_matrix-O0
+status: EXIT 0
+--- stdout ---
+CELL F01.p1.C1 nan_x_in=[nan,0] nan_x_hit=0 nan_x_out=Degenerate nan_y_in=[0,nan] nan_y_hit=0 nan_y_out=Degenerate
+CELL F01.p1.C2 pinf_x_in=[+inf,0] pinf_x_hit=0 pinf_x_out=Degenerate ninf_x_in=[-inf,0] ninf_x_hit=0 ninf_x_out=Degenerate pinf_y_in=[0,+inf] pinf_y_hit=0 pinf_y_out=Degenerate ninf_y_in=[0,-inf] ninf_y_hit=0 ninf_y_out=Degenerate
+CELL F01.p1.C3 pz_out=Arc nz_out=Arc mix_out=Arc pz_hit=1 nz_hit=1
+CELL F01.p1.C4 neg_pt_out=Arc neg_pt_hit=1 neg_bulge_out=Arc
+CELL F01.p1.C5 maxcoord_out=Arc dmax_out=Degenerate dmin_out=Straight denorm_out=Straight maxcoord_hit=1 dmax_hit=0
+CELL F01.p2.C1 nan_x_in=[nan,0] nan_x_hit=0 nan_x_out=Degenerate nan_y_in=[2,nan] nan_y_hit=0 nan_y_out=Degenerate
+CELL F01.p2.C2 pinf_x_in=[+inf,0] pinf_x_hit=0 pinf_x_out=Degenerate ninf_x_in=[-inf,0] ninf_x_hit=0 ninf_x_out=Degenerate pinf_y_in=[2,+inf] pinf_y_hit=0 pinf_y_out=Degenerate ninf_y_in=[2,-inf] ninf_y_hit=0 ninf_y_out=Degenerate
+CELL F01.p2.C3 pz_out=Arc nz_out=Arc pz_hit=1 nz_hit=1
+CELL F01.p2.C4 neg_pt_out=Arc neg_pt_hit=1
+CELL F01.p2.C5 maxcoord_out=Arc dmax_out=Degenerate dmin_huge_bulge_out=Straight denorm_huge_bulge_out=Straight maxcoord_hit=1 dmax_hit=0
+CELL F01.bulge.C1 val_in=nan val_hit=0 val_out=Degenerate
+CELL F01.bulge.C2 pinf_in=+inf pinf_hit=0 pinf_out=Degenerate ninf_in=-inf ninf_hit=0 ninf_out=Degenerate
+CELL F01.bulge.C3 pz_out=Straight nz_out=Straight pz_hit=0 nz_hit=0
+CELL F01.bulge.C4 neg_arc_out=Arc neg_straight_out=Straight neg_arc_hit=1
+CELL F01.bulge.C5 dmin_out=Straight denorm_out=Straight dmax_out=Arc maxcoord_out=Arc dmax_hit=1
+CELL F01.C8 fwd_out=Arc swap_out=Arc fwd_straight_out=Straight swap_straight_out=Straight same=1
+CELL F01.C9 pos_out=Arc neg_out=Arc reflect_out=Arc same_sign=1
+CELL F01.C10 eps_val=9.9999999999999995e-07 below_eps_in=4.9999999999999998e-07 below_eps_out=Straight below_eps_hit=0 above_eps_in=1.5e-06 above_eps_out=Arc above_eps_hit=1 coincident_out=Straight short_arc_out=Degenerate short_straight_out=Straight overflow_out=Degenerate
+CELL F01.C11 env_diag_out=Arc long_small_bulge_out=Arc unit_tiny_bulge_out=Straight env_tiny_bulge_out=Straight env_hit=1 long_hit=1
+CELL F02.p1.C1 nan_x_in=[nan,0] nan_x_hit=0 nan_y_in=[0,nan] nan_y_hit=0
+CELL F02.p1.C2 pinf_x_in=[+inf,0] pinf_x_hit=0 ninf_x_in=[-inf,0] ninf_x_hit=0 pinf_y_in=[0,+inf] pinf_y_hit=0 ninf_y_in=[0,-inf] ninf_y_hit=0
+CELL F02.p1.C3 pz_hit=1 nz_hit=1
+CELL F02.p1.C4 neg_pt_hit=1 neg_bulge_hit=1
+CELL F02.p1.C5 maxcoord_hit=1 dmax_hit=0 dmin_hit=0 denorm_hit=0
+CELL F02.p2.C1 nan_x_in=[nan,0] nan_x_hit=0 nan_y_in=[2,nan] nan_y_hit=0
+CELL F02.p2.C2 pinf_x_in=[+inf,0] pinf_x_hit=0 ninf_x_in=[-inf,0] ninf_x_hit=0 pinf_y_in=[2,+inf] pinf_y_hit=0 ninf_y_in=[2,-inf] ninf_y_hit=0
+CELL F02.p2.C3 pz_hit=1 nz_hit=1
+CELL F02.p2.C4 neg_pt_hit=1
+CELL F02.p2.C5 maxcoord_hit=1 dmax_hit=0 dmin_huge_bulge_hit=0 denorm_huge_bulge_hit=0
+CELL F02.bulge.C1 val_in=nan val_hit=0
+CELL F02.bulge.C2 pinf_in=+inf pinf_hit=0 ninf_in=-inf ninf_hit=0
+CELL F02.bulge.C3 pz_hit=0 nz_hit=0
+CELL F02.bulge.C4 neg_arc_hit=1 neg_straight_hit=0
+CELL F02.bulge.C5 dmin_hit=0 denorm_hit=0 dmax_hit=1 maxcoord_hit=1
+CELL F02.C8 fwd_hit=1 swap_hit=1 fwd_straight_hit=0 swap_straight_hit=0 same=1
+CELL F02.C9 pos_hit=1 neg_hit=1 reflect_hit=1 same_sign=1
+CELL F02.C10 below_eps_in=4.9999999999999998e-07 below_eps_hit=0 above_eps_in=1.5e-06 above_eps_hit=1 coincident_hit=0 short_arc_hit=0 short_straight_hit=0 overflow_hit=0
+CELL F02.C11 env_diag_hit=1 long_small_bulge_hit=1 unit_tiny_bulge_hit=0 env_tiny_bulge_hit=0
+sink=79
+--- stderr ---
+--- end ---

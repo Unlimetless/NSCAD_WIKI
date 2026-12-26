@@ -1,0 +1,8 @@
+{"cases": [
+  {"op": "bulge_angles", "id": "semi_length", "p1": [0, 0], "p2": [2, 0], "bulge": 1,
+   "measured": {"arc_length": "3.1415926535897931"},
+   "measured_from": "evidence/vf_gba_ref-O0.txt:16", "tol": {"length": "1e-9"}},
+  {"op": "bulge_angles", "id": "half_length", "p1": [0, 0], "p2": [2, 0], "bulge": 0.5,
+   "measured": {"arc_length": "2.3182380450040303"},
+   "measured_from": "evidence/vf_gba_w1-O0.txt:37", "tol": {"length": "1e-9"}}
+]}

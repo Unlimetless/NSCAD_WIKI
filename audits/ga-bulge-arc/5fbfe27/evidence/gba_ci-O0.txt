@@ -1,0 +1,25 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 5fbfe271437e2935ca31dc5a17bc62be059c8589
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O0
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/5fbfe271437e2935ca31dc5a17bc62be059c8589/build-O0/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/5fbfe271437e2935ca31dc5a17bc62be059c8589/src/nscad/include -I/tmp/nscad-evidence/5fbfe271437e2935ca31dc5a17bc62be059c8589/build-O0/include -I/tmp/nscad-evidence/5fbfe271437e2935ca31dc5a17bc62be059c8589/src/nscad/src -O0 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver gba_ci.cpp sha256=9786b40f463f8ce56fd43f23fe57aad9d835befcaafb0af81c0a5108023d4020
+run: probe-gba_ci-O0
+status: EXIT 0
+--- stdout ---
+CELL F05.bulge.C1 caller=grip_points,snap grip_n=3 grip_midx=1 grip_midy=0 grip_finite=1 snap=1 snap_x=1 snap_y=0 snap_finite=1
+CELL F05.bulge.C2 caller=grip_points,snap grip_n=3 grip_midx=1 grip_midy=0 grip_finite=1 snap=1 snap_x=1 snap_y=0 snap_finite=1
+GRIP semi_n=3 semi_midx=1 semi_midy=-1 snap_semi=1 snap_semi_y=-1
+HATCH arc=1 nan=0 inf=0 square=1 kind_nan=2 kind_arc=1
+TESSB nan_n=2 nan_x1=2 inf_n=2 semi_n=13
+BOUNDS nan_empty=0 nan_miny=0 nan_maxy=0 inf_empty=0 inf_miny=0 semi_miny=-1 arc_nan=0 seed_r=7
+POLYL nan_n=2 semi_n=15 excess_n=15 is_arc_nan=0 is_arc_semi=1
+DB nan_id=0 nan_err=1 inf_id=0 inf_err=1 ok_id_nonzero=1 ok_err=0 short_id=2 short_err=0
+UPD nan_ok=0 upd_err=1 stored_found=1 stored_midx=1 stored_midy=-1 stretch_ok=0 stretch_nan_store=3
+TRIM line_nonzero=1 trimmed=1 trim_err=0 after_n=2 nan_trim_id=0
+SINK 1
+--- stderr ---
+--- end ---

@@ -1,0 +1,58 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 5fbfe271437e2935ca31dc5a17bc62be059c8589
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O2
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/5fbfe271437e2935ca31dc5a17bc62be059c8589/build-O2/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/5fbfe271437e2935ca31dc5a17bc62be059c8589/src/nscad/include -I/tmp/nscad-evidence/5fbfe271437e2935ca31dc5a17bc62be059c8589/build-O2/include -I/tmp/nscad-evidence/5fbfe271437e2935ca31dc5a17bc62be059c8589/src/nscad/src -O2 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver gba_sib.cpp sha256=52165e7f081994bb4951e73d071c8d3376c0571cfc8d7b21b08c7ddb8a9ed90c
+run: probe-gba_sib-O2
+status: EXIT 0
+--- stdout ---
+CASE unit_semi kind=arc is_arc=1 arc_hit=1 to_hit=1 is_arc_agree=1 hit_agree=1 to_agree=1 to_fields=1 mid_from_arc=1 mid_from_chord=0 len_from_arc=1 len_from_chord=0 area_zero_nonarc=0 area_sign_ok=1 kind_arc=1 radius=1 cx=1 cy=0 start=3.1415926535897931 sweep=3.1415926535897931 to_end=0 mid_x=1 mid_y=-1 length=3.1415926535897931 area=1.5707963267948966 chord=2 mid_finite=1 len_finite=1 area_finite=1
+CASE half kind=arc is_arc=1 arc_hit=1 to_hit=1 is_arc_agree=1 hit_agree=1 to_agree=1 to_fields=1 mid_from_arc=1 mid_from_chord=0 len_from_arc=1 len_from_chord=0 area_zero_nonarc=0 area_sign_ok=1 kind_arc=1 radius=1.25 cx=1 cy=0.75 start=3.7850937623830774 sweep=1.8545904360032244 to_end=5.639684198386302 mid_x=1 mid_y=-0.5 length=2.3182380450040303 area=0.69889877812751899 chord=2 mid_finite=1 len_finite=1 area_finite=1
+CASE neg_semi kind=arc is_arc=1 arc_hit=1 to_hit=1 is_arc_agree=1 hit_agree=1 to_agree=1 to_fields=1 mid_from_arc=1 mid_from_chord=0 len_from_arc=1 len_from_chord=0 area_zero_nonarc=0 area_sign_ok=1 kind_arc=1 radius=1 cx=1 cy=0 start=3.1415926535897931 sweep=-3.1415926535897931 to_end=0 mid_x=1 mid_y=1 length=3.1415926535897931 area=-1.5707963267948966 chord=2 mid_finite=1 len_finite=1 area_finite=1
+CASE straight0 kind=straight is_arc=0 arc_hit=0 to_hit=0 is_arc_agree=1 hit_agree=1 to_agree=1 to_fields=1 mid_from_arc=0 mid_from_chord=1 len_from_arc=0 len_from_chord=1 area_zero_nonarc=1 area_sign_ok=0 kind_arc=0 radius=7 cx=9 cy=8 start=0.25 sweep=0.5 to_end=0.75 mid_x=1 mid_y=0 length=2 area=0 chord=2 mid_finite=1 len_finite=1 area_finite=1
+CASE tiny_sagitta kind=straight is_arc=0 arc_hit=0 to_hit=0 is_arc_agree=1 hit_agree=1 to_agree=1 to_fields=1 mid_from_arc=0 mid_from_chord=1 len_from_arc=0 len_from_chord=1 area_zero_nonarc=1 area_sign_ok=0 kind_arc=0 radius=7 cx=9 cy=8 start=0.25 sweep=0.5 to_end=0.75 mid_x=1 mid_y=0 length=2 area=0 chord=2 mid_finite=1 len_finite=1 area_finite=1
+CASE above_eps kind=arc is_arc=1 arc_hit=1 to_hit=1 is_arc_agree=1 hit_agree=1 to_agree=1 to_fields=1 mid_from_arc=1 mid_from_chord=0 len_from_arc=1 len_from_chord=0 area_zero_nonarc=0 area_sign_ok=1 kind_arc=1 radius=250000.00000099998 cx=1 cy=249999.99999899999 start=4.7123849803846891 sweep=7.9999999999893338e-06 to_end=4.7123929803846893 mid_x=1 mid_y=-1.9999999999999999e-06 length=2.0000000000053331 area=2.6666666666687997e-06 chord=2 mid_finite=1 len_finite=1 area_finite=1
+CASE short_chord kind=degenerate is_arc=0 arc_hit=0 to_hit=0 is_arc_agree=1 hit_agree=1 to_agree=1 to_fields=1 mid_from_arc=0 mid_from_chord=1 len_from_arc=0 len_from_chord=1 area_zero_nonarc=1 area_sign_ok=0 kind_arc=0 radius=7 cx=9 cy=8 start=0.25 sweep=0.5 to_end=0.75 mid_x=4.9999999999999998e-08 mid_y=0 length=9.9999999999999995e-08 area=0 chord=9.9999999999999995e-08 mid_finite=1 len_finite=1 area_finite=1
+CASE coincident kind=straight is_arc=0 arc_hit=0 to_hit=0 is_arc_agree=1 hit_agree=1 to_agree=1 to_fields=1 mid_from_arc=0 mid_from_chord=1 len_from_arc=0 len_from_chord=1 area_zero_nonarc=1 area_sign_ok=0 kind_arc=0 radius=7 cx=9 cy=8 start=0.25 sweep=0.5 to_end=0.75 mid_x=1 mid_y=2 length=0 area=0 chord=0 mid_finite=1 len_finite=1 area_finite=1
+CASE envelope kind=arc is_arc=1 arc_hit=1 to_hit=1 is_arc_agree=1 hit_agree=1 to_agree=1 to_fields=1 mid_from_arc=1 mid_from_chord=0 len_from_arc=1 len_from_chord=0 area_zero_nonarc=0 area_sign_ok=1 kind_arc=1 radius=100000000 cx=0 cy=0 start=3.1415926535897931 sweep=3.1415926535897931 to_end=0 mid_x=0 mid_y=-100000000 length=314159265.35897928 area=15707963267948966 chord=200000000 mid_finite=1 len_finite=1 area_finite=1
+CASE swap_fwd kind=arc is_arc=1 arc_hit=1 to_hit=1 is_arc_agree=1 hit_agree=1 to_agree=1 to_fields=1 mid_from_arc=1 mid_from_chord=0 len_from_arc=1 len_from_chord=0 area_zero_nonarc=0 area_sign_ok=1 kind_arc=1 radius=1.25 cx=1 cy=0.75 start=3.7850937623830774 sweep=1.8545904360032244 to_end=5.639684198386302 mid_x=1 mid_y=-0.5 length=2.3182380450040303 area=0.69889877812751899 chord=2 mid_finite=1 len_finite=1 area_finite=1
+CASE swap_rev kind=arc is_arc=1 arc_hit=1 to_hit=1 is_arc_agree=1 hit_agree=1 to_agree=1 to_fields=1 mid_from_arc=1 mid_from_chord=0 len_from_arc=1 len_from_chord=0 area_zero_nonarc=0 area_sign_ok=1 kind_arc=1 radius=1.25 cx=1 cy=0.75 start=5.639684198386302 sweep=-1.8545904360032244 to_end=3.7850937623830774 mid_x=1 mid_y=-0.5 length=2.3182380450040303 area=-0.69889877812751899 chord=2 mid_finite=1 len_finite=1 area_finite=1
+CASE nan_p1x kind=degenerate is_arc=0 arc_hit=0 to_hit=0 is_arc_agree=1 hit_agree=1 to_agree=1 to_fields=1 mid_from_arc=0 mid_from_chord=1 len_from_arc=0 len_from_chord=1 area_zero_nonarc=1 area_sign_ok=0 kind_arc=0 radius=7 cx=9 cy=8 start=0.25 sweep=0.5 to_end=0.75 mid_x=nan mid_y=0 length=nan area=0 chord=nan mid_finite=0 len_finite=0 area_finite=1
+CASE nan_p2y kind=degenerate is_arc=0 arc_hit=0 to_hit=0 is_arc_agree=1 hit_agree=1 to_agree=1 to_fields=1 mid_from_arc=0 mid_from_chord=1 len_from_arc=0 len_from_chord=1 area_zero_nonarc=1 area_sign_ok=0 kind_arc=0 radius=7 cx=9 cy=8 start=0.25 sweep=0.5 to_end=0.75 mid_x=1 mid_y=nan length=nan area=0 chord=nan mid_finite=0 len_finite=0 area_finite=1
+CASE pinf_p1x kind=degenerate is_arc=0 arc_hit=0 to_hit=0 is_arc_agree=1 hit_agree=1 to_agree=1 to_fields=1 mid_from_arc=0 mid_from_chord=1 len_from_arc=0 len_from_chord=1 area_zero_nonarc=1 area_sign_ok=0 kind_arc=0 radius=7 cx=9 cy=8 start=0.25 sweep=0.5 to_end=0.75 mid_x=+inf mid_y=0 length=+inf area=0 chord=+inf mid_finite=0 len_finite=0 area_finite=1
+CASE ninf_p2y kind=degenerate is_arc=0 arc_hit=0 to_hit=0 is_arc_agree=1 hit_agree=1 to_agree=1 to_fields=1 mid_from_arc=0 mid_from_chord=1 len_from_arc=0 len_from_chord=1 area_zero_nonarc=1 area_sign_ok=0 kind_arc=0 radius=7 cx=9 cy=8 start=0.25 sweep=0.5 to_end=0.75 mid_x=1 mid_y=-inf length=+inf area=0 chord=+inf mid_finite=0 len_finite=0 area_finite=1
+CASE nan_bulge kind=degenerate is_arc=0 arc_hit=0 to_hit=0 is_arc_agree=1 hit_agree=1 to_agree=1 to_fields=1 mid_from_arc=0 mid_from_chord=1 len_from_arc=0 len_from_chord=1 area_zero_nonarc=1 area_sign_ok=0 kind_arc=0 radius=7 cx=9 cy=8 start=0.25 sweep=0.5 to_end=0.75 mid_x=1 mid_y=0 length=2 area=0 chord=2 mid_finite=1 len_finite=1 area_finite=1
+CASE pinf_bulge kind=degenerate is_arc=0 arc_hit=0 to_hit=0 is_arc_agree=1 hit_agree=1 to_agree=1 to_fields=1 mid_from_arc=0 mid_from_chord=1 len_from_arc=0 len_from_chord=1 area_zero_nonarc=1 area_sign_ok=0 kind_arc=0 radius=7 cx=9 cy=8 start=0.25 sweep=0.5 to_end=0.75 mid_x=1 mid_y=0 length=2 area=0 chord=2 mid_finite=1 len_finite=1 area_finite=1
+CASE ninf_bulge kind=degenerate is_arc=0 arc_hit=0 to_hit=0 is_arc_agree=1 hit_agree=1 to_agree=1 to_fields=1 mid_from_arc=0 mid_from_chord=1 len_from_arc=0 len_from_chord=1 area_zero_nonarc=1 area_sign_ok=0 kind_arc=0 radius=7 cx=9 cy=8 start=0.25 sweep=0.5 to_end=0.75 mid_x=1 mid_y=0 length=2 area=0 chord=2 mid_finite=1 len_finite=1 area_finite=1
+CASE dmax_p1 kind=degenerate is_arc=0 arc_hit=0 to_hit=0 is_arc_agree=1 hit_agree=1 to_agree=1 to_fields=1 mid_from_arc=0 mid_from_chord=1 len_from_arc=0 len_from_chord=1 area_zero_nonarc=1 area_sign_ok=0 kind_arc=0 radius=7 cx=9 cy=8 start=0.25 sweep=0.5 to_end=0.75 mid_x=8.9884656743115785e+307 mid_y=0 length=+inf area=0 chord=+inf mid_finite=1 len_finite=0 area_finite=1
+CASE dmax_bulge kind=arc is_arc=1 arc_hit=0 to_hit=0 is_arc_agree=1 hit_agree=0 to_agree=1 to_fields=1 mid_from_arc=0 mid_from_chord=1 len_from_arc=0 len_from_chord=1 area_zero_nonarc=1 area_sign_ok=0 kind_arc=1 radius=7 cx=9 cy=8 start=0.25 sweep=0.5 to_end=0.75 mid_x=1 mid_y=0 length=2 area=0 chord=2 mid_finite=1 len_finite=1 area_finite=1
+CASE huge_bulge kind=arc is_arc=1 arc_hit=0 to_hit=0 is_arc_agree=1 hit_agree=0 to_agree=1 to_fields=1 mid_from_arc=0 mid_from_chord=1 len_from_arc=0 len_from_chord=1 area_zero_nonarc=1 area_sign_ok=0 kind_arc=1 radius=7 cx=9 cy=8 start=0.25 sweep=0.5 to_end=0.75 mid_x=1 mid_y=0 length=2 area=0 chord=2 mid_finite=1 len_finite=1 area_finite=1
+CELL F01.C8 fwd_kind=arc swap_kind=arc same=1
+CELL F01.C10 eps_val=9.9999999999999995e-07 below_eps_in=9.9999999999999995e-08 below_kind=straight above_eps_in=1.9999999999999999e-06 above_kind=arc short_kind=degenerate
+CELL F02.C8 unit_is_arc=1 unit_kind_arc=1 tiny_is_arc=0 tiny_kind_arc=0 nanb_is_arc=0 nanb_kind_arc=0 agree=1
+CELL F03.C12 nanb_hit=0 nanb_preserved=1 unit_hit=1 unit_radius=1
+CELL F04.C12 nanb_hit=0 nanb_preserved=1 unit_hit=1 unit_r=1 unit_end=0
+CELL F04.C8 unit_to_hit=1 unit_arc_hit=1 same_center=1 same_radius=1 same_start=1
+CELL F05.bulge.C1 val_in=nan kind=degenerate is_arc=0 arc_hit=0 mid_x=1 mid_y=0 mid_finite=1 chord_mid_x=1
+CELL F05.bulge.C2 pinf_kind=degenerate pinf_mid_x=1 pinf_mid_y=0 pinf_mid_finite=1
+CELL F05.C10 tiny_kind=straight tiny_mid_from_chord=1 above_kind=arc above_mid_from_arc=1 short_kind=degenerate short_mid_from_chord=1
+CELL F06.bulge.C1 val_in=nan kind=degenerate length=2 length_finite=1 chord=2
+CELL F06.bulge.C2 pinf_kind=degenerate length=2 length_finite=1
+CELL F06.C10 tiny_kind=straight tiny_len=2 above_kind=arc above_len=2.0000000000053331
+CELL F07.p1.C1 nan_p1_kind=degenerate area=0 area_finite=1 mid_x=nan length=nan
+CELL F07.bulge.C1 val_in=nan kind=degenerate area=0 area_finite=1
+CELL F07.p1.C5 dmax_kind=degenerate area=0 length=+inf mid_x=8.9884656743115785e+307 mid_finite=1
+CELL F07.C10 huge_kind=arc huge_area=0 huge_length=2 huge_mid_x=1
+CELL F08.C8 square_zero_ring=4 signed_area=4 square_semi_ring=5.5707963267948966 semi_plus_poly=5.5707963267948966
+CELL F08.bulges.C1 nan_bulge_ring=4 zero_ring=4 nan_area=0
+CELL F08.pts.C1 nan_pt_ring=nan signed_area=nan
+CELL F08.pts.C6 one_nan_ring=0 signed_area_one=nan
+CELL F08.C11 base_n=4 over_nan_in=[1,0,0,0,nan] over_nan_out=5.5707963267948966 base_out=5.5707963267948966
+CELL F01.C11 env_kind=arc env_is_arc=1 env_arc_hit=1 env_to_hit=1 env_len=314159265.35897928 env_area=15707963267948966
+SINK nan
+--- stderr ---
+--- end ---

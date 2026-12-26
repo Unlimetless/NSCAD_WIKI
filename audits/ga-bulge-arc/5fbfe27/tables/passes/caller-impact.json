@@ -1,0 +1,19 @@
+{
+  "pass": "caller-impact",
+  "wave": 2,
+  "unit": "ga-bulge-arc",
+  "batched": false,
+  "skip_if_empty": true,
+  "empty": false,
+  "inputs": [
+    "nscad::kernel::stretch_grip",
+    "nscad::kernel::grip_points",
+    "nscad::kernel::detail::is_hatch_boundary",
+    "nscad::kernel::tessellate_bulge",
+    "nscad::kernel::arc_segment_bounds",
+    "nscad::kernel::tessellate_polyline",
+    "nscad::kernel::snap",
+    "nscad::kernel::(anon)::polyline_bulge_error",
+    "nscad::kernel::(anon)::build_chain"
+  ]
+}

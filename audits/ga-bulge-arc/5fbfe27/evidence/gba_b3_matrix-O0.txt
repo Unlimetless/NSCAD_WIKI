@@ -1,0 +1,55 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 5fbfe271437e2935ca31dc5a17bc62be059c8589
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O0
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/5fbfe271437e2935ca31dc5a17bc62be059c8589/build-O0/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/5fbfe271437e2935ca31dc5a17bc62be059c8589/src/nscad/include -I/tmp/nscad-evidence/5fbfe271437e2935ca31dc5a17bc62be059c8589/build-O0/include -I/tmp/nscad-evidence/5fbfe271437e2935ca31dc5a17bc62be059c8589/src/nscad/src -O0 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver gba_b3_matrix.cpp sha256=062653a6f940c68d906db193d8b07660787ceb721de89d3eb686cf1f22b1511a
+run: probe-gba_b3_matrix-O0
+status: EXIT 0
+--- stdout ---
+CELL F04.p1.C1 nan_x_in=[nan,0] nan_x_hit=0 nan_x_preserved=1 nan_x_finite=1 nan_x_out_radius=5 nan_x_out_cx=3 nan_x_out_cy=4 nan_x_out_start=0.25 nan_x_out_end=0.75 nan_y_in=[0,nan] nan_y_hit=0 nan_y_preserved=1 nan_y_finite=1 nan_y_out_radius=5 nan_y_out_cx=3 nan_y_out_cy=4 nan_y_out_start=0.25 nan_y_out_end=0.75
+CELL F04.p1.C2 pinf_x_in=[+inf,0] pinf_x_hit=0 pinf_x_preserved=1 pinf_x_finite=1 pinf_x_out_radius=5 pinf_x_out_cx=3 pinf_x_out_cy=4 pinf_x_out_start=0.25 pinf_x_out_end=0.75 ninf_x_in=[-inf,0] ninf_x_hit=0 ninf_x_preserved=1 ninf_x_finite=1 ninf_x_out_radius=5 ninf_x_out_cx=3 ninf_x_out_cy=4 ninf_x_out_start=0.25 ninf_x_out_end=0.75 pinf_y_in=[0,+inf] pinf_y_hit=0 pinf_y_preserved=1 pinf_y_finite=1 pinf_y_out_radius=5 pinf_y_out_cx=3 pinf_y_out_cy=4 pinf_y_out_start=0.25 pinf_y_out_end=0.75 ninf_y_in=[0,-inf] ninf_y_hit=0 ninf_y_preserved=1 ninf_y_finite=1 ninf_y_out_radius=5 ninf_y_out_cx=3 ninf_y_out_cy=4 ninf_y_out_start=0.25 ninf_y_out_end=0.75
+CELL F04.p1.C3 pz_hit=1 nz_hit=1 mix_hit=1 pz_out_radius=1 nz_out_radius=1
+CELL F04.p1.C4 neg_hit=1 neg_out_radius=2.5 neg_out_cx=-1.5 neg_out_cy=-2
+CELL F04.p1.C5 maxcoord_hit=1 dmax_hit=0 dmin_hit=1 denorm_hit=1 maxcoord_out_radius=100000000 dmax_preserved=1 dmin_out_radius=1
+CELL F04.p2.C1 nan_x_in=[nan,0] nan_x_hit=0 nan_x_preserved=1 nan_x_finite=1 nan_x_out_radius=5 nan_x_out_cx=3 nan_x_out_cy=4 nan_x_out_start=0.25 nan_x_out_end=0.75 nan_y_in=[2,nan] nan_y_hit=0 nan_y_preserved=1 nan_y_finite=1 nan_y_out_radius=5 nan_y_out_cx=3 nan_y_out_cy=4 nan_y_out_start=0.25 nan_y_out_end=0.75
+CELL F04.p2.C2 pinf_x_in=[+inf,0] pinf_x_hit=0 pinf_x_preserved=1 pinf_x_finite=1 pinf_x_out_radius=5 pinf_x_out_cx=3 pinf_x_out_cy=4 pinf_x_out_start=0.25 pinf_x_out_end=0.75 ninf_x_in=[-inf,0] ninf_x_hit=0 ninf_x_preserved=1 ninf_x_finite=1 ninf_x_out_radius=5 ninf_x_out_cx=3 ninf_x_out_cy=4 ninf_x_out_start=0.25 ninf_x_out_end=0.75 pinf_y_in=[2,+inf] pinf_y_hit=0 pinf_y_preserved=1 pinf_y_finite=1 pinf_y_out_radius=5 pinf_y_out_cx=3 pinf_y_out_cy=4 pinf_y_out_start=0.25 pinf_y_out_end=0.75 ninf_y_in=[2,-inf] ninf_y_hit=0 ninf_y_preserved=1 ninf_y_finite=1 ninf_y_out_radius=5 ninf_y_out_cx=3 ninf_y_out_cy=4 ninf_y_out_start=0.25 ninf_y_out_end=0.75
+CELL F04.p2.C3 pz_hit=1 nz_hit=1 pz_out_radius=1
+CELL F04.p2.C4 neg_hit=1 neg_out_radius=2.5 neg_out_cx=-1.5 neg_out_cy=-2
+CELL F04.p2.C5 maxcoord_hit=1 dmax_hit=0 dmin_hit=0 denorm_hit=0 maxcoord_out_radius=100000000 dmax_preserved=1
+CELL F04.bulge.C1 val_in=nan val_hit=0 val_preserved=1 val_finite=1 val_out_radius=5 val_out_cx=3 val_out_cy=4 val_out_start=0.25 val_out_end=0.75
+CELL F04.bulge.C2 pinf_in=+inf pinf_hit=0 pinf_preserved=1 pinf_finite=1 pinf_out_radius=5 pinf_out_cx=3 pinf_out_cy=4 pinf_out_start=0.25 pinf_out_end=0.75 ninf_in=-inf ninf_hit=0 ninf_preserved=1 ninf_finite=1 ninf_out_radius=5 ninf_out_cx=3 ninf_out_cy=4 ninf_out_start=0.25 ninf_out_end=0.75
+CELL F04.bulge.C3 pz_hit=0 nz_hit=0 pz_preserved=1 nz_preserved=1
+CELL F04.bulge.C4 neg_hit=1 neg_out_radius=1 neg_out_cy=0 neg_out_start=3.1415926535897931 neg_out_end=0
+CELL F04.bulge.C5 dmin_hit=0 denorm_hit=0 dmax_hit=0 maxcoord_hit=1 dmax_preserved=1 maxcoord_out_radius=50000000
+CELL F04.out_center.C1 nan_x_in=[nan,4] nan_x_hit=1 nan_x_preserved=0 nan_x_finite=1 nan_x_out_radius=1 nan_x_out_cx=1 nan_x_out_cy=0 nan_x_out_start=3.1415926535897931 nan_x_out_end=0 nan_y_in=[3,nan] nan_y_hit=1 nan_y_preserved=0 nan_y_finite=1 nan_y_out_radius=1 nan_y_out_cx=1 nan_y_out_cy=0 nan_y_out_start=3.1415926535897931 nan_y_out_end=0
+CELL F04.out_center.C2 pinf_x_in=[+inf,4] pinf_x_hit=1 pinf_x_preserved=0 pinf_x_finite=1 pinf_x_out_radius=1 pinf_x_out_cx=1 pinf_x_out_cy=0 pinf_x_out_start=3.1415926535897931 pinf_x_out_end=0 ninf_x_in=[-inf,4] ninf_x_hit=1 ninf_x_preserved=0 ninf_x_finite=1 ninf_x_out_radius=1 ninf_x_out_cx=1 ninf_x_out_cy=0 ninf_x_out_start=3.1415926535897931 ninf_x_out_end=0 pinf_y_in=[3,+inf] pinf_y_hit=1 pinf_y_preserved=0 pinf_y_finite=1 pinf_y_out_radius=1 pinf_y_out_cx=1 pinf_y_out_cy=0 pinf_y_out_start=3.1415926535897931 pinf_y_out_end=0 ninf_y_in=[3,-inf] ninf_y_hit=1 ninf_y_preserved=0 ninf_y_finite=1 ninf_y_out_radius=1 ninf_y_out_cx=1 ninf_y_out_cy=0 ninf_y_out_start=3.1415926535897931 ninf_y_out_end=0
+CELL F04.out_center.C3 pz_hit=1 nz_hit=1 pz_out_radius=1 pz_finite=1
+CELL F04.out_center.C4 neg_hit=1 neg_out_radius=1 neg_out_cy=0
+CELL F04.out_center.C5 maxcoord_hit=1 dmax_hit=1 dmin_hit=1 maxcoord_out_radius=1
+CELL F04.out_radius.C1 val_in=nan val_hit=1 val_preserved=0 val_finite=1 val_out_radius=1 val_out_cx=1 val_out_cy=0 val_out_start=3.1415926535897931 val_out_end=0
+CELL F04.out_radius.C2 pinf_in=+inf pinf_hit=1 pinf_preserved=0 pinf_finite=1 pinf_out_radius=1 pinf_out_cx=1 pinf_out_cy=0 pinf_out_start=3.1415926535897931 pinf_out_end=0 ninf_in=-inf ninf_hit=1 ninf_preserved=0 ninf_finite=1 ninf_out_radius=1 ninf_out_cx=1 ninf_out_cy=0 ninf_out_start=3.1415926535897931 ninf_out_end=0
+CELL F04.out_radius.C3 pz_hit=1 nz_hit=1 pz_out_radius=1
+CELL F04.out_radius.C4 neg_hit=1 neg_out_radius=1
+CELL F04.out_radius.C5 maxcoord_hit=1 dmax_hit=1 dmin_hit=1 maxcoord_out_radius=1
+CELL F04.out_start_angle.C1 val_in=nan val_hit=1 val_preserved=0 val_finite=1 val_out_radius=1 val_out_cx=1 val_out_cy=0 val_out_start=3.1415926535897931 val_out_end=0
+CELL F04.out_start_angle.C2 pinf_in=+inf pinf_hit=1 pinf_preserved=0 pinf_finite=1 pinf_out_radius=1 pinf_out_cx=1 pinf_out_cy=0 pinf_out_start=3.1415926535897931 pinf_out_end=0 ninf_in=-inf ninf_hit=1 ninf_preserved=0 ninf_finite=1 ninf_out_radius=1 ninf_out_cx=1 ninf_out_cy=0 ninf_out_start=3.1415926535897931 ninf_out_end=0
+CELL F04.out_start_angle.C3 pz_hit=1 nz_hit=1 pz_out_start=3.1415926535897931
+CELL F04.out_start_angle.C4 neg_hit=1 neg_out_start=3.1415926535897931
+CELL F04.out_start_angle.C5 maxcoord_hit=1 dmax_hit=1 dmin_hit=1 maxcoord_out_start=3.1415926535897931
+CELL F04.out_end_angle.C1 val_in=nan val_hit=1 val_preserved=0 val_finite=1 val_out_radius=1 val_out_cx=1 val_out_cy=0 val_out_start=3.1415926535897931 val_out_end=0
+CELL F04.out_end_angle.C2 pinf_in=+inf pinf_hit=1 pinf_preserved=0 pinf_finite=1 pinf_out_radius=1 pinf_out_cx=1 pinf_out_cy=0 pinf_out_start=3.1415926535897931 pinf_out_end=0 ninf_in=-inf ninf_hit=1 ninf_preserved=0 ninf_finite=1 ninf_out_radius=1 ninf_out_cx=1 ninf_out_cy=0 ninf_out_start=3.1415926535897931 ninf_out_end=0
+CELL F04.out_end_angle.C3 pz_hit=1 nz_hit=1 pz_out_end=0
+CELL F04.out_end_angle.C4 neg_hit=1 neg_out_end=0
+CELL F04.out_end_angle.C5 maxcoord_hit=1 dmax_hit=1 dmin_hit=1 maxcoord_out_end=0
+CELL F04.C8 fwd_hit=1 swap_same_hit=1 swap_neg_hit=1 same_circle=1 fwd_out_cy=0.75 swap_same_out_cy=-0.75 swap_neg_out_cy=0.75 fwd_out_radius=1.25 fwd_out_start=3.7850937623830774 fwd_out_end=5.639684198386302 rec_out_start=5.639684198386302 rec_out_end=3.7850937623830774
+CELL F04.C9 pos_hit=1 neg_hit=1 pos_out_cy=0.75 neg_out_cy=-0.75 pos_out_start=3.7850937623830774 neg_out_start=2.4980915447965089 pos_out_end=5.639684198386302 neg_out_end=0.64350110879328448 refl_hit=1
+CELL F04.C10 coincident_hit=0 zero_bulge_hit=0 at_eps_hit=0 above_eps_hit=1 huge_hit=0 coincident_preserved=1 zero_preserved=1 at_eps_preserved=1 above_out_radius=250000.00000099998 huge_preserved=1
+CELL F04.C11 env_hit=1 long_hit=1 tiny_hit=0 mix_hit=1 env_out_radius=100000000 long_out_radius=1e+19 mix_out_radius=50000000 tiny_preserved=1
+CELL F04.C12 zero_hit=0 zero_preserved=1 nan_hit=0 nan_preserved=1 inf_hit=0 inf_preserved=1 coin_hit=0 coin_preserved=1 huge_hit=0 huge_preserved=1 nanp_hit=0 nanp_preserved=1 ok_hit=1 ok_preserved=0 ok_out_radius=1 seed_radius=5
+CELL F04.C13 base_hit=1 alias_p1_hit=1 alias_p2_hit=1 same_p1=1 same_p2=1 base_out_cx=1 alias_p1_cx=1 alias_p2_cx=1 base_out_radius=1.25
+--- stderr ---
+--- end ---

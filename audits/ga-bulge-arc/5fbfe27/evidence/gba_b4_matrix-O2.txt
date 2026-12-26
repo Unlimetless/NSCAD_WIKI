@@ -1,0 +1,52 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 5fbfe271437e2935ca31dc5a17bc62be059c8589
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O2
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/5fbfe271437e2935ca31dc5a17bc62be059c8589/build-O2/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/5fbfe271437e2935ca31dc5a17bc62be059c8589/src/nscad/include -I/tmp/nscad-evidence/5fbfe271437e2935ca31dc5a17bc62be059c8589/build-O2/include -I/tmp/nscad-evidence/5fbfe271437e2935ca31dc5a17bc62be059c8589/src/nscad/src -O2 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver gba_b4_matrix.cpp sha256=35fbc72fc3462dde2b98384d2b6c646e47776935bebffa936b2916c768270978
+run: probe-gba_b4_matrix-O2
+status: EXIT 0
+--- stdout ---
+CELL F05.p1.C1 nan_x_in=[nan,0] nan_x_hit=0 nan_x_out_x=nan nan_x_out_y=0 nan_y_in=[0,nan] nan_y_hit=0 nan_y_out_x=1 nan_y_out_y=nan
+CELL F05.p1.C2 pinf_x_in=[+inf,0] pinf_x_hit=0 pinf_x_out_x=+inf pinf_x_out_y=0 ninf_x_in=[-inf,0] ninf_x_hit=0 ninf_x_out_x=-inf ninf_x_out_y=0 pinf_y_in=[0,+inf] pinf_y_hit=0 pinf_y_out_x=1 pinf_y_out_y=+inf ninf_y_in=[0,-inf] ninf_y_hit=0 ninf_y_out_x=1 ninf_y_out_y=-inf
+CELL F05.p1.C3 pz_hit=1 nz_hit=1 mix_hit=1 pz_out_x=1 pz_out_y=-1 nz_out_x=1 nz_out_y=-1
+CELL F05.p1.C4 neg_hit=1 neg_out_x=0.5 neg_out_y=-3.5
+CELL F05.p1.C5 maxcoord_hit=1 dmax_hit=1 dmin_hit=1 denorm_hit=1 maxcoord_out_x=0 maxcoord_out_y=-100000000 dmax_out_x=8.9884656743115785e+307 dmax_out_y=0 dmin_out_x=1 dmin_out_y=-1
+CELL F05.p2.C1 nan_x_in=[nan,0] nan_x_hit=0 nan_x_out_x=nan nan_x_out_y=0 nan_y_in=[2,nan] nan_y_hit=0 nan_y_out_x=1 nan_y_out_y=nan
+CELL F05.p2.C2 pinf_x_in=[+inf,0] pinf_x_hit=0 pinf_x_out_x=+inf pinf_x_out_y=0 ninf_x_in=[-inf,0] ninf_x_hit=0 ninf_x_out_x=-inf ninf_x_out_y=0 pinf_y_in=[2,+inf] pinf_y_hit=0 pinf_y_out_x=1 pinf_y_out_y=+inf ninf_y_in=[2,-inf] ninf_y_hit=0 ninf_y_out_x=1 ninf_y_out_y=-inf
+CELL F05.p2.C3 pz_hit=1 nz_hit=1 pz_out_x=1 pz_out_y=-1
+CELL F05.p2.C4 neg_hit=1 neg_out_x=-3.5 neg_out_y=-0.5
+CELL F05.p2.C5 maxcoord_hit=1 dmax_hit=1 dmin_hit=1 denorm_hit=1 maxcoord_out_x=0 maxcoord_out_y=-100000000 dmax_out_x=8.9884656743115785e+307 dmax_out_y=0
+CELL F05.bulge.C1 val_in=nan val_hit=1 val_out_x=1 val_out_y=0
+CELL F05.bulge.C2 pinf_in=+inf pinf_hit=1 pinf_out_x=1 pinf_out_y=0 ninf_in=-inf ninf_hit=1 ninf_out_x=1 ninf_out_y=0
+CELL F05.bulge.C3 pz_hit=1 nz_hit=1 pz_out_x=1 pz_out_y=0 nz_out_x=1 nz_out_y=0
+CELL F05.bulge.C4 neg_hit=1 neg_out_x=1 neg_out_y=1
+CELL F05.bulge.C5 dmin_hit=1 denorm_hit=1 dmax_hit=1 maxcoord_hit=1 dmin_out_x=1 dmin_out_y=0 dmax_out_x=1 dmax_out_y=0 maxcoord_out_x=1 maxcoord_out_y=-100000000
+CELL F05.C8 fwd_hit=1 swap_same_hit=1 swap_neg_hit=1 same_swap=0 same_rec=1 fwd_out_x=1 fwd_out_y=-0.5 swap_same_out_x=1 swap_same_out_y=0.5 swap_neg_out_x=1 swap_neg_out_y=-0.5
+CELL F05.C9 pos_hit=1 neg_hit=1 opp_y=1 pos_out_x=1 pos_out_y=-0.5 neg_out_x=1 neg_out_y=0.5 refl_hit=1
+CELL F05.C10 coincident_hit=1 zero_bulge_hit=1 at_eps_hit=1 above_eps_hit=1 huge_hit=1 coin_out_x=1 coin_out_y=1 zero_out_x=1 zero_out_y=0 at_eps_out_x=1 at_eps_out_y=0 above_out_x=1 above_out_y=-1.9999999999999999e-06 huge_out_x=1 huge_out_y=0
+CELL F05.C11 env_hit=1 long_hit=1 tiny_hit=1 mix_hit=1 env_out_x=0 env_out_y=-100000000 long_out_x=0 long_out_y=-4.9999999999999996e-06 mix_out_x=50000000.000000007 mix_out_y=-49999999.999999993 tiny_out_x=1 tiny_out_y=0
+CELL F06.p1.C1 nan_x_in=[nan,0] nan_x_hit=0 nan_x_out=nan nan_y_in=[0,nan] nan_y_hit=0 nan_y_out=nan
+CELL F06.p1.C2 pinf_x_in=[+inf,0] pinf_x_hit=0 pinf_x_out=+inf ninf_x_in=[-inf,0] ninf_x_hit=0 ninf_x_out=+inf pinf_y_in=[0,+inf] pinf_y_hit=0 pinf_y_out=+inf ninf_y_in=[0,-inf] ninf_y_hit=0 ninf_y_out=+inf
+CELL F06.p1.C3 pz_hit=1 nz_hit=1 mix_hit=1 pz_out=3.1415926535897931 nz_out=3.1415926535897931
+CELL F06.p1.C4 neg_hit=1 neg_out=7.8539816339744828
+CELL F06.p1.C5 maxcoord_hit=1 dmax_hit=0 dmin_hit=1 denorm_hit=1 maxcoord_out=314159265.35897928 dmax_out=+inf dmin_out=3.1415926535897931 denorm_out=3.1415926535897931
+CELL F06.p2.C1 nan_x_in=[nan,0] nan_x_hit=0 nan_x_out=nan nan_y_in=[2,nan] nan_y_hit=0 nan_y_out=nan
+CELL F06.p2.C2 pinf_x_in=[+inf,0] pinf_x_hit=0 pinf_x_out=+inf ninf_x_in=[-inf,0] ninf_x_hit=0 ninf_x_out=+inf pinf_y_in=[2,+inf] pinf_y_hit=0 pinf_y_out=+inf ninf_y_in=[2,-inf] ninf_y_hit=0 ninf_y_out=+inf
+CELL F06.p2.C3 pz_hit=1 nz_hit=1 pz_out=3.1415926535897931
+CELL F06.p2.C4 neg_hit=1 neg_out=7.8539816339744828
+CELL F06.p2.C5 maxcoord_hit=1 dmax_hit=0 dmin_hit=1 denorm_hit=1 maxcoord_out=314159265.35897928 dmax_out=+inf
+CELL F06.bulge.C1 val_in=nan val_hit=1 val_out=2
+CELL F06.bulge.C2 pinf_in=+inf pinf_hit=1 pinf_out=2 ninf_in=-inf ninf_hit=1 ninf_out=2
+CELL F06.bulge.C3 pz_hit=1 nz_hit=1 pz_out=2 nz_out=2
+CELL F06.bulge.C4 neg_hit=1 neg_out=3.1415926535897931
+CELL F06.bulge.C5 dmin_hit=1 denorm_hit=1 dmax_hit=1 maxcoord_hit=1 dmin_out=2 dmax_out=2 maxcoord_out=314159263.35897934
+CELL F06.C8 fwd_hit=1 swap_same_hit=1 swap_neg_hit=1 same_swap=1 same_rec=1 fwd_out=2.3182380450040303 swap_same_out=2.3182380450040303 swap_neg_out=2.3182380450040303
+CELL F06.C9 pos_hit=1 neg_hit=1 same_sign=1 pos_out=2.3182380450040303 neg_out=2.3182380450040303 refl_hit=1 refl_out=2.3182380450040303
+CELL F06.C10 coincident_hit=1 zero_bulge_hit=1 at_eps_hit=1 above_eps_hit=1 huge_hit=1 coin_out=0 zero_out=2 at_eps_out=2 above_out=2.0000000000053331 huge_out=2
+CELL F06.C11 env_hit=1 long_hit=1 tiny_hit=1 mix_hit=1 env_out=314159265.35897928 long_out=20000000 mix_out=157079632.67948964 tiny_out=2
+--- stderr ---
+--- end ---

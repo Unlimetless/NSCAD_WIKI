@@ -1,0 +1,2 @@
+compare: gba_cs2-O0.txt vs gba_cs2-O2.txt (header excluded)
+result: IDENTICAL
