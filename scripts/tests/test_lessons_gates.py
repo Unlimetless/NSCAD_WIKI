@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import os
 import re
 import shutil
 import subprocess
@@ -208,26 +209,26 @@ class LessonsDeterministicGateTests(unittest.TestCase):
         )
 
     def test_rejects_tree_2_1_off_by_one_bulge_kind_finite_pt_and_isfinite_bulge(self):
-        # Exact failure #4 from ga-bulge-arc Phase 5: Geometry.cpp:475 / :476 instead of :474
+        # Exact failure #4 from ga-bulge-arc Phase 5: off-by-one lines in Tree 2.1 finite_pt / isfinite(bulge).
+        live_text = (ROOT / "lessons.md").read_text(encoding="utf-8")
+        m_fp = re.search(
+            r"(`nscad/src/geometry/Geometry\.cpp:\d+`, `nscad/src/geometry/Geometry\.cpp:)(\d+)(`, `nscad/src/geometry/Geometry\.cpp:\d+`.*`std::isfinite\(bulge\)` is checked inline beside `finite_pt` on bulge metrics \(`nscad/src/geometry/Geometry\.cpp:)(\d+)(`)",
+            live_text,
+        )
+        self.assertIsNotNone(m_fp, "Tree 2.1 bulge_kind finite_pt / isfinite(bulge) line not found")
+        fp_bad = int(m_fp.group(2)) + 1
+        ib_bad = int(m_fp.group(4)) + 2
+
         probs = self._clone_lessons_sandbox(
-            lambda t: t.replace(
-                "`nscad/src/geometry/Geometry.cpp:456`, `nscad/src/geometry/Geometry.cpp:474`, "
-                "`nscad/src/geometry/Geometry.cpp:550`, `nscad/src/geometry/Geometry.cpp:576`, "
-                "`nscad/src/geometry/Geometry.cpp:594`, `nscad/src/geometry/Geometry.cpp:631-637`). "
-                "`std::isfinite(bulge)` is checked inline beside `finite_pt` on bulge metrics "
-                "(`nscad/src/geometry/Geometry.cpp:474`, `nscad/src/geometry/Geometry.cpp:550`, "
-                "`nscad/src/geometry/Geometry.cpp:576`, `nscad/src/geometry/Geometry.cpp:594`).",
-                "`nscad/src/geometry/Geometry.cpp:456`, `nscad/src/geometry/Geometry.cpp:475`, "
-                "`nscad/src/geometry/Geometry.cpp:550`, `nscad/src/geometry/Geometry.cpp:576`, "
-                "`nscad/src/geometry/Geometry.cpp:594`, `nscad/src/geometry/Geometry.cpp:631-637`). "
-                "`std::isfinite(bulge)` is checked inline beside `finite_pt` on bulge metrics "
-                "(`nscad/src/geometry/Geometry.cpp:476`, `nscad/src/geometry/Geometry.cpp:550`).",
-                1,
+            lambda t: _sub_once(
+                r"(`nscad/src/geometry/Geometry\.cpp:\d+`, `nscad/src/geometry/Geometry\.cpp:)(\d+)(`, `nscad/src/geometry/Geometry\.cpp:\d+`.*`std::isfinite\(bulge\)` is checked inline beside `finite_pt` on bulge metrics \(`nscad/src/geometry/Geometry\.cpp:)(\d+)(`)",
+                rf"\g<1>{fp_bad}\g<3>{ib_bad}\g<5>",
+                t,
             )
         )
         joined = "\n".join(probs)
-        self.assertIn("Geometry.cpp:475 does not contain 'finite_pt'", joined)
-        self.assertIn("Geometry.cpp:476 does not contain isfinite, bulge", joined)
+        self.assertIn(f"Geometry.cpp:{fp_bad} does not contain 'finite_pt'", joined)
+        self.assertIn(f"Geometry.cpp:{ib_bad} does not contain isfinite, bulge", joined)
 
     def test_rejects_drifted_les_policy_006_lines(self):
         # Exact failure #5 from ga-bulge-arc Phase 5 & Batch 1/2 drift: stale 6cc6630 lines must fail.
@@ -291,34 +292,30 @@ class LessonsDeterministicGateTests(unittest.TestCase):
     def test_rejects_header_bleed_in_les_geometry_019_to_022(self):
         # Shifting each live bulge header slice back by -2 bleeds into the preceding declaration
         # and must FAIL without +6 masking, regardless of current nscad/ HEAD line offsets.
-        pats = [
-            (
-                "LES-GEOMETRY-019",
-                r"(?P<pre>EV:SOURCE nscad/src/geometry/Geometry\.cpp:548-589\n  - EV:SOURCE nscad/include/nscad/geometry\.hpp:)(?P<s>\d+)-(?P<e>\d+)(?P<post>)",
-            ),
-            (
-                "LES-GEOMETRY-020",
-                r"(?P<pre>EV:SOURCE nscad/src/geometry/Geometry\.cpp:592-625\n  - EV:SOURCE nscad/include/nscad/geometry\.hpp:)(?P<s>\d+)-(?P<e>\d+)(?P<post>)",
-            ),
-            (
-                "LES-GEOMETRY-021",
-                r"(?P<pre>EV:SOURCE nscad/src/geometry/Geometry\.cpp:628-659\n  - EV:SOURCE nscad/include/nscad/geometry\.hpp:)(?P<s>\d+)-(?P<e>\d+)(?P<post>)",
-            ),
-            (
-                "LES-GEOMETRY-022",
-                r"(?P<pre>EV:SOURCE nscad/include/nscad/geometry\.hpp:416-422\n  - EV:SOURCE nscad/include/nscad/geometry\.hpp:)(?P<s>\d+)-(?P<e>\d+)(?P<post>)",
-            ),
-        ]
+        # Anchor only on immutable LES-GEOMETRY-019..022 section headings (zero hardcoded line numbers).
+        les_ids = ("LES-GEOMETRY-019", "LES-GEOMETRY-020", "LES-GEOMETRY-021", "LES-GEOMETRY-022")
         live_text = (ROOT / "lessons.md").read_text(encoding="utf-8")
+
+        def _shift_last_hdr_in_section(text: str, les_id: str) -> tuple[str, str]:
+            sec_m = re.search(rf"^### {re.escape(les_id)}\b.*?(?=^### |\Z)", text, re.M | re.S)
+            self.assertIsNotNone(sec_m, les_id)
+            sec = sec_m.group(0)
+            hdr_ms = list(re.finditer(r"(EV:SOURCE nscad/include/nscad/geometry\.hpp:)(\d+)-(\d+)", sec))
+            self.assertTrue(hdr_ms, f"{les_id} has no EV:SOURCE geometry.hpp range")
+            last = hdr_ms[-1]
+            new_span = f"{int(last.group(2)) - 2}-{int(last.group(3)) - 2}"
+            new_sec = sec[:last.start()] + last.group(1) + new_span + sec[last.end():]
+            return text[:sec_m.start()] + new_sec + text[sec_m.end():], new_span
+
         expected: list[tuple[str, str]] = []
-        for les_id, pat in pats:
-            m = re.search(pat, live_text)
-            self.assertIsNotNone(m, les_id)
-            expected.append((les_id, f"{int(m.group('s')) - 2}-{int(m.group('e')) - 2}"))
+        probe_text = live_text
+        for les_id in les_ids:
+            probe_text, new_span = _shift_last_hdr_in_section(probe_text, les_id)
+            expected.append((les_id, new_span))
 
         def _mutate(t: str) -> str:
-            for _, pat in pats:
-                t = _sub_once(pat, _shift_match(-2), t)
+            for les_id in les_ids:
+                t, _ = _shift_last_hdr_in_section(t, les_id)
             return t
 
         probs = self._clone_lessons_sandbox(_mutate)
@@ -364,48 +361,39 @@ class LessonsDeterministicGateTests(unittest.TestCase):
                 _sub_once(r'^source_commit:\s*"[^"]+"', f'source_commit: "{stale_sha}"', les_text),
                 encoding="utf-8",
             )
-            # Inject -2 header bleed into Synthesis and entity Main Claims (commit-independent)
+            # Inject -2 header bleed into Synthesis and entity Main Claims (zero hardcoded line numbers)
+            def _shift_last_hdr_on_bullet(text: str, needle: str) -> str:
+                lines_b = text.splitlines()
+                hit_idx = next((idx for idx, ln in enumerate(lines_b) if ln.startswith("- ") and needle in ln), None)
+                self.assertIsNotNone(hit_idx, f"bullet containing {needle!r} not found")
+                ln = lines_b[hit_idx]
+                ms = list(re.finditer(r"(nscad/include/nscad/geometry\.hpp:)(\d+)-(\d+)", ln))
+                self.assertTrue(ms, f"no geometry.hpp range on bullet {needle!r}")
+                last = ms[-1]
+                lines_b[hit_idx] = (
+                    ln[:last.start()]
+                    + f"{last.group(1)}{int(last.group(2)) - 2}-{int(last.group(3)) - 2}"
+                    + ln[last.end():]
+                )
+                return "\n".join(lines_b) + ("\n" if text.endswith("\n") else "")
+
             mod_g = tmp_root / "wiki" / "sources" / "mod-geometry.md"
             mg_text = mod_g.read_text(encoding="utf-8")
-            mg_text = _sub_once(
-                r"(?P<pre>nscad/include/nscad/geometry\.hpp:416-422`, `nscad/include/nscad/geometry\.hpp:)(?P<s>\d+)-(?P<e>\d+)(?P<post>`)",
-                _shift_match(-2),
-                mg_text,
-            )
-            mg_text = _sub_once(
-                r"(?P<pre>nscad/src/geometry/Geometry\.cpp:491-492`, `nscad/include/nscad/geometry\.hpp:)(?P<s>\d+)-(?P<e>\d+)(?P<post>`)",
-                _shift_match(-2),
-                mg_text,
-            )
-            mg_text = _sub_once(
-                r"(?P<pre>nscad/src/geometry/Geometry\.cpp:548-589`, `nscad/include/nscad/geometry\.hpp:)(?P<s>\d+)-(?P<e>\d+)(?P<post>`)",
-                _shift_match(-2),
-                mg_text,
-            )
+            mg_text = _shift_last_hdr_on_bullet(mg_text, "`bulge_kind` classifies")
+            mg_text = _shift_last_hdr_on_bullet(mg_text, "`is_arc_bulge` is")
+            mg_text = _shift_last_hdr_on_bullet(mg_text, "`bulge_midpoint` and `bulge_segment_length`")
             mod_g.write_text(mg_text, encoding="utf-8")
 
             bk = tmp_root / "wiki" / "entities" / "bulge-kind.md"
             bk.write_text(
-                _sub_once(
-                    r"(?P<pre>nscad/include/nscad/geometry\.hpp:416-422`, `nscad/include/nscad/geometry\.hpp:)(?P<s>\d+)-(?P<e>\d+)(?P<post>`)",
-                    _shift_match(-2),
-                    bk.read_text(encoding="utf-8"),
-                ),
+                _shift_last_hdr_on_bullet(bk.read_text(encoding="utf-8"), "`BulgeKind` is"),
                 encoding="utf-8",
             )
 
             ba = tmp_root / "wiki" / "entities" / "bulge-arc.md"
             ba_text = ba.read_text(encoding="utf-8")
-            ba_text = _sub_once(
-                r"(?P<pre>nscad/include/nscad/geometry\.hpp:403-414`, `nscad/include/nscad/geometry\.hpp:)(?P<s>\d+)-(?P<e>\d+)(?P<post>`)",
-                _shift_match(-2),
-                ba_text,
-            )
-            ba_text = _sub_once(
-                r"(?P<pre>nscad/src/geometry/Geometry\.cpp:548-625`, `nscad/include/nscad/geometry\.hpp:)(?P<s>\d+)-(?P<e>\d+)(?P<post>`)",
-                _shift_match(-2),
-                ba_text,
-            )
+            ba_text = _shift_last_hdr_on_bullet(ba_text, "`bulge_arc` is the single")
+            ba_text = _shift_last_hdr_on_bullet(ba_text, "`bulge_midpoint`, `bulge_segment_length`")
             ba.write_text(ba_text, encoding="utf-8")
 
             proc = subprocess.run(
@@ -430,13 +418,19 @@ class LessonsDeterministicGateTests(unittest.TestCase):
             fake_lessons.write_text(stale, encoding="utf-8")
 
             orig_lessons = gate_phase.LESSONS_MD
+            orig_skip = os.environ.get("NSCAD_SKIP_RECURSIVE_UNITTEST")
             try:
+                os.environ["NSCAD_SKIP_RECURSIVE_UNITTEST"] = "1"
                 gate_phase.LESSONS_MD = fake_lessons
                 rep = gate_phase.Report("post-p5", "ga-bulge-arc")
                 ns = type("Args", (), {"unit_id": "ga-bulge-arc"})()
                 gate_phase.gate_post_p5(rep, ns)
             finally:
                 gate_phase.LESSONS_MD = orig_lessons
+                if orig_skip is None:
+                    os.environ.pop("NSCAD_SKIP_RECURSIVE_UNITTEST", None)
+                else:
+                    os.environ["NSCAD_SKIP_RECURSIVE_UNITTEST"] = orig_skip
 
             by_label = {c["name"]: (c["ok"], c["detail"]) for c in rep.checks}
             self.assertIn("lessons.md source_commit == nscad HEAD", by_label)

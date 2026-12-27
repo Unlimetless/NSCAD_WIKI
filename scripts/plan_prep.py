@@ -1080,6 +1080,595 @@ def _format_fn_loc(fn: dict[str, Any]) -> str:
     return f"{fn['file']}:{sline}"
 
 
+# ---------------------------------------------------------------------------
+# TEST_GAP live test inventory and deterministic remaining-gap calculator
+# ---------------------------------------------------------------------------
+
+_NAN_TOK_RE = re.compile(r"\b(?:NaN|nan|quiet_NaN)\b")
+_INF_TOK_RE = re.compile(r"\b(?:Inf|inf|ninf|pinf|infinity)\b")
+_OVF_TOK_RE = re.compile(r"\b(?:dmax|1e300|1\.0e300|1e308|1\.0e308)\b|numeric_limits\s*<\s*double\s*>::max")
+_TOL_PARAM_RE = re.compile(r"\b(?:max_chord_error|chord_error|tolerance|tol)\b", re.I)
+_BULGE_PARAM_RE = re.compile(r"\bbulge(?:s)?\b", re.I)
+_CPP_FILE_BASENAME_RE = re.compile(r"(?<![A-Za-z0-9_./-])([A-Za-z0-9_]+\.cpp)\b")
+_INIT_ARRAY_RE = re.compile(
+    r"\b([A-Za-z_][A-Za-z0-9_]*)\s*\[[^\]]*\]\s*=\s*\{([^}]*)\}",
+    re.S,
+)
+_ALIAS_PAIR_RE = re.compile(r",\s*([A-Za-z_][A-Za-z0-9_]*)\s*,\s*\1\s*(?:,|\))")
+_PRESERVE_ASSERT_RE = re.compile(r"\b(?:exact_equal|ASSERT_NEAR)\b")
+
+
+def _read_fn_header_text(root: Path, fn: dict[str, Any]) -> str:
+    """Read the C++ function signature header from source so parameter names are visible."""
+    rel = "nscad/" + str(fn.get("file", ""))
+    line = int(fn.get("line", 0))
+    p = root / rel
+    if not p.is_file() or line <= 0:
+        return str(fn.get("signature", ""))
+    lines = p.read_text(encoding="utf-8", errors="replace").splitlines()
+    chunk = "\n".join(lines[line - 1:min(len(lines), line + 8)])
+    brace = chunk.find("{")
+    if brace >= 0:
+        chunk = chunk[:brace]
+    return " ".join(chunk.split())
+
+
+def _is_callable_public_fn(fn: dict[str, Any]) -> bool:
+    """Return True if fn is a non-anonymous function callable from tests."""
+    qn = str(fn.get("qualified_name", ""))
+    if "(anon)" in qn or "(anonymous" in qn:
+        return False
+    if str(fn.get("storage_class", "")) == "static" and str(fn.get("kind", "")) != "CXXMethodDecl":
+        return False
+    return True
+
+
+def _extract_fn_calls_in_code(code: str, fn_name: str) -> list[str]:
+    """Return balanced argument substrings for every `<fn_name>(...)` call in stripped C++ code."""
+    out: list[str] = []
+    rx = re.compile(rf"(?<![A-Za-z0-9_]){re.escape(fn_name)}\s*\(")
+    for m in rx.finditer(code):
+        i = m.end()
+        depth = 1
+        while i < len(code) and depth > 0:
+            ch = code[i]
+            if ch == "(":
+                depth += 1
+            elif ch == ")":
+                depth -= 1
+            i += 1
+        if depth == 0:
+            out.append(code[m.end():i - 1])
+    return out
+
+
+def _split_top_level_args(arg_blob: str) -> list[str]:
+    """Split a C++ call argument list on top-level commas."""
+    parts: list[str] = []
+    cur: list[str] = []
+    depth_p = 0
+    depth_b = 0
+    depth_a = 0
+    for ch in arg_blob:
+        if ch == "(":
+            depth_p += 1
+        elif ch == ")" and depth_p > 0:
+            depth_p -= 1
+        elif ch == "{":
+            depth_b += 1
+        elif ch == "}" and depth_b > 0:
+            depth_b -= 1
+        elif ch == "<":
+            depth_a += 1
+        elif ch == ">" and depth_a > 0:
+            depth_a -= 1
+        elif ch == "," and depth_p == 0 and depth_b == 0 and depth_a == 0:
+            parts.append("".join(cur).strip())
+            cur = []
+            continue
+        cur.append(ch)
+    tail = "".join(cur).strip()
+    if tail:
+        parts.append(tail)
+    return parts
+
+
+def _sig_out_ref_info(signature: str) -> tuple[int, bool]:
+    """Return (nonconst_nonint_ref_count, has_same_type_aliasable_pair) from a C++ signature."""
+    lp = signature.find("(")
+    rp = signature.rfind(")")
+    if lp < 0 or rp <= lp:
+        return 0, False
+    params = _split_top_level_args(signature[lp + 1:rp])
+    out_types: list[str] = []
+    for p in params:
+        ps = " ".join(p.split())
+        if "&" not in ps or re.search(r"\bconst\b", ps):
+            continue
+        # Strip parameter name if present after '&'
+        tpart = ps.split("&", 1)[0].strip()
+        if tpart in ("int", "size_t", "std::size_t", "bool"):
+            continue
+        out_types.append(tpart)
+    has_pair = any(out_types.count(t) >= 2 for t in set(out_types))
+    return len(out_types), has_pair
+
+
+def _sig_param_index(signature: str, pat: re.Pattern[str]) -> int | None:
+    lp = signature.find("(")
+    rp = signature.rfind(")")
+    if lp < 0 or rp <= lp:
+        return None
+    params = _split_top_level_args(signature[lp + 1:rp])
+    for idx, p in enumerate(params):
+        if pat.search(p):
+            return idx
+    return None
+
+
+def _resolve_named_test_files(root: Path, text: str) -> list[str]:
+    """Resolve explicit nscad/tests/... paths and bare <stem>.cpp basenames in text to repo-relative test files."""
+    tests_root = root / "nscad" / "tests"
+    if not tests_root.is_dir():
+        return []
+    all_tests: dict[str, list[str]] = {}
+    for p in sorted(tests_root.rglob("*.cpp")):
+        rel = "nscad/" + p.relative_to(root / "nscad").as_posix()
+        all_tests.setdefault(p.name, []).append(rel)
+
+    found: list[str] = []
+    for rel in lib.file_refs(text):
+        if rel.startswith("nscad/tests/") and (root / rel).is_file() and rel not in found:
+            found.append(rel)
+    for m in _CPP_FILE_BASENAME_RE.finditer(text):
+        bname = m.group(1)
+        cands = all_tests.get(bname, [])
+        if len(cands) == 1 and cands[0] not in found:
+            found.append(cands[0])
+    return sorted(found)
+
+
+def _expand_loop_array_expr(expr: str, body_arrays: dict[str, str], body: str) -> str:
+    """If expr is a range-for loop variable iterating over a local array, return that array's initializer."""
+    tok = expr.strip()
+    if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", tok):
+        return tok
+    m = re.search(
+        rf"for\s*\([^:)]*\b{re.escape(tok)}\s*:\s*([A-Za-z_][A-Za-z0-9_]*)\s*\)",
+        body,
+    )
+    if m and m.group(1) in body_arrays:
+        return body_arrays[m.group(1)]
+    return tok
+
+
+def _format_unit_fn_record(fn: dict[str, Any]) -> dict[str, Any]:
+    """Build a unit/scoped function record with full AST call metadata (fail-closed)."""
+    fkind = str(fn.get("kind", "") or "")
+    if not fkind:
+        raise Refused(
+            f"unit function {fn.get('qualified_name')!r} at nscad/{fn.get('file')}:{fn.get('line')} "
+            "is missing AST 'kind' in codebase_index.json"
+        )
+    owner_type = str(fn.get("owner_type", "") or "")
+    is_static = fn.get("is_static_method")
+    if fkind == "CXXMethodDecl":
+        if not owner_type.strip():
+            raise Refused(
+                f"unit method {fn.get('qualified_name')!r} at nscad/{fn.get('file')}:{fn.get('line')} "
+                "is missing AST 'owner_type' in codebase_index.json"
+            )
+        if not isinstance(is_static, bool):
+            raise Refused(
+                f"unit method {fn.get('qualified_name')!r} at nscad/{fn.get('file')}:{fn.get('line')} "
+                "is missing boolean AST 'is_static_method' in codebase_index.json"
+            )
+    return {
+        "qualified_name": str(fn.get("qualified_name", "")),
+        "name": str(fn.get("name", "")),
+        "file": "nscad/" + str(fn.get("file", "")),
+        "line": int(fn.get("line", 0)),
+        "signature": str(fn.get("signature", "")),
+        "kind": fkind,
+        "owner_type": owner_type,
+        "is_static_method": bool(is_static) if isinstance(is_static, bool) else False,
+    }
+
+
+def build_test_gap_inventory(
+    root: Path,
+    unit: dict[str, Any],
+    index_data: dict[str, Any],
+    def_map: dict[str, dict[str, Any]],
+    batch_rows: list[lib.Item],
+    act_to_items: dict[str, list[dict[str, Any]]],
+    combined_text: str,
+    file_overrides: dict[str, str] | None = None,
+) -> dict[str, Any]:
+    """Build live test inventory and deterministic remaining_gaps for a pure TEST_GAP batch.
+
+    Never populates changed_functions (kernel code is untouched). When `file_overrides`
+    is supplied (e.g. from apply_q5_test_files(), including newly CREATEd test files not
+    yet on disk), those contents replace or augment the live nscad/tests/ files before
+    computing remaining_gaps. Sets allow_noop=True ONLY when remaining_gaps is empty.
+    """
+    import plan_schema
+
+    overrides = dict(file_overrides or {})
+
+    raw_unit_fns = audit_stage.unit_functions(unit, index_data)
+    seen_sids: set[str] = set()
+    unit_fns: list[dict[str, Any]] = []
+    for f in raw_unit_fns:
+        sid = lib.symbol_id(f)
+        if sid in seen_sids:
+            continue
+        seen_sids.add(sid)
+        canon = def_map.get(sid) or f
+        unit_fns.append(canon)
+    unit_fns.sort(key=lambda f: ("nscad/" + str(f.get("file", "")), int(f.get("line", 0)), str(f.get("qualified_name", ""))))
+
+    # Collect live test files (AST + text call refs + files named in target/decision/verdict + overrides)
+    tf_pairs = list(audit_stage.test_files_for_unit(root, unit_fns))
+    tf_map: dict[str, str] = {f: orig for f, orig in tf_pairs}
+    decision_blob = "\n".join(
+        [r.target + "\n" + extract_decision(r.summary) for r in batch_rows]
+    )
+    named_decision_files = _resolve_named_test_files(root, decision_blob)
+    for nf in _resolve_named_test_files(root, decision_blob + "\n" + combined_text):
+        tf_map.setdefault(nf, "named-in-act")
+    for ov_rel in sorted(overrides):
+        if ov_rel.startswith("nscad/tests/"):
+            tf_map.setdefault(ov_rel, "q5-created")
+
+    unit_fn_names = [str(f.get("name", "")) for f in unit_fns if f.get("name")]
+
+    # Parse every TEST_CASE in every live or Q5-overridden/CREATEd test file
+    live_test_files: list[dict[str, Any]] = []
+    parsed_cases: list[dict[str, Any]] = []
+    for tf_rel in sorted(tf_map):
+        if tf_rel in overrides:
+            raw = overrides[tf_rel]
+        else:
+            p = root / tf_rel
+            if not p.is_file():
+                continue
+            raw = p.read_text(encoding="utf-8", errors="replace")
+        raw_lines = raw.splitlines()
+        spans = plan_schema.test_case_spans(raw)
+        file_cases: list[dict[str, Any]] = []
+        for tc_name, s_ln, e_ln in spans:
+            body_raw = "\n".join(raw_lines[s_ln - 1:e_ln])
+            body_clean = lib._strip_cpp_for_scan(body_raw)
+            called = [
+                nm for nm in unit_fn_names
+                if re.search(rf"(?<![A-Za-z0-9_]){re.escape(nm)}\s*\(", body_clean)
+            ]
+            rec = {
+                "file": tf_rel,
+                "name": tc_name,
+                "start_line": s_ln,
+                "end_line": e_ln,
+                "calls": sorted(dict.fromkeys(called)),
+            }
+            file_cases.append(rec)
+            parsed_cases.append({
+                **rec,
+                "body_clean": body_clean,
+                "arrays": {m.group(1): m.group(2) for m in _INIT_ARRAY_RE.finditer(body_clean)},
+            })
+        live_test_files.append({
+            "file": tf_rel,
+            "origin": tf_map[tf_rel],
+            "named_in_decision": tf_rel in named_decision_files,
+            "test_cases": file_cases,
+        })
+
+    # Determine which public unit functions are referenced by the TEST_GAP batch text
+    public_unit_fns = [fn for fn in unit_fns if _is_callable_public_fn(fn)]
+    named_unit_fns = [
+        fn for fn in public_unit_fns
+        if fn.get("name") and re.search(rf"(?<![A-Za-z0-9_]){re.escape(str(fn['name']))}(?![A-Za-z0-9_])", combined_text)
+    ]
+    scoped_fns = named_unit_fns if named_unit_fns else public_unit_fns
+
+    text_lo = combined_text.lower()
+    ask_non_finite = any(k in text_lo for k in ("non-finite", "nonfinite", "nan", "inf"))
+    ask_overflow = any(k in text_lo for k in ("overflow", "dbl_max", "1e300"))
+    ask_bad_tol = any(k in text_lo for k in ("bad-tolerance", "bad tolerance", "tolerance", "chord_error"))
+    ask_excess = "excess" in text_lo
+    ask_preserve = any(k in text_lo for k in ("preservation", "preserve", "seeded", "out-param"))
+    ask_alias = "alias" in text_lo
+    ask_chord_pins = ("straight" in text_lo) and ("degenerate" in text_lo or "short-chord" in text_lo)
+
+    coverage_matrix: list[dict[str, Any]] = []
+    remaining_gaps: list[dict[str, Any]] = []
+
+    default_suggest = named_decision_files[0] if named_decision_files else (
+        sorted(tf_map)[0] if tf_map else "nscad/tests/"
+    )
+
+    for fn in scoped_fns:
+        fname = str(fn.get("name", ""))
+        sig = str(fn.get("signature", ""))
+        hdr_sig = _read_fn_header_text(root, fn)
+        if not fname:
+            continue
+        out_ref_cnt, has_alias_pair = _sig_out_ref_info(hdr_sig if "(" in hdr_sig else sig)
+        tol_idx = _sig_param_index(hdr_sig, _TOL_PARAM_RE)
+        has_bulge = bool(_BULGE_PARAM_RE.search(hdr_sig))
+        has_parallel_spans = sig.count("std::span<") >= 2 or hdr_sig.count("std::span<") >= 2
+        has_float_or_pt = bool(re.search(r"\b(?:double|Point2D|Bounds2D|Transform2D|span<)\b", sig))
+
+        fn_cases = [c for c in parsed_cases if fname in c["calls"]]
+        # Pre-extract calls to `fname` in each test case
+        case_calls: list[tuple[dict[str, Any], list[str]]] = [
+            (c, _extract_fn_calls_in_code(c["body_clean"], fname))
+            for c in fn_cases
+        ]
+
+        # Suggest the best live file for this function (preferring named_decision_files that already call it)
+        fn_files_named = sorted({c["file"] for c in fn_cases if c["file"] in named_decision_files})
+        suggest_file = fn_files_named[0] if fn_files_named else default_suggest
+
+        channels: dict[str, dict[str, Any]] = {}
+
+        def record(ch: str, pinned_by: list[str], reason_if_missing: str, req_named_file: bool = False) -> None:
+            pinned_uniq = sorted(dict.fromkeys(pinned_by))
+            in_named = [x for x in pinned_uniq if x.split(":", 1)[0] in named_decision_files]
+            if not pinned_uniq:
+                channels[ch] = {"status": "MISSING", "pinned_by": []}
+                remaining_gaps.append({
+                    "function": fname,
+                    "channel": ch,
+                    "reason": reason_if_missing,
+                    "suggested_file": suggest_file,
+                })
+            elif req_named_file and named_decision_files and not in_named:
+                channels[ch] = {"status": "OUTSIDE_DECISION_FILES", "pinned_by": pinned_uniq}
+                remaining_gaps.append({
+                    "function": fname,
+                    "channel": f"{ch}_in_decision_files",
+                    "reason": (
+                        f"{fname} {ch} is pinned only in {', '.join(pinned_uniq)}, not in the "
+                        f"ACT decision's named test files ({', '.join(named_decision_files)})."
+                    ),
+                    "suggested_file": suggest_file,
+                })
+            else:
+                channels[ch] = {"status": "PINNED", "pinned_by": pinned_uniq}
+
+        # 1) Non-finite NaN / Inf inputs
+        if ask_non_finite and has_float_or_pt:
+            nan_hits: list[str] = []
+            inf_hits: list[str] = []
+            for c, calls in case_calls:
+                for ab in calls:
+                    expanded = " ".join(
+                        _expand_loop_array_expr(a, c["arrays"], c["body_clean"])
+                        for a in _split_top_level_args(ab)
+                    )
+                    if _NAN_TOK_RE.search(expanded):
+                        nan_hits.append(f"{c['file']}:{c['name']}")
+                    if _INF_TOK_RE.search(expanded):
+                        inf_hits.append(f"{c['file']}:{c['name']}")
+            record(
+                "non_finite_nan",
+                nan_hits,
+                f"No live TEST_CASE drives {fname} with a NaN input.",
+            )
+            record(
+                "non_finite_inf",
+                inf_hits,
+                f"No live TEST_CASE drives {fname} with an Inf/-Inf input.",
+            )
+
+        # 2) Overflow inputs
+        if ask_overflow and has_float_or_pt:
+            ovf_hits: list[str] = []
+            for c, calls in case_calls:
+                for ab in calls:
+                    expanded = " ".join(
+                        _expand_loop_array_expr(a, c["arrays"], c["body_clean"])
+                        for a in _split_top_level_args(ab)
+                    )
+                    if _OVF_TOK_RE.search(expanded):
+                        ovf_hits.append(f"{c['file']}:{c['name']}")
+            record(
+                "overflow_input",
+                ovf_hits,
+                f"No live TEST_CASE drives {fname} with a DBL_MAX/1e300 overflow input.",
+            )
+
+        # 3) Bad tolerance channels (zero, negative, NaN, Inf)
+        if ask_bad_tol and tol_idx is not None:
+            tol_zero: list[str] = []
+            tol_neg: list[str] = []
+            tol_nan: list[str] = []
+            tol_inf: list[str] = []
+            for c, calls in case_calls:
+                for ab in calls:
+                    args = _split_top_level_args(ab)
+                    if len(args) <= tol_idx:
+                        continue
+                    t_expr = _expand_loop_array_expr(args[tol_idx], c["arrays"], c["body_clean"])
+                    if re.search(r"(?<![0-9.])0(?:\.0+)?(?![0-9.])", t_expr):
+                        tol_zero.append(f"{c['file']}:{c['name']}")
+                    if re.search(r"(?<![A-Za-z0-9_.])-\s*[0-9]+(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?", t_expr):
+                        tol_neg.append(f"{c['file']}:{c['name']}")
+                    if _NAN_TOK_RE.search(t_expr):
+                        tol_nan.append(f"{c['file']}:{c['name']}")
+                    if _INF_TOK_RE.search(t_expr):
+                        tol_inf.append(f"{c['file']}:{c['name']}")
+            record("bad_tolerance_zero", tol_zero, f"No live TEST_CASE drives {fname} with zero tolerance (0.0).")
+            record("bad_tolerance_negative", tol_neg, f"No live TEST_CASE drives {fname} with negative tolerance (< 0).")
+            record("bad_tolerance_nan", tol_nan, f"No live TEST_CASE drives {fname} with NaN tolerance.")
+            record("bad_tolerance_inf", tol_inf, f"No live TEST_CASE drives {fname} with +/-Inf tolerance.")
+
+        # 4) Excess parallel span (e.g. bulges longer than pts with NaN/Inf)
+        if ask_excess and has_parallel_spans:
+            exc_hits: list[str] = []
+            for c, calls in case_calls:
+                for ab in calls:
+                    args = _split_top_level_args(ab)
+                    if len(args) >= 2:
+                        second = args[1]
+                        if (_NAN_TOK_RE.search(second) or _INF_TOK_RE.search(second)) and second.count(",") >= 2:
+                            exc_hits.append(f"{c['file']}:{c['name']}")
+            record(
+                "excess_span_non_finite",
+                exc_hits,
+                f"No live TEST_CASE drives {fname} with an excess non-finite entry past the vertex count.",
+            )
+
+        # 5) Out-parameter preservation on failure (overflow and NaN, excluding alias calls)
+        if ask_preserve and out_ref_cnt >= 2:
+            pres_ovf: list[str] = []
+            pres_nan: list[str] = []
+            for c, calls in case_calls:
+                if not _PRESERVE_ASSERT_RE.search(c["body_clean"]):
+                    continue
+                for ab in calls:
+                    if _ALIAS_PAIR_RE.search(ab):
+                        continue
+                    # Must check non-trivial preservation in the same test case
+                    if _OVF_TOK_RE.search(ab):
+                        pres_ovf.append(f"{c['file']}:{c['name']}")
+                    if _NAN_TOK_RE.search(ab):
+                        pres_nan.append(f"{c['file']}:{c['name']}")
+            record(
+                "out_param_preservation_overflow",
+                pres_ovf,
+                f"No live TEST_CASE drives {fname} with DBL_MAX/overflow and asserts seeded out-parameter preservation.",
+                req_named_file=True,
+            )
+            record(
+                "out_param_preservation_nan",
+                pres_nan,
+                f"No live TEST_CASE drives {fname} with NaN input and asserts seeded out-parameter preservation.",
+                req_named_file=True,
+            )
+
+        # 6) Alias rejection on same-type out-parameter pair
+        if ask_alias and has_alias_pair:
+            alias_hits: list[str] = []
+            for c, calls in case_calls:
+                if not _PRESERVE_ASSERT_RE.search(c["body_clean"]):
+                    continue
+                for ab in calls:
+                    if _ALIAS_PAIR_RE.search(ab):
+                        alias_hits.append(f"{c['file']}:{c['name']}")
+            record(
+                "alias_rejection",
+                alias_hits,
+                f"No live TEST_CASE drives {fname} with aliased out-parameters (&out_i1 == &out_i2) and asserts preservation.",
+            )
+
+        # 7) Finite Straight and short-chord Degenerate chord pins
+        if ask_chord_pins and has_bulge:
+            straight_hits: list[str] = []
+            short_deg_hits: list[str] = []
+            for c, calls in case_calls:
+                for ab in calls:
+                    args = _split_top_level_args(ab)
+                    joined = " ".join(args)
+                    if re.search(r"(?:^|,|\s)0\.0\b|\{\s*\}", joined) and not _NAN_TOK_RE.search(joined) and not _INF_TOK_RE.search(joined):
+                        straight_hits.append(f"{c['file']}:{c['name']}")
+                    if re.search(r"1e-6|1\.0e-6|5e-7", joined):
+                        short_deg_hits.append(f"{c['file']}:{c['name']}")
+            record(
+                "finite_straight_chord",
+                straight_hits,
+                f"No live TEST_CASE pins finite Straight chord behavior for {fname}.",
+            )
+            record(
+                "finite_short_chord_degenerate",
+                short_deg_hits,
+                f"No live TEST_CASE pins finite short-chord Degenerate behavior for {fname}.",
+            )
+
+        coverage_matrix.append({
+            "qualified_name": str(fn.get("qualified_name", "")),
+            "name": fname,
+            "file": "nscad/" + str(fn.get("file", "")),
+            "line": int(fn.get("line", 0)),
+            "signature": sig,
+            "calling_test_cases": [f"{c['file']}:{c['name']}" for c in fn_cases],
+            "channels": channels,
+        })
+
+    return {
+        "unit_functions": [_format_unit_fn_record(fn) for fn in unit_fns],
+        "scoped_functions": [_format_unit_fn_record(fn) for fn in scoped_fns],
+        "named_decision_files": named_decision_files,
+        "live_test_files": live_test_files,
+        "coverage_matrix": coverage_matrix,
+        "remaining_gaps": remaining_gaps,
+        "allow_noop": len(remaining_gaps) == 0,
+    }
+
+
+def compute_live_test_gap_inventory(
+    root: Path,
+    unit_id: str,
+    act_ids: list[str],
+    file_overrides: dict[str, str] | None = None,
+) -> dict[str, Any]:
+    """Recompute live TEST_GAP inventory straight from repo files (never trusting plan-prep.json)."""
+    units = lib.load_units(root)
+    unit = lib.find_unit(units, unit_id)
+    if unit is None:
+        raise Refused(f"unit {unit_id!r} not found in audits/units.json")
+    archive_dir = str(unit.get("archive_dir", "")).rstrip("/")
+    backlog_path = root / "actions" / "backlog.md"
+    index_path = root / "wiki" / "_generated" / "codebase_index.json"
+    if not backlog_path.is_file() or not index_path.is_file():
+        raise Refused("actions/backlog.md or wiki/_generated/codebase_index.json missing")
+    backlog = lib.Backlog(lib.read_text(backlog_path))
+    by_id = {it.act_id: it for it in backlog.items()}
+    missing_ids = [aid for aid in act_ids if aid not in by_id]
+    if missing_ids:
+        raise Refused("unknown ACT id(s): " + ", ".join(missing_ids))
+    batch_rows = [by_id[aid] for aid in act_ids]
+    index_data = json.loads(lib.read_text(index_path))
+    def_map = canonical_defs(index_data)
+
+    act_to_items: dict[str, list[dict[str, Any]]] = {aid: [] for aid in act_ids}
+    if archive_dir:
+        folders, _ = plan_batches.verdict_folders(batch_rows, archive_dir, root)
+        for folder in folders:
+            vrel = f"{archive_dir}/{folder}/verdict.md"
+            vpath = root / vrel
+            if not vpath.is_file():
+                continue
+            vtext = lib.read_text(vpath)
+            item_map = plan_batches.item_links(vtext)
+            parsed_items = parse_verdict_items(vtext)
+            for aid in act_ids:
+                for num in sorted(item_map.get(aid, set())):
+                    if num in parsed_items:
+                        info = dict(parsed_items[num])
+                        info["verdict_file"] = vrel
+                        act_to_items[aid].append(info)
+
+    combined_chunks: list[str] = [r.summary for r in batch_rows]
+    for aid in act_ids:
+        for it in act_to_items[aid]:
+            combined_chunks.append(it["title"])
+            combined_chunks.append(it["body"])
+    combined_text = "\n".join(combined_chunks)
+    return build_test_gap_inventory(
+        root,
+        unit,
+        index_data,
+        def_map,
+        batch_rows,
+        act_to_items,
+        combined_text,
+        file_overrides=file_overrides,
+    )
+
+
 def build_prep(
     root: Path,
     unit_id: str,
@@ -1447,7 +2036,23 @@ def build_prep(
     act_prefix = act_prefix_for_unit(card, batch_ids)
     next_proposed = next_proposed_for_prefix(all_backlog_items, act_prefix)
 
-    return {
+    is_pure_test_gap = bool(batch_rows) and all(r.kind == "TEST_GAP" for r in batch_rows)
+    test_gap_inventory: dict[str, Any] | None = None
+    if is_pure_test_gap:
+        test_gap_inventory = build_test_gap_inventory(
+            root, unit, index_data, def_map, batch_rows, act_to_items, combined_text
+        )
+        # Keep changed_functions == [], but populate existing_tests.files so Q3 must cover live tests.
+        existing_tests = {
+            "files": [
+                {"file": tf["file"], "origin": tf["origin"]}
+                for tf in test_gap_inventory["live_test_files"]
+            ],
+            "call_sites": existing_tests["call_sites"],
+            "per_function": existing_tests["per_function"],
+        }
+
+    out_prep: dict[str, Any] = {
         "schema": "plan-prep-v1",
         "unit": unit_id,
         "batch": batch,
@@ -1460,6 +2065,7 @@ def build_prep(
         "later_batches": later_batches,
         "next_proposed_act": next_proposed,
         "verdict_files": sorted(verdict_paths),
+        "test_gap_mode": is_pure_test_gap,
         "batch_items": [
             {
                 "id": row.act_id,
@@ -1533,6 +2139,9 @@ def build_prep(
         "internal_helper_files": helper_files,
         "internal_helpers_count": len(rel_helpers),
     }
+    if test_gap_inventory is not None:
+        out_prep["test_gap_inventory"] = test_gap_inventory
+    return out_prep
 
 
 def render_markdown(data: dict[str, Any]) -> str:
@@ -1613,6 +2222,43 @@ def render_markdown(data: dict[str, Any]) -> str:
             ) or "(none)"
             extra = f" (internal linkage; probe entry: {entries})"
         lines.append(f"- `{fn['qualified_name']}` @ `{_format_fn_loc(fn)}` `{fn['signature']}`{extra}")
+
+    if data.get("test_gap_mode") and isinstance(data.get("test_gap_inventory"), dict):
+        tgi = data["test_gap_inventory"]
+        lines.extend([
+            "",
+            "## TEST_GAP Live Inventory (read-only kernel; test-only Q5)",
+            "",
+            f"- **Pure TEST_GAP mode:** `true` (use `scripts/run_red_test.py --expect-green` for new and `REWRITE-TEST` cases; kernel `nscad/src/` and `nscad/include/` must stay untouched)",
+            f"- **NO-OP allowed:** `{str(bool(tgi.get('allow_noop'))).lower()}` (`remaining_gaps`: {len(tgi.get('remaining_gaps', []))})",
+            "- **Named decision test files:** " + (
+                ", ".join(f"`{f}`" for f in tgi.get("named_decision_files", [])) or "(none)"
+            ),
+            "",
+            "### Unit Functions (for TEST_GAP coverage only; NOT changed_functions)",
+            "",
+        ])
+        for ufn in tgi.get("unit_functions", []):
+            lines.append(f"- `{ufn['qualified_name']}` @ `{ufn['file']}:{ufn['line']}` `{ufn['signature']}`")
+        lines.extend(["", "### Scoped Public Functions (reviewer zrev-v<k>- probe union must call all)", ""])
+        for sfn in tgi.get("scoped_functions", []):
+            lines.append(f"- `{sfn['qualified_name']}` @ `{sfn['file']}:{sfn['line']}` `{sfn['signature']}`")
+        lines.extend(["", "### Live Test Files and TEST_CASE Inventory", ""])
+        for tf in tgi.get("live_test_files", []):
+            tcs = ", ".join(f"`{c['name']}` ({c['start_line']}-{c['end_line']})" for c in tf.get("test_cases", [])) or "(none)"
+            dec_flag = "; named-in-decision" if tf.get("named_in_decision") else ""
+            lines.append(f"- `{tf['file']}` ({tf['origin']}{dec_flag}): {tcs}")
+        lines.extend(["", "### Remaining Unpinned Gaps (must be closed in Q5 when non-empty)", ""])
+        if tgi.get("remaining_gaps"):
+            lines.append("| Function | Channel | Suggested File | Reason |")
+            lines.append("|---|---|---|---|")
+            for g in tgi["remaining_gaps"]:
+                lines.append(
+                    f"| `{g['function']}` | `{g['channel']}` | `{g['suggested_file']}` | "
+                    f"{lib.escape_pipes(str(g['reason']))} |"
+                )
+        else:
+            lines.append("- (none - all checked channels are pinned on base; verified NO-OP is permitted)")
 
     lines.extend(["", "## Undocumented Contracts", ""])
     lines.append("### Required (batch items - Q2 must carry DOCUMENT or CHANGE)")
@@ -2002,11 +2648,21 @@ def build_plan_skeleton(data: dict[str, Any]) -> str:
             "",
             "### Q4. New test requirements",
             "",
-            "- TODO: list new `TEST_CASE(...)` and `REWRITE-TEST: <name>` with `EV:MEASURED` red-run citations.",
+            (
+                "- TODO: list new `TEST_CASE(...)` and `REWRITE-TEST: <name>` with "
+                "`run_red_test.py --expect-green` `EV:MEASURED` citations (all GREEN on base at -O0 and -O2)."
+                if data.get("test_gap_mode")
+                else "- TODO: list new `TEST_CASE(...)` and `REWRITE-TEST: <name>` with `EV:MEASURED` red-run citations."
+            ),
             "",
             "### Q5. Edit specification",
             "",
-            "- TODO: add strict 4-op blocks (`OP: REPLACE`, `OP: INSERT_AFTER`, `OP: APPEND`, `OP: CREATE`) or `- **NO-OP:** <reason>`.",
+            (
+                "- TODO: add strict 4-op blocks targeting ONLY `nscad/tests/` to close every row in `Remaining Unpinned Gaps` "
+                "(or `- **NO-OP:** <reason>` ONLY when `remaining_gaps` is empty and `allow_noop` is true)."
+                if data.get("test_gap_mode")
+                else "- TODO: add strict 4-op blocks (`OP: REPLACE`, `OP: INSERT_AFTER`, `OP: APPEND`, `OP: CREATE`) or `- **NO-OP:** <reason>`."
+            ),
         ])
 
     lines.extend([

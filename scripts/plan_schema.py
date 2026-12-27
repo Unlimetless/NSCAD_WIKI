@@ -2733,6 +2733,212 @@ def validate_forbidden_paths(text: str, label: str) -> list[str]:
     return probs
 
 
+def plan_included_scope_rows(text: str) -> list[tuple[str, str]]:
+    """Return (act_id, kind) for every Included? = Yes non-PROPOSED Scope table row."""
+    rows: list[tuple[str, str]] = []
+    lines = text.splitlines()
+    i = 0
+    in_fence = False
+    while i < len(lines):
+        ln = lines[i]
+        if ln.strip().startswith("```"):
+            in_fence = not in_fence
+            i += 1
+            continue
+        if in_fence or not ln.strip().startswith("|"):
+            i += 1
+            continue
+        header = [_strip_cell(c) for c in lib.split_cells(ln)]
+        id_col = next((k for k, c in enumerate(header) if c in ("ID", "ACT ID")), None)
+        kind_col = next((k for k, c in enumerate(header) if c == "Kind"), None)
+        inc_col = next((k for k, c in enumerate(header) if c.startswith("Included")), None)
+        if id_col is None or kind_col is None or inc_col is None:
+            i += 1
+            continue
+        j = i + 2
+        while j < len(lines) and lines[j].strip().startswith("|"):
+            cells = lib.split_cells(lines[j])
+            if len(cells) == len(header):
+                inc_val = _strip_cell(cells[inc_col]).lower()
+                id_cell = cells[id_col]
+                if inc_val.startswith("yes") and not lib.PROPOSED_ACT_RE.search(id_cell):
+                    m = lib.ACT_ID_RE.search(id_cell)
+                    if m:
+                        rows.append((m.group(0), _strip_cell(cells[kind_col])))
+            j += 1
+        i = j
+    return rows
+
+
+def is_pure_test_gap_plan(root: Path, text: str, label: str = "plan.md") -> bool:
+    """Return True iff the plan has >=1 Included? = Yes ACT rows and EVERY one is TEST_GAP
+    both in the Scope table and in actions/backlog.md (if present)."""
+    _ = label
+    rows = plan_included_scope_rows(text)
+    if not rows:
+        return False
+    if not all(kind == "TEST_GAP" for _, kind in rows):
+        return False
+    bpath = root / "actions" / "backlog.md"
+    if bpath.is_file():
+        backlog = lib.Backlog(lib.read_text(bpath))
+        bkinds = {it.act_id: it.kind for it in backlog.items()}
+        for act_id, _ in rows:
+            if bkinds.get(act_id) != "TEST_GAP":
+                return False
+    return True
+
+
+def is_test_only_q5(text: str, label: str = "plan.md") -> bool:
+    """Return True iff every Q5 OP and Files Permitted entry targets only nscad/tests/
+    (allowing nscad/CMakeLists.txt only when paired with a CREATE under nscad/tests/)."""
+    ops, _ = parse_q5_ops(text, label)
+    permitted = permitted_files_from_plan(text)
+    has_created_test = any(op.kind == "CREATE" and op.file.startswith("nscad/tests/") for op in ops)
+
+    def _allowed_test_path(p: str) -> bool:
+        if p.startswith("nscad/tests/"):
+            return True
+        if p == "nscad/CMakeLists.txt" and has_created_test:
+            return True
+        return False
+
+    if any(not _allowed_test_path(op.file) for op in ops):
+        return False
+    if permitted is not None and any(not _allowed_test_path(p) for p in permitted):
+        return False
+    return True
+
+
+def has_q5_noop_marker(text: str) -> bool:
+    """Return True if at least one ### Q5. section declares '- **NO-OP:**'."""
+    for _, _, body in _q_sections_with_h2(text, "Q5"):
+        if re.search(r"^\s*[-*]\s+\*\*NO-OP:\*\*", body, re.M):
+            return True
+    return False
+
+
+PLAN_UNIT_RE = re.compile(r"^\s*[-*]\s+\*\*Unit:\*\*\s*" + BT + r"([a-z0-9][a-z0-9_-]*)" + BT, re.M)
+
+
+def plan_unit_id(text: str) -> str | None:
+    """Extract the unit slug from '- **Unit:** `<slug>`' in the plan header."""
+    m = PLAN_UNIT_RE.search(text)
+    return m.group(1) if m else None
+
+
+def recompute_test_gap_inventory(
+    ctx: Any,
+    text: str,
+    label: str,
+    file_overrides: dict[str, str] | None = None,
+    prep_file: Path | None = None,
+) -> tuple[dict[str, Any] | None, str]:
+    """Recompute TEST_GAP inventory straight from live repo + optional Q5 file_overrides.
+
+    When audits/units.json and wiki/_generated/codebase_index.json exist under ctx.root,
+    NEVER trusts plan-prep.json's allow_noop or remaining_gaps. Falls back to plan-prep.json
+    only on minimal synthetic test roots lacking the catalog/index.
+    """
+    rows = plan_included_scope_rows(text)
+    act_ids = [aid for aid, _ in rows]
+    uid = plan_unit_id(text)
+    has_live_index = (
+        (ctx.root / "audits" / "units.json").is_file()
+        and (ctx.root / "wiki" / "_generated" / "codebase_index.json").is_file()
+    )
+    if has_live_index:
+        if not uid:
+            return None, f"{label}: missing '- **Unit:** `<id>`' header required for live TEST_GAP verification"
+        if not act_ids:
+            return None, f"{label}: no Included? = Yes ACT rows found for live TEST_GAP verification"
+        try:
+            import plan_prep  # noqa: E402
+            inv = plan_prep.compute_live_test_gap_inventory(
+                ctx.root, uid, act_ids, file_overrides=file_overrides
+            )
+            return inv, ""
+        except Exception as exc:
+            return None, f"{label}: live TEST_GAP inventory check failed: {exc}"
+
+    # Minimal synthetic test root fallback (no audits/units.json or codebase_index.json)
+    prep, _, lprobs = load_prep_json(ctx, label, prep_file=prep_file)
+    if prep is None:
+        return None, f"{label}: TEST_GAP verification requires plan-prep.json (" + "; ".join(lprobs) + ")"
+    if not prep.get("test_gap_mode"):
+        return None, f"{label}: plan-prep.json does not declare test_gap_mode=true"
+    tgi = prep.get("test_gap_inventory")
+    if not isinstance(tgi, dict):
+        return None, f"{label}: plan-prep.json missing test_gap_inventory"
+    return tgi, ""
+
+
+def allows_noop_test_gap(
+    ctx: Any,
+    text: str,
+    label: str,
+    prep_file: Path | None = None,
+) -> tuple[bool, str]:
+    """Return (True, detail) ONLY when a 0-op plan is a verified NO-OP pure TEST_GAP with 0 live remaining gaps."""
+    if not is_pure_test_gap_plan(ctx.root, text, label):
+        return False, f"{label}: NO-OP plan refused (only pure TEST_GAP plans with 0 remaining gaps may be NO-OP)"
+    ops, _ = parse_q5_ops(text, label)
+    if ops:
+        return False, f"{label}: plan has {len(ops)} Q5 op(s), not a NO-OP plan"
+    permitted = permitted_files_from_plan(text)
+    if permitted is None:
+        return False, f"{label}: Files Permitted to Edit section missing"
+    if permitted:
+        return False, f"{label}: NO-OP plan must list 0 nscad/ paths in Files Permitted to Edit"
+    if not has_q5_noop_marker(text):
+        return False, f"{label}: 0-op TEST_GAP plan must declare '- **NO-OP:** <reason>' under ### Q5."
+    tgi, err = recompute_test_gap_inventory(ctx, text, label, file_overrides=None, prep_file=prep_file)
+    if tgi is None:
+        return False, err
+    gaps = tgi.get("remaining_gaps")
+    if not isinstance(gaps, list) or not tgi.get("allow_noop") or len(gaps) > 0:
+        sample = ", ".join(f"{g.get('function')}:{g.get('channel')}" for g in (gaps or [])[:4])
+        return False, (
+            f"{label}: NO-OP TEST_GAP plan refused: live test inventory still reports "
+            f"{len(gaps or [])} remaining unpinned gap(s) ({sample})"
+        )
+    return True, "verified TEST_GAP NO-OP (live remaining_gaps=0)"
+
+
+def validate_test_gap_closure(
+    ctx: Any,
+    text: str,
+    label: str,
+    prep_file: Path | None = None,
+) -> list[str]:
+    """For any pure TEST_GAP plan, recompute remaining_gaps over live tests + Q5 test overrides
+    (including OP: CREATE test files) and fail if any unpinned gap remains."""
+    if not is_pure_test_gap_plan(ctx.root, text, label):
+        return []
+    if not is_test_only_q5(text, label):
+        return []
+    overrides = apply_q5_test_files(ctx, text, label)
+    tgi, err = recompute_test_gap_inventory(
+        ctx, text, label, file_overrides=overrides, prep_file=prep_file
+    )
+    if tgi is None:
+        return [err]
+    gaps = tgi.get("remaining_gaps")
+    if not isinstance(gaps, list):
+        return [f"{label}: TEST_GAP closure check failed (missing remaining_gaps list)"]
+    if gaps:
+        details = "; ".join(
+            f"{g.get('function')}:{g.get('channel')} ({g.get('suggested_file', '')})"
+            for g in gaps[:6]
+        )
+        more = f"; (+{len(gaps) - 6} more)" if len(gaps) > 6 else ""
+        return [
+            f"{label}: post-Q5 TEST_GAP check still has {len(gaps)} unpinned gap(s): "
+            f"{details}{more}"
+        ]
+    return []
+
+
 # ---------------------------------------------------------------------------
 # Aggregator for evidence_check.py
 # ---------------------------------------------------------------------------
@@ -2753,8 +2959,14 @@ def check_plan_v2(
         probs.extend(validate_forbidden_paths(text, label))
     probs.extend(validate_scope_kinds(ctx, text, label))
     probs.extend(validate_future_units(ctx, text, label))
-    _, q5_probs = validate_q5_ops(ctx, text, label, permitted=permitted)
+    ops, q5_probs = validate_q5_ops(ctx, text, label, permitted=permitted)
     probs.extend(q5_probs)
+    if not ops:
+        noop_ok, noop_msg = allows_noop_test_gap(ctx, text, label, prep_file=prep_file)
+        if not noop_ok:
+            probs.append(noop_msg)
+    else:
+        probs.extend(validate_test_gap_closure(ctx, text, label, prep_file=prep_file))
     _, cov_probs = validate_prep_coverage(
         ctx, text, label, permitted=permitted, prep_file=prep_file, verdicts_file=verdicts_file
     )

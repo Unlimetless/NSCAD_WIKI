@@ -811,7 +811,11 @@ def rerun_red_problems(ctx: Ctx, sets: list[EvSet], timeout: float = 3600.0,
     script = script or Path(__file__).resolve().parent / "run_red_test.py"
 
     def table_and_verdict(lines: list[str]) -> list[str]:
-        return [ln.rstrip() for ln in lines if ln.startswith("|") or ln.startswith("verdict: ")]
+        return [
+            ln.rstrip()
+            for ln in lines
+            if ln.startswith("|") or ln.startswith("verdict: ") or ln.startswith("mode: ")
+        ]
 
     for s in sets:
         if s.kind != "red":
@@ -820,6 +824,7 @@ def rerun_red_problems(ctx: Ctx, sets: list[EvSet], timeout: float = 3600.0,
         lines = ctx.lines_of(ev / f"{s.stem}.result.txt") or []
         base = header_value(lines, "base_commit")
         fixed = header_value(lines, "fixed_commit")
+        mode = header_value(lines, "mode")
         dests = [ln[len("overlay: "):].strip() for ln in lines if ln.startswith("overlay: ")]
         names = [cells[0] for cells in result_rows(lines).values() if cells]
         if not base or not dests or not names:
@@ -835,6 +840,8 @@ def rerun_red_problems(ctx: Ctx, sets: list[EvSet], timeout: float = 3600.0,
             cmd += ["--evidence-dir", str(tmp), "--name", s.stem, "--commit", base, "--root", str(ctx.root)]
             if fixed:
                 cmd += ["--fixed", fixed]
+            if mode == "test-gap-green":
+                cmd += ["--expect-green"]
             try:
                 proc = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=timeout,
                                       text=True, errors="replace")
@@ -1300,6 +1307,11 @@ def check_plan(
     v2 = plan_schema.is_plan_v2_schema(text)
     code = plan_schema.post_edit_q5_code(text) if v2 else fenced_code(text)
     patched_test_files = plan_schema.apply_q5_test_files(ctx, text, label) if v2 else {}
+    pure_test_gap_test_only = (
+        v2
+        and plan_schema.is_pure_test_gap_plan(ctx.root, text, label)
+        and plan_schema.is_test_only_q5(text, label)
+    )
     for name in new_test_names(text):
         cand = runs.get(name)
         if not cand:
@@ -1309,9 +1321,27 @@ def check_plan(
         cited = [h for h in cand
                  if any(t.kind == "MEASURED" and t.path == h[0] and t.start <= h[1] <= t.end for t in tags)]
         res, lno, states, stem = cited[-1] if cited else cand[-1]
-        bad = {c: s for c, s in states.items() if c.startswith("base ") and s not in RED_TEST_STATES}
-        if bad or not any(c.startswith("base ") for c in states):
-            probs.append(f"{label}: new test {name}: not RED (or CRASH) on base at both levels ({res.name}:{lno})")
+        res_mode = header_value(ctx.lines_of(res) or [], "mode")
+        if pure_test_gap_test_only:
+            if res_mode != "test-gap-green":
+                probs.append(
+                    f"{label}: TEST_GAP test {name}: must use run_red_test.py --expect-green "
+                    f"(missing 'mode: test-gap-green' in {res.name})"
+                )
+            bad = {c: s for c, s in states.items() if c.startswith("base ") and s != "GREEN"}
+            if bad or not any(c.startswith("base ") for c in states):
+                probs.append(
+                    f"{label}: TEST_GAP test {name}: not GREEN on base at both levels ({res.name}:{lno})"
+                )
+        else:
+            if res_mode == "test-gap-green":
+                probs.append(
+                    f"{label}: new test {name}: mode 'test-gap-green' (--expect-green) is allowed ONLY "
+                    f"for pure TEST_GAP plans editing nscad/tests/ only ({res.name}:{lno})"
+                )
+            bad = {c: s for c, s in states.items() if c.startswith("base ") and s not in RED_TEST_STATES}
+            if bad or not any(c.startswith("base ") for c in states):
+                probs.append(f"{label}: new test {name}: not RED (or CRASH) on base at both levels ({res.name}:{lno})")
         if not cited:
             probs.append(f"{label}: new test {name}: plan cites no EV:MEASURED evidence/{res.name}:{lno}")
         overlay_dir = ctx.report_dir / "evidence" / "src" / stem
@@ -2514,17 +2544,70 @@ def _check_v2_pass_gates(
     prep_path = ctx.report_dir / ("plan-prep-frozen.json" if ver >= 2 else "plan-prep.json")
     if not prep_path.is_file():
         prep_path = ctx.report_dir / "plan-prep.json"
-    if not prep_path.is_file():
-        return probs
-    try:
-        prep = json.loads(prep_path.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return probs
-    if not isinstance(prep, dict):
+    prep: dict = {}
+    if prep_path.is_file():
+        try:
+            loaded = json.loads(prep_path.read_text(encoding="utf-8"))
+            if isinstance(loaded, dict):
+                prep = loaded
+        except (OSError, ValueError):
+            prep = {}
+
+    is_pure_tg_test_only = (
+        plan_schema.is_pure_test_gap_plan(ctx.root, plan_text, f"plan-v{ver}.md")
+        and plan_schema.is_test_only_q5(plan_text, f"plan-v{ver}.md")
+    )
+    changed_fns = prep.get("changed_functions") if isinstance(prep.get("changed_functions"), list) else []
+
+    # Pure TEST_GAP test-only PASS gate (no production Q5 ops -> base-kernel zrev-v<k>- drivers
+    # must call EVERY scoped public unit function and must never define local copies; fail-closed
+    # on missing AST call metadata).
+    if is_pure_tg_test_only and not changed_fns:
+        tgi, tg_err = plan_schema.recompute_test_gap_inventory(
+            ctx, plan_text, f"plan-v{ver}.md", file_overrides=None
+        )
+        if tgi is None:
+            probs.append(f"{label}: PASS review TEST_GAP function check failed: {tg_err}")
+            return probs
+        scoped_fns = tgi.get("scoped_functions")
+        if not isinstance(scoped_fns, list) or not scoped_fns:
+            probs.append(
+                f"{label}: PASS review TEST_GAP inventory has no scoped_functions (fail-closed)"
+            )
+            return probs
+        ev_dir = ctx.report_dir / "evidence"
+        seen_zrev_stems: dict[str, Path] = {}
+        for p in sorted(cited_probes):
+            pm = _PROBE_OUT_RE.fullmatch(p.name)
+            if pm:
+                seen_zrev_stems.setdefault(pm.group(1), p)
+        if not seen_zrev_stems:
+            probs.append(
+                f"{label}: PASS review on pure TEST_GAP plan must cite at least one zrev-v<k>- "
+                "base-kernel run_probe.py output covering scoped public functions"
+            )
+            return probs
+        zrev_drivers: list[Path] = []
+        for stem in sorted(seen_zrev_stems):
+            driver_cpp = ev_dir / "src" / f"{stem}.cpp"
+            zrev_drivers.append(driver_cpp)
+            for desc in _driver_defines_changed_copy(driver_cpp, scoped_fns):
+                probs.append(
+                    f"{label}: PASS review driver evidence/src/{stem}.cpp reimplements a scoped "
+                    f"unit function ({desc}); local copies are forbidden"
+                )
+        for fn in scoped_fns:
+            if not isinstance(fn, dict):
+                probs.append(f"{label}: PASS review malformed scoped_functions entry (fail-closed)")
+                continue
+            ok_cov, err_cov = _drivers_cover_changed_fn(zrev_drivers, fn)
+            if not ok_cov:
+                probs.append(
+                    f"{label}: PASS review union of cited zrev-v<k>- TEST_GAP drivers {err_cov}"
+                )
         return probs
 
-    changed_fns = prep.get("changed_functions")
-    if not isinstance(changed_fns, list) or not changed_fns:
+    if not prep or not changed_fns:
         return probs
 
     # Gate 1c: Q5-tree post-fix probe, no-copy driver, and union-call gate (new prep)

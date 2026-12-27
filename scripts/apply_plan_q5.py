@@ -72,7 +72,15 @@ def apply_approved_plan(
     if parse_probs:
         raise Refused("Q5 parse failed: " + lib.summarize(parse_probs))
     if not ops:
-        raise Refused(f"{plan_path.name} has no Q5 OP blocks to apply")
+        import evidence_check as evc  # noqa: E402
+
+        hist_dir = plan_path.parent / f"{plan_path.stem}-history"
+        report_dir = hist_dir if hist_dir.is_dir() else plan_path.parent
+        noop_ctx = evc.Ctx(root, report_dir, base_commit=lib.nscad_head(root))
+        noop_ok, noop_msg = plan_schema.allows_noop_test_gap(noop_ctx, plan_text, plan_path.name)
+        if noop_ok:
+            return []
+        raise Refused(noop_msg)
 
     # Stage inside an isolated temp work_root containing only the needed base files from root/nscad/
     tmp = Path(tempfile.mkdtemp(prefix="nscad-apply-q5-", dir="/tmp"))

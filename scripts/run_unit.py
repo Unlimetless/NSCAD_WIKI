@@ -345,9 +345,13 @@ def round1_plan_brief(manager_id: str, evidence_dir: str, extra: str = "") -> st
         "Read /Users/ibrahim/NSCAD_WIKI/AGENTS.md Section 9 (Evidence Rule) in full and tag every claim.",
         f"Evidence folder: {evidence_dir}.",
         "Read plan-prep.md as the primary context bundle (contains batch ACTs, verdict item texts, "
-        "selected 5+5 lessons, callers, existing + FrozenBits tests, policy constants, and compact verdict hits).",
+        "selected 5+5 lessons, callers, existing + FrozenBits tests, policy constants, compact verdict hits, "
+        "and for pure TEST_GAP batches a TEST_GAP Live Inventory with remaining_gaps).",
         "Measure base values with run_probe.py (no --plan) and post-fix values with run_probe.py --plan plan-v1.md "
-        "calling the patched kernel functions (local Q5 copies are forbidden).",
+        "calling the patched kernel functions (local Q5 copies are forbidden). "
+        "On a pure TEST_GAP batch (test_gap_mode=true, nscad/tests/ edits only), close every row in "
+        "remaining_gaps and verify new and REWRITE-TEST cases with run_red_test.py --expect-green "
+        "(all GREEN on base at -O0 and -O2; NO-OP is allowed only when remaining_gaps is empty).",
         "Do not read full lessons.md, verify.md, verdict.md, or actions/backlog.md; "
         "pending Tree branches carry no contract.",
     ]
@@ -1609,6 +1613,21 @@ class Orchestrator:
         bstate = self.state.batch_dict(self.batch)
         cp = self._capture_checkpoint(["nscad"])
         cp["base_commit"] = bstate.get("pre_phase4_commit") or cp["head"]
+        plan_path = self.root / f"actions/plan-{self.unit_id}-{self.batch}.md"
+        plan_text = plan_path.read_text(encoding="utf-8", errors="replace") if plan_path.is_file() else ""
+        if not cp["files"] and plan_text:
+            import evidence_check as evc  # noqa: E402
+
+            hist_dir = plan_path.parent / f"{plan_path.stem}-history"
+            report_dir = hist_dir if hist_dir.is_dir() else plan_path.parent
+            noop_ctx = evc.Ctx(self.root, report_dir, base_commit=cp["base_commit"])
+            noop_ok, _ = plan_schema.allows_noop_test_gap(noop_ctx, plan_text, plan_path.name)
+            if noop_ok:
+                cp["noop"] = True
+                bstate["checkpoint1"] = cp
+                self.state.save(self.dry_run)
+                print(f"[noop] verified TEST_GAP NO-OP plan for {self.unit_id} batch {self.batch}; skipping Checkpoint 1.")
+                return
         bstate["checkpoint1"] = cp
         self.state.save(self.dry_run)
         raise HumanStop(
@@ -1626,11 +1645,34 @@ class Orchestrator:
             raise PipelineStop("missing checkpoint1 state; run checkpoint1 first")
         self._verify_checkpoint_commit("checkpoint1", cp, pathspec=["nscad"])
         new_sha = self._nscad_head()
-        if not self.dry_run and new_sha == cp.get("base_commit"):
+        if not self.dry_run and not cp.get("noop") and new_sha == cp.get("base_commit"):
             raise PipelineStop(f"nscad HEAD ({new_sha}) did not advance past pre-Phase-4 commit")
         bstate["post_phase4_commit"] = new_sha
         self.state.save(self.dry_run)
         self._must_py("build_index.py", "--workers", "6", timeout=900)
+
+    def _run_scripts_unittest_lock(self) -> None:
+        """Run full scripts/tests unittest suite as a deterministic Phase 4b lock."""
+        if self.dry_run or os.environ.get("NSCAD_SKIP_RECURSIVE_UNITTEST") == "1":
+            return
+        tests_dir = self.root / "scripts" / "tests"
+        if not tests_dir.is_dir():
+            return
+        ut_env = dict(os.environ)
+        ut_env["NSCAD_SKIP_RECURSIVE_UNITTEST"] = "1"
+        proc = subprocess.run(
+            [sys.executable, "-m", "unittest", "discover", "-s", "scripts/tests"],
+            cwd=str(self.root),
+            env=ut_env,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+            errors="replace",
+            timeout=900,
+        )
+        if proc.returncode != 0:
+            tail = "\n".join(proc.stdout.strip().splitlines()[-30:])
+            raise PipelineStop(f"scripts/tests full unittest lock failed (exit {proc.returncode}):\n{tail}")
 
     def step_p4b_meta(self) -> None:
         bstate = self.state.batch_dict(self.batch)
@@ -1656,6 +1698,7 @@ class Orchestrator:
             cmd += ["--add-file", f]
         self._must_py("close_audit_meta.py", *cmd, "--dry-run")
         out = self._must_py("close_audit_meta.py", *cmd)
+        self._run_scripts_unittest_lock()
         if "NOTE: APPROVED rows remain for this unit:" in out:
             cp = self._capture_checkpoint()
             bstate["batch_meta_checkpoint"] = cp

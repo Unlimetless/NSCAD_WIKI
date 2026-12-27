@@ -154,11 +154,18 @@ def classify(names: list[str], rc: int | None, timed_out: bool, stdout: str) -> 
     return out
 
 
-def verdict_of(table: dict[str, dict[str, str]], names: list[str], tags: list[str]) -> tuple[int, str]:
+def verdict_of(
+    table: dict[str, dict[str, str]],
+    names: list[str],
+    tags: list[str],
+    expect_green: bool = False,
+) -> tuple[int, str]:
     """Exit code and verdict line from the per-column states (first match wins)."""
     states = [table[c][n] for c in table for n in names]
 
     def agree(tag: str, a: str, b: str) -> bool:
+        if expect_green:
+            return a == b
         return a == b or (tag == "base" and a in RED_STATES and b in RED_STATES)
 
     disagree = [n for n in names for tag in tags
@@ -169,6 +176,13 @@ def verdict_of(table: dict[str, dict[str, str]], names: list[str], tags: list[st
         return EXIT_COMPILE, "COMPILE ERROR"
     if disagree:
         return EXIT_DISAGREE, "-O0 AND -O2 DISAGREE: " + ", ".join(dict.fromkeys(disagree))
+    if expect_green:
+        if any(s in MISSING_STATES for s in states) or "CRASH" in base_states:
+            return EXIT_CRASH, "ABSENT, NOT REACHED, OR CRASH ON BASE (TEST_GAP)"
+        if any(s != "GREEN" for s in base_states):
+            return EXIT_FAIL, "NOT GREEN ON BASE (TEST_GAP): " + ", ".join(
+                n for n in names if any(table[f"base {lv}"][n] != "GREEN" for lv in LEVELS))
+        return EXIT_OK, "ALL GREEN ON BASE (TEST_GAP)"
     if any(s in MISSING_STATES for s in states) or "CRASH" in fixed_states:
         return EXIT_CRASH, "ABSENT OR NOT REACHED TEST, OR CRASH ON FIXED"
     if "GREEN" in base_states:
@@ -211,6 +225,8 @@ def main() -> int:
     parser.add_argument("--name", help="Evidence base name (default: stem of the first overlaid .cpp)")
     parser.add_argument("--commit", help="Base commit (default: git log -1 --format=%%h -- nscad)")
     parser.add_argument("--fixed", metavar="SHA", help="Commit with the fix; every test must be GREEN there")
+    parser.add_argument("--expect-green", action="store_true",
+                        help="Pure TEST_GAP mode (already-fixed base commit): every test must be GREEN on base at -O0 and -O2")
     parser.add_argument("--timeout", type=float, default=120.0, help="Seconds per run (default 120)")
     parser.add_argument("--root", default=str(DEFAULT_ROOT), help="Repository root (default: this repo)")
     args = parser.parse_args()
@@ -225,6 +241,8 @@ def main() -> int:
             raise EvidenceError("the evidence dir must not be inside nscad/", EXIT_USAGE)
         if args.timeout <= 0:
             raise EvidenceError("--timeout must be positive", EXIT_USAGE)
+        if args.expect_green and args.fixed:
+            raise EvidenceError("--expect-green cannot be combined with --fixed", EXIT_USAGE)
         overlays = parse_overlays(root, args.overlay)
         found: list[str] = []
         for d, s in overlays:
@@ -273,9 +291,11 @@ def main() -> int:
         return exc.code
 
     cols = list(table)
-    code, verdict = verdict_of(table, names, [tag for tag, _ in phases])
+    code, verdict = verdict_of(table, names, [tag for tag, _ in phases], expect_green=args.expect_green)
 
     lines = ["# NSCAD red-test result (AGENTS.md Section 9)", "tool: scripts/run_red_test.py"]
+    if args.expect_green:
+        lines.append("mode: test-gap-green")
     lines += [f"{tag}_commit: {commit}" for tag, commit in phases]
     lines += [f"compiler: {c}" for c in compilers]
     lines += [f"overlay: {d}" for d, _ in overlays]

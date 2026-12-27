@@ -108,11 +108,12 @@ def summarize(items: list[str], limit: int = 8) -> str:
     return "; ".join(items[:limit]) + f"; (+{len(items) - limit} more)"
 
 
-def run(cmd: list[str], cwd: Path | None = None) -> tuple[int, str]:
+def run(cmd: list[str], cwd: Path | None = None, env: dict[str, str] | None = None) -> tuple[int, str]:
     try:
         proc = subprocess.run(
             cmd,
             cwd=str(cwd or ROOT_DIR),
+            env=env,
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
             text=True,
@@ -528,9 +529,22 @@ def gate_post_p3(rep: Report, a: argparse.Namespace) -> None:
     files = permitted_files(text)
     if files is None:
         rep.add("Files Permitted to Edit section", False, "section missing")
+    elif len(files) >= 1:
+        rep.add("Files Permitted to Edit section", True, f"{len(files)} nscad/ path(s)")
     else:
-        rep.add("Files Permitted to Edit section", len(files) >= 1,
-                f"{len(files)} nscad/ path(s)" if files else "no bulleted nscad/ path")
+        noop_dir = plan_dir if plan_dir is not None else (plan.parent / f"{plan.stem}-history")
+        noop_ctx = evc.Ctx(
+            ROOT_DIR,
+            noop_dir,
+            base_commit=head_nscad_commit(),
+            prefixes=(str(noop_dir), f"/tmp/nscad-plan/{a.unit_id}-{a.batch}"),
+        )
+        noop_ok, noop_msg = plan_schema.allows_noop_test_gap(noop_ctx, text, plan.name)
+        rep.add(
+            "Files Permitted to Edit section",
+            noop_ok,
+            f"0 nscad/ path(s) ({noop_msg})" if noop_ok else noop_msg,
+        )
     st = plan_status(text)
     rep.add("Plan Status line", st is not None, st or "no 'Plan Status:' with DRAFT, APPROVED or COMPLETED")
 
@@ -570,6 +584,13 @@ def gate_post_p3(rep: Report, a: argparse.Namespace) -> None:
         ops, q5_probs = plan_schema.validate_q5_ops(ctx, text, plan.name, permitted=files)
         rep.add(f"{plan.name} plan-v2-schema Q5 4-op edit blocks", not q5_probs,
                 summarize(q5_probs, 40) if q5_probs else f"{len(ops)} op(s) ok")
+        if plan_schema.is_pure_test_gap_plan(ROOT_DIR, text, plan.name):
+            tg_probs = plan_schema.validate_test_gap_closure(ctx, text, plan.name)
+            rep.add(
+                f"{plan.name} post-Q5 TEST_GAP remaining_gaps closure",
+                not tg_probs,
+                summarize(tg_probs, 40) if tg_probs else "0 remaining unpinned gap(s)",
+            )
         cov_stats, cov_probs = plan_schema.validate_prep_coverage(ctx, text, plan.name, permitted=files)
         rep.add(
             f"{plan.name} plan-prep coverage (callers, tests, constants, verdict hits, undocumented contracts)",
@@ -726,6 +747,17 @@ def gate_post_p4(rep: Report, a: argparse.Namespace) -> None:
 
     rc, out = git("diff", "--check")
     rep.add("git diff --check", rc == 0, "clean" if rc == 0 else summarize(out.strip().splitlines()))
+    if os.environ.get("NSCAD_SKIP_RECURSIVE_UNITTEST") == "1":
+        rep.add("scripts/tests full unittest suite", True, "skipped (recursive unittest guard)")
+    else:
+        ut_env = dict(os.environ)
+        ut_env["NSCAD_SKIP_RECURSIVE_UNITTEST"] = "1"
+        ut_rc, ut_out = run(
+            [sys.executable, "-m", "unittest", "discover", "-s", "scripts/tests"],
+            env=ut_env,
+        )
+        ut_tail = [ln.strip() for ln in ut_out.strip().splitlines() if ln.strip()][-3:]
+        rep.add("scripts/tests full unittest suite", ut_rc == 0, summarize(ut_tail))
 
     build_dir = NSCAD_DIR / "build"
     rep.add("no nscad/build directory", not build_dir.exists(), "absent" if not build_dir.exists() else str(build_dir))
@@ -819,6 +851,17 @@ def gate_post_p5(rep: Report, a: argparse.Namespace) -> None:
         rep.add("evidence_check.py --lessons", False, "lessons.md missing")
     rc, out = git("diff", "--check")
     rep.add("git diff --check", rc == 0, "clean" if rc == 0 else summarize(out.strip().splitlines()))
+    if os.environ.get("NSCAD_SKIP_RECURSIVE_UNITTEST") == "1":
+        rep.add("scripts/tests full unittest suite", True, "skipped (recursive unittest guard)")
+    else:
+        ut_env = dict(os.environ)
+        ut_env["NSCAD_SKIP_RECURSIVE_UNITTEST"] = "1"
+        ut_rc, ut_out = run(
+            [sys.executable, "-m", "unittest", "discover", "-s", "scripts/tests"],
+            env=ut_env,
+        )
+        ut_tail = [ln.strip() for ln in ut_out.strip().splitlines() if ln.strip()][-3:]
+        rep.add("scripts/tests full unittest suite", ut_rc == 0, summarize(ut_tail))
 
 
 # ---------------------------------------------------------------------------
