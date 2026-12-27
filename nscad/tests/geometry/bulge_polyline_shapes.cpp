@@ -287,3 +287,25 @@ TEST_CASE(TessellatePolyline_InvalidInputsReturnEmpty) {
     ASSERT_EQ(semi.size(), std::size_t{15});
     return true;
 }
+
+// Negative and +/-Inf max_chord_error return empty. Finite Straight,
+// finite short-chord Degenerate and a finite semicircle still tessellate.
+TEST_CASE(TessellatePolyline_NegativeAndInfToleranceReturnEmpty) {
+    const double inf = std::numeric_limits<double>::infinity();
+    const std::vector<Point2D> open{{0.0, 0.0}, {2.0, 0.0}};
+    const std::vector<Point2D> square{{0.0, 0.0}, {2.0, 0.0}, {2.0, 2.0}, {0.0, 2.0}};
+
+    ASSERT_TRUE(Geometry::tessellate_polyline(open, std::vector<double>{1.0}, false, -1.0).empty());
+    ASSERT_TRUE(Geometry::tessellate_polyline(open, std::vector<double>{1.0}, false, -0.01).empty());
+    ASSERT_TRUE(Geometry::tessellate_polyline(open, std::vector<double>{1.0}, false, inf).empty());
+    ASSERT_TRUE(Geometry::tessellate_polyline(open, std::vector<double>{1.0}, false, -inf).empty());
+
+    const auto straight = Geometry::tessellate_polyline(square, std::vector<double>{}, true, 0.01);
+    ASSERT_EQ(straight.size(), std::size_t{4});
+    const auto short_deg = Geometry::tessellate_polyline(
+        std::vector<Point2D>{{0.0, 0.0}, {1e-6, 0.0}}, std::vector<double>{3.0}, false, 0.01);
+    ASSERT_EQ(short_deg.size(), std::size_t{2});
+    const auto semi = Geometry::tessellate_polyline(square, std::vector<double>{1.0, 0.0, 0.0, 0.0}, true, 0.01);
+    ASSERT_EQ(semi.size(), std::size_t{15});
+    return true;
+}
