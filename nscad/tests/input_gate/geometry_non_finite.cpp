@@ -377,3 +377,160 @@ TEST_CASE(OffsetPolygonVariable_ExcessInfRejected) {
     ASSERT_TRUE(Geometry::offset_polygon_variable(rect, excess_ninf).empty());
     return true;
 }
+
+// Invalid bulge, overflowing chord and Arc overflow return an empty box.
+// Finite Straight and finite short-chord Degenerate keep the chord box.
+TEST_CASE(ArcSegmentBounds_InvalidAndOverflowReturnEmpty) {
+    const Point2D p1{0.0, 0.0};
+    const Point2D p2{2.0, 0.0};
+    const double ninf = -Inf;
+    const double dmax = std::numeric_limits<double>::max();
+
+    ASSERT_TRUE(Geometry::arc_segment_bounds(p1, p2, NaN).is_empty());
+    ASSERT_TRUE(Geometry::arc_segment_bounds(p1, p2, Inf).is_empty());
+    ASSERT_TRUE(Geometry::arc_segment_bounds(p1, p2, ninf).is_empty());
+    ASSERT_TRUE(Geometry::arc_segment_bounds(Point2D{Inf, 0.0}, p2, 1.0).is_empty());
+    ASSERT_TRUE(Geometry::arc_segment_bounds(p1, Point2D{ninf, 0.0}, 1.0).is_empty());
+    ASSERT_TRUE(Geometry::arc_segment_bounds(p1, Point2D{dmax, 0.0}, 1.0).is_empty());
+    ASSERT_TRUE(Geometry::arc_segment_bounds(p1, p2, 1e300).is_empty());
+    ASSERT_TRUE(Geometry::arc_segment_bounds(Point2D{1.0e308, 0.0}, Point2D{-1.0e308, 0.0}, 1.0).is_empty());
+
+    const Bounds2D straight = Geometry::arc_segment_bounds(p1, p2, 0.0);
+    ASSERT_FALSE(straight.is_empty());
+    ASSERT_NEAR(straight.min_pt.x, 0.0, 0.0);
+    ASSERT_NEAR(straight.max_pt.x, 2.0, 0.0);
+    ASSERT_NEAR(straight.min_pt.y, 0.0, 0.0);
+    ASSERT_NEAR(straight.max_pt.y, 0.0, 0.0);
+
+    const Bounds2D short_deg = Geometry::arc_segment_bounds(Point2D{0.0, 0.0}, Point2D{1e-6, 0.0}, 3.0);
+    ASSERT_FALSE(short_deg.is_empty());
+    ASSERT_NEAR(short_deg.min_pt.x, 0.0, 0.0);
+    ASSERT_NEAR(short_deg.max_pt.x, 1e-6, 0.0);
+    ASSERT_NEAR(short_deg.min_pt.y, 0.0, 0.0);
+    ASSERT_NEAR(short_deg.max_pt.y, 0.0, 0.0);
+
+    const Bounds2D semi = Geometry::arc_segment_bounds(p1, p2, 1.0);
+    ASSERT_FALSE(semi.is_empty());
+    ASSERT_NEAR(semi.min_pt.x, 0.0, 0.0);
+    ASSERT_NEAR(semi.min_pt.y, -1.0, 0.0);
+    ASSERT_NEAR(semi.max_pt.x, 2.0, 0.0);
+    ASSERT_NEAR(semi.max_pt.y, 0.0, 0.0);
+    return true;
+}
+
+// Failure leaves out_i1 and out_i2 unchanged and sets out_count to 0.
+// Aliased out-parameters fail closed. The GEOMETRIC_EPS reach window stays.
+TEST_CASE(IntersectLineCircle_PreserveOutputsAliasAndReach) {
+    const double dmax = std::numeric_limits<double>::max();
+    Point2D i1{7.0, 7.0};
+    Point2D i2{8.0, 8.0};
+    int count = 9;
+    ASSERT_FALSE(Geometry::intersect_line_circle(Point2D{-dmax, 0.0}, Point2D{dmax, 0.0},
+                                                 Point2D{0.0, 0.0}, 1.0, i1, i2, count));
+    ASSERT_EQ(count, 0);
+    ASSERT_TRUE(i1.exact_equal(Point2D{7.0, 7.0}));
+    ASSERT_TRUE(i2.exact_equal(Point2D{8.0, 8.0}));
+
+    i1 = Point2D{7.0, 7.0};
+    i2 = Point2D{8.0, 8.0};
+    count = 9;
+    ASSERT_FALSE(Geometry::intersect_line_circle(Point2D{NaN, 0.0}, Point2D{2.0, 0.0},
+                                                 Point2D{0.0, 0.0}, 1.0, i1, i2, count));
+    ASSERT_EQ(count, 0);
+    ASSERT_TRUE(i1.exact_equal(Point2D{7.0, 7.0}));
+    ASSERT_TRUE(i2.exact_equal(Point2D{8.0, 8.0}));
+
+    Point2D both{7.0, 7.0};
+    count = 9;
+    ASSERT_FALSE(Geometry::intersect_line_circle(Point2D{-2.0, 0.0}, Point2D{2.0, 0.0},
+                                                 Point2D{0.0, 0.0}, 1.0, both, both, count));
+    ASSERT_EQ(count, 0);
+    ASSERT_TRUE(both.exact_equal(Point2D{7.0, 7.0}));
+
+    i1 = Point2D{7.0, 7.0};
+    i2 = Point2D{8.0, 8.0};
+    count = 9;
+    ASSERT_TRUE(Geometry::intersect_line_circle(Point2D{-2.0, 0.0}, Point2D{2.0, 0.0},
+                                                Point2D{0.0, 0.0}, 1.0, i1, i2, count));
+    ASSERT_EQ(count, 2);
+    ASSERT_NEAR(i1.x, -1.0, 0.0);
+    ASSERT_NEAR(i1.y, 0.0, 0.0);
+    ASSERT_NEAR(i2.x, 1.0, 0.0);
+    ASSERT_NEAR(i2.y, 0.0, 0.0);
+
+    const double eps = policy::GEOMETRIC_EPS;
+    ASSERT_TRUE(Geometry::intersect_line_circle(Point2D{-5.0, 1.0 + 0.5 * eps}, Point2D{5.0, 1.0 + 0.5 * eps},
+                                                Point2D{0.0, 0.0}, 1.0, i1, i2, count));
+    ASSERT_EQ(count, 1);
+    ASSERT_TRUE(Geometry::intersect_line_circle(Point2D{-5.0, 1.0 + eps}, Point2D{5.0, 1.0 + eps},
+                                                Point2D{0.0, 0.0}, 1.0, i1, i2, count));
+    ASSERT_EQ(count, 1);
+    ASSERT_FALSE(Geometry::intersect_line_circle(Point2D{-5.0, 1.0 + 2.0 * eps}, Point2D{5.0, 1.0 + 2.0 * eps},
+                                                 Point2D{0.0, 0.0}, 1.0, i1, i2, count));
+    ASSERT_EQ(count, 0);
+    return true;
+}
+
+TEST_CASE(IntersectCircleCircle_AliasRejected) {
+    Point2D both{7.0, 7.0};
+    int count = 9;
+    ASSERT_FALSE(Geometry::intersect_circle_circle(Point2D{0.0, 0.0}, 1.0, Point2D{1.0, 0.0}, 1.0,
+                                                   both, both, count));
+    ASSERT_EQ(count, 0);
+    ASSERT_TRUE(both.exact_equal(Point2D{7.0, 7.0}));
+
+    Point2D i1{7.0, 7.0};
+    Point2D i2{8.0, 8.0};
+    count = 9;
+    ASSERT_TRUE(Geometry::intersect_circle_circle(Point2D{0.0, 0.0}, 1.0, Point2D{1.0, 0.0}, 1.0,
+                                                  i1, i2, count));
+    ASSERT_EQ(count, 2);
+    ASSERT_NEAR(i1.x, 0.5, 1e-12);
+    ASSERT_NEAR(i1.y, 0.8660254037844386, 1e-12);
+    ASSERT_NEAR(i2.x, 0.5, 1e-12);
+    ASSERT_NEAR(i2.y, -0.8660254037844386, 1e-12);
+
+    const double eps = policy::GEOMETRIC_EPS;
+    ASSERT_TRUE(Geometry::intersect_circle_circle(Point2D{0.0, 0.0}, 1.0, Point2D{2.0 + 0.5 * eps, 0.0}, 1.0,
+                                                  i1, i2, count));
+    ASSERT_EQ(count, 1);
+    ASSERT_TRUE(Geometry::intersect_circle_circle(Point2D{0.0, 0.0}, 1.0, Point2D{2.0 + eps, 0.0}, 1.0,
+                                                  i1, i2, count));
+    ASSERT_EQ(count, 1);
+    ASSERT_FALSE(Geometry::intersect_circle_circle(Point2D{0.0, 0.0}, 1.0, Point2D{2.0 + 2.0 * eps, 0.0}, 1.0,
+                                                   i1, i2, count));
+    ASSERT_EQ(count, 0);
+    ASSERT_TRUE(Geometry::intersect_circle_circle(Point2D{0.0, 0.0}, 5.0, Point2D{4.0 - 0.5 * eps, 0.0}, 1.0,
+                                                  i1, i2, count));
+    ASSERT_EQ(count, 1);
+    ASSERT_TRUE(Geometry::intersect_circle_circle(Point2D{0.0, 0.0}, 5.0, Point2D{4.0 - eps, 0.0}, 1.0,
+                                                  i1, i2, count));
+    ASSERT_EQ(count, 1);
+    ASSERT_FALSE(Geometry::intersect_circle_circle(Point2D{0.0, 0.0}, 5.0, Point2D{4.0 - 2.0 * eps, 0.0}, 1.0,
+                                                   i1, i2, count));
+    ASSERT_EQ(count, 0);
+    return true;
+}
+
+TEST_CASE(IntersectLineArc_AliasRejected) {
+    Point2D both{7.0, 7.0};
+    int count = 9;
+    ASSERT_FALSE(Geometry::intersect_line_arc(Point2D{-2.0, -0.5}, Point2D{2.0, -0.5},
+                                              Point2D{0.0, 0.0}, 1.0, PI / 2.0, 0.0,
+                                              both, both, count));
+    ASSERT_EQ(count, 0);
+    ASSERT_TRUE(both.exact_equal(Point2D{7.0, 7.0}));
+
+    Point2D i1{7.0, 7.0};
+    Point2D i2{8.0, 8.0};
+    count = 9;
+    ASSERT_TRUE(Geometry::intersect_line_arc(Point2D{-2.0, -0.5}, Point2D{2.0, -0.5},
+                                             Point2D{0.0, 0.0}, 1.0, PI / 2.0, 0.0,
+                                             i1, i2, count));
+    ASSERT_EQ(count, 2);
+    ASSERT_NEAR(i1.x, -0.8660254037844386, 1e-12);
+    ASSERT_NEAR(i1.y, -0.5, 1e-12);
+    ASSERT_NEAR(i2.x, 0.8660254037844386, 1e-12);
+    ASSERT_NEAR(i2.y, -0.5, 1e-12);
+    return true;
+}

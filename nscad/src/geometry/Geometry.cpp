@@ -706,7 +706,7 @@ std::vector<Point2D> Geometry::tessellate_polyline(std::span<const Point2D> pts,
 
 Bounds2D Geometry::arc_segment_bounds(const Point2D& p1, const Point2D& p2, double bulge) noexcept {
     // non-finite input or overflow -> failure, never a NaN success
-    if (!finite_pt(p1) || !finite_pt(p2)) {
+    if (!finite_pt(p1) || !finite_pt(p2) || !std::isfinite(bulge)) {
         return Bounds2D{};
     }
     Bounds2D b;
@@ -715,6 +715,12 @@ Bounds2D Geometry::arc_segment_bounds(const Point2D& p1, const Point2D& p2, doub
 
     BulgeArc arc;
     if (!bulge_arc(p1, p2, bulge, arc)) {
+        const double chord = (p2 - p1).length();
+        // Overflowing chord, or an Arc whose formula overflowed: empty.
+        // Finite Straight and finite short-chord Degenerate keep the chord box.
+        if (!std::isfinite(chord) || bulge_kind(p1, p2, bulge) == BulgeKind::Arc) {
+            return Bounds2D{};
+        }
         return b;
     }
     // The circle point facing the axis direction d is at
@@ -812,6 +818,9 @@ bool Geometry::intersect_line_circle(const Point2D& p1, const Point2D& p2,
                                      Point2D& out_i1, Point2D& out_i2,
                                      int& out_count) noexcept {
     out_count = 0;
+    if (&out_i1 == &out_i2) {
+        return false;
+    }
     // non-finite input or overflow -> failure, never a NaN success
     if (!finite_pt(p1) || !finite_pt(p2) || !finite_pt(center)) return false;
     if (radius < 0.0 || !std::isfinite(radius)) return false;
@@ -827,26 +836,27 @@ bool Geometry::intersect_line_circle(const Point2D& p1, const Point2D& p2,
     const Point2D u = d * (1.0 / std::sqrt(a));
     const Point2D foot = p1 + u * (center - p1).dot(u);
     const double h = (center - foot).length();
-    if (h > radius + policy::GEOMETRIC_EPS) {
+    if (!detail::length_reaches(radius, h)) {
         return false;
     }
     const double w = h < radius ? std::sqrt((radius - h) * (radius + h)) : 0.0;
     if (2.0 * w <= policy::GEOMETRIC_EPS) {
-        out_i1 = foot;
-        out_count = 1;
-        if (!finite_pt(out_i1)) {
-            out_count = 0;
+        const Point2D hit = foot;
+        if (!finite_pt(hit)) {
             return false;
         }
+        out_i1 = hit;
+        out_count = 1;
         return true;
     }
-    out_i1 = foot - u * w;
-    out_i2 = foot + u * w;
-    out_count = 2;
-    if (!finite_pt(out_i1) || !finite_pt(out_i2)) {
-        out_count = 0;
+    const Point2D hit1 = foot - u * w;
+    const Point2D hit2 = foot + u * w;
+    if (!finite_pt(hit1) || !finite_pt(hit2)) {
         return false;
     }
+    out_i1 = hit1;
+    out_i2 = hit2;
+    out_count = 2;
     return true;
 }
 
@@ -855,6 +865,9 @@ bool Geometry::intersect_circle_circle(const Point2D& c1, double r1,
                                        Point2D& out_i1, Point2D& out_i2,
                                        int& out_count) noexcept {
     out_count = 0;
+    if (&out_i1 == &out_i2) {
+        return false;
+    }
     // non-finite input or overflow -> failure, never a NaN success
     if (!finite_pt(c1) || !finite_pt(c2)) return false;
     if (r1 < 0.0 || r2 < 0.0 || !std::isfinite(r1) || !std::isfinite(r2)) return false;
@@ -863,10 +876,10 @@ bool Geometry::intersect_circle_circle(const Point2D& c1, double r1,
     if (dist < policy::GEOMETRIC_EPS) {
         return false;
     }
-    if (dist > r1 + r2 + policy::GEOMETRIC_EPS) {
+    if (!detail::length_reaches(r1 + r2, dist)) {
         return false;
     }
-    if (dist < std::abs(r1 - r2) - policy::GEOMETRIC_EPS) {
+    if (!detail::length_reaches(dist, std::abs(r1 - r2))) {
         return false;
     }
 
@@ -908,6 +921,9 @@ bool Geometry::intersect_line_arc(const Point2D& p1, const Point2D& p2,
                                   Point2D& out_i1, Point2D& out_i2,
                                   int& out_count) noexcept {
     out_count = 0;
+    if (&out_i1 == &out_i2) {
+        return false;
+    }
     Point2D c1, c2;
     int count = 0;
     if (!intersect_line_circle(p1, p2, center, radius, c1, c2, count)) {

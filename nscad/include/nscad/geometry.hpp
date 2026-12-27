@@ -537,6 +537,10 @@ public:
         std::span<const double> edge_insets) noexcept;
 
     /// Returns false (no result) for non-finite input or overflowing output.
+    /// Failure leaves out_i1 and out_i2 unchanged and sets out_count to 0.
+    /// On success writes the hit or hits.
+    /// out_i1 and out_i2 must be distinct objects; an alias sets out_count to 0,
+    /// returns false, and leaves the aliased object unchanged.
     [[nodiscard]] static bool intersect_line_circle(const Point2D& p1, const Point2D& p2,
                                                     const Point2D& center, double radius,
                                                     Point2D& out_i1, Point2D& out_i2,
@@ -544,10 +548,17 @@ public:
     /// Returns false (no result) for non-finite input or overflowing output.
     /// Failure leaves out_i1 and out_i2 unchanged and sets out_count to 0.
     /// On success writes the hit or hits.
+    /// out_i1 and out_i2 must be distinct objects; an alias sets out_count to 0,
+    /// returns false, and leaves the aliased object unchanged.
     [[nodiscard]] static bool intersect_circle_circle(const Point2D& c1, double r1,
                                                       const Point2D& c2, double r2,
                                                       Point2D& out_i1, Point2D& out_i2,
                                                       int& out_count) noexcept;
+    /// Returns false (no result) for non-finite input or overflowing output.
+    /// Failure leaves out_i1 and out_i2 unchanged and sets out_count to 0.
+    /// On success writes the hit or hits that lie on the arc.
+    /// out_i1 and out_i2 must be distinct objects; an alias sets out_count to 0,
+    /// returns false, and leaves the aliased object unchanged.
     [[nodiscard]] static bool intersect_line_arc(const Point2D& p1, const Point2D& p2,
                                                  const Point2D& center, double radius,
                                                  double start_angle, double end_angle,
@@ -616,6 +627,10 @@ public:
     [[nodiscard]] static bool bulge_to_arc(const Point2D& p1, const Point2D& p2, double bulge,
                                            Point2D& out_center, double& out_radius,
                                            double& out_start_angle, double& out_end_angle) noexcept;
+    /// Returns the bounding box of the bulge segment from p1 to p2.
+    /// A valid Arc returns the arc box. A finite Straight or finite short-chord
+    /// Degenerate returns the finite chord box. Non-finite p1, p2 or bulge, an
+    /// overflowing chord, or Arc overflow returns an empty Bounds2D.
     [[nodiscard]] static Bounds2D arc_segment_bounds(const Point2D& p1, const Point2D& p2, double bulge) noexcept;
     /// Returns the points along the bulge arc from p1 to p2. The first point is
     /// exactly p1 and the last is exactly p2.
