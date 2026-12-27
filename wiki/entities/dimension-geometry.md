@@ -5,9 +5,9 @@ description: "nscad::kernel::DimensionGeometry (struct): referenced by 2 core mo
 resource: "nscad/include/nscad/dimensions.hpp"
 tags: [entity, dimension, dimension-geometry, core-type]
 authored_by: "build_index.py"
-created: "2026-12-26"
-updated: "2026-12-26"
-source_commit: "6cc6630"
+created: "2026-12-27"
+updated: "2026-12-27"
+source_commit: "1627967"
 human_approved: false
 ---
 

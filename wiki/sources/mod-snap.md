@@ -5,9 +5,9 @@ description: "Object snap (`SnapEngine`), orthogonal/polar/grid and intersection
 resource: "nscad/include/nscad/snap_engine.hpp"
 tags: [module, snap, nscad]
 authored_by: "build_index.py"
-created: "2026-12-26"
-updated: "2026-12-26"
-source_commit: "6cc6630"
+created: "2026-12-27"
+updated: "2026-12-27"
+source_commit: "1627967"
 human_approved: false
 ---
 

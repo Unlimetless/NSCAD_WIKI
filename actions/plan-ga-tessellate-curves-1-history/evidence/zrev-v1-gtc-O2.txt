@@ -1,0 +1,92 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 6cc66309055ed015e3e8ff2c27e7256fd24ae6bd
+plan: plan-v1.md
+q5_sha256: 6c86ac04e466fc0d83b689f4a6a3dfbfa907df3c5cb318479b274c3601404b1a
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O2
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/6cc66309055ed015e3e8ff2c27e7256fd24ae6bd-plan-6c86ac04e466/build-O2/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/6cc66309055ed015e3e8ff2c27e7256fd24ae6bd-plan-6c86ac04e466/src/nscad/include -I/tmp/nscad-evidence/6cc66309055ed015e3e8ff2c27e7256fd24ae6bd-plan-6c86ac04e466/build-O2/include -I/tmp/nscad-evidence/6cc66309055ed015e3e8ff2c27e7256fd24ae6bd-plan-6c86ac04e466/src/nscad/src -O2 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver rv_q5_probe.cpp sha256=61a5189bbcfd213e7f54f08e22208a8604e669a7440593b9380df824a7b5ad8b
+run: probe-zrev-v1-gtc-O2
+status: EXIT 0
+--- stdout ---
+rv_policy geometric_eps=9.9999999999999995e-07 chord_error=0.01 max_coord=100000000 dbl_max=1.7976931348623157e+308
+rv_tb_nan_bulge n=0 empty=true
+rv_tb_pinf_bulge n=0 empty=true
+rv_tb_ninf_bulge n=0 empty=true
+rv_tb_tol_zero n=0 empty=true
+rv_tb_tol_negative n=0 empty=true
+rv_tb_tol_nan_value n=0 empty=true
+rv_tb_tol_pinf_value n=0 empty=true
+rv_tb_tol_ninf_value n=0 empty=true
+rv_tb_bulge_1e300 n=0 empty=true
+rv_tb_bulge_dbl_max n=0 empty=true
+rv_tb_nan_p1x_case n=0 empty=true
+rv_tb_nan_p1y_case n=0 empty=true
+rv_tb_nan_p2x_case n=0 empty=true
+rv_tb_nan_p2y_case n=0 empty=true
+rv_tb_pinf_p1x_case n=0 empty=true
+rv_tb_ninf_p1x_case n=0 empty=true
+rv_tb_pinf_p2y_case n=0 empty=true
+rv_tb_ninf_p2y_case n=0 empty=true
+rv_tb_dbl_max_p2x_case n=0 empty=true
+rv_tb_straight n=2 empty=false first_x=0 first_y=0 last_x=10 last_y=0 finite=true
+rv_tb_straight_exact n=2 front_exact=true back_exact=true
+rv_tb_short_degenerate n=2 empty=false first_x=0 first_y=0 last_x=9.9999999999999995e-07 last_y=0 finite=true
+rv_tb_short_degenerate_exact n=2 front_exact=true back_exact=true
+rv_tb_arc_semicircle n=26 empty=false first_x=0 first_y=0 last_x=10 last_y=0 finite=true
+rv_tb_arc_semicircle_exact n=26 front_exact=true back_exact=true
+rv_tb_sagitta_at_eps n=2 empty=false first_x=0 first_y=0 last_x=2 last_y=0 finite=true
+rv_tb_sagitta_above_eps n=3 empty=false first_x=0 first_y=0 last_x=2 last_y=0 finite=true
+rv_tb_chord_below_eps n=2 empty=false first_x=0 first_y=0 last_x=9.9999999999999995e-08 last_y=0 finite=true
+rv_tb_chord_above_eps n=27 empty=false first_x=0 first_y=0 last_x=1.0000000000000001e-05 last_y=0 finite=true
+rv_tb_unit_semicircle n=13 empty=false first_x=0 first_y=0 last_x=2 last_y=0 finite=true
+rv_tb_bulge_1e15_chord_1 n=33 empty=false first_x=0 first_y=0 last_x=1 last_y=0 finite=true
+rv_tb_envelope_semicircle n=257 empty=false first_x=-100000000 first_y=0 last_x=100000000 last_y=0 finite=true
+rv_tb_same_point_dbl_max n=2 empty=false first_x=1.5e+308 first_y=0 last_x=1.5e+308 last_y=0 finite=true
+rv_tb_opposite_1e308 n=0 empty=true
+rv_arc_unit_semicircle ok=true radius=1 arc_mid_x=1 arc_mid_y=-1
+rv_arc_envelope_semicircle ok=true radius=100000000 arc_mid_x=0 arc_mid_y=-100000000
+rv_tp_nan_p0_case n=0 empty=true
+rv_tp_nan_p1_case n=0 empty=true
+rv_tp_pinf_p0_case n=0 empty=true
+rv_tp_ninf_p0_case n=0 empty=true
+rv_tp_nan_bulge n=0 empty=true
+rv_tp_pinf_bulge n=0 empty=true
+rv_tp_ninf_bulge n=0 empty=true
+rv_tp_excess_nan_bulge n=0 empty=true
+rv_tp_excess_pinf_bulge n=0 empty=true
+rv_tp_excess_ninf_bulge n=0 empty=true
+rv_tp_square_excess_nan_bulge n=0 empty=true
+rv_tp_tol_zero n=0 empty=true
+rv_tp_tol_nan_value n=0 empty=true
+rv_tp_one_point_nan_case n=0 empty=true
+rv_tp_dbl_max_p2_case n=0 empty=true
+rv_tp_bulge_1e300 n=0 empty=true
+rv_tp_straight_square n=4 empty=false first_x=0 first_y=0 last_x=0 last_y=2 finite=true
+rv_tp_short_degenerate n=2 empty=false first_x=0 first_y=0 last_x=9.9999999999999995e-07 last_y=0 finite=true
+rv_tp_square_semicircle n=15 empty=false first_x=0 first_y=0 last_x=0 last_y=2 finite=true
+rv_tp_one_point_finite n=1 empty=false first_x=3 first_y=4 last_x=3 last_y=4 finite=true
+rv_tp_empty_span n=0 empty=true
+rv_tp_envelope n=257 empty=false first_x=-100000000 first_y=0 last_x=100000000 last_y=0 finite=true
+rv_cc_dbl_max_radii r1=1.7976931348623157e+308 r2=1.7976931348623157e+308 rv_cc_dbl_max_radii_result ok=false count=0 i1x=7 i1y=7 i2x=8 i2y=8
+rv_cc_nan_center ok=false count=0 i1x=7 i1y=7 i2x=8 i2y=8
+rv_cc_pinf_center ok=false count=0 i1x=7 i1y=7 i2x=8 i2y=8
+rv_cc_pair left_x=0.5 left_y=0.8660254037844386 right_x=0.5 right_y=-0.8660254037844386
+rv_cc_two_hits ok=true count=2 i1x=0.5 i1y=0.8660254037844386 i2x=0.5 i2y=-0.8660254037844386
+rv_cc_touch_one_hit ok=true count=1 i1x=1 i1y=0 i2x=8 i2y=8
+rv_cc_miss_preserved ok=false count=0 i1x=7 i1y=7 i2x=8 i2y=8
+rv_cc_envelope_touch left_x=0 left_y=0
+rv_cc_envelope_touch_result ok=true count=1 i1x=0 i1y=0 i2x=8 i2y=8
+rv_cc_straddle_below h=3.1610136383170525e-07 two_h=6.322027276634105e-07 eps=9.9999999999999995e-07
+rv_cc_straddle_below_result ok=true count=1 i1x=0.99999999999995004 i1y=0 i2x=8 i2y=8
+rv_cc_straddle_above h=3.16227779099239e-06 two_h=6.3245555819847801e-06 eps=9.9999999999999995e-07
+rv_cc_straddle_above_result ok=true count=2 i1x=0.999999999995 i1y=3.16227779099239e-06 i2x=0.999999999995 i2y=-3.16227779099239e-06
+rv_cc_dist_below_eps len=4.9999999999999998e-07 eps=9.9999999999999995e-07
+rv_cc_dist_below_eps_result ok=false count=0 i1x=7 i1y=7 i2x=8 i2y=8
+rv_cc_dist_above_eps len=1.9999999999999999e-06 eps=9.9999999999999995e-07
+rv_cc_dist_above_eps_result ok=true count=2 i1x=9.9999999999999995e-07 i1y=0.99999999999949996 i2x=9.9999999999999995e-07 i2y=-0.99999999999949996
+--- stderr ---
+--- end ---

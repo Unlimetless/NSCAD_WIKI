@@ -5,9 +5,9 @@ description: "nscad::kernel::Point2D (struct): referenced by 15 core modules, cr
 resource: "nscad/include/nscad/geometry.hpp"
 tags: [entity, geometry, point2d, core-type]
 authored_by: "build_index.py"
-created: "2026-12-26"
-updated: "2026-12-26"
-source_commit: "6cc6630"
+created: "2026-12-27"
+updated: "2026-12-27"
+source_commit: "1627967"
 human_approved: false
 ---
 
@@ -25,7 +25,7 @@ Parent: [Main Index](../../index.md) | Source Module: [mod-geometry](../sources/
 - `nscad::kernel::Point2D` (`struct`) type is defined at `nscad/include/nscad/geometry.hpp:293` and is referenced by `15` core modules.
 - The defining header `nscad/include/nscad/geometry.hpp:1` is `#include`d by `56` core files in total.
 - `nscad::kernel::Point2D::operator+` method (`nscad/include/nscad/geometry.hpp:297`) has `45` direct callers and `7` direct AST tests.
-- `nscad::kernel::Point2D::operator-` method (`nscad/include/nscad/geometry.hpp:298`) has `77` direct callers and `11` direct AST tests.
+- `nscad::kernel::Point2D::operator-` method (`nscad/include/nscad/geometry.hpp:298`) has `78` direct callers and `11` direct AST tests.
 - `nscad::kernel::Point2D::operator-` method (`nscad/include/nscad/geometry.hpp:299`) has `3` direct callers and `1` direct AST tests.
 - `nscad::kernel::Point2D::operator*` method (`nscad/include/nscad/geometry.hpp:300`) has `45` direct callers and `5` direct AST tests.
 - `nscad::kernel::Point2D::operator/` method (`nscad/include/nscad/geometry.hpp:302`) has `18` direct callers and `3` direct AST tests.
@@ -36,8 +36,8 @@ Parent: [Main Index](../../index.md) | Source Module: [mod-geometry](../sources/
 - `nscad::kernel::Point2D::dot` method (`nscad/include/nscad/geometry.hpp:316`) has `30` direct callers and `4` direct AST tests.
 - `nscad::kernel::Point2D::cross` method (`nscad/include/nscad/geometry.hpp:317`) has `21` direct callers and `7` direct AST tests.
 - `nscad::kernel::Point2D::length_sq` method (`nscad/include/nscad/geometry.hpp:318`) has `19` direct callers and `1` direct AST tests.
-- `nscad::kernel::Point2D::length` method (`nscad/include/nscad/geometry.hpp:326`) has `45` direct callers and `10` direct AST tests.
-- `nscad::kernel::Point2D::exact_equal` method (`nscad/include/nscad/geometry.hpp:332`) has `7` direct callers and `18` direct AST tests.
+- `nscad::kernel::Point2D::length` method (`nscad/include/nscad/geometry.hpp:326`) has `46` direct callers and `10` direct AST tests.
+- `nscad::kernel::Point2D::exact_equal` method (`nscad/include/nscad/geometry.hpp:332`) has `7` direct callers and `19` direct AST tests.
 - `nscad::kernel::Point2D::perpendicular` method (`nscad/include/nscad/geometry.hpp:346`) has `2` direct callers and `1` direct AST tests.
 
 *(+1 more methods; full list in [symbol-index.md](../index/symbol-index.md).)*
@@ -55,8 +55,8 @@ Parent: [Main Index](../../index.md) | Source Module: [mod-geometry](../sources/
 
 ## Synthesis
 
-- `Point2D` separates bit-exact `exact_equal` from tolerance `nearly_equals` instead of `operator==` under `-Wfloat-equal` (`nscad/include/nscad/geometry.hpp:325-336`, `nscad/CMakeLists.txt:53`).
-- `operator/` and `operator/=` share `constexpr is_zero_divisor` (`s <= 0.0 && s >= 0.0`) and return `{+0,+0}` only for `+0` and `-0` divisors; `NaN` and `+/-Inf` divisors use IEEE division on both (`nscad/include/nscad/geometry.hpp:301-314`, `nscad/include/nscad/geometry.hpp:347-349`).
+- `Point2D` separates bit-exact `exact_equal` from tolerance `nearly_equals` instead of `operator==` under `-Wfloat-equal` (`nscad/include/nscad/geometry.hpp:328-343`, `nscad/CMakeLists.txt:53`).
+- `operator/` and `operator/=` share `constexpr is_zero_divisor` (`s <= 0.0 && s >= 0.0`) and return `{+0,+0}` only for `+0` and `-0` divisors; `NaN` and `+/-Inf` divisors use IEEE division on both (`nscad/include/nscad/geometry.hpp:301-314`, `nscad/include/nscad/geometry.hpp:355-357`).
 - `nearly_equals` rejects a non-finite tolerance or coordinate before the epsilon compare (`nscad/src/geometry/Point.cpp:12-20`).
-- `normalized()` returns `{NaN,NaN}` when `length()` is non-finite; `{+0,+0}` stays only for finite `policy::is_zero(length())` (`nscad/src/geometry/Point.cpp:23-32`, `nscad/include/nscad/geometry.hpp:337-338`).
+- `normalized()` returns `{NaN,NaN}` when `length()` is non-finite; `{+0,+0}` stays only for finite `policy::is_zero(length())` (`nscad/src/geometry/Point.cpp:23-32`, `nscad/include/nscad/geometry.hpp:344-345`).
 - Regression cases: `Point_DivideZeroSentinelAndIeeeSiblings`, `Point_NearlyEqualsRejectsNonFinite`, `Point_NormalizedNonFiniteLengthIsNaN` (`nscad/tests/geometry/geometry_primitives.cpp:704`, `:783`, `:807`).

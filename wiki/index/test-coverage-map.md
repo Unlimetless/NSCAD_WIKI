@@ -5,9 +5,9 @@ description: "Direct and indirect test mapping of public/core C++ symbols throug
 resource: "nscad/tests/"
 tags: [index, tests, fuzz, ast]
 authored_by: "build_index.py"
-created: "2026-12-26"
-updated: "2026-12-26"
-source_commit: "6cc6630"
+created: "2026-12-27"
+updated: "2026-12-27"
+source_commit: "1627967"
 human_approved: false
 ---
 
@@ -65,10 +65,10 @@ Parent: [Main Index](../../index.md) | Inventory: [codebase-inventory.md](codeba
 | `nscad::kernel::move_entity` | [edit](../sources/mod-edit.md) | 20 | 24 | `tests/atomicity/alloc_commit_undo_journal.cpp`, `tests/atomicity/alloc_copy_selection.cpp`, `tests/atomicity/alloc_register_entity_order.cpp` *(+17)* |
 | `nscad::kernel::CadEntity::hatch` | [database](../sources/mod-database.md) | 19 | 154 | `tests/geometry/bulge_arc_math.cpp`, `tests/geometry/grip_points_stretch.cpp`, `tests/geometry/hatch.cpp` *(+16)* |
 | `nscad::kernel::get_layer` | [database](../sources/mod-database.md) | 19 | 150 | `tests/atomicity/edit_all_or_nothing.cpp`, `tests/atomicity/journal_before_mutate.cpp`, `tests/atomicity/nested_transaction.cpp` *(+16)* |
+| `nscad::kernel::Point2D::exact_equal` | [geometry](../sources/mod-geometry.md) | 19 | 58 | `tests/atomicity/block_undo.cpp`, `tests/boolean/eps_boundary_contract.cpp`, `tests/boolean/near_collinear_contract.cpp` *(+16)* |
 | `nscad::kernel::CadDatabase::can_redo` | [database](../sources/mod-database.md) | 19 | 20 | `tests/alloc_probe.h`, `tests/atomicity/alloc_commit_undo_journal.cpp`, `tests/atomicity/alloc_rollback_clear.cpp` *(+16)* |
 | `nscad::kernel::Bounds2D::is_empty` | [geometry](../sources/mod-geometry.md) | 18 | 151 | `tests/geometry/bulge_arc_math.cpp`, `tests/geometry/bulge_polyline_shapes.cpp`, `tests/geometry/entity_bounds.cpp` *(+15)* |
 | `nscad::kernel::get_block` | [block](../sources/mod-block.md) | 18 | 149 | `tests/atomicity/nested_transaction.cpp`, `tests/atomicity/transaction.cpp`, `tests/input_gate/attdef_rule.cpp` *(+15)* |
-| `nscad::kernel::Point2D::exact_equal` | [geometry](../sources/mod-geometry.md) | 18 | 57 | `tests/atomicity/block_undo.cpp`, `tests/boolean/eps_boundary_contract.cpp`, `tests/boolean/near_collinear_contract.cpp` *(+15)* |
 | `nscad::kernel::bounds` | [geometry](../sources/mod-geometry.md) | 18 | 34 | `tests/geometry/block_transform_parity.cpp`, `tests/geometry/block_transform_shapes.cpp`, `tests/geometry/bulge.cpp` *(+15)* |
 | `nscad::kernel::add_dim_style` | [tables](../sources/mod-tables.md) | 17 | 72 | `tests/atomicity/alloc_register_entity_order.cpp`, `tests/atomicity/measure_style_conflict_refusal.cpp`, `tests/atomicity/nested_transaction.cpp` *(+14)* |
 | `nscad::kernel::explode_insert` | [block](../sources/mod-block.md) | 17 | 17 | `tests/geometry/attribute_explode_to_text.cpp`, `tests/geometry/block_resolve_semantics.cpp`, `tests/geometry/block_transform_parity.cpp` *(+14)* |

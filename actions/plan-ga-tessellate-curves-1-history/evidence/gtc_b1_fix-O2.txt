@@ -1,0 +1,81 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 6cc66309055ed015e3e8ff2c27e7256fd24ae6bd
+plan: plan-v1.md
+q5_sha256: 6c86ac04e466fc0d83b689f4a6a3dfbfa907df3c5cb318479b274c3601404b1a
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O2
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/6cc66309055ed015e3e8ff2c27e7256fd24ae6bd-plan-6c86ac04e466/build-O2/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/6cc66309055ed015e3e8ff2c27e7256fd24ae6bd-plan-6c86ac04e466/src/nscad/include -I/tmp/nscad-evidence/6cc66309055ed015e3e8ff2c27e7256fd24ae6bd-plan-6c86ac04e466/build-O2/include -I/tmp/nscad-evidence/6cc66309055ed015e3e8ff2c27e7256fd24ae6bd-plan-6c86ac04e466/src/nscad/src -O2 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver gtc_b1_q5.cpp sha256=23851884df96e87ee4d67cdc81ef342a72b6ce1d421f9dd743dcc67b2537c125
+run: probe-gtc_b1_fix-O2
+status: EXIT 0
+--- stdout ---
+tb_nan_p1x n=0
+tb_nan_p1y n=0
+tb_nan_p2x n=0
+tb_nan_p2y n=0
+tb_pinf_p1x n=0
+tb_ninf_p1x n=0
+tb_pinf_p2y n=0
+tb_ninf_p2y n=0
+tb_nan_b n=0
+tb_pinf_b n=0
+tb_ninf_b n=0
+tb_tol0 n=0
+tb_tolneg n=0
+tb_tolnan n=0
+tb_tolinf n=0
+tb_tolninf n=0
+tb_1e300 n=0
+tb_dmax_b n=0
+tb_dmax_p2 n=0
+tb_straight n=2 p0x=0 p0y=0 pnx=2 pny=0 finite=1
+tb_sagitta_eps n=2 p0x=0 p0y=0 pnx=2 pny=0 finite=1
+tb_sagitta_above n=46 p0x=0 p0y=0 pnx=2 pny=0 finite=1
+tb_short_deg n=2 p0x=0 p0y=0 pnx=9.9999999999999995e-07 pny=0 finite=1
+tb_below_eps n=2 p0x=0 p0y=0 pnx=9.9999999999999995e-08 pny=0 finite=1
+tb_above_eps n=27 p0x=0 p0y=0 pnx=1.0000000000000001e-05 pny=0 finite=1
+tb_arc n=13 p0x=0 p0y=0 pnx=2 pny=0 finite=1
+tb_1e15_c1 n=257 p0x=0 p0y=0 pnx=1 pny=0 finite=1
+tb_env n=257 p0x=-100000000 p0y=0 pnx=100000000 pny=0 finite=1
+tb_same_dmax n=2 p0x=1.5e+308 p0y=0 pnx=1.5e+308 pny=0 finite=1
+tb_opp_1e308 n=0
+arc_semi ok=1 mid_x=1 mid_y=-1 radius=1
+arc_env ok=1 mid_x=0 mid_y=-100000000 radius=100000000
+tp_nan_p0 n=0
+tp_nan_p1 n=0
+tp_pinf_p0 n=0
+tp_ninf_p0 n=0
+tp_nan_b n=0
+tp_pinf_b n=0
+tp_ninf_b n=0
+tp_excess_nan n=0
+tp_excess_pinf n=0
+tp_excess_ninf n=0
+tp_sq_semi n=15 p0x=0 p0y=0 pnx=0 pny=2 finite=1
+tp_sq_excess_nan n=0
+tp_sq_excess_pinf n=0
+tp_sq_excess_ninf n=0
+tp_straight n=4 p0x=0 p0y=0 pnx=0 pny=2 finite=1
+tp_short_deg n=2 p0x=0 p0y=0 pnx=9.9999999999999995e-07 pny=0 finite=1
+tp_tol0 n=0
+tp_tolnan n=0
+tp_empty n=0
+tp_one n=1 p0x=3 p0y=4 pnx=3 pny=4 finite=1
+tp_one_nan n=0
+tp_dmax n=0
+tp_1e300 n=0
+tp_env n=257 p0x=-100000000 p0y=0 pnx=100000000 pny=0 finite=1
+tp_missing_bulge n=22 p0x=0 p0y=0 pnx=0 pny=2 finite=1
+cc_dmax ok=0 count=0 i1x=7 i1y=7 i2x=8 i2y=8
+cc_nan_c1 ok=0 count=0 i1x=7 i1y=7 i2x=8 i2y=8
+cc_inf_c1 ok=0 count=0 i1x=7 i1y=7 i2x=8 i2y=8
+cc_two ok=1 count=2 i1x=0.5 i1y=0.8660254037844386 i2x=0.5 i2y=-0.8660254037844386
+cc_one ok=1 count=1 i1x=1 i1y=0 i2x=8 i2y=8
+cc_miss ok=0 count=0 i1x=7 i1y=7 i2x=8 i2y=8
+cc_env ok=1 count=1 i1x=0 i1y=0 i2x=8 i2y=8
+kind_1e300=1 kind_short=2 kind_straight=0 kind_eps=0 kind_above=1
+--- stderr ---
+--- end ---

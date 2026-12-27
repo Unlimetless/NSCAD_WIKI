@@ -1,0 +1,63 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_red_test.py
+commit: 6cc66309055ed015e3e8ff2c27e7256fd24ae6bd
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O0
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/6cc66309055ed015e3e8ff2c27e7256fd24ae6bd/build-O0/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/6cc66309055ed015e3e8ff2c27e7256fd24ae6bd/src/nscad/include -I/tmp/nscad-evidence/6cc66309055ed015e3e8ff2c27e7256fd24ae6bd/build-O0/include -I/tmp/nscad-evidence/6cc66309055ed015e3e8ff2c27e7256fd24ae6bd/src/nscad/src -O0 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: overlay nscad/tests/geometry/bulge_polyline_shapes.cpp sha256=f19f80f30e0017baae84f5e033483c2145cd7ed667d215f2626740b24d394fd0
+input: overlay nscad/tests/geometry/intersect_circle_circle.cpp sha256=2d0c14642ded6509f70cc87fba702d5de5c413d66c393158c83105843d64db66
+phase: base
+run: redtest-gtc_b1_red2-base-O0
+status: EXIT 1
+--- stdout ---
+
+=======================================================
+  NSCAD Kernel Unit Tests (C++20 Standalone)
+=======================================================
+
+[ RUN      ] Bulge_GeometryBulgeToArcSemicircleCCW
+[       OK ] Bulge_GeometryBulgeToArcSemicircleCCW
+[ RUN      ] Bulge_GeometryBulgeToArcSemicircleCW
+[       OK ] Bulge_GeometryBulgeToArcSemicircleCW
+[ RUN      ] Bulge_ArcSegmentBounds_ExtremaTightBox
+[       OK ] Bulge_ArcSegmentBounds_ExtremaTightBox
+[ RUN      ] Bulge_ArcSegmentBounds_SouthernExtrema
+[       OK ] Bulge_ArcSegmentBounds_SouthernExtrema
+[ RUN      ] Bulge_ArcSegmentBounds_ZeroBulgeIsChordBox
+[       OK ] Bulge_ArcSegmentBounds_ZeroBulgeIsChordBox
+[ RUN      ] Bulge_TessellateBulge_PointsLieOnArc
+[       OK ] Bulge_TessellateBulge_PointsLieOnArc
+[ RUN      ] Bulge_DatabaseAddPolylineWithBulges
+[       OK ] Bulge_DatabaseAddPolylineWithBulges
+[ RUN      ] Bulge_DatabasePolylineBoundsExpandsWithArcApex
+[       OK ] Bulge_DatabasePolylineBoundsExpandsWithArcApex
+[ RUN      ] Bulge_TessellateBulgeMidpointMatchesDocumentedConvention
+[       OK ] Bulge_TessellateBulgeMidpointMatchesDocumentedConvention
+[ RUN      ] Bulge_TinyBulgeBoundsDoesNotExplode
+[       OK ] Bulge_TinyBulgeBoundsDoesNotExplode
+[ RUN      ] Bulge_TessellateBulgeDegenerateInputReturnsTwoPoints
+[  FAILED  ] Bulge_TessellateBulgeDegenerateInputReturnsTwoPoints
+[ RUN      ] TessellatePolyline_InvalidInputsReturnEmpty
+[  FAILED  ] TessellatePolyline_InvalidInputsReturnEmpty
+[ RUN      ] IntersectCircleCircle_HitsApart_TwoHits
+[       OK ] IntersectCircleCircle_HitsApart_TwoHits
+[ RUN      ] IntersectCircleCircle_Touching_OneHit
+[       OK ] IntersectCircleCircle_Touching_OneHit
+[ RUN      ] IntersectCircleCircle_OneInsideTheOtherHasNoHit
+[       OK ] IntersectCircleCircle_OneInsideTheOtherHasNoHit
+[ RUN      ] IntersectCircleCircle_ApartOrTheSameCenterHasNoHit
+[       OK ] IntersectCircleCircle_ApartOrTheSameCenterHasNoHit
+[ RUN      ] IntersectCircleCircle_PreserveOutputsOnFailure
+[  FAILED  ] IntersectCircleCircle_PreserveOutputsOnFailure
+
+-------------------------------------------------------
+Total Tests: 17 | Passed: 14 | Failed: 3
+=======================================================
+
+--- stderr ---
+  Assertion failed: (Geometry::tessellate_bulge(p1, p2, bulge, 0.01).empty()) at /tmp/nscad-evidence/6cc66309055ed015e3e8ff2c27e7256fd24ae6bd/runs/f49fbc05ce0a5dc0/nscad/tests/geometry/bulge_polyline_shapes.cpp:214
+  Assertion failed: (Geometry::tessellate_polyline(std::vector<Point2D>{{nan, 0.0}, {2.0, 0.0}}, std::vector<double>{1.0}, false, 0.01).empty()) at /tmp/nscad-evidence/6cc66309055ed015e3e8ff2c27e7256fd24ae6bd/runs/f49fbc05ce0a5dc0/nscad/tests/geometry/bulge_polyline_shapes.cpp:260
+  Assertion failed: (i1.exact_equal(Point2D{7.0, 7.0})) at /tmp/nscad-evidence/6cc66309055ed015e3e8ff2c27e7256fd24ae6bd/runs/f49fbc05ce0a5dc0/nscad/tests/geometry/intersect_circle_circle.cpp:80
+--- end ---

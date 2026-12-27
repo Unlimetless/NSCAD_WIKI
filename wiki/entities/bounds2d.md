@@ -5,9 +5,9 @@ description: "nscad::kernel::Bounds2D (struct): referenced by 7 core modules, cr
 resource: "nscad/include/nscad/geometry.hpp"
 tags: [entity, geometry, bounds2d, core-type]
 authored_by: "build_index.py"
-created: "2026-12-26"
-updated: "2026-12-26"
-source_commit: "6cc6630"
+created: "2026-12-27"
+updated: "2026-12-27"
+source_commit: "1627967"
 human_approved: false
 ---
 
@@ -45,6 +45,6 @@ Parent: [Main Index](../../index.md) | Source Module: [mod-geometry](../sources/
 
 ## Synthesis
 
-- The `Bounds2D` constructor and `expand(const Point2D&)` ignore non-finite coordinates or yield an empty box (`nscad/src/geometry/Bounds.cpp:20-30`, `nscad/src/geometry/Bounds.cpp:33-35`; header contract `nscad/include/nscad/geometry.hpp:372-373`, `nscad/include/nscad/geometry.hpp:383-384`).
+- The `Bounds2D` constructor and `expand(const Point2D&)` ignore non-finite coordinates or yield an empty box (`nscad/src/geometry/Bounds.cpp:20-30`, `nscad/src/geometry/Bounds.cpp:33-35`; header contract `nscad/include/nscad/geometry.hpp:380-381`, `nscad/include/nscad/geometry.hpp:394-395`).
 - `expand(const Bounds2D&)`, `intersects`, and both `contains` overloads fail closed when any corner is non-finite (`nscad/src/geometry/Bounds.cpp:48-51`, `nscad/src/geometry/Bounds.cpp:63-88`); `SpatialIndex::insert` rejects empty boxes (`nscad/include/nscad/spatial_index.hpp:32-36`).
 - Regression: `Bounds_ExpandNaNBoxIntersectsNothing` (`nscad/tests/input_gate/bounds_non_finite.cpp:71`).

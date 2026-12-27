@@ -5,9 +5,9 @@ description: "Deterministic math::*, detail::exact::*, std:: leaks and float->in
 resource: "nscad/include/nscad/math.hpp"
 tags: [index, math, determinism, exact-predicates]
 authored_by: "build_index.py"
-created: "2026-12-26"
-updated: "2026-12-26"
-source_commit: "6cc6630"
+created: "2026-12-27"
+updated: "2026-12-27"
+source_commit: "1627967"
 human_approved: false
 ---
 
@@ -45,7 +45,7 @@ Parent: [Main Index](../../index.md) | Concepts: [deterministic-math](../concept
 ## 3. `math::acos` / `math::asin` Calls Sensitive to the `[-1, 1]` Domain
 
 - `nscad/src/edit/EditFillet.cpp:71` ([edit](../sources/mod-edit.md)) - `math::acos`: `const double phi = math::acos(dot);`
-- `nscad/src/geometry/Geometry.cpp:753` ([geometry](../sources/mod-geometry.md)) - `math::acos`: `dtheta = 2.0 * math::acos(cos_half);`
+- `nscad/src/geometry/Geometry.cpp:768` ([geometry](../sources/mod-geometry.md)) - `math::acos`: `dtheta = 2.0 * math::acos(cos_half);`
 - `nscad/src/snap/SnapEngine.cpp:668` ([snap](../sources/mod-snap.md)) - `math::acos`: `const double alpha = math::acos(entity.radius() / d);`
 
 ## 4. Raw Integer `static_cast` Points Outside `policy::checked_*`
@@ -117,7 +117,7 @@ Parent: [Main Index](../../index.md) | Concepts: [deterministic-math](../concept
 ### `math::acos` (3 calls)
 
 - `nscad/src/edit/EditFillet.cpp:71` ([edit](../sources/mod-edit.md)): `const double phi = math::acos(dot);`
-- `nscad/src/geometry/Geometry.cpp:753` ([geometry](../sources/mod-geometry.md)): `dtheta = 2.0 * math::acos(cos_half);`
+- `nscad/src/geometry/Geometry.cpp:768` ([geometry](../sources/mod-geometry.md)): `dtheta = 2.0 * math::acos(cos_half);`
 - `nscad/src/snap/SnapEngine.cpp:668` ([snap](../sources/mod-snap.md)): `const double alpha = math::acos(entity.radius() / d);`
 
 ### `math::atan` (1 calls)
@@ -148,9 +148,9 @@ Parent: [Main Index](../../index.md) | Concepts: [deterministic-math](../concept
 - `nscad/src/geometry/Entity.cpp:226` ([geometry](../sources/mod-geometry.md)): `const double ty1 = math::atan2(minor_vec.y, major_axis().y);`
 - `nscad/src/geometry/Geometry.cpp:302` ([geometry](../sources/mod-geometry.md)): `return math::atan2(to.y - from.y, to.x - from.x);`
 - `nscad/src/geometry/Geometry.cpp:523` ([geometry](../sources/mod-geometry.md)): `arc.start_angle = normalize_angle(math::atan2(p1.y - arc.center.y, p1.x - arc.center.x));`
-- `nscad/src/geometry/Geometry.cpp:712` ([geometry](../sources/mod-geometry.md)): `const double phi = math::atan2(d.dot(f.t), d.dot(f.n));`
-- `nscad/src/geometry/Geometry.cpp:903` ([geometry](../sources/mod-geometry.md)): `const double a1 = math::atan2(c1.y - center.y, c1.x - center.x);`
-- `nscad/src/geometry/Geometry.cpp:909` ([geometry](../sources/mod-geometry.md)): `const double a2 = math::atan2(c2.y - center.y, c2.x - center.x);`
+- `nscad/src/geometry/Geometry.cpp:727` ([geometry](../sources/mod-geometry.md)): `const double phi = math::atan2(d.dot(f.t), d.dot(f.n));`
+- `nscad/src/geometry/Geometry.cpp:919` ([geometry](../sources/mod-geometry.md)): `const double a1 = math::atan2(c1.y - center.y, c1.x - center.x);`
+- `nscad/src/geometry/Geometry.cpp:925` ([geometry](../sources/mod-geometry.md)): `const double a2 = math::atan2(c2.y - center.y, c2.x - center.x);`
 - `nscad/src/internal/polygon_boolean_internal.hpp:212` ([internal](../sources/mod-internal.md)): `double ang = math::atan2(reversed.cross(out), reversed.dot(out));`
 - `nscad/src/selection/Selection.cpp:420` ([selection](../sources/mod-selection.md)): `const double theta = math::atan2(neg_x ? -b : b, neg_x ? -a : a);`
 - `nscad/src/selection/Selection.cpp:468` ([selection](../sources/mod-selection.md)): `out.rotation_rad() = detail::readable_text_angle(math::atan2(dy, dx));`

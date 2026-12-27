@@ -1,0 +1,4973 @@
+{
+  "schema": "plan-prep-v1",
+  "unit": "ga-tessellate-curves",
+  "batch": 1,
+  "archive_dir": "audits/ga-tessellate-curves",
+  "card": "wiki/sources/mod-geometry.md",
+  "unit_files": [
+    "nscad/src/geometry/Geometry.cpp"
+  ],
+  "base_commit": "6cc6630",
+  "batch_act_ids": [
+    "ACT-GEOMETRY-076",
+    "ACT-GEOMETRY-077",
+    "ACT-GEOMETRY-078",
+    "ACT-GEOMETRY-079",
+    "ACT-GEOMETRY-083"
+  ],
+  "remaining_approved": 11,
+  "later_batches": [
+    {
+      "batch": 2,
+      "act_ids": [
+        "ACT-GEOMETRY-080",
+        "ACT-GEOMETRY-081",
+        "ACT-GEOMETRY-082",
+        "ACT-GEOMETRY-084",
+        "ACT-GEOMETRY-085"
+      ]
+    },
+    {
+      "batch": 3,
+      "act_ids": [
+        "ACT-GEOMETRY-089"
+      ]
+    }
+  ],
+  "next_proposed_act": "PROPOSED:ACT-GEOMETRY-090",
+  "verdict_files": [
+    "audits/ga-tessellate-curves/6cc6630/verdict.md"
+  ],
+  "batch_items": [
+    {
+      "id": "ACT-GEOMETRY-076",
+      "kind": "DEFECT",
+      "target": "`nscad/src/geometry/Geometry.cpp:671-678`",
+      "changed_function_spans": [
+        "nscad/src/geometry/Geometry.cpp:662-690"
+      ],
+      "status": "APPROVED",
+      "decision": "tessellate_polyline scans all vertices for finite_pt, the full bulges span (including excess entries past pts.size()) for std::isfinite, and max_chord_error > 0 and finite before early returns; invalid input, overflowing chord, or Arc overflow returns empty {}; finite Straight and finite short-chord Degenerate keep their finite chord/vertices (never equate all Degenerate with empty); document on geometry.hpp:597-603.",
+      "summary": "tessellate_polyline returns a 2-point result that carries the NaN or +/-Inf vertex coordinate instead of rejecting the input, while arc_segment_bounds returns an empty box and bulge_midpoint returns NaN on the same input; undocumented contract: the header at nscad/include/nscad/geometry.hpp:597-603 states neither a non-finite vertex rule nor a failure signal. Decision: tessellate_polyline scans all vertices for finite_pt, the full bulges span (including excess entries past pts.size()) for std::isfinite, and max_chord_error > 0 and finite before early returns; invalid input, overflowing chord, or Arc overflow returns empty {}; finite Straight and finite short-chord Degenerate keep their finite chord/vertices (never equate all Degenerate with empty); document on geometry.hpp:597-603.",
+      "verdict_items": [
+        {
+          "number": 1,
+          "title": "tessellate_polyline publishes a non-finite vertex instead of rejecting the input",
+          "verdict": "DEFECT",
+          "verdict_file": "audits/ga-tessellate-curves/6cc6630/verdict.md",
+          "has_undocumented_contract": true,
+          "les_ids": [],
+          "body": "**Verdict:** DEFECT\n\n**Difference:** clear_defect; undocumented contract. No surveyed system documents a polyline tessellation entry point that publishes a NaN or Inf vertex: the only documented non-finite policies in research.md are ezdxf rejecting a non-finite circle radius at construction (research.md:1183-1192, https://raw.githubusercontent.com/mozman/ezdxf/master/src/ezdxf/math/circle.py) and lyon asserting on NaN endpoints and radii in the SVG arc conversion (research.md:1194-1205, https://docs.rs/lyon_geom/latest/src/lyon_geom/arc.rs.html); research.md:1447-1451 records that no other surveyed system documents a NaN or Inf policy. NSCAD returns a 2-point result that carries the poisoned coordinate, while its own siblings on the same input fail closed: arc_segment_bounds returns an empty box and bulge_midpoint returns NaN. The header at nscad/include/nscad/geometry.hpp:597-603 states neither a non-finite vertex rule nor a failure signal, so the behaviour is an undocumented contract.\n\n**Criteria:**\n\n- Mathematical correctness: on the open span (nan,0)-(2,0) with bulge 1 the result has 2 points with p0x=nan; with (+inf,0) p0x=+inf; with (-inf,0) p0x=-inf; with the second vertex poisoned the last point carries nan. The mechanism is the no-arc copy at nscad/src/geometry/Geometry.cpp:675-677: bulge_kind classifies the poisoned segment as Degenerate, is_arc_bulge is false for every segment, and the input vertices are copied verbatim.\n- Numerical stability and determinism: every cited probe printed identical bodies at -O0 and -O2 (verify.md:30-31).\n- 2D CAD scale: the defect is input validation and does not depend on scale; the finite envelope behaviour is in Item 11.\n- Kernel simplicity: the same-file siblings bulge_ring_signed_area and arc_segment_bounds scan their inputs with finite_pt before any length test; tessellate_polyline has no gate at all.\n- Kernel Design Tree consistency: Tree-2.1 (reject NaN and Inf before any numeric comparison) and Tree-3.1 (siblings agree on non-finite input) are contradicted.\n\n**Tree:** EV:SOURCE Tree-2.1 (non-pending, contradicted). EV:SOURCE Tree-3.1 (non-pending, contradicted).\n\n**Evidence:** EV:MEASURED evidence/vf_gtc_core-O0.txt:28-31 EV:MEASURED evidence/vf_gtc_core-O2.txt:28-31 EV:MEASURED evidence/vf_gtc_cells-O0.txt:19-22 EV:MEASURED evidence/vf_gtc_cells-O2.txt:19-22 EV:MEASURED evidence/vf_gtc_core-O0.txt:15-19 EV:SOURCE nscad/src/geometry/Geometry.cpp:671-678 EV:SOURCE nscad/include/nscad/geometry.hpp:597-603 EV:SOURCE Tree-2.1 EV:SOURCE Tree-3.1\n\n**Sources:** internal.md:34-35, internal.md:55, internal.md:68, internal.md:70; passes/probe-matrix/b2/cells.md:7-8; passes/siblings/report.md:18, passes/siblings/report.md:44; passes/copy-sweep/report.md:34, passes/copy-sweep/report.md:38; verify.md:37, verify.md:47, verify.md:53; research.md:1183-1205, research.md:1447-1451."
+        }
+      ]
+    },
+    {
+      "id": "ACT-GEOMETRY-077",
+      "kind": "DEFECT",
+      "target": "`nscad/src/geometry/Geometry.cpp:726-743`",
+      "changed_function_spans": [
+        "nscad/src/geometry/Geometry.cpp:726-782"
+      ],
+      "status": "APPROVED",
+      "decision": "tessellate_bulge rejects any non-finite endpoint p1 or p2 with empty {}; finite Straight and finite short-chord Degenerate with valid finite max_chord_error > 0 keep chord {p1, p2}; document on geometry.hpp:611-618.",
+      "summary": "tessellate_bulge returns the chord {p1, p2} with the non-finite endpoint coordinate inside it; undocumented contract: the header at nscad/include/nscad/geometry.hpp:611-615 names a non-finite bulge and tolerance but not a non-finite endpoint. Decision: tessellate_bulge rejects any non-finite endpoint p1 or p2 with empty {}; finite Straight and finite short-chord Degenerate with valid finite max_chord_error > 0 keep chord {p1, p2}; document on geometry.hpp:611-618.",
+      "verdict_items": [
+        {
+          "number": 2,
+          "title": "tessellate_bulge returns the chord with a non-finite endpoint inside it",
+          "verdict": "DEFECT",
+          "verdict_file": "audits/ga-tessellate-curves/6cc6630/verdict.md",
+          "has_undocumented_contract": true,
+          "les_ids": [],
+          "body": "**Verdict:** DEFECT\n\n**Difference:** clear_defect; undocumented contract. The header at nscad/include/nscad/geometry.hpp:611-615 names a non-finite bulge, a non-finite tolerance, a non-positive tolerance and a segment that is not an arc as the degenerate inputs that return the chord, and it does not name a non-finite endpoint. ezdxf refuses identical or invalid construction points with ValueError instead of returning geometry built from them (research.md:1223-1232, https://raw.githubusercontent.com/mozman/ezdxf/master/src/ezdxf/math/arc.py) and lyon asserts on NaN endpoints (research.md:1194-1205). NSCAD returns the 2-point chord with the poisoned coordinate inside it, so a caller receives a polyline that contains a NaN or Inf vertex with no failure signal.\n\n**Criteria:**\n\n- Mathematical correctness: on (nan,0)-(2,0) with bulge 1 tessellate_bulge returns 2 points with the first x nan; on (0,0)-(nan,0) the last x is nan; the y coordinate variants carry nan, +inf and -inf the same way. bulge_kind is Degenerate and bulge_arc fails on the same input, so the chord is the fallback of nscad/src/geometry/Geometry.cpp:734-743.\n- Numerical stability and determinism: identical bodies at -O0 and -O2 (verify.md:30-31).\n- 2D CAD scale: independent of scale; the in-envelope behaviour is in Item 11.\n- Kernel simplicity: the fallback is one branch, but it is reached through bulge_arc failing on an invalid endpoint rather than through an explicit finiteness gate.\n- Kernel Design Tree consistency: Tree-2.1 is contradicted; Tree-3.1 is contradicted because arc_segment_bounds returns an empty box on the same input.\n\n**Tree:** EV:SOURCE Tree-2.1 (non-pending, contradicted). EV:SOURCE Tree-3.1 (non-pending, contradicted).\n\n**Evidence:** EV:MEASURED evidence/vf_gtc_core-O0.txt:15-19 EV:MEASURED evidence/vf_gtc_core-O2.txt:15-19 EV:MEASURED evidence/vf_gtc_cells-O0.txt:23-26 EV:MEASURED evidence/vf_gtc_cells-O2.txt:23-26 EV:SOURCE nscad/src/geometry/Geometry.cpp:726-743 EV:SOURCE nscad/include/nscad/geometry.hpp:611-615 EV:SOURCE Tree-2.1 EV:SOURCE Tree-3.1\n\n**Sources:** internal.md:42-45, internal.md:67, internal.md:75; passes/probe-matrix/b3/cells.md:7-8, passes/probe-matrix/b3/cells.md:14-15; passes/copy-sweep/report.md:33, passes/copy-sweep/report.md:43; verify.md:38, verify.md:58; research.md:1194-1205, research.md:1223-1232."
+        }
+      ]
+    },
+    {
+      "id": "ACT-GEOMETRY-078",
+      "kind": "DEFECT",
+      "target": "`nscad/src/geometry/Geometry.cpp:730-743`",
+      "changed_function_spans": [
+        "nscad/src/geometry/Geometry.cpp:726-782"
+      ],
+      "status": "APPROVED",
+      "decision": "Align tessellate_bulge and tessellate_polyline with ga-bulge-arc (Tree-2.2, Tree-4.1.4): valid Arc tessellates; finite Straight and finite short-chord Degenerate with finite max_chord_error > 0 keep chord {p1, p2} (never equate all Degenerate with empty); invalid input (non-finite p1/p2, non-finite bulge including excess span, non-finite or <= 0 max_chord_error, overflowing chord, or Arc overflow such as 1e300/DBL_MAX) returns empty {}; update geometry.hpp:597-618 and rewrite Bulge_TessellateBulgeDegenerateInputReturnsTwoPoints in bulge_polyline_shapes.cpp:209-250 in the same step (Tree-3.2).",
+      "summary": "a NaN, +Inf or -Inf bulge tessellates to the finite two-point chord (0,0)-(2,0) while bulge_midpoint, bulge_segment_length, bulge_segment_area and bulge_ring_signed_area return quiet NaN on the same input; the header at nscad/include/nscad/geometry.hpp:611-615 and nscad/tests/geometry/bulge_polyline_shapes.cpp:209-250 pin the fallback, so the owner decision is between rewriting header and test and amending Tree-2.2. Decision: Align tessellate_bulge and tessellate_polyline with ga-bulge-arc (Tree-2.2, Tree-4.1.4): valid Arc tessellates; finite Straight and finite short-chord Degenerate with finite max_chord_error > 0 keep chord {p1, p2} (never equate all Degenerate with empty); invalid input (non-finite p1/p2, non-finite bulge including excess span, non-finite or <= 0 max_chord_error, overflowing chord, or Arc overflow such as 1e300/DBL_MAX) returns empty {}; update geometry.hpp:597-618 and rewrite Bulge_TessellateBulgeDegenerateInputReturnsTwoPoints in bulge_polyline_shapes.cpp:209-250 in the same step (Tree-3.2).",
+      "verdict_items": [
+        {
+          "number": 3,
+          "title": "a NaN or Inf bulge tessellates to the finite two-point chord",
+          "verdict": "DEFECT",
+          "verdict_file": "audits/ga-tessellate-curves/6cc6630/verdict.md",
+          "has_undocumented_contract": false,
+          "les_ids": [
+            "LES-GEOMETRY-019",
+            "LES-GEOMETRY-020"
+          ],
+          "body": "**Verdict:** DEFECT\n\n**Difference:** clear_defect. The header at nscad/include/nscad/geometry.hpp:611-615 documents the chord fallback for a non-finite bulge, and nscad/tests/geometry/bulge_polyline_shapes.cpp:209-250 pins it, so the behaviour is written down; it is still reported as a defect because it contradicts a non-pending Tree branch and disagrees with the same-file siblings that were fixed for exactly this input. bulge_midpoint, bulge_segment_length and bulge_segment_area return quiet NaN for a NaN or Inf bulge (LES-GEOMETRY-019, LES-GEOMETRY-020) and bulge_ring_signed_area returns NaN, while tessellate_bulge and tessellate_polyline publish the finite chord (0,0)-(2,0). Tree-2.2 names a finite chord midpoint or length from a poisoned bulge as a silent fallback that a misuse or degenerate-input path must not publish. The external systems do not decide the case: ezdxf treats a bulge below the required accuracy as a straight segment and refuses a zero bulge with ValueError (research.md:103-107, https://raw.githubusercontent.com/mozman/ezdxf/master/src/ezdxf/math/bulge.py), and no surveyed system documents a NaN or Inf bulge policy (research.md:1447-1451). The owner decision is between rewriting the header and the pinning test, and keeping the fallback with an explicit Tree amendment.\n\n**Criteria:**\n\n- Mathematical correctness: on the open unit span (0,0)-(2,0) a NaN, +Inf or -Inf bulge returns n=2 with the endpoints (0,0) and (2,0); bulge_kind is Degenerate, bulge_arc fails, bulge_midpoint and bulge_segment_length are NaN on the same line.\n- Numerical stability and determinism: identical bodies at -O0 and -O2 (verify.md:30-31).\n- 2D CAD scale: a finite chord is a valid result only when the segment is finite; the fallback does not distinguish a poisoned bulge from a finite Straight segment at any scale.\n- Kernel simplicity: one fallback branch serves both the finite degenerate case and the poisoned case, which is why the two cannot be told apart by the caller.\n- Kernel Design Tree consistency: Tree-2.2 is contradicted; Tree-4.1.4 (bulge metrics return quiet NaN on invalid input instead of finite chord sentinels) is not contradicted for the metrics themselves, but the tessellation now disagrees with them.\n\n**Tree:** EV:SOURCE Tree-2.2 (non-pending, contradicted). EV:SOURCE Tree-4.1.4 (non-pending, followed by the metric siblings, disagreed with by the tessellation).\n\n**Evidence:** EV:MEASURED evidence/vf_gtc_core-O0.txt:20-22 EV:MEASURED evidence/vf_gtc_core-O2.txt:20-22 EV:MEASURED evidence/vf_gtc_core-O0.txt:32-34 EV:MEASURED evidence/vf_gtc_core-O2.txt:32-34 EV:SOURCE nscad/src/geometry/Geometry.cpp:730-743 EV:SOURCE nscad/include/nscad/geometry.hpp:611-615 EV:SOURCE nscad/tests/geometry/bulge_polyline_shapes.cpp:209-250 EV:SOURCE LES-GEOMETRY-019 EV:SOURCE LES-GEOMETRY-020 EV:SOURCE Tree-2.2 EV:SOURCE Tree-4.1.4\n\n**Sources:** internal.md:36-37, internal.md:50-51; passes/probe-matrix/b2/cells.md:14-15; passes/siblings/report.md:18, passes/siblings/report.md:45; passes/existing-tests/report.md:18; verify.md:39, verify.md:48; research.md:103-107, research.md:1447-1451."
+        }
+      ]
+    },
+    {
+      "id": "ACT-GEOMETRY-079",
+      "kind": "DEFECT",
+      "target": "`nscad/src/geometry/Geometry.cpp:671-684`",
+      "changed_function_spans": [
+        "nscad/src/geometry/Geometry.cpp:662-690"
+      ],
+      "status": "APPROVED",
+      "decision": "tessellate_polyline scans the full bulges span (including entries past pts.size()) and returns empty {} on any non-finite bulge, matching bulge_ring_signed_area; include carry-over OPEN row ACT-GEOMETRY-072 as Included? = Yes in the same Phase 3 batch Scope table so both close FIXED together.",
+      "summary": "tessellate_polyline keeps the 15-point semicircle tessellation of the closed square and the 13-point tessellation of the open span when an excess NaN, +Inf or -Inf bulge is present, while bulge_ring_signed_area returns NaN on the same span; undocumented contract: the header states that a missing bulge reads as 0 and does not state the excess-span rule. The same defect is already tracked as ACT-GEOMETRY-072. Decision: tessellate_polyline scans the full bulges span (including entries past pts.size()) and returns empty {} on any non-finite bulge, matching bulge_ring_signed_area; include carry-over OPEN row ACT-GEOMETRY-072 as Included? = Yes in the same Phase 3 batch Scope table so both close FIXED together.",
+      "verdict_items": [
+        {
+          "number": 4,
+          "title": "tessellate_polyline ignores an excess NaN or Inf bulge past the vertex count",
+          "verdict": "DEFECT",
+          "verdict_file": "audits/ga-tessellate-curves/6cc6630/verdict.md",
+          "has_undocumented_contract": true,
+          "les_ids": [
+            "LES-GEOMETRY-017",
+            "LES-GEOMETRY-021"
+          ],
+          "body": "**Verdict:** DEFECT\n\n**Difference:** clear_defect; undocumented contract. The header at nscad/include/nscad/geometry.hpp:597-603 states that a missing bulge value reads as 0 and says nothing about an excess bulge, while the sibling bulge_ring_signed_area scans every bulge in the full span and returns quiet NaN for an entry past the vertex count (nscad/include/nscad/geometry.hpp:587-596, LES-GEOMETRY-017, LES-GEOMETRY-021). NSCAD keeps the unchanged 15-point semicircle tessellation of the closed square and the unchanged 13-point tessellation of the open two-point span when an excess NaN, +Inf or -Inf bulge is present. No surveyed system documents an excess-span rule for a polyline flattening entry point (research.md:1422-1456).\n\n**Criteria:**\n\n- Mathematical correctness: the closed square with bulges (1,0,0,0) and one excess NaN, +Inf or -Inf bulge returns tp_n=15 while bulge_ring_signed_area on the same span returns nan; the open two-point span with bulges (1,0,nan) returns n=13.\n- Numerical stability and determinism: identical bodies at -O0 and -O2 (verify.md:30-31).\n- 2D CAD scale: independent of scale.\n- Kernel simplicity: the loop bound at nscad/src/geometry/Geometry.cpp:671-674 and the read at nscad/src/geometry/Geometry.cpp:681-684 never look past the segment count, so the excess element is invisible.\n- Kernel Design Tree consistency: Tree-3.1 (sibling agreement) is contradicted; Tree-2.1 is not applicable because no numeric comparison is made on the excess element.\n\n**Tree:** EV:SOURCE Tree-3.1 (non-pending, contradicted).\n\n**Evidence:** EV:MEASURED evidence/vf_gtc_cells-O0.txt:14-17 EV:MEASURED evidence/vf_gtc_cells-O2.txt:14-17 EV:MEASURED evidence/vf_gtc_core-O0.txt:39-41 EV:MEASURED evidence/vf_gtc_core-O2.txt:39-41 EV:SOURCE nscad/src/geometry/Geometry.cpp:671-684 EV:SOURCE nscad/include/nscad/geometry.hpp:587-603 EV:SOURCE LES-GEOMETRY-017 EV:SOURCE LES-GEOMETRY-021 EV:SOURCE Tree-3.1\n\n**Sources:** internal.md:38, internal.md:51, internal.md:56, internal.md:64, internal.md:69, internal.md:71; passes/probe-matrix/b2/cells.md:38; passes/siblings/report.md:45; passes/copy-sweep/report.md:26, passes/copy-sweep/report.md:39; verify.md:40, verify.md:48, verify.md:54; research.md:1422-1456."
+        }
+      ]
+    },
+    {
+      "id": "ACT-GEOMETRY-083",
+      "kind": "DEFECT",
+      "target": "`nscad/src/geometry/Geometry.cpp:866-886`",
+      "changed_function_spans": [
+        "nscad/src/geometry/Geometry.cpp:838-887"
+      ],
+      "status": "APPROVED",
+      "decision": "intersect_circle_circle computes hits into local temporaries, validates finite_pt, and writes out_i1/out_i2 only on success (leaving out_i1/out_i2 untouched and out_count = 0 on failure); document out-parameter preservation on geometry.hpp:544-548; include carry-over OPEN row ACT-GEOMETRY-043 as Included? = Yes in the same Phase 3 batch Scope table so both close FIXED together.",
+      "summary": "intersect_circle_circle with radii DBL_MAX returns false, sets out_count 0 and writes out_i1 as (nan,nan) while out_i2 keeps its seed; undocumented contract: the header at nscad/include/nscad/geometry.hpp:544-548 does not state that the out-parameters are preserved. Decision: intersect_circle_circle computes hits into local temporaries, validates finite_pt, and writes out_i1/out_i2 only on success (leaving out_i1/out_i2 untouched and out_count = 0 on failure); document out-parameter preservation on geometry.hpp:544-548; include carry-over OPEN row ACT-GEOMETRY-043 as Included? = Yes in the same Phase 3 batch Scope table so both close FIXED together.",
+      "verdict_items": [
+        {
+          "number": 8,
+          "title": "intersect_circle_circle writes out_i1 on the overflow failure path",
+          "verdict": "DEFECT",
+          "verdict_file": "audits/ga-tessellate-curves/6cc6630/verdict.md",
+          "has_undocumented_contract": true,
+          "les_ids": [
+            "LES-GEOMETRY-009"
+          ],
+          "body": "**Verdict:** DEFECT\n\n**Difference:** clear_defect; undocumented contract. The header at nscad/include/nscad/geometry.hpp:544-548 states only the false return; it does not state that the out-parameters are preserved. ezdxf returns a tuple of 0, 1 or 2 points and documents no out-parameter behaviour (research.md:947-1000, https://raw.githubusercontent.com/mozman/ezdxf/master/src/ezdxf/math/circle.py). NSCAD returns false with out_count 0 and out_i1 overwritten with (nan,nan) while out_i2 keeps its seed, while a NaN center keeps both seeds and the sibling intersect_line_arc keeps both seeds on the same overflow.\n\n**Criteria:**\n\n- Mathematical correctness: with radii DBL_MAX at (0,0) and (1,0) the call returns ok=0, count=0, i1=(nan,nan) and i2=(8,8); a NaN c1 keeps (7,7) and (8,8). The mechanism is that nscad/src/geometry/Geometry.cpp:878-879 writes both hits before the finiteness check at nscad/src/geometry/Geometry.cpp:881-884.\n- Numerical stability and determinism: identical bodies at -O0 and -O2 (verify.md:30-31).\n- 2D CAD scale: the finite envelope case is correct (Item 16).\n- Kernel simplicity: the same missing local-temp pattern as Item 7.\n- Kernel Design Tree consistency: Tree-2.2 and Tree-3.1 are contradicted.\n\n**Tree:** EV:SOURCE Tree-2.2 (non-pending, contradicted). EV:SOURCE Tree-3.1 (non-pending, contradicted).\n\n**Evidence:** EV:MEASURED evidence/vf_gtc_core-O0.txt:73 EV:MEASURED evidence/vf_gtc_core-O2.txt:73 EV:MEASURED evidence/vf_gtc_core-O0.txt:72 EV:MEASURED evidence/vf_gtc_core-O0.txt:78 EV:SOURCE nscad/src/geometry/Geometry.cpp:866-886 EV:SOURCE nscad/include/nscad/geometry.hpp:544-548 EV:SOURCE LES-GEOMETRY-009 EV:SOURCE Tree-2.2 EV:SOURCE Tree-3.1\n\n**Sources:** internal.md:48, internal.md:54, internal.md:59, internal.md:65, internal.md:74; passes/probe-matrix/b5/cells.md:60; passes/siblings/report.md:23, passes/siblings/report.md:48; passes/copy-sweep/report.md:29, passes/copy-sweep/report.md:42; verify.md:45, verify.md:51, verify.md:57; research.md:947-1000."
+        }
+      ]
+    }
+  ],
+  "open_unit_rows": [
+    {
+      "id": "ACT-GEOMETRY-042",
+      "kind": "DEFECT",
+      "target": "`nscad/src/geometry/Geometry.cpp:820`, `nscad/src/geometry/Geometry.cpp:828-829`",
+      "summary": "Future unit `ga-tessellate-curves`. `Geometry::intersect_line_circle` writes `out_i1`/`out_i2` before the `finite_pt` check at `:822-825` and `:831-834`, then returns false with out parameters mutated. Local restructure with no shared helper; deferred per Tree-3.2."
+    },
+    {
+      "id": "ACT-GEOMETRY-043",
+      "kind": "DEFECT",
+      "target": "`nscad/src/geometry/Geometry.cpp:867`, `nscad/src/geometry/Geometry.cpp:878-879`",
+      "summary": "Future unit `ga-tessellate-curves`. `Geometry::intersect_circle_circle` writes `out_i1`/`out_i2` before the `finite_pt` check at `:869-872` and `:881-884`, then returns false with out parameters mutated. Local restructure with no shared helper; deferred per Tree-3.2."
+    },
+    {
+      "id": "ACT-GEOMETRY-070",
+      "kind": "DEFECT",
+      "target": "`nscad/src/geometry/Geometry.cpp:692-704`",
+      "summary": "arc_segment_bounds on a NaN bulge with finite endpoints returns the non-empty chord box min (0,0) max (2,0), while the unit semicircle box has min y=-1; undocumented contract: the declaration states no non-finite bulge rule. Future unit `ga-tessellate-curves`. (deferred to `ga-tessellate-curves` audit unit; out of scope here)"
+    },
+    {
+      "id": "ACT-GEOMETRY-072",
+      "kind": "DEFECT",
+      "target": "`nscad/src/geometry/Geometry.cpp:672-683`",
+      "summary": "tessellate_polyline keeps the 15-point semicircle tessellation when an excess NaN or +Inf bulge is present; undocumented contract: the header at nscad/include/nscad/geometry.hpp:598-600 states that a missing bulge reads as 0 and does not state the excess-span rule. Future unit `ga-tessellate-curves`. (deferred to `ga-tessellate-curves` audit unit; out of scope here)"
+    },
+    {
+      "id": "ACT-GEOMETRY-087",
+      "kind": "DEFECT",
+      "target": "`nscad/src/hatch/HatchLoops.cpp:80-83`",
+      "summary": "detail::hatch_loops keeps the 15-vertex semicircle loop when an excess NaN, +Inf or -Inf bulge is present and returns the 4-vertex square when the first bulge is NaN or +Inf, publishing Items 3 and 4; undocumented contract: the caller states no non-finite bulge rule. (deferred to `hatch` audit unit; out of scope here)"
+    },
+    {
+      "id": "ACT-GEOMETRY-088",
+      "kind": "DEFECT",
+      "target": "`nscad/src/geometry/Entity.cpp:31-43`",
+      "summary": "CadEntity::bounds returns the finite chord box min y 0 max x 2 for an in-memory NaN, +Inf or -Inf bulge and a non-empty box with max x 1.7976931348623157e+308 for a DBL_MAX p2, publishing Items 5 and 6; undocumented contract: the caller states no non-finite bulge rule. The same defect is already tracked as ACT-GEOMETRY-071. (deferred to `entity-bounds` audit unit; out of scope here)"
+    }
+  ],
+  "changed_functions": [
+    {
+      "qualified_name": "nscad::kernel::tessellate_polyline",
+      "name": "tessellate_polyline",
+      "file": "nscad/src/geometry/Geometry.cpp",
+      "line": 662,
+      "end_line": 690,
+      "signature": "std::vector<Point2D> (std::span<const Point2D>, std::span<const double>, bool, double)",
+      "kind": "CXXMethodDecl",
+      "is_static_method": true,
+      "owner_type": "nscad::kernel::Geometry",
+      "internal_linkage": false,
+      "probe_entry_functions": []
+    },
+    {
+      "qualified_name": "nscad::kernel::tessellate_bulge",
+      "name": "tessellate_bulge",
+      "file": "nscad/src/geometry/Geometry.cpp",
+      "line": 726,
+      "end_line": 782,
+      "signature": "std::vector<Point2D> (const Point2D &, const Point2D &, double, double) noexcept",
+      "kind": "CXXMethodDecl",
+      "is_static_method": true,
+      "owner_type": "nscad::kernel::Geometry",
+      "internal_linkage": false,
+      "probe_entry_functions": []
+    },
+    {
+      "qualified_name": "nscad::kernel::intersect_circle_circle",
+      "name": "intersect_circle_circle",
+      "file": "nscad/src/geometry/Geometry.cpp",
+      "line": 838,
+      "end_line": 887,
+      "signature": "bool (const Point2D &, double, const Point2D &, double, Point2D &, Point2D &, int &) noexcept",
+      "kind": "CXXMethodDecl",
+      "is_static_method": true,
+      "owner_type": "nscad::kernel::Geometry",
+      "internal_linkage": false,
+      "probe_entry_functions": []
+    }
+  ],
+  "undocumented_contracts": {
+    "batch_items": [
+      {
+        "act_id": "ACT-GEOMETRY-076",
+        "item": 1,
+        "title": "tessellate_polyline publishes a non-finite vertex instead of rejecting the input",
+        "verdict": "DEFECT",
+        "verdict_file": "audits/ga-tessellate-curves/6cc6630/verdict.md",
+        "batch_required": true
+      },
+      {
+        "act_id": "ACT-GEOMETRY-077",
+        "item": 2,
+        "title": "tessellate_bulge returns the chord with a non-finite endpoint inside it",
+        "verdict": "DEFECT",
+        "verdict_file": "audits/ga-tessellate-curves/6cc6630/verdict.md",
+        "batch_required": true
+      },
+      {
+        "act_id": "ACT-GEOMETRY-079",
+        "item": 4,
+        "title": "tessellate_polyline ignores an excess NaN or Inf bulge past the vertex count",
+        "verdict": "DEFECT",
+        "verdict_file": "audits/ga-tessellate-curves/6cc6630/verdict.md",
+        "batch_required": true
+      },
+      {
+        "act_id": "ACT-GEOMETRY-083",
+        "item": 8,
+        "title": "intersect_circle_circle writes out_i1 on the overflow failure path",
+        "verdict": "DEFECT",
+        "verdict_file": "audits/ga-tessellate-curves/6cc6630/verdict.md",
+        "batch_required": true
+      }
+    ],
+    "related_correct_items": []
+  },
+  "q1_requires_caller_functions": true,
+  "q1_requires_caller_bullets": true,
+  "changed_functions_require_end_line": true,
+  "review_requires_q5_probe": true,
+  "callers": {
+    "functions": [
+      {
+        "qualified_name": "nscad::kernel::tessellate_polyline",
+        "name": "tessellate_polyline",
+        "file": "nscad/src/geometry/Geometry.cpp",
+        "line": 662,
+        "end_line": 690,
+        "signature": "std::vector<Point2D> (std::span<const Point2D>, std::span<const double>, bool, double)",
+        "direct_callers_count": 1,
+        "direct_callers": [
+          {
+            "qualified_name": "nscad::kernel::detail::hatch_loops",
+            "file": "nscad/src/hatch/HatchLoops.cpp",
+            "line": 75,
+            "end_line": 129,
+            "call_site_lines": [
+              82
+            ],
+            "module": "hatch"
+          }
+        ],
+        "callees_count": 2,
+        "affected_modules_count": 3,
+        "affected_modules": [
+          "hatch",
+          "internal",
+          "selection"
+        ],
+        "transitive_blast_radius_count": 6
+      },
+      {
+        "qualified_name": "nscad::kernel::tessellate_bulge",
+        "name": "tessellate_bulge",
+        "file": "nscad/src/geometry/Geometry.cpp",
+        "line": 726,
+        "end_line": 782,
+        "signature": "std::vector<Point2D> (const Point2D &, const Point2D &, double, double) noexcept",
+        "direct_callers_count": 1,
+        "direct_callers": [
+          {
+            "qualified_name": "nscad::kernel::tessellate_polyline",
+            "file": "nscad/src/geometry/Geometry.cpp",
+            "line": 662,
+            "end_line": 690,
+            "call_site_lines": [
+              684
+            ],
+            "module": "geometry"
+          }
+        ],
+        "callees_count": 5,
+        "affected_modules_count": 4,
+        "affected_modules": [
+          "geometry",
+          "hatch",
+          "internal",
+          "selection"
+        ],
+        "transitive_blast_radius_count": 7
+      },
+      {
+        "qualified_name": "nscad::kernel::intersect_circle_circle",
+        "name": "intersect_circle_circle",
+        "file": "nscad/src/geometry/Geometry.cpp",
+        "line": 838,
+        "end_line": 887,
+        "signature": "bool (const Point2D &, double, const Point2D &, double, Point2D &, Point2D &, int &) noexcept",
+        "direct_callers_count": 2,
+        "direct_callers": [
+          {
+            "qualified_name": "nscad::kernel::(anon)::cut_by_round",
+            "file": "nscad/src/edit/EditTrim.cpp",
+            "line": 229,
+            "end_line": 259,
+            "call_site_lines": [
+              246
+            ],
+            "module": "edit"
+          },
+          {
+            "qualified_name": "nscad::kernel::snap",
+            "file": "nscad/src/snap/SnapEngine.cpp",
+            "line": 225,
+            "end_line": 547,
+            "call_site_lines": [
+              497,
+              506,
+              514,
+              523
+            ],
+            "module": "snap"
+          }
+        ],
+        "callees_count": 5,
+        "affected_modules_count": 2,
+        "affected_modules": [
+          "edit",
+          "snap"
+        ],
+        "transitive_blast_radius_count": 9
+      }
+    ],
+    "src_call_sites": [
+      {
+        "file": "nscad/include/nscad/geometry.hpp",
+        "line": 545,
+        "functions": [
+          "nscad::kernel::intersect_circle_circle"
+        ],
+        "snippet": "[[nodiscard]] static bool intersect_circle_circle(const Point2D& c1, double r1,"
+      },
+      {
+        "file": "nscad/include/nscad/geometry.hpp",
+        "line": 601,
+        "functions": [
+          "nscad::kernel::tessellate_polyline"
+        ],
+        "snippet": "[[nodiscard]] static std::vector<Point2D> tessellate_polyline(std::span<const Point2D> pts,"
+      },
+      {
+        "file": "nscad/include/nscad/geometry.hpp",
+        "line": 618,
+        "functions": [
+          "nscad::kernel::tessellate_bulge"
+        ],
+        "snippet": "[[nodiscard]] static std::vector<Point2D> tessellate_bulge(const Point2D& p1, const Point2D& p2,"
+      },
+      {
+        "file": "nscad/src/edit/EditTrim.cpp",
+        "line": 246,
+        "functions": [
+          "nscad::kernel::intersect_circle_circle"
+        ],
+        "snippet": "if (!Geometry::intersect_circle_circle(target.center, target.radius, cutter.center_pt(), cutter.radius(),"
+      },
+      {
+        "file": "nscad/src/geometry/Geometry.cpp",
+        "line": 684,
+        "functions": [
+          "nscad::kernel::tessellate_bulge"
+        ],
+        "snippet": "const std::vector<Point2D> arc = tessellate_bulge(pts[i], p2, b, max_chord_error);"
+      },
+      {
+        "file": "nscad/src/hatch/HatchLoops.cpp",
+        "line": 82,
+        "functions": [
+          "nscad::kernel::tessellate_polyline"
+        ],
+        "snippet": "rings.emplace_back(Geometry::tessellate_polyline(b->points(), b->bulges(), true));"
+      },
+      {
+        "file": "nscad/src/snap/SnapEngine.cpp",
+        "line": 497,
+        "functions": [
+          "nscad::kernel::intersect_circle_circle"
+        ],
+        "snippet": "if (Geometry::intersect_circle_circle(e1->center_pt(), e1->radius(), e2->center_pt(), e2->radius(), i1, i2, c)) {"
+      },
+      {
+        "file": "nscad/src/snap/SnapEngine.cpp",
+        "line": 506,
+        "functions": [
+          "nscad::kernel::intersect_circle_circle"
+        ],
+        "snippet": "if (Geometry::intersect_circle_circle(e1->center_pt(), e1->radius(), e2->center_pt(), e2->radius(), i1, i2, c)) {"
+      },
+      {
+        "file": "nscad/src/snap/SnapEngine.cpp",
+        "line": 514,
+        "functions": [
+          "nscad::kernel::intersect_circle_circle"
+        ],
+        "snippet": "if (Geometry::intersect_circle_circle(e2->center_pt(), e2->radius(), e1->center_pt(), e1->radius(), i1, i2, c)) {"
+      },
+      {
+        "file": "nscad/src/snap/SnapEngine.cpp",
+        "line": 523,
+        "functions": [
+          "nscad::kernel::intersect_circle_circle"
+        ],
+        "snippet": "if (Geometry::intersect_circle_circle(e1->center_pt(), e1->radius(), e2->center_pt(), e2->radius(), i1, i2, c)) {"
+      }
+    ]
+  },
+  "existing_tests": {
+    "files": [
+      {
+        "file": "nscad/tests/geometry/bulge.cpp",
+        "origin": "direct AST test"
+      },
+      {
+        "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+        "origin": "direct AST test"
+      },
+      {
+        "file": "nscad/tests/geometry/bulge_polyline_shapes.cpp",
+        "origin": "direct AST test"
+      },
+      {
+        "file": "nscad/tests/geometry/bulge_tessellation_endpoints.cpp",
+        "origin": "direct AST test"
+      },
+      {
+        "file": "nscad/tests/geometry/intersect_circle_circle.cpp",
+        "origin": "direct AST test"
+      },
+      {
+        "file": "nscad/tests/input_gate/associative_hatch_loop_cap.cpp",
+        "origin": "direct AST test"
+      },
+      {
+        "file": "nscad/tests/input_gate/geometry_non_finite.cpp",
+        "origin": "direct AST test"
+      },
+      {
+        "file": "nscad/tests/refint/hatch.cpp",
+        "origin": "text ref in nscad/tests"
+      },
+      {
+        "file": "nscad/tests/test_r420_size_conversion.cpp",
+        "origin": "direct AST test"
+      },
+      {
+        "file": "nscad/tests/test_math_migration_edit.cpp",
+        "origin": "transitive FrozenBits pin"
+      }
+    ],
+    "call_sites": [
+      {
+        "file": "nscad/tests/geometry/bulge.cpp",
+        "line": 28,
+        "functions": [
+          "nscad::kernel::tessellate_bulge"
+        ],
+        "snippet": "ASSERT_EQ(Geometry::tessellate_bulge(p1, p2, 1e-6, 1e-9).size(), std::size_t{2});"
+      },
+      {
+        "file": "nscad/tests/geometry/bulge.cpp",
+        "line": 50,
+        "functions": [
+          "nscad::kernel::tessellate_bulge"
+        ],
+        "snippet": "const std::vector<Point2D> pts = Geometry::tessellate_bulge(p1, p2, 2e-6, chord_error);"
+      },
+      {
+        "file": "nscad/tests/geometry/bulge.cpp",
+        "line": 92,
+        "functions": [
+          "nscad::kernel::tessellate_polyline"
+        ],
+        "snippet": "ASSERT_EQ(Geometry::tessellate_polyline(pts, bgs, false, 1e-9).size(), std::size_t{3});"
+      },
+      {
+        "file": "nscad/tests/geometry/bulge.cpp",
+        "line": 149,
+        "functions": [
+          "nscad::kernel::tessellate_bulge"
+        ],
+        "snippet": "const std::vector<Point2D> pts = Geometry::tessellate_bulge(p1, p2, k.bulge, k.tol);"
+      },
+      {
+        "file": "nscad/tests/geometry/bulge.cpp",
+        "line": 224,
+        "functions": [
+          "nscad::kernel::tessellate_bulge"
+        ],
+        "snippet": "const auto dflt = Geometry::tessellate_bulge(p1, p2, 0.5);"
+      },
+      {
+        "file": "nscad/tests/geometry/bulge.cpp",
+        "line": 225,
+        "functions": [
+          "nscad::kernel::tessellate_bulge"
+        ],
+        "snippet": "const auto named = Geometry::tessellate_bulge(p1, p2, 0.5, policy::TESSELLATION_CHORD_ERROR);"
+      },
+      {
+        "file": "nscad/tests/geometry/bulge.cpp",
+        "line": 231,
+        "functions": [
+          "nscad::kernel::tessellate_bulge"
+        ],
+        "snippet": "const auto coarse = Geometry::tessellate_bulge(p1, p2, 0.5, 0.1);"
+      },
+      {
+        "file": "nscad/tests/geometry/bulge.cpp",
+        "line": 257,
+        "functions": [
+          "nscad::kernel::tessellate_bulge"
+        ],
+        "snippet": "const auto pts = Geometry::tessellate_bulge(p1, p2, bulge, chord_error);"
+      },
+      {
+        "file": "nscad/tests/geometry/bulge.cpp",
+        "line": 274,
+        "functions": [
+          "nscad::kernel::tessellate_bulge"
+        ],
+        "snippet": "const auto pts = Geometry::tessellate_bulge(p1, p2, bulge, chord_error);"
+      },
+      {
+        "file": "nscad/tests/geometry/bulge.cpp",
+        "line": 287,
+        "functions": [
+          "nscad::kernel::tessellate_bulge"
+        ],
+        "snippet": "const auto pts = Geometry::tessellate_bulge(p1, p2, bulge, chord_error);"
+      },
+      {
+        "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+        "line": 178,
+        "functions": [
+          "nscad::kernel::tessellate_bulge"
+        ],
+        "snippet": "const std::vector<Point2D> pts = Geometry::tessellate_bulge(p1, p2, a.bulge);"
+      },
+      {
+        "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+        "line": 276,
+        "functions": [
+          "nscad::kernel::tessellate_polyline"
+        ],
+        "snippet": "ASSERT_TRUE(Geometry::tessellate_polyline(none, no_bulge, false, 1.0).empty());"
+      },
+      {
+        "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+        "line": 281,
+        "functions": [
+          "nscad::kernel::tessellate_polyline"
+        ],
+        "snippet": "const std::vector<Point2D> same = Geometry::tessellate_polyline(square, {}, true);"
+      },
+      {
+        "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+        "line": 288,
+        "functions": [
+          "nscad::kernel::tessellate_polyline"
+        ],
+        "snippet": "const std::vector<Point2D> ring = Geometry::tessellate_polyline(square, bulges, closed);"
+      },
+      {
+        "file": "nscad/tests/geometry/bulge_polyline_shapes.cpp",
+        "line": 89,
+        "functions": [
+          "nscad::kernel::tessellate_bulge"
+        ],
+        "snippet": "auto pts = Geometry::tessellate_bulge(p1, p2, bulge, 0.01);"
+      },
+      {
+        "file": "nscad/tests/geometry/bulge_polyline_shapes.cpp",
+        "line": 162,
+        "functions": [
+          "nscad::kernel::tessellate_bulge"
+        ],
+        "snippet": "const auto pts = Geometry::tessellate_bulge({0.0, 0.0}, {10.0, 0.0}, 1.0, 0.001);"
+      },
+      {
+        "file": "nscad/tests/geometry/bulge_polyline_shapes.cpp",
+        "line": 169,
+        "functions": [
+          "nscad::kernel::tessellate_bulge"
+        ],
+        "snippet": "const auto pts = Geometry::tessellate_bulge({0.0, 0.0}, {10.0, 0.0}, -1.0, 0.001);"
+      },
+      {
+        "file": "nscad/tests/geometry/bulge_polyline_shapes.cpp",
+        "line": 218,
+        "functions": [
+          "nscad::kernel::tessellate_bulge"
+        ],
+        "snippet": "const auto pts = Geometry::tessellate_bulge(p1, p2, bulge, 0.01);"
+      },
+      {
+        "file": "nscad/tests/geometry/bulge_polyline_shapes.cpp",
+        "line": 231,
+        "functions": [
+          "nscad::kernel::tessellate_bulge"
+        ],
+        "snippet": "const auto pts = Geometry::tessellate_bulge(p1, p2, 1.0, tolerance);"
+      },
+      {
+        "file": "nscad/tests/geometry/bulge_polyline_shapes.cpp",
+        "line": 244,
+        "functions": [
+          "nscad::kernel::tessellate_bulge"
+        ],
+        "snippet": "const auto absurd_pts = Geometry::tessellate_bulge(p1, p2, 1e300, 0.01);"
+      },
+      {
+        "file": "nscad/tests/geometry/bulge_tessellation_endpoints.cpp",
+        "line": 24,
+        "functions": [
+          "nscad::kernel::tessellate_bulge"
+        ],
+        "snippet": "const std::vector<Point2D> pts = Geometry::tessellate_bulge(p1, p2, 0.37, 0.001);"
+      },
+      {
+        "file": "nscad/tests/geometry/bulge_tessellation_endpoints.cpp",
+        "line": 40,
+        "functions": [
+          "nscad::kernel::tessellate_bulge"
+        ],
+        "snippet": "const std::vector<Point2D> pts = Geometry::tessellate_bulge(p1, p2, -1.7, 0.001);"
+      },
+      {
+        "file": "nscad/tests/geometry/bulge_tessellation_endpoints.cpp",
+        "line": 56,
+        "functions": [
+          "nscad::kernel::tessellate_bulge"
+        ],
+        "snippet": "const std::vector<Point2D> pts = Geometry::tessellate_bulge(p1, p2, 0.83, 0.0001);"
+      },
+      {
+        "file": "nscad/tests/geometry/bulge_tessellation_endpoints.cpp",
+        "line": 73,
+        "functions": [
+          "nscad::kernel::tessellate_bulge"
+        ],
+        "snippet": "const std::vector<Point2D> pts = Geometry::tessellate_bulge(p1, p2, 0.37, 0.001);"
+      },
+      {
+        "file": "nscad/tests/geometry/intersect_circle_circle.cpp",
+        "line": 15,
+        "functions": [
+          "nscad::kernel::intersect_circle_circle"
+        ],
+        "snippet": "ASSERT_TRUE(Geometry::intersect_circle_circle({0.0, 0.0}, 1.0, {1.9999995, 0.0}, 1.0, i1, i2, count));"
+      },
+      {
+        "file": "nscad/tests/geometry/intersect_circle_circle.cpp",
+        "line": 25,
+        "functions": [
+          "nscad::kernel::intersect_circle_circle"
+        ],
+        "snippet": "ASSERT_TRUE(Geometry::intersect_circle_circle({0.0, 0.0}, 1.0, {2.0, 0.0}, 1.0, i1, i2, count));"
+      },
+      {
+        "file": "nscad/tests/geometry/intersect_circle_circle.cpp",
+        "line": 36,
+        "functions": [
+          "nscad::kernel::intersect_circle_circle"
+        ],
+        "snippet": "ASSERT_FALSE(Geometry::intersect_circle_circle({0.0, 0.0}, 5.0, {1.0, 0.0}, 1.0, i1, i2, count));"
+      },
+      {
+        "file": "nscad/tests/geometry/intersect_circle_circle.cpp",
+        "line": 40,
+        "functions": [
+          "nscad::kernel::intersect_circle_circle"
+        ],
+        "snippet": "ASSERT_FALSE(Geometry::intersect_circle_circle({0.0, 0.0}, -1.0, {3.0, 0.0}, 1.0, i1, i2, count));"
+      },
+      {
+        "file": "nscad/tests/geometry/intersect_circle_circle.cpp",
+        "line": 45,
+        "functions": [
+          "nscad::kernel::intersect_circle_circle"
+        ],
+        "snippet": "ASSERT_FALSE(Geometry::intersect_circle_circle({0.0, 0.0}, 1.0, {3.0, 0.0}, -1.0, i1, i2, count));"
+      },
+      {
+        "file": "nscad/tests/geometry/intersect_circle_circle.cpp",
+        "line": 48,
+        "functions": [
+          "nscad::kernel::intersect_circle_circle"
+        ],
+        "snippet": "ASSERT_FALSE(Geometry::intersect_circle_circle({0.0, 0.0}, nan, {3.0, 0.0}, 1.0, i1, i2, count));"
+      },
+      {
+        "file": "nscad/tests/geometry/intersect_circle_circle.cpp",
+        "line": 51,
+        "functions": [
+          "nscad::kernel::intersect_circle_circle"
+        ],
+        "snippet": "ASSERT_FALSE(Geometry::intersect_circle_circle({0.0, 0.0}, 1.0, {3.0, 0.0}, nan, i1, i2, count));"
+      },
+      {
+        "file": "nscad/tests/geometry/intersect_circle_circle.cpp",
+        "line": 62,
+        "functions": [
+          "nscad::kernel::intersect_circle_circle"
+        ],
+        "snippet": "ASSERT_FALSE(Geometry::intersect_circle_circle({0.0, 0.0}, 1.0, {4.0, 0.0}, 1.0, i1, i2, count));"
+      },
+      {
+        "file": "nscad/tests/geometry/intersect_circle_circle.cpp",
+        "line": 66,
+        "functions": [
+          "nscad::kernel::intersect_circle_circle"
+        ],
+        "snippet": "ASSERT_FALSE(Geometry::intersect_circle_circle({0.0, 0.0}, 5.0, {0.0, 0.0}, 3.0, i1, i2, count));"
+      },
+      {
+        "file": "nscad/tests/input_gate/associative_hatch_loop_cap.cpp",
+        "line": 109,
+        "functions": [
+          "nscad::kernel::tessellate_polyline"
+        ],
+        "snippet": "const std::vector<Point2D> ring = Geometry::tessellate_polyline(pts, bulges, true);"
+      },
+      {
+        "file": "nscad/tests/input_gate/geometry_non_finite.cpp",
+        "line": 131,
+        "functions": [
+          "nscad::kernel::intersect_circle_circle"
+        ],
+        "snippet": "ASSERT_FALSE(Geometry::intersect_circle_circle(Point2D{NaN, 0.0}, 1.0,"
+      },
+      {
+        "file": "nscad/tests/input_gate/geometry_non_finite.cpp",
+        "line": 134,
+        "functions": [
+          "nscad::kernel::intersect_circle_circle"
+        ],
+        "snippet": "ASSERT_TRUE(Geometry::intersect_circle_circle(Point2D{0.0, 0.0}, 1.0,"
+      },
+      {
+        "file": "nscad/tests/refint/hatch.cpp",
+        "line": 242,
+        "functions": [
+          "nscad::kernel::tessellate_polyline"
+        ],
+        "snippet": "Polygon2D want(Geometry::tessellate_polyline(pts, bulges, true));"
+      },
+      {
+        "file": "nscad/tests/test_r420_size_conversion.cpp",
+        "line": 148,
+        "functions": [
+          "nscad::kernel::tessellate_bulge"
+        ],
+        "snippet": "const auto pts = Geometry::tessellate_bulge({0.0, 0.0}, {c, 0.0}, b, tol);"
+      },
+      {
+        "file": "nscad/tests/test_r420_size_conversion.cpp",
+        "line": 155,
+        "functions": [
+          "nscad::kernel::tessellate_bulge"
+        ],
+        "snippet": "const auto fine = Geometry::tessellate_bulge({0.0, 0.0}, {1.0, 0.0}, 1e6, 1e-9);"
+      }
+    ],
+    "per_function": [
+      {
+        "qualified_name": "nscad::kernel::tessellate_polyline",
+        "direct_tests": [
+          "nscad/tests/geometry/bulge.cpp",
+          "nscad/tests/geometry/bulge_arc_math.cpp",
+          "nscad/tests/input_gate/associative_hatch_loop_cap.cpp"
+        ],
+        "transitive_tests_count": 22
+      },
+      {
+        "qualified_name": "nscad::kernel::tessellate_bulge",
+        "direct_tests": [
+          "nscad/tests/geometry/bulge.cpp",
+          "nscad/tests/geometry/bulge_arc_math.cpp",
+          "nscad/tests/geometry/bulge_polyline_shapes.cpp",
+          "nscad/tests/geometry/bulge_tessellation_endpoints.cpp",
+          "nscad/tests/test_r420_size_conversion.cpp"
+        ],
+        "transitive_tests_count": 25
+      },
+      {
+        "qualified_name": "nscad::kernel::intersect_circle_circle",
+        "direct_tests": [
+          "nscad/tests/geometry/intersect_circle_circle.cpp",
+          "nscad/tests/input_gate/geometry_non_finite.cpp"
+        ],
+        "transitive_tests_count": 19
+      }
+    ]
+  },
+  "policy_constants": [],
+  "helper_symbols": [],
+  "sweep_lessons": [
+    {
+      "id": "LES-GEOMETRY-009",
+      "title": "Intersection out-parameters unchanged on every failure path",
+      "category": "API_CONTRACT",
+      "anti_pattern": "`Geometry::intersect_lines` and `Geometry::intersect_segments` wrote `out_intersection` before finiteness checks or after an overflow path, so a failure could leave a stale seed, a non-finite pair, or a hit from a parallel miss (`ov_preserved=0` on overflow in probe-matrix class 12).",
+      "verified_rule": "Compute the candidate hit in a local `Point2D`; reject non-finite `det`, lengths, cross products, parameters, and the hit with `std::isfinite` and `finite_pt`; assign `out_intersection` only on success. The header documents that failures leave the out-parameter unchanged (`nscad/include/nscad/geometry.hpp:462-464`, `nscad/include/nscad/geometry.hpp:472-474`).",
+      "principle": "A boolean geometry routine must not mutate out-parameters unless every success check has passed.",
+      "sweep": "Search: `grep -rnE 'intersect_(lines|segments)|out_intersection' nscad/src nscad/include`. Each routine that fills an out `Point2D` on a false return needs a local-temp pattern.",
+      "applies_to": "a function that returns `bool` and writes an intersection or hit into an out `Point2D` reference",
+      "commands": [
+        "grep -En 'intersect_(lines|segments)|out_intersection' nscad/src nscad/include nscad/tests"
+      ]
+    },
+    {
+      "id": "LES-GEOMETRY-017",
+      "title": "Variable polygon offset scans every inset in the span",
+      "category": "API_CONTRACT",
+      "anti_pattern": "`offset_polygon_variable` validated only the first `n` inset distances, so an excess NaN past the vertex count still returned a four-vertex offset (`ov_nan_n=4` with a fifth NaN inset in the probe matrix).",
+      "verified_rule": "Reject with an empty result when any entry in `edge_insets` is non-finite, including entries past the vertex count, before calling `offset_edges`. Document the full-span rule on `geometry.hpp`.",
+      "principle": "A span-validated API must scan the entire span for non-finite scalars, not only the prefix used by the core algorithm.",
+      "sweep": "Search: `grep -rn 'offset_polygon_variable\\|offset_edges\\|edge_insets' nscad/src nscad/include`. Each variable-offset entry point must loop all span elements for finiteness.",
+      "applies_to": "a function taking `std::span<const double>` distances that may be longer than the immediate vertex count",
+      "commands": [
+        "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests"
+      ]
+    },
+    {
+      "id": "LES-GEOMETRY-019",
+      "title": "Bulge midpoint and length reject invalid input before chord fallback",
+      "category": "API_CONTRACT",
+      "anti_pattern": "`bulge_midpoint` and `bulge_segment_length` returned the finite chord midpoint `(1, 0)` and length `2` on `(0, 0)-(2, 0)` with a NaN, `+Inf`, or `-Inf` bulge while `bulge_kind` was `Degenerate` and `bulge_arc` rejected the segment (`val_out_x=1 val_out=2 val_finite=1` on the NaN bulge drives; see LES-INTERNAL-002).",
+      "verified_rule": "Gate endpoints with `finite_pt` and the bulge with `std::isfinite` first; call `bulge_arc` on `Arc` segments; on failure return quiet NaN unless the segment is finite Straight or finite short-chord Degenerate with a finite chord and a finite `(p1 + p2) * 0.5`. Document the contract on `geometry.hpp`.",
+      "principle": "Bulge segment metrics must not publish finite chord values when classification already treated the bulge as invalid.",
+      "sweep": "Search: `python3 scripts/query_index.py --callers bulge_midpoint`; `python3 scripts/query_index.py --callers bulge_segment_length`; `grep -rnE 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests`. Every copy must match the `bulge_kind` / `bulge_arc` gate order of `Geometry.cpp`.",
+      "applies_to": "a bulge segment helper that falls back to chord midpoint or chord length when `bulge_arc` fails",
+      "commands": [
+        "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests"
+      ]
+    },
+    {
+      "id": "LES-GEOMETRY-020",
+      "title": "Bulge segment area uses quiet NaN not zero on non-finite input",
+      "category": "API_CONTRACT",
+      "anti_pattern": "`bulge_segment_area` returned the finite sentinel `0` on NaN or Inf coordinates or bulge while `bulge_midpoint` and `bulge_segment_length` on the same drives were quiet NaN or `+Inf`, and returned `0` on DBL_MAX or `1e300` overflow while `bulge_kind` still classified `Arc` (`nan_x_out=0`, `dmax_out=0`, `huge_kind=1`; see LES-INTERNAL-002, Tree-3.1).",
+      "verified_rule": "Apply the same non-finite and overflow gates as `bulge_segment_length`; return area `0` only on finite Straight or finite short-chord Degenerate segments with no arc; return quiet NaN on any other invalid or overflowing input, including a non-finite computed circular-segment area.",
+      "principle": "Zero area must not mask invalid bulge input when sibling segment metrics already signal failure.",
+      "sweep": "Search: `python3 scripts/query_index.py --callers bulge_segment_area`; `grep -rn 'bulge_segment_area' nscad/src nscad/include nscad/tests`. Each callsite must propagate quiet NaN from the callee.",
+      "applies_to": "a signed circular-segment area helper on a polyline bulge segment",
+      "commands": [
+        "grep -En bulge_segment_area nscad/src nscad/include nscad/tests"
+      ]
+    },
+    {
+      "id": "LES-GEOMETRY-021",
+      "title": "Bulge ring signed area scans full spans and propagates segment errors",
+      "category": "API_CONTRACT",
+      "anti_pattern": "`bulge_ring_signed_area` absorbed a NaN or Inf bulge as segment area `0`, returned `0` on a one-point NaN span before scanning vertices, ignored excess poisoned bulges past the vertex count, and returned `0` when a `DBL_MAX` vertex or bulge overflowed (`nan_first_ring=4`, `ONENAN ring=0`, `over_nan_out=3.1415926535897931`, `dmax_out=0`; see LES-GEOMETRY-017, LES-GEOMETRY-018).",
+      "verified_rule": "Scan every vertex with `finite_pt` and every bulge in the full span with `std::isfinite` before the `n < 2` return; accumulate shoelace area and each `bulge_segment_area`, returning quiet NaN when any intermediate value is non-finite. Document vertex scan, full bulges span, short-span `0`, and overflow on `geometry.hpp`.",
+      "principle": "A ring aggregator must validate every parallel span element before early length returns and must not treat a failed segment as zero area.",
+      "sweep": "Search: `python3 scripts/query_index.py --callers bulge_ring_signed_area`; `grep -rn 'bulge_ring_signed_area' nscad/src nscad/include nscad/tests`. Parallel-span APIs must scan the entire bulges span like `offset_polygon_variable` (LES-GEOMETRY-017).",
+      "applies_to": "a signed ring area built from shoelace plus per-segment bulge corrections over parallel point and bulge spans",
+      "commands": [
+        "grep -En bulge_ring_signed_area nscad/src nscad/include nscad/tests"
+      ]
+    }
+  ],
+  "reference_lessons": [],
+  "verdict_hits": [
+    {
+      "source": "LES-GEOMETRY-009",
+      "sources": [
+        "LES-GEOMETRY-009"
+      ],
+      "command": "grep -En 'intersect_(lines|segments)|out_intersection' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'intersect_(lines|segments)|out_intersection' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/include/nscad/geometry.hpp",
+      "line": 469,
+      "owning_unit": {
+        "unit": "geometry-primitives",
+        "status": "AUDITED (0730f1e)"
+      },
+      "existing_open_acts": [],
+      "snippet": "[[nodiscard]] static bool intersect_lines(const Point2D& p1, const Point2D& p2,"
+    },
+    {
+      "source": "LES-GEOMETRY-009",
+      "sources": [
+        "LES-GEOMETRY-009"
+      ],
+      "command": "grep -En 'intersect_(lines|segments)|out_intersection' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'intersect_(lines|segments)|out_intersection' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/include/nscad/geometry.hpp",
+      "line": 471,
+      "owning_unit": {
+        "unit": "geometry-primitives",
+        "status": "AUDITED (0730f1e)"
+      },
+      "existing_open_acts": [],
+      "snippet": "Point2D& out_intersection) noexcept;"
+    },
+    {
+      "source": "LES-GEOMETRY-009",
+      "sources": [
+        "LES-GEOMETRY-009"
+      ],
+      "command": "grep -En 'intersect_(lines|segments)|out_intersection' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'intersect_(lines|segments)|out_intersection' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/include/nscad/geometry.hpp",
+      "line": 490,
+      "owning_unit": {
+        "unit": "geometry-primitives",
+        "status": "AUDITED (0730f1e)"
+      },
+      "existing_open_acts": [],
+      "snippet": "[[nodiscard]] static bool intersect_segments(const Point2D& p1, const Point2D& p2,"
+    },
+    {
+      "source": "LES-GEOMETRY-009",
+      "sources": [
+        "LES-GEOMETRY-009"
+      ],
+      "command": "grep -En 'intersect_(lines|segments)|out_intersection' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'intersect_(lines|segments)|out_intersection' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/include/nscad/geometry.hpp",
+      "line": 492,
+      "owning_unit": {
+        "unit": "geometry-primitives",
+        "status": "AUDITED (0730f1e)"
+      },
+      "existing_open_acts": [],
+      "snippet": "Point2D& out_intersection) noexcept;"
+    },
+    {
+      "source": "LES-GEOMETRY-017",
+      "sources": [
+        "LES-GEOMETRY-017"
+      ],
+      "command": "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/include/nscad/geometry.hpp",
+      "line": 535,
+      "owning_unit": {
+        "unit": "geometry-primitives",
+        "status": "AUDITED (0730f1e)"
+      },
+      "existing_open_acts": [],
+      "snippet": "[[nodiscard]] static std::vector<Point2D> offset_polygon_variable("
+    },
+    {
+      "source": "LES-GEOMETRY-017",
+      "sources": [
+        "LES-GEOMETRY-017"
+      ],
+      "command": "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/include/nscad/geometry.hpp",
+      "line": 537,
+      "owning_unit": {
+        "unit": "geometry-primitives",
+        "status": "AUDITED (0730f1e)"
+      },
+      "existing_open_acts": [],
+      "snippet": "std::span<const double> edge_insets) noexcept;"
+    },
+    {
+      "source": "changed-fn:nscad::kernel::intersect_circle_circle",
+      "sources": [
+        "changed-fn:nscad::kernel::intersect_circle_circle"
+      ],
+      "command": "grep -En '(?<![A-Za-z0-9_])intersect_circle_circle\\s*\\(' nscad/src nscad/include",
+      "commands": [
+        "grep -En '(?<![A-Za-z0-9_])intersect_circle_circle\\s*\\(' nscad/src nscad/include"
+      ],
+      "file": "nscad/include/nscad/geometry.hpp",
+      "line": 545,
+      "owning_unit": {
+        "unit": "geometry-primitives",
+        "status": "AUDITED (0730f1e)"
+      },
+      "existing_open_acts": [],
+      "snippet": "[[nodiscard]] static bool intersect_circle_circle(const Point2D& c1, double r1,"
+    },
+    {
+      "source": "LES-GEOMETRY-019",
+      "sources": [
+        "LES-GEOMETRY-019"
+      ],
+      "command": "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/include/nscad/geometry.hpp",
+      "line": 575,
+      "owning_unit": {
+        "unit": "geometry-primitives",
+        "status": "AUDITED (0730f1e)"
+      },
+      "existing_open_acts": [],
+      "snippet": "[[nodiscard]] static Point2D bulge_midpoint(const Point2D& p1, const Point2D& p2, double bulge) noexcept;"
+    },
+    {
+      "source": "LES-GEOMETRY-019",
+      "sources": [
+        "LES-GEOMETRY-019"
+      ],
+      "command": "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/include/nscad/geometry.hpp",
+      "line": 580,
+      "owning_unit": {
+        "unit": "geometry-primitives",
+        "status": "AUDITED (0730f1e)"
+      },
+      "existing_open_acts": [],
+      "snippet": "[[nodiscard]] static double bulge_segment_length(const Point2D& p1, const Point2D& p2, double bulge) noexcept;"
+    },
+    {
+      "source": "LES-GEOMETRY-020",
+      "sources": [
+        "LES-GEOMETRY-020"
+      ],
+      "command": "grep -En bulge_segment_area nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En bulge_segment_area nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/include/nscad/geometry.hpp",
+      "line": 587,
+      "owning_unit": {
+        "unit": "geometry-primitives",
+        "status": "AUDITED (0730f1e)"
+      },
+      "existing_open_acts": [],
+      "snippet": "[[nodiscard]] static double bulge_segment_area(const Point2D& p1, const Point2D& p2, double bulge) noexcept;"
+    },
+    {
+      "source": "LES-GEOMETRY-021",
+      "sources": [
+        "LES-GEOMETRY-021"
+      ],
+      "command": "grep -En bulge_ring_signed_area nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En bulge_ring_signed_area nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/include/nscad/geometry.hpp",
+      "line": 596,
+      "owning_unit": {
+        "unit": "geometry-primitives",
+        "status": "AUDITED (0730f1e)"
+      },
+      "existing_open_acts": [],
+      "snippet": "[[nodiscard]] static double bulge_ring_signed_area(std::span<const Point2D> pts,"
+    },
+    {
+      "source": "changed-fn:nscad::kernel::tessellate_polyline",
+      "sources": [
+        "changed-fn:nscad::kernel::tessellate_polyline"
+      ],
+      "command": "grep -En '(?<![A-Za-z0-9_])tessellate_polyline\\s*\\(' nscad/src nscad/include",
+      "commands": [
+        "grep -En '(?<![A-Za-z0-9_])tessellate_polyline\\s*\\(' nscad/src nscad/include"
+      ],
+      "file": "nscad/include/nscad/geometry.hpp",
+      "line": 601,
+      "owning_unit": {
+        "unit": "geometry-primitives",
+        "status": "AUDITED (0730f1e)"
+      },
+      "existing_open_acts": [],
+      "snippet": "[[nodiscard]] static std::vector<Point2D> tessellate_polyline(std::span<const Point2D> pts,"
+    },
+    {
+      "source": "changed-fn:nscad::kernel::tessellate_bulge",
+      "sources": [
+        "changed-fn:nscad::kernel::tessellate_bulge"
+      ],
+      "command": "grep -En '(?<![A-Za-z0-9_])tessellate_bulge\\s*\\(' nscad/src nscad/include",
+      "commands": [
+        "grep -En '(?<![A-Za-z0-9_])tessellate_bulge\\s*\\(' nscad/src nscad/include"
+      ],
+      "file": "nscad/include/nscad/geometry.hpp",
+      "line": 618,
+      "owning_unit": {
+        "unit": "geometry-primitives",
+        "status": "AUDITED (0730f1e)"
+      },
+      "existing_open_acts": [],
+      "snippet": "[[nodiscard]] static std::vector<Point2D> tessellate_bulge(const Point2D& p1, const Point2D& p2,"
+    },
+    {
+      "source": "LES-GEOMETRY-017",
+      "sources": [
+        "LES-GEOMETRY-017"
+      ],
+      "command": "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/include/nscad/polygon_offset.hpp",
+      "line": 59,
+      "owning_unit": {
+        "unit": "polygon-offset",
+        "status": "PENDING"
+      },
+      "existing_open_acts": [],
+      "snippet": "[[nodiscard]] Polygon2D offset_edges(const Polygon2D& polygon, std::span<const double> distances, double miter_limit = 4.0);"
+    },
+    {
+      "source": "LES-GEOMETRY-009",
+      "sources": [
+        "LES-GEOMETRY-009"
+      ],
+      "command": "grep -En 'intersect_(lines|segments)|out_intersection' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'intersect_(lines|segments)|out_intersection' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/src/edit/EditFillet.cpp",
+      "line": 37,
+      "owning_unit": {
+        "unit": "edit-fillet-offset",
+        "status": "PENDING"
+      },
+      "existing_open_acts": [],
+      "snippet": "if (!Geometry::intersect_lines(line_a.start_pt(), line_a.end_pt(), line_b.start_pt(), line_b.end_pt(), corner)) {"
+    },
+    {
+      "source": "LES-GEOMETRY-009",
+      "sources": [
+        "LES-GEOMETRY-009"
+      ],
+      "command": "grep -En 'intersect_(lines|segments)|out_intersection' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'intersect_(lines|segments)|out_intersection' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/src/edit/EditOffset.cpp",
+      "line": 147,
+      "owning_unit": {
+        "unit": "edit-fillet-offset",
+        "status": "PENDING"
+      },
+      "existing_open_acts": [],
+      "snippet": "const bool intersected = Geometry::intersect_lines(prev.sa, prev.sb, curr.sa, curr.sb, isect);"
+    },
+    {
+      "source": "changed-fn:nscad::kernel::intersect_circle_circle",
+      "sources": [
+        "changed-fn:nscad::kernel::intersect_circle_circle"
+      ],
+      "command": "grep -En '(?<![A-Za-z0-9_])intersect_circle_circle\\s*\\(' nscad/src nscad/include",
+      "commands": [
+        "grep -En '(?<![A-Za-z0-9_])intersect_circle_circle\\s*\\(' nscad/src nscad/include"
+      ],
+      "file": "nscad/src/edit/EditTrim.cpp",
+      "line": 246,
+      "owning_unit": {
+        "unit": "edit-trim",
+        "status": "PENDING"
+      },
+      "existing_open_acts": [],
+      "snippet": "if (!Geometry::intersect_circle_circle(target.center, target.radius, cutter.center_pt(), cutter.radius(),"
+    },
+    {
+      "source": "LES-GEOMETRY-019",
+      "sources": [
+        "LES-GEOMETRY-019"
+      ],
+      "command": "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/src/edit/Grip.cpp",
+      "line": 48,
+      "owning_unit": {
+        "unit": "edit-grip",
+        "status": "PENDING"
+      },
+      "existing_open_acts": [
+        "ACT-GEOMETRY-068"
+      ],
+      "snippet": "const Point2D mid = Geometry::bulge_midpoint(p1, p2, b);"
+    },
+    {
+      "source": "LES-GEOMETRY-019",
+      "sources": [
+        "LES-GEOMETRY-019"
+      ],
+      "command": "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/src/edit/Grip.cpp",
+      "line": 350,
+      "owning_unit": {
+        "unit": "edit-grip",
+        "status": "PENDING"
+      },
+      "existing_open_acts": [],
+      "snippet": "const Point2D mid = Geometry::bulge_midpoint(ent->points()[grip.sub_index], ent->points()[next_idx], b);"
+    },
+    {
+      "source": "LES-GEOMETRY-009",
+      "sources": [
+        "LES-GEOMETRY-009"
+      ],
+      "command": "grep -En 'intersect_(lines|segments)|out_intersection' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'intersect_(lines|segments)|out_intersection' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/src/geometry/Geometry.cpp",
+      "line": 133,
+      "owning_unit": {
+        "unit": "ga-distance-intersect",
+        "status": "AUDITED (0a2ff18)",
+        "enclosing_function": "nscad::kernel::intersect_lines"
+      },
+      "existing_open_acts": [],
+      "snippet": "bool Geometry::intersect_lines(const Point2D& p1, const Point2D& p2,"
+    },
+    {
+      "source": "LES-GEOMETRY-009",
+      "sources": [
+        "LES-GEOMETRY-009"
+      ],
+      "command": "grep -En 'intersect_(lines|segments)|out_intersection' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'intersect_(lines|segments)|out_intersection' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/src/geometry/Geometry.cpp",
+      "line": 135,
+      "owning_unit": {
+        "unit": "ga-distance-intersect",
+        "status": "AUDITED (0a2ff18)",
+        "enclosing_function": "nscad::kernel::intersect_lines"
+      },
+      "existing_open_acts": [],
+      "snippet": "Point2D& out_intersection) noexcept {"
+    },
+    {
+      "source": "LES-GEOMETRY-009",
+      "sources": [
+        "LES-GEOMETRY-009"
+      ],
+      "command": "grep -En 'intersect_(lines|segments)|out_intersection' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'intersect_(lines|segments)|out_intersection' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/src/geometry/Geometry.cpp",
+      "line": 166,
+      "owning_unit": {
+        "unit": "ga-distance-intersect",
+        "status": "AUDITED (0a2ff18)",
+        "enclosing_function": "nscad::kernel::intersect_lines"
+      },
+      "existing_open_acts": [],
+      "snippet": "out_intersection = hit;"
+    },
+    {
+      "source": "LES-GEOMETRY-009",
+      "sources": [
+        "LES-GEOMETRY-009"
+      ],
+      "command": "grep -En 'intersect_(lines|segments)|out_intersection' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'intersect_(lines|segments)|out_intersection' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/src/geometry/Geometry.cpp",
+      "line": 170,
+      "owning_unit": {
+        "unit": "ga-distance-intersect",
+        "status": "AUDITED (0a2ff18)",
+        "enclosing_function": "nscad::kernel::intersect_segments"
+      },
+      "existing_open_acts": [],
+      "snippet": "bool Geometry::intersect_segments(const Point2D& p1, const Point2D& p2,"
+    },
+    {
+      "source": "LES-GEOMETRY-009",
+      "sources": [
+        "LES-GEOMETRY-009"
+      ],
+      "command": "grep -En 'intersect_(lines|segments)|out_intersection' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'intersect_(lines|segments)|out_intersection' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/src/geometry/Geometry.cpp",
+      "line": 172,
+      "owning_unit": {
+        "unit": "ga-distance-intersect",
+        "status": "AUDITED (0a2ff18)",
+        "enclosing_function": "nscad::kernel::intersect_segments"
+      },
+      "existing_open_acts": [],
+      "snippet": "Point2D& out_intersection) noexcept {"
+    },
+    {
+      "source": "LES-GEOMETRY-009",
+      "sources": [
+        "LES-GEOMETRY-009"
+      ],
+      "command": "grep -En 'intersect_(lines|segments)|out_intersection' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'intersect_(lines|segments)|out_intersection' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/src/geometry/Geometry.cpp",
+      "line": 209,
+      "owning_unit": {
+        "unit": "ga-distance-intersect",
+        "status": "AUDITED (0a2ff18)",
+        "enclosing_function": "nscad::kernel::intersect_segments"
+      },
+      "existing_open_acts": [],
+      "snippet": "out_intersection = hit;"
+    },
+    {
+      "source": "LES-GEOMETRY-017",
+      "sources": [
+        "LES-GEOMETRY-017"
+      ],
+      "command": "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/src/geometry/Geometry.cpp",
+      "line": 442,
+      "owning_unit": {
+        "unit": "ga-angle-clip-offset",
+        "status": "AUDITED (5fbfe27)",
+        "enclosing_function": "nscad::kernel::offset_polygon_variable"
+      },
+      "existing_open_acts": [],
+      "snippet": "std::vector<Point2D> Geometry::offset_polygon_variable("
+    },
+    {
+      "source": "LES-GEOMETRY-017",
+      "sources": [
+        "LES-GEOMETRY-017"
+      ],
+      "command": "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/src/geometry/Geometry.cpp",
+      "line": 444,
+      "owning_unit": {
+        "unit": "ga-angle-clip-offset",
+        "status": "AUDITED (5fbfe27)",
+        "enclosing_function": "nscad::kernel::offset_polygon_variable"
+      },
+      "existing_open_acts": [],
+      "snippet": "std::span<const double> edge_insets) noexcept {"
+    },
+    {
+      "source": "LES-GEOMETRY-017",
+      "sources": [
+        "LES-GEOMETRY-017"
+      ],
+      "command": "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/src/geometry/Geometry.cpp",
+      "line": 446,
+      "owning_unit": {
+        "unit": "ga-angle-clip-offset",
+        "status": "AUDITED (5fbfe27)",
+        "enclosing_function": "nscad::kernel::offset_polygon_variable"
+      },
+      "existing_open_acts": [],
+      "snippet": "if (n < 3 || edge_insets.size() < n) {"
+    },
+    {
+      "source": "LES-GEOMETRY-017",
+      "sources": [
+        "LES-GEOMETRY-017"
+      ],
+      "command": "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/src/geometry/Geometry.cpp",
+      "line": 450,
+      "owning_unit": {
+        "unit": "ga-angle-clip-offset",
+        "status": "AUDITED (5fbfe27)",
+        "enclosing_function": "nscad::kernel::offset_polygon_variable"
+      },
+      "existing_open_acts": [],
+      "snippet": "for (const double inset : edge_insets) {"
+    },
+    {
+      "source": "LES-GEOMETRY-017",
+      "sources": [
+        "LES-GEOMETRY-017"
+      ],
+      "command": "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/src/geometry/Geometry.cpp",
+      "line": 461,
+      "owning_unit": {
+        "unit": "ga-angle-clip-offset",
+        "status": "AUDITED (5fbfe27)",
+        "enclosing_function": "nscad::kernel::offset_polygon_variable"
+      },
+      "existing_open_acts": [],
+      "snippet": "Polygon2D result = offset_edges(poly, edge_insets);"
+    },
+    {
+      "source": "LES-GEOMETRY-019",
+      "sources": [
+        "LES-GEOMETRY-019"
+      ],
+      "command": "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/src/geometry/Geometry.cpp",
+      "line": 548,
+      "owning_unit": {
+        "unit": "ga-bulge-arc",
+        "status": "AUDITED (6cc6630)",
+        "enclosing_function": "nscad::kernel::bulge_midpoint"
+      },
+      "existing_open_acts": [],
+      "snippet": "Point2D Geometry::bulge_midpoint(const Point2D& p1, const Point2D& p2, double bulge) noexcept {"
+    },
+    {
+      "source": "LES-GEOMETRY-019",
+      "sources": [
+        "LES-GEOMETRY-019"
+      ],
+      "command": "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/src/geometry/Geometry.cpp",
+      "line": 574,
+      "owning_unit": {
+        "unit": "ga-bulge-arc",
+        "status": "AUDITED (6cc6630)",
+        "enclosing_function": "nscad::kernel::bulge_segment_length"
+      },
+      "existing_open_acts": [],
+      "snippet": "double Geometry::bulge_segment_length(const Point2D& p1, const Point2D& p2, double bulge) noexcept {"
+    },
+    {
+      "source": "LES-GEOMETRY-020",
+      "sources": [
+        "LES-GEOMETRY-020"
+      ],
+      "command": "grep -En bulge_segment_area nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En bulge_segment_area nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/src/geometry/Geometry.cpp",
+      "line": 592,
+      "owning_unit": {
+        "unit": "ga-bulge-arc",
+        "status": "AUDITED (6cc6630)",
+        "enclosing_function": "nscad::kernel::bulge_segment_area"
+      },
+      "existing_open_acts": [],
+      "snippet": "double Geometry::bulge_segment_area(const Point2D& p1, const Point2D& p2, double bulge) noexcept {"
+    },
+    {
+      "source": "LES-GEOMETRY-021",
+      "sources": [
+        "LES-GEOMETRY-021"
+      ],
+      "command": "grep -En bulge_ring_signed_area nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En bulge_ring_signed_area nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/src/geometry/Geometry.cpp",
+      "line": 628,
+      "owning_unit": {
+        "unit": "ga-bulge-arc",
+        "status": "AUDITED (6cc6630)",
+        "enclosing_function": "nscad::kernel::bulge_ring_signed_area"
+      },
+      "existing_open_acts": [],
+      "snippet": "double Geometry::bulge_ring_signed_area(std::span<const Point2D> pts,"
+    },
+    {
+      "source": "LES-GEOMETRY-020",
+      "sources": [
+        "LES-GEOMETRY-020"
+      ],
+      "command": "grep -En bulge_segment_area nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En bulge_segment_area nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/src/geometry/Geometry.cpp",
+      "line": 650,
+      "owning_unit": {
+        "unit": "ga-bulge-arc",
+        "status": "AUDITED (6cc6630)",
+        "enclosing_function": "nscad::kernel::bulge_ring_signed_area"
+      },
+      "existing_open_acts": [
+        "ACT-GEOMETRY-072"
+      ],
+      "snippet": "const double seg = bulge_segment_area(pts[i], pts[(i + 1) % n], bulges[i]);"
+    },
+    {
+      "source": "changed-fn:nscad::kernel::tessellate_bulge",
+      "sources": [
+        "changed-fn:nscad::kernel::tessellate_bulge"
+      ],
+      "command": "grep -En '(?<![A-Za-z0-9_])tessellate_bulge\\s*\\(' nscad/src nscad/include",
+      "commands": [
+        "grep -En '(?<![A-Za-z0-9_])tessellate_bulge\\s*\\(' nscad/src nscad/include"
+      ],
+      "file": "nscad/src/geometry/Geometry.cpp",
+      "line": 684,
+      "owning_unit": {
+        "unit": "ga-tessellate-curves",
+        "status": "PENDING",
+        "enclosing_function": "nscad::kernel::tessellate_polyline"
+      },
+      "existing_open_acts": [
+        "ACT-GEOMETRY-070",
+        "ACT-GEOMETRY-072"
+      ],
+      "snippet": "const std::vector<Point2D> arc = tessellate_bulge(pts[i], p2, b, max_chord_error);"
+    },
+    {
+      "source": "LES-GEOMETRY-009",
+      "sources": [
+        "LES-GEOMETRY-009"
+      ],
+      "command": "grep -En 'intersect_(lines|segments)|out_intersection' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'intersect_(lines|segments)|out_intersection' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/src/hatch/HatchLoops.cpp",
+      "line": 35,
+      "owning_unit": {
+        "unit": "hatch",
+        "status": "PENDING"
+      },
+      "existing_open_acts": [],
+      "snippet": "if (Geometry::intersect_segments(p1, p2, q1, q2, hit) ||"
+    },
+    {
+      "source": "changed-fn:nscad::kernel::tessellate_polyline",
+      "sources": [
+        "changed-fn:nscad::kernel::tessellate_polyline"
+      ],
+      "command": "grep -En '(?<![A-Za-z0-9_])tessellate_polyline\\s*\\(' nscad/src nscad/include",
+      "commands": [
+        "grep -En '(?<![A-Za-z0-9_])tessellate_polyline\\s*\\(' nscad/src nscad/include"
+      ],
+      "file": "nscad/src/hatch/HatchLoops.cpp",
+      "line": 82,
+      "owning_unit": {
+        "unit": "hatch",
+        "status": "PENDING"
+      },
+      "existing_open_acts": [
+        "ACT-GEOMETRY-087"
+      ],
+      "snippet": "rings.emplace_back(Geometry::tessellate_polyline(b->points(), b->bulges(), true));"
+    },
+    {
+      "source": "LES-GEOMETRY-009",
+      "sources": [
+        "LES-GEOMETRY-009"
+      ],
+      "command": "grep -En 'intersect_(lines|segments)|out_intersection' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'intersect_(lines|segments)|out_intersection' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/src/polygon/PolygonOffset.cpp",
+      "line": 301,
+      "owning_unit": {
+        "unit": "polygon-offset",
+        "status": "PENDING"
+      },
+      "existing_open_acts": [],
+      "snippet": "const bool intersected = Geometry::intersect_lines("
+    },
+    {
+      "source": "LES-GEOMETRY-009",
+      "sources": [
+        "LES-GEOMETRY-009"
+      ],
+      "command": "grep -En 'intersect_(lines|segments)|out_intersection' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'intersect_(lines|segments)|out_intersection' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/src/polygon/PolygonOffset.cpp",
+      "line": 348,
+      "owning_unit": {
+        "unit": "polygon-offset",
+        "status": "PENDING"
+      },
+      "existing_open_acts": [],
+      "snippet": "const bool own_ok = Geometry::intersect_lines("
+    },
+    {
+      "source": "LES-GEOMETRY-017",
+      "sources": [
+        "LES-GEOMETRY-017"
+      ],
+      "command": "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/src/polygon/PolygonOffset.cpp",
+      "line": 947,
+      "owning_unit": {
+        "unit": "polygon-offset",
+        "status": "PENDING"
+      },
+      "existing_open_acts": [
+        "ACT-GEOMETRY-059"
+      ],
+      "snippet": "return offset_edges(polygon, dists, miter_limit);"
+    },
+    {
+      "source": "LES-GEOMETRY-017",
+      "sources": [
+        "LES-GEOMETRY-017"
+      ],
+      "command": "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/src/polygon/PolygonOffset.cpp",
+      "line": 950,
+      "owning_unit": {
+        "unit": "polygon-offset",
+        "status": "PENDING"
+      },
+      "existing_open_acts": [
+        "ACT-GEOMETRY-059"
+      ],
+      "snippet": "Polygon2D offset_edges(const Polygon2D& polygon, std::span<const double> distances, double miter_limit) {"
+    },
+    {
+      "source": "LES-GEOMETRY-019",
+      "sources": [
+        "LES-GEOMETRY-019"
+      ],
+      "command": "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/src/snap/SnapEngine.cpp",
+      "line": 296,
+      "owning_unit": {
+        "unit": "snap-engine",
+        "status": "PENDING"
+      },
+      "existing_open_acts": [
+        "ACT-GEOMETRY-069"
+      ],
+      "snippet": "const Point2D mid = Geometry::bulge_midpoint(p1, p2, b);"
+    },
+    {
+      "source": "LES-GEOMETRY-009",
+      "sources": [
+        "LES-GEOMETRY-009"
+      ],
+      "command": "grep -En 'intersect_(lines|segments)|out_intersection' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'intersect_(lines|segments)|out_intersection' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/src/snap/SnapEngine.cpp",
+      "line": 452,
+      "owning_unit": {
+        "unit": "snap-engine",
+        "status": "PENDING"
+      },
+      "existing_open_acts": [
+        "ACT-GEOMETRY-069"
+      ],
+      "snippet": "if (Geometry::intersect_lines(e1->start_pt(), e1->end_pt(), e2->start_pt(), e2->end_pt(), inter)) {"
+    },
+    {
+      "source": "changed-fn:nscad::kernel::intersect_circle_circle",
+      "sources": [
+        "changed-fn:nscad::kernel::intersect_circle_circle"
+      ],
+      "command": "grep -En '(?<![A-Za-z0-9_])intersect_circle_circle\\s*\\(' nscad/src nscad/include",
+      "commands": [
+        "grep -En '(?<![A-Za-z0-9_])intersect_circle_circle\\s*\\(' nscad/src nscad/include"
+      ],
+      "file": "nscad/src/snap/SnapEngine.cpp",
+      "line": 497,
+      "owning_unit": {
+        "unit": "snap-engine",
+        "status": "PENDING"
+      },
+      "existing_open_acts": [
+        "ACT-GEOMETRY-069"
+      ],
+      "snippet": "if (Geometry::intersect_circle_circle(e1->center_pt(), e1->radius(), e2->center_pt(), e2->radius(), i1, i2, c)) {"
+    },
+    {
+      "source": "changed-fn:nscad::kernel::intersect_circle_circle",
+      "sources": [
+        "changed-fn:nscad::kernel::intersect_circle_circle"
+      ],
+      "command": "grep -En '(?<![A-Za-z0-9_])intersect_circle_circle\\s*\\(' nscad/src nscad/include",
+      "commands": [
+        "grep -En '(?<![A-Za-z0-9_])intersect_circle_circle\\s*\\(' nscad/src nscad/include"
+      ],
+      "file": "nscad/src/snap/SnapEngine.cpp",
+      "line": 506,
+      "owning_unit": {
+        "unit": "snap-engine",
+        "status": "PENDING"
+      },
+      "existing_open_acts": [
+        "ACT-GEOMETRY-069"
+      ],
+      "snippet": "if (Geometry::intersect_circle_circle(e1->center_pt(), e1->radius(), e2->center_pt(), e2->radius(), i1, i2, c)) {"
+    },
+    {
+      "source": "changed-fn:nscad::kernel::intersect_circle_circle",
+      "sources": [
+        "changed-fn:nscad::kernel::intersect_circle_circle"
+      ],
+      "command": "grep -En '(?<![A-Za-z0-9_])intersect_circle_circle\\s*\\(' nscad/src nscad/include",
+      "commands": [
+        "grep -En '(?<![A-Za-z0-9_])intersect_circle_circle\\s*\\(' nscad/src nscad/include"
+      ],
+      "file": "nscad/src/snap/SnapEngine.cpp",
+      "line": 514,
+      "owning_unit": {
+        "unit": "snap-engine",
+        "status": "PENDING"
+      },
+      "existing_open_acts": [
+        "ACT-GEOMETRY-069"
+      ],
+      "snippet": "if (Geometry::intersect_circle_circle(e2->center_pt(), e2->radius(), e1->center_pt(), e1->radius(), i1, i2, c)) {"
+    },
+    {
+      "source": "changed-fn:nscad::kernel::intersect_circle_circle",
+      "sources": [
+        "changed-fn:nscad::kernel::intersect_circle_circle"
+      ],
+      "command": "grep -En '(?<![A-Za-z0-9_])intersect_circle_circle\\s*\\(' nscad/src nscad/include",
+      "commands": [
+        "grep -En '(?<![A-Za-z0-9_])intersect_circle_circle\\s*\\(' nscad/src nscad/include"
+      ],
+      "file": "nscad/src/snap/SnapEngine.cpp",
+      "line": 523,
+      "owning_unit": {
+        "unit": "snap-engine",
+        "status": "PENDING"
+      },
+      "existing_open_acts": [
+        "ACT-GEOMETRY-069"
+      ],
+      "snippet": "if (Geometry::intersect_circle_circle(e1->center_pt(), e1->radius(), e2->center_pt(), e2->radius(), i1, i2, c)) {"
+    },
+    {
+      "source": "LES-GEOMETRY-019",
+      "sources": [
+        "LES-GEOMETRY-019"
+      ],
+      "command": "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge.cpp",
+      "line": 26,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_NEAR(Geometry::bulge_segment_length(p1, p2, 1e-6), 2.0, 0.0);"
+    },
+    {
+      "source": "LES-GEOMETRY-020",
+      "sources": [
+        "LES-GEOMETRY-020"
+      ],
+      "command": "grep -En bulge_segment_area nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En bulge_segment_area nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge.cpp",
+      "line": 27,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_NEAR(Geometry::bulge_segment_area(p1, p2, -1e-6), 0.0, 0.0);"
+    },
+    {
+      "source": "LES-GEOMETRY-019",
+      "sources": [
+        "LES-GEOMETRY-019"
+      ],
+      "command": "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge.cpp",
+      "line": 29,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const Point2D mid = Geometry::bulge_midpoint(p1, p2, 1e-6);"
+    },
+    {
+      "source": "LES-GEOMETRY-019",
+      "sources": [
+        "LES-GEOMETRY-019"
+      ],
+      "command": "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge.cpp",
+      "line": 47,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_NEAR(Geometry::bulge_segment_length(p1, p2, 2e-6), 2.0 + 16.0 / 3.0 * 1e-12, 1e-15);"
+    },
+    {
+      "source": "LES-GEOMETRY-020",
+      "sources": [
+        "LES-GEOMETRY-020"
+      ],
+      "command": "grep -En bulge_segment_area nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En bulge_segment_area nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge.cpp",
+      "line": 48,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_NEAR(Geometry::bulge_segment_area(p1, p2, 2e-6), 8.0 / 3.0 * 1e-6 * (1.0 + 8e-13), 1e-19);"
+    },
+    {
+      "source": "LES-GEOMETRY-019",
+      "sources": [
+        "LES-GEOMETRY-019"
+      ],
+      "command": "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge.cpp",
+      "line": 81,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_NEAR(Geometry::bulge_segment_length(p1, p2, 5e-13), 2e7, 1e-8);"
+    },
+    {
+      "source": "LES-GEOMETRY-020",
+      "sources": [
+        "LES-GEOMETRY-020"
+      ],
+      "command": "grep -En bulge_segment_area nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En bulge_segment_area nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge.cpp",
+      "line": 82,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_NEAR(Geometry::bulge_segment_area(p1, p2, 5e-13), 200.0 / 3.0, 1e-10);"
+    },
+    {
+      "source": "LES-GEOMETRY-020",
+      "sources": [
+        "LES-GEOMETRY-020"
+      ],
+      "command": "grep -En bulge_segment_area nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En bulge_segment_area nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge.cpp",
+      "line": 213,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const double area = Geometry::bulge_segment_area(p1, p2, b);"
+    },
+    {
+      "source": "LES-GEOMETRY-019",
+      "sources": [
+        "LES-GEOMETRY-019"
+      ],
+      "command": "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge.cpp",
+      "line": 350,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const Point2D nan_mid = Geometry::bulge_midpoint(p1, p2, nan);"
+    },
+    {
+      "source": "LES-GEOMETRY-019",
+      "sources": [
+        "LES-GEOMETRY-019"
+      ],
+      "command": "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge.cpp",
+      "line": 352,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_TRUE(std::isnan(Geometry::bulge_segment_length(p1, p2, nan)));"
+    },
+    {
+      "source": "LES-GEOMETRY-019",
+      "sources": [
+        "LES-GEOMETRY-019"
+      ],
+      "command": "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 141,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_TRUE(near_pt(Geometry::bulge_midpoint(f.map({0.0, 0.0}), f.map({2.0, 0.0}), a.bulge),"
+    },
+    {
+      "source": "LES-GEOMETRY-019",
+      "sources": [
+        "LES-GEOMETRY-019"
+      ],
+      "command": "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 210,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_NEAR(Geometry::bulge_segment_length(p1, p2, 1.0), PI, 1e-15);"
+    },
+    {
+      "source": "LES-GEOMETRY-019",
+      "sources": [
+        "LES-GEOMETRY-019"
+      ],
+      "command": "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 211,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_NEAR(Geometry::bulge_segment_length(p1, p2, -1.0), PI, 1e-15);"
+    },
+    {
+      "source": "LES-GEOMETRY-019",
+      "sources": [
+        "LES-GEOMETRY-019"
+      ],
+      "command": "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 212,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_NEAR(Geometry::bulge_segment_length(p1, p2, 0.5), 2.3182380450040305, 1e-15);"
+    },
+    {
+      "source": "LES-GEOMETRY-019",
+      "sources": [
+        "LES-GEOMETRY-019"
+      ],
+      "command": "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 213,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_NEAR(Geometry::bulge_segment_length(p1, p2, 2.0), 1.25 * (TWO_PI - 1.8545904360032244), 1e-14);"
+    },
+    {
+      "source": "LES-GEOMETRY-019",
+      "sources": [
+        "LES-GEOMETRY-019"
+      ],
+      "command": "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 216,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_NEAR(Geometry::bulge_segment_length(p1, p2, 2e-6), 2.0 + 16.0 / 3.0 * 1e-12, 1e-15);"
+    },
+    {
+      "source": "LES-GEOMETRY-019",
+      "sources": [
+        "LES-GEOMETRY-019"
+      ],
+      "command": "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 217,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_NEAR(Geometry::bulge_segment_length(p1, p2, 1e-6), 2.0, 0.0);"
+    },
+    {
+      "source": "LES-GEOMETRY-019",
+      "sources": [
+        "LES-GEOMETRY-019"
+      ],
+      "command": "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 218,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_NEAR(Geometry::bulge_segment_length(p1, p2, 0.0), 2.0, 0.0);"
+    },
+    {
+      "source": "LES-GEOMETRY-019",
+      "sources": [
+        "LES-GEOMETRY-019"
+      ],
+      "command": "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 219,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_NEAR(Geometry::bulge_segment_length({1.0, 1.0}, {4.0, 5.0}, 0.0), 5.0, 0.0);"
+    },
+    {
+      "source": "LES-GEOMETRY-019",
+      "sources": [
+        "LES-GEOMETRY-019"
+      ],
+      "command": "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 222,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const double len = Geometry::bulge_segment_length(f.map({0.0, 0.0}), f.map({2.0, 0.0}), a.bulge);"
+    },
+    {
+      "source": "LES-GEOMETRY-021",
+      "sources": [
+        "LES-GEOMETRY-021"
+      ],
+      "command": "grep -En bulge_ring_signed_area nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En bulge_ring_signed_area nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 234,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_NEAR(Geometry::bulge_ring_signed_area(donut, std::vector<double>{1.0, 1.0}), PI, 1e-15);"
+    },
+    {
+      "source": "LES-GEOMETRY-021",
+      "sources": [
+        "LES-GEOMETRY-021"
+      ],
+      "command": "grep -En bulge_ring_signed_area nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En bulge_ring_signed_area nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 235,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_NEAR(Geometry::bulge_ring_signed_area(donut, std::vector<double>{-1.0, -1.0}), -PI, 1e-15);"
+    },
+    {
+      "source": "LES-GEOMETRY-021",
+      "sources": [
+        "LES-GEOMETRY-021"
+      ],
+      "command": "grep -En bulge_ring_signed_area nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En bulge_ring_signed_area nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 239,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "return Geometry::bulge_ring_signed_area(square, std::vector<double>{b, 0.0, 0.0, 0.0});"
+    },
+    {
+      "source": "LES-GEOMETRY-021",
+      "sources": [
+        "LES-GEOMETRY-021"
+      ],
+      "command": "grep -En bulge_ring_signed_area nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En bulge_ring_signed_area nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 242,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_NEAR(Geometry::bulge_ring_signed_area(square, {}), 4.0, 0.0);"
+    },
+    {
+      "source": "LES-GEOMETRY-020",
+      "sources": [
+        "LES-GEOMETRY-020"
+      ],
+      "command": "grep -En bulge_segment_area nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En bulge_segment_area nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 250,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_NEAR(Geometry::bulge_segment_area({0.0, 0.0}, {2.0, 0.0}, 2e-6), 8.0 / 3.0 * 1e-6 * (1.0 + 8e-13), 1e-19);"
+    },
+    {
+      "source": "LES-GEOMETRY-020",
+      "sources": [
+        "LES-GEOMETRY-020"
+      ],
+      "command": "grep -En bulge_segment_area nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En bulge_segment_area nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 251,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_NEAR(Geometry::bulge_segment_area({0.0, 0.0}, {2.0, 0.0}, -2e-6), -8.0 / 3.0 * 1e-6 * (1.0 + 8e-13), 1e-19);"
+    },
+    {
+      "source": "LES-GEOMETRY-020",
+      "sources": [
+        "LES-GEOMETRY-020"
+      ],
+      "command": "grep -En bulge_segment_area nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En bulge_segment_area nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 252,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_NEAR(Geometry::bulge_segment_area({0.0, 0.0}, {2.0, 0.0}, 1e-6), 0.0, 0.0);"
+    },
+    {
+      "source": "LES-GEOMETRY-020",
+      "sources": [
+        "LES-GEOMETRY-020"
+      ],
+      "command": "grep -En bulge_segment_area nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En bulge_segment_area nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 261,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const double sum = Geometry::bulge_segment_area(p1, p2, a.bulge) +"
+    },
+    {
+      "source": "LES-GEOMETRY-020",
+      "sources": [
+        "LES-GEOMETRY-020"
+      ],
+      "command": "grep -En bulge_segment_area nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En bulge_segment_area nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 262,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "Geometry::bulge_segment_area(p1, p2, 1.0 / a.bulge);"
+    },
+    {
+      "source": "LES-GEOMETRY-021",
+      "sources": [
+        "LES-GEOMETRY-021"
+      ],
+      "command": "grep -En bulge_ring_signed_area nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En bulge_ring_signed_area nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 279,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_NEAR(Geometry::bulge_ring_signed_area(one, one_bulge), 0.0, 0.0);"
+    },
+    {
+      "source": "LES-GEOMETRY-021",
+      "sources": [
+        "LES-GEOMETRY-021"
+      ],
+      "command": "grep -En bulge_ring_signed_area nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En bulge_ring_signed_area nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 300,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const double want = Geometry::bulge_ring_signed_area(square, bulges);"
+    },
+    {
+      "source": "LES-GEOMETRY-019",
+      "sources": [
+        "LES-GEOMETRY-019"
+      ],
+      "command": "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 302,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const double arcs = Geometry::bulge_segment_length(square[0], square[1], 0.5) +"
+    },
+    {
+      "source": "LES-GEOMETRY-019",
+      "sources": [
+        "LES-GEOMETRY-019"
+      ],
+      "command": "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 303,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "Geometry::bulge_segment_length(square[2], square[3], 1.0);"
+    },
+    {
+      "source": "LES-GEOMETRY-019",
+      "sources": [
+        "LES-GEOMETRY-019"
+      ],
+      "command": "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 322,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_TRUE(near_pt(Geometry::bulge_midpoint({0.0, 0.0}, {2.0, 4.0}, 1e-13), {1.0, 2.0}, 0.0));"
+    },
+    {
+      "source": "LES-GEOMETRY-020",
+      "sources": [
+        "LES-GEOMETRY-020"
+      ],
+      "command": "grep -En bulge_segment_area nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En bulge_segment_area nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 323,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_NEAR(Geometry::bulge_segment_area({0.0, 0.0}, {2.0, 0.0}, 0.0), 0.0, 0.0);"
+    },
+    {
+      "source": "LES-GEOMETRY-019",
+      "sources": [
+        "LES-GEOMETRY-019"
+      ],
+      "command": "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 325,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const Point2D nan_mid = Geometry::bulge_midpoint({0.0, 0.0}, {2.0, 0.0}, nan);"
+    },
+    {
+      "source": "LES-GEOMETRY-019",
+      "sources": [
+        "LES-GEOMETRY-019"
+      ],
+      "command": "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 327,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_TRUE(std::isnan(Geometry::bulge_segment_length({0.0, 0.0}, {2.0, 0.0}, nan)));"
+    },
+    {
+      "source": "LES-GEOMETRY-021",
+      "sources": [
+        "LES-GEOMETRY-021"
+      ],
+      "command": "grep -En bulge_ring_signed_area nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En bulge_ring_signed_area nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 363,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const double want = Geometry::bulge_ring_signed_area(OUTLINE, OUTLINE_BULGES);"
+    },
+    {
+      "source": "LES-GEOMETRY-019",
+      "sources": [
+        "LES-GEOMETRY-019"
+      ],
+      "command": "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 364,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const double slack = 0.01 * Geometry::bulge_segment_length(OUTLINE[0], OUTLINE[1], 0.5);"
+    },
+    {
+      "source": "LES-GEOMETRY-019",
+      "sources": [
+        "LES-GEOMETRY-019"
+      ],
+      "command": "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 393,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_TRUE(near_pt(g.position, Geometry::bulge_midpoint(p1, p2, a.bulge), 0.0));"
+    },
+    {
+      "source": "LES-GEOMETRY-019",
+      "sources": [
+        "LES-GEOMETRY-019"
+      ],
+      "command": "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 401,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_TRUE(near_pt(res.point, Geometry::bulge_midpoint(p1, p2, a.bulge), 0.0));"
+    },
+    {
+      "source": "LES-GEOMETRY-019",
+      "sources": [
+        "LES-GEOMETRY-019"
+      ],
+      "command": "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 464,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_TRUE(near_pt(Geometry::bulge_midpoint(parts[0].points()[0], parts[0].points()[1], parts[0].bulges()[0]),"
+    },
+    {
+      "source": "LES-GEOMETRY-019",
+      "sources": [
+        "LES-GEOMETRY-019"
+      ],
+      "command": "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 516,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const Point2D nan_mid = Geometry::bulge_midpoint(p1, p2, nan);"
+    },
+    {
+      "source": "LES-GEOMETRY-019",
+      "sources": [
+        "LES-GEOMETRY-019"
+      ],
+      "command": "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 518,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_TRUE(std::isnan(Geometry::bulge_segment_length(p1, p2, nan)));"
+    },
+    {
+      "source": "LES-GEOMETRY-019",
+      "sources": [
+        "LES-GEOMETRY-019"
+      ],
+      "command": "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 519,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const Point2D pinf_mid = Geometry::bulge_midpoint(p1, p2, inf);"
+    },
+    {
+      "source": "LES-GEOMETRY-019",
+      "sources": [
+        "LES-GEOMETRY-019"
+      ],
+      "command": "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 521,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_TRUE(std::isnan(Geometry::bulge_segment_length(p1, p2, inf)));"
+    },
+    {
+      "source": "LES-GEOMETRY-019",
+      "sources": [
+        "LES-GEOMETRY-019"
+      ],
+      "command": "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 522,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const Point2D ninf_mid = Geometry::bulge_midpoint(p1, p2, ninf);"
+    },
+    {
+      "source": "LES-GEOMETRY-019",
+      "sources": [
+        "LES-GEOMETRY-019"
+      ],
+      "command": "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 524,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_TRUE(std::isnan(Geometry::bulge_segment_length(p1, p2, ninf)));"
+    },
+    {
+      "source": "LES-GEOMETRY-019",
+      "sources": [
+        "LES-GEOMETRY-019"
+      ],
+      "command": "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 526,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const Point2D nan_p1 = Geometry::bulge_midpoint(Point2D{nan, 0.0}, p2, 1.0);"
+    },
+    {
+      "source": "LES-GEOMETRY-019",
+      "sources": [
+        "LES-GEOMETRY-019"
+      ],
+      "command": "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 528,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_TRUE(std::isnan(Geometry::bulge_segment_length(Point2D{nan, 0.0}, p2, 1.0)));"
+    },
+    {
+      "source": "LES-GEOMETRY-019",
+      "sources": [
+        "LES-GEOMETRY-019"
+      ],
+      "command": "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 529,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const Point2D inf_p1 = Geometry::bulge_midpoint(Point2D{inf, 0.0}, p2, 1.0);"
+    },
+    {
+      "source": "LES-GEOMETRY-019",
+      "sources": [
+        "LES-GEOMETRY-019"
+      ],
+      "command": "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 531,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_TRUE(std::isnan(Geometry::bulge_segment_length(Point2D{inf, 0.0}, p2, 1.0)));"
+    },
+    {
+      "source": "LES-GEOMETRY-019",
+      "sources": [
+        "LES-GEOMETRY-019"
+      ],
+      "command": "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 535,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const Point2D ovf_mid = Geometry::bulge_midpoint(west, east, 1.0);"
+    },
+    {
+      "source": "LES-GEOMETRY-019",
+      "sources": [
+        "LES-GEOMETRY-019"
+      ],
+      "command": "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 537,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_TRUE(std::isnan(Geometry::bulge_segment_length(west, east, 1.0)));"
+    },
+    {
+      "source": "LES-GEOMETRY-019",
+      "sources": [
+        "LES-GEOMETRY-019"
+      ],
+      "command": "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 539,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const Point2D arc_ovf = Geometry::bulge_midpoint(p1, p2, 1e300);"
+    },
+    {
+      "source": "LES-GEOMETRY-019",
+      "sources": [
+        "LES-GEOMETRY-019"
+      ],
+      "command": "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 541,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_TRUE(std::isnan(Geometry::bulge_segment_length(p1, p2, 1e300)));"
+    },
+    {
+      "source": "LES-GEOMETRY-019",
+      "sources": [
+        "LES-GEOMETRY-019"
+      ],
+      "command": "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 542,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const Point2D dmax_mid = Geometry::bulge_midpoint(p1, p2, dmax);"
+    },
+    {
+      "source": "LES-GEOMETRY-019",
+      "sources": [
+        "LES-GEOMETRY-019"
+      ],
+      "command": "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 544,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_TRUE(std::isnan(Geometry::bulge_segment_length(p1, p2, dmax)));"
+    },
+    {
+      "source": "LES-GEOMETRY-019",
+      "sources": [
+        "LES-GEOMETRY-019"
+      ],
+      "command": "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 545,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const Point2D dmax_pt = Geometry::bulge_midpoint(p1, Point2D{dmax, 0.0}, 1.0);"
+    },
+    {
+      "source": "LES-GEOMETRY-019",
+      "sources": [
+        "LES-GEOMETRY-019"
+      ],
+      "command": "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 547,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_TRUE(std::isnan(Geometry::bulge_segment_length(p1, Point2D{dmax, 0.0}, 1.0)));"
+    },
+    {
+      "source": "LES-GEOMETRY-019",
+      "sources": [
+        "LES-GEOMETRY-019"
+      ],
+      "command": "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 549,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_TRUE(near_pt(Geometry::bulge_midpoint(p1, p2, 0.0), {1.0, 0.0}, 0.0));"
+    },
+    {
+      "source": "LES-GEOMETRY-019",
+      "sources": [
+        "LES-GEOMETRY-019"
+      ],
+      "command": "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 550,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_NEAR(Geometry::bulge_segment_length(p1, p2, 0.0), 2.0, 0.0);"
+    },
+    {
+      "source": "LES-GEOMETRY-019",
+      "sources": [
+        "LES-GEOMETRY-019"
+      ],
+      "command": "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 552,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_TRUE(near_pt(Geometry::bulge_midpoint({0.0, 0.0}, {1e-6, 0.0}, 3.0), {5e-7, 0.0}, 0.0));"
+    },
+    {
+      "source": "LES-GEOMETRY-019",
+      "sources": [
+        "LES-GEOMETRY-019"
+      ],
+      "command": "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 553,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_NEAR(Geometry::bulge_segment_length({0.0, 0.0}, {1e-6, 0.0}, 3.0), 1e-6, 0.0);"
+    },
+    {
+      "source": "LES-GEOMETRY-019",
+      "sources": [
+        "LES-GEOMETRY-019"
+      ],
+      "command": "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 555,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_TRUE(near_pt(Geometry::bulge_midpoint(p1, p2, 1.0), {1.0, -1.0}, 0.0));"
+    },
+    {
+      "source": "LES-GEOMETRY-019",
+      "sources": [
+        "LES-GEOMETRY-019"
+      ],
+      "command": "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 556,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_NEAR(Geometry::bulge_segment_length(p1, p2, 1.0), PI, 1e-15);"
+    },
+    {
+      "source": "LES-GEOMETRY-019",
+      "sources": [
+        "LES-GEOMETRY-019"
+      ],
+      "command": "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 557,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_TRUE(near_pt(Geometry::bulge_midpoint({-1e8, 0.0}, {1e8, 0.0}, 1.0), {0.0, -1e8}, 0.0));"
+    },
+    {
+      "source": "LES-GEOMETRY-019",
+      "sources": [
+        "LES-GEOMETRY-019"
+      ],
+      "command": "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 558,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_NEAR(Geometry::bulge_segment_length({-1e8, 0.0}, {1e8, 0.0}, 1.0), PI * 1e8, 1e-6);"
+    },
+    {
+      "source": "LES-GEOMETRY-019",
+      "sources": [
+        "LES-GEOMETRY-019"
+      ],
+      "command": "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 563,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const Point2D sum_mid = Geometry::bulge_midpoint(sum_a, sum_b, 0.0);"
+    },
+    {
+      "source": "LES-GEOMETRY-019",
+      "sources": [
+        "LES-GEOMETRY-019"
+      ],
+      "command": "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 565,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_NEAR(Geometry::bulge_segment_length(sum_a, sum_b, 0.0), 0.0, 0.0);"
+    },
+    {
+      "source": "LES-GEOMETRY-019",
+      "sources": [
+        "LES-GEOMETRY-019"
+      ],
+      "command": "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 570,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const Point2D deg_sum_mid = Geometry::bulge_midpoint(deg_sum_a, deg_sum_b, 5.0);"
+    },
+    {
+      "source": "LES-GEOMETRY-019",
+      "sources": [
+        "LES-GEOMETRY-019"
+      ],
+      "command": "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 572,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_NEAR(Geometry::bulge_segment_length(deg_sum_a, deg_sum_b, 5.0), 5e-7, 0.0);"
+    },
+    {
+      "source": "LES-GEOMETRY-020",
+      "sources": [
+        "LES-GEOMETRY-020"
+      ],
+      "command": "grep -En bulge_segment_area nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En bulge_segment_area nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 586,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_TRUE(std::isnan(Geometry::bulge_segment_area(p1, p2, nan)));"
+    },
+    {
+      "source": "LES-GEOMETRY-020",
+      "sources": [
+        "LES-GEOMETRY-020"
+      ],
+      "command": "grep -En bulge_segment_area nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En bulge_segment_area nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 587,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_TRUE(std::isnan(Geometry::bulge_segment_area(p1, p2, inf)));"
+    },
+    {
+      "source": "LES-GEOMETRY-020",
+      "sources": [
+        "LES-GEOMETRY-020"
+      ],
+      "command": "grep -En bulge_segment_area nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En bulge_segment_area nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 588,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_TRUE(std::isnan(Geometry::bulge_segment_area(p1, p2, ninf)));"
+    },
+    {
+      "source": "LES-GEOMETRY-020",
+      "sources": [
+        "LES-GEOMETRY-020"
+      ],
+      "command": "grep -En bulge_segment_area nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En bulge_segment_area nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 589,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_TRUE(std::isnan(Geometry::bulge_segment_area(Point2D{nan, 0.0}, p2, 1.0)));"
+    },
+    {
+      "source": "LES-GEOMETRY-020",
+      "sources": [
+        "LES-GEOMETRY-020"
+      ],
+      "command": "grep -En bulge_segment_area nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En bulge_segment_area nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 590,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_TRUE(std::isnan(Geometry::bulge_segment_area(Point2D{0.0, nan}, p2, 1.0)));"
+    },
+    {
+      "source": "LES-GEOMETRY-020",
+      "sources": [
+        "LES-GEOMETRY-020"
+      ],
+      "command": "grep -En bulge_segment_area nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En bulge_segment_area nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 591,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_TRUE(std::isnan(Geometry::bulge_segment_area(p1, Point2D{nan, 0.0}, 1.0)));"
+    },
+    {
+      "source": "LES-GEOMETRY-020",
+      "sources": [
+        "LES-GEOMETRY-020"
+      ],
+      "command": "grep -En bulge_segment_area nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En bulge_segment_area nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 592,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_TRUE(std::isnan(Geometry::bulge_segment_area(p1, Point2D{2.0, nan}, 1.0)));"
+    },
+    {
+      "source": "LES-GEOMETRY-020",
+      "sources": [
+        "LES-GEOMETRY-020"
+      ],
+      "command": "grep -En bulge_segment_area nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En bulge_segment_area nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 593,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_TRUE(std::isnan(Geometry::bulge_segment_area(Point2D{inf, 0.0}, p2, 1.0)));"
+    },
+    {
+      "source": "LES-GEOMETRY-020",
+      "sources": [
+        "LES-GEOMETRY-020"
+      ],
+      "command": "grep -En bulge_segment_area nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En bulge_segment_area nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 594,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_TRUE(std::isnan(Geometry::bulge_segment_area(Point2D{ninf, 0.0}, p2, 1.0)));"
+    },
+    {
+      "source": "LES-GEOMETRY-020",
+      "sources": [
+        "LES-GEOMETRY-020"
+      ],
+      "command": "grep -En bulge_segment_area nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En bulge_segment_area nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 595,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_TRUE(std::isnan(Geometry::bulge_segment_area(p1, Point2D{2.0, inf}, 1.0)));"
+    },
+    {
+      "source": "LES-GEOMETRY-020",
+      "sources": [
+        "LES-GEOMETRY-020"
+      ],
+      "command": "grep -En bulge_segment_area nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En bulge_segment_area nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 596,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_TRUE(std::isnan(Geometry::bulge_segment_area(p1, Point2D{2.0, ninf}, 1.0)));"
+    },
+    {
+      "source": "LES-GEOMETRY-020",
+      "sources": [
+        "LES-GEOMETRY-020"
+      ],
+      "command": "grep -En bulge_segment_area nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En bulge_segment_area nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 598,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_TRUE(std::isnan(Geometry::bulge_segment_area(Point2D{dmax, 0.0}, p2, 1.0)));"
+    },
+    {
+      "source": "LES-GEOMETRY-020",
+      "sources": [
+        "LES-GEOMETRY-020"
+      ],
+      "command": "grep -En bulge_segment_area nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En bulge_segment_area nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 599,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_TRUE(std::isnan(Geometry::bulge_segment_area(p1, Point2D{dmax, 0.0}, 1.0)));"
+    },
+    {
+      "source": "LES-GEOMETRY-020",
+      "sources": [
+        "LES-GEOMETRY-020"
+      ],
+      "command": "grep -En bulge_segment_area nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En bulge_segment_area nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 600,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_TRUE(std::isnan(Geometry::bulge_segment_area(p1, p2, dmax)));"
+    },
+    {
+      "source": "LES-GEOMETRY-020",
+      "sources": [
+        "LES-GEOMETRY-020"
+      ],
+      "command": "grep -En bulge_segment_area nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En bulge_segment_area nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 601,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_TRUE(std::isnan(Geometry::bulge_segment_area(p1, p2, 1e300)));"
+    },
+    {
+      "source": "LES-GEOMETRY-020",
+      "sources": [
+        "LES-GEOMETRY-020"
+      ],
+      "command": "grep -En bulge_segment_area nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En bulge_segment_area nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 602,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_TRUE(std::isnan(Geometry::bulge_segment_area(Point2D{1.0e308, 0.0}, Point2D{-1.0e308, 0.0}, 1.0)));"
+    },
+    {
+      "source": "LES-GEOMETRY-020",
+      "sources": [
+        "LES-GEOMETRY-020"
+      ],
+      "command": "grep -En bulge_segment_area nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En bulge_segment_area nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 604,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_NEAR(Geometry::bulge_segment_area(p1, p2, 0.0), 0.0, 0.0);"
+    },
+    {
+      "source": "LES-GEOMETRY-020",
+      "sources": [
+        "LES-GEOMETRY-020"
+      ],
+      "command": "grep -En bulge_segment_area nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En bulge_segment_area nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 605,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_NEAR(Geometry::bulge_segment_area(p1, p2, 1e-6), 0.0, 0.0);"
+    },
+    {
+      "source": "LES-GEOMETRY-020",
+      "sources": [
+        "LES-GEOMETRY-020"
+      ],
+      "command": "grep -En bulge_segment_area nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En bulge_segment_area nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 606,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_NEAR(Geometry::bulge_segment_area(p1, p2, 2e-6), 8.0 / 3.0 * 1e-6 * (1.0 + 8e-13), 1e-19);"
+    },
+    {
+      "source": "LES-GEOMETRY-020",
+      "sources": [
+        "LES-GEOMETRY-020"
+      ],
+      "command": "grep -En bulge_segment_area nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En bulge_segment_area nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 608,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_NEAR(Geometry::bulge_segment_area({0.0, 0.0}, {1e-6, 0.0}, 3.0), 0.0, 0.0);"
+    },
+    {
+      "source": "LES-GEOMETRY-020",
+      "sources": [
+        "LES-GEOMETRY-020"
+      ],
+      "command": "grep -En bulge_segment_area nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En bulge_segment_area nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 609,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_NEAR(Geometry::bulge_segment_area(p1, p2, 1.0), 1.5707963267948966, 1e-15);"
+    },
+    {
+      "source": "LES-GEOMETRY-020",
+      "sources": [
+        "LES-GEOMETRY-020"
+      ],
+      "command": "grep -En bulge_segment_area nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En bulge_segment_area nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 610,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_NEAR(Geometry::bulge_segment_area(p1, p2, -1.0), -1.5707963267948966, 1e-15);"
+    },
+    {
+      "source": "LES-GEOMETRY-020",
+      "sources": [
+        "LES-GEOMETRY-020"
+      ],
+      "command": "grep -En bulge_segment_area nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En bulge_segment_area nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 611,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_NEAR(Geometry::bulge_segment_area({-1e8, 0.0}, {1e8, 0.0}, 1.0), 15707963267948966.0, 1.0);"
+    },
+    {
+      "source": "LES-GEOMETRY-020",
+      "sources": [
+        "LES-GEOMETRY-020"
+      ],
+      "command": "grep -En bulge_segment_area nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En bulge_segment_area nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 612,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_NEAR(Geometry::bulge_segment_area(Point2D{1.5e308, 0.0}, Point2D{1.5e308, 0.0}, 0.0), 0.0, 0.0);"
+    },
+    {
+      "source": "LES-GEOMETRY-021",
+      "sources": [
+        "LES-GEOMETRY-021"
+      ],
+      "command": "grep -En bulge_ring_signed_area nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En bulge_ring_signed_area nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 626,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_TRUE(std::isnan(Geometry::bulge_ring_signed_area(donut, std::vector<double>{nan, 1.0})));"
+    },
+    {
+      "source": "LES-GEOMETRY-021",
+      "sources": [
+        "LES-GEOMETRY-021"
+      ],
+      "command": "grep -En bulge_ring_signed_area nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En bulge_ring_signed_area nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 627,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_TRUE(std::isnan(Geometry::bulge_ring_signed_area(donut, std::vector<double>{1.0, nan})));"
+    },
+    {
+      "source": "LES-GEOMETRY-021",
+      "sources": [
+        "LES-GEOMETRY-021"
+      ],
+      "command": "grep -En bulge_ring_signed_area nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En bulge_ring_signed_area nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 628,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_TRUE(std::isnan(Geometry::bulge_ring_signed_area(donut, std::vector<double>{inf, 1.0})));"
+    },
+    {
+      "source": "LES-GEOMETRY-021",
+      "sources": [
+        "LES-GEOMETRY-021"
+      ],
+      "command": "grep -En bulge_ring_signed_area nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En bulge_ring_signed_area nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 629,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_TRUE(std::isnan(Geometry::bulge_ring_signed_area(donut, std::vector<double>{ninf, 1.0})));"
+    },
+    {
+      "source": "LES-GEOMETRY-021",
+      "sources": [
+        "LES-GEOMETRY-021"
+      ],
+      "command": "grep -En bulge_ring_signed_area nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En bulge_ring_signed_area nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 630,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_TRUE(std::isnan(Geometry::bulge_ring_signed_area(donut, std::vector<double>{1.0, inf})));"
+    },
+    {
+      "source": "LES-GEOMETRY-021",
+      "sources": [
+        "LES-GEOMETRY-021"
+      ],
+      "command": "grep -En bulge_ring_signed_area nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En bulge_ring_signed_area nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 631,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_TRUE(std::isnan(Geometry::bulge_ring_signed_area(donut, std::vector<double>{1.0, ninf})));"
+    },
+    {
+      "source": "LES-GEOMETRY-021",
+      "sources": [
+        "LES-GEOMETRY-021"
+      ],
+      "command": "grep -En bulge_ring_signed_area nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En bulge_ring_signed_area nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 632,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_TRUE(std::isnan(Geometry::bulge_ring_signed_area(square, std::vector<double>{nan, 0.0, 0.0, 0.0})));"
+    },
+    {
+      "source": "LES-GEOMETRY-021",
+      "sources": [
+        "LES-GEOMETRY-021"
+      ],
+      "command": "grep -En bulge_ring_signed_area nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En bulge_ring_signed_area nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 634,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_TRUE(std::isnan(Geometry::bulge_ring_signed_area(std::vector<Point2D>{{nan, 4.0}}, std::vector<double>{1.0})));"
+    },
+    {
+      "source": "LES-GEOMETRY-021",
+      "sources": [
+        "LES-GEOMETRY-021"
+      ],
+      "command": "grep -En bulge_ring_signed_area nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En bulge_ring_signed_area nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 635,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_TRUE(std::isnan(Geometry::bulge_ring_signed_area(std::vector<Point2D>{{3.0, nan}}, std::vector<double>{1.0})));"
+    },
+    {
+      "source": "LES-GEOMETRY-021",
+      "sources": [
+        "LES-GEOMETRY-021"
+      ],
+      "command": "grep -En bulge_ring_signed_area nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En bulge_ring_signed_area nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 636,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_TRUE(std::isnan(Geometry::bulge_ring_signed_area(std::vector<Point2D>{{inf, 4.0}}, std::vector<double>{1.0})));"
+    },
+    {
+      "source": "LES-GEOMETRY-021",
+      "sources": [
+        "LES-GEOMETRY-021"
+      ],
+      "command": "grep -En bulge_ring_signed_area nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En bulge_ring_signed_area nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 639,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_TRUE(std::isnan(Geometry::bulge_ring_signed_area(donut, std::vector<double>{1.0, 1.0, nan})));"
+    },
+    {
+      "source": "LES-GEOMETRY-021",
+      "sources": [
+        "LES-GEOMETRY-021"
+      ],
+      "command": "grep -En bulge_ring_signed_area nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En bulge_ring_signed_area nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 640,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_TRUE(std::isnan(Geometry::bulge_ring_signed_area(donut, std::vector<double>{1.0, 1.0, inf})));"
+    },
+    {
+      "source": "LES-GEOMETRY-021",
+      "sources": [
+        "LES-GEOMETRY-021"
+      ],
+      "command": "grep -En bulge_ring_signed_area nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En bulge_ring_signed_area nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 641,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_TRUE(std::isnan(Geometry::bulge_ring_signed_area(donut, std::vector<double>{1.0, 1.0, ninf})));"
+    },
+    {
+      "source": "LES-GEOMETRY-021",
+      "sources": [
+        "LES-GEOMETRY-021"
+      ],
+      "command": "grep -En bulge_ring_signed_area nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En bulge_ring_signed_area nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 642,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_TRUE(std::isnan(Geometry::bulge_ring_signed_area(square, std::vector<double>{1.0, 0.0, 0.0, 0.0, nan})));"
+    },
+    {
+      "source": "LES-GEOMETRY-021",
+      "sources": [
+        "LES-GEOMETRY-021"
+      ],
+      "command": "grep -En bulge_ring_signed_area nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En bulge_ring_signed_area nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 644,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_TRUE(std::isnan(Geometry::bulge_ring_signed_area(std::vector<Point2D>{{0.0, 0.0}, {dmax, 0.0}},"
+    },
+    {
+      "source": "LES-GEOMETRY-021",
+      "sources": [
+        "LES-GEOMETRY-021"
+      ],
+      "command": "grep -En bulge_ring_signed_area nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En bulge_ring_signed_area nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 646,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_TRUE(std::isnan(Geometry::bulge_ring_signed_area(donut, std::vector<double>{dmax, 1.0})));"
+    },
+    {
+      "source": "LES-GEOMETRY-021",
+      "sources": [
+        "LES-GEOMETRY-021"
+      ],
+      "command": "grep -En bulge_ring_signed_area nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En bulge_ring_signed_area nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 648,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_NEAR(Geometry::bulge_ring_signed_area(donut, std::vector<double>{1.0, 1.0}), 3.1415926535897931, 1e-15);"
+    },
+    {
+      "source": "LES-GEOMETRY-021",
+      "sources": [
+        "LES-GEOMETRY-021"
+      ],
+      "command": "grep -En bulge_ring_signed_area nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En bulge_ring_signed_area nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 649,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_NEAR(Geometry::bulge_ring_signed_area(square, std::vector<double>{0.0, 0.0, 0.0, 0.0}), 4.0, 0.0);"
+    },
+    {
+      "source": "LES-GEOMETRY-021",
+      "sources": [
+        "LES-GEOMETRY-021"
+      ],
+      "command": "grep -En bulge_ring_signed_area nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En bulge_ring_signed_area nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 650,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_NEAR(Geometry::bulge_ring_signed_area(square, std::vector<double>{}), 4.0, 0.0);"
+    },
+    {
+      "source": "LES-GEOMETRY-021",
+      "sources": [
+        "LES-GEOMETRY-021"
+      ],
+      "command": "grep -En bulge_ring_signed_area nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En bulge_ring_signed_area nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 651,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_NEAR(Geometry::bulge_ring_signed_area(std::vector<Point2D>{{3.0, 4.0}}, std::vector<double>{1.0}), 0.0, 0.0);"
+    },
+    {
+      "source": "LES-GEOMETRY-021",
+      "sources": [
+        "LES-GEOMETRY-021"
+      ],
+      "command": "grep -En bulge_ring_signed_area nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En bulge_ring_signed_area nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 652,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_NEAR(Geometry::bulge_ring_signed_area(std::vector<Point2D>{}, std::vector<double>{}), 0.0, 0.0);"
+    },
+    {
+      "source": "LES-GEOMETRY-021",
+      "sources": [
+        "LES-GEOMETRY-021"
+      ],
+      "command": "grep -En bulge_ring_signed_area nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En bulge_ring_signed_area nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 653,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_NEAR(Geometry::bulge_ring_signed_area(donut, std::vector<double>{1.0, 1.0, 0.5}), 3.1415926535897931, 1e-15);"
+    },
+    {
+      "source": "LES-GEOMETRY-021",
+      "sources": [
+        "LES-GEOMETRY-021"
+      ],
+      "command": "grep -En bulge_ring_signed_area nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En bulge_ring_signed_area nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 654,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_NEAR(Geometry::bulge_ring_signed_area(std::vector<Point2D>{{-1e8, 0.0}, {1e8, 0.0}},"
+    },
+    {
+      "source": "LES-GEOMETRY-021",
+      "sources": [
+        "LES-GEOMETRY-021"
+      ],
+      "command": "grep -En bulge_ring_signed_area nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En bulge_ring_signed_area nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+      "line": 657,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_NEAR(Geometry::bulge_ring_signed_area(donut, std::vector<double>{MAX_COORDINATE, 1.0}),"
+    },
+    {
+      "source": "LES-GEOMETRY-017",
+      "sources": [
+        "LES-GEOMETRY-017"
+      ],
+      "command": "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/concave_ortho_offset.cpp",
+      "line": 123,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const Polygon2D out = offset_edges(Polygon2D(l_ccw()), distances);"
+    },
+    {
+      "source": "LES-GEOMETRY-017",
+      "sources": [
+        "LES-GEOMETRY-017"
+      ],
+      "command": "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/concave_ortho_offset.cpp",
+      "line": 134,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const std::vector<Point2D> variable = Geometry::offset_polygon_variable(l_ccw(), distances);"
+    },
+    {
+      "source": "LES-GEOMETRY-017",
+      "sources": [
+        "LES-GEOMETRY-017"
+      ],
+      "command": "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/concave_ortho_offset_notch.cpp",
+      "line": 220,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const Polygon2D edges = offset_edges(Polygon2D(u_ccw()), dist);"
+    },
+    {
+      "source": "LES-GEOMETRY-017",
+      "sources": [
+        "LES-GEOMETRY-017"
+      ],
+      "command": "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/concave_ortho_offset_notch.cpp",
+      "line": 225,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const std::vector<Point2D> variable = Geometry::offset_polygon_variable(u_ccw(), dist);"
+    },
+    {
+      "source": "LES-GEOMETRY-017",
+      "sources": [
+        "LES-GEOMETRY-017"
+      ],
+      "command": "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/concave_ortho_offset_notch.cpp",
+      "line": 250,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_TRUE(no_spike(offset_edges(Polygon2D(l_ccw()), ed)));"
+    },
+    {
+      "source": "LES-GEOMETRY-009",
+      "sources": [
+        "LES-GEOMETRY-009"
+      ],
+      "command": "grep -En 'intersect_(lines|segments)|out_intersection' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'intersect_(lines|segments)|out_intersection' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/geometry_primitives.cpp",
+      "line": 82,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_TRUE(Geometry::intersect_segments(a1, a2, b1, b2, isect));"
+    },
+    {
+      "source": "LES-GEOMETRY-009",
+      "sources": [
+        "LES-GEOMETRY-009"
+      ],
+      "command": "grep -En 'intersect_(lines|segments)|out_intersection' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'intersect_(lines|segments)|out_intersection' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/geometry_primitives.cpp",
+      "line": 89,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_FALSE(Geometry::intersect_segments(c1, c2, d1, d2, isect));"
+    },
+    {
+      "source": "LES-GEOMETRY-009",
+      "sources": [
+        "LES-GEOMETRY-009"
+      ],
+      "command": "grep -En 'intersect_(lines|segments)|out_intersection' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'intersect_(lines|segments)|out_intersection' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/geometry_primitives.cpp",
+      "line": 92,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_TRUE(Geometry::intersect_lines(c1, c2, d1, d2, isect));"
+    },
+    {
+      "source": "LES-GEOMETRY-009",
+      "sources": [
+        "LES-GEOMETRY-009"
+      ],
+      "command": "grep -En 'intersect_(lines|segments)|out_intersection' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'intersect_(lines|segments)|out_intersection' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/geometry_primitives.cpp",
+      "line": 99,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_FALSE(Geometry::intersect_lines(p1, p2, p3, p4, isect));"
+    },
+    {
+      "source": "LES-GEOMETRY-009",
+      "sources": [
+        "LES-GEOMETRY-009"
+      ],
+      "command": "grep -En 'intersect_(lines|segments)|out_intersection' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'intersect_(lines|segments)|out_intersection' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/geometry_primitives.cpp",
+      "line": 175,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_FALSE(Geometry::intersect_lines(a1, a2, b1, b2, hit));"
+    },
+    {
+      "source": "LES-GEOMETRY-009",
+      "sources": [
+        "LES-GEOMETRY-009"
+      ],
+      "command": "grep -En 'intersect_(lines|segments)|out_intersection' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'intersect_(lines|segments)|out_intersection' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/geometry_primitives.cpp",
+      "line": 182,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_TRUE(Geometry::intersect_lines(c1, c2, d1, d2, hit));"
+    },
+    {
+      "source": "LES-GEOMETRY-009",
+      "sources": [
+        "LES-GEOMETRY-009"
+      ],
+      "command": "grep -En 'intersect_(lines|segments)|out_intersection' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'intersect_(lines|segments)|out_intersection' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/geometry_primitives.cpp",
+      "line": 190,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_FALSE(Geometry::intersect_segments(Point2D{0.0, 0.0}, Point2D{1e6, 0.0},"
+    },
+    {
+      "source": "LES-GEOMETRY-009",
+      "sources": [
+        "LES-GEOMETRY-009"
+      ],
+      "command": "grep -En 'intersect_(lines|segments)|out_intersection' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'intersect_(lines|segments)|out_intersection' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/geometry_primitives.cpp",
+      "line": 194,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_FALSE(Geometry::intersect_segments(Point2D{0.0, 0.0}, Point2D{1e6, 0.0},"
+    },
+    {
+      "source": "LES-GEOMETRY-009",
+      "sources": [
+        "LES-GEOMETRY-009"
+      ],
+      "command": "grep -En 'intersect_(lines|segments)|out_intersection' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'intersect_(lines|segments)|out_intersection' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/geometry_primitives.cpp",
+      "line": 197,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_FALSE(Geometry::intersect_segments(Point2D{-MAX_COORDINATE, 0.0}, Point2D{MAX_COORDINATE, 0.0},"
+    },
+    {
+      "source": "LES-GEOMETRY-009",
+      "sources": [
+        "LES-GEOMETRY-009"
+      ],
+      "command": "grep -En 'intersect_(lines|segments)|out_intersection' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'intersect_(lines|segments)|out_intersection' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/geometry_primitives.cpp",
+      "line": 200,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_FALSE(Geometry::intersect_segments(Point2D{0.0, 0.0}, Point2D{10000.0, 0.0},"
+    },
+    {
+      "source": "LES-GEOMETRY-009",
+      "sources": [
+        "LES-GEOMETRY-009"
+      ],
+      "command": "grep -En 'intersect_(lines|segments)|out_intersection' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'intersect_(lines|segments)|out_intersection' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/geometry_primitives.cpp",
+      "line": 202,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_TRUE(Geometry::intersect_segments(Point2D{0.0, 0.0}, Point2D{0.1, 0.0},"
+    },
+    {
+      "source": "LES-GEOMETRY-009",
+      "sources": [
+        "LES-GEOMETRY-009"
+      ],
+      "command": "grep -En 'intersect_(lines|segments)|out_intersection' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'intersect_(lines|segments)|out_intersection' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/geometry_primitives.cpp",
+      "line": 206,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_TRUE(Geometry::intersect_segments(Point2D{0.0, 0.0}, Point2D{1.0, 0.0},"
+    },
+    {
+      "source": "LES-GEOMETRY-009",
+      "sources": [
+        "LES-GEOMETRY-009"
+      ],
+      "command": "grep -En 'intersect_(lines|segments)|out_intersection' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'intersect_(lines|segments)|out_intersection' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/geometry_primitives.cpp",
+      "line": 210,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_TRUE(Geometry::intersect_segments(Point2D{0.0, 5.0}, Point2D{10.0, 5.0},"
+    },
+    {
+      "source": "LES-GEOMETRY-017",
+      "sources": [
+        "LES-GEOMETRY-017"
+      ],
+      "command": "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/geometry_primitives.cpp",
+      "line": 377,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const auto res = Geometry::offset_polygon_variable(rect, insets);"
+    },
+    {
+      "source": "LES-GEOMETRY-017",
+      "sources": [
+        "LES-GEOMETRY-017"
+      ],
+      "command": "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/geometry_primitives.cpp",
+      "line": 405,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const auto inset_poly = Geometry::offset_polygon_variable(polygon, insets);"
+    },
+    {
+      "source": "LES-GEOMETRY-017",
+      "sources": [
+        "LES-GEOMETRY-017"
+      ],
+      "command": "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/geometry_primitives.cpp",
+      "line": 431,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const auto res = Geometry::offset_polygon_variable(l_shape, insets);"
+    },
+    {
+      "source": "LES-GEOMETRY-017",
+      "sources": [
+        "LES-GEOMETRY-017"
+      ],
+      "command": "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/geometry_primitives.cpp",
+      "line": 458,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const auto res = Geometry::offset_polygon_variable(rect, insets);"
+    },
+    {
+      "source": "LES-GEOMETRY-017",
+      "sources": [
+        "LES-GEOMETRY-017"
+      ],
+      "command": "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/geometry_primitives.cpp",
+      "line": 466,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_TRUE(Geometry::offset_polygon_variable(degen, insets).empty());"
+    },
+    {
+      "source": "LES-GEOMETRY-017",
+      "sources": [
+        "LES-GEOMETRY-017"
+      ],
+      "command": "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/geometry_primitives.cpp",
+      "line": 470,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_TRUE(Geometry::offset_polygon_variable(rect, nan_insets).empty());"
+    },
+    {
+      "source": "LES-GEOMETRY-017",
+      "sources": [
+        "LES-GEOMETRY-017"
+      ],
+      "command": "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/geometry_primitives.cpp",
+      "line": 478,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const auto res = Geometry::offset_polygon_variable(rect, excessive_insets);"
+    },
+    {
+      "source": "LES-GEOMETRY-017",
+      "sources": [
+        "LES-GEOMETRY-017"
+      ],
+      "command": "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/geometry_primitives.cpp",
+      "line": 487,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const auto res = Geometry::offset_polygon_variable(rect, crossing_insets);"
+    },
+    {
+      "source": "LES-GEOMETRY-017",
+      "sources": [
+        "LES-GEOMETRY-017"
+      ],
+      "command": "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/geometry_primitives.cpp",
+      "line": 496,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const auto res = Geometry::offset_polygon_variable(rect, zero_area_insets);"
+    },
+    {
+      "source": "LES-GEOMETRY-019",
+      "sources": [
+        "LES-GEOMETRY-019"
+      ],
+      "command": "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/grip_points_stretch.cpp",
+      "line": 351,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const Point2D mid = Geometry::bulge_midpoint({0.0, 0.0}, {2.0, 0.0}, 1.0);"
+    },
+    {
+      "source": "LES-GEOMETRY-009",
+      "sources": [
+        "LES-GEOMETRY-009"
+      ],
+      "command": "grep -En 'intersect_(lines|segments)|out_intersection' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'intersect_(lines|segments)|out_intersection' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/offset_rings.cpp",
+      "line": 105,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "if (!Geometry::intersect_lines(prev + n1 * distance, vertex + n1 * distance,"
+    },
+    {
+      "source": "LES-GEOMETRY-017",
+      "sources": [
+        "LES-GEOMETRY-017"
+      ],
+      "command": "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/polygon_offset.cpp",
+      "line": 411,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "Polygon2D buildable = offset_edges(plot, offsets);"
+    },
+    {
+      "source": "LES-GEOMETRY-017",
+      "sources": [
+        "LES-GEOMETRY-017"
+      ],
+      "command": "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/polygon_offset.cpp",
+      "line": 483,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const Polygon2D edges = offset_edges(wedge, dists, 4.0);"
+    },
+    {
+      "source": "LES-GEOMETRY-017",
+      "sources": [
+        "LES-GEOMETRY-017"
+      ],
+      "command": "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/polygon_offset.cpp",
+      "line": 505,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const Polygon2D per_edge = offset_edges(rect, dists, lim);"
+    },
+    {
+      "source": "LES-GEOMETRY-017",
+      "sources": [
+        "LES-GEOMETRY-017"
+      ],
+      "command": "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/geometry/polygon_offset.cpp",
+      "line": 917,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_TRUE(offset_edges(rect, bad_dists).empty());"
+    },
+    {
+      "source": "LES-GEOMETRY-009",
+      "sources": [
+        "LES-GEOMETRY-009"
+      ],
+      "command": "grep -En 'intersect_(lines|segments)|out_intersection' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'intersect_(lines|segments)|out_intersection' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/input_gate/geometry_non_finite.cpp",
+      "line": 16,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_FALSE(Geometry::intersect_lines(Point2D{1e308, 0.0}, Point2D{1.7e308, 1e308},"
+    },
+    {
+      "source": "LES-GEOMETRY-009",
+      "sources": [
+        "LES-GEOMETRY-009"
+      ],
+      "command": "grep -En 'intersect_(lines|segments)|out_intersection' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'intersect_(lines|segments)|out_intersection' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/input_gate/geometry_non_finite.cpp",
+      "line": 21,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_FALSE(Geometry::intersect_lines(Point2D{1e308, 0.0}, Point2D{1e308, 1.0},"
+    },
+    {
+      "source": "LES-GEOMETRY-009",
+      "sources": [
+        "LES-GEOMETRY-009"
+      ],
+      "command": "grep -En 'intersect_(lines|segments)|out_intersection' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'intersect_(lines|segments)|out_intersection' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/input_gate/geometry_non_finite.cpp",
+      "line": 26,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_FALSE(Geometry::intersect_segments(Point2D{1e308, 0.0}, Point2D{1.7e308, 1e308},"
+    },
+    {
+      "source": "LES-GEOMETRY-009",
+      "sources": [
+        "LES-GEOMETRY-009"
+      ],
+      "command": "grep -En 'intersect_(lines|segments)|out_intersection' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'intersect_(lines|segments)|out_intersection' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/input_gate/geometry_non_finite.cpp",
+      "line": 31,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_TRUE(Geometry::intersect_lines(Point2D{0.0, 0.0}, Point2D{2.0, 2.0},"
+    },
+    {
+      "source": "LES-GEOMETRY-009",
+      "sources": [
+        "LES-GEOMETRY-009"
+      ],
+      "command": "grep -En 'intersect_(lines|segments)|out_intersection' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'intersect_(lines|segments)|out_intersection' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/input_gate/geometry_non_finite.cpp",
+      "line": 81,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_FALSE(Geometry::intersect_lines(Point2D{NaN, 0.0}, Point2D{2.0, 2.0},"
+    },
+    {
+      "source": "LES-GEOMETRY-009",
+      "sources": [
+        "LES-GEOMETRY-009"
+      ],
+      "command": "grep -En 'intersect_(lines|segments)|out_intersection' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'intersect_(lines|segments)|out_intersection' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/input_gate/geometry_non_finite.cpp",
+      "line": 83,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_FALSE(Geometry::intersect_lines(Point2D{0.0, 0.0}, Point2D{2.0, 2.0},"
+    },
+    {
+      "source": "LES-GEOMETRY-009",
+      "sources": [
+        "LES-GEOMETRY-009"
+      ],
+      "command": "grep -En 'intersect_(lines|segments)|out_intersection' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'intersect_(lines|segments)|out_intersection' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/input_gate/geometry_non_finite.cpp",
+      "line": 85,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_TRUE(Geometry::intersect_lines(Point2D{0.0, 0.0}, Point2D{2.0, 2.0},"
+    },
+    {
+      "source": "LES-GEOMETRY-009",
+      "sources": [
+        "LES-GEOMETRY-009"
+      ],
+      "command": "grep -En 'intersect_(lines|segments)|out_intersection' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'intersect_(lines|segments)|out_intersection' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/input_gate/geometry_non_finite.cpp",
+      "line": 94,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_FALSE(Geometry::intersect_segments(Point2D{NaN, 0.0}, Point2D{2.0, 2.0},"
+    },
+    {
+      "source": "LES-GEOMETRY-009",
+      "sources": [
+        "LES-GEOMETRY-009"
+      ],
+      "command": "grep -En 'intersect_(lines|segments)|out_intersection' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'intersect_(lines|segments)|out_intersection' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/input_gate/geometry_non_finite.cpp",
+      "line": 96,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_TRUE(Geometry::intersect_segments(Point2D{0.0, 0.0}, Point2D{2.0, 2.0},"
+    },
+    {
+      "source": "LES-GEOMETRY-009",
+      "sources": [
+        "LES-GEOMETRY-009"
+      ],
+      "command": "grep -En 'intersect_(lines|segments)|out_intersection' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'intersect_(lines|segments)|out_intersection' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/input_gate/geometry_non_finite.cpp",
+      "line": 105,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_FALSE(Geometry::intersect_segments(Point2D{0.0, 0.0}, Point2D{NaN, 0.0},"
+    },
+    {
+      "source": "LES-GEOMETRY-009",
+      "sources": [
+        "LES-GEOMETRY-009"
+      ],
+      "command": "grep -En 'intersect_(lines|segments)|out_intersection' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'intersect_(lines|segments)|out_intersection' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/input_gate/geometry_non_finite.cpp",
+      "line": 108,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_FALSE(Geometry::intersect_segments(Point2D{0.0, 0.0}, Point2D{1.0, 0.0},"
+    },
+    {
+      "source": "LES-GEOMETRY-009",
+      "sources": [
+        "LES-GEOMETRY-009"
+      ],
+      "command": "grep -En 'intersect_(lines|segments)|out_intersection' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'intersect_(lines|segments)|out_intersection' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/input_gate/geometry_non_finite.cpp",
+      "line": 110,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_FALSE(Geometry::intersect_segments(Point2D{0.0, 0.0}, Point2D{1.0, 0.0},"
+    },
+    {
+      "source": "LES-GEOMETRY-017",
+      "sources": [
+        "LES-GEOMETRY-017"
+      ],
+      "command": "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/input_gate/geometry_non_finite.cpp",
+      "line": 173,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const std::vector<Point2D> res_bad = Geometry::offset_polygon_variable(bad_poly, insets);"
+    },
+    {
+      "source": "LES-GEOMETRY-017",
+      "sources": [
+        "LES-GEOMETRY-017"
+      ],
+      "command": "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/input_gate/geometry_non_finite.cpp",
+      "line": 178,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const std::vector<Point2D> res = Geometry::offset_polygon_variable(poly, insets);"
+    },
+    {
+      "source": "LES-GEOMETRY-017",
+      "sources": [
+        "LES-GEOMETRY-017"
+      ],
+      "command": "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/input_gate/geometry_non_finite.cpp",
+      "line": 364,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "const std::vector<Point2D> ok = Geometry::offset_polygon_variable(rect, insets);"
+    },
+    {
+      "source": "LES-GEOMETRY-017",
+      "sources": [
+        "LES-GEOMETRY-017"
+      ],
+      "command": "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/input_gate/geometry_non_finite.cpp",
+      "line": 368,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_TRUE(Geometry::offset_polygon_variable(rect, excess_nan).empty());"
+    },
+    {
+      "source": "LES-GEOMETRY-017",
+      "sources": [
+        "LES-GEOMETRY-017"
+      ],
+      "command": "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/input_gate/geometry_non_finite.cpp",
+      "line": 376,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_TRUE(Geometry::offset_polygon_variable(rect, excess_pinf).empty());"
+    },
+    {
+      "source": "LES-GEOMETRY-017",
+      "sources": [
+        "LES-GEOMETRY-017"
+      ],
+      "command": "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/input_gate/geometry_non_finite.cpp",
+      "line": 377,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_TRUE(Geometry::offset_polygon_variable(rect, excess_ninf).empty());"
+    },
+    {
+      "source": "LES-GEOMETRY-021",
+      "sources": [
+        "LES-GEOMETRY-021"
+      ],
+      "command": "grep -En bulge_ring_signed_area nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En bulge_ring_signed_area nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/refint/hatch.cpp",
+      "line": 255,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_NEAR(Geometry::bulge_ring_signed_area(pts, bulges), PI, 1e-15);"
+    },
+    {
+      "source": "LES-GEOMETRY-017",
+      "sources": [
+        "LES-GEOMETRY-017"
+      ],
+      "command": "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/test_correctness.cpp",
+      "line": 188,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_TRUE(offset_edges(rect, nan_d).empty());   // audit T6: silent (nan,nan)"
+    },
+    {
+      "source": "LES-GEOMETRY-017",
+      "sources": [
+        "LES-GEOMETRY-017"
+      ],
+      "command": "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests",
+      "commands": [
+        "grep -En 'offset_polygon_variable|offset_edges|edge_insets' nscad/src nscad/include nscad/tests"
+      ],
+      "file": "nscad/tests/test_correctness.cpp",
+      "line": 191,
+      "owning_unit": {
+        "unit": "tests",
+        "status": "TEST"
+      },
+      "existing_open_acts": [],
+      "snippet": "ASSERT_TRUE(offset_edges(rect, inf_d).empty());"
+    }
+  ],
+  "internal_helper_files": [
+    "nscad/src/internal/angle_reduce.hpp",
+    "nscad/src/internal/exact_crossing.hpp",
+    "nscad/src/internal/exact_orient.hpp",
+    "nscad/src/internal/polygon_internal.hpp",
+    "nscad/src/internal/tolerance.hpp"
+  ],
+  "internal_helpers_count": 33
+}

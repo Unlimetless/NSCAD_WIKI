@@ -1,0 +1,21 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 6cc66309055ed015e3e8ff2c27e7256fd24ae6bd
+plan: plan-v1.md
+q5_sha256: 6c86ac04e466fc0d83b689f4a6a3dfbfa907df3c5cb318479b274c3601404b1a
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O0
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/6cc66309055ed015e3e8ff2c27e7256fd24ae6bd-plan-6c86ac04e466/build-O0/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/6cc66309055ed015e3e8ff2c27e7256fd24ae6bd-plan-6c86ac04e466/src/nscad/include -I/tmp/nscad-evidence/6cc66309055ed015e3e8ff2c27e7256fd24ae6bd-plan-6c86ac04e466/build-O0/include -I/tmp/nscad-evidence/6cc66309055ed015e3e8ff2c27e7256fd24ae6bd-plan-6c86ac04e466/src/nscad/src -O0 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver rv_q5_probe2.cpp sha256=47e0fee6c7a6ffb86dccc366696118f836640ca1a6d09c154d28d35ecb5baa21
+run: probe-zrev-v1-gtc2-O0
+status: EXIT 0
+--- stdout ---
+rv_grid_summary total=96 empty=0 min=2 max=257
+rv_sagitta_2e6_tol1e9 n=46
+rv_bulge_1e15_chord1_tol1 n=257
+rv_bulge_1e6_chord1_tol1e9 n=257
+rv_bulge_dbl_max_chord1 n=0
+--- stderr ---
+--- end ---

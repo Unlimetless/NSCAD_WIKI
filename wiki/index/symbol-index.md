@@ -5,9 +5,9 @@ description: "Types, policy constants and function/method declarations extracted
 resource: "nscad/include/"
 tags: [index, symbols, ast]
 authored_by: "build_index.py"
-created: "2026-12-26"
-updated: "2026-12-26"
-source_commit: "6cc6630"
+created: "2026-12-27"
+updated: "2026-12-27"
+source_commit: "1627967"
 human_approved: false
 ---
 
@@ -15,7 +15,7 @@ human_approved: false
 
 Parent: [Main Index](../../index.md) | Related: [Call Graph](call-graph.md), [Inventory](codebase-inventory.md)
 
-> Compiler: `Apple clang version 21.0.0 (clang-2100.1.1.101)` | Total AST types: **1998** | Total AST functions/methods: **5400** (full machine-readable catalog: `wiki/_generated/codebase_index.json`).
+> Compiler: `Apple clang version 21.0.0 (clang-2100.1.1.101)` | Total AST types: **2000** | Total AST functions/methods: **5404** (full machine-readable catalog: `wiki/_generated/codebase_index.json`).
 
 ## Module: `block` ([mod-block](../sources/mod-block.md))
 
@@ -438,7 +438,7 @@ Parent: [Main Index](../../index.md) | Related: [Call Graph](call-graph.md), [In
 - `class` `nscad::kernel::Geometry` (`nscad/include/nscad/geometry.hpp:427`)
 - `enum` `nscad::kernel::KernelError` (`nscad/include/nscad/geometry.hpp:58`)
 - `struct` `nscad::kernel::Point2D` (`nscad/include/nscad/geometry.hpp:293`)
-- `class` `nscad::kernel::Polygon2D` (`nscad/include/nscad/geometry.hpp:633`)
+- `class` `nscad::kernel::Polygon2D` (`nscad/include/nscad/geometry.hpp:644`)
 - `struct` `nscad::kernel::ResolveBudget` (`nscad/include/nscad/geometry.hpp:44`)
 - `enum` `nscad::kernel::TextHAlign` (`nscad/include/nscad/geometry.hpp:278`)
 - `enum` `nscad::kernel::TextVAlign` (`nscad/include/nscad/geometry.hpp:284`)
@@ -483,30 +483,30 @@ Parent: [Main Index](../../index.md) | Related: [Call Graph](call-graph.md), [In
 - `nscad::kernel::bulge_midpoint` (`Point2D (const Point2D &, const Point2D &, double) noexcept`) - definition (`nscad/src/geometry/Geometry.cpp:548`)
 - `nscad::kernel::extend_segment` (`std::pair<Point2D, Point2D> (const Point2D &, const Point2D &, double, double) noexcept`) - definition (`nscad/src/geometry/Geometry.cpp:427`)
 - `nscad::kernel::intersect_lines` (`bool (const Point2D &, const Point2D &, const Point2D &, const Point2D &, Point2D &) noexcept`) - definition (`nscad/src/geometry/Geometry.cpp:133`)
-- `nscad::kernel::is_angle_on_arc` (`bool (double, double, double) noexcept`) - definition (`nscad/src/geometry/Geometry.cpp:784`)
+- `nscad::kernel::is_angle_on_arc` (`bool (double, double, double) noexcept`) - definition (`nscad/src/geometry/Geometry.cpp:799`)
 - `nscad::kernel::normalize_angle` (`double (double) noexcept`) - definition (`nscad/src/geometry/Geometry.cpp:305`)
 - `nscad::kernel::clip_line_to_box` (`Geometry::ClipLineResult (const Point2D &, const Point2D &, const Bounds2D &) noexcept`) - definition (`nscad/src/geometry/Geometry.cpp:373`)
 - `nscad::kernel::segments_overlap` (`bool (const Point2D &, const Point2D &, const Point2D &, const Point2D &) noexcept`) - definition (`nscad/src/geometry/Geometry.cpp:216`)
-- `nscad::kernel::tessellate_bulge` (`std::vector<Point2D> (const Point2D &, const Point2D &, double, double) noexcept`) - definition (`nscad/src/geometry/Geometry.cpp:726`)
-- `nscad::kernel::arc_segment_bounds` (`Bounds2D (const Point2D &, const Point2D &, double) noexcept`) - definition (`nscad/src/geometry/Geometry.cpp:692`)
+- `nscad::kernel::tessellate_bulge` (`std::vector<Point2D> (const Point2D &, const Point2D &, double, double) noexcept`) - definition (`nscad/src/geometry/Geometry.cpp:741`)
+- `nscad::kernel::arc_segment_bounds` (`Bounds2D (const Point2D &, const Point2D &, double) noexcept`) - definition (`nscad/src/geometry/Geometry.cpp:707`)
 - `nscad::kernel::bulge_segment_area` (`double (const Point2D &, const Point2D &, double) noexcept`) - definition (`nscad/src/geometry/Geometry.cpp:592`)
-- `nscad::kernel::intersect_line_arc` (`bool (const Point2D &, const Point2D &, const Point2D &, double, double, double, Point2D &, Point2D &, int &) noexcept`) - definition (`nscad/src/geometry/Geometry.cpp:889`)
+- `nscad::kernel::intersect_line_arc` (`bool (const Point2D &, const Point2D &, const Point2D &, double, double, double, Point2D &, Point2D &, int &) noexcept`) - definition (`nscad/src/geometry/Geometry.cpp:905`)
 - `nscad::kernel::intersect_segments` (`bool (const Point2D &, const Point2D &, const Point2D &, const Point2D &, Point2D &) noexcept`) - definition (`nscad/src/geometry/Geometry.cpp:170`)
 - `nscad::kernel::distance_to_segment` (`double (const Point2D &, const Point2D &, const Point2D &) noexcept`) - definition (`nscad/src/geometry/Geometry.cpp:125`)
 - `nscad::kernel::tessellate_polyline` (`std::vector<Point2D> (std::span<const Point2D>, std::span<const double>, bool, double)`) - definition (`nscad/src/geometry/Geometry.cpp:662`)
 - `nscad::kernel::bulge_segment_length` (`double (const Point2D &, const Point2D &, double) noexcept`) - definition (`nscad/src/geometry/Geometry.cpp:574`)
-- `nscad::kernel::intersect_line_circle` (`bool (const Point2D &, const Point2D &, const Point2D &, double, Point2D &, Point2D &, int &) noexcept`) - definition (`nscad/src/geometry/Geometry.cpp:795`)
+- `nscad::kernel::intersect_line_circle` (`bool (const Point2D &, const Point2D &, const Point2D &, double, Point2D &, Point2D &, int &) noexcept`) - definition (`nscad/src/geometry/Geometry.cpp:810`)
 - `nscad::kernel::bulge_ring_signed_area` (`double (std::span<const Point2D>, std::span<const double>) noexcept`) - definition (`nscad/src/geometry/Geometry.cpp:628`)
-- `nscad::kernel::intersect_circle_circle` (`bool (const Point2D &, double, const Point2D &, double, Point2D &, Point2D &, int &) noexcept`) - definition (`nscad/src/geometry/Geometry.cpp:838`)
+- `nscad::kernel::intersect_circle_circle` (`bool (const Point2D &, double, const Point2D &, double, Point2D &, Point2D &, int &) noexcept`) - definition (`nscad/src/geometry/Geometry.cpp:853`)
 - `nscad::kernel::offset_polygon_variable` (`std::vector<Point2D> (const std::vector<Point2D> &, std::span<const double>) noexcept`) - definition (`nscad/src/geometry/Geometry.cpp:442`)
 - `nscad::kernel::closest_point_on_segment` (`Point2D (const Point2D &, const Point2D &, const Point2D &) noexcept`) - definition (`nscad/src/geometry/Geometry.cpp:101`)
 - `nscad::kernel::angle` (`double (const Point2D &, const Point2D &) noexcept`) - definition (`nscad/src/geometry/Geometry.cpp:298`)
 - `nscad::kernel::distance` (`double (const Point2D &, const Point2D &) noexcept`) - definition (`nscad/src/geometry/Geometry.cpp:97`)
 - `nscad::kernel::bulge_arc` (`bool (const Point2D &, const Point2D &, double, BulgeArc &) noexcept`) - definition (`nscad/src/geometry/Geometry.cpp:495`)
-- `nscad::kernel::Polygon2D::add_vertex` (`void (const Point2D &)`) - definition (`nscad/include/nscad/geometry.hpp:647`)
-- `nscad::kernel::Polygon2D::Polygon2D` (`void (std::vector<Point2D>)`) - definition (`nscad/include/nscad/geometry.hpp:639`)
-- `nscad::kernel::Polygon2D::Polygon2D` (`void (std::initializer_list<Point2D>)`) - definition (`nscad/include/nscad/geometry.hpp:638`)
-- `nscad::kernel::Polygon2D::Polygon2D` (`void () noexcept`) - definition (`nscad/include/nscad/geometry.hpp:637`)
+- `nscad::kernel::Polygon2D::add_vertex` (`void (const Point2D &)`) - definition (`nscad/include/nscad/geometry.hpp:658`)
+- `nscad::kernel::Polygon2D::Polygon2D` (`void (std::vector<Point2D>)`) - definition (`nscad/include/nscad/geometry.hpp:650`)
+- `nscad::kernel::Polygon2D::Polygon2D` (`void (std::initializer_list<Point2D>)`) - definition (`nscad/include/nscad/geometry.hpp:649`)
+- `nscad::kernel::Polygon2D::Polygon2D` (`void () noexcept`) - definition (`nscad/include/nscad/geometry.hpp:648`)
 - *(+63 more functions; to query `python3 scripts/query_index.py --symbol ...`)*
 
 ## Module: `hatch` ([mod-hatch](../sources/mod-hatch.md))

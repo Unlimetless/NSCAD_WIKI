@@ -5,9 +5,9 @@ description: "Hatch boundary loops and scanline fill generation. (3 files, 719 L
 resource: "nscad/include/nscad/hatch.hpp"
 tags: [module, hatch, nscad]
 authored_by: "build_index.py"
-created: "2026-12-26"
-updated: "2026-12-26"
-source_commit: "6cc6630"
+created: "2026-12-27"
+updated: "2026-12-27"
+source_commit: "1627967"
 human_approved: false
 ---
 

@@ -5,9 +5,9 @@ description: "nscad::kernel::OrdinateAxis (enum): referenced by 6 core modules, 
 resource: "nscad/include/nscad/entities.hpp"
 tags: [entity, database, ordinate-axis, core-type]
 authored_by: "build_index.py"
-created: "2026-12-26"
-updated: "2026-12-26"
-source_commit: "6cc6630"
+created: "2026-12-27"
+updated: "2026-12-27"
+source_commit: "1627967"
 human_approved: false
 ---
 

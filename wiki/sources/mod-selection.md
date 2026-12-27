@@ -5,9 +5,9 @@ description: "Selection sets, batch transformations and Guttman quadratic R-Tree
 resource: "nscad/include/nscad/selection.hpp"
 tags: [module, selection, nscad]
 authored_by: "build_index.py"
-created: "2026-12-26"
-updated: "2026-12-26"
-source_commit: "6cc6630"
+created: "2026-12-27"
+updated: "2026-12-27"
+source_commit: "1627967"
 human_approved: false
 ---
 
