@@ -542,6 +542,8 @@ public:
                                                     Point2D& out_i1, Point2D& out_i2,
                                                     int& out_count) noexcept;
     /// Returns false (no result) for non-finite input or overflowing output.
+    /// Failure leaves out_i1 and out_i2 unchanged and sets out_count to 0.
+    /// On success writes the hit or hits.
     [[nodiscard]] static bool intersect_circle_circle(const Point2D& c1, double r1,
                                                       const Point2D& c2, double r2,
                                                       Point2D& out_i1, Point2D& out_i2,
@@ -597,7 +599,14 @@ public:
                                                        std::span<const double> bulges) noexcept;
     /// The vertices of the polyline with every arc segment replaced by its
     /// tessellate_bulge points. A closed result does not repeat the first
-    /// point. A missing bulge value reads as 0.
+    /// point. A missing bulge value reads as 0. Every vertex is scanned
+    /// first: any NaN or Inf coordinate returns empty, including a span
+    /// shorter than 2. Every bulge in the full span is scanned: any NaN or
+    /// Inf bulge returns empty, including entries past the vertex count.
+    /// max_chord_error must be finite and positive. An overflowing chord,
+    /// Arc overflow, or a failed tessellate_bulge segment returns empty.
+    /// A finite Straight or finite short-chord Degenerate polyline keeps
+    /// its finite vertices.
     [[nodiscard]] static std::vector<Point2D> tessellate_polyline(std::span<const Point2D> pts,
                                                                   std::span<const double> bulges,
                                                                   bool closed,
@@ -610,8 +619,10 @@ public:
     [[nodiscard]] static Bounds2D arc_segment_bounds(const Point2D& p1, const Point2D& p2, double bulge) noexcept;
     /// Returns the points along the bulge arc from p1 to p2. The first point is
     /// exactly p1 and the last is exactly p2.
-    /// A degenerate input (non-finite bulge or tolerance, tolerance <= 0,
-    /// a segment that is not an arc (bulge_kind), overflow) returns the
+    /// Invalid input (non-finite p1, p2, bulge or max_chord_error, or
+    /// max_chord_error <= 0), an overflowing chord, or an Arc whose formula
+    /// overflows returns empty. A finite Straight or finite short-chord
+    /// Degenerate segment with finite max_chord_error > 0 returns the
     /// chord {p1, p2}.
     /// The step count is clamped to [2, 256]. Below that cap, max_chord_error
     /// is the sagitta bound. At the 256 cap, max_chord_error is not guaranteed.

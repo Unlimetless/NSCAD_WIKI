@@ -664,24 +664,39 @@ std::vector<Point2D> Geometry::tessellate_polyline(std::span<const Point2D> pts,
                                                    bool closed, double max_chord_error) {
     const std::size_t n = pts.size();
     std::vector<Point2D> out;
+    // Scan every vertex, the full bulges span, and max_chord_error before
+    // any early return. A NaN or Inf input, or a non-positive chord error,
+    // has no tessellation.
+    if (!std::isfinite(max_chord_error) || max_chord_error <= 0.0) {
+        return out;
+    }
+    for (const Point2D& p : pts) {
+        if (!finite_pt(p)) {
+            return out;
+        }
+    }
+    for (const double b : bulges) {
+        if (!std::isfinite(b)) {
+            return out;
+        }
+    }
     if (n == 0) {
         return out;
     }
-    const std::size_t segments = closed ? n : n - 1;
-    bool has_arc = false;
-    for (std::size_t i = 0; i < segments && i < bulges.size(); ++i) {
-        if (is_arc_bulge(pts[i], pts[(i + 1) % n], bulges[i])) has_arc = true;
-    }
-    if (!has_arc) {
-        out.assign(pts.begin(), pts.end());
+    if (n == 1) {
+        out.push_back(pts[0]);
         return out;
     }
+    const std::size_t segments = closed ? n : n - 1;
     out.reserve(n);
     out.push_back(pts[0]);
     for (std::size_t i = 0; i < segments; ++i) {
         const Point2D& p2 = pts[(i + 1) % n];
         const double b = (i < bulges.size()) ? bulges[i] : 0.0;
         const std::vector<Point2D> arc = tessellate_bulge(pts[i], p2, b, max_chord_error);
+        if (arc.empty()) {
+            return {};
+        }
         // arc.front() is the point already in out; a closed ring ends at pts[0].
         const std::size_t last = (closed && i + 1 == segments) ? arc.size() - 1 : arc.size();
         out.insert(out.end(), arc.begin() + 1, arc.begin() + static_cast<std::ptrdiff_t>(last));
@@ -726,20 +741,20 @@ Bounds2D Geometry::arc_segment_bounds(const Point2D& p1, const Point2D& p2, doub
 std::vector<Point2D> Geometry::tessellate_bulge(const Point2D& p1, const Point2D& p2,
                                                 double bulge,
                                                 double max_chord_error) noexcept {
-    // A degenerate input carries no arc information, so the
-    // result is the straight chord: exactly the two endpoints. This covers a
-    // non-finite bulge (NaN, +Inf, -Inf), a non-finite or non-positive chord
-    // error tolerance. A segment that is not an arc (bulge_kind)
-    // gives the chord through bulge_arc below.
-    if (!std::isfinite(bulge) || !std::isfinite(max_chord_error) || max_chord_error <= 0.0) {
-        return {p1, p2};
+    // Non-finite endpoints, bulge, or chord error, or a non-positive chord
+    // error, have no tessellation.
+    if (!finite_pt(p1) || !finite_pt(p2) || !std::isfinite(bulge) ||
+        !std::isfinite(max_chord_error) || max_chord_error <= 0.0) {
+        return {};
     }
-    // A finite but absurd bulge (for example 1e300) overflows
-    // the derived arc parameters to NaN or infinity. There is no usable arc
-    // then (bulge_arc fails), so the result degrades to the two-point chord
-    // instead of undefined values.
     BulgeArc arc;
     if (!bulge_arc(p1, p2, bulge, arc)) {
+        const double chord = (p2 - p1).length();
+        // Overflowing chord, or an Arc whose formula overflowed: empty.
+        // Finite Straight and finite short-chord Degenerate keep {p1, p2}.
+        if (!std::isfinite(chord) || bulge_kind(p1, p2, bulge) == BulgeKind::Arc) {
+            return {};
+        }
         return {p1, p2};
     }
     const double radius = arc.radius;
@@ -864,24 +879,25 @@ bool Geometry::intersect_circle_circle(const Point2D& c1, double r1,
     const double h = std::sqrt(std::max(0.0, h2));
 
     if (2.0 * h <= policy::GEOMETRIC_EPS) {
-        out_i1 = p0;
+        const Point2D hit = p0;
         // non-finite output -> failure, never a NaN success
-        if (!finite_pt(out_i1)) {
-            out_count = 0;
+        if (!finite_pt(hit)) {
             return false;
         }
+        out_i1 = hit;
         out_count = 1;
         return true;
     }
 
     const Point2D n{-d.y / dist, d.x / dist};
-    out_i1 = p0 + n * h;
-    out_i2 = p0 - n * h;
+    const Point2D hit1 = p0 + n * h;
+    const Point2D hit2 = p0 - n * h;
     // non-finite output -> failure, never a NaN success
-    if (!finite_pt(out_i1) || !finite_pt(out_i2)) {
-        out_count = 0;
+    if (!finite_pt(hit1) || !finite_pt(hit2)) {
         return false;
     }
+    out_i1 = hit1;
+    out_i2 = hit2;
     out_count = 2;
     return true;
 }

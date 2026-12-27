@@ -199,56 +199,91 @@ TEST_CASE(Bulge_TinyBulgeBoundsDoesNotExplode) {
     return true;
 }
 
-// A degenerate bulge input has no usable arc, so the
-// tessellation must return exactly the two endpoints (the straight chord)
-// and never a polyline. Degenerate means: a non-finite bulge (NaN, +Inf,
-// -Inf), an invalid chord error tolerance (0, negative, NaN, non-finite),
-// or a finite but absurd bulge whose derived arc parameters overflow to
-// NaN/Inf (for example 1e300). Every returned point must be finite and
-// equal to one of the two endpoints.
+// Invalid tessellation input returns empty. Finite Straight and finite
+// short-chord Degenerate keep the two-point chord when max_chord_error is
+// finite and positive.
 TEST_CASE(Bulge_TessellateBulgeDegenerateInputReturnsTwoPoints) {
     const Point2D p1{0.0, 0.0};
     const Point2D p2{10.0, 0.0};
     const double inf = std::numeric_limits<double>::infinity();
     const double nan = std::numeric_limits<double>::quiet_NaN();
+    const double dmax = std::numeric_limits<double>::max();
 
-    // A non-finite bulge carries no arc information.
     const double non_finite_bulges[3] = {nan, inf, -inf};
     for (const double bulge : non_finite_bulges) {
-        const auto pts = Geometry::tessellate_bulge(p1, p2, bulge, 0.01);
-        ASSERT_EQ(pts.size(), std::size_t{2});
-        ASSERT_TRUE(pts[0].exact_equal(p1));
-        ASSERT_TRUE(pts[1].exact_equal(p2));
-        for (const auto& pt : pts) {
-            ASSERT_TRUE(std::isfinite(pt.x));
-            ASSERT_TRUE(std::isfinite(pt.y));
-        }
+        ASSERT_TRUE(Geometry::tessellate_bulge(p1, p2, bulge, 0.01).empty());
     }
 
-    // An invalid chord error tolerance carries no tessellation request.
     const double bad_tolerances[5] = {0.0, -1.0, nan, inf, -inf};
     for (const double tolerance : bad_tolerances) {
-        const auto pts = Geometry::tessellate_bulge(p1, p2, 1.0, tolerance);
-        ASSERT_EQ(pts.size(), std::size_t{2});
-        ASSERT_TRUE(pts[0].exact_equal(p1));
-        ASSERT_TRUE(pts[1].exact_equal(p2));
-        for (const auto& pt : pts) {
-            ASSERT_TRUE(std::isfinite(pt.x));
-            ASSERT_TRUE(std::isfinite(pt.y));
-        }
+        ASSERT_TRUE(Geometry::tessellate_bulge(p1, p2, 1.0, tolerance).empty());
     }
 
-    // A finite but absurd bulge overflows the derived arc parameters to
-    // NaN/Inf. It must degrade to the two-point chord, not to undefined
-    // values and not to a 257-point straight polyline.
-    const auto absurd_pts = Geometry::tessellate_bulge(p1, p2, 1e300, 0.01);
-    ASSERT_EQ(absurd_pts.size(), std::size_t{2});
-    ASSERT_TRUE(absurd_pts[0].exact_equal(p1));
-    ASSERT_TRUE(absurd_pts[1].exact_equal(p2));
-    for (const auto& pt : absurd_pts) {
-        ASSERT_TRUE(std::isfinite(pt.x));
-        ASSERT_TRUE(std::isfinite(pt.y));
-    }
+    ASSERT_TRUE(Geometry::tessellate_bulge(p1, p2, 1e300, 0.01).empty());
+    ASSERT_TRUE(Geometry::tessellate_bulge(p1, p2, dmax, 0.01).empty());
+    ASSERT_TRUE(Geometry::tessellate_bulge(Point2D{nan, 0.0}, p2, 1.0, 0.01).empty());
+    ASSERT_TRUE(Geometry::tessellate_bulge(Point2D{0.0, nan}, p2, 1.0, 0.01).empty());
+    ASSERT_TRUE(Geometry::tessellate_bulge(p1, Point2D{nan, 0.0}, 1.0, 0.01).empty());
+    ASSERT_TRUE(Geometry::tessellate_bulge(p1, Point2D{10.0, nan}, 1.0, 0.01).empty());
+    ASSERT_TRUE(Geometry::tessellate_bulge(Point2D{inf, 0.0}, p2, 1.0, 0.01).empty());
+    ASSERT_TRUE(Geometry::tessellate_bulge(Point2D{-inf, 0.0}, p2, 1.0, 0.01).empty());
+    ASSERT_TRUE(Geometry::tessellate_bulge(p1, Point2D{10.0, inf}, 1.0, 0.01).empty());
+    ASSERT_TRUE(Geometry::tessellate_bulge(p1, Point2D{10.0, -inf}, 1.0, 0.01).empty());
+    ASSERT_TRUE(Geometry::tessellate_bulge(p1, Point2D{dmax, 0.0}, 1.0, 0.01).empty());
 
+    const auto straight = Geometry::tessellate_bulge(p1, p2, 0.0, 0.01);
+    ASSERT_EQ(straight.size(), std::size_t{2});
+    ASSERT_TRUE(straight[0].exact_equal(p1));
+    ASSERT_TRUE(straight[1].exact_equal(p2));
+    const auto short_deg = Geometry::tessellate_bulge(Point2D{0.0, 0.0}, Point2D{1e-6, 0.0}, 3.0, 0.01);
+    ASSERT_EQ(short_deg.size(), std::size_t{2});
+    ASSERT_TRUE(short_deg[0].exact_equal(Point2D{0.0, 0.0}));
+    ASSERT_TRUE(short_deg[1].exact_equal(Point2D{1e-6, 0.0}));
+    const auto arc = Geometry::tessellate_bulge(p1, p2, 1.0, 0.01);
+    ASSERT_TRUE(arc.size() >= 3);
+    ASSERT_TRUE(arc.front().exact_equal(p1));
+    ASSERT_TRUE(arc.back().exact_equal(p2));
+
+    return true;
+}
+
+// tessellate_polyline rejects non-finite vertices, a non-finite bulge in the
+// full span, an invalid chord error, overflowing chords and Arc overflow.
+TEST_CASE(TessellatePolyline_InvalidInputsReturnEmpty) {
+    const double nan = std::numeric_limits<double>::quiet_NaN();
+    const double inf = std::numeric_limits<double>::infinity();
+    const double dmax = std::numeric_limits<double>::max();
+    const std::vector<Point2D> open{{0.0, 0.0}, {2.0, 0.0}};
+    const std::vector<Point2D> square{{0.0, 0.0}, {2.0, 0.0}, {2.0, 2.0}, {0.0, 2.0}};
+
+    ASSERT_TRUE(Geometry::tessellate_polyline(std::vector<Point2D>{{nan, 0.0}, {2.0, 0.0}},
+                                              std::vector<double>{1.0}, false, 0.01).empty());
+    ASSERT_TRUE(Geometry::tessellate_polyline(std::vector<Point2D>{{0.0, 0.0}, {nan, 0.0}},
+                                              std::vector<double>{1.0}, false, 0.01).empty());
+    ASSERT_TRUE(Geometry::tessellate_polyline(std::vector<Point2D>{{inf, 0.0}, {2.0, 0.0}},
+                                              std::vector<double>{1.0}, false, 0.01).empty());
+    ASSERT_TRUE(Geometry::tessellate_polyline(std::vector<Point2D>{{-inf, 0.0}, {2.0, 0.0}},
+                                              std::vector<double>{1.0}, false, 0.01).empty());
+    ASSERT_TRUE(Geometry::tessellate_polyline(open, std::vector<double>{nan}, false, 0.01).empty());
+    ASSERT_TRUE(Geometry::tessellate_polyline(open, std::vector<double>{inf}, false, 0.01).empty());
+    ASSERT_TRUE(Geometry::tessellate_polyline(open, std::vector<double>{-inf}, false, 0.01).empty());
+    ASSERT_TRUE(Geometry::tessellate_polyline(open, std::vector<double>{1.0, 0.0, nan}, false, 0.01).empty());
+    ASSERT_TRUE(Geometry::tessellate_polyline(open, std::vector<double>{1.0, 0.0, inf}, false, 0.01).empty());
+    ASSERT_TRUE(Geometry::tessellate_polyline(open, std::vector<double>{1.0, 0.0, -inf}, false, 0.01).empty());
+    ASSERT_TRUE(Geometry::tessellate_polyline(square, std::vector<double>{1.0, 0.0, 0.0, 0.0, nan}, true, 0.01).empty());
+    ASSERT_TRUE(Geometry::tessellate_polyline(open, std::vector<double>{1.0}, false, 0.0).empty());
+    ASSERT_TRUE(Geometry::tessellate_polyline(open, std::vector<double>{1.0}, false, nan).empty());
+    ASSERT_TRUE(Geometry::tessellate_polyline(std::vector<Point2D>{{nan, 4.0}}, std::vector<double>{}, false, 1.0).empty());
+    ASSERT_TRUE(Geometry::tessellate_polyline(std::vector<Point2D>{{0.0, 0.0}, {dmax, 0.0}},
+                                              std::vector<double>{1.0}, false, 0.01).empty());
+    ASSERT_TRUE(Geometry::tessellate_polyline(open, std::vector<double>{1e300}, false, 0.01).empty());
+
+    const auto straight = Geometry::tessellate_polyline(square, std::vector<double>{}, true, 0.01);
+    ASSERT_EQ(straight.size(), std::size_t{4});
+    const auto short_deg = Geometry::tessellate_polyline(
+        std::vector<Point2D>{{0.0, 0.0}, {1e-6, 0.0}}, std::vector<double>{3.0}, false, 0.01);
+    ASSERT_EQ(short_deg.size(), std::size_t{2});
+    const auto semi = Geometry::tessellate_polyline(square, std::vector<double>{1.0, 0.0, 0.0, 0.0}, true, 0.01);
+    ASSERT_EQ(semi.size(), std::size_t{15});
     return true;
 }
