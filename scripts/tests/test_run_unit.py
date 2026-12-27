@@ -2121,27 +2121,87 @@ sys.exit(0)
         self.assertEqual(run_unit.hc_status_state(res["kap-demo"]), "idle")
         self.assertEqual(int(poll_cnt.read_text(encoding="utf-8")), 2)
 
+    def test_p4b_meta_runs_refresh_live_refs_before_close_audit_meta_and_names_lessons_md(self):
+        call_log = self.tmp / "p4b_meta_calls.log"
+        write_executable(
+            self.repo / "scripts" / "refresh_live_refs.py",
+            f"#!/usr/bin/env python3\nimport sys\n"
+            f"with open({str(call_log)!r}, 'a', encoding='utf-8') as f:\n"
+            f"    f.write('refresh ' + ' '.join(sys.argv[1:]) + '\\n')\n"
+            f"print('refresh_live_refs (DONE): 0 change(s)')\n",
+        )
+        write_executable(
+            self.repo / "scripts" / "close_audit_meta.py",
+            f"#!/usr/bin/env python3\nimport sys\n"
+            f"with open({str(call_log)!r}, 'a', encoding='utf-8') as f:\n"
+            f"    f.write('close ' + ' '.join(sys.argv[1:]) + '\\n')\n"
+            f"print('NOTE: APPROVED rows remain for this unit: ACT-DEMO-002')\n",
+        )
+        base_sha = self.git("rev-parse", "--short", "HEAD").strip()
+        (self.repo / "nscad" / "a.cpp").write_text("int f() { return 2; }\n", encoding="utf-8")
+        self.git("add", "nscad/a.cpp")
+        self.git("-c", "user.email=t@t", "-c", "user.name=t", "commit", "-q", "-m", "p4")
+        new_sha = self.git("rev-parse", "--short", "HEAD").strip()
+
+        self.state_dir.mkdir(parents=True, exist_ok=True)
+        (self.state_dir / "demo.state.json").write_text(json.dumps({
+            "batches": {
+                "1": {
+                    "checkpoint1": {"base_commit": base_sha, "head": base_sha, "files": [], "sha256": {}},
+                    "post_phase4_commit": new_sha,
+                    "ctest": "10/10",
+                    "kernel_tests": "100/100",
+                }
+            }
+        }), encoding="utf-8")
+
+        p = subprocess.run(
+            [
+                sys.executable, str(SCRIPTS / "run_unit.py"),
+                "--unit", "demo", "--batch", "1",
+                "--from", "p4b-meta", "--until", "p4b-meta",
+                "--root", str(self.repo),
+                "--hc-bin", str(self.mock_hc),
+                "--state-dir", str(self.state_dir),
+            ],
+            capture_output=True, text=True,
+        )
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertIn("HUMAN_STOP:", p.stdout)
+        self.assertIn("lessons.md", p.stdout)
+        lines = call_log.read_text(encoding="utf-8").splitlines()
+        self.assertGreaterEqual(len(lines), 3, lines)
+        self.assertTrue(lines[0].startswith(f"refresh --from-sha {base_sha} --to-sha {new_sha}"), lines)
+        self.assertTrue(lines[1].startswith("close "), lines)
+        self.assertIn("--dry-run", lines[1])
+        self.assertTrue(lines[2].startswith("close "), lines)
+
     def test_new_and_modified_scripts_are_pure_ascii(self):
         targets = (
             SCRIPTS / "apply_plan_q5.py",
             SCRIPTS / "archive_audit.py",
             SCRIPTS / "audit_stage.py",
+            SCRIPTS / "close_audit_meta.py",
             SCRIPTS / "evidence_check.py",
             SCRIPTS / "evidence_lib.py",
             SCRIPTS / "gate_phase.py",
+            SCRIPTS / "lint_wiki.py",
             SCRIPTS / "nscad_wiki_lib.py",
             SCRIPTS / "plan_batches.py",
             SCRIPTS / "plan_prep.py",
             SCRIPTS / "plan_schema.py",
+            SCRIPTS / "refresh_live_refs.py",
             SCRIPTS / "run_plan_dryrun.py",
             SCRIPTS / "run_probe.py",
             SCRIPTS / "run_unit.py",
             SCRIPTS / "tests" / "test_archive_audit_target_header.py",
             SCRIPTS / "tests" / "test_audit_stage.py",
+            SCRIPTS / "tests" / "test_close_audit_meta.py",
             SCRIPTS / "tests" / "test_lessons_gates.py",
             SCRIPTS / "tests" / "test_plan_prep.py",
             SCRIPTS / "tests" / "test_plan_schema.py",
             SCRIPTS / "tests" / "test_q5_probe_gates.py",
+            SCRIPTS / "tests" / "test_refresh_live_refs.py",
             SCRIPTS / "tests" / "test_run_unit.py",
             SCRIPTS / "tests" / "test_units_functions.py",
         )

@@ -212,48 +212,157 @@ class LessonsDeterministicGateTests(unittest.TestCase):
         self.assertIn("Geometry.cpp:476 does not contain isfinite, bulge", joined)
 
     def test_rejects_drifted_les_policy_006_lines(self):
-        # Exact failure #5 from ga-bulge-arc Phase 5: pre-6cc6630 lines 687-693, 703-704, geometry.hpp:601-602
+        # Exact failure #5 from ga-bulge-arc Phase 5 & Batch 1 drift: old lines 749-755, 765-766, geometry.hpp:616-617
         probs = self._clone_lessons_sandbox(
             lambda t: t.replace(
+                "`nscad/src/geometry/Geometry.cpp:764-770` (no angular floor now), "
+                "`nscad/src/geometry/Geometry.cpp:780-781` (step clamp), "
+                "`nscad/include/nscad/geometry.hpp:627-628` (documented cap)",
                 "`nscad/src/geometry/Geometry.cpp:749-755` (no angular floor now), "
                 "`nscad/src/geometry/Geometry.cpp:765-766` (step clamp), "
                 "`nscad/include/nscad/geometry.hpp:616-617` (documented cap)",
-                "`nscad/src/geometry/Geometry.cpp:687-693` (no angular floor now), "
-                "`nscad/src/geometry/Geometry.cpp:703-704` (step clamp), "
-                "`nscad/include/nscad/geometry.hpp:601-602` (documented cap)",
                 1,
             )
         )
         joined = "\n".join(probs)
-        self.assertIn("Geometry.cpp:687-693", joined)
-        self.assertIn("Geometry.cpp:703-704", joined)
-        self.assertIn("geometry.hpp:601-602", joined)
+        self.assertIn("Geometry.cpp:749-755", joined)
+        self.assertIn("Geometry.cpp:765-766", joined)
+        self.assertIn("geometry.hpp:616-617", joined)
 
     def test_rejects_drifted_les_policy_007_and_009_lines(self):
-        # Exact failures #6 & #7 from ga-bulge-arc Phase 5: 623-625 (in bulge_segment_area) & 698-702 (in arc_segment_bounds)
-        probs = self._clone_lessons_sandbox(
+        # Both cross-function drift (623-625 / 698-702) and intra-function drift (685-687 / 760-764) must FAIL.
+        probs_cross = self._clone_lessons_sandbox(
             lambda t: t.replace(
-                "`nscad/src/geometry/Geometry.cpp:685-687`, `nscad/include/nscad/policy.hpp:117-118`",
+                "`nscad/src/geometry/Geometry.cpp:700-702`, `nscad/include/nscad/policy.hpp:117-118`",
                 "`nscad/src/geometry/Geometry.cpp:623-625`, `nscad/include/nscad/policy.hpp:117-118`",
                 1,
             ).replace(
-                "`nscad/src/geometry/Geometry.cpp:760-764`",
+                "`nscad/src/geometry/Geometry.cpp:775-779`",
                 "`nscad/src/geometry/Geometry.cpp:698-702`",
                 1,
             )
         )
+        joined_cross = "\n".join(probs_cross)
+        self.assertIn("LES-POLICY-007 live ref nscad/src/geometry/Geometry.cpp:623-625", joined_cross)
+        self.assertIn("bulge_segment_area", joined_cross)
+        self.assertIn("LES-POLICY-009 live ref nscad/src/geometry/Geometry.cpp:698-702", joined_cross)
+        self.assertIn("tessellate_polyline", joined_cross)
+
+        probs_intra = self._clone_lessons_sandbox(
+            lambda t: t.replace(
+                "`nscad/src/geometry/Geometry.cpp:700-702`, `nscad/include/nscad/policy.hpp:117-118`",
+                "`nscad/src/geometry/Geometry.cpp:685-687`, `nscad/include/nscad/policy.hpp:117-118`",
+                1,
+            ).replace(
+                "`nscad/src/geometry/Geometry.cpp:775-779`",
+                "`nscad/src/geometry/Geometry.cpp:760-764`",
+                1,
+            )
+        )
+        joined_intra = "\n".join(probs_intra)
+        self.assertIn("LES-POLICY-007 live ref nscad/src/geometry/Geometry.cpp:685-687", joined_intra)
+        self.assertIn("does not show the claimed code/operation", joined_intra)
+        self.assertIn("LES-POLICY-009 live ref nscad/src/geometry/Geometry.cpp:760-764", joined_intra)
+        self.assertIn("checked_ceil_to_size", joined_intra)
+
+    def test_rejects_header_bleed_in_les_geometry_019_to_022(self):
+        # Exact Batch 1 +2 header drift: 569-579, 581-586, 588-595, 557-563 must all FAIL without +6 masking.
+        probs = self._clone_lessons_sandbox(
+            lambda t: t.replace(
+                "EV:SOURCE nscad/include/nscad/geometry.hpp:571-581",
+                "EV:SOURCE nscad/include/nscad/geometry.hpp:569-579",
+                1,
+            ).replace(
+                "EV:SOURCE nscad/include/nscad/geometry.hpp:583-588",
+                "EV:SOURCE nscad/include/nscad/geometry.hpp:581-586",
+                1,
+            ).replace(
+                "EV:SOURCE nscad/include/nscad/geometry.hpp:590-597",
+                "EV:SOURCE nscad/include/nscad/geometry.hpp:588-595",
+                1,
+            ).replace(
+                "EV:SOURCE nscad/include/nscad/geometry.hpp:559-565",
+                "EV:SOURCE nscad/include/nscad/geometry.hpp:557-563",
+                1,
+            )
+        )
         joined = "\n".join(probs)
-        self.assertIn("LES-POLICY-007 live ref nscad/src/geometry/Geometry.cpp:623-625", joined)
-        self.assertIn("bulge_segment_area", joined)
-        self.assertIn("LES-POLICY-009 live ref nscad/src/geometry/Geometry.cpp:698-702", joined)
-        self.assertIn("arc_segment_bounds", joined)
+        self.assertIn("LES-GEOMETRY-019 live header ref nscad/include/nscad/geometry.hpp:569-579", joined)
+        self.assertIn("LES-GEOMETRY-020 live header ref nscad/include/nscad/geometry.hpp:581-586", joined)
+        self.assertIn("LES-GEOMETRY-021 live header ref nscad/include/nscad/geometry.hpp:588-595", joined)
+        self.assertIn("LES-GEOMETRY-022 live header ref nscad/include/nscad/geometry.hpp:557-563", joined)
+        self.assertIn("is_angle_on_arc", joined)
+
+    def test_lessons_problems_rejects_stale_source_commit_against_head(self):
+        with tempfile.TemporaryDirectory() as td:
+            tmp_root = Path(td)
+            for name in ("nscad", "audits", "actions", "wiki"):
+                (tmp_root / name).symlink_to(ROOT / name)
+            text = (ROOT / "lessons.md").read_text(encoding="utf-8")
+            stale = text.replace('source_commit: "1627967"', 'source_commit: "6cc6630"', 1)
+            self.assertNotEqual(stale, text)
+            (tmp_root / "lessons.md").write_text(stale, encoding="utf-8")
+            probs = evc.lessons_problems(tmp_root, expected_head="1627967")
+            self.assertTrue(
+                any("frontmatter source_commit '6cc6630' != nscad HEAD '1627967'" in p for p in probs),
+                probs,
+            )
+
+    def test_lint_wiki_strict_rejects_wiki_synthesis_and_entity_header_bleed(self):
+        # End-to-end lint_wiki.py --strict check on mod-geometry.md Synthesis, bulge-kind.md,
+        # bulge-arc.md, and stale lessons.md source_commit against live git HEAD.
+        with tempfile.TemporaryDirectory() as td:
+            tmp_root = Path(td)
+            for name in (".git", "nscad", "audits", "actions", "raw", "index.md", "overview.md", "log.md", "open-questions.md", "AGENTS.md"):
+                src = ROOT / name
+                if src.exists():
+                    (tmp_root / name).symlink_to(src)
+            shutil.copytree(ROOT / "wiki", tmp_root / "wiki")
+            # Copy lessons.md with stale source_commit
+            les_text = (ROOT / "lessons.md").read_text(encoding="utf-8")
+            (tmp_root / "lessons.md").write_text(
+                les_text.replace('source_commit: "1627967"', 'source_commit: "6cc6630"', 1),
+                encoding="utf-8",
+            )
+            # Inject Batch 1 +2 header drift into Synthesis and entity Main Claims
+            mod_g = tmp_root / "wiki" / "sources" / "mod-geometry.md"
+            mod_g.write_text(
+                mod_g.read_text(encoding="utf-8")
+                .replace("geometry.hpp:559-562", "geometry.hpp:557-560", 1)
+                .replace("geometry.hpp:564-565", "geometry.hpp:562-563", 1)
+                .replace("geometry.hpp:571-581", "geometry.hpp:569-579", 1),
+                encoding="utf-8",
+            )
+            bk = tmp_root / "wiki" / "entities" / "bulge-kind.md"
+            bk.write_text(
+                bk.read_text(encoding="utf-8").replace("geometry.hpp:559-562", "geometry.hpp:557-560", 1),
+                encoding="utf-8",
+            )
+            ba = tmp_root / "wiki" / "entities" / "bulge-arc.md"
+            ba.write_text(
+                ba.read_text(encoding="utf-8")
+                .replace("geometry.hpp:566-570", "geometry.hpp:564-568", 1)
+                .replace("geometry.hpp:571-588", "geometry.hpp:569-586", 1),
+                encoding="utf-8",
+            )
+            proc = subprocess.run(
+                [sys.executable, str(SCRIPTS / "lint_wiki.py"), "--strict", "--root", str(tmp_root)],
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                text=True,
+            )
+            self.assertEqual(proc.returncode, 1, proc.stdout)
+            self.assertIn("[evidence-lessons] lessons.md:10: frontmatter source_commit '6cc6630' != nscad HEAD", proc.stdout)
+            self.assertIn("[wiki-stale-ref] wiki/sources/mod-geometry.md:", proc.stdout)
+            self.assertIn("[wiki-stale-ref] wiki/entities/bulge-kind.md:", proc.stdout)
+            self.assertIn("[wiki-stale-ref] wiki/entities/bulge-arc.md:", proc.stdout)
 
     def test_gate_post_p5_fails_on_stale_lessons_source_commit(self):
         # Verify gate_post_p5 enforces lessons.md frontmatter source_commit == nscad HEAD
         with tempfile.TemporaryDirectory() as td:
             fake_lessons = Path(td) / "lessons.md"
             text = (ROOT / "lessons.md").read_text(encoding="utf-8")
-            stale = text.replace('source_commit: "6cc6630"', 'source_commit: "5fbfe27"', 1)
+            stale = text.replace('source_commit: "1627967"', 'source_commit: "5fbfe27"', 1)
             self.assertNotEqual(stale, text)
             fake_lessons.write_text(stale, encoding="utf-8")
 

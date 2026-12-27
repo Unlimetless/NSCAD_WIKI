@@ -37,14 +37,14 @@ REPORT_END = "<!-- LINT-REPORT:END -->"
 REQUIRED_OKF_KEYS = ("type", "title", "description", "authored_by", "updated", "human_approved")
 
 
-def collect_markdown_files() -> list[Path]:
+def collect_markdown_files(root: Path = ROOT_DIR) -> list[Path]:
     md_files: list[Path] = []
     for name in ("index.md", "overview.md", "log.md", "open-questions.md", "AGENTS.md", "lessons.md"):
-        p = ROOT_DIR / name
+        p = root / name
         if p.exists():
             md_files.append(p)
     for sub in ("wiki", "raw"):
-        base = ROOT_DIR / sub
+        base = root / sub
         if not base.exists():
             continue
         for r, dirs, files in os.walk(base):
@@ -161,9 +161,97 @@ def plan_history_problems(root: Path, rel_dir: str) -> list[str]:
     return [f"{rel_dir}: {x}" for x in probs]
 
 
-def run_lint(max_age_days: int = 60) -> dict[str, Any]:
-    md_files = collect_markdown_files()
-    rel_map = {p.relative_to(ROOT_DIR).as_posix(): p for p in md_files}
+def wiki_manual_claim_problems(root: Path, contents: dict[str, str]) -> list[str]:
+    """Check manual ## Synthesis / ## Main Claims header citations outside AUTO-GENERATED blocks.
+
+    Catches drifted header ranges in wiki/sources/, wiki/entities/, and wiki/concepts/
+    that bleed into unrelated declarations or split doc comments mid-sentence.
+    """
+    probs: list[str] = []
+    ctx = evc.Ctx(root, root, repo_evidence=True)
+    cpp_cache: dict[tuple[str, bool], list[dict[str, Any]]] = {}
+    auto_start = "<!-- AUTO-GENERATED:START -->"
+    auto_end = "<!-- AUTO-GENERATED:END -->"
+    hdr_ref_re = re.compile(r"\bnscad/(include/[A-Za-z0-9_./-]+\.(?:hpp|h)):(\d+)(?:-(\d+))?\b")
+
+    for rel, text in sorted(contents.items()):
+        if not rel.startswith(("wiki/sources/", "wiki/entities/", "wiki/concepts/")):
+            continue
+        lines = text.splitlines()
+        has_auto_end = any(ln.strip() == auto_end for ln in lines)
+        require_after_auto = rel.startswith(("wiki/sources/", "wiki/entities/")) and has_auto_end
+        seen_auto_end = not require_after_auto
+        in_auto = False
+        in_fence = False
+        in_approved_audits = False
+        body_start = 0
+        if lines and lines[0].strip() == "---":
+            for i in range(1, len(lines)):
+                if lines[i].strip() == "---":
+                    body_start = i + 1
+                    break
+
+        for idx in range(body_start, len(lines)):
+            ln = lines[idx]
+            s = ln.strip()
+            if s.startswith("```"):
+                in_fence = not in_fence
+                continue
+            if in_fence:
+                continue
+            if s == auto_start:
+                in_auto = True
+                continue
+            if s == auto_end:
+                in_auto = False
+                seen_auto_end = True
+                continue
+            if in_auto or not seen_auto_end:
+                continue
+            if rel.startswith("wiki/sources/") and s.startswith("## "):
+                in_approved_audits = s == "## Approved Audits"
+                continue
+            if in_approved_audits or not s.startswith("- "):
+                continue
+
+            matches = list(hdr_ref_re.finditer(ln))
+            if not matches:
+                continue
+            named = evc._entry_named_symbols(ln)
+            named_low = {n.lower() for n in named}
+            for m in matches:
+                rel_nscad = "nscad/" + m.group(1)
+                s_ln = int(m.group(2))
+                e_ln = int(m.group(3)) if m.group(3) else s_ln
+                flines = ctx.lines_of(root / rel_nscad)
+                if not flines or s_ln < 1 or e_ln < s_ln or e_ln > len(flines):
+                    continue
+                decls = evc._cpp_funcs_for(root, rel_nscad, include_decls=True, cache=cpp_cache)
+                hdr_fn_names = {d["short_name"] for d in decls}
+                mentioned = {
+                    fn
+                    for fn in hdr_fn_names
+                    if fn in named
+                    or fn.lower() in named_low
+                    or fn.replace(" ", "") in named
+                    or fn.replace(" ", "").lower() in named_low
+                }
+                if not mentioned:
+                    continue
+                for hp in evc.header_slice_bleed_problems(flines, decls, s_ln, e_ln, mentioned):
+                    disp = f"{rel_nscad}:{s_ln}" + (f"-{e_ln}" if e_ln != s_ln else "")
+                    probs.append(f"{rel}:{idx + 1}: manual claim ref {disp} {hp}")
+    return probs
+
+
+def run_lint(max_age_days: int = 60, root: Path | None = None) -> dict[str, Any]:
+    root_dir = root.resolve() if root is not None else ROOT_DIR
+    nscad_dir = (root_dir / "nscad").resolve()
+    wiki_dir = root_dir / "wiki"
+    index_json = wiki_dir / "_generated" / "codebase_index.json"
+
+    md_files = collect_markdown_files(root_dir)
+    rel_map = {p.relative_to(root_dir).as_posix(): p for p in md_files}
     errors: list[str] = []
     warnings: list[str] = []
 
@@ -224,13 +312,13 @@ def run_lint(max_age_days: int = 60) -> dict[str, Any]:
     outbound: dict[str, set[str]] = defaultdict(set)
     inbound: dict[str, set[str]] = defaultdict(set)
     for rel, text in sorted(contents.items()):
-        src_dir = (ROOT_DIR / rel).parent
+        src_dir = (root_dir / rel).parent
         for lno, lkind, tgt in extract_links(rel, text):
             resolved_rel: str | None = None
             if lkind == "md":
                 cand = (src_dir / tgt).resolve()
                 try:
-                    c_rel = cand.relative_to(ROOT_DIR.resolve()).as_posix()
+                    c_rel = cand.relative_to(root_dir.resolve()).as_posix()
                 except ValueError:
                     c_rel = ""
                 if c_rel and cand.exists():
@@ -273,7 +361,7 @@ def run_lint(max_age_days: int = 60) -> dict[str, Any]:
     # 3b. Mechanical Obsidian graph connectivity check for audits/, actions/ and lessons.md markdown files
     artifact_mds: dict[str, Path] = {}
     for sub in ("audits", "actions"):
-        base = ROOT_DIR / sub
+        base = root_dir / sub
         if not base.exists():
             continue
         for r, dirs, files in os.walk(base):
@@ -281,9 +369,9 @@ def run_lint(max_age_days: int = 60) -> dict[str, Any]:
             for f in sorted(files):
                 if f.endswith(".md"):
                     ap = Path(r) / f
-                    artifact_mds[ap.relative_to(ROOT_DIR).as_posix()] = ap
+                    artifact_mds[ap.relative_to(root_dir).as_posix()] = ap
 
-    lessons_path = ROOT_DIR / "lessons.md"
+    lessons_path = root_dir / "lessons.md"
     if lessons_path.exists():
         artifact_mds["lessons.md"] = lessons_path
 
@@ -296,13 +384,13 @@ def run_lint(max_age_days: int = 60) -> dict[str, Any]:
                 undirected[dst_rel].add(src_rel)
         # Also collect edges from wiki/root files into audits/actions and between audits/actions
         for src_rel, text_src in sorted(contents.items()):
-            src_dir = (ROOT_DIR / src_rel).parent
+            src_dir = (root_dir / src_rel).parent
             for _, lkind, tgt in extract_links(src_rel, text_src):
                 if lkind != "md":
                     continue
                 cand = (src_dir / tgt).resolve()
                 try:
-                    c_rel = cand.relative_to(ROOT_DIR.resolve()).as_posix()
+                    c_rel = cand.relative_to(root_dir.resolve()).as_posix()
                 except ValueError:
                     continue
                 if c_rel in all_nodes and c_rel != src_rel:
@@ -324,11 +412,11 @@ def run_lint(max_age_days: int = 60) -> dict[str, Any]:
                 cand = (art_dir / tgt).resolve()
                 resolved = cand if cand.exists() else None
                 if resolved is None and in_plan_history:
-                    alt = (ROOT_DIR / "actions" / tgt).resolve()
+                    alt = (root_dir / "actions" / tgt).resolve()
                     if alt.exists():
                         resolved = alt
                 try:
-                    c_rel = resolved.relative_to(ROOT_DIR.resolve()).as_posix() if resolved is not None else ""
+                    c_rel = resolved.relative_to(root_dir.resolve()).as_posix() if resolved is not None else ""
                 except ValueError:
                     c_rel = ""
                 if not c_rel:
@@ -354,7 +442,7 @@ def run_lint(max_age_days: int = 60) -> dict[str, Any]:
             sub = parts[3:]
             if sub == ["na-justified.md"] or sub == ["wave1-summary.md"] or (len(sub) >= 2 and sub[0] == "passes"):
                 owner = "/".join(parts[:3] + ["internal.md"])
-                owner_path = ROOT_DIR / owner
+                owner_path = root_dir / owner
                 if owner_path.is_file():
                     owner_text = owner_path.read_text(encoding="utf-8", errors="replace")
                     if "Pass artifacts:" in owner_text:
@@ -407,14 +495,14 @@ def run_lint(max_age_days: int = 60) -> dict[str, Any]:
                 s_ln = int(m.group(2))
                 e_ln = int(m.group(3)) if m.group(3) else None
                 disp = f"nscad/{sub_path}:{s_ln}" + (f"-{e_ln}" if e_ln is not None else "")
-                if check_line_ref(NSCAD_DIR / sub_path, disp, s_ln, e_ln, rel, lno):
+                if check_line_ref(nscad_dir / sub_path, disp, s_ln, e_ln, rel, lno):
                     cited_files_by_page[sub_path].add(rel)
             for m in repo_ref_re.finditer(line):
                 sub_path = m.group(1)
                 s_ln = int(m.group(2))
                 e_ln = int(m.group(3)) if m.group(3) else None
                 disp = f"{sub_path}:{s_ln}" + (f"-{e_ln}" if e_ln is not None else "")
-                check_line_ref(ROOT_DIR / sub_path, disp, s_ln, e_ln, rel, lno)
+                check_line_ref(root_dir / sub_path, disp, s_ln, e_ln, rel, lno)
 
     # 5. Uncited claims check in ## Main Claims / ## Synthesis sections and invariants-and-contracts.md table
     for rel, text in sorted(contents.items()):
@@ -455,8 +543,8 @@ def run_lint(max_age_days: int = 60) -> dict[str, Any]:
 
     # 6. Codebase index checks: unknown-symbol-ref + codebase-drift
     idx_data: dict[str, Any] | None = None
-    if INDEX_JSON.exists():
-        idx_data = json.loads(INDEX_JSON.read_text(encoding="utf-8"))
+    if index_json.exists():
+        idx_data = json.loads(index_json.read_text(encoding="utf-8"))
         known_symbols: set[str] = set()
         for t in idx_data.get("types", []):
             known_symbols.add(t["name"])
@@ -481,13 +569,13 @@ def run_lint(max_age_days: int = 60) -> dict[str, Any]:
             for r in idx_data.get("files", [])
         }
         current: dict[str, str] = {}
-        for r, dirs, files in os.walk(NSCAD_DIR):
+        for r, dirs, files in os.walk(nscad_dir):
             dirs[:] = [d for d in sorted(dirs) if d not in (".git", "build", ".cache")]
             for fname in sorted(files):
                 if fname == ".DS_Store":
                     continue
                 p = Path(r) / fname
-                rel_p = p.relative_to(NSCAD_DIR).as_posix()
+                rel_p = p.relative_to(nscad_dir).as_posix()
                 current[rel_p] = hashlib.sha256(p.read_bytes()).hexdigest()
 
         drifted_files: list[str] = []
@@ -513,34 +601,38 @@ def run_lint(max_age_days: int = 60) -> dict[str, Any]:
     # 8. Evidence rule (AGENTS.md Section 9) for archived audits/<dir>/<sha>/ folders; the frozen
     # evidence_check.LEGACY_ARCHIVES list predates the rule and is exempt. Static checks only
     # (gate_phase.py re-runs the probes before archiving).
-    audits_dir = ROOT_DIR / "audits"
+    audits_dir = root_dir / "audits"
     if audits_dir.is_dir():
         for unit_dir in sorted(p for p in audits_dir.iterdir() if p.is_dir()):
             for arch in sorted(p for p in unit_dir.iterdir() if p.is_dir()):
-                rel_a = arch.relative_to(ROOT_DIR).as_posix()
+                rel_a = arch.relative_to(root_dir).as_posix()
                 if evc.is_legacy_archive(rel_a):
                     continue
-                for prob in evc.check_archive(ROOT_DIR, rel_a):
+                for prob in evc.check_archive(root_dir, rel_a):
                     errors.append(f"[evidence-archive] {prob}")
 
     # 9. Every lessons.md entry outside the frozen evidence_check.LEGACY_LESSONS list carries at
-    # least one valid evidence tag in its Source Evidence field.
-    for prob in evc.lessons_problems(ROOT_DIR):
+    # least one valid evidence tag in its Source Evidence field, plus live source_commit and slice checks.
+    for prob in evc.lessons_problems(root_dir):
         errors.append(f"[evidence-lessons] {prob}")
+
+    # 9b. Manual wiki Synthesis / Main Claims header citations outside AUTO-GENERATED blocks.
+    for prob in wiki_manual_claim_problems(root_dir, contents):
+        errors.append(f"[wiki-stale-ref] {prob}")
 
     # 10. Evidence rule for archived plan history folders actions/plan-<unit>-<N>-history/ (written by
     # archive_audit.py --mode plan). Static checks only; no exemption list (none existed before the rule).
-    actions_dir = ROOT_DIR / "actions"
+    actions_dir = root_dir / "actions"
     if actions_dir.is_dir():
         for hist in sorted(p for p in actions_dir.iterdir()
                            if p.is_dir() and p.name.startswith("plan-") and p.name.endswith("-history")):
-            for prob in plan_history_problems(ROOT_DIR, hist.relative_to(ROOT_DIR).as_posix()):
+            for prob in plan_history_problems(root_dir, hist.relative_to(root_dir).as_posix()):
                 errors.append(f"[evidence-plan-history] {prob}")
 
     # 11. Every case-insensitive 'future unit `<id>`' reference in actions/backlog.md must name a
     # real unit id from audits/units.json.
-    backlog_path = ROOT_DIR / "actions" / "backlog.md"
-    units_path = ROOT_DIR / "audits" / "units.json"
+    backlog_path = root_dir / "actions" / "backlog.md"
+    units_path = root_dir / "audits" / "units.json"
     if backlog_path.is_file() and units_path.is_file():
         units_data = json.loads(units_path.read_text(encoding="utf-8"))
         valid_unit_ids = {
@@ -589,10 +681,11 @@ def run_lint(max_age_days: int = 60) -> dict[str, Any]:
     }
 
 
-def sync_open_questions(report: dict[str, Any]) -> None:
-    if not OPEN_Q_PATH.exists():
+def sync_open_questions(report: dict[str, Any], root: Path | None = None) -> None:
+    open_q_path = (root.resolve() if root is not None else ROOT_DIR) / "open-questions.md"
+    if not open_q_path.exists():
         return
-    text = OPEN_Q_PATH.read_text(encoding="utf-8", errors="replace")
+    text = open_q_path.read_text(encoding="utf-8", errors="replace")
     if REPORT_START not in text or REPORT_END not in text:
         return
     before, rest = text.split(REPORT_START, 1)
@@ -612,7 +705,7 @@ def sync_open_questions(report: dict[str, Any]) -> None:
     lines.append(REPORT_END)
 
     new_text = before + "\n".join(lines) + after
-    OPEN_Q_PATH.write_text(new_text, encoding="utf-8")
+    open_q_path.write_text(new_text, encoding="utf-8")
 
 
 def main() -> int:
@@ -621,11 +714,13 @@ def main() -> int:
     parser.add_argument("--json", action="store_true", help="Print JSON output")
     parser.add_argument("--sync-open-questions", action="store_true", help="Write report block into open-questions.md")
     parser.add_argument("--max-age-days", type=int, default=60, help="Staleness threshold for interpretive pages")
+    parser.add_argument("--root", metavar="DIR", help="Repository root (default: parent of scripts/)")
     args = parser.parse_args()
 
-    report = run_lint(max_age_days=args.max_age_days)
+    root_dir = Path(args.root).resolve() if args.root else ROOT_DIR
+    report = run_lint(max_age_days=args.max_age_days, root=root_dir)
     if args.sync_open_questions:
-        sync_open_questions(report)
+        sync_open_questions(report, root=root_dir)
 
     if args.json:
         print(json.dumps(report, indent=2, ensure_ascii=False))

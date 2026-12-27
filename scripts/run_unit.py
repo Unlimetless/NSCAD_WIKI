@@ -1634,11 +1634,18 @@ class Orchestrator:
 
     def step_p4b_meta(self) -> None:
         bstate = self.state.batch_dict(self.batch)
+        cp = bstate.get("checkpoint1") or {}
+        from_sha = cp.get("base_commit") or bstate.get("pre_phase4_commit") or bstate.get("base_commit")
         new_sha = bstate.get("post_phase4_commit") or self._nscad_head()
         ctest = self.args.ctest or bstate.get("ctest")
         ktests = self.args.kernel_tests or bstate.get("kernel_tests")
         if not ctest or not ktests:
             raise PipelineStop("p4b-meta requires recorded or CLI --ctest P/T and --kernel-tests P/T")
+        if from_sha and not lib.same_commit(from_sha, new_sha):
+            ref_cmd = ["--from-sha", from_sha, "--to-sha", new_sha]
+            if self.dry_run:
+                ref_cmd.append("--dry-run")
+            self._must_py("refresh_live_refs.py", *ref_cmd)
         rc, added_out = self._git("show", "--diff-filter=A", "--name-only", "--format=", new_sha, "--", "nscad/include", "nscad/src")
         added = [ln.strip() for ln in added_out.splitlines() if ln.strip()] if rc == 0 else []
         cmd = [
@@ -1654,7 +1661,7 @@ class Orchestrator:
             bstate["batch_meta_checkpoint"] = cp
             self.state.save(self.dry_run)
             raise HumanStop(
-                f"BATCH META CHECKPOINT - commit and push actions/, wiki/, audits/units.json for batch {self.batch}.\n"
+                f"BATCH META CHECKPOINT - commit and push actions/, wiki/, audits/units.json, lessons.md for batch {self.batch}.\n"
                 f"  Remaining APPROVED rows noted by close_audit_meta.py.\n"
                 f"After pushing, run next batch:\n"
                 f"  python3 scripts/run_unit.py --unit {self.unit_id} --batch {self.batch + 1} --from p3-plan"

@@ -3223,12 +3223,217 @@ _CUE_TOKEN_RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("no angular floor", ("dtheta", "acos", "cos_half")),
 )
 
+_PROSE_OP_RULES: tuple[tuple[tuple[str, ...], tuple[str, ...]], ...] = (
+    (
+        ("deduplication", "drops the shared", "closing point", "trimming"),
+        ("insert", "begin", "front", "back", "last", "pop_back", "erase"),
+    ),
+    (
+        ("drops or clips", "counted drop", "counted and reported drop"),
+        ("dropped_pattern_lines", "clipped_pattern_lines"),
+    ),
+)
+
+_TRIVIAL_IDENTIFIERS: frozenset[str] = frozenset({
+    "int", "double", "float", "bool", "char", "void", "auto", "const", "static",
+    "size_t", "ptrdiff_t", "true", "false", "nan", "inf", "std", "policy",
+    "detail", "nscad", "kernel", "math", "geometry", "return", "struct",
+    "class", "enum", "span", "vector", "string", "nullptr", "abs", "min", "max",
+})
+
+
+def _is_doc_comment_line(ln: str) -> bool:
+    return ln.strip().startswith("///")
+
+
+def _doc_comment_body(ln: str) -> str:
+    s = ln.strip()
+    return s[3:].strip() if s.startswith("///") else ""
+
+
+def _doc_sentence_continues(prev_ln: str, next_ln: str) -> bool:
+    """True when prev_ln and next_ln are consecutive /// lines splitting one sentence."""
+    if not (_is_doc_comment_line(prev_ln) and _is_doc_comment_line(next_ln)):
+        return False
+    pb = _doc_comment_body(prev_ln)
+    nb = _doc_comment_body(next_ln)
+    if not pb or not nb:
+        return False
+    return pb[-1] not in ".!:;)"
+
+
+def _doc_block_len(flines: list[str], line_1based: int) -> int:
+    if not (1 <= line_1based <= len(flines)) or not _is_doc_comment_line(flines[line_1based - 1]):
+        return 0
+    lo = line_1based
+    while lo > 1 and _is_doc_comment_line(flines[lo - 2]):
+        lo -= 1
+    hi = line_1based
+    while hi < len(flines) and _is_doc_comment_line(flines[hi]):
+        hi += 1
+    return hi - lo + 1
+
+
+def _header_class_names(flines: list[str]) -> set[str]:
+    names: set[str] = set()
+    for ln in flines:
+        m = re.match(r"^\s*(?:class|struct)\s+([A-Za-z_][A-Za-z0-9_]*)\b", ln)
+        if m:
+            names.add(m.group(1))
+    return names
+
+
+def header_slice_bleed_problems(
+    flines: list[str],
+    decls: list[dict[str, Any]],
+    s: int,
+    e: int,
+    mentioned_symbols: set[str],
+    has_subclause_cue: bool = False,
+) -> list[str]:
+    """Validate a cited header range [s, e] itself (no +6 lookahead masking).
+
+    Rejects:
+      1. First or last declaration overlapping [s, e] whose short_name is not in mentioned_symbols
+         (allows intervening struct members between two mentioned methods, e.g. operator/..operator/=,
+         and class-wide citations naming only the enclosing class/struct such as UndoStack/SpatialIndex).
+      2. Starting or ending strictly mid-sentence inside a `///` doc-comment block (unless has_subclause_cue,
+         or citing a sub-slice strictly within one long >12-line doc-comment block with no declarations).
+      3. A doc-comment-only trailing slice whose immediately attached declaration is not in mentioned_symbols.
+    """
+    probs: list[str] = []
+    if not flines or s < 1 or e < s or e > len(flines) or not mentioned_symbols:
+        return probs
+
+    mentioned_low = {m.lower() for m in mentioned_symbols}
+    class_names = _header_class_names(flines)
+    # If the claim names ONLY class/struct name(s) (no specific member function), member methods
+    # inside that class are part of the class citation rather than unrelated declarations.
+    class_only = bool(mentioned_symbols) and all(m in class_names for m in mentioned_symbols)
+
+    def _is_mentioned(name: str) -> bool:
+        n_clean = name.replace(" ", "")
+        return (
+            name in mentioned_symbols
+            or name.lower() in mentioned_low
+            or n_clean in mentioned_symbols
+            or n_clean.lower() in mentioned_low
+        )
+
+    overlapping = sorted(
+        (d for d in decls if int(d["start_line"]) <= e and int(d["end_line"]) >= s),
+        key=lambda d: (int(d["start_line"]), int(d["end_line"])),
+    )
+    if overlapping and not class_only:
+        boundary_bad = sorted(
+            {
+                d["short_name"]
+                for d in (overlapping[0], overlapping[-1])
+                if not _is_mentioned(d["short_name"])
+            }
+        )
+        if boundary_bad:
+            probs.append(
+                f"overlaps unrelated declaration(s) {', '.join(boundary_bad)} "
+                f"(expected subset of {', '.join(sorted(mentioned_symbols))})"
+            )
+
+    if not has_subclause_cue:
+        long_pure_doc_s = not overlapping and _doc_block_len(flines, s) > 12
+        long_pure_doc_e = not overlapping and _doc_block_len(flines, e) > 12
+        if s > 1 and not long_pure_doc_s and _doc_sentence_continues(flines[s - 2], flines[s - 1]):
+            probs.append(f"starts mid-sentence in doc comment at line {s} (continues from line {s - 1})")
+        if e < len(flines) and not long_pure_doc_e and _doc_sentence_continues(flines[e - 1], flines[e]):
+            probs.append(f"ends mid-sentence in doc comment at line {e} (continues on line {e + 1})")
+
+    # If the trailing line e is a doc-comment line, resolve the single declaration attached directly
+    # after the contiguous doc-comment block (never jumping over blank lines or another declaration).
+    attached: list[dict[str, Any]] = []
+    if _is_doc_comment_line(flines[e - 1]):
+        j = e + 1
+        while j <= len(flines) and _is_doc_comment_line(flines[j - 1]):
+            j += 1
+        if j <= len(flines):
+            attached = [d for d in decls if int(d["start_line"]) == j]
+
+    if attached and not class_only and not any(_is_mentioned(d["short_name"]) for d in attached):
+        got = sorted({d["short_name"] for d in attached})
+        probs.append(
+            f"doc comment attaches to {', '.join(got)}, not to {', '.join(sorted(mentioned_symbols))}"
+        )
+
+    owned = overlapping + attached
+    if owned and not class_only and not any(_is_mentioned(d["short_name"]) for d in owned):
+        got = sorted({d["short_name"] for d in owned})
+        probs.append(
+            f"lands on {', '.join(got)}, not on {', '.join(sorted(mentioned_symbols))}"
+        )
+    return probs
+
+
+def _entry_prose_excluding_sweep_and_evidence(entry_lines: list[str]) -> str:
+    """Return entry heading + Anti-Pattern / Verified Rule / Principle / Applies To (excluding Sweep/Source Evidence)."""
+    out: list[str] = []
+    skip = False
+    for ln in entry_lines:
+        if ln.startswith("- **Sweep") or ln.startswith("- **Source Evidence"):
+            skip = True
+            continue
+        if ln.startswith("- **"):
+            skip = False
+        if not skip:
+            out.append(ln)
+    return "\n".join(out)
+
+
+def _prose_backtick_identifiers(prose: str) -> set[str]:
+    out: set[str] = set()
+    for bt in BACKTICK_TOKEN_RE.findall(prose):
+        if bt.startswith(("nscad/", "audits/", "actions/", "wiki/", "scripts/", "grep ", "python3 ")):
+            continue
+        for m in re.finditer(r"(?:[A-Za-z_][A-Za-z0-9_]*::)*([A-Za-z_][A-Za-z0-9_]*)", bt):
+            short = m.group(1)
+            if len(short) >= 3 and short.lower() not in _TRIVIAL_IDENTIFIERS:
+                out.add(short)
+    return out
+
+
+def _lessons_source_commit_problem(root: Path, lines: list[str], head: str | None = None) -> list[str]:
+    """Require lessons.md frontmatter source_commit == nscad HEAD when root is a git repo."""
+    if head is None:
+        if not ((root / ".git").exists() and lib.is_git_root(root)):
+            return []
+        head = lib.nscad_head(root)
+    if not lines or lines[0].strip() != "---":
+        return ["lessons.md:1: missing YAML frontmatter (cannot verify source_commit)"]
+    sc_val: str | None = None
+    sc_lno = 1
+    for idx in range(1, len(lines)):
+        if lines[idx].strip() == "---":
+            break
+        m = re.match(r'^source_commit:\s*"?([^"\s]+)"?\s*$', lines[idx].strip())
+        if m:
+            sc_val = m.group(1)
+            sc_lno = idx + 1
+            break
+    if not sc_val:
+        return ["lessons.md:1: missing frontmatter 'source_commit'"]
+    if not lib.same_commit(sc_val, head):
+        return [
+            f"lessons.md:{sc_lno}: frontmatter source_commit {sc_val!r} != nscad HEAD {head!r} "
+            "(refresh live refs with scripts/refresh_live_refs.py)"
+        ]
+    return []
+
 
 def _entry_named_symbols(entry_text: str) -> set[str]:
-    """Collect candidate C++ function/method short names explicitly mentioned in a LES entry."""
+    """Collect candidate C++ function/method short names explicitly mentioned in a LES entry or claim."""
     names: set[str] = set()
-    # Backticked tokens: `foo`, `Cls::foo`, `foo()`, `Cls::foo(int)`
+    # Backticked tokens: `foo`, `Cls::foo`, `foo()`, `Cls::foo(int)`, `operator/`, `operator/=`
     for bt in BACKTICK_TOKEN_RE.findall(entry_text):
+        for mop in re.finditer(r"operator\s*(?:/=|/|==|!=|<=|>=|\[\]|\(\)|[+\-*]=?)", bt):
+            op = mop.group(0).replace(" ", "")
+            names.add(op)
         for m in re.finditer(r"(?:[A-Za-z_][A-Za-z0-9_]*::)*([A-Za-z_][A-Za-z0-9_]*)", bt):
             short = m.group(1)
             if len(short) >= 3:
@@ -3284,17 +3489,17 @@ def _lessons_source_content_problems(
                                 + f" ({m_cue.group(1)}) does not contain any of {want_any}"
                             )
 
-            # 2. Enclosing AST/parsed function check for nscad/src/ files
+            # 2. Enclosing AST/parsed function + intra-function slice-relevance check for nscad/src/
             if rel.startswith("nscad/src/") and rel.endswith((".cpp", ".cc", ".c", ".hpp", ".h")):
                 funcs = _cpp_funcs_for(root, rel, include_decls=False, cache=cpp_cache)
                 file_fn_names = {f["short_name"] for f in funcs}
                 mentioned_in_file = {
                     fn for fn in file_fn_names if fn in named or fn.lower() in named_lower
                 }
+                overlapping = [
+                    f for f in funcs if int(f["start_line"]) <= e and s <= int(f["end_line"])
+                ]
                 if mentioned_in_file:
-                    overlapping = [
-                        f for f in funcs if int(f["start_line"]) <= e and s <= int(f["end_line"])
-                    ]
                     if overlapping and not any(f["short_name"] in mentioned_in_file for f in overlapping):
                         got_names = sorted({f["short_name"] for f in overlapping})
                         probs.append(
@@ -3303,8 +3508,41 @@ def _lessons_source_content_problems(
                             + f" falls in {', '.join(got_names)}, not in entry functions "
                             + f"{', '.join(sorted(mentioned_in_file))}"
                         )
+                # General intra-function sub-slice relevance check (when ref cites a narrow sub-slice
+                # strictly smaller than one enclosing function body and carries no explicit cue).
+                if not m_cue and len(overlapping) == 1:
+                    fn = overlapping[0]
+                    fn_s, fn_e = int(fn["start_line"]), int(fn["end_line"])
+                    if s > fn_s and (e - s + 1) < (fn_e - fn_s + 1):
+                        fn_body = "\n".join(flines[fn_s - 1 : fn_e])
+                        prose = _entry_prose_excluding_sweep_and_evidence(entry_lines)
+                        prose_low = prose.lower()
+                        fn_name = fn["short_name"]
+                        # Union of (a) named identifiers/helpers from entry prose present in fn_body
+                        # and (b) domain operation-class tokens stated in prose present in fn_body.
+                        expected_toks: set[str] = {
+                            tok
+                            for tok in _prose_backtick_identifiers(prose)
+                            if tok != fn_name
+                            and tok.lower() != fn_name.lower()
+                            and _slice_contains_token(fn_body, tok)
+                        }
+                        for prose_keys, op_toks in _PROSE_OP_RULES:
+                            if any(pk in prose_low for pk in prose_keys):
+                                for ot in op_toks:
+                                    if _slice_contains_token(fn_body, ot):
+                                        expected_toks.add(ot)
+                        if expected_toks and not any(
+                            _slice_contains_token(slice_text, tok) for tok in expected_toks
+                        ):
+                            probs.append(
+                                f"lessons.md:{lineno}: {les} live ref {rel}:{s}"
+                                + (f"-{e}" if e != s else "")
+                                + f" inside {fn_name} does not show the claimed code/operation "
+                                + f"(expected one of {', '.join(sorted(expected_toks))})"
+                            )
 
-            # 3. Header declaration/doc-comment check for nscad/include/ files
+            # 3. Header declaration/doc-comment check for nscad/include/ files (on the slice itself)
             if rel.startswith("nscad/include/") and rel.endswith((".hpp", ".h")):
                 decls = _cpp_funcs_for(root, rel, include_decls=True, cache=cpp_cache)
                 hdr_fn_names = {f["short_name"] for f in decls}
@@ -3312,21 +3550,19 @@ def _lessons_source_content_problems(
                     fn for fn in hdr_fn_names if fn in named or fn.lower() in named_lower
                 }
                 if mentioned_in_hdr:
-                    # Doc comments sit directly above their declaration; look up to +6 lines below e
-                    win_end = min(len(flines), e + 6)
-                    win_text = "\n".join(flines[s - 1 : win_end])
-                    overlapping_decls = [
-                        f for f in decls if int(f["start_line"]) <= win_end and s <= int(f["end_line"])
-                    ]
-                    if overlapping_decls and not any(
-                        f["short_name"] in mentioned_in_hdr for f in overlapping_decls
-                    ) and not any(_slice_contains_token(win_text, fn) for fn in mentioned_in_hdr):
-                        got_names = sorted({f["short_name"] for f in overlapping_decls})
+                    hprobs = header_slice_bleed_problems(
+                        flines,
+                        decls,
+                        s,
+                        e,
+                        mentioned_in_hdr,
+                        has_subclause_cue=bool(m_cue),
+                    )
+                    for hp in hprobs:
                         probs.append(
                             f"lessons.md:{lineno}: {les} live header ref {rel}:{s}"
                             + (f"-{e}" if e != s else "")
-                            + f" lands on {', '.join(got_names)}, not on entry symbols "
-                            + f"{', '.join(sorted(mentioned_in_hdr))}"
+                            + f" {hp}"
                         )
     return probs
 
@@ -3416,7 +3652,7 @@ def _lessons_measured_coverage_problems(
     return probs
 
 
-def lessons_problems(root: Path) -> list[str]:
+def lessons_problems(root: Path, expected_head: str | None = None) -> list[str]:
     path = root / "lessons.md"
     if not path.is_file():
         return []
@@ -3424,6 +3660,7 @@ def lessons_problems(root: Path) -> list[str]:
     ctx = Ctx(root, root, repo_evidence=True)
     cpp_cache: dict[tuple[str, bool], list[dict[str, Any]]] = {}
     probs: list[str] = []
+    probs.extend(_lessons_source_commit_problem(root, lines, head=expected_head))
     probs.extend(_lessons_anchor_problems(root, lines, ctx))
     probs.extend(_lessons_tree_helper_problems(root, lines, ctx, cpp_cache))
     i = 0

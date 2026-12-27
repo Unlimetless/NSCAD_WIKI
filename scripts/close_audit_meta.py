@@ -1,10 +1,14 @@
 #!/usr/bin/env python3
 """
 Deterministic Phase 4b meta closer (0 tokens). Run it after Ibrahim committed and pushed
-the Phase 4 nscad/ changes and build_index.py finished. It does the mechanical updates the
-nscad-kapanis LLM used to do; kapanis keeps only the hand-written wiki claims and lessons.md.
+the Phase 4 nscad/ changes, build_index.py rebuilt the index, and refresh_live_refs.py
+updated shifted live nscad/ line refs in lessons.md and manual wiki sections.
 
 For unit <slug> and the new nscad commit <sha> it:
+  0. Pre-write lint gate: runs lint_wiki.py --strict --root <root> BEFORE writing any
+     file (unless --skip-lint-check is given, or on a minimal synthetic root without
+     index.md under --skip-git-check). Refuses without writing if lint fails, so a plan
+     is never stamped 'COMPLETED ... verified via lint_wiki.py --strict' on a failing tree.
   1. actions/backlog.md: sets every fixed ACT row from APPROVED to FIXED (<sha>) and
      recomputes the Summary counts of the touched modules. Fixed ids are --fixed ids, or
      by default the scope-table rows with Included? Yes in actions/plan-<slug>-<N>.md
@@ -19,6 +23,8 @@ For unit <slug> and the new nscad commit <sha> it:
      A unit row is a backlog row whose Source links ../<archive_dir>/<sha>/verdict.md
      of this unit or whose Target names a file of this unit. Only those text spans
      change, so the rest of the file stays byte-identical.
+  4. Post-write lint confirmation: re-runs lint_wiki.py --strict --root <root> after
+     writing to confirm the closed state stays 0/0 clean.
 
 Checks before writing (skip with --skip-git-check): the repo is git, <sha> is the latest
 commit touching nscad/, and git status --short nscad is empty. Nothing is written when
@@ -27,7 +33,7 @@ any check fails. --dry-run prints the changes and writes nothing.
 Usage:
   python3 scripts/close_audit_meta.py --unit <slug> --batch N --sha <sha> --ctest 10/10 --kernel-tests 1743/1743
                                       [--fixed ACT-ID ...] [--add-file nscad/PATH ...]
-                                      [--dry-run] [--root DIR]
+                                      [--skip-lint-check] [--dry-run] [--root DIR]
 
 Exit codes: 0 done, 1 refused (nothing changed), 2 usage or catalog error.
 """
@@ -37,6 +43,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -80,6 +87,18 @@ def edit_units_text(text: str, unit_id: str, sha: str, add_files: list[str], aud
             insert = "".join(f',\n{indent}"{p}"' for p in todo)
             new = new[:fm.end(2)] + insert + new[fm.end(2):]
     return new
+
+
+def _run_lint_strict(root: Path) -> tuple[int, str]:
+    lint_script = Path(__file__).resolve().parent / "lint_wiki.py"
+    proc = subprocess.run(
+        [sys.executable, str(lint_script), "--strict", "--root", str(root)],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True,
+        errors="replace",
+    )
+    return proc.returncode, proc.stdout
 
 
 def run(root: Path, a: argparse.Namespace) -> int:
@@ -166,6 +185,13 @@ def run(root: Path, a: argparse.Namespace) -> int:
         raise Refused("units.json edit check failed")
 
     new_backlog = bl.text()
+    should_lint = not a.skip_lint_check and ((root / "index.md").is_file() or not a.skip_git_check)
+    if should_lint:
+        lrc, lout = _run_lint_strict(root)
+        if lrc != 0:
+            tail = "\n".join(lout.splitlines()[:25])
+            raise Refused("pre-write lint_wiki.py --strict failed (nothing written):\n" + tail)
+
     print(f"close_audit_meta: unit {a.unit}, batch {a.batch}, commit {a.sha}")
     print(f"  backlog.md: FIXED ({a.sha}) set on {len(changed)} row(s): " + (", ".join(changed) or "none (already FIXED)")
           + (f"; summary recomputed for {', '.join(modules)}" if modules else ""))
@@ -189,6 +215,11 @@ def run(root: Path, a: argparse.Namespace) -> int:
     if bad or lib.plan_status(lib.read_text(plan_path)) != "COMPLETED" \
             or lib.find_unit(lib.load_units(root), a.unit).get("status") != want_status:
         raise Refused("read-back check failed: " + ", ".join(bad))
+    if should_lint:
+        lrc2, lout2 = _run_lint_strict(root)
+        if lrc2 != 0:
+            tail2 = "\n".join(lout2.splitlines()[:25])
+            raise Refused("post-write lint_wiki.py --strict failed:\n" + tail2)
     print("DONE.")
     return 0
 
@@ -203,6 +234,7 @@ def main() -> int:
     ap.add_argument("--fixed", nargs="+", metavar="ACT-ID", help="ACT ids to mark FIXED (default: plan scope table Yes rows)")
     ap.add_argument("--add-file", nargs="+", metavar="PATH", help="New nscad/ files to append to the unit file list")
     ap.add_argument("--skip-git-check", action="store_true", help="Skip the git commit and clean-tree checks")
+    ap.add_argument("--skip-lint-check", action="store_true", help="Skip the pre-write and post-write lint_wiki.py --strict checks")
     ap.add_argument("--dry-run", action="store_true", help="Print the changes and write nothing")
     ap.add_argument("--root", metavar="DIR", help="Repository root (default: parent of scripts/)")
     a = ap.parse_args()

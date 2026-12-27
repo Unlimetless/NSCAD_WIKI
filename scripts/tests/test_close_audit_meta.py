@@ -160,6 +160,22 @@ class CloseBatchTest(unittest.TestCase):
         self.assertIn("--batch", p.stdout)
         self.assertEqual(self.snapshot(), before)
 
+    def test_pre_write_lint_failure_refuses_without_writing_completed(self) -> None:
+        # When index.md exists and lint_wiki.py --strict fails (e.g. broken index or non-ASCII lessons.md),
+        # close_audit_meta.py must refuse BEFORE stamping 'COMPLETED ... verified via lint_wiki.py --strict'.
+        write(self.root / "index.md", "# Broken index without frontmatter\n")
+        write(self.root / "lessons.md", "# Non-ASCII \u00e9\n")
+        before_plan = (self.root / "actions" / "plan-demo-1.md").read_text(encoding="utf-8")
+        before_backlog = self.backlog()
+        before_units = (self.root / "audits" / "units.json").read_text(encoding="utf-8")
+
+        p = self.close("1", SHA1)
+        self.assertEqual(p.returncode, 1, p.stdout)
+        self.assertIn("pre-write lint_wiki.py --strict failed", p.stdout)
+        self.assertEqual((self.root / "actions" / "plan-demo-1.md").read_text(encoding="utf-8"), before_plan)
+        self.assertEqual(self.backlog(), before_backlog)
+        self.assertEqual((self.root / "audits" / "units.json").read_text(encoding="utf-8"), before_units)
+
 
 if __name__ == "__main__":
     unittest.main()
