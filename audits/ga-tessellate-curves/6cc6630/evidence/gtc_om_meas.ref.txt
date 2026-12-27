@@ -1,0 +1,32 @@
+# NSCAD reference evidence (AGENTS.md Section 9, EV:REFERENCE)
+tool: scripts/ref_oracle.py
+arithmetic: exact rationals; sqrt and pi to >= 256 bits; mpmath not used
+input: spec gtc_om_meas.ref.json sha256=740180c55fd3a4c673cc40e2fd46c42a8530ea2e4c0e4ea33a7d7593bd8911b7
+tolerances: length in kernel coordinate units, area in units^2, angle in rad, ratio unitless
+run: reference
+case 1 id=env_two_meas op=circle_circle input: c1=[0.0, 0.0] r1=100000000.0 c2=[100000000.0, 0.0] r2=100000000.0
+case 1 class ref two_points
+case 1 count ref 2 | measured 2 -> MATCH
+case 1 d [length]: ref 100000000.0 ~ 1.000000000000000000000000000000000000000e+8 (exact) | measured 100000000 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-6, ulp<=2 -> WITHIN
+case 1 h2 [area]: ref 7500000000000000.0 ~ 7.500000000000000000000000000000000000000e+15 (exact)
+case 1 h [length]: ref 86602540.37844387 ~ 8.660254037844386467637231707529361834714e+7 (256-bit)
+case 1 left_x [length]: ref 50000000.0 ~ 5.000000000000000000000000000000000000000e+7 (256-bit) | measured 50000000 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-6, ulp<=2 -> WITHIN
+case 1 left_y [length]: ref 86602540.37844387 ~ 8.660254037844386467637231707529361834714e+7 (256-bit) | measured 86602540.378443867 | abs 2.29178e-9 | rel 2.64632e-17 | ulp 0 | tol length<=1.00000e-6, ulp<=2 -> WITHIN
+case 1 right_x [length]: ref 50000000.0 ~ 5.000000000000000000000000000000000000000e+7 (256-bit) | measured 50000000 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-6, ulp<=2 -> WITHIN
+case 1 right_y [length]: ref -86602540.37844387 ~ -8.660254037844386467637231707529361834714e+7 (256-bit) | measured -86602540.378443867 | abs 2.29178e-9 | rel 2.64632e-17 | ulp 0 | tol length<=1.00000e-6, ulp<=2 -> WITHIN
+case 2 id=env_semi_meas op=bulge_arc input: p1=[-100000000.0, 0.0] p2=[100000000.0, 0.0] bulge=1.0
+case 2 class ref arc
+case 2 direction ref ccw
+case 2 chord [length]: ref 200000000.0 ~ 2.000000000000000000000000000000000000000e+8 (exact) | measured 200000000 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-6, ulp<=1 -> WITHIN
+case 2 sagitta [length]: ref 100000000.0 ~ 1.000000000000000000000000000000000000000e+8 (exact) | measured 100000000 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-6, ulp<=1 -> WITHIN
+case 2 radius [length]: ref 100000000.0 ~ 1.000000000000000000000000000000000000000e+8 (exact) | measured 100000000 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-6, ulp<=1 -> WITHIN
+case 2 center_x [length]: ref 0.0 ~ 0 (exact) | measured 0 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-6, ulp<=1 -> WITHIN
+case 2 center_y [length]: ref 0.0 ~ 0 (exact) | measured 0 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-6, ulp<=1 -> WITHIN
+case 2 arc_mid_x [length]: ref 0.0 ~ 0 (exact) | measured 0 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-6, ulp<=1 -> WITHIN
+case 2 arc_mid_y [length]: ref -100000000.0 ~ -1.000000000000000000000000000000000000000e+8 (exact) | measured -100000000 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-6, ulp<=1 -> WITHIN
+case 3 id=env_tb_mid op=distance input: a=[0.0, -100000000.0] b=[0.0, 0.0]
+case 3 d [length]: ref 100000000.0 ~ 1.000000000000000000000000000000000000000e+8 (exact) | measured 100000000 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-6, ulp<=1 -> WITHIN
+case 4 id=env_lc_left op=distance input: a=[-100000000.0, 0.0] b=[0.0, 0.0]
+case 4 d [length]: ref 100000000.0 ~ 1.000000000000000000000000000000000000000e+8 (exact) | measured 100000000 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-12, ulp<=0 -> WITHIN
+result: 4 case(s); 14 WITHIN, 0 OUTSIDE, 1 MATCH, 0 MISMATCH
+--- end ---

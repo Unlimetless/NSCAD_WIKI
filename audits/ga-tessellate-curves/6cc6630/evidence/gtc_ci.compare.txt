@@ -1,0 +1,2 @@
+compare: gtc_ci-O0.txt vs gtc_ci-O2.txt (header excluded)
+result: IDENTICAL

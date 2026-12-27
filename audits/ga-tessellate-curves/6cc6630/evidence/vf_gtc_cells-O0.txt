@@ -1,0 +1,32 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 6cc66309055ed015e3e8ff2c27e7256fd24ae6bd
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O0
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/6cc66309055ed015e3e8ff2c27e7256fd24ae6bd/build-O0/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/6cc66309055ed015e3e8ff2c27e7256fd24ae6bd/src/nscad/include -I/tmp/nscad-evidence/6cc66309055ed015e3e8ff2c27e7256fd24ae6bd/build-O0/include -I/tmp/nscad-evidence/6cc66309055ed015e3e8ff2c27e7256fd24ae6bd/src/nscad/src -O0 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver vf_gtc_cells.cpp sha256=0258e4b68e39b9495be8f90718ea05f2191bfbb52e603d62223128cc03ee832e
+run: probe-vf_gtc_cells-O0
+status: EXIT 0
+--- stdout ---
+V1 excess bulge on the open two-point span, base_n=2
+c11_base n=13 p0x=0 p0y=0 pLx=2 pLy=0
+c11_over_nan n=13 p0x=0 p0y=0 pLx=2 pLy=0
+c11_over_pinf n=13 p0x=0 p0y=0 pLx=2 pLy=0
+c11_over_ninf n=13 p0x=0 p0y=0 pLx=2 pLy=0
+V2 poisoned y coordinates of the two-point span
+pts_nan_y0 n=2 p0x=0 p0y=nan pLx=2 pLy=0
+pts_nan_y1 n=2 p0x=0 p0y=0 pLx=2 pLy=nan
+pts_pinf_y0 n=2 p0x=0 p0y=+inf pLx=2 pLy=0
+pts_ninf_y1 n=2 p0x=0 p0y=0 pLx=2 pLy=-inf
+tb_nan_y0 n=2 p0x=0 p0y=nan pLx=2 pLy=0
+tb_nan_y1 n=2 p0x=0 p0y=0 pLx=2 pLy=nan
+tb_pinf_y0 n=2 p0x=0 p0y=+inf pLx=2 pLy=0
+tb_ninf_y1 n=2 p0x=0 p0y=0 pLx=2 pLy=-inf
+V3 arc_segment_bounds scale ends
+box_env_p2 empty=0 minx=0 miny=-50000000 maxx=100000000 maxy=0
+box_dmax_p2 empty=0 minx=0 miny=0 maxx=1.7976931348623157e+308 maxy=0
+box_denorm_p2 empty=0 minx=0 miny=0 maxx=4.9406564584124654e-324 maxy=0
+--- stderr ---
+--- end ---

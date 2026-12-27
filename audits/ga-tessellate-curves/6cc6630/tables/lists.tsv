@@ -1,0 +1,103 @@
+list	id	ref	detail
+HELPER	nscad::kernel::detail::reduce_large_angle	nscad/src/internal/angle_reduce.hpp	nscad/src/internal/angle_reduce.hpp:33 double (double) noexcept
+HELPER	nscad::kernel::detail::exact::BigInt::trim	nscad/src/internal/exact_crossing.hpp	nscad/src/internal/exact_crossing.hpp:26 void () noexcept
+HELPER	nscad::kernel::detail::exact::big_from_u64	nscad/src/internal/exact_crossing.hpp	nscad/src/internal/exact_crossing.hpp:36 BigInt (std::uint64_t)
+HELPER	nscad::kernel::detail::exact::cmp_abs	nscad/src/internal/exact_crossing.hpp	nscad/src/internal/exact_crossing.hpp:49 int (const BigInt &, const BigInt &) noexcept
+HELPER	nscad::kernel::detail::exact::add_abs	nscad/src/internal/exact_crossing.hpp	nscad/src/internal/exact_crossing.hpp:61 BigInt (BigInt, const BigInt &)
+HELPER	nscad::kernel::detail::exact::sub_abs	nscad/src/internal/exact_crossing.hpp	nscad/src/internal/exact_crossing.hpp:77 BigInt (BigInt, const BigInt &)
+HELPER	nscad::kernel::detail::exact::add_signed	nscad/src/internal/exact_crossing.hpp	nscad/src/internal/exact_crossing.hpp:94 BigInt (BigInt, const BigInt &)
+HELPER	nscad::kernel::detail::exact::shl_bits	nscad/src/internal/exact_crossing.hpp	nscad/src/internal/exact_crossing.hpp:113 BigInt (BigInt, int)
+HELPER	nscad::kernel::detail::exact::shr1_inplace	nscad/src/internal/exact_crossing.hpp	nscad/src/internal/exact_crossing.hpp:136 void (BigInt &) noexcept
+HELPER	nscad::kernel::detail::exact::top_bit	nscad/src/internal/exact_crossing.hpp	nscad/src/internal/exact_crossing.hpp:146 int (const BigInt &) noexcept
+HELPER	nscad::kernel::detail::exact::term_from_double	nscad/src/internal/exact_crossing.hpp	nscad/src/internal/exact_crossing.hpp:164 ExactTerm (double)
+HELPER	nscad::kernel::detail::exact::mul_term	nscad/src/internal/exact_crossing.hpp	nscad/src/internal/exact_crossing.hpp:180 ExactTerm (const ExactTerm &, const ExactTerm &)
+HELPER	nscad::kernel::detail::exact::add_term	nscad/src/internal/exact_crossing.hpp	nscad/src/internal/exact_crossing.hpp:215 ExactTerm (ExactTerm, ExactTerm)
+HELPER	nscad::kernel::detail::exact::sub_term	nscad/src/internal/exact_crossing.hpp	nscad/src/internal/exact_crossing.hpp:231 ExactTerm (ExactTerm, ExactTerm)
+HELPER	nscad::kernel::detail::exact::div_term_to_double	nscad/src/internal/exact_crossing.hpp	nscad/src/internal/exact_crossing.hpp:242 double (const ExactTerm &, const ExactTerm &)
+HELPER	nscad::kernel::detail::exact::exact_proper_crossing	nscad/src/internal/exact_crossing.hpp	nscad/src/internal/exact_crossing.hpp:301 bool (const Point2D &, const Point2D &, const Point2D &, const Point2D &, Point2D &)
+HELPER	nscad::kernel::detail::exact::two_sum	nscad/src/internal/exact_orient.hpp	nscad/src/internal/exact_orient.hpp:27 void (double, double, double &, double &) noexcept
+HELPER	nscad::kernel::detail::exact::two_prod	nscad/src/internal/exact_orient.hpp	nscad/src/internal/exact_orient.hpp:34 void (double, double, double &, double &) noexcept
+HELPER	nscad::kernel::detail::exact::grow	nscad/src/internal/exact_orient.hpp	nscad/src/internal/exact_orient.hpp:41 std::size_t (double *, std::size_t, double) noexcept
+HELPER	nscad::kernel::detail::exact::exact_range_ok	nscad/src/internal/exact_orient.hpp	nscad/src/internal/exact_orient.hpp:59 bool (const Point2D &) noexcept
+HELPER	nscad::kernel::detail::exact::orient_sign	nscad/src/internal/exact_orient.hpp	nscad/src/internal/exact_orient.hpp:71 int (const Point2D &, const Point2D &, const Point2D &) noexcept
+HELPER	nscad::kernel::detail::exact::same_value	nscad/src/internal/exact_orient.hpp	nscad/src/internal/exact_orient.hpp:115 bool (double, double) noexcept
+HELPER	nscad::kernel::detail::exact::same_point	nscad/src/internal/exact_orient.hpp	nscad/src/internal/exact_orient.hpp:123 bool (const Point2D &, const Point2D &) noexcept
+HELPER	nscad::kernel::detail::exact::on_closed_segment	nscad/src/internal/exact_orient.hpp	nscad/src/internal/exact_orient.hpp:129 bool (const Point2D &, const Point2D &, const Point2D &) noexcept
+HELPER	nscad::kernel::detail::exact::segments_meet	nscad/src/internal/exact_orient.hpp	nscad/src/internal/exact_orient.hpp:136 bool (const Point2D &, const Point2D &, const Point2D &, const Point2D &) noexcept
+HELPER	nscad/src/internal/polygon_internal.hpp	nscad/src/internal/polygon_internal.hpp	file (no function definition in index)
+HELPER	nscad::kernel::detail::param_inside	nscad/src/internal/tolerance.hpp	nscad/src/internal/tolerance.hpp:18 bool (double, double) noexcept
+HELPER	nscad::kernel::detail::param_before_start	nscad/src/internal/tolerance.hpp	nscad/src/internal/tolerance.hpp:23 bool (double, double) noexcept
+HELPER	nscad::kernel::detail::param_after_end	nscad/src/internal/tolerance.hpp	nscad/src/internal/tolerance.hpp:28 bool (double, double) noexcept
+HELPER	nscad::kernel::detail::param_on_segment	nscad/src/internal/tolerance.hpp	nscad/src/internal/tolerance.hpp:33 bool (double, double) noexcept
+HELPER	nscad::kernel::detail::same_param	nscad/src/internal/tolerance.hpp	nscad/src/internal/tolerance.hpp:38 bool (double, double, double) noexcept
+HELPER	nscad::kernel::detail::arc_angle_tol	nscad/src/internal/tolerance.hpp	nscad/src/internal/tolerance.hpp:48 double (double) noexcept
+HELPER	nscad::kernel::detail::length_reaches	nscad/src/internal/tolerance.hpp	nscad/src/internal/tolerance.hpp:60 bool (double, double) noexcept
+LESSONS	LES-POLICY-003	LES-POLICY-003	mentions at
+LESSONS	LES-POLICY-004	LES-POLICY-004	mentions at
+LESSONS	LES-POLICY-005	LES-POLICY-005	mentions at
+LESSONS	LES-POLICY-006	LES-POLICY-006	mentions at, nscad/src/geometry/Geometry.cpp, tessellate_bulge
+LESSONS	LES-POLICY-007	LES-POLICY-007	mentions at, nscad/src/geometry/Geometry.cpp, tessellate_bulge, tessellate_polyline
+LESSONS	LES-POLICY-008	LES-POLICY-008	mentions at
+LESSONS	LES-POLICY-009	LES-POLICY-009	mentions nscad/src/geometry/Geometry.cpp, tessellate_bulge
+LESSONS	LES-POLICY-010	LES-POLICY-010	mentions at
+LESSONS	LES-POLICY-011	LES-POLICY-011	mentions at
+LESSONS	LES-POLICY-012	LES-POLICY-012	mentions at
+LESSONS	LES-POLICY-013	LES-POLICY-013	mentions at
+LESSONS	LES-MATH-001	LES-MATH-001	mentions at
+LESSONS	LES-MATH-003	LES-MATH-003	mentions at
+LESSONS	LES-MATH-006	LES-MATH-006	mentions at
+LESSONS	LES-MATH-007	LES-MATH-007	mentions at
+LESSONS	LES-MATH-008	LES-MATH-008	mentions at
+LESSONS	LES-INTERNAL-003	LES-INTERNAL-003	mentions at
+LESSONS	LES-INTERNAL-004	LES-INTERNAL-004	mentions at
+LESSONS	LES-GEOMETRY-005	LES-GEOMETRY-005	mentions at
+LESSONS	LES-GEOMETRY-006	LES-GEOMETRY-006	mentions at
+LESSONS	LES-GEOMETRY-009	LES-GEOMETRY-009	mentions nscad/src/geometry/Geometry.cpp
+LESSONS	LES-GEOMETRY-010	LES-GEOMETRY-010	mentions nscad/src/geometry/Geometry.cpp
+LESSONS	LES-GEOMETRY-011	LES-GEOMETRY-011	mentions at, nscad/src/geometry/Geometry.cpp
+LESSONS	LES-GEOMETRY-012	LES-GEOMETRY-012	mentions nscad/src/geometry/Geometry.cpp
+LESSONS	LES-GEOMETRY-013	LES-GEOMETRY-013	mentions at, nscad/src/geometry/Geometry.cpp
+LESSONS	LES-GEOMETRY-014	LES-GEOMETRY-014	mentions nscad/src/geometry/Geometry.cpp
+LESSONS	LES-GEOMETRY-015	LES-GEOMETRY-015	mentions nscad/src/geometry/Geometry.cpp
+LESSONS	LES-GEOMETRY-016	LES-GEOMETRY-016	mentions is_angle_on_arc, nscad/src/geometry/Geometry.cpp
+LESSONS	LES-GEOMETRY-017	LES-GEOMETRY-017	mentions nscad/src/geometry/Geometry.cpp
+LESSONS	LES-GEOMETRY-018	LES-GEOMETRY-018	mentions nscad/src/geometry/Geometry.cpp
+LESSONS	LES-GEOMETRY-019	LES-GEOMETRY-019	mentions nscad/src/geometry/Geometry.cpp
+LESSONS	LES-GEOMETRY-020	LES-GEOMETRY-020	mentions nscad/src/geometry/Geometry.cpp
+LESSONS	LES-GEOMETRY-021	LES-GEOMETRY-021	mentions nscad/src/geometry/Geometry.cpp
+LESSONS	LES-GEOMETRY-022	LES-GEOMETRY-022	mentions at, nscad/src/geometry/Geometry.cpp
+SIBLINGS	F01	nscad::kernel::(anon)::ChordFrame::at	callees: nscad::kernel::Point2D::operator*, nscad::kernel::Point2D::operator+, nscad::kernel::math::sin
+SIBLINGS	F02	nscad::kernel::(anon)::chord_frame	callees: nscad::kernel::Point2D::length, nscad::kernel::Point2D::operator*, nscad::kernel::Point2D::operator+, nscad::kernel::Point2D::operator-, nscad::kernel::Point2D::operator/
+SIBLINGS	F03	nscad::kernel::tessellate_polyline	callees: nscad::kernel::is_arc_bulge, nscad::kernel::tessellate_bulge
+SIBLINGS	F04	nscad::kernel::arc_segment_bounds	callees: nscad::kernel::(anon)::ChordFrame::at, nscad::kernel::(anon)::chord_frame, nscad::kernel::(anon)::finite_pt, nscad::kernel::Point2D::dot, nscad::kernel::bulge_arc, nscad::kernel::expand, nscad::kernel::math::atan2
+SIBLINGS	F05	nscad::kernel::tessellate_bulge	callees: nscad::kernel::(anon)::ChordFrame::at, nscad::kernel::(anon)::chord_frame, nscad::kernel::bulge_arc, nscad::kernel::math::acos, nscad::kernel::policy::checked_ceil_to_size
+SIBLINGS	F06	nscad::kernel::is_angle_on_arc	callees: nscad::kernel::normalize_angle
+SIBLINGS	F07	nscad::kernel::intersect_line_circle	callees: nscad::kernel::(anon)::finite_pt, nscad::kernel::Point2D::dot, nscad::kernel::Point2D::length, nscad::kernel::Point2D::operator*, nscad::kernel::Point2D::operator+, nscad::kernel::Point2D::operator-
+SIBLINGS	F08	nscad::kernel::intersect_circle_circle	callees: nscad::kernel::(anon)::finite_pt, nscad::kernel::Point2D::length, nscad::kernel::Point2D::operator*, nscad::kernel::Point2D::operator+, nscad::kernel::Point2D::operator-
+SIBLINGS	F09	nscad::kernel::intersect_line_arc	callees: nscad::kernel::intersect_line_circle, nscad::kernel::is_angle_on_arc, nscad::kernel::math::atan2
+ORACLE	F01	nscad::kernel::(anon)::ChordFrame::at	Point2D (double) const noexcept
+ORACLE	F02	nscad::kernel::(anon)::chord_frame	ChordFrame (const Point2D &, const Point2D &, double, const BulgeArc &) noexcept
+ORACLE	F03	nscad::kernel::tessellate_polyline	std::vector<Point2D> (std::span<const Point2D>, std::span<const double>, bool, double)
+ORACLE	F04	nscad::kernel::arc_segment_bounds	Bounds2D (const Point2D &, const Point2D &, double) noexcept
+ORACLE	F05	nscad::kernel::tessellate_bulge	std::vector<Point2D> (const Point2D &, const Point2D &, double, double) noexcept
+ORACLE	F06	nscad::kernel::is_angle_on_arc	bool (double, double, double) noexcept
+ORACLE	F07	nscad::kernel::intersect_line_circle	bool (const Point2D &, const Point2D &, const Point2D &, double, Point2D &, Point2D &, int &) noexcept
+ORACLE	F08	nscad::kernel::intersect_circle_circle	bool (const Point2D &, double, const Point2D &, double, Point2D &, Point2D &, int &) noexcept
+ORACLE	F09	nscad::kernel::intersect_line_arc	bool (const Point2D &, const Point2D &, const Point2D &, double, double, double, Point2D &, Point2D &, int &) noexcept
+TESTS	nscad/tests/geometry/arc_ccw_angle_order.cpp	nscad/tests/geometry/arc_ccw_angle_order.cpp	direct AST test
+TESTS	nscad/tests/geometry/bulge.cpp	nscad/tests/geometry/bulge.cpp	direct AST test
+TESTS	nscad/tests/geometry/bulge_arc_math.cpp	nscad/tests/geometry/bulge_arc_math.cpp	direct AST test
+TESTS	nscad/tests/geometry/bulge_polyline_shapes.cpp	nscad/tests/geometry/bulge_polyline_shapes.cpp	direct AST test
+TESTS	nscad/tests/geometry/bulge_tessellation_endpoints.cpp	nscad/tests/geometry/bulge_tessellation_endpoints.cpp	direct AST test
+TESTS	nscad/tests/geometry/intersect_circle_circle.cpp	nscad/tests/geometry/intersect_circle_circle.cpp	direct AST test
+TESTS	nscad/tests/geometry/intersect_line_circle.cpp	nscad/tests/geometry/intersect_line_circle.cpp	direct AST test
+TESTS	nscad/tests/input_gate/associative_hatch_loop_cap.cpp	nscad/tests/input_gate/associative_hatch_loop_cap.cpp	direct AST test
+TESTS	nscad/tests/input_gate/geometry_non_finite.cpp	nscad/tests/input_gate/geometry_non_finite.cpp	direct AST test
+TESTS	nscad/tests/refint/hatch.cpp	nscad/tests/refint/hatch.cpp	text ref in nscad/tests
+TESTS	nscad/tests/test_r420_size_conversion.cpp	nscad/tests/test_r420_size_conversion.cpp	direct AST test
+CALLER	nscad::kernel::detail::hatch_loops	nscad::kernel::detail::hatch_loops	caller outside the unit at nscad/src/hatch/HatchLoops.cpp:75
+CALLER	nscad::kernel::snap	nscad::kernel::snap	caller outside the unit at nscad/src/snap/SnapEngine.cpp:225
+CALLER	nscad::kernel::bounds	nscad::kernel::bounds	caller outside the unit at nscad/src/geometry/Entity.cpp:23
+CALLER	nscad::kernel::(anon)::polyline_bulge_error	nscad::kernel::(anon)::polyline_bulge_error	caller outside the unit at nscad/src/database/DatabaseValidation.cpp:149
+CALLER	nscad::kernel::(anon)::cut_by_round	nscad::kernel::(anon)::cut_by_round	caller outside the unit at nscad/src/edit/EditTrim.cpp:229
+CALLER	nscad::kernel::(anon)::cut_by_segment	nscad::kernel::(anon)::cut_by_segment	caller outside the unit at nscad/src/edit/EditTrim.cpp:210

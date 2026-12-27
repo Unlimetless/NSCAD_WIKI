@@ -1,0 +1,2 @@
+compare: vf_gtc_lines-O0.txt vs vf_gtc_lines-O2.txt (header excluded)
+result: IDENTICAL

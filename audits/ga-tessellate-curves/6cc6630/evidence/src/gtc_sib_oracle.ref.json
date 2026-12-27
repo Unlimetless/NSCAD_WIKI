@@ -1,0 +1,89 @@
+{
+  "cases": [
+    {
+      "op": "bulge_arc",
+      "id": "unit_semi",
+      "p1": [0, 0],
+      "p2": [2, 0],
+      "bulge": 1,
+      "measured": {
+        "radius": "1",
+        "sagitta": "1",
+        "chord": "2",
+        "arc_mid_x": "1",
+        "arc_mid_y": "-1"
+      },
+      "tol": {"length": "1e-12", "ulp": 1}
+    },
+    {
+      "op": "bulge_arc",
+      "id": "neg_semi",
+      "p1": [0, 0],
+      "p2": [2, 0],
+      "bulge": -1,
+      "measured": {
+        "arc_mid_x": "1",
+        "arc_mid_y": "1"
+      },
+      "tol": {"length": "1e-12", "ulp": 1}
+    },
+    {
+      "op": "bulge_arc",
+      "id": "swap_semi",
+      "p1": [2, 0],
+      "p2": [0, 0],
+      "bulge": -1,
+      "measured": {
+        "radius": "1",
+        "arc_mid_x": "1",
+        "arc_mid_y": "-1"
+      },
+      "tol": {"length": "1e-12", "ulp": 1}
+    },
+    {
+      "op": "circle_circle",
+      "id": "unit_cc",
+      "c1": [0, 0],
+      "r1": 1,
+      "c2": [1, 0],
+      "r2": 1,
+      "measured": {
+        "left_x": "0.5",
+        "left_y": "0.8660254037844386",
+        "right_x": "0.5",
+        "right_y": "-0.8660254037844386"
+      },
+      "tol": {"length": "1e-12", "ulp": 1}
+    },
+    {
+      "op": "normalize_angle",
+      "id": "half",
+      "x": 0.5,
+      "measured": {"mod_2pi": "0.5"},
+      "tol": {"angle": "1e-12", "ulp": 1}
+    },
+    {
+      "op": "normalize_angle",
+      "id": "two",
+      "x": 2,
+      "measured": {"mod_2pi": "2"},
+      "tol": {"angle": "1e-12", "ulp": 1}
+    },
+    {
+      "op": "distance",
+      "id": "lc_left",
+      "a": [-1, 0],
+      "b": [0, 0],
+      "measured": {"d": "1"},
+      "tol": {"length": "1e-12", "ulp": 1}
+    },
+    {
+      "op": "distance",
+      "id": "lc_right",
+      "a": [1, 0],
+      "b": [0, 0],
+      "measured": {"d": "1"},
+      "tol": {"length": "1e-12", "ulp": 1}
+    }
+  ]
+}

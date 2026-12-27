@@ -1,0 +1,45 @@
+{
+  "cases": [
+    {
+      "op": "bulge_arc",
+      "id": "env_semi",
+      "p1": [-100000000, 0],
+      "p2": [100000000, 0],
+      "bulge": 1,
+      "tol": {"length": "1e-6", "ulp": 2}
+    },
+    {
+      "op": "bulge_angles",
+      "id": "env_semi_ang",
+      "p1": [-100000000, 0],
+      "p2": [100000000, 0],
+      "bulge": 1,
+      "tol": {"angle": "1e-12", "length": "1e-6", "ulp": 2}
+    },
+    {
+      "op": "circle_circle",
+      "id": "env_two",
+      "c1": [0, 0],
+      "r1": 100000000,
+      "c2": [100000000, 0],
+      "r2": 100000000,
+      "tol": {"length": "1e-6", "ulp": 2}
+    },
+    {
+      "op": "distance",
+      "id": "env_radius",
+      "a": [0, 0],
+      "b": [100000000, 0],
+      "measured": {"d": "100000000"},
+      "tol": {"length": "1e-12", "ulp": 0}
+    },
+    {
+      "op": "distance",
+      "id": "env_mid_to_center",
+      "a": [0, -100000000],
+      "b": [0, 0],
+      "measured": {"d": "100000000"},
+      "tol": {"length": "1e-12", "ulp": 0}
+    }
+  ]
+}

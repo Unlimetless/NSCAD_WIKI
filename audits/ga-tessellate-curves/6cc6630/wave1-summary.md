@@ -1,0 +1,429 @@
+# Wave 1 summary for ga-tessellate-curves
+
+## Findings
+
+- probe-matrix:F-1 | passes/probe-matrix/b2/cells.md:7 | F03.pts.C1 ACTIVE | EV:CELL F03.pts.C1 evidence/gtc_b2_matrix2 EV:SOURCE Tree-2.1
+- probe-matrix:F-1 | passes/probe-matrix/b2/cells.md:8 | F03.pts.C2 ACTIVE | EV:CELL F03.pts.C2 evidence/gtc_b2_matrix2 EV:SOURCE Tree-2.1
+- probe-matrix:F-2 | passes/probe-matrix/b2/cells.md:14 | F03.bulges.C1 ACTIVE | EV:CELL F03.bulges.C1 evidence/gtc_b2_matrix2 EV:SOURCE nscad/include/nscad/geometry.hpp:613-615 EV:SOURCE LES-GEOMETRY-019
+- probe-matrix:F-2 | passes/probe-matrix/b2/cells.md:15 | F03.bulges.C2 ACTIVE | EV:CELL F03.bulges.C2 evidence/gtc_b2_matrix2 EV:SOURCE nscad/include/nscad/geometry.hpp:613-615 EV:SOURCE LES-GEOMETRY-019
+- probe-matrix:F-3 | passes/probe-matrix/b2/cells.md:38 | F03.C11 ACTIVE | EV:CELL F03.C11 evidence/gtc_b2_matrix2 EV:SOURCE nscad/include/nscad/geometry.hpp:598-600 EV:SOURCE LES-GEOMETRY-017
+- probe-matrix:F-5 | passes/probe-matrix/b2/cells.md:52 | F04.p2.C5 ACTIVE | EV:CELL F04.p2.C5 evidence/gtc_b2_matrix2 EV:SOURCE nscad/src/geometry/Geometry.cpp:693-703
+- probe-matrix:F-4 | passes/probe-matrix/b2/cells.md:55 | F04.bulge.C1 ACTIVE | EV:CELL F04.bulge.C1 evidence/gtc_b2_matrix2 EV:SOURCE nscad/src/geometry/Geometry.cpp:693-703 EV:SOURCE LES-GEOMETRY-019
+- probe-matrix:F-4 | passes/probe-matrix/b2/cells.md:56 | F04.bulge.C2 ACTIVE | EV:CELL F04.bulge.C2 evidence/gtc_b2_matrix2 EV:SOURCE nscad/src/geometry/Geometry.cpp:693-703 EV:SOURCE LES-GEOMETRY-019
+- probe-matrix:F-1 | passes/probe-matrix/b3/cells.md:7 | F05.p1.C1 ACTIVE | EV:CELL F05.p1.C1 evidence/gtc_b3_matrix EV:SOURCE nscad/include/nscad/geometry.hpp:611-615 EV:SOURCE Tree-2.1
+- probe-matrix:F-1 | passes/probe-matrix/b3/cells.md:8 | F05.p1.C2 ACTIVE | EV:CELL F05.p1.C2 evidence/gtc_b3_matrix EV:SOURCE nscad/include/nscad/geometry.hpp:611-615 EV:SOURCE Tree-2.1
+- probe-matrix:F-1 | passes/probe-matrix/b3/cells.md:14 | F05.p2.C1 ACTIVE | EV:CELL F05.p2.C1 evidence/gtc_b3_matrix EV:SOURCE nscad/include/nscad/geometry.hpp:611-615 EV:SOURCE Tree-2.1
+- probe-matrix:F-1 | passes/probe-matrix/b3/cells.md:15 | F05.p2.C2 ACTIVE | EV:CELL F05.p2.C2 evidence/gtc_b3_matrix EV:SOURCE nscad/include/nscad/geometry.hpp:611-615 EV:SOURCE Tree-2.1
+- probe-matrix:F-1 | passes/probe-matrix/b4/cells.md:60 | F07.C12 ACTIVE | EV:CELL F07.C12 evidence/gtc_b4_matrix EV:SOURCE LES-GEOMETRY-009 EV:SOURCE Tree-2.2 EV:SOURCE nscad/src/geometry/Geometry.cpp:820-833
+- probe-matrix:F-2 | passes/probe-matrix/b4/cells.md:61 | F07.C13 ACTIVE | EV:CELL F07.C13 evidence/gtc_b4_matrix EV:SOURCE nscad/src/geometry/Geometry.cpp:828-830
+- probe-matrix:F-1 | passes/probe-matrix/b5/cells.md:60 | F08.C12 ACTIVE | EV:CELL F08.C12 evidence/gtc_b5_matrix EV:SOURCE LES-GEOMETRY-009 EV:SOURCE Tree-2.2 EV:SOURCE nscad/src/geometry/Geometry.cpp:866-883
+- probe-matrix:F-2 | passes/probe-matrix/b5/cells.md:61 | F08.C13 ACTIVE | EV:CELL F08.C13 evidence/gtc_b5_matrix EV:SOURCE nscad/src/geometry/Geometry.cpp:877-879
+- siblings:F-1 | passes/siblings/report.md:18 | F03 nscad::kernel::tessellate_polyline On the open unit semicircle it returns 13 points with exact endpoints, matching tessellate_bulge. | EV:CELL F03.pts.C1 evidence/gtc_sib EV:MEASURED evidence/gtc_sib-O0.txt:19 EV:MEASURED evidence/gtc_sib-O0.txt:22 EV:MEASURED evidence/gtc_sib-O0.txt:24 EV:SOURCE nscad/include/nscad/geometry.hpp:598-600 EV:SOURCE nscad/src/geometry/Geometry.cpp:662-688 EV:SOURCE nscad/include/nscad/geometry.hpp:588-595 EV:SOURCE LES-GEOMETRY-017 EV:SOURCE LES-GEOMETRY-021
+- siblings:F-2 | passes/siblings/report.md:18 | F03 nscad::kernel::tessellate_polyline On the open unit semicircle it returns 13 points with exact endpoints, matching tessellate_bulge. | EV:CELL F03.pts.C1 evidence/gtc_sib EV:MEASURED evidence/gtc_sib-O0.txt:19 EV:MEASURED evidence/gtc_sib-O0.txt:22 EV:MEASURED evidence/gtc_sib-O0.txt:24 EV:SOURCE nscad/include/nscad/geometry.hpp:598-600 EV:SOURCE nscad/src/geometry/Geometry.cpp:662-688 EV:SOURCE nscad/include/nscad/geometry.hpp:588-595 EV:SOURCE LES-GEOMETRY-017 EV:SOURCE LES-GEOMETRY-021
+- siblings:F-3 | passes/siblings/report.md:19 | F04 nscad::kernel::arc_segment_bounds On the unit semicircle the box is min (0,-1) max (2,0), matching the arc that F01 places at (1,-1). | EV:CELL F04.bulge.C1 evidence/gtc_sib EV:MEASURED evidence/gtc_sib-O0.txt:16 EV:MEASURED evidence/gtc_sib-O0.txt:20 EV:MEASURED evidence/gtc_sib-O0.txt:25 EV:SOURCE nscad/src/geometry/Geometry.cpp:692-704 EV:SOURCE nscad/include/nscad/geometry.hpp:610 EV:SOURCE LES-GEOMETRY-019 EV:SOURCE LES-INTERNAL-002
+- siblings:F-4 | passes/siblings/report.md:22 | F07 nscad::kernel::intersect_line_circle Finite line (-2,0)-(2,0) against the unit circle returns count 2 at (-1,0) and (1,0); oracle distances from the cent... | EV:CELL F07.C12 evidence/gtc_sib EV:REFERENCE evidence/gtc_sib_oracle.ref.txt:54 EV:REFERENCE evidence/gtc_sib_oracle.ref.txt:56 EV:MEASURED evidence/gtc_sib-O0.txt:35 EV:MEASURED evidence/gtc_sib-O0.txt:42 EV:MEASURED evidence/gtc_sib-O0.txt:44-45 EV:MEASURED evidence/gtc_sib_nan-O0.txt:13 EV:MEASURED evidence/gtc_sib_nan-O0.txt:15-16 EV:SOURCE nscad/include/nscad/geometry.hpp:539-543 EV:SOURCE nscad/src/geometry/Geometry.cpp:795-834 EV:SOURCE nscad/src/geometry/Geometry.cpp:162-167 EV:SOURCE LES-GEOMETRY-009
+- siblings:F-5 | passes/siblings/report.md:23 | F08 nscad::kernel::intersect_circle_circle Unit circles at (0,0) and (1,0) return count 2 at (0.5,0.8660254037844386) and (0.5,-0.8660254037844386); oracle l... | EV:CELL F08.C12 evidence/gtc_sib EV:REFERENCE evidence/gtc_sib_oracle.ref.txt:43-46 EV:MEASURED evidence/gtc_sib-O0.txt:36 EV:MEASURED evidence/gtc_sib-O0.txt:43 EV:MEASURED evidence/gtc_sib_nan-O0.txt:14 EV:SOURCE nscad/include/nscad/geometry.hpp:544-548 EV:SOURCE nscad/src/geometry/Geometry.cpp:838-886 EV:SOURCE LES-GEOMETRY-009
+- siblings:F-1 | passes/siblings/report.md:44 | : tessellate_polyline with a NaN first vertex on (nan,0)-(2,0) bulge 1 returns 2 points with nan x, while arc_segment_bounds returns empty and bulge_midpoint... | EV:CELL F03.pts.C1 evidence/gtc_sib EV:MEASURED evidence/gtc_sib-O0.txt:22 EV:SOURCE nscad/src/geometry/Geometry.cpp:675-677 EV:SOURCE Tree-2.1
+- siblings:F-2 | passes/siblings/report.md:45 | : tessellate_polyline on the closed square with four finite bulges plus an excess NaN or +Inf bulge keeps the 15-point semicircle tessellation, while bulge_r... | EV:MEASURED evidence/gtc_sib-O0.txt:24 EV:SOURCE nscad/src/geometry/Geometry.cpp:672-674 EV:SOURCE nscad/include/nscad/geometry.hpp:598-600 EV:SOURCE LES-GEOMETRY-017 EV:SOURCE LES-GEOMETRY-021
+- siblings:F-3 | passes/siblings/report.md:46 | : arc_segment_bounds on a NaN bulge with finite endpoints (0,0)-(2,0) returns the non-empty chord box min (0,0) max (2,0), while bulge_kind is Degenerate, bu... | EV:CELL F04.bulge.C1 evidence/gtc_sib EV:MEASURED evidence/gtc_sib-O0.txt:20 EV:SOURCE nscad/src/geometry/Geometry.cpp:692-704 EV:SOURCE LES-GEOMETRY-019 EV:SOURCE LES-INTERNAL-002
+- siblings:F-4 | passes/siblings/report.md:47 | : intersect_line_circle with DBL_MAX endpoints returns false and writes out_i1 as (nan,nan) while out_i2 stays (8,8); sibling intersect_line_arc and intersec... | EV:CELL F07.C12 evidence/gtc_sib EV:MEASURED evidence/gtc_sib-O0.txt:42 EV:MEASURED evidence/gtc_sib-O0.txt:44-45 EV:SOURCE nscad/src/geometry/Geometry.cpp:828-834 EV:SOURCE LES-GEOMETRY-009
+- siblings:F-5 | passes/siblings/report.md:48 | : intersect_circle_circle with radii DBL_MAX returns false and writes out_i1 as (nan,nan) while out_i2 stays (8,8); sibling intersect_line_arc and intersect_... | EV:CELL F08.C12 evidence/gtc_sib EV:MEASURED evidence/gtc_sib-O0.txt:43 EV:MEASURED evidence/gtc_sib-O0.txt:44-45 EV:SOURCE nscad/src/geometry/Geometry.cpp:877-884 EV:SOURCE LES-GEOMETRY-009
+- helpers:F-1 | passes/helpers/report.md:46 | nscad::kernel::detail::length_reaches nscad/src/internal/tolerance.hpp intersect_line_circle and intersect_circle_circle reimplement the GEOMETRIC_EPS reach... | EV:SOURCE nscad/src/internal/tolerance.hpp:60 EV:SOURCE nscad/src/geometry/Geometry.cpp:815 EV:SOURCE nscad/src/geometry/Geometry.cpp:851 EV:SOURCE nscad/src/geometry/Geometry.cpp:854 EV:MEASURED evidence/gtc_helpers-O0.txt:13 EV:MEASURED evidence/gtc_helpers-O0.txt:15-17 EV:MEASURED evidence/gtc_helpers-O0.txt:19-21 EV:MEASURED evidence/gtc_helpers-O0.txt:23-25
+- helpers:F-1 | passes/helpers/report.md:50 | intersect_line_circle rejects when h > radius + GEOMETRIC_EPS, and intersect_circle_circle rejects when dist > r1 + r2 + GEOMETRIC_EPS or dist < abs(r1 - r2)... | EV:SOURCE nscad/src/geometry/Geometry.cpp:815 EV:SOURCE nscad/src/geometry/Geometry.cpp:851 EV:SOURCE nscad/src/geometry/Geometry.cpp:854 EV:SOURCE nscad/src/internal/tolerance.hpp:58-61 EV:MEASURED evidence/gtc_helpers-O0.txt:15-17 EV:MEASURED evidence/gtc_helpers-O0.txt:19-21 EV:MEASURED evidence/gtc_helpers-O0.txt:23-25 EV:SOURCE LES-POLICY-004 EV:SOURCE Tree-1.3
+
+## NA_JUSTIFIED cells
+
+- none
+
+## Per-function contract summary
+
+### F01
+
+- F01.this.C1 CONTRACT=OK | passes/probe-matrix/b1/cells.md:7
+- F01.this.C2 CONTRACT=OK | passes/probe-matrix/b1/cells.md:8
+- F01.this.C3 CONTRACT=OK | passes/probe-matrix/b1/cells.md:9
+- F01.this.C4 CONTRACT=OK | passes/probe-matrix/b1/cells.md:10
+- F01.this.C5 CONTRACT=OK | passes/probe-matrix/b1/cells.md:11
+- F01.this.C6 CONTRACT=NA | passes/probe-matrix/b1/cells.md:12
+- F01.this.C7 CONTRACT=NA | passes/probe-matrix/b1/cells.md:13
+- F01.phi.C1 CONTRACT=OK | passes/probe-matrix/b1/cells.md:14
+- F01.phi.C2 CONTRACT=OK | passes/probe-matrix/b1/cells.md:15
+- F01.phi.C3 CONTRACT=OK | passes/probe-matrix/b1/cells.md:16
+- F01.phi.C4 CONTRACT=OK | passes/probe-matrix/b1/cells.md:17
+- F01.phi.C5 CONTRACT=OK | passes/probe-matrix/b1/cells.md:18
+- F01.phi.C6 CONTRACT=NA | passes/probe-matrix/b1/cells.md:19
+- F01.phi.C7 CONTRACT=NA | passes/probe-matrix/b1/cells.md:20
+- F01.C8 CONTRACT=NA | passes/probe-matrix/b1/cells.md:21
+- F01.C9 CONTRACT=OK | passes/probe-matrix/b1/cells.md:22
+- F01.C10 CONTRACT=NA | passes/probe-matrix/b1/cells.md:23
+- F01.C11 CONTRACT=NA | passes/probe-matrix/b1/cells.md:24
+- F01.C12 CONTRACT=NA | passes/probe-matrix/b1/cells.md:25
+- F01.C13 CONTRACT=NA | passes/probe-matrix/b1/cells.md:26
+- F01.C9 CONTRACT=OK | passes/siblings/report.md:16
+
+### F02
+
+- F02.p1.C1 CONTRACT=OK | passes/probe-matrix/b1/cells.md:27
+- F02.p1.C2 CONTRACT=OK | passes/probe-matrix/b1/cells.md:28
+- F02.p1.C3 CONTRACT=OK | passes/probe-matrix/b1/cells.md:29
+- F02.p1.C4 CONTRACT=OK | passes/probe-matrix/b1/cells.md:30
+- F02.p1.C5 CONTRACT=OK | passes/probe-matrix/b1/cells.md:31
+- F02.p1.C6 CONTRACT=NA | passes/probe-matrix/b1/cells.md:32
+- F02.p1.C7 CONTRACT=NA | passes/probe-matrix/b1/cells.md:33
+- F02.p2.C1 CONTRACT=OK | passes/probe-matrix/b1/cells.md:34
+- F02.p2.C2 CONTRACT=OK | passes/probe-matrix/b1/cells.md:35
+- F02.p2.C3 CONTRACT=OK | passes/probe-matrix/b1/cells.md:36
+- F02.p2.C4 CONTRACT=OK | passes/probe-matrix/b1/cells.md:37
+- F02.p2.C5 CONTRACT=OK | passes/probe-matrix/b1/cells.md:38
+- F02.p2.C6 CONTRACT=NA | passes/probe-matrix/b1/cells.md:39
+- F02.p2.C7 CONTRACT=NA | passes/probe-matrix/b1/cells.md:40
+- F02.bulge.C1 CONTRACT=OK | passes/probe-matrix/b1/cells.md:41
+- F02.bulge.C2 CONTRACT=OK | passes/probe-matrix/b1/cells.md:42
+- F02.bulge.C3 CONTRACT=OK | passes/probe-matrix/b1/cells.md:43
+- F02.bulge.C4 CONTRACT=OK | passes/probe-matrix/b1/cells.md:44
+- F02.bulge.C5 CONTRACT=OK | passes/probe-matrix/b1/cells.md:45
+- F02.bulge.C6 CONTRACT=NA | passes/probe-matrix/b1/cells.md:46
+- F02.bulge.C7 CONTRACT=NA | passes/probe-matrix/b1/cells.md:47
+- F02.arc.C1 CONTRACT=OK | passes/probe-matrix/b1/cells.md:48
+- F02.arc.C2 CONTRACT=OK | passes/probe-matrix/b1/cells.md:49
+- F02.arc.C3 CONTRACT=OK | passes/probe-matrix/b1/cells.md:50
+- F02.arc.C4 CONTRACT=OK | passes/probe-matrix/b1/cells.md:51
+- F02.arc.C5 CONTRACT=OK | passes/probe-matrix/b1/cells.md:52
+- F02.arc.C6 CONTRACT=NA | passes/probe-matrix/b1/cells.md:53
+- F02.arc.C7 CONTRACT=NA | passes/probe-matrix/b1/cells.md:54
+- F02.C8 CONTRACT=OK | passes/probe-matrix/b1/cells.md:55
+- F02.C9 CONTRACT=OK | passes/probe-matrix/b1/cells.md:56
+- F02.C10 CONTRACT=OK | passes/probe-matrix/b1/cells.md:57
+- F02.C11 CONTRACT=OK | passes/probe-matrix/b1/cells.md:58
+- F02.C12 CONTRACT=NA | passes/probe-matrix/b1/cells.md:59
+- F02.C13 CONTRACT=NA | passes/probe-matrix/b1/cells.md:60
+- F02.C8 CONTRACT=OK | passes/siblings/report.md:17
+
+### F03
+
+- F03.pts.C1 CONTRACT=WRONG | passes/probe-matrix/b2/cells.md:7
+- F03.pts.C2 CONTRACT=WRONG | passes/probe-matrix/b2/cells.md:8
+- F03.pts.C3 CONTRACT=OK | passes/probe-matrix/b2/cells.md:9
+- F03.pts.C4 CONTRACT=OK | passes/probe-matrix/b2/cells.md:10
+- F03.pts.C5 CONTRACT=OK | passes/probe-matrix/b2/cells.md:11
+- F03.pts.C6 CONTRACT=OK | passes/probe-matrix/b2/cells.md:12
+- F03.pts.C7 CONTRACT=NA | passes/probe-matrix/b2/cells.md:13
+- F03.bulges.C1 CONTRACT=SILENT_DROP | passes/probe-matrix/b2/cells.md:14
+- F03.bulges.C2 CONTRACT=SILENT_DROP | passes/probe-matrix/b2/cells.md:15
+- F03.bulges.C3 CONTRACT=OK | passes/probe-matrix/b2/cells.md:16
+- F03.bulges.C4 CONTRACT=OK | passes/probe-matrix/b2/cells.md:17
+- F03.bulges.C5 CONTRACT=OK | passes/probe-matrix/b2/cells.md:18
+- F03.bulges.C6 CONTRACT=OK | passes/probe-matrix/b2/cells.md:19
+- F03.bulges.C7 CONTRACT=NA | passes/probe-matrix/b2/cells.md:20
+- F03.closed.C1 CONTRACT=NA | passes/probe-matrix/b2/cells.md:21
+- F03.closed.C2 CONTRACT=NA | passes/probe-matrix/b2/cells.md:22
+- F03.closed.C3 CONTRACT=NA | passes/probe-matrix/b2/cells.md:23
+- F03.closed.C4 CONTRACT=NA | passes/probe-matrix/b2/cells.md:24
+- F03.closed.C5 CONTRACT=NA | passes/probe-matrix/b2/cells.md:25
+- F03.closed.C6 CONTRACT=NA | passes/probe-matrix/b2/cells.md:26
+- F03.closed.C7 CONTRACT=NA | passes/probe-matrix/b2/cells.md:27
+- F03.max_chord_error.C1 CONTRACT=OK | passes/probe-matrix/b2/cells.md:28
+- F03.max_chord_error.C2 CONTRACT=OK | passes/probe-matrix/b2/cells.md:29
+- F03.max_chord_error.C3 CONTRACT=OK | passes/probe-matrix/b2/cells.md:30
+- F03.max_chord_error.C4 CONTRACT=OK | passes/probe-matrix/b2/cells.md:31
+- F03.max_chord_error.C5 CONTRACT=OK | passes/probe-matrix/b2/cells.md:32
+- F03.max_chord_error.C6 CONTRACT=NA | passes/probe-matrix/b2/cells.md:33
+- F03.max_chord_error.C7 CONTRACT=NA | passes/probe-matrix/b2/cells.md:34
+- F03.C8 CONTRACT=OK | passes/probe-matrix/b2/cells.md:35
+- F03.C9 CONTRACT=OK | passes/probe-matrix/b2/cells.md:36
+- F03.C10 CONTRACT=OK | passes/probe-matrix/b2/cells.md:37
+- F03.C11 CONTRACT=SILENT_DROP | passes/probe-matrix/b2/cells.md:38
+- F03.C12 CONTRACT=NA | passes/probe-matrix/b2/cells.md:39
+- F03.C13 CONTRACT=NA | passes/probe-matrix/b2/cells.md:40
+- F03.pts.C1 CONTRACT=WRONG | passes/siblings/report.md:18
+
+### F04
+
+- F04.p1.C1 CONTRACT=REJECT | passes/probe-matrix/b2/cells.md:41
+- F04.p1.C2 CONTRACT=REJECT | passes/probe-matrix/b2/cells.md:42
+- F04.p1.C3 CONTRACT=OK | passes/probe-matrix/b2/cells.md:43
+- F04.p1.C4 CONTRACT=OK | passes/probe-matrix/b2/cells.md:44
+- F04.p1.C5 CONTRACT=OK | passes/probe-matrix/b2/cells.md:45
+- F04.p1.C6 CONTRACT=NA | passes/probe-matrix/b2/cells.md:46
+- F04.p1.C7 CONTRACT=NA | passes/probe-matrix/b2/cells.md:47
+- F04.p2.C1 CONTRACT=REJECT | passes/probe-matrix/b2/cells.md:48
+- F04.p2.C2 CONTRACT=REJECT | passes/probe-matrix/b2/cells.md:49
+- F04.p2.C3 CONTRACT=OK | passes/probe-matrix/b2/cells.md:50
+- F04.p2.C4 CONTRACT=OK | passes/probe-matrix/b2/cells.md:51
+- F04.p2.C5 CONTRACT=SILENT_DROP | passes/probe-matrix/b2/cells.md:52
+- F04.p2.C6 CONTRACT=NA | passes/probe-matrix/b2/cells.md:53
+- F04.p2.C7 CONTRACT=NA | passes/probe-matrix/b2/cells.md:54
+- F04.bulge.C1 CONTRACT=SILENT_DROP | passes/probe-matrix/b2/cells.md:55
+- F04.bulge.C2 CONTRACT=SILENT_DROP | passes/probe-matrix/b2/cells.md:56
+- F04.bulge.C3 CONTRACT=OK | passes/probe-matrix/b2/cells.md:57
+- F04.bulge.C4 CONTRACT=OK | passes/probe-matrix/b2/cells.md:58
+- F04.bulge.C5 CONTRACT=OK | passes/probe-matrix/b2/cells.md:59
+- F04.bulge.C6 CONTRACT=NA | passes/probe-matrix/b2/cells.md:60
+- F04.bulge.C7 CONTRACT=NA | passes/probe-matrix/b2/cells.md:61
+- F04.C8 CONTRACT=OK | passes/probe-matrix/b2/cells.md:62
+- F04.C9 CONTRACT=OK | passes/probe-matrix/b2/cells.md:63
+- F04.C10 CONTRACT=OK | passes/probe-matrix/b2/cells.md:64
+- F04.C11 CONTRACT=OK | passes/probe-matrix/b2/cells.md:65
+- F04.C12 CONTRACT=NA | passes/probe-matrix/b2/cells.md:66
+- F04.C13 CONTRACT=NA | passes/probe-matrix/b2/cells.md:67
+- F04.bulge.C1 CONTRACT=WRONG | passes/siblings/report.md:19
+
+### F05
+
+- F05.p1.C1 CONTRACT=WRONG | passes/probe-matrix/b3/cells.md:7
+- F05.p1.C2 CONTRACT=WRONG | passes/probe-matrix/b3/cells.md:8
+- F05.p1.C3 CONTRACT=OK | passes/probe-matrix/b3/cells.md:9
+- F05.p1.C4 CONTRACT=OK | passes/probe-matrix/b3/cells.md:10
+- F05.p1.C5 CONTRACT=OK | passes/probe-matrix/b3/cells.md:11
+- F05.p1.C6 CONTRACT=NA | passes/probe-matrix/b3/cells.md:12
+- F05.p1.C7 CONTRACT=NA | passes/probe-matrix/b3/cells.md:13
+- F05.p2.C1 CONTRACT=WRONG | passes/probe-matrix/b3/cells.md:14
+- F05.p2.C2 CONTRACT=WRONG | passes/probe-matrix/b3/cells.md:15
+- F05.p2.C3 CONTRACT=OK | passes/probe-matrix/b3/cells.md:16
+- F05.p2.C4 CONTRACT=OK | passes/probe-matrix/b3/cells.md:17
+- F05.p2.C5 CONTRACT=OK | passes/probe-matrix/b3/cells.md:18
+- F05.p2.C6 CONTRACT=NA | passes/probe-matrix/b3/cells.md:19
+- F05.p2.C7 CONTRACT=NA | passes/probe-matrix/b3/cells.md:20
+- F05.bulge.C1 CONTRACT=OK | passes/probe-matrix/b3/cells.md:21
+- F05.bulge.C2 CONTRACT=OK | passes/probe-matrix/b3/cells.md:22
+- F05.bulge.C3 CONTRACT=OK | passes/probe-matrix/b3/cells.md:23
+- F05.bulge.C4 CONTRACT=OK | passes/probe-matrix/b3/cells.md:24
+- F05.bulge.C5 CONTRACT=OK | passes/probe-matrix/b3/cells.md:25
+- F05.bulge.C6 CONTRACT=NA | passes/probe-matrix/b3/cells.md:26
+- F05.bulge.C7 CONTRACT=NA | passes/probe-matrix/b3/cells.md:27
+- F05.max_chord_error.C1 CONTRACT=OK | passes/probe-matrix/b3/cells.md:28
+- F05.max_chord_error.C2 CONTRACT=OK | passes/probe-matrix/b3/cells.md:29
+- F05.max_chord_error.C3 CONTRACT=OK | passes/probe-matrix/b3/cells.md:30
+- F05.max_chord_error.C4 CONTRACT=OK | passes/probe-matrix/b3/cells.md:31
+- F05.max_chord_error.C5 CONTRACT=OK | passes/probe-matrix/b3/cells.md:32
+- F05.max_chord_error.C6 CONTRACT=NA | passes/probe-matrix/b3/cells.md:33
+- F05.max_chord_error.C7 CONTRACT=NA | passes/probe-matrix/b3/cells.md:34
+- F05.C8 CONTRACT=OK | passes/probe-matrix/b3/cells.md:35
+- F05.C9 CONTRACT=OK | passes/probe-matrix/b3/cells.md:36
+- F05.C10 CONTRACT=OK | passes/probe-matrix/b3/cells.md:37
+- F05.C11 CONTRACT=OK | passes/probe-matrix/b3/cells.md:38
+- F05.C12 CONTRACT=NA | passes/probe-matrix/b3/cells.md:39
+- F05.C13 CONTRACT=NA | passes/probe-matrix/b3/cells.md:40
+- F05.bulge.C1 CONTRACT=OK | passes/siblings/report.md:20
+
+### F06
+
+- F06.angle.C1 CONTRACT=REJECT | passes/probe-matrix/b3/cells.md:41
+- F06.angle.C2 CONTRACT=REJECT | passes/probe-matrix/b3/cells.md:42
+- F06.angle.C3 CONTRACT=OK | passes/probe-matrix/b3/cells.md:43
+- F06.angle.C4 CONTRACT=OK | passes/probe-matrix/b3/cells.md:44
+- F06.angle.C5 CONTRACT=OK | passes/probe-matrix/b3/cells.md:45
+- F06.angle.C6 CONTRACT=NA | passes/probe-matrix/b3/cells.md:46
+- F06.angle.C7 CONTRACT=NA | passes/probe-matrix/b3/cells.md:47
+- F06.start_angle.C1 CONTRACT=REJECT | passes/probe-matrix/b3/cells.md:48
+- F06.start_angle.C2 CONTRACT=REJECT | passes/probe-matrix/b3/cells.md:49
+- F06.start_angle.C3 CONTRACT=OK | passes/probe-matrix/b3/cells.md:50
+- F06.start_angle.C4 CONTRACT=OK | passes/probe-matrix/b3/cells.md:51
+- F06.start_angle.C5 CONTRACT=OK | passes/probe-matrix/b3/cells.md:52
+- F06.start_angle.C6 CONTRACT=NA | passes/probe-matrix/b3/cells.md:53
+- F06.start_angle.C7 CONTRACT=NA | passes/probe-matrix/b3/cells.md:54
+- F06.end_angle.C1 CONTRACT=REJECT | passes/probe-matrix/b3/cells.md:55
+- F06.end_angle.C2 CONTRACT=REJECT | passes/probe-matrix/b3/cells.md:56
+- F06.end_angle.C3 CONTRACT=OK | passes/probe-matrix/b3/cells.md:57
+- F06.end_angle.C4 CONTRACT=OK | passes/probe-matrix/b3/cells.md:58
+- F06.end_angle.C5 CONTRACT=OK | passes/probe-matrix/b3/cells.md:59
+- F06.end_angle.C6 CONTRACT=NA | passes/probe-matrix/b3/cells.md:60
+- F06.end_angle.C7 CONTRACT=NA | passes/probe-matrix/b3/cells.md:61
+- F06.C8 CONTRACT=OK | passes/probe-matrix/b3/cells.md:62
+- F06.C9 CONTRACT=OK | passes/probe-matrix/b3/cells.md:63
+- F06.C10 CONTRACT=OK | passes/probe-matrix/b3/cells.md:64
+- F06.C11 CONTRACT=OK | passes/probe-matrix/b3/cells.md:65
+- F06.C12 CONTRACT=NA | passes/probe-matrix/b3/cells.md:66
+- F06.C13 CONTRACT=NA | passes/probe-matrix/b3/cells.md:67
+- F06.angle.C1 CONTRACT=OK | passes/siblings/report.md:21
+
+### F07
+
+- F07.p1.C1 CONTRACT=REJECT | passes/probe-matrix/b4/cells.md:7
+- F07.p1.C2 CONTRACT=REJECT | passes/probe-matrix/b4/cells.md:8
+- F07.p1.C3 CONTRACT=OK | passes/probe-matrix/b4/cells.md:9
+- F07.p1.C4 CONTRACT=OK | passes/probe-matrix/b4/cells.md:10
+- F07.p1.C5 CONTRACT=OK | passes/probe-matrix/b4/cells.md:11
+- F07.p1.C6 CONTRACT=NA | passes/probe-matrix/b4/cells.md:12
+- F07.p1.C7 CONTRACT=NA | passes/probe-matrix/b4/cells.md:13
+- F07.p2.C1 CONTRACT=REJECT | passes/probe-matrix/b4/cells.md:14
+- F07.p2.C2 CONTRACT=REJECT | passes/probe-matrix/b4/cells.md:15
+- F07.p2.C3 CONTRACT=OK | passes/probe-matrix/b4/cells.md:16
+- F07.p2.C4 CONTRACT=OK | passes/probe-matrix/b4/cells.md:17
+- F07.p2.C5 CONTRACT=OK | passes/probe-matrix/b4/cells.md:18
+- F07.p2.C6 CONTRACT=NA | passes/probe-matrix/b4/cells.md:19
+- F07.p2.C7 CONTRACT=NA | passes/probe-matrix/b4/cells.md:20
+- F07.center.C1 CONTRACT=REJECT | passes/probe-matrix/b4/cells.md:21
+- F07.center.C2 CONTRACT=REJECT | passes/probe-matrix/b4/cells.md:22
+- F07.center.C3 CONTRACT=OK | passes/probe-matrix/b4/cells.md:23
+- F07.center.C4 CONTRACT=OK | passes/probe-matrix/b4/cells.md:24
+- F07.center.C5 CONTRACT=OK | passes/probe-matrix/b4/cells.md:25
+- F07.center.C6 CONTRACT=NA | passes/probe-matrix/b4/cells.md:26
+- F07.center.C7 CONTRACT=NA | passes/probe-matrix/b4/cells.md:27
+- F07.radius.C1 CONTRACT=REJECT | passes/probe-matrix/b4/cells.md:28
+- F07.radius.C2 CONTRACT=REJECT | passes/probe-matrix/b4/cells.md:29
+- F07.radius.C3 CONTRACT=OK | passes/probe-matrix/b4/cells.md:30
+- F07.radius.C4 CONTRACT=REJECT | passes/probe-matrix/b4/cells.md:31
+- F07.radius.C5 CONTRACT=OK | passes/probe-matrix/b4/cells.md:32
+- F07.radius.C6 CONTRACT=NA | passes/probe-matrix/b4/cells.md:33
+- F07.radius.C7 CONTRACT=NA | passes/probe-matrix/b4/cells.md:34
+- F07.out_i1.C1 CONTRACT=OK | passes/probe-matrix/b4/cells.md:35
+- F07.out_i1.C2 CONTRACT=OK | passes/probe-matrix/b4/cells.md:36
+- F07.out_i1.C3 CONTRACT=OK | passes/probe-matrix/b4/cells.md:37
+- F07.out_i1.C4 CONTRACT=OK | passes/probe-matrix/b4/cells.md:38
+- F07.out_i1.C5 CONTRACT=OK | passes/probe-matrix/b4/cells.md:39
+- F07.out_i1.C6 CONTRACT=NA | passes/probe-matrix/b4/cells.md:40
+- F07.out_i1.C7 CONTRACT=NA | passes/probe-matrix/b4/cells.md:41
+- F07.out_i2.C1 CONTRACT=OK | passes/probe-matrix/b4/cells.md:42
+- F07.out_i2.C2 CONTRACT=OK | passes/probe-matrix/b4/cells.md:43
+- F07.out_i2.C3 CONTRACT=OK | passes/probe-matrix/b4/cells.md:44
+- F07.out_i2.C4 CONTRACT=OK | passes/probe-matrix/b4/cells.md:45
+- F07.out_i2.C5 CONTRACT=OK | passes/probe-matrix/b4/cells.md:46
+- F07.out_i2.C6 CONTRACT=NA | passes/probe-matrix/b4/cells.md:47
+- F07.out_i2.C7 CONTRACT=NA | passes/probe-matrix/b4/cells.md:48
+- F07.out_count.C1 CONTRACT=NA | passes/probe-matrix/b4/cells.md:49
+- F07.out_count.C2 CONTRACT=NA | passes/probe-matrix/b4/cells.md:50
+- F07.out_count.C3 CONTRACT=NA | passes/probe-matrix/b4/cells.md:51
+- F07.out_count.C4 CONTRACT=OK | passes/probe-matrix/b4/cells.md:52
+- F07.out_count.C5 CONTRACT=NA | passes/probe-matrix/b4/cells.md:53
+- F07.out_count.C6 CONTRACT=NA | passes/probe-matrix/b4/cells.md:54
+- F07.out_count.C7 CONTRACT=NA | passes/probe-matrix/b4/cells.md:55
+- F07.C8 CONTRACT=OK | passes/probe-matrix/b4/cells.md:56
+- F07.C9 CONTRACT=OK | passes/probe-matrix/b4/cells.md:57
+- F07.C10 CONTRACT=OK | passes/probe-matrix/b4/cells.md:58
+- F07.C11 CONTRACT=OK | passes/probe-matrix/b4/cells.md:59
+- F07.C12 CONTRACT=WRONG | passes/probe-matrix/b4/cells.md:60
+- F07.C13 CONTRACT=WRONG | passes/probe-matrix/b4/cells.md:61
+- F07.C12 CONTRACT=WRONG | passes/siblings/report.md:22
+
+### F08
+
+- F08.c1.C1 CONTRACT=REJECT | passes/probe-matrix/b5/cells.md:7
+- F08.c1.C2 CONTRACT=REJECT | passes/probe-matrix/b5/cells.md:8
+- F08.c1.C3 CONTRACT=OK | passes/probe-matrix/b5/cells.md:9
+- F08.c1.C4 CONTRACT=OK | passes/probe-matrix/b5/cells.md:10
+- F08.c1.C5 CONTRACT=OK | passes/probe-matrix/b5/cells.md:11
+- F08.c1.C6 CONTRACT=NA | passes/probe-matrix/b5/cells.md:12
+- F08.c1.C7 CONTRACT=NA | passes/probe-matrix/b5/cells.md:13
+- F08.r1.C1 CONTRACT=REJECT | passes/probe-matrix/b5/cells.md:14
+- F08.r1.C2 CONTRACT=REJECT | passes/probe-matrix/b5/cells.md:15
+- F08.r1.C3 CONTRACT=OK | passes/probe-matrix/b5/cells.md:16
+- F08.r1.C4 CONTRACT=REJECT | passes/probe-matrix/b5/cells.md:17
+- F08.r1.C5 CONTRACT=OK | passes/probe-matrix/b5/cells.md:18
+- F08.r1.C6 CONTRACT=NA | passes/probe-matrix/b5/cells.md:19
+- F08.r1.C7 CONTRACT=NA | passes/probe-matrix/b5/cells.md:20
+- F08.c2.C1 CONTRACT=REJECT | passes/probe-matrix/b5/cells.md:21
+- F08.c2.C2 CONTRACT=REJECT | passes/probe-matrix/b5/cells.md:22
+- F08.c2.C3 CONTRACT=OK | passes/probe-matrix/b5/cells.md:23
+- F08.c2.C4 CONTRACT=OK | passes/probe-matrix/b5/cells.md:24
+- F08.c2.C5 CONTRACT=OK | passes/probe-matrix/b5/cells.md:25
+- F08.c2.C6 CONTRACT=NA | passes/probe-matrix/b5/cells.md:26
+- F08.c2.C7 CONTRACT=NA | passes/probe-matrix/b5/cells.md:27
+- F08.r2.C1 CONTRACT=REJECT | passes/probe-matrix/b5/cells.md:28
+- F08.r2.C2 CONTRACT=REJECT | passes/probe-matrix/b5/cells.md:29
+- F08.r2.C3 CONTRACT=OK | passes/probe-matrix/b5/cells.md:30
+- F08.r2.C4 CONTRACT=REJECT | passes/probe-matrix/b5/cells.md:31
+- F08.r2.C5 CONTRACT=OK | passes/probe-matrix/b5/cells.md:32
+- F08.r2.C6 CONTRACT=NA | passes/probe-matrix/b5/cells.md:33
+- F08.r2.C7 CONTRACT=NA | passes/probe-matrix/b5/cells.md:34
+- F08.out_i1.C1 CONTRACT=OK | passes/probe-matrix/b5/cells.md:35
+- F08.out_i1.C2 CONTRACT=OK | passes/probe-matrix/b5/cells.md:36
+- F08.out_i1.C3 CONTRACT=OK | passes/probe-matrix/b5/cells.md:37
+- F08.out_i1.C4 CONTRACT=OK | passes/probe-matrix/b5/cells.md:38
+- F08.out_i1.C5 CONTRACT=OK | passes/probe-matrix/b5/cells.md:39
+- F08.out_i1.C6 CONTRACT=NA | passes/probe-matrix/b5/cells.md:40
+- F08.out_i1.C7 CONTRACT=NA | passes/probe-matrix/b5/cells.md:41
+- F08.out_i2.C1 CONTRACT=OK | passes/probe-matrix/b5/cells.md:42
+- F08.out_i2.C2 CONTRACT=OK | passes/probe-matrix/b5/cells.md:43
+- F08.out_i2.C3 CONTRACT=OK | passes/probe-matrix/b5/cells.md:44
+- F08.out_i2.C4 CONTRACT=OK | passes/probe-matrix/b5/cells.md:45
+- F08.out_i2.C5 CONTRACT=OK | passes/probe-matrix/b5/cells.md:46
+- F08.out_i2.C6 CONTRACT=NA | passes/probe-matrix/b5/cells.md:47
+- F08.out_i2.C7 CONTRACT=NA | passes/probe-matrix/b5/cells.md:48
+- F08.out_count.C1 CONTRACT=NA | passes/probe-matrix/b5/cells.md:49
+- F08.out_count.C2 CONTRACT=NA | passes/probe-matrix/b5/cells.md:50
+- F08.out_count.C3 CONTRACT=NA | passes/probe-matrix/b5/cells.md:51
+- F08.out_count.C4 CONTRACT=OK | passes/probe-matrix/b5/cells.md:52
+- F08.out_count.C5 CONTRACT=NA | passes/probe-matrix/b5/cells.md:53
+- F08.out_count.C6 CONTRACT=NA | passes/probe-matrix/b5/cells.md:54
+- F08.out_count.C7 CONTRACT=NA | passes/probe-matrix/b5/cells.md:55
+- F08.C8 CONTRACT=OK | passes/probe-matrix/b5/cells.md:56
+- F08.C9 CONTRACT=OK | passes/probe-matrix/b5/cells.md:57
+- F08.C10 CONTRACT=OK | passes/probe-matrix/b5/cells.md:58
+- F08.C11 CONTRACT=OK | passes/probe-matrix/b5/cells.md:59
+- F08.C12 CONTRACT=WRONG | passes/probe-matrix/b5/cells.md:60
+- F08.C13 CONTRACT=WRONG | passes/probe-matrix/b5/cells.md:61
+- F08.C12 CONTRACT=WRONG | passes/siblings/report.md:23
+
+### F09
+
+- F09.p1.C1 CONTRACT=REJECT | passes/probe-matrix/b6/cells.md:7
+- F09.p1.C2 CONTRACT=REJECT | passes/probe-matrix/b6/cells.md:8
+- F09.p1.C3 CONTRACT=OK | passes/probe-matrix/b6/cells.md:9
+- F09.p1.C4 CONTRACT=OK | passes/probe-matrix/b6/cells.md:10
+- F09.p1.C5 CONTRACT=OK | passes/probe-matrix/b6/cells.md:11
+- F09.p1.C6 CONTRACT=NA | passes/probe-matrix/b6/cells.md:12
+- F09.p1.C7 CONTRACT=NA | passes/probe-matrix/b6/cells.md:13
+- F09.p2.C1 CONTRACT=REJECT | passes/probe-matrix/b6/cells.md:14
+- F09.p2.C2 CONTRACT=REJECT | passes/probe-matrix/b6/cells.md:15
+- F09.p2.C3 CONTRACT=OK | passes/probe-matrix/b6/cells.md:16
+- F09.p2.C4 CONTRACT=OK | passes/probe-matrix/b6/cells.md:17
+- F09.p2.C5 CONTRACT=OK | passes/probe-matrix/b6/cells.md:18
+- F09.p2.C6 CONTRACT=NA | passes/probe-matrix/b6/cells.md:19
+- F09.p2.C7 CONTRACT=NA | passes/probe-matrix/b6/cells.md:20
+- F09.center.C1 CONTRACT=REJECT | passes/probe-matrix/b6/cells.md:21
+- F09.center.C2 CONTRACT=REJECT | passes/probe-matrix/b6/cells.md:22
+- F09.center.C3 CONTRACT=OK | passes/probe-matrix/b6/cells.md:23
+- F09.center.C4 CONTRACT=OK | passes/probe-matrix/b6/cells.md:24
+- F09.center.C5 CONTRACT=OK | passes/probe-matrix/b6/cells.md:25
+- F09.center.C6 CONTRACT=NA | passes/probe-matrix/b6/cells.md:26
+- F09.center.C7 CONTRACT=NA | passes/probe-matrix/b6/cells.md:27
+- F09.radius.C1 CONTRACT=REJECT | passes/probe-matrix/b6/cells.md:28
+- F09.radius.C2 CONTRACT=REJECT | passes/probe-matrix/b6/cells.md:29
+- F09.radius.C3 CONTRACT=OK | passes/probe-matrix/b6/cells.md:30
+- F09.radius.C4 CONTRACT=REJECT | passes/probe-matrix/b6/cells.md:31
+- F09.radius.C5 CONTRACT=OK | passes/probe-matrix/b6/cells.md:32
+- F09.radius.C6 CONTRACT=NA | passes/probe-matrix/b6/cells.md:33
+- F09.radius.C7 CONTRACT=NA | passes/probe-matrix/b6/cells.md:34
+- F09.start_angle.C1 CONTRACT=REJECT | passes/probe-matrix/b6/cells.md:35
+- F09.start_angle.C2 CONTRACT=REJECT | passes/probe-matrix/b6/cells.md:36
+- F09.start_angle.C3 CONTRACT=OK | passes/probe-matrix/b6/cells.md:37
+- F09.start_angle.C4 CONTRACT=OK | passes/probe-matrix/b6/cells.md:38
+- F09.start_angle.C5 CONTRACT=OK | passes/probe-matrix/b6/cells.md:39
+- F09.start_angle.C6 CONTRACT=NA | passes/probe-matrix/b6/cells.md:40
+- F09.start_angle.C7 CONTRACT=NA | passes/probe-matrix/b6/cells.md:41
+- F09.end_angle.C1 CONTRACT=REJECT | passes/probe-matrix/b6/cells.md:42
+- F09.end_angle.C2 CONTRACT=REJECT | passes/probe-matrix/b6/cells.md:43
+- F09.end_angle.C3 CONTRACT=OK | passes/probe-matrix/b6/cells.md:44
+- F09.end_angle.C4 CONTRACT=OK | passes/probe-matrix/b6/cells.md:45
+- F09.end_angle.C5 CONTRACT=OK | passes/probe-matrix/b6/cells.md:46
+- F09.end_angle.C6 CONTRACT=NA | passes/probe-matrix/b6/cells.md:47
+- F09.end_angle.C7 CONTRACT=NA | passes/probe-matrix/b6/cells.md:48
+- F09.out_i1.C1 CONTRACT=OK | passes/probe-matrix/b6/cells.md:49
+- F09.out_i1.C2 CONTRACT=OK | passes/probe-matrix/b6/cells.md:50
+- F09.out_i1.C3 CONTRACT=OK | passes/probe-matrix/b6/cells.md:51
+- F09.out_i1.C4 CONTRACT=OK | passes/probe-matrix/b6/cells.md:52
+- F09.out_i1.C5 CONTRACT=OK | passes/probe-matrix/b6/cells.md:53
+- F09.out_i1.C6 CONTRACT=NA | passes/probe-matrix/b6/cells.md:54
+- F09.out_i1.C7 CONTRACT=NA | passes/probe-matrix/b6/cells.md:55
+- F09.out_i2.C1 CONTRACT=OK | passes/probe-matrix/b6/cells.md:56
+- F09.out_i2.C2 CONTRACT=OK | passes/probe-matrix/b6/cells.md:57
+- F09.out_i2.C3 CONTRACT=OK | passes/probe-matrix/b6/cells.md:58
+- F09.out_i2.C4 CONTRACT=OK | passes/probe-matrix/b6/cells.md:59
+- F09.out_i2.C5 CONTRACT=OK | passes/probe-matrix/b6/cells.md:60
+- F09.out_i2.C6 CONTRACT=NA | passes/probe-matrix/b6/cells.md:61
+- F09.out_i2.C7 CONTRACT=NA | passes/probe-matrix/b6/cells.md:62
+- F09.out_count.C1 CONTRACT=NA | passes/probe-matrix/b6/cells.md:63
+- F09.out_count.C2 CONTRACT=NA | passes/probe-matrix/b6/cells.md:64
+- F09.out_count.C3 CONTRACT=NA | passes/probe-matrix/b6/cells.md:65
+- F09.out_count.C4 CONTRACT=OK | passes/probe-matrix/b6/cells.md:66
+- F09.out_count.C5 CONTRACT=NA | passes/probe-matrix/b6/cells.md:67
+- F09.out_count.C6 CONTRACT=NA | passes/probe-matrix/b6/cells.md:68
+- F09.out_count.C7 CONTRACT=NA | passes/probe-matrix/b6/cells.md:69
+- F09.C8 CONTRACT=OK | passes/probe-matrix/b6/cells.md:70
+- F09.C9 CONTRACT=OK | passes/probe-matrix/b6/cells.md:71
+- F09.C10 CONTRACT=OK | passes/probe-matrix/b6/cells.md:72
+- F09.C11 CONTRACT=OK | passes/probe-matrix/b6/cells.md:73
+- F09.C12 CONTRACT=OK | passes/probe-matrix/b6/cells.md:74
+- F09.C13 CONTRACT=OK | passes/probe-matrix/b6/cells.md:75
+- F09.C12 CONTRACT=OK | passes/siblings/report.md:24

@@ -1,0 +1,2 @@
+compare: gtc_om_env-O0.txt vs gtc_om_env-O2.txt (header excluded)
+result: IDENTICAL

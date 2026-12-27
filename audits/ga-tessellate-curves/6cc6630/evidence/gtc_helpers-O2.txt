@@ -1,0 +1,33 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 6cc66309055ed015e3e8ff2c27e7256fd24ae6bd
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O2
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/6cc66309055ed015e3e8ff2c27e7256fd24ae6bd/build-O2/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/6cc66309055ed015e3e8ff2c27e7256fd24ae6bd/src/nscad/include -I/tmp/nscad-evidence/6cc66309055ed015e3e8ff2c27e7256fd24ae6bd/build-O2/include -I/tmp/nscad-evidence/6cc66309055ed015e3e8ff2c27e7256fd24ae6bd/src/nscad/src -O2 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver gtc_helpers.cpp sha256=43dcb0e6b8687071a5020aa1ec796640bfdf45bb3da12951da1614123af18c50
+run: probe-gtc_helpers-O2
+status: EXIT 0
+--- stdout ---
+lr_eq=1 lr_half=1 lr_two=0 lr_nan_need=0 lr_nan_far=0
+lc_touch ok=1 count=1 h=1 lr=1 i1x=0 i1y=1 i2x=8 i2y=8
+lc_half ok=1 count=1 h=1.0000005000000001 lr=1 i1x=0 i1y=1.0000005000000001 i2x=8 i2y=8
+lc_eps ok=1 count=1 h=1.0000009999999999 lr=1 i1x=0 i1y=1.0000009999999999 i2x=8 i2y=8
+lc_two ok=0 count=0 h=1.0000020000000001 lr=0 i1x=7 i1y=7 i2x=8 i2y=8
+cc_touch ok=1 count=1 dist=2 lr=1 i1x=1 i1y=0
+cc_half ok=1 count=1 dist=2.0000005000000001 lr=1 i1x=1.00000025 i1y=0
+cc_eps ok=1 count=1 dist=2.0000010000000001 lr=1 i1x=1.0000005000000001 i1y=0
+cc_two ok=0 count=0 dist=2.0000019999999998 lr=0 i1x=7 i1y=7
+cci_touch ok=1 count=1 dist=1 lr=1 i1x=2 i1y=0
+cci_half ok=1 count=1 dist=0.99999950000000004 lr=1 i1x=2.0000005000003749 i1y=0
+cci_eps ok=1 count=1 dist=0.99999899999999997 lr=1 i1x=2.0000010000014998 i1y=0
+cci_two ok=0 count=0 dist=0.99999800000000005 lr=0 i1x=7 i1y=7
+aat_r1=9.9999999999999995e-07 aeps=1.0000000000000001e-09 aat_r1e8=1e-14 aat_nan=1
+ang_end=1 ang_half_aeps=1 ang_two_aeps=0 ang_half_aat=0 ang_nan=0
+tp_ok_n=15 tp_nan_n=4 tp_nan0x=nan tp_ex_n=15
+box_ok empty=0 miny=-1 box_nanb empty=0 miny=0 maxy=0 box_nanp empty=1
+tb_nan_n=2 tb_nan0x=0 tb_nan1x=2
+la_right ok=1 count=1 a1x=1 a1y=0
+--- stderr ---
+--- end ---

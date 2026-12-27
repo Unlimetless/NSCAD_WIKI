@@ -1,0 +1,61 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 6cc66309055ed015e3e8ff2c27e7256fd24ae6bd
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O2
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/6cc66309055ed015e3e8ff2c27e7256fd24ae6bd/build-O2/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/6cc66309055ed015e3e8ff2c27e7256fd24ae6bd/src/nscad/include -I/tmp/nscad-evidence/6cc66309055ed015e3e8ff2c27e7256fd24ae6bd/build-O2/include -I/tmp/nscad-evidence/6cc66309055ed015e3e8ff2c27e7256fd24ae6bd/src/nscad/src -O2 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver gtc_sib.cpp sha256=bf8b89e68182a78bf63af89175c6961dec1b61a47d6f0352750a14fd5ce604e5
+run: probe-gtc_sib-O2
+status: EXIT 0
+--- stdout ---
+A_semi arc_ok=1 kind=arc r=1 f_r=1 f_s=1 f_half=1.5707963267948966 at0_x=1 at0_y=-1 arc_mid_x=1 arc_mid_y=-1 bmid_x=1 bmid_y=-1 at0_eq_mid=1
+A_neg arc_ok=1 at0_x=1 at0_y=1 arc_mid_x=1 arc_mid_y=1 n_y=1
+A_swap arc_ok=1 at0_x=1 at0_y=-1 r=1
+A_box min_x=0 min_y=-1 max_x=2 max_y=0 empty=0
+CELL F01.C9 unit_at0_x=1 unit_at0_y=-1 neg_at0_x=1 neg_at0_y=1
+CELL F02.C8 swap_at0_x=1 swap_at0_y=-1 swap_r=1 unit_r=1
+B_open tb_n=13 tp_n=13 tb0_eq=1 tblast_eq=1 tp0_eq=1 tplast_eq=1
+B_nan_bulge kind=degenerate arc_ok=0 tb_n=2 tp_n=2 tb0_x=0 tb0_y=0 tblast_x=2 tblast_y=0 box_empty=0 box_finite=1 min_x=0 min_y=0 max_x=2 max_y=0 mid_x=nan mid_y=nan len=nan
+B_inf_bulge kind=degenerate tb_n=2 tp_n=2 box_empty=0 min_y=0 max_y=0 mid_x=nan mid_y=nan
+B_nan_p1 kind=degenerate tb_n=2 tp_n=2 box_empty=1 tb0_x=nan tb0_y=0 tp0_x=nan tp0_y=0 mid_x=nan mid_y=nan
+B_dmax_p2 kind=degenerate box_empty=0 box_finite=1 min_x=0 min_y=0 max_x=1.7976931348623157e+308 max_y=0 mid_x=nan mid_y=nan tb_n=2
+B_square tp_n=15 miss_n=15 excess_nan_n=15 excess_inf_n=15 empty_b_n=4 ring=5.5707963267948966 ring_ex=nan ring_exi=nan
+B_tiny kind=straight is_arc=0 tb_n=2 box_min_y=0
+CELL F03.C11 base_n=4 over_nan_in=[1,0,0,0,nan] over_pinf_in=[1,0,0,0,+inf] over_ninf_in=[1,0,0,0,-inf] base_tp_n=15 over_nan_tp_n=15 over_pinf_tp_n=15 ring_ex=nan
+CELL F04.bulge.C1 nan_box_empty=0 nan_min_y=0 nan_max_y=0 mid_nan_x=nan
+CELL F05.bulge.C1 nan_tb_n=2 nan_tb0_x=0 nan_tbL_x=2
+CELL F03.pts.C1 nan_tp_n=2 nan_tp0_x=nan box_empty=1
+C_finite on_mid=1 off_far=0 on_start=1 on_end=1 wrap=1 full=1
+C_nan on_nan=0 start_nan=0 end_nan=0 nrm_nan=nan on_inf=0 nrm_inf=nan
+C_eps on_end=1 on_below=1 on_above=0 aeps=1.0000000000000001e-09
+CELL F06.angle.C1 nan_on=0 nrm_nan=nan
+CELL F06.C10 eps_val=1.0000000000000001e-09 below_eps_in=1.0000000005 above_eps_in=1.0000000019999999 below_eps_on=1 above_eps_on=0
+D_lc ok=1 count=2 i1_x=-1 i1_y=0 i2_x=1 i2_y=0
+D_cc ok=1 count=2 j1_x=0.5 j1_y=0.8660254037844386 j2_x=0.5 j2_y=-0.8660254037844386
+D_la ok=1 count=1 k1_x=1 k1_y=0 k2_x=8 k2_y=8
+D_lc_nan ok=0 count=0 i1_kept=1 i2_kept=1
+D_cc_nan ok=0 count=0 i1_kept=1 i2_kept=1
+D_la_nan ok=0 count=0 i1_kept=1 i2_kept=1
+D_lines_nan ok=0 kept=1
+D_lc_ov ok=0 count=0 i1_kept=1 i2_kept=1 o1_x=nan o1_y=nan o2_x=8 o2_y=8
+D_cc_ov ok=0 count=0 i1_kept=1 i2_kept=1 r1_x=nan r1_y=nan r2_x=8 r2_y=8
+D_la_ov ok=0 count=0 i1_kept=1 i2_kept=1 s1_x=7 s1_y=7 s2_x=8 s2_y=8
+D_lines_ov ok=0 kept=1 hit_x=7 hit_y=7
+D_lc_alias ok=1 count=2 both_x=1 both_y=0
+D_cc_alias ok=1 count=2 both_x=0.5 both_y=-0.8660254037844386
+D_la_alias ok=1 count=2 both_x=1 both_y=0
+D_lc_short ok=0 count=0 i1_kept=1
+D_cc_close ok=0 count=0 i1_kept=1
+D_lc_r0 ok=1 count=1 w1_x=0 w1_y=0
+D_cc_r0 ok=1 count=1 v1_x=0 v1_y=0
+D_lc_miss ok=0 count=0 i1_kept=1 i2_kept=1
+CELL F07.C12 nan_ok=0 nan_i1_kept=1 ov_ok=0 ov_i1_kept=1 ov_i1_x=nan ov_i1_y=nan
+CELL F08.C12 nan_ok=0 nan_i1_kept=1 ov_ok=0 ov_i1_kept=1 ov_i1_x=nan ov_i1_y=nan
+CELL F09.C12 nan_ok=0 nan_i1_kept=1 ov_ok=0 ov_i1_kept=1 ov_i1_x=7 ov_i1_y=7
+CELL F07.C13 alias_ok=1 alias_count=2 alias_x=1 alias_y=0
+CELL F08.C13 alias_ok=1 alias_count=2 alias_x=0.5 alias_y=-0.8660254037844386
+CELL F09.C13 alias_ok=1 alias_count=2 alias_x=1 alias_y=0
+--- stderr ---
+--- end ---

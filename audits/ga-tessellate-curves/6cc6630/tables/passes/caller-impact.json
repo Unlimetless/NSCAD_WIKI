@@ -1,0 +1,16 @@
+{
+  "pass": "caller-impact",
+  "wave": 2,
+  "unit": "ga-tessellate-curves",
+  "batched": false,
+  "skip_if_empty": true,
+  "empty": false,
+  "inputs": [
+    "nscad::kernel::detail::hatch_loops",
+    "nscad::kernel::snap",
+    "nscad::kernel::bounds",
+    "nscad::kernel::(anon)::polyline_bulge_error",
+    "nscad::kernel::(anon)::cut_by_round",
+    "nscad::kernel::(anon)::cut_by_segment"
+  ]
+}

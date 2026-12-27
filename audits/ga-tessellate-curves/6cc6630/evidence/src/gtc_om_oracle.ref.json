@@ -1,0 +1,208 @@
+{
+  "cases": [
+    {
+      "op": "bulge_arc",
+      "id": "unit_semi",
+      "p1": [0, 0],
+      "p2": [2, 0],
+      "bulge": 1,
+      "measured": {
+        "radius": "1",
+        "center_x": "1",
+        "center_y": "0",
+        "arc_mid_x": "1",
+        "arc_mid_y": "-1",
+        "sagitta": "1",
+        "chord": "2"
+      },
+      "tol": {"length": "1e-12", "ulp": 1}
+    },
+    {
+      "op": "bulge_angles",
+      "id": "unit_semi_ang",
+      "p1": [0, 0],
+      "p2": [2, 0],
+      "bulge": 1,
+      "measured": {
+        "sweep": "3.1415926535897931",
+        "start_angle": "3.1415926535897931"
+      },
+      "tol": {"angle": "1e-12", "ulp": 1}
+    },
+    {
+      "op": "bulge_arc",
+      "id": "neg_semi",
+      "p1": [0, 0],
+      "p2": [2, 0],
+      "bulge": -1,
+      "measured": {
+        "arc_mid_x": "1",
+        "arc_mid_y": "1",
+        "radius": "1"
+      },
+      "tol": {"length": "1e-12", "ulp": 1}
+    },
+    {
+      "op": "bulge_arc",
+      "id": "quarter",
+      "p1": [1, 0],
+      "p2": [0, 1],
+      "bulge": 0.41421356237309503,
+      "measured": {
+        "radius": "1.0000000000000002",
+        "center_x": "0",
+        "center_y": "0",
+        "arc_mid_x": "0.70710678118654746",
+        "arc_mid_y": "0.70710678118654746"
+      },
+      "tol": {"length": "1e-12", "ulp": 2}
+    },
+    {
+      "op": "bulge_angles",
+      "id": "quarter_ang",
+      "p1": [1, 0],
+      "p2": [0, 1],
+      "bulge": 0.41421356237309503,
+      "tol": {"angle": "1e-12", "ulp": 2}
+    },
+    {
+      "op": "circle_circle",
+      "id": "two_unit",
+      "c1": [0, 0],
+      "r1": 1,
+      "c2": [1, 0],
+      "r2": 1,
+      "measured": {
+        "count": "2",
+        "d": "1",
+        "left_x": "0.5",
+        "left_y": "0.8660254037844386",
+        "right_x": "0.5",
+        "right_y": "-0.8660254037844386"
+      },
+      "tol": {"length": "1e-12", "ulp": 1}
+    },
+    {
+      "op": "circle_circle",
+      "id": "tangent_ext",
+      "c1": [0, 0],
+      "r1": 1,
+      "c2": [2, 0],
+      "r2": 1,
+      "measured": {
+        "count": "1",
+        "d": "2",
+        "left_x": "1",
+        "left_y": "0",
+        "right_x": "1",
+        "right_y": "0"
+      },
+      "tol": {"length": "1e-12", "ulp": 1}
+    },
+    {
+      "op": "distance",
+      "id": "tb_mid_to_center",
+      "a": [1, -1],
+      "b": [1, 0],
+      "measured": {"d": "1"},
+      "tol": {"length": "1e-12", "ulp": 1}
+    },
+    {
+      "op": "distance",
+      "id": "tb_i4_to_center",
+      "a": [0.5, -0.8660254037844386],
+      "b": [1, 0],
+      "measured": {"d": "0.99999999999999989"},
+      "tol": {"length": "1e-12", "ulp": 1}
+    },
+    {
+      "op": "distance",
+      "id": "tb_i10_to_center",
+      "a": [1.8660254037844388, -0.5],
+      "b": [1, 0],
+      "measured": {"d": "1.0000000000000002"},
+      "tol": {"length": "1e-12", "ulp": 1}
+    },
+    {
+      "op": "distance",
+      "id": "lc_hit_left",
+      "a": [-1, 0],
+      "b": [0, 0],
+      "measured": {"d": "1"},
+      "tol": {"length": "1e-12", "ulp": 0}
+    },
+    {
+      "op": "distance",
+      "id": "lc_hit_right",
+      "a": [1, 0],
+      "b": [0, 0],
+      "measured": {"d": "1"},
+      "tol": {"length": "1e-12", "ulp": 0}
+    },
+    {
+      "op": "distance",
+      "id": "centers_two_unit",
+      "a": [0, 0],
+      "b": [1, 0],
+      "measured": {"d": "1"},
+      "tol": {"length": "1e-12", "ulp": 0}
+    },
+    {
+      "op": "normalize_angle",
+      "id": "n05",
+      "x": 0.5,
+      "measured": {"mod_2pi": "0.5"},
+      "tol": {"angle": "1e-15", "ulp": 1}
+    },
+    {
+      "op": "normalize_angle",
+      "id": "n1",
+      "x": 1,
+      "measured": {"mod_2pi": "1"},
+      "tol": {"angle": "1e-15", "ulp": 1}
+    },
+    {
+      "op": "normalize_angle",
+      "id": "n2",
+      "x": 2,
+      "measured": {"mod_2pi": "2"},
+      "tol": {"angle": "1e-15", "ulp": 1}
+    },
+    {
+      "op": "normalize_angle",
+      "id": "n5",
+      "x": 5,
+      "measured": {"mod_2pi": "5"},
+      "tol": {"angle": "1e-15", "ulp": 1}
+    },
+    {
+      "op": "normalize_angle",
+      "id": "n3",
+      "x": 3,
+      "measured": {"mod_2pi": "3"},
+      "tol": {"angle": "1e-15", "ulp": 1}
+    },
+    {
+      "op": "normalize_angle",
+      "id": "n0",
+      "x": 0,
+      "measured": {"mod_2pi": "0"},
+      "tol": {"angle": "1e-15", "ulp": 0}
+    },
+    {
+      "op": "normalize_angle",
+      "id": "n4",
+      "x": 4,
+      "measured": {"mod_2pi": "4"},
+      "tol": {"angle": "1e-15", "ulp": 1}
+    },
+    {
+      "op": "distance",
+      "id": "q_mid_to_origin",
+      "a": [0.70710678118654746, 0.70710678118654746],
+      "b": [0, 0],
+      "measured": {"d": "1"},
+      "tol": {"length": "1e-12", "ulp": 1}
+    }
+  ]
+}

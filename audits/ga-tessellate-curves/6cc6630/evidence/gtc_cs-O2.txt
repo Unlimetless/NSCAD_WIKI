@@ -1,0 +1,33 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 6cc66309055ed015e3e8ff2c27e7256fd24ae6bd
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O2
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/6cc66309055ed015e3e8ff2c27e7256fd24ae6bd/build-O2/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/6cc66309055ed015e3e8ff2c27e7256fd24ae6bd/src/nscad/include -I/tmp/nscad-evidence/6cc66309055ed015e3e8ff2c27e7256fd24ae6bd/build-O2/include -I/tmp/nscad-evidence/6cc66309055ed015e3e8ff2c27e7256fd24ae6bd/src/nscad/src -O2 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver gtc_cs.cpp sha256=2b99b87fe6de57875e4d00576f445bae74508c96038f19e2d0a9060facffa349
+run: probe-gtc_cs-O2
+status: EXIT 0
+--- stdout ---
+tp nan_pt_n=2 nan_pt0x=nan nan_b_n=2 nan_b0x=0 nan_b1x=2 inf_b_n=2 sq_n=15 ex_n=15
+tb nan_p_n=2 nan_p0x=nan nan_b_n=2 nan_b1x=2 ok_n=13
+box nan_empty=0 nan_miny=0 nan_maxx=2 inf_empty=0 ok_miny=-1 dmax_empty=0 dmax_maxx=1.7976931348623157e+308
+lc_ov ok=0 count=0 i1x=nan i1y=nan i2x=8 i2y=8
+cc_ov ok=0 count=0 i1x=nan i1y=nan i2x=8 i2y=8
+la_ov ok=0 count=0 i1x=7 i1y=7 i2x=8 i2y=8
+lc_hit ok=1 count=2 i1x=-1 i2x=1
+la_hit ok=1 count=2 i1x=-1 i1y=0
+ext0 x0=0 x1=0 nan_x0=nan
+area_nan=nan area_ok=1.5707963267948966 bta_nan=0 bta_r_seed_kept=1 bta_ok=1 r=1
+bta_nan2=0 r=7 cx=7
+lr eq=1 half=1 two=0 rad_to_deg_pi=180
+bounds nan_empty=0 nan_miny=0 semi_miny=-1 dmax_empty=0 dmax_maxx=1.7976931348623157e+308
+hatch ok_err=0 ok_n=15 ex_err=0 ex_n=15 nanb_err=0 nanb_n=4 nanp_err=1
+snap hit=1 hx=-1 hy=0 ov_hit=0 ov_x=0 ov_y=0
+snap_cc hit=1 hx=0.5 hy=0.8660254037844386
+db nan_id=0 nan_err=1 inf_id=0 inf_err=1 ex_id=0 ex_err=1 ok_id=0 dmax_id=0 dmax_err=2
+trim line=1 circ=2 trimmed=1 dmax_line=0 dmax_line_err=2 dmax_circ=0 dmax_circ_err=2
+fillet ok=6 far=0 far_err=52
+--- stderr ---
+--- end ---

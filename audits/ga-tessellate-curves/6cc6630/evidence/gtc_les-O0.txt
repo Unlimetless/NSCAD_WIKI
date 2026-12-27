@@ -1,0 +1,38 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 6cc66309055ed015e3e8ff2c27e7256fd24ae6bd
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O0
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/6cc66309055ed015e3e8ff2c27e7256fd24ae6bd/build-O0/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/6cc66309055ed015e3e8ff2c27e7256fd24ae6bd/src/nscad/include -I/tmp/nscad-evidence/6cc66309055ed015e3e8ff2c27e7256fd24ae6bd/build-O0/include -I/tmp/nscad-evidence/6cc66309055ed015e3e8ff2c27e7256fd24ae6bd/src/nscad/src -O0 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver gtc_les.cpp sha256=c9f33beb25a94a1f402e1fb57d322c7dd7fd91c0060849f6a8743b5c26fa4af2
+run: probe-gtc_les-O0
+status: EXIT 0
+--- stdout ---
+P006_r1000 arc_ok=1 r=999.99999999999977 n=177 sag=0.0099568900344676418
+P006_short arc_ok=1 r=100000000 n=178 sag=0.0099747837465225444
+P006_cap n=257
+P007 tb_n=13 tp_n=13 tb0_eq=1 tblast_eq=1
+P009_huge n=257
+P009_tol0 n=2
+P004_eq ok=1 count=2 a=9.9999999999999998e-13
+P004_lo ok=0 count=0 kept1=1 a=9.9999999999999958e-13
+P005_touch ok=1 count=1
+P005_miss ok=0 count=0 kept1=1
+P010_env ok=1 count=2 i1_x=99999999 i1_y=0 i2_x=100000001 i2_y=0
+G009_lc_nan ok=0 count=0 kept1=1 kept2=1
+G009_lc_ov ok=0 count=0 kept1=1 kept2=1 o1_x=nan o1_y=nan o2_x=8 o2_y=8
+G009_cc_nan ok=0 count=0 kept1=1 kept2=1
+G009_cc_ov ok=0 count=0 kept1=1 kept2=1 r1_x=nan r1_y=nan r2_x=8 r2_y=8
+G009_la_ov ok=0 count=0 kept1=1 kept2=1
+G013 nrm_1e7=2.707543636322236 on_1e7=1 nan_on=0 inf_on=0 nrm_nan=nan
+G017 base_n=15 excess_nan_n=15 excess_inf_n=15 ring=5.5707963267948966 ring_ex=nan
+G019 kind=degenerate tb_n=2 box_empty=0 min_y=0 max_y=0 arc_min_y=-1 mid_x=nan
+G022 tiny_kind=straight is_arc=0 tb_n=2 box_min_y=0
+G005 arc_ok=1 r=1 at0_x=1 at0_y=-1
+G005_same tb_n=2 box_empty=0 kind=straight
+M008 half=1.5707963267948966 at_half_x=2 at_half_y=2.2204460492503131e-16 sin_half=1
+G011_swap fwd=1 rev=1 fwd_n=2 rev_n=2 same_pts=1
+--- stderr ---
+--- end ---

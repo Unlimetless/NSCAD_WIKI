@@ -1,0 +1,21 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 6cc66309055ed015e3e8ff2c27e7256fd24ae6bd
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O2
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/6cc66309055ed015e3e8ff2c27e7256fd24ae6bd/build-O2/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/6cc66309055ed015e3e8ff2c27e7256fd24ae6bd/src/nscad/include -I/tmp/nscad-evidence/6cc66309055ed015e3e8ff2c27e7256fd24ae6bd/build-O2/include -I/tmp/nscad-evidence/6cc66309055ed015e3e8ff2c27e7256fd24ae6bd/src/nscad/src -O2 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver gtc_om_env.cpp sha256=2bf1bd7f73f514cfbf8bb0c570b73b6f5f62c71b38eb60df311a4d3e336fac28
+run: probe-gtc_om_env-O2
+status: EXIT 0
+--- stdout ---
+env_ok=1 radius=100000000 cx=0 cy=0 mx=0 my=-100000000
+env_cf r=100000000 s=100000000 mid_x=0 mid_y=0 at0_x=0 at0_y=-100000000
+env_bb min_x=-100000000 min_y=-100000000 max_x=100000000 max_y=0
+env_tb_n=257 first_x=-100000000 first_y=0 last_x=100000000 last_y=0
+env_tb_max_abs_dr=1.4901161193847656e-08 env_tb_mid_x=0 env_tb_mid_y=-100000000 env_tb_mid_d=100000000
+env_lc ok=1 count=2 i1_x=-100000000 i1_y=0 i2_x=100000000 i2_y=0
+env_cc ok=1 count=2 c1_x=50000000 c1_y=86602540.378443867 c2_x=50000000 c2_y=-86602540.378443867
+--- stderr ---
+--- end ---

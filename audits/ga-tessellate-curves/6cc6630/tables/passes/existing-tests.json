@@ -1,0 +1,21 @@
+{
+  "pass": "existing-tests",
+  "wave": 2,
+  "unit": "ga-tessellate-curves",
+  "batched": false,
+  "skip_if_empty": true,
+  "empty": false,
+  "inputs": [
+    "nscad/tests/geometry/arc_ccw_angle_order.cpp",
+    "nscad/tests/geometry/bulge.cpp",
+    "nscad/tests/geometry/bulge_arc_math.cpp",
+    "nscad/tests/geometry/bulge_polyline_shapes.cpp",
+    "nscad/tests/geometry/bulge_tessellation_endpoints.cpp",
+    "nscad/tests/geometry/intersect_circle_circle.cpp",
+    "nscad/tests/geometry/intersect_line_circle.cpp",
+    "nscad/tests/input_gate/associative_hatch_loop_cap.cpp",
+    "nscad/tests/input_gate/geometry_non_finite.cpp",
+    "nscad/tests/refint/hatch.cpp",
+    "nscad/tests/test_r420_size_conversion.cpp"
+  ]
+}

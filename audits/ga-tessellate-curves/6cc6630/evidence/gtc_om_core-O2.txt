@@ -1,0 +1,48 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 6cc66309055ed015e3e8ff2c27e7256fd24ae6bd
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O2
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/6cc66309055ed015e3e8ff2c27e7256fd24ae6bd/build-O2/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/6cc66309055ed015e3e8ff2c27e7256fd24ae6bd/src/nscad/include -I/tmp/nscad-evidence/6cc66309055ed015e3e8ff2c27e7256fd24ae6bd/build-O2/include -I/tmp/nscad-evidence/6cc66309055ed015e3e8ff2c27e7256fd24ae6bd/src/nscad/src -O2 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver gtc_om_core.cpp sha256=b1850bc46a9502dd556d1a41526830332e9636a3a291d4ca8c675134d058a45b
+run: probe-gtc_om_core-O2
+status: EXIT 0
+--- stdout ---
+semi_arc_ok=1 radius=1 cx=1 cy=0 mx=1 my=-1 sweep=3.1415926535897931 start=3.1415926535897931
+cf mid_x=1 mid_y=0 t_x=1 t_y=0 n_x=0 n_y=-1 r=1 s=1 half=1.5707963267948966
+at_m p_x=0 p_y=2.2204460492503131e-16 at_0 p_x=1 p_y=-1 at_p p_x=2 p_y=2.2204460492503131e-16
+quarter_ok=1 q_r=1.0000000000000002 q_cx=0 q_cy=0 q_at0_x=0.70710678118654746 q_at0_y=0.70710678118654746 q_mx=0.70710678118654746 q_my=0.70710678118654746
+tb_n=13 tb0_x=0 tb0_y=0 tblast_x=2 tblast_y=0
+tb_i=0 x=0 y=0 d=1
+tb_i=1 x=0.034074173710931688 y=-0.25881904510252074 d=1
+tb_i=2 x=0.13397459621556129 y=-0.5 d=1
+tb_i=3 x=0.29289321881345243 y=-0.70710678118654746 d=1
+tb_i=4 x=0.5 y=-0.8660254037844386 d=0.99999999999999989
+tb_i=5 x=0.74118095489747926 y=-0.96592582628906831 d=1
+tb_i=6 x=1 y=-1 d=1
+tb_i=7 x=1.2588190451025207 y=-0.96592582628906831 d=1
+tb_i=8 x=1.4999999999999998 y=-0.86602540378443871 d=0.99999999999999989
+tb_i=9 x=1.7071067811865475 y=-0.70710678118654746 d=0.99999999999999989
+tb_i=10 x=1.8660254037844388 y=-0.5 d=1.0000000000000002
+tb_i=11 x=1.9659258262890682 y=-0.25881904510252096 d=1
+tb_i=12 x=2 y=0 d=1
+tb_max_d=1.0000000000000002
+tp_open_n=13 tp_open0_x=0 tp_open0_y=0 tp_openlast_x=2 tp_openlast_y=0
+tp_closed_n=15 tp_c0_x=0 tp_c0_y=0 tp_clast_x=0 tp_clast_y=2
+tp_miss_n=4
+bb_min_x=0 bb_min_y=-1 bb_max_x=2 bb_max_y=0
+bbn_min_x=0 bbn_min_y=0 bbn_max_x=2 bbn_max_y=1
+bbq_min_x=0 bbq_min_y=0 bbq_max_x=1 bbq_max_y=1
+ang on_mid=1 off_far=0 on_wrap=1 off_wrap=0 on_start=1 on_end=1 full=1
+norm n0=0 n05=0.5 n1=1 n2=2 n5=5 n3=3 n4=4
+lc_ok=1 lc_count=2 lc1_x=-1 lc1_y=0 lc2_x=1 lc2_y=0
+tan_ok=1 tan_count=1 tan1_x=0 tan1_y=1
+miss_ok=0 miss_count=0
+cc_ok=1 cc_count=2 cc1_x=0.5 cc1_y=0.8660254037844386 cc2_x=0.5 cc2_y=-0.8660254037844386
+ct_ok=1 ct_count=1 ct1_x=1 ct1_y=0
+la_ok=1 la_count=1 la1_x=1 la1_y=0
+lf_ok=1 lf_count=2 lf1_x=-1 lf1_y=0 lf2_x=1 lf2_y=0
+--- stderr ---
+--- end ---

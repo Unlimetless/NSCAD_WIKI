@@ -1,0 +1,105 @@
+# NSCAD reference evidence (AGENTS.md Section 9, EV:REFERENCE)
+tool: scripts/ref_oracle.py
+arithmetic: exact rationals; sqrt and pi to >= 256 bits; mpmath 1.3.0 at 256 bits (bulge_angles)
+input: spec gtc_om_oracle.ref.json sha256=2f39508e4ba2dd7c9621ccddf6604936aedc59d1bb30463ece912509d0061dfb
+tolerances: length in kernel coordinate units, area in units^2, angle in rad, ratio unitless
+run: reference
+case 1 id=unit_semi op=bulge_arc input: p1=[0.0, 0.0] p2=[2.0, 0.0] bulge=1.0
+case 1 class ref arc
+case 1 direction ref ccw
+case 1 chord [length]: ref 2.0 ~ 2.000000000000000000000000000000000000000e+0 (exact) | measured 2 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-12, ulp<=1 -> WITHIN
+case 1 sagitta [length]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (exact) | measured 1 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-12, ulp<=1 -> WITHIN
+case 1 radius [length]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (exact) | measured 1 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-12, ulp<=1 -> WITHIN
+case 1 center_x [length]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (exact) | measured 1 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-12, ulp<=1 -> WITHIN
+case 1 center_y [length]: ref 0.0 ~ 0 (exact) | measured 0 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-12, ulp<=1 -> WITHIN
+case 1 arc_mid_x [length]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (exact) | measured 1 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-12, ulp<=1 -> WITHIN
+case 1 arc_mid_y [length]: ref -1.0 ~ -1.000000000000000000000000000000000000000e+0 (exact) | measured -1 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-12, ulp<=1 -> WITHIN
+case 2 id=unit_semi_ang op=bulge_angles input: p1=[0.0, 0.0] p2=[2.0, 0.0] bulge=1.0
+case 2 class ref arc
+case 2 sweep [angle]: ref 3.141592653589793 ~ 3.141592653589793238462643383279502884197e+0 (256-bit) | measured 3.1415926535897931 | abs 1.22465e-16 | rel 3.89817e-17 | ulp 0 | tol angle<=1.00000e-12, ulp<=1 -> WITHIN
+case 2 start_angle [angle]: ref 3.141592653589793 ~ 3.141592653589793238462643383279502884197e+0 (256-bit) | measured 3.1415926535897931 | abs 1.22465e-16 | rel 3.89817e-17 | ulp 0 | tol angle<=1.00000e-12, ulp<=1 -> WITHIN
+case 2 end_angle [angle]: ref 0.0 ~ 0 (256-bit)
+case 2 arc_length [length]: ref 3.141592653589793 ~ 3.141592653589793238462643383279502884197e+0 (256-bit)
+case 3 id=neg_semi op=bulge_arc input: p1=[0.0, 0.0] p2=[2.0, 0.0] bulge=-1.0
+case 3 class ref arc
+case 3 direction ref cw
+case 3 chord [length]: ref 2.0 ~ 2.000000000000000000000000000000000000000e+0 (exact)
+case 3 sagitta [length]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (exact)
+case 3 radius [length]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (exact) | measured 1 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-12, ulp<=1 -> WITHIN
+case 3 center_x [length]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (exact)
+case 3 center_y [length]: ref 0.0 ~ 0 (exact)
+case 3 arc_mid_x [length]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (exact) | measured 1 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-12, ulp<=1 -> WITHIN
+case 3 arc_mid_y [length]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (exact) | measured 1 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-12, ulp<=1 -> WITHIN
+case 4 id=quarter op=bulge_arc input: p1=[1.0, 0.0] p2=[0.0, 1.0] bulge=0.41421356237309503
+case 4 class ref arc
+case 4 direction ref ccw
+case 4 chord [length]: ref 1.4142135623730951 ~ 1.414213562373095048801688724209698078570e+0 (256-bit)
+case 4 sagitta [length]: ref 0.2928932188134525 ~ 2.928932188134524654526192803256276718443e-1 (256-bit)
+case 4 radius [length]: ref 1.0 ~ 1.000000000000000024495905685556047983711e+0 (256-bit) | measured 1.0000000000000002 | abs 1.97549e-16 | rel 1.97549e-16 | ulp 1 | tol length<=1.00000e-12, ulp<=2 -> WITHIN
+case 4 center_x [length]: ref -2.449590568555605e-17 ~ -2.449590568555604768368599992809762509882e-17 (exact) | measured 0 | abs 2.44959e-17 | rel 1.00000e+0 | ulp 4358426615923529017 | tol length<=1.00000e-12, ulp<=2 -> OUTSIDE
+case 4 center_y [length]: ref -2.449590568555605e-17 ~ -2.449590568555604768368599992809762509882e-17 (exact) | measured 0 | abs 2.44959e-17 | rel 1.00000e+0 | ulp 4358426615923529017 | tol length<=1.00000e-12, ulp<=2 -> OUTSIDE
+case 4 arc_mid_x [length]: ref 0.7071067811865475 ~ 7.071067811865475172261596981115872040391e-1 (exact) | measured 0.70710678118654746 | abs 5.55112e-17 | rel 7.85046e-17 | ulp 0 | tol length<=1.00000e-12, ulp<=2 -> WITHIN
+case 4 arc_mid_y [length]: ref 0.7071067811865475 ~ 7.071067811865475172261596981115872040391e-1 (exact) | measured 0.70710678118654746 | abs 5.55112e-17 | rel 7.85046e-17 | ulp 0 | tol length<=1.00000e-12, ulp<=2 -> WITHIN
+case 5 id=quarter_ang op=bulge_angles input: p1=[1.0, 0.0] p2=[0.0, 1.0] bulge=0.41421356237309503
+case 5 class ref arc
+case 5 sweep [angle]: ref 1.5707963267948966 ~ 1.570796326794896570239510320527657274825e+0 (256-bit)
+case 5 start_angle [angle]: ref 2.4495905685556046e-17 ~ 2.449590568555604708363660457244053244081e-17 (256-bit)
+case 5 end_angle [angle]: ref 1.5707963267948966 ~ 1.570796326794896594735416006083704358462e+0 (256-bit)
+case 5 arc_length [length]: ref 1.5707963267948966 ~ 1.570796326794896608717588992913320129077e+0 (256-bit)
+case 6 id=two_unit op=circle_circle input: c1=[0.0, 0.0] r1=1.0 c2=[1.0, 0.0] r2=1.0
+case 6 class ref two_points
+case 6 count ref 2 | measured 2 -> MATCH
+case 6 d [length]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (exact) | measured 1 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-12, ulp<=1 -> WITHIN
+case 6 h2 [area]: ref 0.75 ~ 7.500000000000000000000000000000000000000e-1 (exact)
+case 6 h [length]: ref 0.8660254037844386 ~ 8.660254037844386467637231707529361834714e-1 (256-bit)
+case 6 left_x [length]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (256-bit) | measured 0.5 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-12, ulp<=1 -> WITHIN
+case 6 left_y [length]: ref 0.8660254037844386 ~ 8.660254037844386467637231707529361834714e-1 (256-bit) | measured 0.8660254037844386 | abs 5.01754e-17 | rel 5.79376e-17 | ulp 0 | tol length<=1.00000e-12, ulp<=1 -> WITHIN
+case 6 right_x [length]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (256-bit) | measured 0.5 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-12, ulp<=1 -> WITHIN
+case 6 right_y [length]: ref -0.8660254037844386 ~ -8.660254037844386467637231707529361834714e-1 (256-bit) | measured -0.8660254037844386 | abs 5.01754e-17 | rel 5.79376e-17 | ulp 0 | tol length<=1.00000e-12, ulp<=1 -> WITHIN
+case 7 id=tangent_ext op=circle_circle input: c1=[0.0, 0.0] r1=1.0 c2=[2.0, 0.0] r2=1.0
+case 7 class ref tangent
+case 7 count ref 1 | measured 1 -> MATCH
+case 7 d [length]: ref 2.0 ~ 2.000000000000000000000000000000000000000e+0 (exact) | measured 2 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-12, ulp<=1 -> WITHIN
+case 7 h2 [area]: ref 0.0 ~ 0 (exact)
+case 7 h [length]: ref 0.0 ~ 0 (exact)
+case 7 left_x [length]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (exact) | measured 1 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-12, ulp<=1 -> WITHIN
+case 7 left_y [length]: ref 0.0 ~ 0 (exact) | measured 0 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-12, ulp<=1 -> WITHIN
+case 7 right_x [length]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (exact) | measured 1 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-12, ulp<=1 -> WITHIN
+case 7 right_y [length]: ref 0.0 ~ 0 (exact) | measured 0 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-12, ulp<=1 -> WITHIN
+case 8 id=tb_mid_to_center op=distance input: a=[1.0, -1.0] b=[1.0, 0.0]
+case 8 d [length]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (exact) | measured 1 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-12, ulp<=1 -> WITHIN
+case 9 id=tb_i4_to_center op=distance input: a=[0.5, -0.8660254037844386] b=[1.0, 0.0]
+case 9 d [length]: ref 1.0 ~ 9.999999999999999565468106739941395887962e-1 (256-bit) | measured 0.99999999999999989 | abs 6.75691e-17 | rel 6.75691e-17 | ulp 1 | tol length<=1.00000e-12, ulp<=1 -> WITHIN
+case 10 id=tb_i10_to_center op=distance input: a=[1.8660254037844388, -0.5] b=[1.0, 0.0]
+case 10 d [length]: ref 1.0000000000000002 ~ 1.000000000000000148843079312350535746746e+0 (256-bit) | measured 1.0000000000000002 | abs 7.32015e-17 | rel 7.32015e-17 | ulp 0 | tol length<=1.00000e-12, ulp<=1 -> WITHIN
+case 11 id=lc_hit_left op=distance input: a=[-1.0, 0.0] b=[0.0, 0.0]
+case 11 d [length]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (exact) | measured 1 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-12, ulp<=0 -> WITHIN
+case 12 id=lc_hit_right op=distance input: a=[1.0, 0.0] b=[0.0, 0.0]
+case 12 d [length]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (exact) | measured 1 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-12, ulp<=0 -> WITHIN
+case 13 id=centers_two_unit op=distance input: a=[0.0, 0.0] b=[1.0, 0.0]
+case 13 d [length]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (exact) | measured 1 | abs 0 | rel 0 | ulp 0 | tol length<=1.00000e-12, ulp<=0 -> WITHIN
+case 14 id=n05 op=normalize_angle input: x=0.5
+case 14 mod_2pi [angle]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (256-bit) | measured 0.5 | abs 0 | rel 0 | ulp 0 | tol angle<=1.00000e-15, ulp<=1 -> WITHIN
+case 14 mod_double_2pi [angle]: ref 0.5 ~ 5.000000000000000000000000000000000000000e-1 (exact)
+case 15 id=n1 op=normalize_angle input: x=1.0
+case 15 mod_2pi [angle]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (256-bit) | measured 1 | abs 0 | rel 0 | ulp 0 | tol angle<=1.00000e-15, ulp<=1 -> WITHIN
+case 15 mod_double_2pi [angle]: ref 1.0 ~ 1.000000000000000000000000000000000000000e+0 (exact)
+case 16 id=n2 op=normalize_angle input: x=2.0
+case 16 mod_2pi [angle]: ref 2.0 ~ 2.000000000000000000000000000000000000000e+0 (256-bit) | measured 2 | abs 0 | rel 0 | ulp 0 | tol angle<=1.00000e-15, ulp<=1 -> WITHIN
+case 16 mod_double_2pi [angle]: ref 2.0 ~ 2.000000000000000000000000000000000000000e+0 (exact)
+case 17 id=n5 op=normalize_angle input: x=5.0
+case 17 mod_2pi [angle]: ref 5.0 ~ 5.000000000000000000000000000000000000000e+0 (256-bit) | measured 5 | abs 0 | rel 0 | ulp 0 | tol angle<=1.00000e-15, ulp<=1 -> WITHIN
+case 17 mod_double_2pi [angle]: ref 5.0 ~ 5.000000000000000000000000000000000000000e+0 (exact)
+case 18 id=n3 op=normalize_angle input: x=3.0
+case 18 mod_2pi [angle]: ref 3.0 ~ 3.000000000000000000000000000000000000000e+0 (256-bit) | measured 3 | abs 0 | rel 0 | ulp 0 | tol angle<=1.00000e-15, ulp<=1 -> WITHIN
+case 18 mod_double_2pi [angle]: ref 3.0 ~ 3.000000000000000000000000000000000000000e+0 (exact)
+case 19 id=n0 op=normalize_angle input: x=0.0
+case 19 mod_2pi [angle]: ref 0.0 ~ 0 (exact) | measured 0 | abs 0 | rel 0 | ulp 0 | tol angle<=1.00000e-15, ulp<=0 -> WITHIN
+case 19 mod_double_2pi [angle]: ref 0.0 ~ 0 (exact)
+case 20 id=n4 op=normalize_angle input: x=4.0
+case 20 mod_2pi [angle]: ref 4.0 ~ 4.000000000000000000000000000000000000000e+0 (256-bit) | measured 4 | abs 0 | rel 0 | ulp 0 | tol angle<=1.00000e-15, ulp<=1 -> WITHIN
+case 20 mod_double_2pi [angle]: ref 4.0 ~ 4.000000000000000000000000000000000000000e+0 (exact)
+case 21 id=q_mid_to_origin op=distance input: a=[0.7071067811865475, 0.7071067811865475] b=[0.0, 0.0]
+case 21 d [length]: ref 0.9999999999999999 ~ 9.999999999999999113488407082417237414601e-1 (256-bit) | measured 1 | abs 8.86512e-17 | rel 8.86512e-17 | ulp 1 | tol length<=1.00000e-12, ulp<=1 -> WITHIN
+result: 21 case(s); 39 WITHIN, 2 OUTSIDE, 2 MATCH, 0 MISMATCH
+--- end ---

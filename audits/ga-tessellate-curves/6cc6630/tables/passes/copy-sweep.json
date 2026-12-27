@@ -1,0 +1,19 @@
+{
+  "pass": "copy-sweep",
+  "wave": 2,
+  "unit": "ga-tessellate-curves",
+  "batched": false,
+  "skip_if_empty": true,
+  "empty": false,
+  "inputs": [
+    "nscad::kernel::(anon)::ChordFrame::at",
+    "nscad::kernel::(anon)::chord_frame",
+    "nscad::kernel::tessellate_polyline",
+    "nscad::kernel::arc_segment_bounds",
+    "nscad::kernel::tessellate_bulge",
+    "nscad::kernel::is_angle_on_arc",
+    "nscad::kernel::intersect_line_circle",
+    "nscad::kernel::intersect_circle_circle",
+    "nscad::kernel::intersect_line_arc"
+  ]
+}

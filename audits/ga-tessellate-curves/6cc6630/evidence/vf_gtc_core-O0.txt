@@ -1,0 +1,86 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 6cc66309055ed015e3e8ff2c27e7256fd24ae6bd
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O0
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/6cc66309055ed015e3e8ff2c27e7256fd24ae6bd/build-O0/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/6cc66309055ed015e3e8ff2c27e7256fd24ae6bd/src/nscad/include -I/tmp/nscad-evidence/6cc66309055ed015e3e8ff2c27e7256fd24ae6bd/build-O0/include -I/tmp/nscad-evidence/6cc66309055ed015e3e8ff2c27e7256fd24ae6bd/src/nscad/src -O0 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver vf_gtc_core.cpp sha256=c4f0fc81344735bb72600423272c167a423a85d7c78ba507aa278837283ab5bc
+run: probe-vf_gtc_core-O0
+status: EXIT 0
+--- stdout ---
+S1 bulge family on the open unit semicircle and its poisoned variants
+fam_semi kind=1 arc_ok=1 mid_x=1 mid_y=-1 len=3.1415926535897931 box_empty=0 box_minx=0 box_miny=-1 box_maxx=2 box_maxy=0 tb_n=13 tb0x=0 tb0y=0 tbLx=2 tbLy=0
+fam_nan_v0x kind=2 arc_ok=0 mid_x=nan mid_y=nan len=nan box_empty=1 box_minx=0 box_miny=0 box_maxx=0 box_maxy=0 tb_n=2 tb0x=nan tb0y=0 tbLx=2 tbLy=0
+fam_pinf_v0x kind=2 arc_ok=0 mid_x=nan mid_y=nan len=nan box_empty=1 box_minx=0 box_miny=0 box_maxx=0 box_maxy=0 tb_n=2 tb0x=+inf tb0y=0 tbLx=2 tbLy=0
+fam_ninf_v0x kind=2 arc_ok=0 mid_x=nan mid_y=nan len=nan box_empty=1 box_minx=0 box_miny=0 box_maxx=0 box_maxy=0 tb_n=2 tb0x=-inf tb0y=0 tbLx=2 tbLy=0
+fam_nan_v1x kind=2 arc_ok=0 mid_x=nan mid_y=nan len=nan box_empty=1 box_minx=0 box_miny=0 box_maxx=0 box_maxy=0 tb_n=2 tb0x=0 tb0y=0 tbLx=nan tbLy=0
+fam_pinf_v1x kind=2 arc_ok=0 mid_x=nan mid_y=nan len=nan box_empty=1 box_minx=0 box_miny=0 box_maxx=0 box_maxy=0 tb_n=2 tb0x=0 tb0y=0 tbLx=+inf tbLy=0
+fam_nan_bulge kind=2 arc_ok=0 mid_x=nan mid_y=nan len=nan box_empty=0 box_minx=0 box_miny=0 box_maxx=2 box_maxy=0 tb_n=2 tb0x=0 tb0y=0 tbLx=2 tbLy=0
+fam_pinf_bulge kind=2 arc_ok=0 mid_x=nan mid_y=nan len=nan box_empty=0 box_minx=0 box_miny=0 box_maxx=2 box_maxy=0 tb_n=2 tb0x=0 tb0y=0 tbLx=2 tbLy=0
+fam_ninf_bulge kind=2 arc_ok=0 mid_x=nan mid_y=nan len=nan box_empty=0 box_minx=0 box_miny=0 box_maxx=2 box_maxy=0 tb_n=2 tb0x=0 tb0y=0 tbLx=2 tbLy=0
+fam_dmax_v1 kind=2 arc_ok=0 mid_x=nan mid_y=nan len=nan box_empty=0 box_minx=0 box_miny=0 box_maxx=1.7976931348623157e+308 box_maxy=0 tb_n=2 tb0x=0 tb0y=0 tbLx=1.7976931348623157e+308 tbLy=0
+fam_neg_bulge kind=1 arc_ok=1 mid_x=1 mid_y=1 len=3.1415926535897931 box_empty=0 box_minx=0 box_miny=0 box_maxx=2 box_maxy=1 tb_n=13 tb0x=0 tb0y=0 tbLx=2 tbLy=0
+fam_tiny_bulge kind=0 arc_ok=0 mid_x=1 mid_y=0 len=2 box_empty=0 box_minx=0 box_miny=0 box_maxx=2 box_maxy=0 tb_n=2 tb0x=0 tb0y=0 tbLx=2 tbLy=0
+S2 tessellate_polyline open span
+tp_open_semi n=13 p0x=0 p0y=0 pLx=2 pLy=0
+tp_open_nan_v0 n=2 p0x=nan p0y=0 pLx=2 pLy=0
+tp_open_pinf_v0 n=2 p0x=+inf p0y=0 pLx=2 pLy=0
+tp_open_ninf_v0 n=2 p0x=-inf p0y=0 pLx=2 pLy=0
+tp_open_nan_v1 n=2 p0x=0 p0y=0 pLx=nan pLy=0
+tp_open_nan_bulge n=2 p0x=0 p0y=0 pLx=2 pLy=0
+tp_open_pinf_bulge n=2 p0x=0 p0y=0 pLx=2 pLy=0
+tp_open_ninf_bulge n=2 p0x=0 p0y=0 pLx=2 pLy=0
+S3 tessellate_polyline closed square and the ring sibling
+ring_ok tp_n=15 ring_area=5.5707963267948966
+ring_missing tp_n=15 ring_area=5.5707963267948966
+ring_none tp_n=4 ring_area=4
+ring_excess_nan tp_n=15 ring_area=nan
+ring_excess_pinf tp_n=15 ring_area=nan
+ring_excess_ninf tp_n=15 ring_area=nan
+ring_first_nan tp_n=4 ring_area=nan
+ring_first_pinf tp_n=4 ring_area=nan
+ring_nan_vertex tp_n=4 ring_area=nan
+S4 arc_segment_bounds direct
+box_semi empty=0 minx=0 miny=-1 maxx=2 maxy=0
+box_nan_bulge empty=0 minx=0 miny=0 maxx=2 maxy=0
+box_pinf_bulge empty=0 minx=0 miny=0 maxx=2 maxy=0
+box_ninf_bulge empty=0 minx=0 miny=0 maxx=2 maxy=0
+box_nan_p1 empty=1 minx=0 miny=0 maxx=0 maxy=0
+box_nan_p2 empty=1 minx=0 miny=0 maxx=0 maxy=0
+box_dmax_p2 empty=0 minx=0 miny=0 maxx=1.7976931348623157e+308 maxy=0
+S5 intersect_line_circle
+lc_unit ok=1 count=2 i1x=-1 i1y=0 i2x=1 i2y=0
+lc_nan_p1 ok=0 count=0 i1x=7 i1y=7 i2x=8 i2y=8
+lc_nan_center ok=0 count=0 i1x=7 i1y=7 i2x=8 i2y=8
+lc_dmax ok=0 count=0 i1x=nan i1y=nan i2x=8 i2y=8
+lc_miss ok=0 count=0 i1x=7 i1y=7 i2x=8 i2y=8
+lc_alias_unit ok=1 count=2 bothx=1 bothy=0
+S6 reach windows against detail::length_reaches
+lc_reach_in ok=1 count=1 i1x=0 i1y=1.0000005000000001 i2x=8 i2y=8
+lc_reach_out ok=0 count=0 i1x=7 i1y=7 i2x=8 i2y=8
+lr_line in=1 out=0
+cc_ext_in ok=1 count=1 i1x=1.00000025 i1y=0 i2x=8 i2y=8
+cc_ext_out ok=0 count=0 i1x=7 i1y=7 i2x=8 i2y=8
+lr_ext in=1 out=0
+cc_int_in ok=1 count=1 i1x=2.0000005000003749 i1y=0 i2x=8 i2y=8
+cc_int_out ok=0 count=0 i1x=7 i1y=7 i2x=8 i2y=8
+lr_int in=1 out=0
+S7 intersect_circle_circle
+cc_unit ok=1 count=2 i1x=0.5 i1y=0.8660254037844386 i2x=0.5 i2y=-0.8660254037844386
+cc_nan_c1 ok=0 count=0 i1x=7 i1y=7 i2x=8 i2y=8
+cc_dmax_radii ok=0 count=0 i1x=nan i1y=nan i2x=8 i2y=8
+cc_touch ok=1 count=1 i1x=1 i1y=0 i2x=8 i2y=8
+cc_alias_unit ok=1 count=2 bothx=0.5 bothy=-0.8660254037844386
+S8 intersect_line_arc
+la_right_semi ok=1 count=1 i1x=1 i1y=0 i2x=8 i2y=8
+la_dmax ok=0 count=0 i1x=7 i1y=7 i2x=8 i2y=8
+la_nan_p1 ok=0 count=0 i1x=7 i1y=7 i2x=8 i2y=8
+S9 is_angle_on_arc
+ang mid=1 far=0 nan=0 pinf=0
+S10 reference inputs for the oracle
+ref_cc ok=1 count=2 left_x=0.5 left_y=0.8660254037844386 right_x=0.5 right_y=-0.8660254037844386
+ref_arc ok=1 radius=1 center_x=1 center_y=0 arc_mid_x=1 arc_mid_y=-1
+--- stderr ---
+--- end ---

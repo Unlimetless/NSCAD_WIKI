@@ -1,0 +1,57 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 6cc66309055ed015e3e8ff2c27e7256fd24ae6bd
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O0
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/6cc66309055ed015e3e8ff2c27e7256fd24ae6bd/build-O0/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/6cc66309055ed015e3e8ff2c27e7256fd24ae6bd/src/nscad/include -I/tmp/nscad-evidence/6cc66309055ed015e3e8ff2c27e7256fd24ae6bd/build-O0/include -I/tmp/nscad-evidence/6cc66309055ed015e3e8ff2c27e7256fd24ae6bd/src/nscad/src -O0 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver gtc_b3_matrix.cpp sha256=e4585087b667d366071209c85fc033a49383cf097348c262c99a8b77d1178dee
+run: probe-gtc_b3_matrix-O0
+status: EXIT 0
+--- stdout ---
+CELL F05.p1.C1 nan_x_in=[nan,0] nan_x_empty=0 nan_x_hit=0 nan_x_out_n=2 nan_x_out0_x=nan nan_x_out0_y=0 nan_x_outL_x=2 nan_x_outL_y=0 nan_x_out_miny=0 nan_x_out_maxy=0 nan_y_in=[0,nan] nan_y_empty=0 nan_y_hit=0 nan_y_out_n=2 nan_y_out0_x=0 nan_y_out0_y=nan nan_y_outL_x=2 nan_y_outL_y=0 nan_y_out_miny=nan nan_y_out_maxy=nan
+CELL F05.p1.C2 pinf_x_in=[+inf,0] pinf_x_empty=0 pinf_x_hit=0 pinf_x_out_n=2 pinf_x_out0_x=+inf pinf_x_out0_y=0 pinf_x_outL_x=2 pinf_x_outL_y=0 pinf_x_out_miny=0 pinf_x_out_maxy=0 pinf_y_in=[0,+inf] pinf_y_empty=0 pinf_y_hit=0 pinf_y_out_n=2 pinf_y_out0_x=0 pinf_y_out0_y=+inf pinf_y_outL_x=2 pinf_y_outL_y=0 pinf_y_out_miny=0 pinf_y_out_maxy=+inf ninf_x_in=[-inf,0] ninf_x_empty=0 ninf_x_hit=0 ninf_x_out_n=2 ninf_x_out0_x=-inf ninf_x_out0_y=0 ninf_x_outL_x=2 ninf_x_outL_y=0 ninf_x_out_miny=0 ninf_x_out_maxy=0 ninf_y_in=[0,-inf] ninf_y_empty=0 ninf_y_hit=0 ninf_y_out_n=2 ninf_y_out0_x=0 ninf_y_out0_y=-inf ninf_y_outL_x=2 ninf_y_outL_y=0 ninf_y_out_miny=-inf ninf_y_out_maxy=0
+CELL F05.p1.C3 pz_empty=0 pz_hit=1 pz_out_n=13 pz_out0_x=0 pz_out0_y=0 pz_outL_x=2 pz_outL_y=0 pz_out_miny=-1 pz_out_maxy=0 nz_empty=0 nz_hit=1 nz_out_n=13 nz_out0_x=-0 nz_out0_y=-0 nz_outL_x=2 nz_outL_y=0 nz_out_miny=-1 nz_out_maxy=-0
+CELL F05.p1.C4 neg_empty=0 neg_hit=1 neg_out_n=13 neg_out0_x=-2 neg_out0_y=-3 neg_outL_x=0 neg_outL_y=-3 neg_out_miny=-4 neg_out_maxy=-3
+CELL F05.p1.C5 maxcoord_empty=0 maxcoord_hit=1 maxcoord_out_n=257 maxcoord_out0_x=-100000000 maxcoord_out0_y=0 maxcoord_outL_x=100000000 maxcoord_outL_y=0 maxcoord_out_miny=-100000000 maxcoord_out_maxy=0 dmax_empty=0 dmax_hit=1 dmax_out_n=2 dmax_out0_x=1.7976931348623157e+308 dmax_out0_y=0 dmax_outL_x=2 dmax_outL_y=0 dmax_out_miny=0 dmax_out_maxy=0 denorm_empty=0 denorm_hit=1 denorm_out_n=13 denorm_out0_x=4.9406564584124654e-324 denorm_out0_y=0 denorm_outL_x=2 denorm_outL_y=0 denorm_out_miny=-1 denorm_out_maxy=0
+CELL F05.p2.C1 nan_x_in=[nan,0] nan_x_empty=0 nan_x_hit=0 nan_x_out_n=2 nan_x_out0_x=0 nan_x_out0_y=0 nan_x_outL_x=nan nan_x_outL_y=0 nan_x_out_miny=0 nan_x_out_maxy=0 nan_y_in=[2,nan] nan_y_empty=0 nan_y_hit=0 nan_y_out_n=2 nan_y_out0_x=0 nan_y_out0_y=0 nan_y_outL_x=2 nan_y_outL_y=nan nan_y_out_miny=0 nan_y_out_maxy=0
+CELL F05.p2.C2 pinf_x_in=[+inf,0] pinf_x_empty=0 pinf_x_hit=0 pinf_x_out_n=2 pinf_x_out0_x=0 pinf_x_out0_y=0 pinf_x_outL_x=+inf pinf_x_outL_y=0 pinf_x_out_miny=0 pinf_x_out_maxy=0 pinf_y_in=[2,+inf] pinf_y_empty=0 pinf_y_hit=0 pinf_y_out_n=2 pinf_y_out0_x=0 pinf_y_out0_y=0 pinf_y_outL_x=2 pinf_y_outL_y=+inf pinf_y_out_miny=0 pinf_y_out_maxy=0 ninf_x_in=[-inf,0] ninf_x_empty=0 ninf_x_hit=0 ninf_x_out_n=2 ninf_x_out0_x=0 ninf_x_out0_y=0 ninf_x_outL_x=-inf ninf_x_outL_y=0 ninf_x_out_miny=0 ninf_x_out_maxy=0 ninf_y_in=[2,-inf] ninf_y_empty=0 ninf_y_hit=0 ninf_y_out_n=2 ninf_y_out0_x=0 ninf_y_out0_y=0 ninf_y_outL_x=2 ninf_y_outL_y=-inf ninf_y_out_miny=0 ninf_y_out_maxy=0
+CELL F05.p2.C3 pz_empty=0 pz_hit=1 pz_out_n=13 pz_out0_x=0 pz_out0_y=0 pz_outL_x=2 pz_outL_y=0 pz_out_miny=-1 pz_out_maxy=0 nz_empty=0 nz_hit=1 nz_out_n=2 nz_out0_x=0 nz_out0_y=0 nz_outL_x=-0 nz_outL_y=-0 nz_out_miny=0 nz_out_maxy=0
+CELL F05.p2.C4 neg_empty=0 neg_hit=1 neg_out_n=13 neg_out0_x=0 neg_out0_y=-3 neg_outL_x=-2 neg_outL_y=-3 neg_out_miny=-3 neg_out_maxy=-2
+CELL F05.p2.C5 maxcoord_empty=0 maxcoord_hit=1 maxcoord_out_n=257 maxcoord_out0_x=0 maxcoord_out0_y=0 maxcoord_outL_x=100000000 maxcoord_outL_y=0 maxcoord_out_miny=-50000000 maxcoord_out_maxy=0 dmax_empty=0 dmax_hit=1 dmax_out_n=2 dmax_out0_x=0 dmax_out0_y=0 dmax_outL_x=1.7976931348623157e+308 dmax_outL_y=0 dmax_out_miny=0 dmax_out_maxy=0 denorm_empty=0 denorm_hit=1 denorm_out_n=2 denorm_out0_x=0 denorm_out0_y=0 denorm_outL_x=4.9406564584124654e-324 denorm_outL_y=0 denorm_out_miny=0 denorm_out_maxy=0
+CELL F05.bulge.C1 val_in=nan val_empty=0 val_hit=1 val_out_n=2 val_out0_x=0 val_out0_y=0 val_outL_x=2 val_outL_y=0 val_out_miny=0 val_out_maxy=0
+CELL F05.bulge.C2 pinf_in=+inf pinf_empty=0 pinf_hit=1 pinf_out_n=2 pinf_out0_x=0 pinf_out0_y=0 pinf_outL_x=2 pinf_outL_y=0 pinf_out_miny=0 pinf_out_maxy=0 ninf_in=-inf ninf_empty=0 ninf_hit=1 ninf_out_n=2 ninf_out0_x=0 ninf_out0_y=0 ninf_outL_x=2 ninf_outL_y=0 ninf_out_miny=0 ninf_out_maxy=0
+CELL F05.bulge.C3 pz_empty=0 pz_hit=1 pz_out_n=2 pz_out0_x=0 pz_out0_y=0 pz_outL_x=2 pz_outL_y=0 pz_out_miny=0 pz_out_maxy=0 nz_empty=0 nz_hit=1 nz_out_n=2 nz_out0_x=0 nz_out0_y=0 nz_outL_x=2 nz_outL_y=0 nz_out_miny=0 nz_out_maxy=0
+CELL F05.bulge.C4 neg_empty=0 neg_hit=1 neg_out_n=13 neg_out0_x=0 neg_out0_y=0 neg_outL_x=2 neg_outL_y=0 neg_out_miny=0 neg_out_maxy=1
+CELL F05.bulge.C5 maxcoord_empty=0 maxcoord_hit=1 maxcoord_out_n=257 maxcoord_out0_x=0 maxcoord_out0_y=0 maxcoord_outL_x=2 maxcoord_outL_y=0 maxcoord_out_miny=-100000000 maxcoord_out_maxy=0 dmax_empty=0 dmax_hit=1 dmax_out_n=2 dmax_out0_x=0 dmax_out0_y=0 dmax_outL_x=2 dmax_outL_y=0 dmax_out_miny=0 dmax_out_maxy=0 denorm_empty=0 denorm_hit=1 denorm_out_n=2 denorm_out0_x=0 denorm_out0_y=0 denorm_outL_x=2 denorm_outL_y=0 denorm_out_miny=0 denorm_out_maxy=0
+CELL F05.max_chord_error.C1 val_in=nan val_empty=0 val_hit=1 val_out_n=2 val_out0_x=0 val_out0_y=0 val_outL_x=2 val_outL_y=0 val_out_miny=0 val_out_maxy=0
+CELL F05.max_chord_error.C2 pinf_in=+inf pinf_empty=0 pinf_hit=1 pinf_out_n=2 pinf_out0_x=0 pinf_out0_y=0 pinf_outL_x=2 pinf_outL_y=0 pinf_out_miny=0 pinf_out_maxy=0 ninf_in=-inf ninf_empty=0 ninf_hit=1 ninf_out_n=2 ninf_out0_x=0 ninf_out0_y=0 ninf_outL_x=2 ninf_outL_y=0 ninf_out_miny=0 ninf_out_maxy=0
+CELL F05.max_chord_error.C3 pz_empty=0 pz_hit=1 pz_out_n=2 pz_out0_x=0 pz_out0_y=0 pz_outL_x=2 pz_outL_y=0 pz_out_miny=0 pz_out_maxy=0 nz_empty=0 nz_hit=1 nz_out_n=2 nz_out0_x=0 nz_out0_y=0 nz_outL_x=2 nz_outL_y=0 nz_out_miny=0 nz_out_maxy=0
+CELL F05.max_chord_error.C4 neg_empty=0 neg_hit=1 neg_out_n=2 neg_out0_x=0 neg_out0_y=0 neg_outL_x=2 neg_outL_y=0 neg_out_miny=0 neg_out_maxy=0
+CELL F05.max_chord_error.C5 maxcoord_empty=0 maxcoord_hit=1 maxcoord_out_n=17 maxcoord_out0_x=0 maxcoord_out0_y=0 maxcoord_outL_x=2 maxcoord_outL_y=0 maxcoord_out_miny=-1 maxcoord_out_maxy=0 dmax_empty=0 dmax_hit=1 dmax_out_n=17 dmax_out0_x=0 dmax_out0_y=0 dmax_outL_x=2 dmax_outL_y=0 dmax_out_miny=-1 dmax_out_maxy=0 denorm_empty=0 denorm_hit=1 denorm_out_n=17 denorm_out0_x=0 denorm_out0_y=0 denorm_outL_x=2 denorm_outL_y=0 denorm_out_miny=-1 denorm_out_maxy=0
+CELL F05.C8 fwd_empty=0 fwd_hit=1 fwd_out_n=13 fwd_out0_x=0 fwd_out0_y=0 fwd_outL_x=2 fwd_outL_y=0 fwd_out_miny=-1 fwd_out_maxy=0 swap_empty=0 swap_hit=1 swap_out_n=13 swap_out0_x=2 swap_out0_y=0 swap_outL_x=0 swap_outL_y=0 swap_out_miny=0 swap_out_maxy=1 swapneg_empty=0 swapneg_hit=1 swapneg_out_n=13 swapneg_out0_x=2 swapneg_out0_y=0 swapneg_outL_x=0 swapneg_outL_y=0 swapneg_out_miny=-1 swapneg_out_maxy=0
+CELL F05.C9 pos_empty=0 pos_hit=1 pos_out_n=13 pos_out0_x=0 pos_out0_y=0 pos_outL_x=2 pos_outL_y=0 pos_out_miny=-1 pos_out_maxy=0 neg_empty=0 neg_hit=1 neg_out_n=13 neg_out0_x=0 neg_out0_y=0 neg_outL_x=2 neg_outL_y=0 neg_out_miny=0 neg_out_maxy=1
+CELL F05.C10 zero_bulge_empty=0 zero_bulge_hit=1 zero_bulge_out_n=2 zero_bulge_out0_x=0 zero_bulge_out0_y=0 zero_bulge_outL_x=2 zero_bulge_outL_y=0 zero_bulge_out_miny=0 zero_bulge_out_maxy=0 coinc_empty=0 coinc_hit=1 coinc_out_n=2 coinc_out0_x=1 coinc_out0_y=1 coinc_outL_x=1 coinc_outL_y=1 coinc_out_miny=1 coinc_out_maxy=1 tiny_empty=0 tiny_hit=1 tiny_out_n=2 tiny_out0_x=0 tiny_out0_y=0 tiny_outL_x=2 tiny_outL_y=0 tiny_out_miny=0 tiny_out_maxy=0
+CELL F05.C11 short_chord_empty=0 short_chord_hit=1 short_chord_out_n=2 short_chord_out0_x=0 short_chord_out0_y=0 short_chord_outL_x=9.9999999999999995e-08 short_chord_outL_y=0 short_chord_out_miny=0 short_chord_out_maxy=0 long_chord_empty=0 long_chord_hit=1 long_chord_out_n=257 long_chord_out0_x=0 long_chord_out0_y=0 long_chord_outL_x=1000000 long_chord_outL_y=0 long_chord_out_miny=-500000 long_chord_out_maxy=0 err_gt_r_empty=0 err_gt_r_hit=1 err_gt_r_out_n=17 err_gt_r_out0_x=0 err_gt_r_out0_y=0 err_gt_r_outL_x=2 err_gt_r_outL_y=0 err_gt_r_out_miny=-1 err_gt_r_out_maxy=0
+CELL F06.angle.C1 val_in=nan val_hit=0 val_empty=1 val_out=0
+CELL F06.angle.C2 pinf_in=+inf pinf_hit=0 pinf_empty=1 pinf_out=0 ninf_in=-inf ninf_hit=0 ninf_empty=1 ninf_out=0
+CELL F06.angle.C3 pz_hit=1 pz_empty=0 pz_out=1 nz_hit=1 nz_empty=0 nz_out=1
+CELL F06.angle.C4 neg_hit=1 neg_empty=0 neg_out=1
+CELL F06.angle.C5 maxcoord_hit=0 maxcoord_empty=1 maxcoord_out=0 dmax_hit=0 dmax_empty=1 dmax_out=0 denorm_hit=1 denorm_empty=0 denorm_out=1
+CELL F06.start_angle.C1 val_in=nan val_hit=0 val_empty=1 val_out=0
+CELL F06.start_angle.C2 pinf_in=+inf pinf_hit=0 pinf_empty=1 pinf_out=0 ninf_in=-inf ninf_hit=0 ninf_empty=1 ninf_out=0
+CELL F06.start_angle.C3 pz_hit=1 pz_empty=0 pz_out=1 nz_hit=1 nz_empty=0 nz_out=1
+CELL F06.start_angle.C4 neg_hit=1 neg_empty=0 neg_out=1
+CELL F06.start_angle.C5 maxcoord_hit=1 maxcoord_empty=0 maxcoord_out=1 dmax_hit=1 dmax_empty=0 dmax_out=1 denorm_hit=1 denorm_empty=0 denorm_out=1
+CELL F06.end_angle.C1 val_in=nan val_hit=0 val_empty=1 val_out=0
+CELL F06.end_angle.C2 pinf_in=+inf pinf_hit=0 pinf_empty=1 pinf_out=0 ninf_in=-inf ninf_hit=0 ninf_empty=1 ninf_out=0
+CELL F06.end_angle.C3 pz_hit=1 pz_empty=0 pz_out=1 nz_hit=1 nz_empty=0 nz_out=1
+CELL F06.end_angle.C4 neg_hit=1 neg_empty=0 neg_out=1
+CELL F06.end_angle.C5 maxcoord_hit=1 maxcoord_empty=0 maxcoord_out=1 dmax_hit=1 dmax_empty=0 dmax_out=1 denorm_hit=0 denorm_empty=1 denorm_out=0
+CELL F06.C8 fwd_in_hit=1 fwd_in_empty=0 fwd_in_out=1 swap_in_hit=0 swap_in_empty=1 swap_in_out=0 fwd_out_hit=0 fwd_out_empty=1 fwd_out_out=0 swap_out_hit=1 swap_out_empty=0 swap_out_out=1
+CELL F06.C9 pos_hit=1 pos_empty=0 pos_out=1 neg_hit=1 neg_empty=0 neg_out=1
+CELL F06.C10 eps_val=1.0000000000000001e-09 below_eps_in=5.0000000000000003e-10 below_eps_hit=1 below_eps_empty=0 below_eps_out=1 above_eps_in=1.5000000000000002e-09 above_eps_hit=0 above_eps_empty=1 above_eps_out=0 full_circle_hit=1 full_circle_empty=0 full_circle_out=1 start_eq_end_on_hit=1 start_eq_end_on_empty=0 start_eq_end_on_out=1
+CELL F06.C11 inside_hit=1 inside_empty=0 inside_out=1 before_hit=0 before_empty=1 before_out=0 after_hit=0 after_empty=1 after_out=0 wrap_hit=1 wrap_empty=0 wrap_out=1
+--- stderr ---
+--- end ---

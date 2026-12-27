@@ -1,0 +1,2 @@
+compare: vf_gtc_core-O0.txt vs vf_gtc_core-O2.txt (header excluded)
+result: IDENTICAL

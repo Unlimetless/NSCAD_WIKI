@@ -1,0 +1,7 @@
+batch	function_ids	active_cells	functions
+1	F01,F02	35	nscad::kernel::(anon)::ChordFrame::at,nscad::kernel::(anon)::chord_frame
+2	F03,F04	40	nscad::kernel::tessellate_polyline,nscad::kernel::arc_segment_bounds
+3	F05,F06	43	nscad::kernel::tessellate_bulge,nscad::kernel::is_angle_on_arc
+4	F07	37	nscad::kernel::intersect_line_circle
+5	F08	37	nscad::kernel::intersect_circle_circle
+6	F09	47	nscad::kernel::intersect_line_arc

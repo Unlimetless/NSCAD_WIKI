@@ -1,0 +1,32 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 6cc66309055ed015e3e8ff2c27e7256fd24ae6bd
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O2
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/6cc66309055ed015e3e8ff2c27e7256fd24ae6bd/build-O2/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/6cc66309055ed015e3e8ff2c27e7256fd24ae6bd/src/nscad/include -I/tmp/nscad-evidence/6cc66309055ed015e3e8ff2c27e7256fd24ae6bd/build-O2/include -I/tmp/nscad-evidence/6cc66309055ed015e3e8ff2c27e7256fd24ae6bd/src/nscad/src -O2 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver gtc_ci.cpp sha256=a57c203544d194ef752e7d28b862b13e07ef46125c4ddedb321a3c51c933f827
+run: probe-gtc_ci-O2
+status: EXIT 0
+--- stdout ---
+hatch ok_err=0 ok_n=15 ex_err=0 ex_n=15 exi_err=0 exi_n=15 nanb_err=0 nanb_n=4 infb_err=0 infb_n=4 nanp_err=1 nanp_n=0
+CELL F03.C11 caller=hatch_loops base_n=4 ok_err=0 ok_n=15 ex_err=0 ex_n=15 exi_err=0 exi_n=15
+CELL F03.bulges.C1 caller=hatch_loops nanb_err=0 nanb_n=4 ok_n=15
+CELL F03.bulges.C2 caller=hatch_loops infb_err=0 infb_n=4 ok_n=15
+CELL F03.pts.C1 caller=hatch_loops nanp_err=1 nanp_n=0
+bounds nan_empty=0 nan_miny=0 inf_empty=0 inf_miny=0 semi_miny=-1 dmax_empty=0 dmax_maxx=1.7976931348623157e+308 nanp_empty=0 nanp_minx=2
+CELL F04.bulge.C1 caller=bounds nan_empty=0 nan_miny=0 nan_maxx=2 semi_miny=-1
+CELL F04.bulge.C2 caller=bounds inf_empty=0 inf_miny=0 inf_maxx=2 semi_miny=-1
+CELL F04.p2.C5 caller=bounds dmax_empty=0 dmax_maxx=1.7976931348623157e+308
+snap hit=1 hx=-1 hy=0 ov_hit=0 ov_x=0 ov_y=0 cc_hit=1 cc_x=0.5 cc_y=0.8660254037844386 ccov_hit=0 la_hit=1 la_x=-1 la_y=0
+CELL F07.C12 caller=snap hit=1 hx=-1 ov_hit=0 ov_x=0
+CELL F08.C12 caller=snap cc_hit=1 cc_x=0.5 cc_y=0.8660254037844386 ccov_hit=0 ccov_x=0
+CELL F09.C12 caller=snap la_hit=1 la_x=-1 la_y=0
+db nan_id=0 nan_err=1 inf_id=0 inf_err=1 ex_id=0 ex_err=1 exf_id=0 exf_err=4 ok_id=1 ok_err=0 dmax_id=0 dmax_err=2 nanp_id=0 nanp_err=1
+CELL F04.bulge.C1b caller=polyline_bulge_error nan_id=0 nan_err=1 ok_id=1
+trim line_circ=1 kept_x=2 dmax_line=0 dmax_line_err=2 dmax_circ=0 dmax_circ_err=2 circ_line=1 kept_type=2 arc_line=1 kept_sa=1.0471975511965979 circ_circ=1 circ_circ_err=0 kept_ct=2 line_arc=1 line_arc_err=0
+CELL F07.C13 caller=cut_by_round,cut_by_segment line_circ=1 circ_line=1 arc_line=1 dmax_line=0 dmax_circ=0
+CELL F08.C13 caller=cut_by_round circ_circ=1 circ_circ_err=0 kept_ct=2
+--- stderr ---
+--- end ---
