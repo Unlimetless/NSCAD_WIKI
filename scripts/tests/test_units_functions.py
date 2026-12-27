@@ -568,12 +568,11 @@ class CommitAwareTargetResolutionTests(unittest.TestCase):
         ub_bulge = ub.build(root, "ga-bulge-arc", ["OPEN"])
         self.assertEqual(ub_bulge["count"], 0, ub_bulge["items"])
         ub_tess = ub.build(root, "ga-tessellate-curves", ["OPEN"])
+        self.assertEqual(row42.status, "FIXED")
         self.assertEqual(row43.status, "FIXED")
+        self.assertEqual(row70.status, "FIXED")
         self.assertEqual(row72.status, "FIXED")
-        self.assertEqual(
-            [it["id"] for it in ub_tess["items"]],
-            ["ACT-GEOMETRY-042", "ACT-GEOMETRY-070"],
-        )
+        self.assertEqual(ub_tess["items"], [])
 
         batches_gaco, rem_gaco = pb.compute_batches(root, "ga-angle-clip-offset")
         self.assertEqual(batches_gaco, [])
