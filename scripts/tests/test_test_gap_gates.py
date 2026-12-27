@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import ast
 import json
 import os
 import subprocess
@@ -58,65 +59,348 @@ def _make_minimal_repo(td: Path, act_kind: str = "TEST_GAP", test_cpp: str = "")
     return root
 
 
-class TestGapPrepInventoryTests(unittest.TestCase):
-    def test_live_ga_tessellate_curves_batch3_reports_real_remaining_gaps(self):
-        data = plan_prep.build_prep(
-            ROOT,
-            "ga-tessellate-curves",
-            3,
-            act_ids_override=["ACT-GEOMETRY-089"],
-        )
-        self.assertTrue(data.get("test_gap_mode"))
-        # Kernel is untouched in TEST_GAP: changed_functions MUST remain empty.
-        self.assertEqual(data.get("changed_functions"), [])
-        tgi = data.get("test_gap_inventory")
-        self.assertIsInstance(tgi, dict)
-        self.assertFalse(tgi["allow_noop"])
+def _make_frozen_test_gap_repo(td: Path) -> tuple[Path, str]:
+    """Create a self-contained, clean temp git repo with a frozen pre-fix TEST_GAP state.
 
-        gap_pairs = {(g["function"], g["channel"]) for g in tgi["remaining_gaps"]}
-        self.assertIn(("tessellate_polyline", "bad_tolerance_negative"), gap_pairs)
-        self.assertIn(("tessellate_polyline", "bad_tolerance_inf"), gap_pairs)
-        self.assertIn(("intersect_line_arc", "out_param_preservation_overflow"), gap_pairs)
-        self.assertIn(("intersect_line_arc", "out_param_preservation_nan"), gap_pairs)
-        self.assertIn(("intersect_circle_circle", "out_param_preservation_overflow_in_decision_files"), gap_pairs)
-
-        # Anonymous helpers (like ChordFrame::at) must never appear in remaining_gaps.
-        gap_fns = {g["function"] for g in tgi["remaining_gaps"]}
-        self.assertNotIn("at", gap_fns)
-        self.assertNotIn("chord_frame", gap_fns)
-
-        # Live test inventory must be populated (not blind) AND populate existing_tests.files for Q3.
-        live_files = {tf["file"] for tf in tgi["live_test_files"]}
-        self.assertIn("nscad/tests/geometry/bulge_polyline_shapes.cpp", live_files)
-        self.assertIn("nscad/tests/input_gate/geometry_non_finite.cpp", live_files)
-        self.assertIn("nscad/tests/geometry/intersect_circle_circle.cpp", live_files)
-        q3_files = {tf["file"] for tf in data["existing_tests"]["files"]}
-        self.assertEqual(q3_files, live_files)
-
-        # scoped_functions must include all 6 public unit functions with full AST call metadata.
-        scoped = tgi.get("scoped_functions", [])
-        scoped_names = {fn["name"] for fn in scoped}
-        self.assertEqual(
-            scoped_names,
+    Exercises the full live-index code path (audits/units.json, codebase_index.json,
+    actions/backlog.md, verdict.md, nscad/tests/, clean .git) with ZERO dependency on
+    live ROOT files or historical commit hashes, so tests stay green both before and
+    after any unit batch is applied.
+    """
+    root = td / "frozen_repo"
+    _write(
+        root / "audits" / "units.json",
+        json.dumps(
             {
-                "tessellate_polyline",
-                "arc_segment_bounds",
-                "tessellate_bulge",
-                "intersect_line_circle",
-                "intersect_circle_circle",
-                "intersect_line_arc",
+                "schema_version": "1.0",
+                "source_commit": "abc1234",
+                "vertical_units": [
+                    {
+                        "id": "ga-tessellate-curves",
+                        "archive_dir": "audits/ga-tessellate-curves",
+                        "card": "wiki/sources/mod-geometry.md",
+                        "status": "PENDING",
+                        "focus": "Tessellation, arc bounds, and circle/arc intersections.",
+                        "files": ["nscad/src/geometry/Geometry.cpp"],
+                        "functions": [
+                            "nscad::kernel::(anon)::ChordFrame::at",
+                            "nscad::kernel::(anon)::chord_frame",
+                            "nscad::kernel::tessellate_polyline",
+                            "nscad::kernel::arc_segment_bounds",
+                            "nscad::kernel::tessellate_bulge",
+                            "nscad::kernel::is_angle_on_arc",
+                            "nscad::kernel::intersect_line_circle",
+                            "nscad::kernel::intersect_circle_circle",
+                            "nscad::kernel::intersect_line_arc",
+                        ],
+                    }
+                ],
+                "horizontal_units": [],
             },
+            indent=2,
         )
-        for fn in scoped:
-            self.assertEqual(fn.get("kind"), "CXXMethodDecl", fn)
-            self.assertTrue(fn.get("owner_type"), fn)
-            self.assertIsInstance(fn.get("is_static_method"), bool, fn)
+        + "\n",
+    )
+
+    fn_specs = [
+        (
+            "tessellate_polyline",
+            "std::vector<Point2D> (std::span<const Point2D>, std::span<const double>, bool, double)",
+            "std::vector<Point2D> Geometry::tessellate_polyline(std::span<const Point2D> pts, std::span<const double> bulges, bool closed, double max_chord_error) { return {}; }",
+        ),
+        (
+            "arc_segment_bounds",
+            "Bounds2D (Point2D, Point2D, double)",
+            "Bounds2D Geometry::arc_segment_bounds(Point2D p1, Point2D p2, double bulge) { return {}; }",
+        ),
+        (
+            "tessellate_bulge",
+            "std::vector<Point2D> (Point2D, Point2D, double, double)",
+            "std::vector<Point2D> Geometry::tessellate_bulge(Point2D p1, Point2D p2, double bulge, double max_chord_error) { return {}; }",
+        ),
+        (
+            "is_angle_on_arc",
+            "bool (double, double, double)",
+            "bool Geometry::is_angle_on_arc(double angle, double start_angle, double end_angle) { return false; }",
+        ),
+        (
+            "intersect_line_circle",
+            "bool (Point2D, Point2D, Point2D, double, Point2D &, Point2D &, int &)",
+            "bool Geometry::intersect_line_circle(Point2D p1, Point2D p2, Point2D center, double radius, Point2D& out_i1, Point2D& out_i2, int& out_count) { return false; }",
+        ),
+        (
+            "intersect_circle_circle",
+            "bool (Point2D, double, Point2D, double, Point2D &, Point2D &, int &)",
+            "bool Geometry::intersect_circle_circle(Point2D c1, double r1, Point2D c2, double r2, Point2D& out_i1, Point2D& out_i2, int& out_count) { return false; }",
+        ),
+        (
+            "intersect_line_arc",
+            "bool (Point2D, Point2D, Point2D, double, double, double, Point2D &, Point2D &, int &)",
+            "bool Geometry::intersect_line_arc(Point2D p1, Point2D p2, Point2D center, double radius, double start_angle, double end_angle, Point2D& out_i1, Point2D& out_i2, int& out_count) { return false; }",
+        ),
+    ]
+
+    geom_lines = [
+        "// frozen geometry source",
+        "namespace { struct ChordFrame { Point2D at(double t) const { return {}; } }; }",
+        "namespace { ChordFrame chord_frame(Point2D p1, Point2D p2) { return {}; } }",
+    ]
+    pub_entries = []
+    for name, sig, decl_line in fn_specs:
+        lno = len(geom_lines) + 1
+        geom_lines.append(decl_line)
+        pub_entries.append({
+            "key": f"nscad::kernel::{name}",
+            "name": name,
+            "qualified_name": f"nscad::kernel::{name}",
+            "signature": sig,
+            "kind": "CXXMethodDecl",
+            "owner_type": "nscad::kernel::Geometry",
+            "is_static_method": True,
+            "file": "src/geometry/Geometry.cpp",
+            "line": lno,
+            "end_line": lno,
+            "layer": "src",
+            "is_definition": True,
+        })
+
+    _write(
+        root / "wiki" / "_generated" / "codebase_index.json",
+        json.dumps(
+            {
+                "source_commit": "abc1234",
+                "files": [],
+                "calls": [],
+                "tolerance_refs": [],
+                "functions": [
+                    {
+                        "key": "anon::ChordFrame::at",
+                        "name": "at",
+                        "qualified_name": "nscad::kernel::(anon)::ChordFrame::at",
+                        "signature": "Point2D (double) const",
+                        "kind": "CXXMethodDecl",
+                        "owner_type": "nscad::kernel::(anon)::ChordFrame",
+                        "is_static_method": False,
+                        "internal_linkage": True,
+                        "file": "src/geometry/Geometry.cpp",
+                        "line": 2,
+                        "end_line": 2,
+                        "layer": "src",
+                        "is_definition": True,
+                    },
+                    {
+                        "key": "anon::chord_frame",
+                        "name": "chord_frame",
+                        "qualified_name": "nscad::kernel::(anon)::chord_frame",
+                        "signature": "ChordFrame (Point2D, Point2D)",
+                        "kind": "FunctionDecl",
+                        "internal_linkage": True,
+                        "file": "src/geometry/Geometry.cpp",
+                        "line": 3,
+                        "end_line": 3,
+                        "layer": "src",
+                        "is_definition": True,
+                    },
+                    *pub_entries,
+                ],
+            },
+            indent=2,
+        )
+        + "\n",
+    )
+    _write(
+        root / "actions" / "backlog.md",
+        "# Backlog\n\n"
+        "## Items\n\n"
+        "### `mod-geometry` (`abc1234`)\n\n"
+        "| ID | Kind | Target | Summary | Source | Status |\n"
+        "|---|---|---|---|---|---|\n"
+        "| `ACT-GEOMETRY-089` | `TEST_GAP` | `nscad/tests/input_gate/geometry_non_finite.cpp:1-8` | "
+        "Add missing regression pins for tessellate_polyline, arc_segment_bounds, tessellate_bulge, "
+        "intersect_line_circle, intersect_circle_circle and intersect_line_arc (negative and Inf tolerance, "
+        "NaN/Inf/overflow inputs, and out-parameter preservation on failure). "
+        "Owner decision (2026-12-27): pin remaining channels in geometry_non_finite.cpp and bulge_polyline_shapes.cpp. | "
+        "[verdict.md](../audits/ga-tessellate-curves/abc1234/verdict.md#L1) | `APPROVED` |\n",
+    )
+    _write(
+        root / "audits" / "ga-tessellate-curves" / "abc1234" / "verdict.md",
+        "# Verdict - ga-tessellate-curves\n\n"
+        "## Item 19 - Missing non-finite, bad-tolerance, overflow and preservation tests\n\n"
+        "- No test drives tessellate_polyline with negative or Inf max_chord_error, "
+        "arc_segment_bounds/tessellate_bulge with non-finite/overflow inputs, "
+        "or intersect_line_circle, intersect_circle_circle, and intersect_line_arc "
+        "with NaN, Inf, DBL_MAX overflow, and out-parameter preservation on failure.\n\n"
+        "## Action Items\n\n"
+        "| ID | Kind | Target | Summary | Source |\n"
+        "|---|---|---|---|---|\n"
+        "| `ACT-GEOMETRY-089` | `TEST_GAP` | `nscad/tests/input_gate/geometry_non_finite.cpp:1-8` | Pin remaining failure channels. | Item 19 |\n",
+    )
+    _write(
+        root / "lessons.md",
+        "---\n"
+        "type: note\n"
+        "title: \"Lessons\"\n"
+        "source_commit: \"abc1234\"\n"
+        "---\n\n"
+        "### LES-POLICY-011 - Pin fixed contracts\n"
+        "- **Category**: `TEST_HYGIENE`\n"
+        "- **Applies To**: all\n"
+        "- **Anti-Pattern**: Missing regression tests.\n"
+        "- **Verified Rule**: Pin every failure channel.\n"
+        "- **Principle**: Every failure channel needs a regression test.\n",
+    )
+    _write(root / "nscad" / "CMakeLists.txt", "cmake_minimum_required(VERSION 3.20)\n")
+    _write(root / "nscad" / "include" / "nscad" / "geometry.hpp", "// geometry header\n")
+    _write(
+        root / "nscad" / "src" / "geometry" / "Geometry.cpp",
+        "\n".join(geom_lines) + "\n",
+    )
+    # Pre-fix test files: intentionally leave the exact 11 channels unpinned:
+    # - tessellate_polyline: negative tolerance, Inf tolerance (2)
+    # - intersect_line_circle: Inf input (1)
+    # - intersect_circle_circle: Inf input + overflow/NaN preservation in decision files (3)
+    # - intersect_line_arc: NaN, Inf, overflow, overflow/NaN preservation (5)
+    _write(
+        root / "nscad" / "tests" / "geometry" / "bulge_polyline_shapes.cpp",
+        "TEST_CASE(TessellatePolyline_InvalidInputsReturnEmpty) {\n"
+        "    const double nan = std::numeric_limits<double>::quiet_NaN();\n"
+        "    const double inf = std::numeric_limits<double>::infinity();\n"
+        "    const double dmax = std::numeric_limits<double>::max();\n"
+        "    const std::vector<Point2D> open{{0.0, 0.0}, {2.0, 0.0}};\n"
+        "    ASSERT_TRUE(Geometry::tessellate_polyline(std::vector<Point2D>{{nan, 0.0}, {2.0, 0.0}}, std::vector<double>{1.0}, false, 0.01).empty());\n"
+        "    ASSERT_TRUE(Geometry::tessellate_polyline(std::vector<Point2D>{{inf, 0.0}, {2.0, 0.0}}, std::vector<double>{1.0}, false, 0.01).empty());\n"
+        "    ASSERT_TRUE(Geometry::tessellate_polyline(open, std::vector<double>{nan}, false, 0.01).empty());\n"
+        "    ASSERT_TRUE(Geometry::tessellate_polyline(open, std::vector<double>{1.0}, false, 0.0).empty());\n"
+        "    ASSERT_TRUE(Geometry::tessellate_polyline(open, std::vector<double>{1.0}, false, nan).empty());\n"
+        "    ASSERT_TRUE(Geometry::tessellate_polyline(std::vector<Point2D>{{0.0, 0.0}, {dmax, 0.0}}, std::vector<double>{1.0}, false, 0.01).empty());\n"
+        "    ASSERT_TRUE(Geometry::tessellate_bulge({nan, 0.0}, {2.0, 0.0}, 1.0, 0.01).empty());\n"
+        "    ASSERT_TRUE(Geometry::tessellate_bulge({inf, 0.0}, {2.0, 0.0}, 1.0, 0.01).empty());\n"
+        "    ASSERT_TRUE(Geometry::tessellate_bulge({0.0, 0.0}, {dmax, 0.0}, 1.0, 0.01).empty());\n"
+        "    ASSERT_TRUE(Geometry::tessellate_bulge({0.0, 0.0}, {2.0, 0.0}, 1.0, -1.0).empty());\n"
+        "    ASSERT_TRUE(Geometry::tessellate_bulge({0.0, 0.0}, {2.0, 0.0}, 1.0, 0.0).empty());\n"
+        "    ASSERT_TRUE(Geometry::tessellate_bulge({0.0, 0.0}, {2.0, 0.0}, 1.0, nan).empty());\n"
+        "    ASSERT_TRUE(Geometry::tessellate_bulge({0.0, 0.0}, {2.0, 0.0}, 1.0, inf).empty());\n"
+        "    ASSERT_TRUE(Geometry::arc_segment_bounds({nan, 0.0}, {2.0, 0.0}, 1.0).empty());\n"
+        "    ASSERT_TRUE(Geometry::arc_segment_bounds({inf, 0.0}, {2.0, 0.0}, 1.0).empty());\n"
+        "    ASSERT_TRUE(Geometry::arc_segment_bounds({0.0, 0.0}, {dmax, 0.0}, 1.0).empty());\n"
+        "    return true;\n"
+        "}\n",
+    )
+    _write(
+        root / "nscad" / "tests" / "geometry" / "intersect_circle_circle.cpp",
+        "TEST_CASE(IntersectCircleCircle_PreserveOutputsOnFailure) {\n"
+        "    const double dmax = std::numeric_limits<double>::max();\n"
+        "    const double nan = std::numeric_limits<double>::quiet_NaN();\n"
+        "    Point2D i1{7.0, 7.0}, i2{8.0, 8.0};\n"
+        "    int count = 9;\n"
+        "    ASSERT_FALSE(Geometry::intersect_circle_circle({0.0, 0.0}, dmax, {1.0, 0.0}, dmax, i1, i2, count));\n"
+        "    ASSERT_TRUE(i1.exact_equal(Point2D{7.0, 7.0}));\n"
+        "    ASSERT_FALSE(Geometry::intersect_circle_circle({nan, 0.0}, 1.0, {1.0, 0.0}, 1.0, i1, i2, count));\n"
+        "    ASSERT_TRUE(i1.exact_equal(Point2D{7.0, 7.0}));\n"
+        "    return true;\n"
+        "}\n",
+    )
+    _write(
+        root / "nscad" / "tests" / "input_gate" / "geometry_non_finite.cpp",
+        "TEST_CASE(IntersectLineCircle_PreserveOutputsAliasAndReach) {\n"
+        "    const double dmax = std::numeric_limits<double>::max();\n"
+        "    Point2D i1{7.0, 7.0}, i2{8.0, 8.0};\n"
+        "    int count = 9;\n"
+        "    ASSERT_FALSE(Geometry::intersect_line_circle({NaN, 0.0}, {2.0, 0.0}, {0.0, 0.0}, 1.0, i1, i2, count));\n"
+        "    ASSERT_TRUE(i1.exact_equal(Point2D{7.0, 7.0}));\n"
+        "    ASSERT_FALSE(Geometry::intersect_line_circle({-dmax, 0.0}, {dmax, 0.0}, {0.0, 0.0}, 1.0, i1, i2, count));\n"
+        "    ASSERT_TRUE(i1.exact_equal(Point2D{7.0, 7.0}));\n"
+        "    ASSERT_FALSE(Geometry::intersect_line_circle({-2.0, 0.0}, {2.0, 0.0}, {0.0, 0.0}, 1.0, i1, i1, count));\n"
+        "    return true;\n"
+        "}\n\n"
+        "TEST_CASE(IntersectCircleCircle_AliasRejected) {\n"
+        "    Point2D alias{7.0, 7.0};\n"
+        "    int count = 9;\n"
+        "    ASSERT_FALSE(Geometry::intersect_circle_circle({0.0, 0.0}, 1.0, {1.0, 0.0}, 1.0, alias, alias, count));\n"
+        "    return true;\n"
+        "}\n\n"
+        "TEST_CASE(IntersectLineArc_AliasRejected) {\n"
+        "    Point2D alias{7.0, 7.0};\n"
+        "    int count = 9;\n"
+        "    ASSERT_FALSE(Geometry::intersect_line_arc({-2.0, -0.5}, {2.0, -0.5}, {0.0, 0.0}, 1.0, 1.5, 0.0, alias, alias, count));\n"
+        "    return true;\n"
+        "}\n",
+    )
+
+    subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+    subprocess.run(["git", "config", "user.email", "test@example.com"], cwd=root, check=True)
+    subprocess.run(["git", "config", "user.name", "Test User"], cwd=root, check=True)
+    subprocess.run(["git", "add", "."], cwd=root, check=True)
+    subprocess.run(["git", "commit", "-q", "-m", "frozen pre-fix base"], cwd=root, check=True)
+    head_sha = subprocess.check_output(
+        ["git", "rev-parse", "--short=7", "HEAD"], cwd=root, text=True
+    ).strip()
+    return root, head_sha
+
+
+class TestGapPrepInventoryTests(unittest.TestCase):
+    def test_frozen_pre_fix_test_gap_inventory_reports_real_remaining_gaps(self):
+        with tempfile.TemporaryDirectory() as td:
+            sim_root, _ = _make_frozen_test_gap_repo(Path(td))
+            data = plan_prep.build_prep(
+                sim_root,
+                "ga-tessellate-curves",
+                3,
+                act_ids_override=["ACT-GEOMETRY-089"],
+            )
+            self.assertTrue(data.get("test_gap_mode"))
+            # Kernel is untouched in TEST_GAP: changed_functions MUST remain empty.
+            self.assertEqual(data.get("changed_functions"), [])
+            tgi = data.get("test_gap_inventory")
+            self.assertIsInstance(tgi, dict)
+            self.assertFalse(tgi["allow_noop"])
+            self.assertEqual(len(tgi["remaining_gaps"]), 11, tgi["remaining_gaps"])
+
+            gap_pairs = {(g["function"], g["channel"]) for g in tgi["remaining_gaps"]}
+            self.assertIn(("tessellate_polyline", "bad_tolerance_negative"), gap_pairs)
+            self.assertIn(("tessellate_polyline", "bad_tolerance_inf"), gap_pairs)
+            self.assertIn(("intersect_line_arc", "out_param_preservation_overflow"), gap_pairs)
+            self.assertIn(("intersect_line_arc", "out_param_preservation_nan"), gap_pairs)
+            self.assertIn(("intersect_circle_circle", "out_param_preservation_overflow_in_decision_files"), gap_pairs)
+
+            # Anonymous helpers (like ChordFrame::at) must never appear in remaining_gaps.
+            gap_fns = {g["function"] for g in tgi["remaining_gaps"]}
+            self.assertNotIn("at", gap_fns)
+            self.assertNotIn("chord_frame", gap_fns)
+
+            # Live test inventory must be populated (not blind) AND populate existing_tests.files for Q3.
+            live_files = {tf["file"] for tf in tgi["live_test_files"]}
+            self.assertIn("nscad/tests/geometry/bulge_polyline_shapes.cpp", live_files)
+            self.assertIn("nscad/tests/input_gate/geometry_non_finite.cpp", live_files)
+            self.assertIn("nscad/tests/geometry/intersect_circle_circle.cpp", live_files)
+            q3_files = {tf["file"] for tf in data["existing_tests"]["files"]}
+            self.assertEqual(q3_files, live_files)
+
+            # scoped_functions must include all 6 public unit functions with full AST call metadata.
+            scoped = tgi.get("scoped_functions", [])
+            scoped_names = {fn["name"] for fn in scoped}
+            self.assertEqual(
+                scoped_names,
+                {
+                    "tessellate_polyline",
+                    "arc_segment_bounds",
+                    "tessellate_bulge",
+                    "intersect_line_circle",
+                    "intersect_circle_circle",
+                    "intersect_line_arc",
+                },
+            )
+            for fn in scoped:
+                self.assertEqual(fn.get("kind"), "CXXMethodDecl", fn)
+                self.assertTrue(fn.get("owner_type"), fn)
+                self.assertIsInstance(fn.get("is_static_method"), bool, fn)
 
     def test_post_q5_partial_closure_fails_and_full_closure_including_create_passes(self):
         with tempfile.TemporaryDirectory() as td:
+            sim_root, _ = _make_frozen_test_gap_repo(Path(td))
             pdir = Path(td) / "plan"
             pdir.mkdir()
-            ctx = evc.Ctx(ROOT, pdir, base_commit=None)
+            ctx = evc.Ctx(sim_root, pdir, base_commit=None)
 
             # 1) Partial Q5 plan closes ONLY tessellate_polyline negative/Inf tolerance -> MUST FAIL
             partial_plan = (
@@ -130,7 +414,7 @@ class TestGapPrepInventoryTests(unittest.TestCase):
                 "## 1. Scope\n\n"
                 "| ID | Kind | Target | Included? | Edit |\n"
                 "|---|---|---|---|---|\n"
-                "| `ACT-GEOMETRY-089` | `TEST_GAP` | `nscad/tests/input_gate/geometry_non_finite.cpp:119-124` | Yes | Partial pin. |\n\n"
+                "| `ACT-GEOMETRY-089` | `TEST_GAP` | `nscad/tests/input_gate/geometry_non_finite.cpp:1-8` | Yes | Partial pin. |\n\n"
                 "## 3. ACT-GEOMETRY-089 - TEST_GAP\n\n"
                 "### Q5. Edit specification\n\n"
                 "#### OP: APPEND\n"
@@ -165,7 +449,7 @@ class TestGapPrepInventoryTests(unittest.TestCase):
                 "## 1. Scope\n\n"
                 "| ID | Kind | Target | Included? | Edit |\n"
                 "|---|---|---|---|---|\n"
-                "| `ACT-GEOMETRY-089` | `TEST_GAP` | `nscad/tests/input_gate/geometry_non_finite.cpp:119-124` | Yes | Close all 11 gaps. |\n\n"
+                "| `ACT-GEOMETRY-089` | `TEST_GAP` | `nscad/tests/input_gate/geometry_non_finite.cpp:1-8` | Yes | Close all 11 gaps. |\n\n"
                 "## 3. ACT-GEOMETRY-089 - TEST_GAP\n\n"
                 "### Q5. Edit specification\n\n"
                 "#### OP: CREATE\n"
@@ -207,9 +491,10 @@ class TestGapPrepInventoryTests(unittest.TestCase):
 
     def test_forged_allow_noop_prep_json_rejected_by_allows_noop_and_apply_plan_q5(self):
         with tempfile.TemporaryDirectory() as td:
-            pdir = Path(td) / "plan-ga-tessellate-curves-3-history"
-            pdir.mkdir()
-            plan_path = Path(td) / "plan-ga-tessellate-curves-3.md"
+            sim_root, head_sha = _make_frozen_test_gap_repo(Path(td))
+            pdir = sim_root / "actions" / "plan-ga-tessellate-curves-3-history"
+            pdir.mkdir(parents=True)
+            plan_path = sim_root / "actions" / "plan-ga-tessellate-curves-3.md"
             forged_plan = (
                 "# Fix Plan - ga-tessellate-curves batch 3 (ACT-GEOMETRY-089)\n\n"
                 "- **Plan Format:** `plan-v2-schema`\n"
@@ -221,7 +506,7 @@ class TestGapPrepInventoryTests(unittest.TestCase):
                 "## 1. Scope\n\n"
                 "| ID | Kind | Target | Included? | Edit |\n"
                 "|---|---|---|---|---|\n"
-                "| `ACT-GEOMETRY-089` | `TEST_GAP` | `nscad/tests/input_gate/geometry_non_finite.cpp:119-124` | Yes | Forged NO-OP. |\n\n"
+                "| `ACT-GEOMETRY-089` | `TEST_GAP` | `nscad/tests/input_gate/geometry_non_finite.cpp:1-8` | Yes | Forged NO-OP. |\n\n"
                 "## 3. ACT-GEOMETRY-089 - TEST_GAP\n\n"
                 "### Q5. Edit specification\n\n"
                 "- **NO-OP:** Forged.\n"
@@ -238,44 +523,121 @@ class TestGapPrepInventoryTests(unittest.TestCase):
                     "test_gap_inventory": {"remaining_gaps": [], "allow_noop": True},
                 }),
             )
-            ctx = evc.Ctx(ROOT, pdir, base_commit=None)
+            ctx = evc.Ctx(sim_root, pdir, base_commit=head_sha)
             ok, msg = plan_schema.allows_noop_test_gap(ctx, forged_plan, plan_path.name)
             self.assertFalse(ok)
             self.assertIn("live test inventory still reports", msg)
+
+            # sim_root/nscad/ is a clean git tree, so apply_approved_plan reaches allows_noop_test_gap directly
             with self.assertRaises(apply_plan_q5.Refused) as ref_ctx:
-                apply_plan_q5.apply_approved_plan(ROOT, plan_path)
+                apply_plan_q5.apply_approved_plan(sim_root, plan_path)
             self.assertIn("live test inventory still reports", str(ref_ctx.exception))
 
-            # Checkpoint 1 must ALSO refuse to skip on forged allow_noop: true (must raise HumanStop, not noop=True)
+            # Checkpoint 1 on the clean frozen repo must ALSO refuse to skip on forged allow_noop: true
             orch = object.__new__(run_unit.Orchestrator)
-            orch.root = ROOT
+            orch.root = sim_root
             orch.unit_id = "ga-tessellate-curves"
             orch.batch = 3
             orch.dry_run = True
             orch.state = run_unit.StateStore(Path(td) / "state.json")
-            orch.state.batch_dict(3)["pre_phase4_commit"] = "ccc7519"
-            orch._capture_checkpoint = lambda pathspec=None: {"head": "9b36bee", "files": [], "sha256": {}}
-            with mock.patch.object(Path, "is_file", return_value=True), mock.patch.object(
-                Path, "read_text", return_value=forged_plan
-            ):
-                # Use a direct check against our forged plan in a temp actions/ copy
-                pass
-            # Verify via a temp repo root symlinking live audits/wiki/actions/nscad with forged archived plan
-            fake_root = Path(td) / "fake_root"
-            fake_root.mkdir()
-            for name in ("audits", "wiki", "nscad"):
-                (fake_root / name).symlink_to(ROOT / name)
-            (fake_root / "actions").mkdir()
-            (fake_root / "actions" / "backlog.md").symlink_to(ROOT / "actions" / "backlog.md")
-            _write(fake_root / "actions" / "plan-ga-tessellate-curves-3.md", forged_plan)
-            _write(
-                fake_root / "actions" / "plan-ga-tessellate-curves-3-history" / "plan-prep.json",
-                (pdir / "plan-prep.json").read_text(encoding="utf-8"),
-            )
-            orch.root = fake_root
+            orch.state.batch_dict(3)["pre_phase4_commit"] = head_sha
+            orch._capture_checkpoint = lambda pathspec=None: {"head": head_sha, "files": [], "sha256": {}}
             with self.assertRaises(run_unit.HumanStop):
                 orch.step_checkpoint1()
             self.assertFalse(orch.state.batch_dict(3).get("checkpoint1", {}).get("noop"))
+
+    def test_live_repo_test_gap_inventory_invariant(self):
+        """Live ROOT test asserts ONLY state-independent invariants (never transient pre/post-fix counts)."""
+        tgi = plan_prep.compute_live_test_gap_inventory(
+            ROOT, "ga-tessellate-curves", ["ACT-GEOMETRY-089"]
+        )
+        gaps = tgi.get("remaining_gaps")
+        self.assertIsInstance(gaps, list)
+        self.assertEqual(tgi["allow_noop"], len(gaps) == 0)
+        live_files = [tf["file"] for tf in tgi.get("live_test_files", [])]
+        self.assertTrue(live_files)
+        self.assertTrue(all(f.startswith("nscad/tests/") for f in live_files))
+        scoped = tgi.get("scoped_functions", [])
+        scoped_names = {fn["name"] for fn in scoped}
+        self.assertEqual(
+            scoped_names,
+            {
+                "tessellate_polyline",
+                "arc_segment_bounds",
+                "tessellate_bulge",
+                "intersect_line_circle",
+                "intersect_circle_circle",
+                "intersect_line_arc",
+            },
+        )
+        self.assertNotIn("at", scoped_names)
+        self.assertNotIn("chord_frame", scoped_names)
+        for fn in scoped:
+            self.assertEqual(fn.get("kind"), "CXXMethodDecl", fn)
+            self.assertTrue(fn.get("owner_type"), fn)
+            self.assertIsInstance(fn.get("is_static_method"), bool, fn)
+
+    def test_no_test_gap_gate_pins_transient_live_root_gap_counts(self):
+        """System guard: no test in scripts/tests/ may assert transient TEST_GAP gap counts on live ROOT."""
+        tg_callees = {
+            "build_prep",
+            "compute_live_test_gap_inventory",
+            "allows_noop_test_gap",
+            "validate_test_gap_closure",
+            "apply_approved_plan",
+        }
+        violations: list[str] = []
+        for path in sorted((ROOT / "scripts" / "tests").glob("test_*.py")):
+            src = path.read_text(encoding="utf-8")
+            tree = ast.parse(src, filename=str(path))
+            for node in ast.walk(tree):
+                if not isinstance(node, ast.FunctionDef) or not node.name.startswith("test_"):
+                    continue
+                if node.name == "test_no_test_gap_gate_pins_transient_live_root_gap_counts":
+                    continue
+                calls_tg_on_live_root = False
+                for sub in ast.walk(node):
+                    if not isinstance(sub, ast.Call):
+                        continue
+                    fn_name = (
+                        sub.func.attr
+                        if isinstance(sub.func, ast.Attribute)
+                        else (sub.func.id if isinstance(sub.func, ast.Name) else "")
+                    )
+                    if fn_name in tg_callees or fn_name == "Ctx":
+                        if any(isinstance(a, ast.Name) and a.id == "ROOT" for a in sub.args):
+                            if fn_name in tg_callees:
+                                calls_tg_on_live_root = True
+                            else:
+                                # Ctx(ROOT, ...) paired with a TEST_GAP gate call in the same test
+                                seg_txt = ast.get_source_segment(src, node) or ""
+                                if any(c in seg_txt for c in ("allows_noop_test_gap", "validate_test_gap_closure")):
+                                    calls_tg_on_live_root = True
+                if not calls_tg_on_live_root:
+                    continue
+                fn_src = ast.get_source_segment(src, node) or ""
+                for pat in (
+                    "assertFalse(tgi[\"allow_noop\"]",
+                    "assertTrue(tgi[\"allow_noop\"]",
+                    "assertFalse(tgi['allow_noop']",
+                    "assertTrue(tgi['allow_noop']",
+                    "still has ",
+                    "live test inventory still reports",
+                    "len(tgi[\"remaining_gaps\"])",
+                    "len(tgi['remaining_gaps'])",
+                    "len(tgi.get(\"remaining_gaps\"",
+                    "len(tgi.get('remaining_gaps'",
+                ):
+                    if pat in fn_src:
+                        violations.append(f"{path.name}:{node.lineno} {node.name} pins {pat!r} on live ROOT")
+                if "remaining_gaps" in fn_src and (
+                    "== 11" in fn_src or "== 9" in fn_src or "assertEqual(len(" in fn_src
+                ):
+                    if "len(gaps) == 0" not in fn_src:
+                        violations.append(
+                            f"{path.name}:{node.lineno} {node.name} pins a remaining_gaps count on live ROOT"
+                        )
+        self.assertEqual(violations, [], "\n".join(violations))
 
 
 class NoopTestGapGateTests(unittest.TestCase):
