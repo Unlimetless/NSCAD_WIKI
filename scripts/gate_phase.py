@@ -592,6 +592,9 @@ def gate_post_p3(rep: Report, a: argparse.Namespace) -> None:
                 summarize(tg_probs, 40) if tg_probs else "0 remaining unpinned gap(s)",
             )
         cov_stats, cov_probs = plan_schema.validate_prep_coverage(ctx, text, plan.name, permitted=files)
+        prep_obj, _, _ = plan_schema.load_prep_json(ctx, plan.name)
+        q3_slice_probs = plan_schema.validate_q3_source_slices(ctx, text, plan.name, prep=prep_obj)
+        cov_probs = list(cov_probs) + list(q3_slice_probs)
         rep.add(
             f"{plan.name} plan-prep coverage (callers, tests, constants, verdict hits, undocumented contracts)",
             not cov_probs,

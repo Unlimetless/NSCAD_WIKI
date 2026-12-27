@@ -753,6 +753,102 @@ class TestGapReviewerPassGateTests(unittest.TestCase):
             self.assertTrue(any("missing or invalid AST kind" in p for p in probs), probs)
 
 
+class Q3SourceSliceMatchGateTests(unittest.TestCase):
+    """Prove all 4 Batch 3 Q3 EV:SOURCE mismatches FAIL and corrected live slices PASS."""
+
+    def test_rejects_all_four_batch3_q3_source_mismatches_and_accepts_corrected_slices(self):
+        with tempfile.TemporaryDirectory() as td:
+            pdir = Path(td) / "plan"
+            pdir.mkdir()
+            ctx = evc.Ctx(ROOT, pdir, base_commit=None)
+            prep = {"q3_requires_source_slice_match": True}
+
+            bad_plan = (
+                "## 2. Batch Callers and Existing Tests\n\n"
+                "### Q3. Existing tests\n\n"
+                "- `nscad/tests/geometry/bulge.cpp`: unaffected. Finite Straight `tessellate_bulge` of `(0,0)-(10,0)` stays 2 points. EV:SOURCE nscad/tests/geometry/bulge.cpp:220-226\n"
+                "- `nscad/tests/geometry/bulge_tessellation_endpoints.cpp`: unaffected. Finite `tessellate_bulge` of `(0,0)-(10,0)` bulge `1.0` at `0.01` stays 26 points with exact endpoints. EV:SOURCE nscad/tests/geometry/bulge_tessellation_endpoints.cpp:20-30\n"
+                "- `nscad/tests/geometry/intersect_circle_circle.cpp`: unaffected. Finite unit pair stays two hits `(0.5,0.866025)` and `(0.5,-0.866025)`, and DBL_MAX radii already preserve seeds in that file. EV:SOURCE nscad/tests/geometry/intersect_circle_circle.cpp:72-89\n"
+                "- `nscad/tests/geometry/intersect_line_circle.cpp`: unaffected. Finite unit line-circle stays two hits `(-1,0)` and `(1,0)`. EV:SOURCE nscad/tests/geometry/intersect_line_circle.cpp:21-26\n"
+            )
+            bad_probs = plan_schema.validate_q3_source_slices(ctx, bad_plan, "plan-v1.md", prep=prep)
+            joined = "\n".join(bad_probs)
+            self.assertIn("bulge.cpp:220-226", joined)
+            self.assertIn("bulge_tessellation_endpoints.cpp:20-30", joined)
+            self.assertIn("intersect_circle_circle.cpp:72-89", joined)
+            self.assertIn("intersect_line_circle.cpp:21-26", joined)
+
+            good_plan = (
+                "## 2. Batch Callers and Existing Tests\n\n"
+                "### Q3. Existing tests\n\n"
+                "- `nscad/tests/geometry/bulge.cpp`: unaffected. Default chord error matches `policy::TESSELLATION_CHORD_ERROR` on `(0,0)-(10,0)` bulge `0.5`. EV:SOURCE nscad/tests/geometry/bulge.cpp:220-226\n"
+                "- `nscad/tests/geometry/bulge_tessellation_endpoints.cpp`: unaffected. Positive bulge `0.37` at `0.001` on `(0.1,0.7)` to `(3.3,-2.9)` keeps exact endpoints. EV:SOURCE nscad/tests/geometry/bulge_tessellation_endpoints.cpp:20-30\n"
+                "- `nscad/tests/geometry/intersect_circle_circle.cpp`: unaffected. DBL_MAX/NaN preserve seeds (`72-89`) and finite unit pair stays two hits `(0.5,0.866025)` and `(0.5,-0.866025)` (`94-99`). EV:SOURCE nscad/tests/geometry/intersect_circle_circle.cpp:72-99\n"
+                "- `nscad/tests/geometry/intersect_line_circle.cpp`: unaffected. Short line through small circle radius `0.001` stays two hits `(-0.001,0)` and `(0.001,0)`. EV:SOURCE nscad/tests/geometry/intersect_line_circle.cpp:21-26\n"
+                "- `nscad/tests/geometry/bulge_arc_math.cpp`: unaffected. Closed square with empty bulges stays 4 points. EV:SOURCE nscad/tests/geometry/bulge_arc_math.cpp:281-282\n"
+                "- `nscad/tests/geometry/bulge_polyline_shapes.cpp`: unaffected. Finite square stays 4 points, short-chord Degenerate stays 2 points, closed semicircle stays 15 points. EV:SOURCE nscad/tests/geometry/bulge_polyline_shapes.cpp:281-287\n"
+                "- `nscad/tests/geometry/arc_ccw_angle_order.cpp`: unaffected. Line-arc intersection stays two hits. EV:SOURCE nscad/tests/geometry/arc_ccw_angle_order.cpp:50-51\n"
+            )
+            good_probs = plan_schema.validate_q3_source_slices(ctx, good_plan, "plan-v1.md", prep=prep)
+            self.assertEqual(good_probs, [], good_probs)
+
+    def test_point2d_identifier_2_hits_and_missing_ev_source_bypass_fail(self):
+        with tempfile.TemporaryDirectory() as td:
+            pdir = Path(td) / "plan"
+            pdir.mkdir()
+            ctx = evc.Ctx(ROOT, pdir, base_commit=None)
+            prep = {
+                "q3_requires_source_slice_match": True,
+                "existing_tests": {"files": ["nscad/tests/geometry/bulge.cpp"]},
+            }
+
+            # 1) Point2D contains digit '2', must NOT satisfy "stays 2 points" (even without "Straight")
+            point2d_plan = (
+                "## 2. Batch Callers and Existing Tests\n\n"
+                "### Q3. Existing tests\n\n"
+                "- `nscad/tests/geometry/bulge.cpp`: unaffected. Finite `tessellate_bulge` stays 2 points. "
+                "EV:SOURCE nscad/tests/geometry/bulge.cpp:220-226\n"
+            )
+            p2d_probs = plan_schema.validate_q3_source_slices(ctx, point2d_plan, "plan-v1.md", prep=prep)
+            self.assertTrue(any("2 points" in p and "bulge.cpp:220-226" in p for p in p2d_probs), p2d_probs)
+
+            # 2) Digit form "stays 2 hits" must FAIL when cited slice only asserts count == 0
+            two_hits_plan = (
+                "## 2. Batch Callers and Existing Tests\n\n"
+                "### Q3. Existing tests\n\n"
+                "- `nscad/tests/geometry/intersect_circle_circle.cpp`: unaffected. Stays 2 hits. "
+                "EV:SOURCE nscad/tests/geometry/intersect_circle_circle.cpp:72-89\n"
+            )
+            th_probs = plan_schema.validate_q3_source_slices(ctx, two_hits_plan, "plan-v1.md", prep=prep)
+            self.assertTrue(
+                any("two hits" in p and "intersect_circle_circle.cpp:72-89" in p for p in th_probs),
+                th_probs,
+            )
+
+            # 3) EV:MEASURED only (no EV:SOURCE nscad/tests/...) must NOT bypass Q3 slice validation
+            bypass_plan = (
+                "## 2. Batch Callers and Existing Tests\n\n"
+                "### Q3. Existing tests\n\n"
+                "- `nscad/tests/geometry/bulge.cpp`: unaffected. Stays 2 points. "
+                "EV:MEASURED evidence/gtc_b3_base-O0.txt:24\n"
+            )
+            bp_probs = plan_schema.validate_q3_source_slices(ctx, bypass_plan, "plan-v1.md", prep=prep)
+            self.assertTrue(any("Q3 bullet must cite EV:SOURCE nscad/tests/" in p for p in bp_probs), bp_probs)
+
+            # 4) Naming one test file while citing EV:SOURCE of a different test file must FAIL
+            wrong_file_plan = (
+                "## 2. Batch Callers and Existing Tests\n\n"
+                "### Q3. Existing tests\n\n"
+                "- `nscad/tests/geometry/bulge.cpp`: unaffected. Closed square stays 4 points. "
+                "EV:SOURCE nscad/tests/geometry/bulge_arc_math.cpp:281-282\n"
+            )
+            wf_probs = plan_schema.validate_q3_source_slices(ctx, wrong_file_plan, "plan-v1.md", prep=prep)
+            self.assertTrue(
+                any("bulge.cpp" in p and "without matching EV:SOURCE" in p for p in wf_probs),
+                wf_probs,
+            )
+
+
 class FullUnittestLockTests(unittest.TestCase):
     def test_gate_post_p5_runs_full_unittest_discover_and_fails_on_nonzero(self):
         called_cmds: list[list[str]] = []

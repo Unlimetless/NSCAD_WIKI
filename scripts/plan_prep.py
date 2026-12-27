@@ -2126,6 +2126,7 @@ def build_prep(
         "q1_requires_caller_bullets": True,
         "changed_functions_require_end_line": True,
         "review_requires_q5_probe": True,
+        "q3_requires_source_slice_match": True,
         "callers": {
             "functions": callers_by_fn,
             "src_call_sites": src_call_sites,
@@ -2839,6 +2840,7 @@ def freeze_prep(
     frozen["q1_requires_caller_bullets"] = True
     frozen["changed_functions_require_end_line"] = True
     frozen["review_requires_q5_probe"] = True
+    frozen["q3_requires_source_slice_match"] = True
     frozen["frozen_from_review"] = review_path.name
     frozen["round1_extra_commands"] = extra_cmds
     frozen["round1_extra_hits_count"] = added_count

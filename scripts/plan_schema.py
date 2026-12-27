@@ -2905,6 +2905,243 @@ def allows_noop_test_gap(
     return True, "verified TEST_GAP NO-OP (live remaining_gaps=0)"
 
 
+_Q3_TEST_EV_SOURCE_RE = re.compile(
+    r"EV:SOURCE[ \t]+(nscad/tests/[A-Za-z0-9_./-]+\.(?:hpp|h|cpp|c|cc)):(\d+)(?:-(\d+))?(?![0-9])"
+)
+_Q3_TEST_PATH_RE = re.compile(r"\b(nscad/tests/[A-Za-z0-9_./-]+\.(?:hpp|h|cpp|c|cc))\b")
+_Q3_POINTS_RE = re.compile(r"\b(\d+)(?:\s+points?\b|-point\b)", re.I)
+_Q3_TWO_HITS_RE = re.compile(
+    r"\b(?:two[\s-]+hits?|2[\s-]+hits?|count\s*(?:=|is|of)?\s*2)\b",
+    re.I,
+)
+_Q3_COORD_PAIR_RE = re.compile(
+    r"\(\s*([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?)\s*,\s*"
+    r"([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?)\s*\)"
+)
+_Q3_BULGE_VAL_RE = re.compile(
+    r"\bbulge\s+" + BT + r"?([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?)" + BT + r"?\b",
+    re.I,
+)
+_Q3_TOL_AT_RE = re.compile(
+    r"\bat\s+" + BT + r"?(\d+\.\d+(?:[eE][+-]?\d+)?)" + BT + r"?\b",
+    re.I,
+)
+_CPP_NUM_RE = re.compile(r"(?<![A-Za-z0-9_])([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?)(?![A-Za-z0-9_])")
+_Q3_SIZE_EQ_VAR_RE = re.compile(r"ASSERT_EQ\s*\([^,]+,\s*([A-Za-z_][A-Za-z0-9_]*)\.size\(\)\s*\)")
+
+
+def _q3_bullet_blocks(text: str) -> list[tuple[int, str]]:
+    """Return (start_line, bullet_text) for every bullet under ### Q3."""
+    out: list[tuple[int, str]] = []
+    for _, q3_lno, body in _q_sections_with_h2(text, "Q3"):
+        buf: list[str] = []
+        b_start = 0
+
+        def flush() -> None:
+            nonlocal buf, b_start
+            if buf:
+                out.append((b_start, "\n".join(buf)))
+                buf = []
+                b_start = 0
+
+        for idx, ln in enumerate(body.splitlines(), start=1):
+            lno = q3_lno + idx
+            if re.match(r"^\s*[-*]\s+", ln):
+                flush()
+                b_start = lno
+                buf = [ln]
+            elif buf and ln.strip():
+                buf.append(ln)
+            elif not ln.strip():
+                flush()
+        flush()
+    return out
+
+
+def _slice_numeric_values(code: str) -> list[float]:
+    vals: list[float] = []
+    for m in _CPP_NUM_RE.finditer(code):
+        try:
+            vals.append(float(m.group(1)))
+        except ValueError:
+            pass
+    return vals
+
+
+def _has_close_number(vals: list[float], target: float) -> bool:
+    tol = max(1e-5, 1e-5 * abs(target))
+    return any(abs(v - target) <= tol for v in vals)
+
+
+def _leading_var_context(base_lines: list[str], start_line: int, slice_clean: str) -> str:
+    """Return declarations of local vars defined earlier in the same TEST_CASE and referenced in slice."""
+    full_text = "\n".join(base_lines)
+    tc_start = 1
+    for _, s_ln, e_ln in test_case_spans(full_text):
+        if s_ln <= start_line <= e_ln:
+            tc_start = s_ln
+            break
+    if tc_start >= start_line:
+        return ""
+    used_ids = set(re.findall(r"\b[A-Za-z_][A-Za-z0-9_]*\b", slice_clean))
+    kept: list[str] = []
+    for ln in base_lines[tc_start - 1:start_line - 1]:
+        dm = re.search(r"\b([A-Za-z_][A-Za-z0-9_]*)\s*(?:\{|=)", ln)
+        if dm and dm.group(1) in used_ids:
+            kept.append(ln)
+    return "\n".join(kept)
+
+
+def validate_q3_source_slices(
+    ctx: Any,
+    text: str,
+    label: str,
+    prep: dict[str, Any] | None = None,
+) -> list[str]:
+    """Verify Q3 EV:SOURCE nscad/tests/...:L1-L2 slices actually contain the claimed test assertions."""
+    if not (isinstance(prep, dict) and prep.get("q3_requires_source_slice_match")):
+        return []
+    probs: list[str] = []
+    for b_lno, b_txt in _q3_bullet_blocks(text):
+        # Match EV:SOURCE citations pointing to nscad/tests/ files in this Q3 bullet
+        src_hits = list(_Q3_TEST_EV_SOURCE_RE.finditer(b_txt))
+        prose_no_ev = re.sub(r"EV:[A-Z]+[ \t]+\S+", "", b_txt)
+        named_test_paths = sorted(set(_Q3_TEST_PATH_RE.findall(prose_no_ev)))
+        if not src_hits:
+            prep_tests = (
+                prep.get("existing_tests", {}).get("files", [])
+                if isinstance(prep.get("existing_tests"), dict)
+                else []
+            )
+            is_empty_none = (
+                not prep_tests
+                and not named_test_paths
+                and bool(re.search(r"\b(?:none|no\s+existing\s+tests?)\b", prose_no_ev, re.I))
+            )
+            if not is_empty_none:
+                probs.append(
+                    f"{label}:{b_lno}: Q3 bullet must cite EV:SOURCE nscad/tests/<path>:<start>[-<end>]"
+                )
+            continue
+        cited_test_paths = {m.group(1) for m in src_hits}
+        missing_named = [p for p in named_test_paths if p not in cited_test_paths]
+        if missing_named:
+            probs.append(
+                f"{label}:{b_lno}: Q3 bullet names {', '.join(missing_named)} "
+                "without matching EV:SOURCE nscad/tests/<path>:<start>[-<end>]"
+            )
+        # Strip EV: tags and test file paths from prose before checking bullet claims
+        prose = re.sub(r"nscad/tests/[A-Za-z0-9_./-]+(?::\d+(?:-\d+)?)?", "", prose_no_ev)
+
+        # Combine cited slices (grouped per bullet; if bullet cites multiple slices of its test file, union them)
+        slice_parts: list[str] = []
+        leading_parts: list[str] = []
+        cited_desc: list[str] = []
+        for m in src_hits:
+            rel_path = m.group(1)
+            s1 = int(m.group(2))
+            e1 = int(m.group(3)) if m.group(3) else s1
+            sub = rel_path[len("nscad/"):]
+            blines = ctx.source_lines(sub)
+            if blines is None or s1 < 1 or e1 > len(blines) or e1 < s1:
+                continue
+            raw_slice = "\n".join(blines[s1 - 1:e1])
+            clean_slice = lib._strip_cpp_for_scan(raw_slice)
+            slice_parts.append(clean_slice)
+            lead = _leading_var_context(blines, s1, clean_slice)
+            if lead:
+                leading_parts.append(lib._strip_cpp_for_scan(lead))
+            cited_desc.append(f"{rel_path}:{s1}-{e1}" if e1 != s1 else f"{rel_path}:{s1}")
+
+        if not slice_parts:
+            continue
+        combined_slice = "\n".join(slice_parts)
+        combined_with_lead = combined_slice + ("\n" + "\n".join(leading_parts) if leading_parts else "")
+        slice_nums = _slice_numeric_values(combined_with_lead)
+        desc_s = ", ".join(cited_desc)
+
+        # 1) Claimed point count ("N points" / "N-point", N >= 2)
+        for pm in _Q3_POINTS_RE.finditer(prose):
+            n_val = int(pm.group(1))
+            if n_val < 2:
+                continue
+            has_n = bool(
+                re.search(
+                    rf"(?<![A-Za-z0-9_.]){n_val}(?:[uUlLzZ]*)(?![A-Za-z0-9_.])",
+                    combined_slice,
+                )
+            )
+            if not has_n:
+                # Allow ASSERT_EQ(res.size(), var.size()) when `var` is initialized with N points in leading context
+                for vm in _Q3_SIZE_EQ_VAR_RE.finditer(combined_slice):
+                    vname = vm.group(1)
+                    im = re.search(rf"\b{re.escape(vname)}\s*\{{\s*(\{{.*\}})\s*\}}", combined_with_lead, re.S)
+                    if im and im.group(1).count("{") == n_val:
+                        has_n = True
+                        break
+            if not has_n:
+                probs.append(
+                    f"{label}:{b_lno}: Q3 claims '{pm.group(0)}' but cited test slice ({desc_s}) "
+                    f"does not assert or contain {n_val}"
+                )
+
+        # 2) Claimed "Straight" test
+        if re.search(r"\bStraight\b", prose):
+            has_straight = (
+                bool(re.search(r"\bStraight\b", combined_slice, re.I))
+                or bool(re.search(r"std::vector\s*<\s*double\s*>\s*\{\s*\}", combined_slice))
+                or bool(re.search(r",\s*\{\s*\}\s*,", combined_slice))
+                or bool(re.search(r"(?:tessellate_bulge|arc_segment_bounds|bulge_\w+)\s*\([^;]*,\s*0(?:\.0+)?\s*(?:,|\))", combined_slice))
+            )
+            if not has_straight:
+                probs.append(
+                    f"{label}:{b_lno}: Q3 claims 'Straight' but cited test slice ({desc_s}) "
+                    "does not drive a zero-bulge/Straight test case"
+                )
+
+        # 3) Claimed "two hits" / "2-hit" / "count 2"
+        if _Q3_TWO_HITS_RE.search(prose):
+            has_two_hits = bool(
+                re.search(
+                    r"(?:ASSERT_EQ\s*\([^;]*,\s*2\s*\)|==\s*2\b|hits\s*\([^;]*\)\s*,\s*2\b)",
+                    combined_slice,
+                )
+            )
+            if not has_two_hits:
+                probs.append(
+                    f"{label}:{b_lno}: Q3 claims 'two hits' but cited test slice ({desc_s}) "
+                    "does not assert a 2-hit count"
+                )
+
+        # 4) Claimed explicit (x, y) coordinate pairs (check non-zero coordinates against slice numbers)
+        for cm in _Q3_COORD_PAIR_RE.finditer(prose):
+            for coord_s in (cm.group(1), cm.group(2)):
+                val = float(coord_s)
+                if val == 0.0:
+                    continue
+                if not _has_close_number(slice_nums, val):
+                    probs.append(
+                        f"{label}:{b_lno}: Q3 claims coordinate {cm.group(0)} ({coord_s}) "
+                        f"not found in cited test slice ({desc_s})"
+                    )
+                    break
+
+        # 5) Claimed explicit "bulge <val>" or "at <tol>"
+        for bm in _Q3_BULGE_VAL_RE.finditer(prose):
+            bval = float(bm.group(1))
+            if bval != 0.0 and not _has_close_number(slice_nums, bval):
+                probs.append(
+                    f"{label}:{b_lno}: Q3 claims 'bulge {bm.group(1)}' not found in cited test slice ({desc_s})"
+                )
+        for tm in _Q3_TOL_AT_RE.finditer(prose):
+            tval = float(tm.group(1))
+            if tval != 0.0 and not _has_close_number(slice_nums, tval):
+                probs.append(
+                    f"{label}:{b_lno}: Q3 claims tolerance '{tm.group(1)}' not found in cited test slice ({desc_s})"
+                )
+    return probs
+
+
 def validate_test_gap_closure(
     ctx: Any,
     text: str,
@@ -2971,6 +3208,7 @@ def check_plan_v2(
         ctx, text, label, permitted=permitted, prep_file=prep_file, verdicts_file=verdicts_file
     )
     probs.extend(cov_probs)
+    probs.extend(validate_q3_source_slices(ctx, text, label, prep=prep))
     if is_revision_plan(label):
         _, fix_probs = validate_fixes_applied(ctx, text, label, verdicts_file=verdicts_file)
         probs.extend(fix_probs)
