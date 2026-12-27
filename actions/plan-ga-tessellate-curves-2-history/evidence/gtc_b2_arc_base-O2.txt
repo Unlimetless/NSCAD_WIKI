@@ -1,0 +1,19 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 1627967ac38912f14aaecab02a149ea3b1ae9d30
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O2
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/1627967ac38912f14aaecab02a149ea3b1ae9d30/build-O2/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/1627967ac38912f14aaecab02a149ea3b1ae9d30/src/nscad/include -I/tmp/nscad-evidence/1627967ac38912f14aaecab02a149ea3b1ae9d30/build-O2/include -I/tmp/nscad-evidence/1627967ac38912f14aaecab02a149ea3b1ae9d30/src/nscad/src -O2 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver gtc_b2_arc.cpp sha256=696e8516f7ea771d87944ceefcb19ede7eed973b34566cdec0be0b5f042a5bda
+run: probe-gtc_b2_arc_base-O2
+status: EXIT 0
+--- stdout ---
+ila_two ok=1 count=2 i1x=-0.8660254037844386 i1y=-0.5 i2x=0.8660254037844386 i2y=-0.5
+ila_alias ok=1 count=2 bothx=0.8660254037844386 bothy=-0.5
+ila_dmax ok=0 count=0 i1x=7 i1y=7 i2x=8 i2y=8 i1nan=0
+ila_nan ok=0 count=0 i1x=7 i1y=7 i2x=8 i2y=8
+ila_env ok=1 count=2 i1x=-1 i1y=0 i2x=1 i2y=0
+--- stderr ---
+--- end ---

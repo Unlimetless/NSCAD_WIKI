@@ -1,0 +1,57 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 1627967ac38912f14aaecab02a149ea3b1ae9d30
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O0
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/1627967ac38912f14aaecab02a149ea3b1ae9d30/build-O0/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/1627967ac38912f14aaecab02a149ea3b1ae9d30/src/nscad/include -I/tmp/nscad-evidence/1627967ac38912f14aaecab02a149ea3b1ae9d30/build-O0/include -I/tmp/nscad-evidence/1627967ac38912f14aaecab02a149ea3b1ae9d30/src/nscad/src -O0 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver gtc_b2_q5.cpp sha256=c6fb88218b7935b6c7109d35e30ade0435ee2b285132fa944aa4a685a14c243e
+run: probe-gtc_b2_base-O0
+status: EXIT 0
+--- stdout ---
+box_semi empty=0 minx=0 miny=-1 maxx=2 maxy=0
+box_nan_bulge empty=0 minx=0 miny=0 maxx=2 maxy=0
+box_pinf_bulge empty=0 minx=0 miny=0 maxx=2 maxy=0
+box_ninf_bulge empty=0 minx=0 miny=0 maxx=2 maxy=0
+box_nan_p1 empty=1 minx=0 miny=0 maxx=0 maxy=0
+box_inf_p1 empty=1 minx=0 miny=0 maxx=0 maxy=0
+box_ninf_p2 empty=1 minx=0 miny=0 maxx=0 maxy=0
+box_dmax_p2 empty=0 minx=0 miny=0 maxx=1.7976931348623157e+308 maxy=0
+box_1e300_bulge empty=0 minx=0 miny=0 maxx=2 maxy=0
+box_straight empty=0 minx=0 miny=0 maxx=2 maxy=0
+box_sagitta_eps empty=0 minx=0 miny=0 maxx=2 maxy=0
+box_sagitta_2eps empty=0 minx=0 miny=-1.9999999999999999e-06 maxx=2 maxy=0
+box_short_deg empty=0 minx=0 miny=0 maxx=9.9999999999999995e-07 maxy=0
+box_env_pos empty=0 minx=100000000 miny=-1 maxx=100000002 maxy=0
+box_env_neg empty=0 minx=-100000000 miny=-1 maxx=-99999998 maxy=0
+box_overflow_chord empty=0 minx=-1e+308 miny=0 maxx=1e+308 maxy=0
+ilc_dmax ok=0 count=0 i1x=nan i1y=nan i2x=8 i2y=8 i1nan=1 i2nan=0
+ilc_nan_p1 ok=0 count=0 i1x=7 i1y=7 i2x=8 i2y=8 i1nan=0 i2nan=0
+ilc_nan_c ok=0 count=0 i1x=7 i1y=7 i2x=8 i2y=8 i1nan=0 i2nan=0
+ilc_inf_p1 ok=0 count=0 i1x=7 i1y=7 i2x=8 i2y=8 i1nan=0 i2nan=0
+ilc_unit ok=1 count=2 i1x=-1 i1y=0 i2x=1 i2y=0 i1nan=0 i2nan=0
+ilc_alias ok=1 count=2 bothx=1 bothy=0
+ilc_env ok=1 count=2 i1x=-1 i1y=0 i2x=1 i2y=0 i1nan=0 i2nan=0
+ilc_reach_half eps_val=9.9999999999999995e-07 miss=1.0000005000000001 ok=1 count=1 i1y=1.0000005000000001
+ilc_reach_eps eps_val=9.9999999999999995e-07 miss=1.0000009999999999 ok=1 count=1 i1y=1.0000009999999999
+ilc_reach_2eps eps_val=9.9999999999999995e-07 miss=1.0000020000000001 ok=0 count=0
+len_reach_half far=1 need=1.0000005000000001 ok=1
+len_reach_eps far=1 need=1.0000009999999999 ok=1
+len_reach_2eps far=1 need=1.0000020000000001 ok=0
+icc_unit ok=1 count=2 i1x=0.5 i1y=0.8660254037844386 i2x=0.5 i2y=-0.8660254037844386 i1nan=0 i2nan=0
+icc_alias ok=1 count=2 bothx=0.5 bothy=-0.8660254037844386
+icc_dmax ok=0 count=0 i1x=7 i1y=7 i2x=8 i2y=8 i1nan=0 i2nan=0
+icc_ext_half eps_val=9.9999999999999995e-07 dist=2.0000005000000001 ok=1 count=1
+icc_ext_eps eps_val=9.9999999999999995e-07 dist=2.0000010000000001 ok=1 count=1
+icc_ext_2eps eps_val=9.9999999999999995e-07 dist=2.0000019999999998 ok=0 count=0
+icc_int_half eps_val=9.9999999999999995e-07 dist=3.9999994999999999 ok=1 count=1
+icc_int_eps eps_val=9.9999999999999995e-07 dist=3.9999989999999999 ok=1 count=1
+icc_int_2eps eps_val=9.9999999999999995e-07 dist=3.9999980000000002 ok=0 count=0
+ila_unit ok=0 count=0 i1x=7 i1y=7 i2x=8 i2y=8 i1nan=0 i2nan=0
+ila_alias ok=0 count=0 bothx=7 bothy=7
+ila_dmax ok=0 count=0 i1x=7 i1y=7 i2x=8 i2y=8 i1nan=0 i2nan=0
+ilc_straddle_below eps_val=9.9999999999999995e-07 y=1.0000005000000001 ok=1 count=1
+ilc_straddle_above eps_val=9.9999999999999995e-07 y=1.0000500000000001 ok=0 count=0
+--- stderr ---
+--- end ---

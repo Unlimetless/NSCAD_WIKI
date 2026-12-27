@@ -1,0 +1,39 @@
+{
+  "schema": "plan-review-fixes-v1",
+  "review_file": "plan-review-v1.md",
+  "plan_file": "plan-v1.md",
+  "fixes": [
+    {
+      "id": "F1",
+      "kind": "plan_text",
+      "target": {
+        "file": "plan-v1.md",
+        "section": "Q1. Impact map"
+      },
+      "required_action": "Add Q1 direct-caller bullets for the rewritten siblings intersect_line_arc and intersect_circle_circle covering nscad/src/snap/SnapEngine.cpp:480, :488, :497, :506, :514, :523 and nscad/src/edit/EditTrim.cpp:246, each stating the true branch outcome at its cited call site (distinct local outs, alias path unreachable, false return adds no snap point or drops the cut).",
+      "required_citations": [
+        "nscad/src/snap/SnapEngine.cpp:480",
+        "nscad/src/snap/SnapEngine.cpp:488",
+        "nscad/src/snap/SnapEngine.cpp:497",
+        "nscad/src/snap/SnapEngine.cpp:506",
+        "nscad/src/snap/SnapEngine.cpp:514",
+        "nscad/src/snap/SnapEngine.cpp:523",
+        "nscad/src/edit/EditTrim.cpp:246"
+      ]
+    },
+    {
+      "id": "F2",
+      "kind": "plan_text",
+      "target": {
+        "file": "plan-v1.md",
+        "section": "1. Scope"
+      },
+      "required_action": "Add an Included? = No residual row with PROPOSED:ACT-GEOMETRY-090 for the same-class inline reach site nscad/src/snap/SnapEngine.cpp:666 (or include it mechanically through detail::length_reaches if that file may be edited in this batch), and list every further same-class site returned by the declared ROUND1-SWEEP command with file and line.",
+      "required_citations": [
+        "nscad/src/snap/SnapEngine.cpp:666",
+        "nscad/src/internal/tolerance.hpp:58-62",
+        "nscad/src/geometry/Geometry.cpp:830"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "cases": [
+    {
+      "op": "circle_circle",
+      "id": "rev_unit_pair",
+      "c1": [0, 0],
+      "r1": 1,
+      "c2": [1, 0],
+      "r2": 1,
+      "measured": {
+        "left_x": "0.5",
+        "left_y": "0.8660254037844386",
+        "right_x": "0.5",
+        "right_y": "-0.8660254037844386"
+      },
+      "measured_from": "evidence/zrev-v1-icc-O0.txt:16",
+      "tol": {
+        "length": "1e-12",
+        "ulp": 1
+      }
+    },
+    {
+      "op": "circle_circle",
+      "id": "rev_wide_pair",
+      "c1": [0, 0],
+      "r1": 2,
+      "c2": [1, 0],
+      "r2": 2,
+      "measured": {
+        "left_x": "0.5",
+        "left_y": "1.9364916731037085",
+        "right_x": "0.5",
+        "right_y": "-1.9364916731037085"
+      },
+      "measured_from": "evidence/zrev-v1-icc-O0.txt:17",
+      "tol": {
+        "length": "1e-12",
+        "ulp": 1
+      }
+    }
+  ]
+}

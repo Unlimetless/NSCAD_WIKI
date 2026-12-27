@@ -1,0 +1,32 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 1627967ac38912f14aaecab02a149ea3b1ae9d30
+plan: plan-v1.md
+q5_sha256: 2efeae947a5593c4d6aeea134b1efd9462bc5c662e1f36663e89ce8f5f978b05
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O2
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/1627967ac38912f14aaecab02a149ea3b1ae9d30-plan-2efeae947a55/build-O2/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/1627967ac38912f14aaecab02a149ea3b1ae9d30-plan-2efeae947a55/src/nscad/include -I/tmp/nscad-evidence/1627967ac38912f14aaecab02a149ea3b1ae9d30-plan-2efeae947a55/build-O2/include -I/tmp/nscad-evidence/1627967ac38912f14aaecab02a149ea3b1ae9d30-plan-2efeae947a55/src/nscad/src -O2 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver zrev_v1_box.cpp sha256=db74d066dddad1f9a909ab88a9a756fc8ed53036af5f0b87f3acf122aa47acac
+run: probe-zrev-v1-box-O2
+status: EXIT 0
+--- stdout ---
+box_nan_bulge empty=1 minx=0 miny=0 maxx=0 maxy=0
+box_pinf_bulge empty=1 minx=0 miny=0 maxx=0 maxy=0
+box_ninf_bulge empty=1 minx=0 miny=0 maxx=0 maxy=0
+box_inf_p1 empty=1 minx=0 miny=0 maxx=0 maxy=0
+box_ninf_p2 empty=1 minx=0 miny=0 maxx=0 maxy=0
+box_dbl_max_p2 empty=1 minx=0 miny=0 maxx=0 maxy=0
+box_huge_bulge_1e300 empty=1 minx=0 miny=0 maxx=0 maxy=0
+box_overflow_chord empty=1 minx=0 miny=0 maxx=0 maxy=0
+box_straight empty=0 minx=0 miny=0 maxx=2 maxy=0
+box_short_deg_len empty=0 minx=0 miny=0 maxx=9.9999999999999995e-07 maxy=0
+box_semicircle empty=0 minx=0 miny=-1 maxx=2 maxy=0
+box_sagitta_eps empty=0 minx=0 miny=0 maxx=2 maxy=0
+box_sagitta_above_eps empty=0 minx=0 miny=-1.9999999999999999e-06 maxx=2 maxy=0
+box_deg_len_ext empty=0 minx=-3.3333333333333328e-05 miny=-0.00015000000000000001 maxx=0.00013333333333333334 maxy=0
+box_env_pos empty=0 minx=100000000 miny=-1 maxx=100000002 maxy=0
+box_env_neg empty=0 minx=-100000000 miny=-1 maxx=-99999998 maxy=0
+--- stderr ---
+--- end ---

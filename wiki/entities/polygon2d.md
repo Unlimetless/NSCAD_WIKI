@@ -1,13 +1,13 @@
 ---
 type: entity
 title: "Entity: Polygon2D"
-description: "nscad::kernel::Polygon2D (class): referenced by 10 core modules, cross-module C++ type (nscad/include/nscad/geometry.hpp:644)."
+description: "nscad::kernel::Polygon2D (class): referenced by 10 core modules, cross-module C++ type (nscad/include/nscad/geometry.hpp:659)."
 resource: "nscad/include/nscad/geometry.hpp"
 tags: [entity, geometry, polygon2d, core-type]
 authored_by: "build_index.py"
 created: "2026-12-27"
 updated: "2026-12-27"
-source_commit: "1627967"
+source_commit: "ccc7519"
 human_approved: false
 ---
 
@@ -18,20 +18,20 @@ Parent: [Main Index](../../index.md) | Source Module: [mod-geometry](../sources/
 
 ## Summary
 
-`nscad::kernel::Polygon2D` (`class`) is a C++ entity defined at `nscad/include/nscad/geometry.hpp:644` and referenced by `10` core modules.
+`nscad::kernel::Polygon2D` (`class`) is a C++ entity defined at `nscad/include/nscad/geometry.hpp:659` and referenced by `10` core modules.
 
 ## Main Claims
 
-- `nscad::kernel::Polygon2D` (`class`) type is defined at `nscad/include/nscad/geometry.hpp:644` and is referenced by `10` core modules.
+- `nscad::kernel::Polygon2D` (`class`) type is defined at `nscad/include/nscad/geometry.hpp:659` and is referenced by `10` core modules.
 - The defining header `nscad/include/nscad/geometry.hpp:1` is `#include`d by `56` core files in total.
-- `nscad::kernel::Polygon2D::Polygon2D` method (`nscad/include/nscad/geometry.hpp:648`) has `0` direct callers and `0` direct AST tests.
-- `nscad::kernel::Polygon2D::Polygon2D` method (`nscad/include/nscad/geometry.hpp:649`) has `0` direct callers and `0` direct AST tests.
-- `nscad::kernel::Polygon2D::Polygon2D` method (`nscad/include/nscad/geometry.hpp:650`) has `0` direct callers and `0` direct AST tests.
-- `nscad::kernel::Polygon2D::size` method (`nscad/include/nscad/geometry.hpp:652`) has `12` direct callers and `15` direct AST tests.
-- `nscad::kernel::Polygon2D::empty` method (`nscad/include/nscad/geometry.hpp:653`) has `5` direct callers and `10` direct AST tests.
-- `nscad::kernel::Polygon2D::operator[]` method (`nscad/include/nscad/geometry.hpp:656`) has `10` direct callers and `10` direct AST tests.
-- `nscad::kernel::Polygon2D::operator[]` method (`nscad/include/nscad/geometry.hpp:657`) has `3` direct callers and `1` direct AST tests.
-- `nscad::kernel::Polygon2D::add_vertex` method (`nscad/include/nscad/geometry.hpp:658`) has `1` direct callers and `1` direct AST tests.
+- `nscad::kernel::Polygon2D::Polygon2D` method (`nscad/include/nscad/geometry.hpp:663`) has `0` direct callers and `0` direct AST tests.
+- `nscad::kernel::Polygon2D::Polygon2D` method (`nscad/include/nscad/geometry.hpp:664`) has `0` direct callers and `0` direct AST tests.
+- `nscad::kernel::Polygon2D::Polygon2D` method (`nscad/include/nscad/geometry.hpp:665`) has `0` direct callers and `0` direct AST tests.
+- `nscad::kernel::Polygon2D::size` method (`nscad/include/nscad/geometry.hpp:667`) has `12` direct callers and `15` direct AST tests.
+- `nscad::kernel::Polygon2D::empty` method (`nscad/include/nscad/geometry.hpp:668`) has `5` direct callers and `10` direct AST tests.
+- `nscad::kernel::Polygon2D::operator[]` method (`nscad/include/nscad/geometry.hpp:671`) has `10` direct callers and `10` direct AST tests.
+- `nscad::kernel::Polygon2D::operator[]` method (`nscad/include/nscad/geometry.hpp:672`) has `3` direct callers and `1` direct AST tests.
+- `nscad::kernel::Polygon2D::add_vertex` method (`nscad/include/nscad/geometry.hpp:673`) has `1` direct callers and `1` direct AST tests.
 
 ## Used By Modules
 

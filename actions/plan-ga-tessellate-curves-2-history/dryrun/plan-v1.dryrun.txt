@@ -1,0 +1,16 @@
+# NSCAD plan dry-run summary
+schema: plan-dryrun-v1
+commit: 1627967ac38912f14aaecab02a149ea3b1ae9d30
+plan: plan-v1.md
+mode: ctest
+levels: -O0, -O2
+touched_files: nscad/include/nscad/geometry.hpp, nscad/src/geometry/Geometry.cpp, nscad/tests/input_gate/geometry_non_finite.cpp
+q4_tests: ArcSegmentBounds_InvalidAndOverflowReturnEmpty, IntersectLineCircle_PreserveOutputsAliasAndReach, IntersectCircleCircle_AliasRejected, IntersectLineArc_AliasRejected
+
+| Level | Status | Warnings | kernel_tests | Q4 non-GREEN | ctest |
+|---|---|---:|---|---|---|
+| -O0 | PASS | 0 | 0 | none | 0 |
+| -O2 | PASS | 0 | 0 | none | 0 |
+
+verdict: PASS
+exit: 0

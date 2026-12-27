@@ -1,0 +1,35 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 1627967ac38912f14aaecab02a149ea3b1ae9d30
+plan: plan-v2.md
+q5_sha256: 2efeae947a5593c4d6aeea134b1efd9462bc5c662e1f36663e89ce8f5f978b05
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O2
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/1627967ac38912f14aaecab02a149ea3b1ae9d30-plan-2efeae947a55/build-O2/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/1627967ac38912f14aaecab02a149ea3b1ae9d30-plan-2efeae947a55/src/nscad/include -I/tmp/nscad-evidence/1627967ac38912f14aaecab02a149ea3b1ae9d30-plan-2efeae947a55/build-O2/include -I/tmp/nscad-evidence/1627967ac38912f14aaecab02a149ea3b1ae9d30-plan-2efeae947a55/src/nscad/src -O2 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver zrev_v2_icc.cpp sha256=f3adbea4cdf03be3b7c963cdb43e15c2528298ac0292d6be696bae58b565c88b
+run: probe-zrev-v2-icc-O2
+status: EXIT 0
+--- stdout ---
+v2_icc_alias ok=0 count=0 bothx=7 bothy=7
+v2_icc_unit ok=1 count=2 left_x=0.5 left_y=0.8660254037844386 right_x=0.5 right_y=-0.8660254037844386
+v2_pin_icc_i1x measured=0.5 expected=0.5 abs=0 tol=9.9999999999999998e-13 within=1
+v2_pin_icc_i1y measured=0.8660254037844386 expected=0.8660254037844386 abs=0 tol=9.9999999999999998e-13 within=1
+v2_pin_icc_i2x measured=0.5 expected=0.5 abs=0 tol=9.9999999999999998e-13 within=1
+v2_pin_icc_i2y measured=-0.8660254037844386 expected=-0.8660254037844386 abs=0 tol=9.9999999999999998e-13 within=1
+v2_icc_wide ok=1 count=2 left_x=0.5 left_y=1.9364916731037085 right_x=0.5 right_y=-1.9364916731037085
+v2_icc_dbl_max ok=0 count=0 i1x=7 i1y=7 i2x=8 i2y=8
+v2_icc_nan_c1 ok=0 count=0 i1x=7 i1y=7 i2x=8 i2y=8
+v2_icc_inf_c2 ok=0 count=0 i1x=7 i1y=7 i2x=8 i2y=8
+v2_icc_ext_half_eps eps=9.9999999999999995e-07 dist=2.0000005000000001 ok=1 count=1
+v2_icc_ext_eps eps=9.9999999999999995e-07 dist=2.0000010000000001 ok=1 count=1
+v2_icc_ext_2eps eps=9.9999999999999995e-07 dist=2.0000019999999998 ok=0 count=0
+v2_icc_int_half_eps eps=9.9999999999999995e-07 dist=3.9999994999999999 ok=1 count=1
+v2_icc_int_eps eps=9.9999999999999995e-07 dist=3.9999989999999999 ok=1 count=1
+v2_icc_int_2eps eps=9.9999999999999995e-07 dist=3.9999980000000002 ok=0 count=0
+v2_icc_straddle_below eps=9.9999999999999995e-07 dist=2.0000005000000001 ok=1 count=1
+v2_icc_straddle_above eps=9.9999999999999995e-07 dist=2.0000499999999999 ok=0 count=0
+v2_icc_env ok=1 count=2 i1x=150000000 i1y=186602540.37844387 i2x=150000000 i2y=13397459.621556133
+--- stderr ---
+--- end ---

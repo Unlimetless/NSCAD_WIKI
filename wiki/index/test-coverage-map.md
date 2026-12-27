@@ -7,7 +7,7 @@ tags: [index, tests, fuzz, ast]
 authored_by: "build_index.py"
 created: "2026-12-27"
 updated: "2026-12-27"
-source_commit: "1627967"
+source_commit: "ccc7519"
 human_approved: false
 ---
 
@@ -62,10 +62,10 @@ Parent: [Main Index](../../index.md) | Inventory: [codebase-inventory.md](codeba
 | `nscad::kernel::CadEntity::block_name` | [database](../sources/mod-database.md) | 21 | 85 | `tests/geometry/block_resolve_semantics.cpp`, `tests/geometry/selection_insert_contract.cpp`, `tests/input_gate/entity_type_fields.cpp` *(+18)* |
 | `nscad::kernel::area` | [polygon](../sources/mod-polygon.md) | 21 | 38 | `tests/geometry/boolean_basics.cpp`, `tests/geometry/boolean_holes.cpp`, `tests/geometry/boolean_pinch.cpp` *(+18)* |
 | `nscad::kernel::add_hatch_associative` | [database](../sources/mod-database.md) | 21 | 21 | `tests/atomicity/alloc_copy_selection.cpp`, `tests/atomicity/solve.cpp`, `tests/geometry/bulge_arc_math.cpp` *(+18)* |
+| `nscad::kernel::Point2D::exact_equal` | [geometry](../sources/mod-geometry.md) | 20 | 59 | `tests/atomicity/block_undo.cpp`, `tests/boolean/eps_boundary_contract.cpp`, `tests/boolean/near_collinear_contract.cpp` *(+17)* |
 | `nscad::kernel::move_entity` | [edit](../sources/mod-edit.md) | 20 | 24 | `tests/atomicity/alloc_commit_undo_journal.cpp`, `tests/atomicity/alloc_copy_selection.cpp`, `tests/atomicity/alloc_register_entity_order.cpp` *(+17)* |
 | `nscad::kernel::CadEntity::hatch` | [database](../sources/mod-database.md) | 19 | 154 | `tests/geometry/bulge_arc_math.cpp`, `tests/geometry/grip_points_stretch.cpp`, `tests/geometry/hatch.cpp` *(+16)* |
 | `nscad::kernel::get_layer` | [database](../sources/mod-database.md) | 19 | 150 | `tests/atomicity/edit_all_or_nothing.cpp`, `tests/atomicity/journal_before_mutate.cpp`, `tests/atomicity/nested_transaction.cpp` *(+16)* |
-| `nscad::kernel::Point2D::exact_equal` | [geometry](../sources/mod-geometry.md) | 19 | 58 | `tests/atomicity/block_undo.cpp`, `tests/boolean/eps_boundary_contract.cpp`, `tests/boolean/near_collinear_contract.cpp` *(+16)* |
 | `nscad::kernel::CadDatabase::can_redo` | [database](../sources/mod-database.md) | 19 | 20 | `tests/alloc_probe.h`, `tests/atomicity/alloc_commit_undo_journal.cpp`, `tests/atomicity/alloc_rollback_clear.cpp` *(+16)* |
 | `nscad::kernel::Bounds2D::is_empty` | [geometry](../sources/mod-geometry.md) | 18 | 151 | `tests/geometry/bulge_arc_math.cpp`, `tests/geometry/bulge_polyline_shapes.cpp`, `tests/geometry/entity_bounds.cpp` *(+15)* |
 | `nscad::kernel::get_block` | [block](../sources/mod-block.md) | 18 | 149 | `tests/atomicity/nested_transaction.cpp`, `tests/atomicity/transaction.cpp`, `tests/input_gate/attdef_rule.cpp` *(+15)* |

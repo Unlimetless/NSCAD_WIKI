@@ -1,0 +1,32 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 1627967ac38912f14aaecab02a149ea3b1ae9d30
+plan: plan-v2.md
+q5_sha256: 2efeae947a5593c4d6aeea134b1efd9462bc5c662e1f36663e89ce8f5f978b05
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O2
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/1627967ac38912f14aaecab02a149ea3b1ae9d30-plan-2efeae947a55/build-O2/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/1627967ac38912f14aaecab02a149ea3b1ae9d30-plan-2efeae947a55/src/nscad/include -I/tmp/nscad-evidence/1627967ac38912f14aaecab02a149ea3b1ae9d30-plan-2efeae947a55/build-O2/include -I/tmp/nscad-evidence/1627967ac38912f14aaecab02a149ea3b1ae9d30-plan-2efeae947a55/src/nscad/src -O2 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver zrev_v2_ilc.cpp sha256=5b084b3103a9128c4eba8de5dd73ae4fd7f3d280ee6eb59b4848e9d02ee6f1b7
+run: probe-zrev-v2-ilc-O2
+status: EXIT 0
+--- stdout ---
+v2_ilc_dbl_max ok=0 count=0 i1x=7 i1y=7 i2x=8 i2y=8
+v2_ilc_nan_p1 ok=0 count=0 i1x=7 i1y=7 i2x=8 i2y=8
+v2_ilc_inf_center ok=0 count=0 i1x=7 i1y=7 i2x=8 i2y=8
+v2_ilc_alias ok=0 count=0 bothx=7 bothy=7
+v2_ilc_unit ok=1 count=2 i1x=-1 i1y=0 i2x=1 i2y=0
+v2_pin_ilc_i1x measured=-1 expected=-1 abs=0 tol=0 within=1
+v2_pin_ilc_i1y measured=0 expected=0 abs=0 tol=0 within=1
+v2_pin_ilc_i2x measured=1 expected=1 abs=0 tol=0 within=1
+v2_pin_ilc_i2y measured=0 expected=0 abs=0 tol=0 within=1
+v2_ilc_straddle_below eps=9.9999999999999995e-07 y=1.0000005000000001 ok=1 count=1
+v2_ilc_reach_half_eps eps=9.9999999999999995e-07 y=1.0000005000000001 ok=1 count=1
+v2_ilc_reach_eps eps=9.9999999999999995e-07 y=1.0000009999999999 ok=1 count=1
+v2_ilc_reach_2eps eps=9.9999999999999995e-07 y=1.0000020000000001 ok=0 count=0
+v2_ilc_straddle_above eps=9.9999999999999995e-07 y=1.0000500000000001 ok=0 count=0
+v2_ilc_env_pos ok=1 count=2 i1x=99999999 i1y=0 i2x=100000001 i2y=0
+v2_ilc_env_neg ok=1 count=2 i1x=-100000001 i1y=0 i2x=-99999999 i2y=0
+--- stderr ---
+--- end ---

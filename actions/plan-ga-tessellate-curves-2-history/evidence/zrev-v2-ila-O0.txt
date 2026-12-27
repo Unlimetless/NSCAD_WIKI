@@ -1,0 +1,27 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: 1627967ac38912f14aaecab02a149ea3b1ae9d30
+plan: plan-v2.md
+q5_sha256: 2efeae947a5593c4d6aeea134b1efd9462bc5c662e1f36663e89ce8f5f978b05
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O0
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/1627967ac38912f14aaecab02a149ea3b1ae9d30-plan-2efeae947a55/build-O0/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/1627967ac38912f14aaecab02a149ea3b1ae9d30-plan-2efeae947a55/src/nscad/include -I/tmp/nscad-evidence/1627967ac38912f14aaecab02a149ea3b1ae9d30-plan-2efeae947a55/build-O0/include -I/tmp/nscad-evidence/1627967ac38912f14aaecab02a149ea3b1ae9d30-plan-2efeae947a55/src/nscad/src -O0 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver zrev_v2_ila.cpp sha256=b463e8e17ced7a0c8a8e64a3401b1b6955b2e213d711596ae2314cf5510e34a4
+run: probe-zrev-v2-ila-O0
+status: EXIT 0
+--- stdout ---
+v2_ila_alias ok=0 count=0 bothx=7 bothy=7
+v2_ila_two ok=1 count=2 i1x=-0.8660254037844386 i1y=-0.5 i2x=0.8660254037844386 i2y=-0.5
+v2_pin_ila_i1x measured=-0.8660254037844386 expected=-0.8660254037844386 abs=0 tol=9.9999999999999998e-13 within=1
+v2_pin_ila_i1y measured=-0.5 expected=-0.5 abs=0 tol=9.9999999999999998e-13 within=1
+v2_pin_ila_i2x measured=0.8660254037844386 expected=0.8660254037844386 abs=0 tol=9.9999999999999998e-13 within=1
+v2_pin_ila_i2y measured=-0.5 expected=-0.5 abs=0 tol=9.9999999999999998e-13 within=1
+v2_ila_dbl_max ok=0 count=0 i1x=7 i1y=7 i2x=8 i2y=8
+v2_ila_nan_p1 ok=0 count=0 i1x=7 i1y=7 i2x=8 i2y=8
+v2_ila_inf_center ok=0 count=0 i1x=7 i1y=7 i2x=8 i2y=8
+v2_ila_env ok=1 count=2 i1x=99999999.133974597 i1y=99999999.5 i2x=100000000.8660254 i2y=99999999.5
+v2_ila_env_neg ok=1 count=2 i1x=-100000000.8660254 i1y=-100000000.5 i2x=-99999999.133974597 i2y=-100000000.5
+--- stderr ---
+--- end ---

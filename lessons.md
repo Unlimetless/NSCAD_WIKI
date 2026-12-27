@@ -7,7 +7,7 @@ tags: [lessons, audits, actions, training-corpus]
 authored_by: "phase5-executor"
 created: "2026-12-12"
 updated: "2026-12-26"
-source_commit: "1627967"
+source_commit: "ccc7519"
 human_approved: false
 ---
 
@@ -206,7 +206,7 @@ Living architectural contracts for the NSCAD CAD kernel. Each branch states an a
   - [verdict.md C06](audits/mod-policy/c1d496b/verdict.md#L156)
   - [ACT-POLICY-005](actions/backlog.md#L26), FIXED (9106f00)
   - [plan-mod-policy-3.md section 3](actions/plan-mod-policy-3.md#L82) and [Q4](actions/plan-mod-policy-3.md#L130)
-  - `nscad/src/geometry/Geometry.cpp:764-770` (no angular floor now), `nscad/src/geometry/Geometry.cpp:780-781` (step clamp), `nscad/include/nscad/geometry.hpp:627-628` (documented cap), test `nscad/tests/geometry/bulge.cpp:239`
+  - `nscad/src/geometry/Geometry.cpp:770-776` (no angular floor now), `nscad/src/geometry/Geometry.cpp:786-787` (step clamp), `nscad/include/nscad/geometry.hpp:642-643` (documented cap), test `nscad/tests/geometry/bulge.cpp:239`
 - **Applies To**: a clamp (`std::max`, `std::min`, `std::clamp`, `if (steps > N)`) applied to a caller-supplied tolerance, step or error bound
 
 ### LES-POLICY-007 - Trace the sole caller before reporting a count defect
@@ -243,7 +243,7 @@ Living architectural contracts for the NSCAD CAD kernel. Each branch states an a
 - **Source Evidence**:
   - [verdict.md C15](audits/mod-policy/c1d496b/verdict.md#L343) and [C13](audits/mod-policy/c1d496b/verdict.md#L301)
   - [ACT-POLICY-013](actions/backlog.md#L39) OPEN, [ACT-POLICY-004](actions/backlog.md#L25) OPEN
-  - `nscad/src/text/MText.cpp:69-80`, `nscad/src/hatch/HatchEngine.cpp:278`, `nscad/src/hatch/HatchEngine.cpp:296`, `nscad/src/geometry/Geometry.cpp:775-779`
+  - `nscad/src/text/MText.cpp:69-80`, `nscad/src/hatch/HatchEngine.cpp:278`, `nscad/src/hatch/HatchEngine.cpp:296`, `nscad/src/geometry/Geometry.cpp:781-785`
 - **Applies To**: a call to `policy::checked_floor_to_int64`, `checked_ceil_to_int64`, `checked_floor_to_size`, `checked_ceil_to_size` or `checked_stream_size` whose false branch is undocumented or silently changes meaning
 
 ### LES-POLICY-010 - Prove absolute epsilons at MAX_COORDINATE with non-degenerate inputs
@@ -791,7 +791,7 @@ Living architectural contracts for the NSCAD CAD kernel. Each branch states an a
   - [ACT-GEOMETRY-060](actions/backlog.md#L175), [ACT-GEOMETRY-061](actions/backlog.md#L176), FIXED (e633e43)
   - EV:MEASURED audits/ga-bulge-arc/5fbfe27/evidence/vf_gba_w1-O0.txt:13-16
   - EV:SOURCE nscad/src/geometry/Geometry.cpp:548-589
-  - EV:SOURCE nscad/include/nscad/geometry.hpp:571-581
+  - EV:SOURCE nscad/include/nscad/geometry.hpp:582-592
   - EV:SOURCE LES-INTERNAL-002
   - test `nscad/tests/geometry/bulge_arc_math.cpp:508-531`
 - **Applies To**: a bulge segment helper that falls back to chord midpoint or chord length when `bulge_arc` fails
@@ -809,7 +809,7 @@ Living architectural contracts for the NSCAD CAD kernel. Each branch states an a
   - EV:MEASURED audits/ga-bulge-arc/5fbfe27/evidence/vf_gba_w1-O0.txt:17-26
   - EV:MEASURED audits/ga-bulge-arc/5fbfe27/evidence/vf_gba_sign-O0.txt:14
   - EV:SOURCE nscad/src/geometry/Geometry.cpp:592-625
-  - EV:SOURCE nscad/include/nscad/geometry.hpp:583-588
+  - EV:SOURCE nscad/include/nscad/geometry.hpp:594-599
   - EV:SOURCE LES-INTERNAL-002
   - test `nscad/tests/geometry/bulge_arc_math.cpp:578-615`
 - **Applies To**: a signed circular-segment area helper on a polyline bulge segment
@@ -826,7 +826,7 @@ Living architectural contracts for the NSCAD CAD kernel. Each branch states an a
   - [ACT-GEOMETRY-064](actions/backlog.md#L179), [ACT-GEOMETRY-065](actions/backlog.md#L180), [ACT-GEOMETRY-066](actions/backlog.md#L181), [ACT-GEOMETRY-067](actions/backlog.md#L182), [ACT-GEOMETRY-075](actions/backlog.md#L190), FIXED (6cc6630)
   - EV:MEASURED audits/ga-bulge-arc/5fbfe27/evidence/vf_gba_w1-O0.txt:27-35
   - EV:SOURCE nscad/src/geometry/Geometry.cpp:628-659
-  - EV:SOURCE nscad/include/nscad/geometry.hpp:590-597
+  - EV:SOURCE nscad/include/nscad/geometry.hpp:601-608
   - EV:SOURCE LES-GEOMETRY-017
   - EV:SOURCE LES-GEOMETRY-018
   - test `nscad/tests/geometry/bulge_arc_math.cpp:618-660`
@@ -845,7 +845,7 @@ Living architectural contracts for the NSCAD CAD kernel. Each branch states an a
   - EV:MEASURED audits/ga-bulge-arc/5fbfe27/evidence/vf_gba_w1-O0.txt:36-39
   - EV:SOURCE nscad/src/geometry/Geometry.cpp:470-492
   - EV:SOURCE nscad/include/nscad/geometry.hpp:416-422
-  - EV:SOURCE nscad/include/nscad/geometry.hpp:559-565
+  - EV:SOURCE nscad/include/nscad/geometry.hpp:570-576
   - EV:SOURCE Tree-1.1
   - EV:SOURCE Tree-1.3
   - test `nscad/tests/geometry/bulge.cpp:323-340`
