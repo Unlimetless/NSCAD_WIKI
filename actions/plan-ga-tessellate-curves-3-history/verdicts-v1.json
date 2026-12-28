@@ -1,0 +1,6 @@
+{
+  "schema": "plan-verdicts-v1",
+  "plan_file": "plan-v1.md",
+  "prep_file": "plan-prep.json",
+  "entries": []
+}

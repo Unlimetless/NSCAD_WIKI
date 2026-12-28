@@ -1,0 +1,17 @@
+# NSCAD red-test result (AGENTS.md Section 9)
+tool: scripts/run_red_test.py
+mode: test-gap-green
+base_commit: ccc75193e5fde55cc7a2fc5026097ca33ceb0d74
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+overlay: nscad/tests/geometry/bulge_polyline_shapes.cpp
+overlay: nscad/tests/input_gate/geometry_non_finite.cpp
+
+| Test | base -O0 | base -O2 |
+|---|---|---|
+| TessellatePolyline_NegativeAndInfToleranceReturnEmpty | GREEN | GREEN |
+| IntersectLineCircle_InfReturnsFalse | GREEN | GREEN |
+| IntersectCircleCircle_InfAndPreserveOutputs | GREEN | GREEN |
+| IntersectLineArc_NonFiniteOverflowAndPreserve | GREEN | GREEN |
+
+verdict: ALL GREEN ON BASE (TEST_GAP)
+exit: 0

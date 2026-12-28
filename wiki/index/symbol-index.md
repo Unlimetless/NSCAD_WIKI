@@ -7,7 +7,7 @@ tags: [index, symbols, ast]
 authored_by: "build_index.py"
 created: "2026-12-27"
 updated: "2026-12-27"
-source_commit: "ccc7519"
+source_commit: "6f68c58"
 human_approved: false
 ---
 
@@ -15,7 +15,7 @@ human_approved: false
 
 Parent: [Main Index](../../index.md) | Related: [Call Graph](call-graph.md), [Inventory](codebase-inventory.md)
 
-> Compiler: `Apple clang version 21.0.0 (clang-2100.1.1.101)` | Total AST types: **2004** | Total AST functions/methods: **5412** (full machine-readable catalog: `wiki/_generated/codebase_index.json`).
+> Compiler: `Apple clang version 21.0.0 (clang-2100.1.1.101)` | Total AST types: **2008** | Total AST functions/methods: **5420** (full machine-readable catalog: `wiki/_generated/codebase_index.json`).
 
 ## Module: `block` ([mod-block](../sources/mod-block.md))
 

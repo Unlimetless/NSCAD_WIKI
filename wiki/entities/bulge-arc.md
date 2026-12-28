@@ -7,7 +7,7 @@ tags: [entity, geometry, bulge-arc, core-type]
 authored_by: "build_index.py"
 created: "2026-12-27"
 updated: "2026-12-27"
-source_commit: "ccc7519"
+source_commit: "6f68c58"
 human_approved: false
 ---
 
@@ -36,7 +36,7 @@ Parent: [Main Index](../../index.md) | Source Module: [mod-geometry](../sources/
 
 <!-- AUTO-GENERATED:END -->
 
-<!-- LIVE-REFS-COMMIT: ccc7519 -->
+<!-- LIVE-REFS-COMMIT: 6f68c58 -->
 ## Synthesis
 
 ## Main Claims

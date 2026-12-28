@@ -7,7 +7,7 @@ tags: [module, geometry, nscad]
 authored_by: "build_index.py"
 created: "2026-12-27"
 updated: "2026-12-27"
-source_commit: "ccc7519"
+source_commit: "6f68c58"
 human_approved: false
 ---
 
@@ -118,7 +118,7 @@ Parent: [Main Index](../../index.md) | Inventory: [codebase-inventory.md](../ind
 
 <!-- AUTO-GENERATED:END -->
 
-<!-- LIVE-REFS-COMMIT: ccc7519 -->
+<!-- LIVE-REFS-COMMIT: 6f68c58 -->
 ## Synthesis
 
 Phase 4 `transform2d` implementation was applied to the local twin `nscad/` at commit `3a57002` ([plan-transform2d.md](../../actions/plan-transform2d.md), [backlog.md](../../actions/backlog.md): `ACT-GEOMETRY-001` .. `ACT-GEOMETRY-011`).

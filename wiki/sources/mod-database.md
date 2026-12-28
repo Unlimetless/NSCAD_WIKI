@@ -7,7 +7,7 @@ tags: [module, database, nscad]
 authored_by: "build_index.py"
 created: "2026-12-27"
 updated: "2026-12-27"
-source_commit: "ccc7519"
+source_commit: "6f68c58"
 human_approved: false
 ---
 

@@ -1,0 +1,53 @@
+{
+  "cases": [
+    {
+      "op": "bulge_arc",
+      "id": "unit_semicircle",
+      "p1": [0, 0],
+      "p2": [2, 0],
+      "bulge": 1,
+      "tol": {
+        "length": "1e-12",
+        "ulp": 1
+      }
+    },
+    {
+      "op": "circle_circle",
+      "id": "unit_pair",
+      "c1": [0, 0],
+      "r1": 1,
+      "c2": [1, 0],
+      "r2": 1,
+      "measured": {
+        "left_x": "0.5",
+        "left_y": "0.8660254037844386",
+        "right_x": "0.5",
+        "right_y": "-0.8660254037844386"
+      },
+      "measured_from": "evidence/gtc_b3_base-O0.txt:54",
+      "tol": {
+        "length": "1e-12",
+        "ulp": 1
+      }
+    },
+    {
+      "op": "circle_circle",
+      "id": "envelope_pair",
+      "c1": [100000000, 0],
+      "r1": 1,
+      "c2": [100000001, 0],
+      "r2": 1,
+      "measured": {
+        "left_x": "100000000.5",
+        "left_y": "0.8660254037844386",
+        "right_x": "100000000.5",
+        "right_y": "-0.8660254037844386"
+      },
+      "measured_from": "evidence/gtc_b3_base-O0.txt:56",
+      "tol": {
+        "length": "1e-12",
+        "ulp": 1
+      }
+    }
+  ]
+}

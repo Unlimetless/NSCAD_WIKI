@@ -1,6 +1,6 @@
 {
   "schema_version": "1.1",
-  "source_commit": "ccc7519",
+  "source_commit": "6f68c58",
   "source_date": "2026-12-27",
   "compiler_version": "Apple clang version 21.0.0 (clang-2100.1.1.101)",
   "static_analysis_note": "Call graph and blast radius are static AST lower bounds ('at least these are affected'); virtual calls, function pointers, std::function/callbacks, and uninstantiated templates may add runtime callers.",
@@ -29,10 +29,10 @@
     "disabled_by_option_cpp": 1,
     "uncompiled_cpp": 8,
     "core_loc": 28965,
-    "test_loc": 53773,
-    "ast_functions": 5412,
+    "test_loc": 53997,
+    "ast_functions": 5420,
     "core_ast_functions": 1095,
-    "ast_types": 2004
+    "ast_types": 2008
   },
   "modules": [
     {
@@ -17282,6 +17282,15 @@
       "fields": []
     },
     {
+      "qualified_name": "(anon)::TestRegistrar_IntersectCircleCircle_InfAndPreserveOutputs",
+      "name": "TestRegistrar_IntersectCircleCircle_InfAndPreserveOutputs",
+      "kind": "struct",
+      "file": "tests/input_gate/geometry_non_finite.cpp",
+      "line": 591,
+      "module": "tests",
+      "fields": []
+    },
+    {
       "qualified_name": "(anon)::TestRegistrar_IntersectCircleCircle_OneInsideTheOtherHasNoHit",
       "name": "TestRegistrar_IntersectCircleCircle_OneInsideTheOtherHasNoHit",
       "kind": "struct",
@@ -17318,11 +17327,29 @@
       "fields": []
     },
     {
+      "qualified_name": "(anon)::TestRegistrar_IntersectLineArc_NonFiniteOverflowAndPreserve",
+      "name": "TestRegistrar_IntersectLineArc_NonFiniteOverflowAndPreserve",
+      "kind": "struct",
+      "file": "tests/input_gate/geometry_non_finite.cpp",
+      "line": 653,
+      "module": "tests",
+      "fields": []
+    },
+    {
       "qualified_name": "(anon)::TestRegistrar_IntersectLineCircle",
       "name": "TestRegistrar_IntersectLineCircle",
       "kind": "struct",
       "file": "tests/input_gate/geometry_non_finite.cpp",
       "line": 116,
+      "module": "tests",
+      "fields": []
+    },
+    {
+      "qualified_name": "(anon)::TestRegistrar_IntersectLineCircle_InfReturnsFalse",
+      "name": "TestRegistrar_IntersectLineCircle_InfReturnsFalse",
+      "kind": "struct",
+      "file": "tests/input_gate/geometry_non_finite.cpp",
+      "line": 539,
       "module": "tests",
       "fields": []
     },
@@ -23425,6 +23452,15 @@
       "kind": "struct",
       "file": "tests/geometry/bulge_polyline_shapes.cpp",
       "line": 252,
+      "module": "tests",
+      "fields": []
+    },
+    {
+      "qualified_name": "(anon)::TestRegistrar_TessellatePolyline_NegativeAndInfToleranceReturnEmpty",
+      "name": "TestRegistrar_TessellatePolyline_NegativeAndInfToleranceReturnEmpty",
+      "kind": "struct",
+      "file": "tests/geometry/bulge_polyline_shapes.cpp",
+      "line": 293,
       "module": "tests",
       "fields": []
     },
@@ -172111,6 +172147,22 @@
       ]
     },
     {
+      "key": "tests/geometry/bulge_polyline_shapes.cpp::__ZL63test_func_TessellatePolyline_NegativeAndInfToleranceReturnEmptyv|bool ()",
+      "qualified_name": "test_func_TessellatePolyline_NegativeAndInfToleranceReturnEmpty",
+      "name": "test_func_TessellatePolyline_NegativeAndInfToleranceReturnEmpty",
+      "signature": "bool ()",
+      "file": "tests/geometry/bulge_polyline_shapes.cpp",
+      "line": 293,
+      "is_definition": true,
+      "layer": "tests",
+      "module": "tests",
+      "params": [],
+      "kind": "FunctionDecl",
+      "callees": [
+        "__ZN5nscad6kernel8Geometry19tessellate_polylineENSt3__14spanIKNS0_7Point2DELm18446744073709551615EEENS3_IKdLm18446744073709551615EEEbd"
+      ]
+    },
+    {
       "key": "tests/geometry/bulge_polyline_shapes.cpp::__ZL66test_func_Bulge_TessellateBulgeMidpointMatchesDocumentedConventionv|bool ()",
       "qualified_name": "test_func_Bulge_TessellateBulgeMidpointMatchesDocumentedConvention",
       "name": "test_func_Bulge_TessellateBulgeMidpointMatchesDocumentedConvention",
@@ -172273,6 +172325,20 @@
       "signature": "void ()",
       "file": "tests/geometry/bulge_polyline_shapes.cpp",
       "line": 205,
+      "is_definition": true,
+      "layer": "tests",
+      "module": "tests",
+      "params": [],
+      "kind": "CXXConstructorDecl",
+      "callees": []
+    },
+    {
+      "key": "tests/geometry/bulge_polyline_shapes.cpp::__ZN12_GLOBAL__N_167TestRegistrar_TessellatePolyline_NegativeAndInfToleranceReturnEmptyC1Ev|void ()",
+      "qualified_name": "(anon)::TestRegistrar_TessellatePolyline_NegativeAndInfToleranceReturnEmpty::TestRegistrar_TessellatePolyline_NegativeAndInfToleranceReturnEmpty",
+      "name": "TestRegistrar_TessellatePolyline_NegativeAndInfToleranceReturnEmpty",
+      "signature": "void ()",
+      "file": "tests/geometry/bulge_polyline_shapes.cpp",
+      "line": 293,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -199347,6 +199413,23 @@
       ]
     },
     {
+      "key": "tests/input_gate/geometry_non_finite.cpp::__ZL45test_func_IntersectLineCircle_InfReturnsFalsev|bool ()",
+      "qualified_name": "test_func_IntersectLineCircle_InfReturnsFalse",
+      "name": "test_func_IntersectLineCircle_InfReturnsFalse",
+      "signature": "bool ()",
+      "file": "tests/input_gate/geometry_non_finite.cpp",
+      "line": 539,
+      "is_definition": true,
+      "layer": "tests",
+      "module": "tests",
+      "params": [],
+      "kind": "FunctionDecl",
+      "callees": [
+        "__ZN5nscad6kernel8Geometry21intersect_line_circleERKNS0_7Point2DES4_S4_dRS2_S5_Ri",
+        "__ZNK5nscad6kernel7Point2D11exact_equalERKS1_"
+      ]
+    },
+    {
       "key": "tests/input_gate/geometry_non_finite.cpp::__ZL47test_func_DistanceToSegment_NonFiniteReturnsNaNv|bool ()",
       "qualified_name": "test_func_DistanceToSegment_NonFiniteReturnsNaN",
       "name": "test_func_DistanceToSegment_NonFiniteReturnsNaN",
@@ -199441,6 +199524,40 @@
       "kind": "FunctionDecl",
       "callees": [
         "__ZN5nscad6kernel8Geometry16segments_overlapERKNS0_7Point2DES4_S4_S4_"
+      ]
+    },
+    {
+      "key": "tests/input_gate/geometry_non_finite.cpp::__ZL53test_func_IntersectCircleCircle_InfAndPreserveOutputsv|bool ()",
+      "qualified_name": "test_func_IntersectCircleCircle_InfAndPreserveOutputs",
+      "name": "test_func_IntersectCircleCircle_InfAndPreserveOutputs",
+      "signature": "bool ()",
+      "file": "tests/input_gate/geometry_non_finite.cpp",
+      "line": 591,
+      "is_definition": true,
+      "layer": "tests",
+      "module": "tests",
+      "params": [],
+      "kind": "FunctionDecl",
+      "callees": [
+        "__ZN5nscad6kernel8Geometry23intersect_circle_circleERKNS0_7Point2DEdS4_dRS2_S5_Ri",
+        "__ZNK5nscad6kernel7Point2D11exact_equalERKS1_"
+      ]
+    },
+    {
+      "key": "tests/input_gate/geometry_non_finite.cpp::__ZL55test_func_IntersectLineArc_NonFiniteOverflowAndPreservev|bool ()",
+      "qualified_name": "test_func_IntersectLineArc_NonFiniteOverflowAndPreserve",
+      "name": "test_func_IntersectLineArc_NonFiniteOverflowAndPreserve",
+      "signature": "bool ()",
+      "file": "tests/input_gate/geometry_non_finite.cpp",
+      "line": 653,
+      "is_definition": true,
+      "layer": "tests",
+      "module": "tests",
+      "params": [],
+      "kind": "FunctionDecl",
+      "callees": [
+        "__ZN5nscad6kernel8Geometry18intersect_line_arcERKNS0_7Point2DES4_S4_dddRS2_S5_Ri",
+        "__ZNK5nscad6kernel7Point2D11exact_equalERKS1_"
       ]
     },
     {
@@ -199730,6 +199847,20 @@
       "callees": []
     },
     {
+      "key": "tests/input_gate/geometry_non_finite.cpp::__ZN12_GLOBAL__N_149TestRegistrar_IntersectLineCircle_InfReturnsFalseC1Ev|void ()",
+      "qualified_name": "(anon)::TestRegistrar_IntersectLineCircle_InfReturnsFalse::TestRegistrar_IntersectLineCircle_InfReturnsFalse",
+      "name": "TestRegistrar_IntersectLineCircle_InfReturnsFalse",
+      "signature": "void ()",
+      "file": "tests/input_gate/geometry_non_finite.cpp",
+      "line": 539,
+      "is_definition": true,
+      "layer": "tests",
+      "module": "tests",
+      "params": [],
+      "kind": "CXXConstructorDecl",
+      "callees": []
+    },
+    {
       "key": "tests/input_gate/geometry_non_finite.cpp::__ZN12_GLOBAL__N_151TestRegistrar_DistanceToSegment_NonFiniteReturnsNaNC1Ev|void ()",
       "qualified_name": "(anon)::TestRegistrar_DistanceToSegment_NonFiniteReturnsNaN::TestRegistrar_DistanceToSegment_NonFiniteReturnsNaN",
       "name": "TestRegistrar_DistanceToSegment_NonFiniteReturnsNaN",
@@ -199806,6 +199937,34 @@
       "signature": "void ()",
       "file": "tests/input_gate/geometry_non_finite.cpp",
       "line": 68,
+      "is_definition": true,
+      "layer": "tests",
+      "module": "tests",
+      "params": [],
+      "kind": "CXXConstructorDecl",
+      "callees": []
+    },
+    {
+      "key": "tests/input_gate/geometry_non_finite.cpp::__ZN12_GLOBAL__N_157TestRegistrar_IntersectCircleCircle_InfAndPreserveOutputsC1Ev|void ()",
+      "qualified_name": "(anon)::TestRegistrar_IntersectCircleCircle_InfAndPreserveOutputs::TestRegistrar_IntersectCircleCircle_InfAndPreserveOutputs",
+      "name": "TestRegistrar_IntersectCircleCircle_InfAndPreserveOutputs",
+      "signature": "void ()",
+      "file": "tests/input_gate/geometry_non_finite.cpp",
+      "line": 591,
+      "is_definition": true,
+      "layer": "tests",
+      "module": "tests",
+      "params": [],
+      "kind": "CXXConstructorDecl",
+      "callees": []
+    },
+    {
+      "key": "tests/input_gate/geometry_non_finite.cpp::__ZN12_GLOBAL__N_159TestRegistrar_IntersectLineArc_NonFiniteOverflowAndPreserveC1Ev|void ()",
+      "qualified_name": "(anon)::TestRegistrar_IntersectLineArc_NonFiniteOverflowAndPreserve::TestRegistrar_IntersectLineArc_NonFiniteOverflowAndPreserve",
+      "name": "TestRegistrar_IntersectLineArc_NonFiniteOverflowAndPreserve",
+      "signature": "void ()",
+      "file": "tests/input_gate/geometry_non_finite.cpp",
+      "line": 653,
       "is_definition": true,
       "layer": "tests",
       "module": "tests",
@@ -238518,9 +238677,9 @@
       "path": "tests/geometry/bulge_polyline_shapes.cpp",
       "layer": "tests",
       "module": "tests",
-      "lines": 289,
-      "bytes": 12333,
-      "sha256": "f19f80f30e0017baae84f5e033483c2145cd7ed667d215f2626740b24d394fd0",
+      "lines": 311,
+      "bytes": 13692,
+      "sha256": "a0fdab3466ab9ed3880f891a520d33cbd7dbd467298b281b5a081fc6a225e21c",
       "compile_status": "compiled",
       "includes": [
         {
@@ -241075,9 +241234,9 @@
       "path": "tests/input_gate/geometry_non_finite.cpp",
       "layer": "tests",
       "module": "tests",
-      "lines": 536,
-      "bytes": 26110,
-      "sha256": "17256ccfc01d76d1be600970a291269a4cdd125222634b7a8dfea783e087615c",
+      "lines": 738,
+      "bytes": 34515,
+      "sha256": "b6cd46a83483960b98952802e6206619baf5a3b15954ee401ed2a6e34416658e",
       "compile_status": "compiled",
       "includes": [
         {

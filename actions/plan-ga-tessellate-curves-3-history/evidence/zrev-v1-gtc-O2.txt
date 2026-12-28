@@ -1,0 +1,56 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: ccc75193e5fde55cc7a2fc5026097ca33ceb0d74
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O2
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/ccc75193e5fde55cc7a2fc5026097ca33ceb0d74/build-O2/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/ccc75193e5fde55cc7a2fc5026097ca33ceb0d74/src/nscad/include -I/tmp/nscad-evidence/ccc75193e5fde55cc7a2fc5026097ca33ceb0d74/build-O2/include -I/tmp/nscad-evidence/ccc75193e5fde55cc7a2fc5026097ca33ceb0d74/src/nscad/src -O2 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver zrev-v1-gtc.cpp sha256=61fd31d0163ea9836b830215f34391071dc5af1c5797a158fa046b3e8bb15a72
+run: probe-zrev-v1-gtc-O2
+status: EXIT 0
+--- stdout ---
+poly_neg_tol n=0
+poly_neg_tol_small n=0
+poly_posinf_tol n=0
+poly_neginf_tol n=0
+poly_straight n=4 firstx=0 firsty=0 lastx=0 lasty=2
+poly_short_deg n=2 firstx=0 firsty=0 lastx=9.9999999999999995e-07 lasty=0
+poly_semi n=15 firstx=0 firsty=0 lastx=0 lasty=2
+tb_semi n=13 firstx=0 firsty=0 lastx=2 lasty=0
+tb_straight n=2 firstx=0 firsty=0 lastx=2 lasty=0
+tb_short_deg n=2 firstx=0 firsty=0 lastx=9.9999999999999995e-07 lasty=0
+tb_nan_p1 n=0
+tb_neg_tol n=0
+tb_inf_tol n=0
+box_semi empty=0 minx=0 miny=-1 maxx=2 maxy=0
+box_straight empty=0 minx=0 miny=0 maxx=2 maxy=0
+box_nan_bulge empty=1 minx=0 miny=0 maxx=0 maxy=0
+box_dmax_p2 empty=1 minx=0 miny=0 maxx=0 maxy=0
+box_env empty=0 minx=100000000 miny=-1 maxx=100000002 maxy=0
+ilc_inf_p1 ok=0 count=0 i1x=7 i1y=7 i2x=8 i2y=8
+ilc_ninf_p2 ok=0 count=0 i1x=7 i1y=7 i2x=8 i2y=8
+ilc_inf_center ok=0 count=0 i1x=7 i1y=7 i2x=8 i2y=8
+ilc_inf_radius ok=0 count=0 i1x=7 i1y=7 i2x=8 i2y=8
+ilc_dmax_span ok=0 count=0 i1x=7 i1y=7 i2x=8 i2y=8
+ilc_nan_p1 ok=0 count=0 i1x=7 i1y=7 i2x=8 i2y=8
+ilc_unit ok=1 count=2 i1x=-1 i1y=0 i2x=1 i2y=0
+ilc_env ok=1 count=2 i1x=-1 i1y=100000000 i2x=1 i2y=100000000
+icc_inf_c1 ok=0 count=0 i1x=7 i1y=7 i2x=8 i2y=8
+icc_ninf_c2 ok=0 count=0 i1x=7 i1y=7 i2x=8 i2y=8
+icc_inf_r1 ok=0 count=0 i1x=7 i1y=7 i2x=8 i2y=8
+icc_dmax_radii ok=0 count=0 i1x=7 i1y=7 i2x=8 i2y=8
+icc_nan_c1 ok=0 count=0 i1x=7 i1y=7 i2x=8 i2y=8
+icc_unit ok=1 count=2 i1x=0.5 i1y=0.8660254037844386 i2x=0.5 i2y=-0.8660254037844386
+icc_env ok=1 count=2 i1x=100000000.5 i1y=0.8660254037844386 i2x=100000000.5 i2y=-0.8660254037844386
+ila_nan_p1 ok=0 count=0 i1x=7 i1y=7 i2x=8 i2y=8
+ila_nan_center ok=0 count=0 i1x=7 i1y=7 i2x=8 i2y=8
+ila_inf_p1 ok=0 count=0 i1x=7 i1y=7 i2x=8 i2y=8
+ila_ninf_p2 ok=0 count=0 i1x=7 i1y=7 i2x=8 i2y=8
+ila_inf_radius ok=0 count=0 i1x=7 i1y=7 i2x=8 i2y=8
+ila_dmax_span ok=0 count=0 i1x=7 i1y=7 i2x=8 i2y=8
+ila_1e300_radius ok=0 count=0 i1x=7 i1y=7 i2x=8 i2y=8
+ila_unit ok=1 count=2 i1x=-0.8660254037844386 i1y=-0.5 i2x=0.8660254037844386 i2y=-0.5
+ila_env ok=1 count=2 i1x=-0.8660254037844386 i1y=99999999.5 i2x=0.8660254037844386 i2y=99999999.5
+--- stderr ---
+--- end ---

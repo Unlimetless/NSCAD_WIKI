@@ -1,0 +1,110 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_red_test.py
+commit: ccc75193e5fde55cc7a2fc5026097ca33ceb0d74
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O0
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/ccc75193e5fde55cc7a2fc5026097ca33ceb0d74/build-O0/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/ccc75193e5fde55cc7a2fc5026097ca33ceb0d74/src/nscad/include -I/tmp/nscad-evidence/ccc75193e5fde55cc7a2fc5026097ca33ceb0d74/build-O0/include -I/tmp/nscad-evidence/ccc75193e5fde55cc7a2fc5026097ca33ceb0d74/src/nscad/src -O0 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: overlay nscad/tests/geometry/bulge_polyline_shapes.cpp sha256=a0fdab3466ab9ed3880f891a520d33cbd7dbd467298b281b5a081fc6a225e21c
+input: overlay nscad/tests/input_gate/geometry_non_finite.cpp sha256=b6cd46a83483960b98952802e6206619baf5a3b15954ee401ed2a6e34416658e
+phase: base
+run: redtest-gtc_b3_green-base-O0
+status: EXIT 0
+--- stdout ---
+
+=======================================================
+  NSCAD Kernel Unit Tests (C++20 Standalone)
+=======================================================
+
+[ RUN      ] Bulge_GeometryBulgeToArcSemicircleCCW
+[       OK ] Bulge_GeometryBulgeToArcSemicircleCCW
+[ RUN      ] Bulge_GeometryBulgeToArcSemicircleCW
+[       OK ] Bulge_GeometryBulgeToArcSemicircleCW
+[ RUN      ] Bulge_ArcSegmentBounds_ExtremaTightBox
+[       OK ] Bulge_ArcSegmentBounds_ExtremaTightBox
+[ RUN      ] Bulge_ArcSegmentBounds_SouthernExtrema
+[       OK ] Bulge_ArcSegmentBounds_SouthernExtrema
+[ RUN      ] Bulge_ArcSegmentBounds_ZeroBulgeIsChordBox
+[       OK ] Bulge_ArcSegmentBounds_ZeroBulgeIsChordBox
+[ RUN      ] Bulge_TessellateBulge_PointsLieOnArc
+[       OK ] Bulge_TessellateBulge_PointsLieOnArc
+[ RUN      ] Bulge_DatabaseAddPolylineWithBulges
+[       OK ] Bulge_DatabaseAddPolylineWithBulges
+[ RUN      ] Bulge_DatabasePolylineBoundsExpandsWithArcApex
+[       OK ] Bulge_DatabasePolylineBoundsExpandsWithArcApex
+[ RUN      ] Bulge_TessellateBulgeMidpointMatchesDocumentedConvention
+[       OK ] Bulge_TessellateBulgeMidpointMatchesDocumentedConvention
+[ RUN      ] Bulge_TinyBulgeBoundsDoesNotExplode
+[       OK ] Bulge_TinyBulgeBoundsDoesNotExplode
+[ RUN      ] Bulge_TessellateBulgeDegenerateInputReturnsTwoPoints
+[       OK ] Bulge_TessellateBulgeDegenerateInputReturnsTwoPoints
+[ RUN      ] TessellatePolyline_InvalidInputsReturnEmpty
+[       OK ] TessellatePolyline_InvalidInputsReturnEmpty
+[ RUN      ] TessellatePolyline_NegativeAndInfToleranceReturnEmpty
+[       OK ] TessellatePolyline_NegativeAndInfToleranceReturnEmpty
+[ RUN      ] IntersectLines_PreserveOutputOnFailure
+[       OK ] IntersectLines_PreserveOutputOnFailure
+[ RUN      ] SegmentsOverlap_NonFiniteReturnsFalse
+[       OK ] SegmentsOverlap_NonFiniteReturnsFalse
+[ RUN      ] SegmentsOverlap_DmaxIntermediateRejected
+[       OK ] SegmentsOverlap_DmaxIntermediateRejected
+[ RUN      ] IntersectLines
+[       OK ] IntersectLines
+[ RUN      ] IntersectSegments
+[       OK ] IntersectSegments
+[ RUN      ] IntersectSegments_TheOtherPoints
+[       OK ] IntersectSegments_TheOtherPoints
+[ RUN      ] IntersectLineCircle
+[       OK ] IntersectLineCircle
+[ RUN      ] IntersectCircleCircle
+[       OK ] IntersectCircleCircle
+[ RUN      ] BulgeToArc
+[       OK ] BulgeToArc
+[ RUN      ] ArcSegmentBounds
+[       OK ] ArcSegmentBounds
+[ RUN      ] ClipLine
+[       OK ] ClipLine
+[ RUN      ] OffsetPolygonVariable
+[       OK ] OffsetPolygonVariable
+[ RUN      ] BoundsIgnoresNaN
+[       OK ] BoundsIgnoresNaN
+[ RUN      ] ClosestPoint_NonFiniteReturnsNaN
+[       OK ] ClosestPoint_NonFiniteReturnsNaN
+[ RUN      ] DistanceToSegment_NonFiniteReturnsNaN
+[       OK ] DistanceToSegment_NonFiniteReturnsNaN
+[ RUN      ] ClipLine_NaNBoxRejected
+[       OK ] ClipLine_NaNBoxRejected
+[ RUN      ] ClipLine_DblMaxSpanRejected
+[       OK ] ClipLine_DblMaxSpanRejected
+[ RUN      ] ExtendSegment_OverflowNaN
+[       OK ] ExtendSegment_OverflowNaN
+[ RUN      ] Angle_NonFiniteReturnsNaN
+[       OK ] Angle_NonFiniteReturnsNaN
+[ RUN      ] SignedArea_NonFiniteReturnsNaN
+[       OK ] SignedArea_NonFiniteReturnsNaN
+[ RUN      ] OffsetPolygonVariable_ExcessNaNRejected
+[       OK ] OffsetPolygonVariable_ExcessNaNRejected
+[ RUN      ] OffsetPolygonVariable_ExcessInfRejected
+[       OK ] OffsetPolygonVariable_ExcessInfRejected
+[ RUN      ] ArcSegmentBounds_InvalidAndOverflowReturnEmpty
+[       OK ] ArcSegmentBounds_InvalidAndOverflowReturnEmpty
+[ RUN      ] IntersectLineCircle_PreserveOutputsAliasAndReach
+[       OK ] IntersectLineCircle_PreserveOutputsAliasAndReach
+[ RUN      ] IntersectCircleCircle_AliasRejected
+[       OK ] IntersectCircleCircle_AliasRejected
+[ RUN      ] IntersectLineArc_AliasRejected
+[       OK ] IntersectLineArc_AliasRejected
+[ RUN      ] IntersectLineCircle_InfReturnsFalse
+[       OK ] IntersectLineCircle_InfReturnsFalse
+[ RUN      ] IntersectCircleCircle_InfAndPreserveOutputs
+[       OK ] IntersectCircleCircle_InfAndPreserveOutputs
+[ RUN      ] IntersectLineArc_NonFiniteOverflowAndPreserve
+[       OK ] IntersectLineArc_NonFiniteOverflowAndPreserve
+
+-------------------------------------------------------
+Total Tests: 42 | Passed: 42 | Failed: 0
+=======================================================
+
+--- stderr ---
+--- end ---

@@ -1,0 +1,37 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: ccc75193e5fde55cc7a2fc5026097ca33ceb0d74
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O2
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/ccc75193e5fde55cc7a2fc5026097ca33ceb0d74/build-O2/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/ccc75193e5fde55cc7a2fc5026097ca33ceb0d74/src/nscad/include -I/tmp/nscad-evidence/ccc75193e5fde55cc7a2fc5026097ca33ceb0d74/build-O2/include -I/tmp/nscad-evidence/ccc75193e5fde55cc7a2fc5026097ca33ceb0d74/src/nscad/src -O2 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver zrev-v1-pins.cpp sha256=3bb343094548a5145d13378627696b888500b2b3272a9618a032984d829d524e
+run: probe-zrev-v1-pins-O2
+status: EXIT 0
+--- stdout ---
+case IntersectLineCircle_InfReturnsFalse ok=1 count=2
+pin IntersectLineCircle_InfReturnsFalse i1.x measured=-1.0 expected=-1.0 tol=0.0 abs=0.0 ulp=0
+pin IntersectLineCircle_InfReturnsFalse i1.y measured=0.0 expected=0.0 tol=0.0 abs=0.0 ulp=0
+pin IntersectLineCircle_InfReturnsFalse i2.x measured=1.0 expected=1.0 tol=0.0 abs=0.0 ulp=0
+pin IntersectLineCircle_InfReturnsFalse i2.y measured=0.0 expected=0.0 tol=0.0 abs=0.0 ulp=0
+case IntersectCircleCircle_InfAndPreserveOutputs ok=1 count=2
+pin IntersectCircleCircle_InfAndPreserveOutputs i1.x measured=0.5 expected=0.5 tol=9.9999999999999998e-13 abs=0.0 ulp=0
+pin IntersectCircleCircle_InfAndPreserveOutputs i1.y measured=0.8660254037844386 expected=0.8660254037844386 tol=9.9999999999999998e-13 abs=0.0 ulp=0
+pin IntersectCircleCircle_InfAndPreserveOutputs i2.x measured=0.5 expected=0.5 tol=9.9999999999999998e-13 abs=0.0 ulp=0
+pin IntersectCircleCircle_InfAndPreserveOutputs i2.y measured=-0.8660254037844386 expected=-0.8660254037844386 tol=9.9999999999999998e-13 abs=0.0 ulp=0
+case IntersectLineArc_NonFiniteOverflowAndPreserve ok=1 count=2
+pin IntersectLineArc_NonFiniteOverflowAndPreserve i1.x measured=-0.8660254037844386 expected=-0.8660254037844386 tol=9.9999999999999998e-13 abs=0.0 ulp=0
+pin IntersectLineArc_NonFiniteOverflowAndPreserve i1.y measured=-0.5 expected=-0.5 tol=9.9999999999999998e-13 abs=0.0 ulp=0
+pin IntersectLineArc_NonFiniteOverflowAndPreserve i2.x measured=0.8660254037844386 expected=0.8660254037844386 tol=9.9999999999999998e-13 abs=0.0 ulp=0
+pin IntersectLineArc_NonFiniteOverflowAndPreserve i2.y measured=-0.5 expected=-0.5 tol=9.9999999999999998e-13 abs=0.0 ulp=0
+case TessellatePolyline_NegativeAndInfToleranceReturnEmpty
+poly_neg_tol empty=1 n=0
+poly_neg_tol_small empty=1 n=0
+poly_posinf_tol empty=1 n=0
+poly_neginf_tol empty=1 n=0
+poly_straight size=4
+poly_short_deg size=2
+poly_semi size=15
+--- stderr ---
+--- end ---

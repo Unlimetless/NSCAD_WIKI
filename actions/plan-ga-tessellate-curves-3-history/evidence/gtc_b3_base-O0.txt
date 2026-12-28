@@ -1,0 +1,69 @@
+# NSCAD evidence (AGENTS.md Section 9)
+tool: scripts/run_probe.py
+commit: ccc75193e5fde55cc7a2fc5026097ca33ceb0d74
+compiler: Apple clang version 21.0.0 (clang-2100.1.1.101)
+opt_level: -O0
+ndebug: not defined
+kernel_lib: /tmp/nscad-evidence/ccc75193e5fde55cc7a2fc5026097ca33ceb0d74/build-O0/libnscad_kernel.a
+flags: -I/tmp/nscad-evidence/ccc75193e5fde55cc7a2fc5026097ca33ceb0d74/src/nscad/include -I/tmp/nscad-evidence/ccc75193e5fde55cc7a2fc5026097ca33ceb0d74/build-O0/include -I/tmp/nscad-evidence/ccc75193e5fde55cc7a2fc5026097ca33ceb0d74/src/nscad/src -O0 -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wfloat-equal -Werror -ffp-contract=off -Wdouble-promotion -Wold-style-cast -Wnull-dereference -Wcast-align -Wimplicit-fallthrough -Wunreachable-code -Wextra-semi -Wcomma -Wshorten-64-to-32 -fno-exceptions -fno-rtti
+input: driver gtc_b3_base.cpp sha256=33bc3264e03174d89f966d3f878529150c64ddf78f739b5d429d2f81af497313
+run: probe-gtc_b3_base-O0
+status: EXIT 0
+--- stdout ---
+poly_neg_tol n=0
+poly_neg_small n=0
+poly_pinf_tol n=0
+poly_ninf_tol n=0
+poly_zero_tol n=0
+poly_nan_tol n=0
+poly_nan_vertex n=0
+poly_nan_bulge n=0
+poly_excess_nan n=0
+poly_dmax n=0
+poly_1e300 n=0
+poly_straight n=4 p0x=0 p0y=0 pnx=0 pny=2
+poly_short_deg n=2 p0x=0 p0y=0 pnx=9.9999999999999995e-07 pny=0
+poly_semi n=15 p0x=0 p0y=0 pnx=0 pny=2
+poly_env n=13 p0x=100000000 p0y=0 pnx=100000002 pny=0
+tb_straight n=2 p0x=0 p0y=0 pnx=2 pny=0
+tb_short_deg n=2 p0x=0 p0y=0 pnx=9.9999999999999995e-07 pny=0
+tb_semi n=13 p0x=0 p0y=0 pnx=2 pny=0
+tb_nan_p1 n=0
+tb_neg_tol n=0
+tb_inf_tol n=0
+box_nan_bulge empty=1 minx=0 miny=0 maxx=0 maxy=0
+box_dmax_p2 empty=1 minx=0 miny=0 maxx=0 maxy=0
+box_straight empty=0 minx=0 miny=0 maxx=2 maxy=0
+box_short_deg empty=0 minx=0 miny=0 maxx=9.9999999999999995e-07 maxy=0
+box_semi empty=0 minx=0 miny=-1 maxx=2 maxy=0
+box_env empty=0 minx=100000000 miny=-1 maxx=100000002 maxy=0
+ilc_inf_p1 ok=0 count=0 i1x=7 i1y=7 i2x=8 i2y=8 i1nan=0 i2nan=0
+ilc_ninf_p2 ok=0 count=0 i1x=7 i1y=7 i2x=8 i2y=8 i1nan=0 i2nan=0
+ilc_inf_c ok=0 count=0 i1x=7 i1y=7 i2x=8 i2y=8 i1nan=0 i2nan=0
+ilc_inf_r ok=0 count=0 i1x=7 i1y=7 i2x=8 i2y=8 i1nan=0 i2nan=0
+ilc_dmax ok=0 count=0 i1x=7 i1y=7 i2x=8 i2y=8 i1nan=0 i2nan=0
+ilc_nan_p1 ok=0 count=0 i1x=7 i1y=7 i2x=8 i2y=8 i1nan=0 i2nan=0
+ilc_unit ok=1 count=2 i1x=-1 i1y=0 i2x=1 i2y=0 i1nan=0 i2nan=0
+ilc_alias ok=0 count=0 bothx=7 bothy=7
+ilc_env ok=1 count=2 i1x=-1 i1y=100000000 i2x=1 i2y=100000000 i1nan=0 i2nan=0
+icc_inf_c1 ok=0 count=0 i1x=7 i1y=7 i2x=8 i2y=8 i1nan=0 i2nan=0
+icc_ninf_c2 ok=0 count=0 i1x=7 i1y=7 i2x=8 i2y=8 i1nan=0 i2nan=0
+icc_inf_r1 ok=0 count=0 i1x=7 i1y=7 i2x=8 i2y=8 i1nan=0 i2nan=0
+icc_dmax ok=0 count=0 i1x=7 i1y=7 i2x=8 i2y=8 i1nan=0 i2nan=0
+icc_nan_c1 ok=0 count=0 i1x=7 i1y=7 i2x=8 i2y=8 i1nan=0 i2nan=0
+icc_unit ok=1 count=2 i1x=0.5 i1y=0.8660254037844386 i2x=0.5 i2y=-0.8660254037844386 i1nan=0 i2nan=0
+icc_alias ok=0 count=0 bothx=7 bothy=7
+icc_env ok=1 count=2 i1x=100000000.5 i1y=0.8660254037844386 i2x=100000000.5 i2y=-0.8660254037844386 i1nan=0 i2nan=0
+ila_nan_p1 ok=0 count=0 i1x=7 i1y=7 i2x=8 i2y=8 i1nan=0 i2nan=0
+ila_nan_c ok=0 count=0 i1x=7 i1y=7 i2x=8 i2y=8 i1nan=0 i2nan=0
+ila_inf_p1 ok=0 count=0 i1x=7 i1y=7 i2x=8 i2y=8 i1nan=0 i2nan=0
+ila_ninf_p2 ok=0 count=0 i1x=7 i1y=7 i2x=8 i2y=8 i1nan=0 i2nan=0
+ila_inf_r ok=0 count=0 i1x=7 i1y=7 i2x=8 i2y=8 i1nan=0 i2nan=0
+ila_dmax ok=0 count=0 i1x=7 i1y=7 i2x=8 i2y=8 i1nan=0 i2nan=0
+ila_1e300_r ok=0 count=0 i1x=7 i1y=7 i2x=8 i2y=8 i1nan=0 i2nan=0
+ila_unit ok=1 count=2 i1x=-0.8660254037844386 i1y=-0.5 i2x=0.8660254037844386 i2y=-0.5 i1nan=0 i2nan=0
+ila_alias ok=0 count=0 bothx=7 bothy=7
+ila_env ok=1 count=2 i1x=-0.8660254037844386 i1y=99999999.5 i2x=0.8660254037844386 i2y=99999999.5 i1nan=0 i2nan=0
+ila_nan_start ok=0 count=0 i1x=7 i1y=7 i2x=8 i2y=8 i1nan=0 i2nan=0
+--- stderr ---
+--- end ---

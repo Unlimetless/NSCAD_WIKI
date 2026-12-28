@@ -1,0 +1,71 @@
+{
+  "schema": "plan-dryrun-v1",
+  "commit": "ccc75193e5fde55cc7a2fc5026097ca33ceb0d74",
+  "plan": "plan-v1.md",
+  "mode": "ctest",
+  "levels": [
+    "-O0",
+    "-O2"
+  ],
+  "touched_files": [
+    "nscad/tests/geometry/bulge_polyline_shapes.cpp",
+    "nscad/tests/input_gate/geometry_non_finite.cpp"
+  ],
+  "q4_tests": [
+    "TessellatePolyline_NegativeAndInfToleranceReturnEmpty",
+    "IntersectLineCircle_InfReturnsFalse",
+    "IntersectCircleCircle_InfAndPreserveOutputs",
+    "IntersectLineArc_NonFiniteOverflowAndPreserve"
+  ],
+  "level_results": [
+    {
+      "level": "-O0",
+      "build_type": "Release",
+      "cxx_flags_release": "-O0 -DNDEBUG",
+      "configure_rc": 0,
+      "build_rc": 0,
+      "warnings_count": 0,
+      "warnings": [],
+      "kernel_tests_rc": 0,
+      "kernel_tests_timed_out": false,
+      "failed_tests": [],
+      "q4_states": {
+        "TessellatePolyline_NegativeAndInfToleranceReturnEmpty": "GREEN",
+        "IntersectLineCircle_InfReturnsFalse": "GREEN",
+        "IntersectCircleCircle_InfAndPreserveOutputs": "GREEN",
+        "IntersectLineArc_NonFiniteOverflowAndPreserve": "GREEN"
+      },
+      "ctest_rc": 0,
+      "ctest_timed_out": false,
+      "failure_excerpt": [],
+      "status": "PASS",
+      "ok": true
+    },
+    {
+      "level": "-O2",
+      "build_type": "Release",
+      "cxx_flags_release": "-O2 -DNDEBUG",
+      "configure_rc": 0,
+      "build_rc": 0,
+      "warnings_count": 0,
+      "warnings": [],
+      "kernel_tests_rc": 0,
+      "kernel_tests_timed_out": false,
+      "failed_tests": [],
+      "q4_states": {
+        "TessellatePolyline_NegativeAndInfToleranceReturnEmpty": "GREEN",
+        "IntersectLineCircle_InfReturnsFalse": "GREEN",
+        "IntersectCircleCircle_InfAndPreserveOutputs": "GREEN",
+        "IntersectLineArc_NonFiniteOverflowAndPreserve": "GREEN"
+      },
+      "ctest_rc": 0,
+      "ctest_timed_out": false,
+      "failure_excerpt": [],
+      "status": "PASS",
+      "ok": true
+    }
+  ],
+  "problems": [],
+  "verdict": "PASS",
+  "exit_code": 0
+}

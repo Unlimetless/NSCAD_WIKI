@@ -7,13 +7,13 @@ tags: [index, inventory, nscad]
 authored_by: "build_index.py"
 created: "2026-12-27"
 updated: "2026-12-27"
-source_commit: "ccc7519"
+source_commit: "6f68c58"
 human_approved: false
 ---
 
 # Codebase Inventory (`nscad/`)
 
-Parent: [Main Index](../../index.md) | Overview: [overview.md](../../overview.md) | Commit: `ccc7519` (`2026-12-27`)
+Parent: [Main Index](../../index.md) | Overview: [overview.md](../../overview.md) | Commit: `6f68c58` (`2026-12-27`)
 
 ## Summary Metrics
 
@@ -25,7 +25,7 @@ Parent: [Main Index](../../index.md) | Overview: [overview.md](../../overview.md
 | `tests/` | 232 |
 | `tools/` | 18 |
 | Core Line Count (`include` + `src`) | 28965 |
-| Test Line Count (`tests/`) | 53773 |
+| Test Line Count (`tests/`) | 53997 |
 | Compiled `.cpp` (`compiled`) | 271 |
 | Build-disabled `.cpp` (`disabled_by_option`) | 1 |
 | Uncompiled `.cpp` (`uncompiled`) | 8 |

@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "source_commit": "ccc7519",
+  "source_commit": "6f68c58",
   "vertical_units": [
     {
       "id": "policy",
@@ -132,7 +132,7 @@
       "id": "ga-tessellate-curves",
       "archive_dir": "audits/ga-tessellate-curves",
       "card": "wiki/sources/mod-geometry.md",
-      "status": "PENDING",
+      "status": "AUDITED (6f68c58)",
       "focus": "Chord frame, bulge and polyline tessellation, arc segment bounds, angle on arc, line-circle, circle-circle and line-arc intersection.",
       "files": [
         "nscad/src/geometry/Geometry.cpp"

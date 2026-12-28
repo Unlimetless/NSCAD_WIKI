@@ -1,0 +1,1651 @@
+{
+  "schema": "plan-prep-v1",
+  "unit": "ga-tessellate-curves",
+  "batch": 3,
+  "archive_dir": "audits/ga-tessellate-curves",
+  "card": "wiki/sources/mod-geometry.md",
+  "unit_files": [
+    "nscad/src/geometry/Geometry.cpp"
+  ],
+  "base_commit": "ccc7519",
+  "batch_act_ids": [
+    "ACT-GEOMETRY-089"
+  ],
+  "remaining_approved": 1,
+  "later_batches": [],
+  "next_proposed_act": "PROPOSED:ACT-GEOMETRY-091",
+  "verdict_files": [
+    "audits/ga-tessellate-curves/6cc6630/verdict.md"
+  ],
+  "test_gap_mode": true,
+  "batch_items": [
+    {
+      "id": "ACT-GEOMETRY-089",
+      "kind": "TEST_GAP",
+      "target": "`nscad/tests/input_gate/geometry_non_finite.cpp:119-124`",
+      "changed_function_spans": [],
+      "status": "APPROVED",
+      "decision": "Add direct regression tests pinning all unit fixes (Items 1-10: non-finite/overflow/excess-bulge/bad-tolerance tessellation and arc_segment_bounds, finite Straight and short-chord Degenerate chord pins, intersect_line_circle/intersect_circle_circle/intersect_line_arc overflow out-param preservation and alias rejection) across geometry_non_finite.cpp and bulge_polyline_shapes.cpp.",
+      "summary": "no listed test drives tessellate_polyline with a NaN vertex, a NaN bulge or an excess NaN bulge, arc_segment_bounds with a NaN bulge or a DBL_MAX p2, tessellate_bulge with a NaN endpoint, or the seeded out-parameters of intersect_line_circle and intersect_circle_circle on the overflow and alias paths, so the fixes of Items 1 to 10 would not be pinned. Decision: Add direct regression tests pinning all unit fixes (Items 1-10: non-finite/overflow/excess-bulge/bad-tolerance tessellation and arc_segment_bounds, finite Straight and short-chord Degenerate chord pins, intersect_line_circle/intersect_circle_circle/intersect_line_arc overflow out-param preservation and alias rejection) across geometry_non_finite.cpp and bulge_polyline_shapes.cpp.",
+      "verdict_items": [
+        {
+          "number": 19,
+          "title": "no listed test drives the verified defect paths",
+          "verdict": "DEFECT",
+          "verdict_file": "audits/ga-tessellate-curves/6cc6630/verdict.md",
+          "has_undocumented_contract": false,
+          "les_ids": [
+            "LES-POLICY-011"
+          ],
+          "body": "**Verdict:** DEFECT\n\n**Difference:** clear_defect. The existing-tests pass read the eleven test files that call the unit functions and found no assertion that drives tessellate_polyline with a NaN vertex, a NaN bulge or an excess NaN bulge, arc_segment_bounds with a NaN bulge or a DBL_MAX p2, tessellate_bulge with a NaN endpoint, or the seeded out-parameters of intersect_line_circle and intersect_circle_circle on the overflow and alias paths. The NaN and Inf assertions in nscad/tests/geometry/bulge.cpp:343-352 and nscad/tests/geometry/bulge_arc_math.cpp:319-327 call bulge_kind, bulge_midpoint and bulge_segment_length, and the input-gate tests at nscad/tests/input_gate/geometry_non_finite.cpp:119-124 assert only the false return and the count, never the out-parameters. Without such tests the fixes of Items 1 to 10 would not be pinned.\n\n**Criteria:**\n\n- Mathematical correctness: the measured values that no test pins are the 2-point NaN-carrying result, the 13-point and 15-point excess-bulge results, the chord box and the out_i1 overwrite.\n- Numerical stability and determinism: every cited probe printed identical bodies at -O0 and -O2 (verify.md:30-31).\n- 2D CAD scale: the DBL_MAX overflow paths are the untested ones; the envelope paths are covered by finite tests.\n- Kernel simplicity: one input-gate test file per failure channel would close the gap.\n- Kernel Design Tree consistency: Tree-3.2 requires that tests pinning wrong behaviour are rewritten in the same step; LES-POLICY-011 is the record behind it.\n\n**Tree:** EV:SOURCE Tree-3.2 (non-pending, applies).\n\n**Evidence:** EV:MEASURED evidence/vf_gtc_core-O0.txt:28-31 EV:MEASURED evidence/vf_gtc_core-O0.txt:47-49 EV:MEASURED evidence/vf_gtc_core-O0.txt:57 EV:MEASURED evidence/vf_gtc_core-O0.txt:73 EV:MEASURED evidence/vf_gtc_callers-O0.txt:14-20 EV:SOURCE nscad/tests/geometry/bulge.cpp:343-352 EV:SOURCE nscad/tests/geometry/bulge_arc_math.cpp:319-327 EV:SOURCE nscad/tests/geometry/bulge_polyline_shapes.cpp:209-250 EV:SOURCE nscad/tests/input_gate/geometry_non_finite.cpp:119-124 EV:SOURCE LES-POLICY-011 EV:SOURCE Tree-3.2\n\n**Sources:** passes/existing-tests/report.md:13-24, passes/existing-tests/report.md:27-33; verify.md:37-60; research.md:1447-1451."
+        }
+      ]
+    }
+  ],
+  "open_unit_rows": [
+    {
+      "id": "ACT-GEOMETRY-087",
+      "kind": "DEFECT",
+      "target": "`nscad/src/hatch/HatchLoops.cpp:80-83`",
+      "summary": "detail::hatch_loops keeps the 15-vertex semicircle loop when an excess NaN, +Inf or -Inf bulge is present and returns the 4-vertex square when the first bulge is NaN or +Inf, publishing Items 3 and 4; undocumented contract: the caller states no non-finite bulge rule. (deferred to `hatch` audit unit; out of scope here)"
+    },
+    {
+      "id": "ACT-GEOMETRY-088",
+      "kind": "DEFECT",
+      "target": "`nscad/src/geometry/Entity.cpp:31-43`",
+      "summary": "CadEntity::bounds returns the finite chord box min y 0 max x 2 for an in-memory NaN, +Inf or -Inf bulge and a non-empty box with max x 1.7976931348623157e+308 for a DBL_MAX p2, publishing Items 5 and 6; undocumented contract: the caller states no non-finite bulge rule. The same defect is already tracked as ACT-GEOMETRY-071. (deferred to `entity-bounds` audit unit; out of scope here)"
+    }
+  ],
+  "changed_functions": [],
+  "undocumented_contracts": {
+    "batch_items": [],
+    "related_correct_items": []
+  },
+  "q1_requires_caller_functions": true,
+  "q1_requires_caller_bullets": true,
+  "changed_functions_require_end_line": true,
+  "review_requires_q5_probe": true,
+  "q3_requires_source_slice_match": true,
+  "callers": {
+    "functions": [],
+    "src_call_sites": []
+  },
+  "existing_tests": {
+    "files": [
+      {
+        "file": "nscad/tests/geometry/arc_ccw_angle_order.cpp",
+        "origin": "direct AST test"
+      },
+      {
+        "file": "nscad/tests/geometry/bulge.cpp",
+        "origin": "direct AST test"
+      },
+      {
+        "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+        "origin": "direct AST test"
+      },
+      {
+        "file": "nscad/tests/geometry/bulge_polyline_shapes.cpp",
+        "origin": "direct AST test"
+      },
+      {
+        "file": "nscad/tests/geometry/bulge_tessellation_endpoints.cpp",
+        "origin": "direct AST test"
+      },
+      {
+        "file": "nscad/tests/geometry/intersect_circle_circle.cpp",
+        "origin": "direct AST test"
+      },
+      {
+        "file": "nscad/tests/geometry/intersect_line_circle.cpp",
+        "origin": "direct AST test"
+      },
+      {
+        "file": "nscad/tests/input_gate/associative_hatch_loop_cap.cpp",
+        "origin": "direct AST test"
+      },
+      {
+        "file": "nscad/tests/input_gate/geometry_non_finite.cpp",
+        "origin": "direct AST test"
+      },
+      {
+        "file": "nscad/tests/refint/hatch.cpp",
+        "origin": "text ref in nscad/tests"
+      },
+      {
+        "file": "nscad/tests/test_r420_size_conversion.cpp",
+        "origin": "direct AST test"
+      }
+    ],
+    "call_sites": [],
+    "per_function": []
+  },
+  "policy_constants": [],
+  "helper_symbols": [],
+  "sweep_lessons": [],
+  "reference_lessons": [
+    {
+      "id": "LES-POLICY-011",
+      "title": "Tests that pin a defect are rewritten in the same step as the fix",
+      "category": "TEST_HYGIENE",
+      "anti_pattern": "`Bulge_SagittaAboveDistIsArc` asserted exactly 3 points and an apex sample at `y = -2e-6` for a 2e-6 bulge with 1e-9 chord error, which locked the 0.01 rad floor (the step sagitta was about 500 times the requested bound). In the math module, tests pinned fmod-based sine and cosine bits at 1e7 and asserted bit-equality with an fmod twin.",
+      "verified_rule": "List, per fix, every existing assertion that pins the defective value (file and line), and change them in the same step to range or truth-based assertions (point-count range, ULP distance to an oracle). Never keep a passing test that pins wrong behavior.",
+      "principle": "A test that pins a defective value is changed in the same step as the fix to a range or truth-based assertion; a passing test is never kept for that reason.",
+      "sweep": "Search: `python3 scripts/query_index.py --tests <function being fixed>`; `grep -rnF '<old value or constant>' nscad/tests`. Run both before the fix and list every assertion that pins the old value, with file and line.",
+      "applies_to": "an assertion in `nscad/tests` that asserts the exact defective value (point count, bits, apex sample) of the function being fixed"
+    }
+  ],
+  "verdict_hits": [],
+  "internal_helper_files": [
+    "nscad/src/internal/angle_reduce.hpp",
+    "nscad/src/internal/exact_crossing.hpp",
+    "nscad/src/internal/exact_orient.hpp",
+    "nscad/src/internal/polygon_internal.hpp",
+    "nscad/src/internal/tolerance.hpp"
+  ],
+  "internal_helpers_count": 33,
+  "test_gap_inventory": {
+    "unit_functions": [
+      {
+        "qualified_name": "nscad::kernel::(anon)::ChordFrame::at",
+        "name": "at",
+        "file": "nscad/src/geometry/Geometry.cpp",
+        "line": 80,
+        "signature": "Point2D (double) const noexcept",
+        "kind": "CXXMethodDecl",
+        "owner_type": "nscad::kernel::(anon)::ChordFrame",
+        "is_static_method": false
+      },
+      {
+        "qualified_name": "nscad::kernel::(anon)::chord_frame",
+        "name": "chord_frame",
+        "file": "nscad/src/geometry/Geometry.cpp",
+        "line": 86,
+        "signature": "ChordFrame (const Point2D &, const Point2D &, double, const BulgeArc &) noexcept",
+        "kind": "FunctionDecl",
+        "owner_type": "",
+        "is_static_method": false
+      },
+      {
+        "qualified_name": "nscad::kernel::tessellate_polyline",
+        "name": "tessellate_polyline",
+        "file": "nscad/src/geometry/Geometry.cpp",
+        "line": 662,
+        "signature": "std::vector<Point2D> (std::span<const Point2D>, std::span<const double>, bool, double)",
+        "kind": "CXXMethodDecl",
+        "owner_type": "nscad::kernel::Geometry",
+        "is_static_method": true
+      },
+      {
+        "qualified_name": "nscad::kernel::arc_segment_bounds",
+        "name": "arc_segment_bounds",
+        "file": "nscad/src/geometry/Geometry.cpp",
+        "line": 707,
+        "signature": "Bounds2D (const Point2D &, const Point2D &, double) noexcept",
+        "kind": "CXXMethodDecl",
+        "owner_type": "nscad::kernel::Geometry",
+        "is_static_method": true
+      },
+      {
+        "qualified_name": "nscad::kernel::tessellate_bulge",
+        "name": "tessellate_bulge",
+        "file": "nscad/src/geometry/Geometry.cpp",
+        "line": 747,
+        "signature": "std::vector<Point2D> (const Point2D &, const Point2D &, double, double) noexcept",
+        "kind": "CXXMethodDecl",
+        "owner_type": "nscad::kernel::Geometry",
+        "is_static_method": true
+      },
+      {
+        "qualified_name": "nscad::kernel::is_angle_on_arc",
+        "name": "is_angle_on_arc",
+        "file": "nscad/src/geometry/Geometry.cpp",
+        "line": 805,
+        "signature": "bool (double, double, double) noexcept",
+        "kind": "CXXMethodDecl",
+        "owner_type": "nscad::kernel::Geometry",
+        "is_static_method": true
+      },
+      {
+        "qualified_name": "nscad::kernel::intersect_line_circle",
+        "name": "intersect_line_circle",
+        "file": "nscad/src/geometry/Geometry.cpp",
+        "line": 816,
+        "signature": "bool (const Point2D &, const Point2D &, const Point2D &, double, Point2D &, Point2D &, int &) noexcept",
+        "kind": "CXXMethodDecl",
+        "owner_type": "nscad::kernel::Geometry",
+        "is_static_method": true
+      },
+      {
+        "qualified_name": "nscad::kernel::intersect_circle_circle",
+        "name": "intersect_circle_circle",
+        "file": "nscad/src/geometry/Geometry.cpp",
+        "line": 863,
+        "signature": "bool (const Point2D &, double, const Point2D &, double, Point2D &, Point2D &, int &) noexcept",
+        "kind": "CXXMethodDecl",
+        "owner_type": "nscad::kernel::Geometry",
+        "is_static_method": true
+      },
+      {
+        "qualified_name": "nscad::kernel::intersect_line_arc",
+        "name": "intersect_line_arc",
+        "file": "nscad/src/geometry/Geometry.cpp",
+        "line": 918,
+        "signature": "bool (const Point2D &, const Point2D &, const Point2D &, double, double, double, Point2D &, Point2D &, int &) noexcept",
+        "kind": "CXXMethodDecl",
+        "owner_type": "nscad::kernel::Geometry",
+        "is_static_method": true
+      }
+    ],
+    "scoped_functions": [
+      {
+        "qualified_name": "nscad::kernel::tessellate_polyline",
+        "name": "tessellate_polyline",
+        "file": "nscad/src/geometry/Geometry.cpp",
+        "line": 662,
+        "signature": "std::vector<Point2D> (std::span<const Point2D>, std::span<const double>, bool, double)",
+        "kind": "CXXMethodDecl",
+        "owner_type": "nscad::kernel::Geometry",
+        "is_static_method": true
+      },
+      {
+        "qualified_name": "nscad::kernel::arc_segment_bounds",
+        "name": "arc_segment_bounds",
+        "file": "nscad/src/geometry/Geometry.cpp",
+        "line": 707,
+        "signature": "Bounds2D (const Point2D &, const Point2D &, double) noexcept",
+        "kind": "CXXMethodDecl",
+        "owner_type": "nscad::kernel::Geometry",
+        "is_static_method": true
+      },
+      {
+        "qualified_name": "nscad::kernel::tessellate_bulge",
+        "name": "tessellate_bulge",
+        "file": "nscad/src/geometry/Geometry.cpp",
+        "line": 747,
+        "signature": "std::vector<Point2D> (const Point2D &, const Point2D &, double, double) noexcept",
+        "kind": "CXXMethodDecl",
+        "owner_type": "nscad::kernel::Geometry",
+        "is_static_method": true
+      },
+      {
+        "qualified_name": "nscad::kernel::intersect_line_circle",
+        "name": "intersect_line_circle",
+        "file": "nscad/src/geometry/Geometry.cpp",
+        "line": 816,
+        "signature": "bool (const Point2D &, const Point2D &, const Point2D &, double, Point2D &, Point2D &, int &) noexcept",
+        "kind": "CXXMethodDecl",
+        "owner_type": "nscad::kernel::Geometry",
+        "is_static_method": true
+      },
+      {
+        "qualified_name": "nscad::kernel::intersect_circle_circle",
+        "name": "intersect_circle_circle",
+        "file": "nscad/src/geometry/Geometry.cpp",
+        "line": 863,
+        "signature": "bool (const Point2D &, double, const Point2D &, double, Point2D &, Point2D &, int &) noexcept",
+        "kind": "CXXMethodDecl",
+        "owner_type": "nscad::kernel::Geometry",
+        "is_static_method": true
+      },
+      {
+        "qualified_name": "nscad::kernel::intersect_line_arc",
+        "name": "intersect_line_arc",
+        "file": "nscad/src/geometry/Geometry.cpp",
+        "line": 918,
+        "signature": "bool (const Point2D &, const Point2D &, const Point2D &, double, double, double, Point2D &, Point2D &, int &) noexcept",
+        "kind": "CXXMethodDecl",
+        "owner_type": "nscad::kernel::Geometry",
+        "is_static_method": true
+      }
+    ],
+    "named_decision_files": [
+      "nscad/tests/geometry/bulge_polyline_shapes.cpp",
+      "nscad/tests/input_gate/geometry_non_finite.cpp"
+    ],
+    "live_test_files": [
+      {
+        "file": "nscad/tests/geometry/arc_ccw_angle_order.cpp",
+        "origin": "direct AST test",
+        "named_in_decision": false,
+        "test_cases": [
+          {
+            "file": "nscad/tests/geometry/arc_ccw_angle_order.cpp",
+            "name": "ArcAngleOrder_QuarterArcCCW",
+            "start_line": 12,
+            "end_line": 16,
+            "calls": [
+              "is_angle_on_arc"
+            ]
+          },
+          {
+            "file": "nscad/tests/geometry/arc_ccw_angle_order.cpp",
+            "name": "ArcAngleOrder_SwappedGivesComplement",
+            "start_line": 19,
+            "end_line": 23,
+            "calls": [
+              "is_angle_on_arc"
+            ]
+          },
+          {
+            "file": "nscad/tests/geometry/arc_ccw_angle_order.cpp",
+            "name": "ArcAngleOrder_WrapThroughZero",
+            "start_line": 26,
+            "end_line": 30,
+            "calls": [
+              "is_angle_on_arc"
+            ]
+          },
+          {
+            "file": "nscad/tests/geometry/arc_ccw_angle_order.cpp",
+            "name": "ArcAngleOrder_EndpointsIncluded",
+            "start_line": 33,
+            "end_line": 37,
+            "calls": [
+              "is_angle_on_arc"
+            ]
+          },
+          {
+            "file": "nscad/tests/geometry/arc_ccw_angle_order.cpp",
+            "name": "ArcAngleOrder_LineArcIntersectionFollowsOrder",
+            "start_line": 40,
+            "end_line": 53,
+            "calls": [
+              "intersect_line_arc"
+            ]
+          },
+          {
+            "file": "nscad/tests/geometry/arc_ccw_angle_order.cpp",
+            "name": "ArcAngleOrder_ATangentIsOneHitAndAClearLineIsNone",
+            "start_line": 58,
+            "end_line": 72,
+            "calls": [
+              "intersect_line_arc"
+            ]
+          }
+        ]
+      },
+      {
+        "file": "nscad/tests/geometry/bulge.cpp",
+        "origin": "direct AST test",
+        "named_in_decision": false,
+        "test_cases": [
+          {
+            "file": "nscad/tests/geometry/bulge.cpp",
+            "name": "Bulge_SagittaAtDistIsStraight",
+            "start_line": 19,
+            "end_line": 37,
+            "calls": [
+              "arc_segment_bounds",
+              "tessellate_bulge"
+            ]
+          },
+          {
+            "file": "nscad/tests/geometry/bulge.cpp",
+            "name": "Bulge_SagittaAboveDistIsArc",
+            "start_line": 40,
+            "end_line": 69,
+            "calls": [
+              "arc_segment_bounds",
+              "tessellate_bulge"
+            ]
+          },
+          {
+            "file": "nscad/tests/geometry/bulge.cpp",
+            "name": "Bulge_LongChordSmallBulgeIsArc",
+            "start_line": 73,
+            "end_line": 84,
+            "calls": []
+          },
+          {
+            "file": "nscad/tests/geometry/bulge.cpp",
+            "name": "Bulge_EveryCheckAgrees",
+            "start_line": 88,
+            "end_line": 106,
+            "calls": [
+              "tessellate_polyline"
+            ]
+          },
+          {
+            "file": "nscad/tests/geometry/bulge.cpp",
+            "name": "Bulge_AllZeroVerticesStoreNoBulges",
+            "start_line": 109,
+            "end_line": 117,
+            "calls": []
+          },
+          {
+            "file": "nscad/tests/geometry/bulge.cpp",
+            "name": "FlatArc_BoundsContainApexOnLongChord",
+            "start_line": 122,
+            "end_line": 134,
+            "calls": [
+              "arc_segment_bounds"
+            ]
+          },
+          {
+            "file": "nscad/tests/geometry/bulge.cpp",
+            "name": "FlatArc_TessellatedPointsOnArc",
+            "start_line": 138,
+            "end_line": 157,
+            "calls": [
+              "tessellate_bulge"
+            ]
+          },
+          {
+            "file": "nscad/tests/geometry/bulge.cpp",
+            "name": "FlatArc_BoundsFollowQuarterTurns",
+            "start_line": 161,
+            "end_line": 185,
+            "calls": [
+              "arc_segment_bounds"
+            ]
+          },
+          {
+            "file": "nscad/tests/geometry/bulge.cpp",
+            "name": "FlatArc_EnvelopeCheckUsesTrueBox",
+            "start_line": 190,
+            "end_line": 198,
+            "calls": []
+          },
+          {
+            "file": "nscad/tests/geometry/bulge.cpp",
+            "name": "Bulge_SegmentAreaContinuousAtSeriesSwitch",
+            "start_line": 203,
+            "end_line": 217,
+            "calls": []
+          },
+          {
+            "file": "nscad/tests/geometry/bulge.cpp",
+            "name": "Bulge_TessellationDefaultIsPolicyChordError",
+            "start_line": 220,
+            "end_line": 234,
+            "calls": [
+              "tessellate_bulge"
+            ]
+          },
+          {
+            "file": "nscad/tests/geometry/bulge.cpp",
+            "name": "TessellateBulge_ChordErrorHoldsBelowStepCap",
+            "start_line": 239,
+            "end_line": 291,
+            "calls": [
+              "tessellate_bulge"
+            ]
+          },
+          {
+            "file": "nscad/tests/geometry/bulge.cpp",
+            "name": "Bulge_OneVertexAndABrokenBulgeAreRefused",
+            "start_line": 293,
+            "end_line": 310,
+            "calls": []
+          },
+          {
+            "file": "nscad/tests/geometry/bulge.cpp",
+            "name": "Bulge_AChordThatOverflowsIsNotAnArc",
+            "start_line": 313,
+            "end_line": 319,
+            "calls": []
+          },
+          {
+            "file": "nscad/tests/geometry/bulge.cpp",
+            "name": "Bulge_IsArcBulgeMatchesKind",
+            "start_line": 323,
+            "end_line": 354,
+            "calls": []
+          }
+        ]
+      },
+      {
+        "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+        "origin": "direct AST test",
+        "named_in_decision": false,
+        "test_cases": [
+          {
+            "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+            "name": "BulgeToArc_CentreRadiusAndEndsOnEveryChord",
+            "start_line": 98,
+            "end_line": 117,
+            "calls": []
+          },
+          {
+            "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+            "name": "BulgeArc_SweepAndMidpointAreOnTheArc",
+            "start_line": 121,
+            "end_line": 146,
+            "calls": []
+          },
+          {
+            "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+            "name": "ArcSegmentBounds_ExactBoxOnEveryChord",
+            "start_line": 149,
+            "end_line": 168,
+            "calls": [
+              "arc_segment_bounds"
+            ]
+          },
+          {
+            "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+            "name": "TessellateBulge_PointsOnTheArcAndItsSide",
+            "start_line": 173,
+            "end_line": 203,
+            "calls": [
+              "arc_segment_bounds",
+              "tessellate_bulge"
+            ]
+          },
+          {
+            "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+            "name": "BulgeSegmentLength_ClosedForm",
+            "start_line": 207,
+            "end_line": 227,
+            "calls": []
+          },
+          {
+            "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+            "name": "BulgeRingSignedArea_ClosedForm",
+            "start_line": 232,
+            "end_line": 268,
+            "calls": []
+          },
+          {
+            "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+            "name": "TessellatePolyline_VerticesAndClosedRing",
+            "start_line": 272,
+            "end_line": 308,
+            "calls": [
+              "tessellate_polyline"
+            ]
+          },
+          {
+            "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+            "name": "BulgeArc_NoArcCases",
+            "start_line": 313,
+            "end_line": 329,
+            "calls": []
+          },
+          {
+            "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+            "name": "PolylineBounds_UseTheArc",
+            "start_line": 332,
+            "end_line": 344,
+            "calls": []
+          },
+          {
+            "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+            "name": "GripAndSnapMidpoint_AreTheArcMidpoint",
+            "start_line": 378,
+            "end_line": 411,
+            "calls": [
+              "arc_segment_bounds"
+            ]
+          },
+          {
+            "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+            "name": "StretchMidpointGrip_MovesBySameDelta",
+            "start_line": 417,
+            "end_line": 436,
+            "calls": []
+          },
+          {
+            "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+            "name": "ExplodeInsert_KeepsTheArc",
+            "start_line": 440,
+            "end_line": 479,
+            "calls": []
+          },
+          {
+            "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+            "name": "HatchLoops_FollowTheArcs",
+            "start_line": 484,
+            "end_line": 503,
+            "calls": []
+          },
+          {
+            "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+            "name": "BulgeMidpointLength_InvalidInputsReturnNaN",
+            "start_line": 508,
+            "end_line": 574,
+            "calls": []
+          },
+          {
+            "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+            "name": "BulgeSegmentArea_InvalidInputsReturnNaN",
+            "start_line": 578,
+            "end_line": 614,
+            "calls": []
+          },
+          {
+            "file": "nscad/tests/geometry/bulge_arc_math.cpp",
+            "name": "BulgeRingSignedArea_InvalidInputsReturnNaN",
+            "start_line": 618,
+            "end_line": 660,
+            "calls": []
+          }
+        ]
+      },
+      {
+        "file": "nscad/tests/geometry/bulge_polyline_shapes.cpp",
+        "origin": "direct AST test",
+        "named_in_decision": true,
+        "test_cases": [
+          {
+            "file": "nscad/tests/geometry/bulge_polyline_shapes.cpp",
+            "name": "Bulge_GeometryBulgeToArcSemicircleCCW",
+            "start_line": 7,
+            "end_line": 24,
+            "calls": []
+          },
+          {
+            "file": "nscad/tests/geometry/bulge_polyline_shapes.cpp",
+            "name": "Bulge_GeometryBulgeToArcSemicircleCW",
+            "start_line": 26,
+            "end_line": 41,
+            "calls": []
+          },
+          {
+            "file": "nscad/tests/geometry/bulge_polyline_shapes.cpp",
+            "name": "Bulge_ArcSegmentBounds_ExtremaTightBox",
+            "start_line": 43,
+            "end_line": 55,
+            "calls": [
+              "arc_segment_bounds"
+            ]
+          },
+          {
+            "file": "nscad/tests/geometry/bulge_polyline_shapes.cpp",
+            "name": "Bulge_ArcSegmentBounds_SouthernExtrema",
+            "start_line": 57,
+            "end_line": 69,
+            "calls": [
+              "arc_segment_bounds"
+            ]
+          },
+          {
+            "file": "nscad/tests/geometry/bulge_polyline_shapes.cpp",
+            "name": "Bulge_ArcSegmentBounds_ZeroBulgeIsChordBox",
+            "start_line": 71,
+            "end_line": 82,
+            "calls": [
+              "arc_segment_bounds"
+            ]
+          },
+          {
+            "file": "nscad/tests/geometry/bulge_polyline_shapes.cpp",
+            "name": "Bulge_TessellateBulge_PointsLieOnArc",
+            "start_line": 84,
+            "end_line": 104,
+            "calls": [
+              "tessellate_bulge"
+            ]
+          },
+          {
+            "file": "nscad/tests/geometry/bulge_polyline_shapes.cpp",
+            "name": "Bulge_DatabaseAddPolylineWithBulges",
+            "start_line": 106,
+            "end_line": 127,
+            "calls": []
+          },
+          {
+            "file": "nscad/tests/geometry/bulge_polyline_shapes.cpp",
+            "name": "Bulge_DatabasePolylineBoundsExpandsWithArcApex",
+            "start_line": 129,
+            "end_line": 151,
+            "calls": []
+          },
+          {
+            "file": "nscad/tests/geometry/bulge_polyline_shapes.cpp",
+            "name": "Bulge_TessellateBulgeMidpointMatchesDocumentedConvention",
+            "start_line": 159,
+            "end_line": 175,
+            "calls": [
+              "tessellate_bulge"
+            ]
+          },
+          {
+            "file": "nscad/tests/geometry/bulge_polyline_shapes.cpp",
+            "name": "Bulge_TinyBulgeBoundsDoesNotExplode",
+            "start_line": 180,
+            "end_line": 200,
+            "calls": [
+              "arc_segment_bounds"
+            ]
+          },
+          {
+            "file": "nscad/tests/geometry/bulge_polyline_shapes.cpp",
+            "name": "Bulge_TessellateBulgeDegenerateInputReturnsTwoPoints",
+            "start_line": 205,
+            "end_line": 248,
+            "calls": [
+              "tessellate_bulge"
+            ]
+          },
+          {
+            "file": "nscad/tests/geometry/bulge_polyline_shapes.cpp",
+            "name": "TessellatePolyline_InvalidInputsReturnEmpty",
+            "start_line": 252,
+            "end_line": 289,
+            "calls": [
+              "tessellate_polyline"
+            ]
+          }
+        ]
+      },
+      {
+        "file": "nscad/tests/geometry/bulge_tessellation_endpoints.cpp",
+        "origin": "direct AST test",
+        "named_in_decision": false,
+        "test_cases": [
+          {
+            "file": "nscad/tests/geometry/bulge_tessellation_endpoints.cpp",
+            "name": "TessellateBulge_ExactEndpoints_PositiveBulge",
+            "start_line": 20,
+            "end_line": 33,
+            "calls": [
+              "tessellate_bulge"
+            ]
+          },
+          {
+            "file": "nscad/tests/geometry/bulge_tessellation_endpoints.cpp",
+            "name": "TessellateBulge_ExactEndpoints_NegativeBulge",
+            "start_line": 36,
+            "end_line": 49,
+            "calls": [
+              "tessellate_bulge"
+            ]
+          },
+          {
+            "file": "nscad/tests/geometry/bulge_tessellation_endpoints.cpp",
+            "name": "TessellateBulge_ExactEndpoints_LargeCoords",
+            "start_line": 52,
+            "end_line": 65,
+            "calls": [
+              "tessellate_bulge"
+            ]
+          },
+          {
+            "file": "nscad/tests/geometry/bulge_tessellation_endpoints.cpp",
+            "name": "TessellateBulge_InteriorOnCircle",
+            "start_line": 69,
+            "end_line": 88,
+            "calls": [
+              "tessellate_bulge"
+            ]
+          }
+        ]
+      },
+      {
+        "file": "nscad/tests/geometry/intersect_circle_circle.cpp",
+        "origin": "direct AST test",
+        "named_in_decision": false,
+        "test_cases": [
+          {
+            "file": "nscad/tests/geometry/intersect_circle_circle.cpp",
+            "name": "IntersectCircleCircle_HitsApart_TwoHits",
+            "start_line": 11,
+            "end_line": 19,
+            "calls": [
+              "intersect_circle_circle"
+            ]
+          },
+          {
+            "file": "nscad/tests/geometry/intersect_circle_circle.cpp",
+            "name": "IntersectCircleCircle_Touching_OneHit",
+            "start_line": 21,
+            "end_line": 30,
+            "calls": [
+              "intersect_circle_circle"
+            ]
+          },
+          {
+            "file": "nscad/tests/geometry/intersect_circle_circle.cpp",
+            "name": "IntersectCircleCircle_OneInsideTheOtherHasNoHit",
+            "start_line": 32,
+            "end_line": 54,
+            "calls": [
+              "intersect_circle_circle"
+            ]
+          },
+          {
+            "file": "nscad/tests/geometry/intersect_circle_circle.cpp",
+            "name": "IntersectCircleCircle_ApartOrTheSameCenterHasNoHit",
+            "start_line": 58,
+            "end_line": 69,
+            "calls": [
+              "intersect_circle_circle"
+            ]
+          },
+          {
+            "file": "nscad/tests/geometry/intersect_circle_circle.cpp",
+            "name": "IntersectCircleCircle_PreserveOutputsOnFailure",
+            "start_line": 72,
+            "end_line": 101,
+            "calls": [
+              "intersect_circle_circle"
+            ]
+          }
+        ]
+      },
+      {
+        "file": "nscad/tests/geometry/intersect_line_circle.cpp",
+        "origin": "direct AST test",
+        "named_in_decision": false,
+        "test_cases": [
+          {
+            "file": "nscad/tests/geometry/intersect_line_circle.cpp",
+            "name": "IntersectLineCircle_ShortLineThroughSmallCircle_TwoHits",
+            "start_line": 21,
+            "end_line": 28,
+            "calls": []
+          },
+          {
+            "file": "nscad/tests/geometry/intersect_line_circle.cpp",
+            "name": "IntersectLineCircle_SameLineAnyLength_SameHits",
+            "start_line": 30,
+            "end_line": 39,
+            "calls": []
+          },
+          {
+            "file": "nscad/tests/geometry/intersect_line_circle.cpp",
+            "name": "IntersectLineCircle_TangentWithinDist_OneHit",
+            "start_line": 41,
+            "end_line": 53,
+            "calls": []
+          }
+        ]
+      },
+      {
+        "file": "nscad/tests/input_gate/associative_hatch_loop_cap.cpp",
+        "origin": "direct AST test",
+        "named_in_decision": false,
+        "test_cases": [
+          {
+            "file": "nscad/tests/input_gate/associative_hatch_loop_cap.cpp",
+            "name": "AssociativeHatch_OverCapStraight_RefusedUnchanged",
+            "start_line": 93,
+            "end_line": 103,
+            "calls": []
+          },
+          {
+            "file": "nscad/tests/input_gate/associative_hatch_loop_cap.cpp",
+            "name": "AssociativeHatch_OverCapBulge_RefusedUnchanged",
+            "start_line": 105,
+            "end_line": 119,
+            "calls": [
+              "tessellate_polyline"
+            ]
+          },
+          {
+            "file": "nscad/tests/input_gate/associative_hatch_loop_cap.cpp",
+            "name": "AssociativeHatch_AtCap_SaveLoadSameVertices",
+            "start_line": 121,
+            "end_line": 142,
+            "calls": []
+          },
+          {
+            "file": "nscad/tests/input_gate/associative_hatch_loop_cap.cpp",
+            "name": "AssociativeHatch_UpdateToOverCap_RefusedUnchanged",
+            "start_line": 144,
+            "end_line": 160,
+            "calls": []
+          },
+          {
+            "file": "nscad/tests/input_gate/associative_hatch_loop_cap.cpp",
+            "name": "AssociativeHatch_BoundaryPastCap_DissociatesUndoRedo",
+            "start_line": 162,
+            "end_line": 203,
+            "calls": []
+          },
+          {
+            "file": "nscad/tests/input_gate/associative_hatch_loop_cap.cpp",
+            "name": "AssociativeHatch_LockedHatchBoundaryPastCap_Unchanged",
+            "start_line": 205,
+            "end_line": 224,
+            "calls": []
+          }
+        ]
+      },
+      {
+        "file": "nscad/tests/input_gate/geometry_non_finite.cpp",
+        "origin": "direct AST test",
+        "named_in_decision": true,
+        "test_cases": [
+          {
+            "file": "nscad/tests/input_gate/geometry_non_finite.cpp",
+            "name": "IntersectLines_PreserveOutputOnFailure",
+            "start_line": 14,
+            "end_line": 36,
+            "calls": []
+          },
+          {
+            "file": "nscad/tests/input_gate/geometry_non_finite.cpp",
+            "name": "SegmentsOverlap_NonFiniteReturnsFalse",
+            "start_line": 38,
+            "end_line": 66,
+            "calls": []
+          },
+          {
+            "file": "nscad/tests/input_gate/geometry_non_finite.cpp",
+            "name": "SegmentsOverlap_DmaxIntermediateRejected",
+            "start_line": 68,
+            "end_line": 77,
+            "calls": []
+          },
+          {
+            "file": "nscad/tests/input_gate/geometry_non_finite.cpp",
+            "name": "IntersectLines",
+            "start_line": 79,
+            "end_line": 90,
+            "calls": []
+          },
+          {
+            "file": "nscad/tests/input_gate/geometry_non_finite.cpp",
+            "name": "IntersectSegments",
+            "start_line": 92,
+            "end_line": 101,
+            "calls": []
+          },
+          {
+            "file": "nscad/tests/input_gate/geometry_non_finite.cpp",
+            "name": "IntersectSegments_TheOtherPoints",
+            "start_line": 103,
+            "end_line": 114,
+            "calls": []
+          },
+          {
+            "file": "nscad/tests/input_gate/geometry_non_finite.cpp",
+            "name": "IntersectLineCircle",
+            "start_line": 116,
+            "end_line": 126,
+            "calls": [
+              "intersect_line_circle"
+            ]
+          },
+          {
+            "file": "nscad/tests/input_gate/geometry_non_finite.cpp",
+            "name": "IntersectCircleCircle",
+            "start_line": 128,
+            "end_line": 138,
+            "calls": [
+              "intersect_circle_circle"
+            ]
+          },
+          {
+            "file": "nscad/tests/input_gate/geometry_non_finite.cpp",
+            "name": "BulgeToArc",
+            "start_line": 140,
+            "end_line": 151,
+            "calls": []
+          },
+          {
+            "file": "nscad/tests/input_gate/geometry_non_finite.cpp",
+            "name": "ArcSegmentBounds",
+            "start_line": 153,
+            "end_line": 157,
+            "calls": [
+              "arc_segment_bounds"
+            ]
+          },
+          {
+            "file": "nscad/tests/input_gate/geometry_non_finite.cpp",
+            "name": "ClipLine",
+            "start_line": 159,
+            "end_line": 167,
+            "calls": []
+          },
+          {
+            "file": "nscad/tests/input_gate/geometry_non_finite.cpp",
+            "name": "OffsetPolygonVariable",
+            "start_line": 169,
+            "end_line": 184,
+            "calls": []
+          },
+          {
+            "file": "nscad/tests/input_gate/geometry_non_finite.cpp",
+            "name": "BoundsIgnoresNaN",
+            "start_line": 186,
+            "end_line": 198,
+            "calls": []
+          },
+          {
+            "file": "nscad/tests/input_gate/geometry_non_finite.cpp",
+            "name": "ClosestPoint_NonFiniteReturnsNaN",
+            "start_line": 200,
+            "end_line": 256,
+            "calls": []
+          },
+          {
+            "file": "nscad/tests/input_gate/geometry_non_finite.cpp",
+            "name": "DistanceToSegment_NonFiniteReturnsNaN",
+            "start_line": 258,
+            "end_line": 287,
+            "calls": []
+          },
+          {
+            "file": "nscad/tests/input_gate/geometry_non_finite.cpp",
+            "name": "ClipLine_NaNBoxRejected",
+            "start_line": 289,
+            "end_line": 297,
+            "calls": []
+          },
+          {
+            "file": "nscad/tests/input_gate/geometry_non_finite.cpp",
+            "name": "ClipLine_DblMaxSpanRejected",
+            "start_line": 299,
+            "end_line": 306,
+            "calls": []
+          },
+          {
+            "file": "nscad/tests/input_gate/geometry_non_finite.cpp",
+            "name": "ExtendSegment_OverflowNaN",
+            "start_line": 308,
+            "end_line": 314,
+            "calls": []
+          },
+          {
+            "file": "nscad/tests/input_gate/geometry_non_finite.cpp",
+            "name": "Angle_NonFiniteReturnsNaN",
+            "start_line": 316,
+            "end_line": 336,
+            "calls": []
+          },
+          {
+            "file": "nscad/tests/input_gate/geometry_non_finite.cpp",
+            "name": "SignedArea_NonFiniteReturnsNaN",
+            "start_line": 338,
+            "end_line": 359,
+            "calls": []
+          },
+          {
+            "file": "nscad/tests/input_gate/geometry_non_finite.cpp",
+            "name": "OffsetPolygonVariable_ExcessNaNRejected",
+            "start_line": 361,
+            "end_line": 370,
+            "calls": []
+          },
+          {
+            "file": "nscad/tests/input_gate/geometry_non_finite.cpp",
+            "name": "OffsetPolygonVariable_ExcessInfRejected",
+            "start_line": 372,
+            "end_line": 379,
+            "calls": []
+          },
+          {
+            "file": "nscad/tests/input_gate/geometry_non_finite.cpp",
+            "name": "ArcSegmentBounds_InvalidAndOverflowReturnEmpty",
+            "start_line": 383,
+            "end_line": 419,
+            "calls": [
+              "arc_segment_bounds"
+            ]
+          },
+          {
+            "file": "nscad/tests/input_gate/geometry_non_finite.cpp",
+            "name": "IntersectLineCircle_PreserveOutputsAliasAndReach",
+            "start_line": 423,
+            "end_line": 472,
+            "calls": [
+              "intersect_line_circle"
+            ]
+          },
+          {
+            "file": "nscad/tests/input_gate/geometry_non_finite.cpp",
+            "name": "IntersectCircleCircle_AliasRejected",
+            "start_line": 474,
+            "end_line": 513,
+            "calls": [
+              "intersect_circle_circle"
+            ]
+          },
+          {
+            "file": "nscad/tests/input_gate/geometry_non_finite.cpp",
+            "name": "IntersectLineArc_AliasRejected",
+            "start_line": 515,
+            "end_line": 536,
+            "calls": [
+              "intersect_line_arc"
+            ]
+          }
+        ]
+      },
+      {
+        "file": "nscad/tests/refint/hatch.cpp",
+        "origin": "text ref in nscad/tests",
+        "named_in_decision": false,
+        "test_cases": [
+          {
+            "file": "nscad/tests/refint/hatch.cpp",
+            "name": "Hatch_AddOrUpdateWithMissingBoundaryId_Refused",
+            "start_line": 36,
+            "end_line": 59,
+            "calls": []
+          },
+          {
+            "file": "nscad/tests/refint/hatch.cpp",
+            "name": "Hatch_CopySelection_HatchBeforeItsBoundary",
+            "start_line": 63,
+            "end_line": 78,
+            "calls": []
+          },
+          {
+            "file": "nscad/tests/refint/hatch.cpp",
+            "name": "Hatch_AddWithMissingBoundaryId_Refused",
+            "start_line": 101,
+            "end_line": 113,
+            "calls": []
+          },
+          {
+            "file": "nscad/tests/refint/hatch.cpp",
+            "name": "Hatch_BoundaryThatIsNoClosedPolyline_Refused",
+            "start_line": 118,
+            "end_line": 146,
+            "calls": []
+          },
+          {
+            "file": "nscad/tests/refint/hatch.cpp",
+            "name": "Hatch_RemoveBoundary_DissociatesInOneStep",
+            "start_line": 152,
+            "end_line": 197,
+            "calls": []
+          },
+          {
+            "file": "nscad/tests/refint/hatch.cpp",
+            "name": "Hatch_ClosedTwoPointArc_IsABoundary",
+            "start_line": 252,
+            "end_line": 259,
+            "calls": []
+          },
+          {
+            "file": "nscad/tests/refint/hatch.cpp",
+            "name": "Hatch_ClosedTwoPointStraight_IsNotABoundary",
+            "start_line": 263,
+            "end_line": 279,
+            "calls": []
+          },
+          {
+            "file": "nscad/tests/refint/hatch.cpp",
+            "name": "Hatch_RemoveBoundary_LockedHatchLayer_Refused",
+            "start_line": 284,
+            "end_line": 301,
+            "calls": []
+          },
+          {
+            "file": "nscad/tests/refint/hatch.cpp",
+            "name": "Hatch_AScaleBelowZeroLeavesTheFill",
+            "start_line": 303,
+            "end_line": 330,
+            "calls": []
+          }
+        ]
+      },
+      {
+        "file": "nscad/tests/test_r420_size_conversion.cpp",
+        "origin": "direct AST test",
+        "named_in_decision": false,
+        "test_cases": [
+          {
+            "file": "nscad/tests/test_r420_size_conversion.cpp",
+            "name": "SizeBoundIsMinOfSafeIntegralAndSizeMax",
+            "start_line": 58,
+            "end_line": 67,
+            "calls": []
+          },
+          {
+            "file": "nscad/tests/test_r420_size_conversion.cpp",
+            "name": "SizeBoundIsInclusiveAndNextValueRejected",
+            "start_line": 72,
+            "end_line": 93,
+            "calls": []
+          },
+          {
+            "file": "nscad/tests/test_r420_size_conversion.cpp",
+            "name": "SizeConversionAround2Pow32",
+            "start_line": 96,
+            "end_line": 114,
+            "calls": []
+          },
+          {
+            "file": "nscad/tests/test_r420_size_conversion.cpp",
+            "name": "MTextWrapWidthAbove2Pow32IsUnboundedOnEveryPlatform",
+            "start_line": 120,
+            "end_line": 136,
+            "calls": []
+          },
+          {
+            "file": "nscad/tests/test_r420_size_conversion.cpp",
+            "name": "TessellateBulgeStepCountStaysCapped",
+            "start_line": 141,
+            "end_line": 158,
+            "calls": [
+              "tessellate_bulge"
+            ]
+          }
+        ]
+      }
+    ],
+    "coverage_matrix": [
+      {
+        "qualified_name": "nscad::kernel::tessellate_polyline",
+        "name": "tessellate_polyline",
+        "file": "nscad/src/geometry/Geometry.cpp",
+        "line": 662,
+        "signature": "std::vector<Point2D> (std::span<const Point2D>, std::span<const double>, bool, double)",
+        "calling_test_cases": [
+          "nscad/tests/geometry/bulge.cpp:Bulge_EveryCheckAgrees",
+          "nscad/tests/geometry/bulge_arc_math.cpp:TessellatePolyline_VerticesAndClosedRing",
+          "nscad/tests/geometry/bulge_polyline_shapes.cpp:TessellatePolyline_InvalidInputsReturnEmpty",
+          "nscad/tests/input_gate/associative_hatch_loop_cap.cpp:AssociativeHatch_OverCapBulge_RefusedUnchanged"
+        ],
+        "channels": {
+          "non_finite_nan": {
+            "status": "PINNED",
+            "pinned_by": [
+              "nscad/tests/geometry/bulge_polyline_shapes.cpp:TessellatePolyline_InvalidInputsReturnEmpty"
+            ]
+          },
+          "non_finite_inf": {
+            "status": "PINNED",
+            "pinned_by": [
+              "nscad/tests/geometry/bulge_polyline_shapes.cpp:TessellatePolyline_InvalidInputsReturnEmpty"
+            ]
+          },
+          "overflow_input": {
+            "status": "PINNED",
+            "pinned_by": [
+              "nscad/tests/geometry/bulge_polyline_shapes.cpp:TessellatePolyline_InvalidInputsReturnEmpty"
+            ]
+          },
+          "bad_tolerance_zero": {
+            "status": "PINNED",
+            "pinned_by": [
+              "nscad/tests/geometry/bulge_polyline_shapes.cpp:TessellatePolyline_InvalidInputsReturnEmpty"
+            ]
+          },
+          "bad_tolerance_negative": {
+            "status": "MISSING",
+            "pinned_by": []
+          },
+          "bad_tolerance_nan": {
+            "status": "PINNED",
+            "pinned_by": [
+              "nscad/tests/geometry/bulge_polyline_shapes.cpp:TessellatePolyline_InvalidInputsReturnEmpty"
+            ]
+          },
+          "bad_tolerance_inf": {
+            "status": "MISSING",
+            "pinned_by": []
+          },
+          "excess_span_non_finite": {
+            "status": "PINNED",
+            "pinned_by": [
+              "nscad/tests/geometry/bulge_polyline_shapes.cpp:TessellatePolyline_InvalidInputsReturnEmpty"
+            ]
+          },
+          "finite_straight_chord": {
+            "status": "PINNED",
+            "pinned_by": [
+              "nscad/tests/geometry/bulge_arc_math.cpp:TessellatePolyline_VerticesAndClosedRing",
+              "nscad/tests/geometry/bulge_polyline_shapes.cpp:TessellatePolyline_InvalidInputsReturnEmpty"
+            ]
+          },
+          "finite_short_chord_degenerate": {
+            "status": "PINNED",
+            "pinned_by": [
+              "nscad/tests/geometry/bulge_polyline_shapes.cpp:TessellatePolyline_InvalidInputsReturnEmpty"
+            ]
+          }
+        }
+      },
+      {
+        "qualified_name": "nscad::kernel::arc_segment_bounds",
+        "name": "arc_segment_bounds",
+        "file": "nscad/src/geometry/Geometry.cpp",
+        "line": 707,
+        "signature": "Bounds2D (const Point2D &, const Point2D &, double) noexcept",
+        "calling_test_cases": [
+          "nscad/tests/geometry/bulge.cpp:Bulge_SagittaAtDistIsStraight",
+          "nscad/tests/geometry/bulge.cpp:Bulge_SagittaAboveDistIsArc",
+          "nscad/tests/geometry/bulge.cpp:FlatArc_BoundsContainApexOnLongChord",
+          "nscad/tests/geometry/bulge.cpp:FlatArc_BoundsFollowQuarterTurns",
+          "nscad/tests/geometry/bulge_arc_math.cpp:ArcSegmentBounds_ExactBoxOnEveryChord",
+          "nscad/tests/geometry/bulge_arc_math.cpp:TessellateBulge_PointsOnTheArcAndItsSide",
+          "nscad/tests/geometry/bulge_arc_math.cpp:GripAndSnapMidpoint_AreTheArcMidpoint",
+          "nscad/tests/geometry/bulge_polyline_shapes.cpp:Bulge_ArcSegmentBounds_ExtremaTightBox",
+          "nscad/tests/geometry/bulge_polyline_shapes.cpp:Bulge_ArcSegmentBounds_SouthernExtrema",
+          "nscad/tests/geometry/bulge_polyline_shapes.cpp:Bulge_ArcSegmentBounds_ZeroBulgeIsChordBox",
+          "nscad/tests/geometry/bulge_polyline_shapes.cpp:Bulge_TinyBulgeBoundsDoesNotExplode",
+          "nscad/tests/input_gate/geometry_non_finite.cpp:ArcSegmentBounds",
+          "nscad/tests/input_gate/geometry_non_finite.cpp:ArcSegmentBounds_InvalidAndOverflowReturnEmpty"
+        ],
+        "channels": {
+          "non_finite_nan": {
+            "status": "PINNED",
+            "pinned_by": [
+              "nscad/tests/input_gate/geometry_non_finite.cpp:ArcSegmentBounds",
+              "nscad/tests/input_gate/geometry_non_finite.cpp:ArcSegmentBounds_InvalidAndOverflowReturnEmpty"
+            ]
+          },
+          "non_finite_inf": {
+            "status": "PINNED",
+            "pinned_by": [
+              "nscad/tests/input_gate/geometry_non_finite.cpp:ArcSegmentBounds_InvalidAndOverflowReturnEmpty"
+            ]
+          },
+          "overflow_input": {
+            "status": "PINNED",
+            "pinned_by": [
+              "nscad/tests/input_gate/geometry_non_finite.cpp:ArcSegmentBounds_InvalidAndOverflowReturnEmpty"
+            ]
+          },
+          "finite_straight_chord": {
+            "status": "PINNED",
+            "pinned_by": [
+              "nscad/tests/geometry/bulge_arc_math.cpp:ArcSegmentBounds_ExactBoxOnEveryChord",
+              "nscad/tests/geometry/bulge_polyline_shapes.cpp:Bulge_ArcSegmentBounds_ZeroBulgeIsChordBox",
+              "nscad/tests/input_gate/geometry_non_finite.cpp:ArcSegmentBounds_InvalidAndOverflowReturnEmpty"
+            ]
+          },
+          "finite_short_chord_degenerate": {
+            "status": "PINNED",
+            "pinned_by": [
+              "nscad/tests/geometry/bulge.cpp:Bulge_SagittaAtDistIsStraight",
+              "nscad/tests/input_gate/geometry_non_finite.cpp:ArcSegmentBounds_InvalidAndOverflowReturnEmpty"
+            ]
+          }
+        }
+      },
+      {
+        "qualified_name": "nscad::kernel::tessellate_bulge",
+        "name": "tessellate_bulge",
+        "file": "nscad/src/geometry/Geometry.cpp",
+        "line": 747,
+        "signature": "std::vector<Point2D> (const Point2D &, const Point2D &, double, double) noexcept",
+        "calling_test_cases": [
+          "nscad/tests/geometry/bulge.cpp:Bulge_SagittaAtDistIsStraight",
+          "nscad/tests/geometry/bulge.cpp:Bulge_SagittaAboveDistIsArc",
+          "nscad/tests/geometry/bulge.cpp:FlatArc_TessellatedPointsOnArc",
+          "nscad/tests/geometry/bulge.cpp:Bulge_TessellationDefaultIsPolicyChordError",
+          "nscad/tests/geometry/bulge.cpp:TessellateBulge_ChordErrorHoldsBelowStepCap",
+          "nscad/tests/geometry/bulge_arc_math.cpp:TessellateBulge_PointsOnTheArcAndItsSide",
+          "nscad/tests/geometry/bulge_polyline_shapes.cpp:Bulge_TessellateBulge_PointsLieOnArc",
+          "nscad/tests/geometry/bulge_polyline_shapes.cpp:Bulge_TessellateBulgeMidpointMatchesDocumentedConvention",
+          "nscad/tests/geometry/bulge_polyline_shapes.cpp:Bulge_TessellateBulgeDegenerateInputReturnsTwoPoints",
+          "nscad/tests/geometry/bulge_tessellation_endpoints.cpp:TessellateBulge_ExactEndpoints_PositiveBulge",
+          "nscad/tests/geometry/bulge_tessellation_endpoints.cpp:TessellateBulge_ExactEndpoints_NegativeBulge",
+          "nscad/tests/geometry/bulge_tessellation_endpoints.cpp:TessellateBulge_ExactEndpoints_LargeCoords",
+          "nscad/tests/geometry/bulge_tessellation_endpoints.cpp:TessellateBulge_InteriorOnCircle",
+          "nscad/tests/test_r420_size_conversion.cpp:TessellateBulgeStepCountStaysCapped"
+        ],
+        "channels": {
+          "non_finite_nan": {
+            "status": "PINNED",
+            "pinned_by": [
+              "nscad/tests/geometry/bulge_polyline_shapes.cpp:Bulge_TessellateBulgeDegenerateInputReturnsTwoPoints"
+            ]
+          },
+          "non_finite_inf": {
+            "status": "PINNED",
+            "pinned_by": [
+              "nscad/tests/geometry/bulge_polyline_shapes.cpp:Bulge_TessellateBulgeDegenerateInputReturnsTwoPoints"
+            ]
+          },
+          "overflow_input": {
+            "status": "PINNED",
+            "pinned_by": [
+              "nscad/tests/geometry/bulge_polyline_shapes.cpp:Bulge_TessellateBulgeDegenerateInputReturnsTwoPoints"
+            ]
+          },
+          "bad_tolerance_zero": {
+            "status": "PINNED",
+            "pinned_by": [
+              "nscad/tests/geometry/bulge_polyline_shapes.cpp:Bulge_TessellateBulgeDegenerateInputReturnsTwoPoints"
+            ]
+          },
+          "bad_tolerance_negative": {
+            "status": "PINNED",
+            "pinned_by": [
+              "nscad/tests/geometry/bulge_polyline_shapes.cpp:Bulge_TessellateBulgeDegenerateInputReturnsTwoPoints"
+            ]
+          },
+          "bad_tolerance_nan": {
+            "status": "PINNED",
+            "pinned_by": [
+              "nscad/tests/geometry/bulge_polyline_shapes.cpp:Bulge_TessellateBulgeDegenerateInputReturnsTwoPoints"
+            ]
+          },
+          "bad_tolerance_inf": {
+            "status": "PINNED",
+            "pinned_by": [
+              "nscad/tests/geometry/bulge_polyline_shapes.cpp:Bulge_TessellateBulgeDegenerateInputReturnsTwoPoints"
+            ]
+          },
+          "finite_straight_chord": {
+            "status": "PINNED",
+            "pinned_by": [
+              "nscad/tests/geometry/bulge_polyline_shapes.cpp:Bulge_TessellateBulgeDegenerateInputReturnsTwoPoints",
+              "nscad/tests/geometry/bulge_polyline_shapes.cpp:Bulge_TessellateBulgeMidpointMatchesDocumentedConvention",
+              "nscad/tests/test_r420_size_conversion.cpp:TessellateBulgeStepCountStaysCapped"
+            ]
+          },
+          "finite_short_chord_degenerate": {
+            "status": "PINNED",
+            "pinned_by": [
+              "nscad/tests/geometry/bulge.cpp:Bulge_SagittaAtDistIsStraight",
+              "nscad/tests/geometry/bulge_polyline_shapes.cpp:Bulge_TessellateBulgeDegenerateInputReturnsTwoPoints"
+            ]
+          }
+        }
+      },
+      {
+        "qualified_name": "nscad::kernel::intersect_line_circle",
+        "name": "intersect_line_circle",
+        "file": "nscad/src/geometry/Geometry.cpp",
+        "line": 816,
+        "signature": "bool (const Point2D &, const Point2D &, const Point2D &, double, Point2D &, Point2D &, int &) noexcept",
+        "calling_test_cases": [
+          "nscad/tests/input_gate/geometry_non_finite.cpp:IntersectLineCircle",
+          "nscad/tests/input_gate/geometry_non_finite.cpp:IntersectLineCircle_PreserveOutputsAliasAndReach"
+        ],
+        "channels": {
+          "non_finite_nan": {
+            "status": "PINNED",
+            "pinned_by": [
+              "nscad/tests/input_gate/geometry_non_finite.cpp:IntersectLineCircle",
+              "nscad/tests/input_gate/geometry_non_finite.cpp:IntersectLineCircle_PreserveOutputsAliasAndReach"
+            ]
+          },
+          "non_finite_inf": {
+            "status": "MISSING",
+            "pinned_by": []
+          },
+          "overflow_input": {
+            "status": "PINNED",
+            "pinned_by": [
+              "nscad/tests/input_gate/geometry_non_finite.cpp:IntersectLineCircle_PreserveOutputsAliasAndReach"
+            ]
+          },
+          "out_param_preservation_overflow": {
+            "status": "PINNED",
+            "pinned_by": [
+              "nscad/tests/input_gate/geometry_non_finite.cpp:IntersectLineCircle_PreserveOutputsAliasAndReach"
+            ]
+          },
+          "out_param_preservation_nan": {
+            "status": "PINNED",
+            "pinned_by": [
+              "nscad/tests/input_gate/geometry_non_finite.cpp:IntersectLineCircle_PreserveOutputsAliasAndReach"
+            ]
+          },
+          "alias_rejection": {
+            "status": "PINNED",
+            "pinned_by": [
+              "nscad/tests/input_gate/geometry_non_finite.cpp:IntersectLineCircle_PreserveOutputsAliasAndReach"
+            ]
+          }
+        }
+      },
+      {
+        "qualified_name": "nscad::kernel::intersect_circle_circle",
+        "name": "intersect_circle_circle",
+        "file": "nscad/src/geometry/Geometry.cpp",
+        "line": 863,
+        "signature": "bool (const Point2D &, double, const Point2D &, double, Point2D &, Point2D &, int &) noexcept",
+        "calling_test_cases": [
+          "nscad/tests/geometry/intersect_circle_circle.cpp:IntersectCircleCircle_HitsApart_TwoHits",
+          "nscad/tests/geometry/intersect_circle_circle.cpp:IntersectCircleCircle_Touching_OneHit",
+          "nscad/tests/geometry/intersect_circle_circle.cpp:IntersectCircleCircle_OneInsideTheOtherHasNoHit",
+          "nscad/tests/geometry/intersect_circle_circle.cpp:IntersectCircleCircle_ApartOrTheSameCenterHasNoHit",
+          "nscad/tests/geometry/intersect_circle_circle.cpp:IntersectCircleCircle_PreserveOutputsOnFailure",
+          "nscad/tests/input_gate/geometry_non_finite.cpp:IntersectCircleCircle",
+          "nscad/tests/input_gate/geometry_non_finite.cpp:IntersectCircleCircle_AliasRejected"
+        ],
+        "channels": {
+          "non_finite_nan": {
+            "status": "PINNED",
+            "pinned_by": [
+              "nscad/tests/geometry/intersect_circle_circle.cpp:IntersectCircleCircle_OneInsideTheOtherHasNoHit",
+              "nscad/tests/geometry/intersect_circle_circle.cpp:IntersectCircleCircle_PreserveOutputsOnFailure",
+              "nscad/tests/input_gate/geometry_non_finite.cpp:IntersectCircleCircle"
+            ]
+          },
+          "non_finite_inf": {
+            "status": "MISSING",
+            "pinned_by": []
+          },
+          "overflow_input": {
+            "status": "PINNED",
+            "pinned_by": [
+              "nscad/tests/geometry/intersect_circle_circle.cpp:IntersectCircleCircle_PreserveOutputsOnFailure"
+            ]
+          },
+          "out_param_preservation_overflow": {
+            "status": "OUTSIDE_DECISION_FILES",
+            "pinned_by": [
+              "nscad/tests/geometry/intersect_circle_circle.cpp:IntersectCircleCircle_PreserveOutputsOnFailure"
+            ]
+          },
+          "out_param_preservation_nan": {
+            "status": "OUTSIDE_DECISION_FILES",
+            "pinned_by": [
+              "nscad/tests/geometry/intersect_circle_circle.cpp:IntersectCircleCircle_PreserveOutputsOnFailure"
+            ]
+          },
+          "alias_rejection": {
+            "status": "PINNED",
+            "pinned_by": [
+              "nscad/tests/input_gate/geometry_non_finite.cpp:IntersectCircleCircle_AliasRejected"
+            ]
+          }
+        }
+      },
+      {
+        "qualified_name": "nscad::kernel::intersect_line_arc",
+        "name": "intersect_line_arc",
+        "file": "nscad/src/geometry/Geometry.cpp",
+        "line": 918,
+        "signature": "bool (const Point2D &, const Point2D &, const Point2D &, double, double, double, Point2D &, Point2D &, int &) noexcept",
+        "calling_test_cases": [
+          "nscad/tests/geometry/arc_ccw_angle_order.cpp:ArcAngleOrder_LineArcIntersectionFollowsOrder",
+          "nscad/tests/geometry/arc_ccw_angle_order.cpp:ArcAngleOrder_ATangentIsOneHitAndAClearLineIsNone",
+          "nscad/tests/input_gate/geometry_non_finite.cpp:IntersectLineArc_AliasRejected"
+        ],
+        "channels": {
+          "non_finite_nan": {
+            "status": "MISSING",
+            "pinned_by": []
+          },
+          "non_finite_inf": {
+            "status": "MISSING",
+            "pinned_by": []
+          },
+          "overflow_input": {
+            "status": "MISSING",
+            "pinned_by": []
+          },
+          "out_param_preservation_overflow": {
+            "status": "MISSING",
+            "pinned_by": []
+          },
+          "out_param_preservation_nan": {
+            "status": "MISSING",
+            "pinned_by": []
+          },
+          "alias_rejection": {
+            "status": "PINNED",
+            "pinned_by": [
+              "nscad/tests/input_gate/geometry_non_finite.cpp:IntersectLineArc_AliasRejected"
+            ]
+          }
+        }
+      }
+    ],
+    "remaining_gaps": [
+      {
+        "function": "tessellate_polyline",
+        "channel": "bad_tolerance_negative",
+        "reason": "No live TEST_CASE drives tessellate_polyline with negative tolerance (< 0).",
+        "suggested_file": "nscad/tests/geometry/bulge_polyline_shapes.cpp"
+      },
+      {
+        "function": "tessellate_polyline",
+        "channel": "bad_tolerance_inf",
+        "reason": "No live TEST_CASE drives tessellate_polyline with +/-Inf tolerance.",
+        "suggested_file": "nscad/tests/geometry/bulge_polyline_shapes.cpp"
+      },
+      {
+        "function": "intersect_line_circle",
+        "channel": "non_finite_inf",
+        "reason": "No live TEST_CASE drives intersect_line_circle with an Inf/-Inf input.",
+        "suggested_file": "nscad/tests/input_gate/geometry_non_finite.cpp"
+      },
+      {
+        "function": "intersect_circle_circle",
+        "channel": "non_finite_inf",
+        "reason": "No live TEST_CASE drives intersect_circle_circle with an Inf/-Inf input.",
+        "suggested_file": "nscad/tests/input_gate/geometry_non_finite.cpp"
+      },
+      {
+        "function": "intersect_circle_circle",
+        "channel": "out_param_preservation_overflow_in_decision_files",
+        "reason": "intersect_circle_circle out_param_preservation_overflow is pinned only in nscad/tests/geometry/intersect_circle_circle.cpp:IntersectCircleCircle_PreserveOutputsOnFailure, not in the ACT decision's named test files (nscad/tests/geometry/bulge_polyline_shapes.cpp, nscad/tests/input_gate/geometry_non_finite.cpp).",
+        "suggested_file": "nscad/tests/input_gate/geometry_non_finite.cpp"
+      },
+      {
+        "function": "intersect_circle_circle",
+        "channel": "out_param_preservation_nan_in_decision_files",
+        "reason": "intersect_circle_circle out_param_preservation_nan is pinned only in nscad/tests/geometry/intersect_circle_circle.cpp:IntersectCircleCircle_PreserveOutputsOnFailure, not in the ACT decision's named test files (nscad/tests/geometry/bulge_polyline_shapes.cpp, nscad/tests/input_gate/geometry_non_finite.cpp).",
+        "suggested_file": "nscad/tests/input_gate/geometry_non_finite.cpp"
+      },
+      {
+        "function": "intersect_line_arc",
+        "channel": "non_finite_nan",
+        "reason": "No live TEST_CASE drives intersect_line_arc with a NaN input.",
+        "suggested_file": "nscad/tests/input_gate/geometry_non_finite.cpp"
+      },
+      {
+        "function": "intersect_line_arc",
+        "channel": "non_finite_inf",
+        "reason": "No live TEST_CASE drives intersect_line_arc with an Inf/-Inf input.",
+        "suggested_file": "nscad/tests/input_gate/geometry_non_finite.cpp"
+      },
+      {
+        "function": "intersect_line_arc",
+        "channel": "overflow_input",
+        "reason": "No live TEST_CASE drives intersect_line_arc with a DBL_MAX/1e300 overflow input.",
+        "suggested_file": "nscad/tests/input_gate/geometry_non_finite.cpp"
+      },
+      {
+        "function": "intersect_line_arc",
+        "channel": "out_param_preservation_overflow",
+        "reason": "No live TEST_CASE drives intersect_line_arc with DBL_MAX/overflow and asserts seeded out-parameter preservation.",
+        "suggested_file": "nscad/tests/input_gate/geometry_non_finite.cpp"
+      },
+      {
+        "function": "intersect_line_arc",
+        "channel": "out_param_preservation_nan",
+        "reason": "No live TEST_CASE drives intersect_line_arc with NaN input and asserts seeded out-parameter preservation.",
+        "suggested_file": "nscad/tests/input_gate/geometry_non_finite.cpp"
+      }
+    ],
+    "allow_noop": false
+  }
+}
