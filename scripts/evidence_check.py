@@ -22,6 +22,10 @@ Command line (read-only, for checking one file or one archived folder):
                                     [--base-commit SHA] [--source-commit SHA]
   python3 scripts/evidence_check.py --archive audits/<dir>/<sha>
   python3 scripts/evidence_check.py --lessons
+`--lessons` also checks that a Closed Kernel Design Tree branch and a non-legacy
+Verified Rule keep every header keep-class token (`Straight`, `short-chord Degenerate`,
+`chord box`, `arc box`) when they name a function whose header documents both a keep
+class and a failure class (`empty` or quiet NaN).
 FILE's folder is the report folder (its evidence/ subfolder holds the evidence).
 Exit codes: 0 = no problem, 1 = problems found, 2 = usage error.
 """
@@ -3735,6 +3739,406 @@ def _lessons_measured_coverage_problems(
     return probs
 
 
+# Header doc tokens that mark a keep-class beside a failure class. A Phase 5
+# Tree branch, Verified Rule, or card Synthesis bullet that names such a
+# function must repeat every keep token the header documents.
+_HEADER_KEEP_TOKENS = (
+    "short-chord Degenerate",
+    "Straight",
+    "chord box",
+    "arc box",
+)
+_HEADER_FAIL_TOKENS = (
+    "quiet NaN",
+    "quiet_NaN",
+    "empty",
+)
+_TREE_CLOSED_RE = re.compile(
+    r"Closed, unit `#(\d+)` `([a-z0-9][a-z0-9_-]*)`"
+)
+_TREE_GROUP_RANGE_RE = re.compile(
+    r"units `#(\d+)`\.\.`#(\d+)`|\(`#(\d+)`\.\.`#(\d+)`\)"
+)
+_TREE_PENDING_RANGE_RE = re.compile(
+    r"\(`#(\d+)`\.\.`#(\d+)`\)\s*--\s*pending"
+)
+
+
+def _token_in_text(text: str, tok: str) -> bool:
+    if tok == "Straight":
+        return bool(re.search(r"(?<![A-Za-z0-9_])Straight(?![A-Za-z0-9_])", text))
+    return tok in text
+
+
+def _header_doc_above(flines: list[str], decl_line: int) -> tuple[str, int]:
+    if decl_line < 2 or decl_line > len(flines):
+        return "", 0
+    i = decl_line - 1
+    while i > 0 and not flines[i - 1].strip():
+        i -= 1
+    if i < 1 or not _is_doc_comment_line(flines[i - 1]):
+        return "", 0
+    hi = i
+    lo = i
+    while lo > 1 and _is_doc_comment_line(flines[lo - 2]):
+        lo -= 1
+    text = " ".join(_doc_comment_body(flines[k]) for k in range(lo - 1, hi))
+    return text, lo
+
+
+def _header_docs_by_short_name(root: Path) -> dict[str, list[dict[str, Any]]]:
+    docs: dict[str, list[dict[str, Any]]] = {}
+    include_root = root / "nscad" / "include"
+    if not include_root.is_dir():
+        return docs
+    for path in sorted(include_root.rglob("*.hpp")):
+        rel = path.relative_to(root).as_posix()
+        flines = lib.read_text(path).splitlines()
+        for fn in lib.parse_cpp_functions("\n".join(flines), include_decls=True):
+            short = str(fn.get("short_name") or "")
+            start = int(fn.get("start_line") or 0)
+            if not short or start < 1:
+                continue
+            doc, doc_lo = _header_doc_above(flines, start)
+            if not doc or doc_lo < 1:
+                continue
+            docs.setdefault(short, []).append(
+                {"rel": rel, "doc": doc, "doc_lo": doc_lo, "decl": start}
+            )
+    return docs
+
+
+def _multi_class_keep_tokens(doc: str) -> list[str]:
+    keep = [tok for tok in _HEADER_KEEP_TOKENS if _token_in_text(doc, tok)]
+    fail = any(tok in doc for tok in _HEADER_FAIL_TOKENS)
+    if keep and fail:
+        return keep
+    return []
+
+
+def _load_units(root: Path) -> list[dict[str, Any]]:
+    path = root / "audits" / "units.json"
+    if not path.is_file():
+        return []
+    data = json.loads(lib.read_text(path))
+    units = data.get("vertical_units") or data.get("units") or []
+    return [u for u in units if isinstance(u, dict)]
+
+
+def _unit_public_short_names(unit: dict[str, Any]) -> list[str]:
+    names: list[str] = []
+    for raw in unit.get("functions") or []:
+        text = str(raw)
+        if "(anon)" in text:
+            continue
+        short = text.split("::")[-1]
+        if short and short not in names:
+            names.append(short)
+    return names
+
+
+def _closed_tree_branches(lines: list[str]) -> list[tuple[int, int, str, str]]:
+    """Return (lineno, unit_no, unit_id, branch_text) for Closed Tree branches."""
+    out: list[tuple[int, int, str, str]] = []
+    in_tree = False
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+        if line.startswith("## "):
+            in_tree = line.strip() == "## Kernel Design Tree"
+            i += 1
+            continue
+        if in_tree:
+            m = _TREE_CLOSED_RE.search(line)
+            if m:
+                text = line
+                j = i + 1
+                while j < len(lines) and lines[j].startswith("      - Helper:"):
+                    text += "\n" + lines[j]
+                    j += 1
+                out.append((i + 1, int(m.group(1)), m.group(2), text))
+                i = j
+                continue
+        i += 1
+    return out
+
+
+def _function_clause_text(text: str, short: str, known: set[str]) -> str:
+    """Text of the clause that names `short`, plus following clauses until another function is named."""
+    parts = [part.strip() for part in re.split(r"[;\n]", text) if part.strip()]
+    name_re = {
+        name: re.compile(rf"(?<![A-Za-z0-9_]){re.escape(name)}(?![A-Za-z0-9_])")
+        for name in known
+    }
+    chunks: list[str] = []
+    active = False
+    for part in parts:
+        named = [name for name, pat in name_re.items() if pat.search(part)]
+        if named:
+            if short in named:
+                active = True
+                chunks.append(part)
+            elif active:
+                break
+            else:
+                active = False
+        elif active:
+            chunks.append(part)
+    return " ".join(chunks)
+
+
+def _lessons_tree_contract_problems(root: Path, lines: list[str]) -> list[str]:
+    """Fail when a Closed Tree branch names a multi-class function and drops a header keep token."""
+    probs: list[str] = []
+    docs = _header_docs_by_short_name(root)
+    branches = _closed_tree_branches(lines)
+    closed_nos = {no for _, no, _, _ in branches}
+    for lineno, _no, unit_id, text in branches:
+        for short, entries in docs.items():
+            keep = [tok for ent in entries for tok in _multi_class_keep_tokens(ent["doc"])]
+            keep = list(dict.fromkeys(keep))
+            if not keep:
+                continue
+            clause = _function_clause_text(text, short, set(docs))
+            if not clause:
+                continue
+            missing = [tok for tok in keep if not _token_in_text(clause, tok)]
+            if missing:
+                probs.append(
+                    f"lessons.md:{lineno}: Tree branch for `{unit_id}` names `{short}` "
+                    f"but drops header keep token(s): {', '.join(missing)}"
+                )
+    in_tree = False
+    for idx, line in enumerate(lines, start=1):
+        if line.startswith("## "):
+            in_tree = line.strip() == "## Kernel Design Tree"
+            continue
+        if not in_tree:
+            continue
+        pm = _TREE_PENDING_RANGE_RE.search(line)
+        if pm:
+            a, b = int(pm.group(1)), int(pm.group(2))
+            overlap = [no for no in sorted(closed_nos) if a <= no <= b]
+            if overlap:
+                probs.append(
+                    f"lessons.md:{idx}: pending Tree group range #{a}..#{b} still includes "
+                    f"closed unit number(s): {', '.join('#' + str(n) for n in overlap)}"
+                )
+    # Group header ranges must cover Closed child unit numbers that follow them.
+    group_line = None
+    group_range: tuple[int, int] | None = None
+    in_tree = False
+    for idx, line in enumerate(lines, start=1):
+        if line.startswith("## "):
+            in_tree = line.strip() == "## Kernel Design Tree"
+            group_line = None
+            group_range = None
+            continue
+        if not in_tree:
+            continue
+        gm = _TREE_GROUP_RANGE_RE.search(line)
+        if gm and "Closed, unit" not in line and "-- pending" not in line:
+            group_line = idx
+            group_range = (int(gm.group(1) or gm.group(3)), int(gm.group(2) or gm.group(4)))
+            continue
+        cm = _TREE_CLOSED_RE.search(line)
+        if cm and group_range is not None and group_line is not None:
+            no = int(cm.group(1))
+            a, b = group_range
+            if no < a or no > b:
+                probs.append(
+                    f"lessons.md:{group_line}: Tree group range #{a}..#{b} does not include "
+                    f"closed unit #{no} `{cm.group(2)}`"
+                )
+    return probs
+
+
+def _lessons_verified_rule_contract_problems(root: Path, lines: list[str]) -> list[str]:
+    """Fail when a Verified Rule cites a multi-class header and drops a keep token."""
+    probs: list[str] = []
+    docs = _header_docs_by_short_name(root)
+    i = 0
+    while i < len(lines):
+        m = re.match(r"^### (LES-[A-Z]+-[0-9]{3})\b", lines[i])
+        if not m:
+            i += 1
+            continue
+        les = m.group(1)
+        j = i + 1
+        while j < len(lines) and not lines[j].startswith(("### ", "## ")):
+            j += 1
+        block = lines[i:j]
+        rule = next((ln for ln in block if ln.startswith("- **Verified Rule**:")), "")
+        src = "\n".join(block)
+        if les in LEGACY_LESSONS or not rule:
+            i = j
+            continue
+        cited: list[tuple[str, int, int]] = []
+        for sm in re.finditer(
+            r"nscad/(include/[A-Za-z0-9_./-]+\.(?:hpp|h)):(\d+)(?:-(\d+))?",
+            src,
+        ):
+            s = int(sm.group(2))
+            e = int(sm.group(3) or sm.group(2))
+            cited.append(("nscad/" + sm.group(1), s, e))
+        for short, entries in docs.items():
+            keep: list[str] = []
+            hit = False
+            for ent in entries:
+                tokens = _multi_class_keep_tokens(ent["doc"])
+                if not tokens:
+                    continue
+                for rel, s, e in cited:
+                    if rel == ent["rel"] and not (e < ent["doc_lo"] or s > ent["decl"]):
+                        hit = True
+                        for tok in tokens:
+                            if tok not in keep:
+                                keep.append(tok)
+            if not hit:
+                continue
+            missing = [tok for tok in keep if not _token_in_text(rule, tok)]
+            if missing:
+                probs.append(
+                    f"lessons.md:{i + 1}: {les} Verified Rule cites `{short}` header "
+                    f"but drops header keep token(s): {', '.join(missing)}"
+                )
+        i = j
+    return probs
+
+
+def wiki_card_contract_problems(root: Path) -> list[str]:
+    """Fail when a module-card Synthesis bullet names a multi-class function and drops a keep token."""
+    probs: list[str] = []
+    docs = _header_docs_by_short_name(root)
+    sources = root / "wiki" / "sources"
+    if not sources.is_dir():
+        return probs
+    for path in sorted(sources.glob("mod-*.md")):
+        rel = path.relative_to(root).as_posix()
+        lines = lib.read_text(path).splitlines()
+        in_synth = False
+        for idx, line in enumerate(lines, start=1):
+            if line.startswith("## "):
+                in_synth = line.strip() == "## Synthesis"
+                continue
+            if not in_synth or not line.startswith("- "):
+                continue
+            for short, entries in docs.items():
+                keep = [tok for ent in entries for tok in _multi_class_keep_tokens(ent["doc"])]
+                keep = list(dict.fromkeys(keep))
+                if not keep:
+                    continue
+                if not re.search(rf"(?<![A-Za-z0-9_]){re.escape(short)}(?![A-Za-z0-9_])", line):
+                    continue
+                missing = [tok for tok in keep if not _token_in_text(line, tok)]
+                if missing:
+                    probs.append(
+                        f"{rel}:{idx}: Synthesis names `{short}` but drops header keep "
+                        f"token(s): {', '.join(missing)}"
+                    )
+    return probs
+
+
+def phase5_close_problems(root: Path, unit_id: str) -> list[str]:
+    """post-p5: the closing unit must have a Closed Tree branch that names every multi-class function."""
+    probs: list[str] = []
+    lessons = root / "lessons.md"
+    if not lessons.is_file():
+        return [f"lessons.md missing"]
+    lines = lib.read_text(lessons).splitlines()
+    branches = [b for b in _closed_tree_branches(lines) if b[2] == unit_id]
+    if not branches:
+        probs.append(f"lessons.md: Kernel Design Tree has no Closed branch for unit `{unit_id}`")
+        return probs
+    _lineno, unit_no, _uid, text = branches[0]
+    docs = _header_docs_by_short_name(root)
+    unit = next((u for u in _load_units(root) if u.get("id") == unit_id), None)
+    if unit is None:
+        probs.append(f"audits/units.json has no unit `{unit_id}`")
+        return probs
+    card_rel = str(unit.get("card") or "")
+    card_text = ""
+    if card_rel:
+        card_path = root / card_rel
+        if card_path.is_file():
+            card_text = lib.read_text(card_path)
+    for short in _unit_public_short_names(unit):
+        keep = [
+            tok
+            for ent in docs.get(short, [])
+            for tok in _multi_class_keep_tokens(ent["doc"])
+        ]
+        keep = list(dict.fromkeys(keep))
+        if not keep:
+            continue
+        clause = _function_clause_text(text, short, set(docs))
+        if not clause:
+            probs.append(
+                f"lessons.md:{_lineno}: Tree branch for `{unit_id}` does not name "
+                f"multi-class function `{short}`"
+            )
+            continue
+        missing = [tok for tok in keep if not _token_in_text(clause, tok)]
+        if missing:
+            probs.append(
+                f"lessons.md:{_lineno}: Tree branch for `{unit_id}` names `{short}` "
+                f"but drops header keep token(s): {', '.join(missing)}"
+            )
+        if card_text and not re.search(
+            rf"(?<![A-Za-z0-9_]){re.escape(short)}(?![A-Za-z0-9_])", card_text
+        ):
+            probs.append(
+                f"{card_rel}: Synthesis does not name multi-class function `{short}`"
+            )
+        elif card_text:
+            # Require the keep tokens on at least one Synthesis bullet that names the function.
+            synth_ok = False
+            in_synth = False
+            for line in card_text.splitlines():
+                if line.startswith("## "):
+                    in_synth = line.strip() == "## Synthesis"
+                    continue
+                if not in_synth or not line.startswith("- "):
+                    continue
+                if not re.search(rf"(?<![A-Za-z0-9_]){re.escape(short)}(?![A-Za-z0-9_])", line):
+                    continue
+                if all(_token_in_text(line, tok) for tok in keep):
+                    synth_ok = True
+                    break
+            if not synth_ok:
+                probs.append(
+                    f"{card_rel}: Synthesis bullet for `{short}` drops header keep token(s): "
+                    f"{', '.join(keep)}"
+                )
+    # Group range must include this closed unit number.
+    in_tree = False
+    group_range: tuple[int, int] | None = None
+    saw_unit = False
+    for line in lines:
+        if line.startswith("## "):
+            in_tree = line.strip() == "## Kernel Design Tree"
+            continue
+        if not in_tree:
+            continue
+        gm = _TREE_GROUP_RANGE_RE.search(line)
+        if gm and "Closed, unit" not in line and "-- pending" not in line:
+            group_range = (int(gm.group(1) or gm.group(3)), int(gm.group(2) or gm.group(4)))
+            continue
+        cm = _TREE_CLOSED_RE.search(line)
+        if cm and cm.group(2) == unit_id:
+            saw_unit = True
+            if group_range is not None:
+                a, b = group_range
+                if unit_no < a or unit_no > b:
+                    probs.append(
+                        f"lessons.md: Tree group range #{a}..#{b} does not include "
+                        f"closed unit #{unit_no} `{unit_id}`"
+                    )
+    if not saw_unit:
+        probs.append(f"lessons.md: Kernel Design Tree has no Closed branch for unit `{unit_id}`")
+    return probs
+
+
 def lessons_problems(root: Path, expected_head: str | None = None) -> list[str]:
     path = root / "lessons.md"
     if not path.is_file():
@@ -3746,6 +4150,8 @@ def lessons_problems(root: Path, expected_head: str | None = None) -> list[str]:
     probs.extend(_lessons_source_commit_problem(root, lines, head=expected_head))
     probs.extend(_lessons_anchor_problems(root, lines, ctx))
     probs.extend(_lessons_tree_helper_problems(root, lines, ctx, cpp_cache))
+    probs.extend(_lessons_tree_contract_problems(root, lines))
+    probs.extend(_lessons_verified_rule_contract_problems(root, lines))
     i = 0
     while i < len(lines):
         m = re.match(r"^### (LES-[A-Z]+-[0-9]{3})\b", lines[i])

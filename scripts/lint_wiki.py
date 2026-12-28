@@ -615,6 +615,8 @@ def run_lint(max_age_days: int = 60, root: Path | None = None) -> dict[str, Any]
     # least one valid evidence tag in its Source Evidence field, plus live source_commit and slice checks.
     for prob in evc.lessons_problems(root_dir):
         errors.append(f"[evidence-lessons] {prob}")
+    for prob in evc.wiki_card_contract_problems(root_dir):
+        errors.append(f"[wiki-stale-ref] {prob}")
 
     # 9b. Manual wiki Synthesis / Main Claims header citations outside AUTO-GENERATED blocks.
     for prob in wiki_manual_claim_problems(root_dir, contents):

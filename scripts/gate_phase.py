@@ -30,7 +30,8 @@ Phases:
            (--plan-file without --plan-dir: archived plan, structure checks only)
   pre-p4   approved plan exists and nscad/ is clean
   post-p4  changed files within the plan, ASCII, diff --check, optional fresh Release build + ctest
-  post-p5  lint_wiki --strict, verify_audit_units, commits aligned, unit AUDITED, lessons ASCII
+  post-p5  lint_wiki --strict, verify_audit_units, commits aligned, unit AUDITED, lessons ASCII,
+           Tree/card preserve closed header keep classes
 
 Exit codes: 0 = gate passed, 1 = gate failed, 2 = usage or missing catalog error.
 """
@@ -848,6 +849,12 @@ def gate_post_p5(rep: Report, a: argparse.Namespace) -> None:
         ec_rc, ec_out = run([sys.executable, str(ROOT_DIR / "scripts" / "evidence_check.py"), "--lessons"])
         ec_lines = [ln.strip() for ln in ec_out.strip().splitlines() if ln.strip()]
         rep.add("evidence_check.py --lessons", ec_rc == 0, summarize(ec_lines[-4:]))
+        p5_probs = evc.phase5_close_problems(ROOT_DIR, a.unit_id)
+        rep.add(
+            "Phase 5 Tree/card preserve closed header keep classes",
+            not p5_probs,
+            summarize(p5_probs) if p5_probs else "ok",
+        )
     else:
         rep.add("lessons.md is pure ASCII", False, "lessons.md missing")
         rep.add("lessons.md source_commit == nscad HEAD", False, "lessons.md missing")
