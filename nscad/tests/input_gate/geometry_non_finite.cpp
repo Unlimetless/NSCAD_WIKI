@@ -71,7 +71,7 @@ TEST_CASE(SegmentsOverlap_DmaxIntermediateRejected) {
                                             Point2D{0.0, 0.0}, Point2D{0.5, 0.0}));
     ASSERT_FALSE(Geometry::segments_overlap(Point2D{-dmax, 0.0}, Point2D{dmax, 0.0},
                                             Point2D{-1.0, 0.0}, Point2D{1.0, 0.0}));
-    ASSERT_TRUE(Geometry::segments_overlap(Point2D{-MAX_COORDINATE, 0.0}, Point2D{MAX_COORDINATE, 0.0},
+    ASSERT_TRUE(Geometry::segments_overlap(Point2D{-policy::MAX_COORDINATE, 0.0}, Point2D{policy::MAX_COORDINATE, 0.0},
                                            Point2D{-1.0, 0.0}, Point2D{1.0, 0.0}));
     return true;
 }

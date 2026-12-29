@@ -110,21 +110,6 @@ TEST_CASE(HatchUnknownPattern_UnknownPattern) {
     return true;
 }
 
-TEST_CASE(HatchNaNTolerance_InvalidTolerance) {
-    HatchKernel hk;
-    hk.pattern_id = "ANSI31";
-    hk.flags = HATCH_NONE;
-
-    PolygonWithHoles pwh;
-    pwh.outer = Polygon2D({{0.0, 0.0}, {10.0, 0.0}, {10.0, 10.0}, {0.0, 10.0}});
-    hk.boundary_loops.push_back(pwh);
-
-    const auto res = compute_hatch_fill(hk, NaN);
-    ASSERT_TRUE(res.segments.empty());
-    ASSERT_TRUE(res.error == KernelError::InvalidTolerance);
-    return true;
-}
-
 TEST_CASE(HatchValidSolid_NoError) {
     HatchKernel hk;
     hk.pattern_id = "SOLID";

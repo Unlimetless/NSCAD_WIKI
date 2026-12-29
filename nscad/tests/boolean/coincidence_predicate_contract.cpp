@@ -3,7 +3,7 @@
 // B1: one length-based coincident() for split, point_in_poly, and chain
 // join; each meeting is one Point2D on both partner edges.
 // B2: the end window is a length (distance to the endpoint), not the
-// dimensionless GEOMETRIC_TOLERANCE parameter window that admitted
+// dimensionless GEOMETRIC_EPS parameter window that admitted
 // L*eps past an edge end.
 //
 // R1/R2/R3 and the channel Difference must succeed at shifts 0, 1e6,

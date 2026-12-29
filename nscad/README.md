@@ -100,7 +100,7 @@ The kernel can be consumed either via the single umbrella header `kernel.h` or v
 | [`<nscad/simplify.hpp>`](include/nscad/simplify.hpp) | Douglas-Peucker polyline vertex reduction for LOD. | `geometry.hpp` |
 | [`<nscad/attribute.hpp>`](include/nscad/attribute.hpp) | Block attribute definitions/values (`AttributeDef`, `AttributeValue`). | `geometry.hpp` |
 | [`<nscad/semantic.hpp>`](include/nscad/semantic.hpp) | Opaque key/value extended-data records (`SemanticField`, `SemanticValue`). | - |
-| [`<nscad/hatch.hpp>`](include/nscad/hatch.hpp) | Solid/pattern hatch boundary calculations (`HatchKernel`). | `geometry.hpp`, `limits.hpp`, `precision.hpp`, `polygon_boolean.hpp` |
+| [`<nscad/hatch.hpp>`](include/nscad/hatch.hpp) | Solid/pattern hatch boundary calculations (`HatchKernel`). | `geometry.hpp`, `limits.hpp`, `polygon_boolean.hpp` |
 | [`<nscad/entities.hpp>`](include/nscad/entities.hpp) | Discriminated entity payload (`CadEntity`), `CadBlock`, `CadLayer`. | `geometry.hpp`, `limits.hpp`, `hatch.hpp`, `attribute.hpp`, `semantic.hpp` |
 | [`<nscad/styles.hpp>`](include/nscad/styles.hpp) | Symbol tables: linetypes, text styles, dimension styles. | - |
 | [`<nscad/dimensions.hpp>`](include/nscad/dimensions.hpp) | Aligned, radial, diameter, angular, and ordinate dimension geometry (`Dimension`). | `entities.hpp` |

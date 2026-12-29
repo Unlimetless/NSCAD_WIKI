@@ -139,3 +139,20 @@ TEST_CASE(SpatialIndex_CadDatabaseIntegration) {
     ASSERT_TRUE(q1_after.empty());
     return true;
 }
+
+TEST_CASE(SpatialIndex_QueryPoint_RejectsInvalidTolerance) {
+    SpatialIndex idx;
+    ASSERT_TRUE(idx.insert(1, Bounds2D({0.0, 0.0}, {10.0, 10.0})));
+
+    // Control: 0.0 tolerance finds an enclosing box.
+    ASSERT_EQ(idx.query_point({5.0, 5.0}, 0.0).size(), std::size_t{1});
+
+    // Non-finite or negative tolerance returns empty.
+    const double qnan = std::numeric_limits<double>::quiet_NaN();
+    const double inf = std::numeric_limits<double>::infinity();
+    ASSERT_TRUE(idx.query_point({5.0, 5.0}, qnan).empty());
+    ASSERT_TRUE(idx.query_point({5.0, 5.0}, -1.0).empty());
+    ASSERT_TRUE(idx.query_point({5.0, 5.0}, inf).empty());
+    ASSERT_TRUE(idx.query_point({5.0, 5.0}, -inf).empty());
+    return true;
+}

@@ -931,6 +931,26 @@ TEST_CASE(Snap_ACircleWithNoRadiusHasNoTangent) {
     return true;
 }
 
+TEST_CASE(SnapTangent_RejectsInvalidTolerance) {
+    CadEntity circle;
+    circle.become(EntityType::Circle);
+    circle.center_pt() = {0.0, 0.0};
+    circle.radius() = 5.0;
+
+    // Control: cursor on the circle snaps at tolerance == 0.0.
+    ASSERT_TRUE(snap_tangent({10.0, 0.0}, {0.0, 5.0}, circle, 0.0).snapped);
+
+    // Non-finite or negative tolerance never snaps.
+    const double qnan = std::numeric_limits<double>::quiet_NaN();
+    const double inf = std::numeric_limits<double>::infinity();
+    ASSERT_FALSE(snap_tangent({10.0, 0.0}, {100.0, 100.0}, circle, inf).snapped);
+    ASSERT_FALSE(snap_tangent({10.0, 0.0}, {0.0, 5.0}, circle, inf).snapped);
+    ASSERT_FALSE(snap_tangent({10.0, 0.0}, {0.0, 5.0}, circle, -inf).snapped);
+    ASSERT_FALSE(snap_tangent({10.0, 0.0}, {0.0, 5.0}, circle, qnan).snapped);
+    ASSERT_FALSE(snap_tangent({10.0, 0.0}, {0.0, 5.0}, circle, -1.0).snapped);
+    return true;
+}
+
 TEST_CASE(Snap_AnEqualDistanceKeepsTheHigherMode) {
     CadDatabase ends;
     const uint64_t bar = ends.add_line({0.0, 0.0}, {10.0, 0.0});

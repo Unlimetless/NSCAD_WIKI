@@ -644,8 +644,8 @@ SnapResult snap_tangent(const Point2D& from,
     if (entity.type() != EntityType::Circle && entity.type() != EntityType::Arc) return result;
     if (!std::isfinite(entity.radius()) || entity.radius() <= policy::GEOMETRIC_EPS) return result;
     if (!finite_point(from) || !finite_point(cursor) || !finite_point(entity.center_pt())) return result;
+    if (!std::isfinite(tolerance) || tolerance < 0.0) return result;
 
-    const double tol = tolerance > 0.0 ? tolerance : 0.0;
     const double cursor_d = (cursor - entity.center_pt()).length();
     double gap = std::abs(cursor_d - entity.radius());
     if (entity.type() == EntityType::Arc) {
@@ -660,7 +660,7 @@ SnapResult snap_tangent(const Point2D& from,
             gap = std::min(cursor.distance_to(p0), cursor.distance_to(p1));
         }
     }
-    if (gap > tol) return result;
+    if (gap > tolerance) return result;
 
     const Point2D from_v = from - entity.center_pt();
     const double d = from_v.length();

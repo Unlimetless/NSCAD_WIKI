@@ -4,6 +4,7 @@
 #include "nscad/region.hpp"
 #include "nscad/polygon_boolean.hpp"
 #include "internal/polygon_boolean_internal.hpp"
+#include "internal/polygon_internal.hpp"
 #include <algorithm>
 #include <cmath>
 
@@ -86,11 +87,13 @@ KernelError validate(const Region& r) noexcept {
 }
 
 bool is_point_inside(const Region& r, Point2D p, double tol) noexcept {
-    // An invalid region is never material.
+    // An invalid region, non-finite point, or non-finite/negative tolerance is never material.
+    if (!std::isfinite(tol) || tol < 0.0) {
+        return false;
+    }
     if (validate(r) != KernelError::None) {
         return false;
     }
-    // A non-finite query point is never material.
     if (!std::isfinite(p.x) || !std::isfinite(p.y)) {
         return false;
     }
@@ -99,14 +102,8 @@ bool is_point_inside(const Region& r, Point2D p, double tol) noexcept {
     }
     for (const auto& h : r.holes) {
         // Inside the hole, or within `tol` of its boundary: not material.
-        if (h.contains_point(p)) {
+        if (internal::polygon_contains_point(h, p, tol)) {
             return false;
-        }
-        const std::size_t n = h.vertices.size();
-        for (std::size_t i = 0, j = n - 1; i < n; j = i++) {
-            if (Geometry::distance_to_segment(p, h.vertices[i], h.vertices[j]) <= tol) {
-                return false;
-            }
         }
     }
     return true;

@@ -37,7 +37,7 @@ KernelError point_error(const Point2D& p) noexcept {
     if (!std::isfinite(p.x) || !std::isfinite(p.y)) {
         return KernelError::InvalidCoordinates;
     }
-    if (std::abs(p.x) > MAX_COORDINATE || std::abs(p.y) > MAX_COORDINATE) {
+    if (std::abs(p.x) > policy::MAX_COORDINATE || std::abs(p.y) > policy::MAX_COORDINATE) {
         return KernelError::CoordinateOutOfRange;
     }
     return KernelError::None;
@@ -48,7 +48,7 @@ KernelError radius_error(double r) noexcept {
         return KernelError::InvalidRadius;
     }
     // a radius above the coordinate envelope cannot fit inside it
-    if (r > MAX_COORDINATE) {
+    if (r > policy::MAX_COORDINATE) {
         return KernelError::CoordinateOutOfRange;
     }
     return KernelError::None;
@@ -610,7 +610,7 @@ KernelError CadDatabase::entity_error(const CadEntity& entity, bool blocks_must_
             e = point_error(entity.center_pt());
             if (e != KernelError::None) return e;
             if (!std::isfinite(entity.major_axis().x) || !std::isfinite(entity.major_axis().y) ||
-                std::abs(entity.major_axis().x) > MAX_COORDINATE || std::abs(entity.major_axis().y) > MAX_COORDINATE ||
+                std::abs(entity.major_axis().x) > policy::MAX_COORDINATE || std::abs(entity.major_axis().y) > policy::MAX_COORDINATE ||
                 // F23-2: the major axis is a LENGTH, but this test compared it
                 // against MIN_LEN_SQ (a squared length), so any axis above
                 // 1e-6 m was accepted while the intended 1 um floor was not

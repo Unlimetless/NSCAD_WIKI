@@ -5,7 +5,6 @@
 
 #include "geometry.hpp"
 #include "limits.hpp"
-#include "precision.hpp"
 #include "polygon_boolean.hpp"
 #include <cstddef>
 #include <cstdint>
@@ -151,15 +150,12 @@ struct HatchResult {
     //   DegeneratePolygon    - no boundary loop at all, or a boundary loop
     //                          with fewer than 3 distinct vertices / zero area.
     //   UnknownPattern       - the requested pattern id is not in the table.
-    //   InvalidTolerance     - the tolerance parameter is not finite or <= 0.
     //   InvalidHatchScale    - the hatch scale is not finite or <= 0.
     KernelError error{KernelError::None};
 };
 
 /// Analytically computes the hatch fill lines and bounding extent for a HatchKernel.
-[[nodiscard]] HatchResult compute_hatch_fill(
-    const HatchKernel& hk,
-    double tolerance = policy::GEOMETRIC_EPS) noexcept;
+[[nodiscard]] HatchResult compute_hatch_fill(const HatchKernel& hk) noexcept;
 
 } // namespace nscad::kernel
 

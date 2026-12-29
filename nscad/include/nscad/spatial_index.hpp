@@ -60,7 +60,8 @@ public:
     // ----- Spatial Queries -----
 
     /// Finds all entities whose bounding box contains `pt`
-    /// (expanded by `tolerance`).
+    /// (expanded by `tolerance`). Returns an empty list for a non-finite or
+    /// negative `tolerance`.
     [[nodiscard]] std::vector<uint64_t> query_point(const Point2D& pt, double tolerance = 0.0) const;
 
     /// Finds all entities whose bounding box is FULLY inside `box`

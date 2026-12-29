@@ -57,11 +57,6 @@ void add_pio2_q(int q, double r_hi, double r_lo, double& hi, double& lo) noexcep
     return s + e;
 }
 
-// Relative parallelism tolerance: |det| <= tol * |d1| * |d2|.
-// Calibrated for the coordinate envelope (|coord| <= policy::MAX_COORDINATE) with >= 1 m edges:
-// it stays safely above the floating-point noise floor while flagging only truly parallel directions.
-inline constexpr double PARALLEL_REL_TOL = policy::PARALLEL_REL_TOL;
-
 // An Arc segment in its chord frame: P(phi) = mid + t r sin(phi)
 // + n (s - 2 r sin(phi / 2) squared) for phi in [-half, half], with t the
 // unit chord direction, n the unit normal towards the arc, s the sagitta
@@ -147,7 +142,7 @@ bool Geometry::intersect_lines(const Point2D& p1, const Point2D& p2,
     // Relative parallel test (scale-aware at 8-digit coordinates).
     // !(abs(det) > rhs) rejects a NaN determinant or a NaN length product.
     if (!std::isfinite(det) || !std::isfinite(len1) || !std::isfinite(len2) ||
-        !(std::abs(det) > PARALLEL_REL_TOL * len1 * len2)) {
+        !(std::abs(det) > policy::PARALLEL_REL_TOL * len1 * len2)) {
         return false;
     }
 
@@ -185,7 +180,7 @@ bool Geometry::intersect_segments(const Point2D& p1, const Point2D& p2,
     // Relative parallel test (scale-aware at 8-digit coordinates).
     // Zero-length segments fail this test. !(abs(det) > rhs) rejects NaN.
     if (!std::isfinite(det) || !std::isfinite(len1) || !std::isfinite(len2) ||
-        !(std::abs(det) > PARALLEL_REL_TOL * len1 * len2)) {
+        !(std::abs(det) > policy::PARALLEL_REL_TOL * len1 * len2)) {
         return false;
     }
 
@@ -233,7 +228,7 @@ bool Geometry::segments_overlap(const Point2D& p1, const Point2D& p2,
     // Must be (nearly) parallel. !(abs(cross) <= rhs) rejects NaN.
     const double cross = d1.cross(d2);
     if (!std::isfinite(cross) ||
-        !(std::abs(cross) <= PARALLEL_REL_TOL * len1 * len2)) {
+        !(std::abs(cross) <= policy::PARALLEL_REL_TOL * len1 * len2)) {
         return false;
     }
 
@@ -246,8 +241,8 @@ bool Geometry::segments_overlap(const Point2D& p1, const Point2D& p2,
         !std::isfinite(dist1) || !std::isfinite(dist2)) {
         return false;
     }
-    if (dist3 > GEOMETRIC_TOLERANCE || dist4 > GEOMETRIC_TOLERANCE ||
-        dist1 > GEOMETRIC_TOLERANCE || dist2 > GEOMETRIC_TOLERANCE) {
+    if (dist3 > policy::GEOMETRIC_EPS || dist4 > policy::GEOMETRIC_EPS ||
+        dist1 > policy::GEOMETRIC_EPS || dist2 > policy::GEOMETRIC_EPS) {
         return false;
     }
 
@@ -264,8 +259,8 @@ bool Geometry::segments_overlap(const Point2D& p1, const Point2D& p2,
     const double thi = std::max(t3, t4);
     const double ulo = std::min(u1, u2);
     const double uhi = std::max(u1, u2);
-    const double tol1 = GEOMETRIC_TOLERANCE / len1;
-    const double tol2 = GEOMETRIC_TOLERANCE / len2;
+    const double tol1 = policy::GEOMETRIC_EPS / len1;
+    const double tol2 = policy::GEOMETRIC_EPS / len2;
     if (!std::isfinite(tol1) || !std::isfinite(tol2)) {
         return false;
     }

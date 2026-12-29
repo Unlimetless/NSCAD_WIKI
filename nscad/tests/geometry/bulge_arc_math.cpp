@@ -654,7 +654,7 @@ TEST_CASE(BulgeRingSignedArea_InvalidInputsReturnNaN) {
     ASSERT_NEAR(Geometry::bulge_ring_signed_area(std::vector<Point2D>{{-1e8, 0.0}, {1e8, 0.0}},
                                                 std::vector<double>{1.0, 1.0}),
                 31415926535897932.0, 1.0);
-    ASSERT_NEAR(Geometry::bulge_ring_signed_area(donut, std::vector<double>{MAX_COORDINATE, 1.0}),
+    ASSERT_NEAR(Geometry::bulge_ring_signed_area(donut, std::vector<double>{policy::MAX_COORDINATE, 1.0}),
                 7853981633974485.0, 1.0);
     return true;
 }

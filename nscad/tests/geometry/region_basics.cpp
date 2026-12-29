@@ -325,3 +325,34 @@ TEST_CASE(Region_UnionPiece_KeepsThinHoleFragment) {
     }
     return true;
 }
+
+TEST_CASE(Region_IsPointInside_HoleToleranceContract) {
+    Region r;
+    r.outer = Polygon2D{{0.0, 0.0}, {10.0, 0.0}, {10.0, 10.0}, {0.0, 10.0}};
+    r.holes = {Polygon2D{{3.0, 3.0}, {3.0, 7.0}, {7.0, 7.0}, {7.0, 3.0}}};
+
+    // Point 0.5 um outside the hole boundary (within GEOMETRIC_EPS = 1e-6,
+    // outside tol = 0.0 and tol = 1e-7).
+    const Point2D near_hole{3.0 - 5e-7, 5.0};
+    ASSERT_FALSE(is_point_inside(r, near_hole));
+    ASSERT_TRUE(is_point_inside(r, near_hole, 0.0));
+    ASSERT_TRUE(is_point_inside(r, near_hole, 1e-7));
+
+    // Strictly inside the hole and on the exact hole edge stay excluded at tol = 0.
+    ASSERT_FALSE(is_point_inside(r, {5.0, 5.0}, 0.0));
+    ASSERT_FALSE(is_point_inside(r, {3.0, 5.0}, 0.0));
+
+    // Outer boundary stays at GEOMETRIC_EPS (not expanded by tol).
+    ASSERT_TRUE(is_point_inside(r, {-5e-7, 5.0}, 0.0));
+    ASSERT_FALSE(is_point_inside(r, {-0.25, 5.0}, 0.5));
+
+    // Non-finite or negative tol returns false even in solid material.
+    const double qnan = std::numeric_limits<double>::quiet_NaN();
+    const double inf = std::numeric_limits<double>::infinity();
+    ASSERT_TRUE(is_point_inside(r, {1.0, 1.0}, 0.0));
+    ASSERT_FALSE(is_point_inside(r, {1.0, 1.0}, qnan));
+    ASSERT_FALSE(is_point_inside(r, {1.0, 1.0}, -1.0));
+    ASSERT_FALSE(is_point_inside(r, {1.0, 1.0}, inf));
+    ASSERT_FALSE(is_point_inside(r, {1.0, 1.0}, -inf));
+    return true;
+}

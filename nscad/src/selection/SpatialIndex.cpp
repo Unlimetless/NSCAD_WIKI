@@ -576,10 +576,12 @@ std::vector<uint64_t> SpatialIndex::query_window(const Bounds2D& box) const {
 }
 
 std::vector<uint64_t> SpatialIndex::query_point(const Point2D& pt, double tolerance) const {
-    const double tol = std::max(0.0, tolerance);
+    if (!std::isfinite(tolerance) || tolerance < 0.0) {
+        return {};
+    }
     const Bounds2D query_box(
-        Point2D{pt.x - tol, pt.y - tol},
-        Point2D{pt.x + tol, pt.y + tol}
+        Point2D{pt.x - tolerance, pt.y - tolerance},
+        Point2D{pt.x + tolerance, pt.y + tolerance}
     );
     return query_crossing(query_box);
 }

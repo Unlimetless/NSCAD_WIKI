@@ -90,7 +90,7 @@ TEST_CASE(Envelope_UlpAt1e8) {
 
 TEST_CASE(Envelope_MaxCoordinateIs1e8) {
     ASSERT_NEAR(policy::MAX_COORDINATE, kNew, 0.0);
-    ASSERT_NEAR(MAX_COORDINATE, kNew, 0.0);
+    ASSERT_NEAR(policy::MAX_COORDINATE, kNew, 0.0);
     return true;
 }
 

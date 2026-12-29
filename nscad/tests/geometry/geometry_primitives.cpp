@@ -180,8 +180,8 @@ TEST_CASE(Geometry_ParallelDetectionAtLargeCoordinates) {
     const Point2D d1{45'000'050.0, 4'999'950.0};
     const Point2D d2{45'000'050.0, 5'000'050.0};
     ASSERT_TRUE(Geometry::intersect_lines(c1, c2, d1, d2, hit));
-    ASSERT_NEAR(hit.x, 45'000'050.0, GEOMETRIC_TOLERANCE);
-    ASSERT_NEAR(hit.y, 5'000'000.0, GEOMETRIC_TOLERANCE);
+    ASSERT_NEAR(hit.x, 45'000'050.0, policy::GEOMETRIC_EPS);
+    ASSERT_NEAR(hit.y, 5'000'000.0, policy::GEOMETRIC_EPS);
     return true;
 }
 
@@ -194,9 +194,9 @@ TEST_CASE(IntersectSegments_LengthScaledWindow) {
     ASSERT_FALSE(Geometry::intersect_segments(Point2D{0.0, 0.0}, Point2D{1e6, 0.0},
                                              Point2D{1000000.5, -1.0}, Point2D{1000000.5, 1.0}, hit));
     ASSERT_NEAR(hit.x, 7.0, 0.0);
-    ASSERT_FALSE(Geometry::intersect_segments(Point2D{-MAX_COORDINATE, 0.0}, Point2D{MAX_COORDINATE, 0.0},
-                                             Point2D{MAX_COORDINATE + 0.5, -1.0},
-                                             Point2D{MAX_COORDINATE + 0.5, 1.0}, hit));
+    ASSERT_FALSE(Geometry::intersect_segments(Point2D{-policy::MAX_COORDINATE, 0.0}, Point2D{policy::MAX_COORDINATE, 0.0},
+                                             Point2D{policy::MAX_COORDINATE + 0.5, -1.0},
+                                             Point2D{policy::MAX_COORDINATE + 0.5, 1.0}, hit));
     ASSERT_FALSE(Geometry::intersect_segments(Point2D{0.0, 0.0}, Point2D{10000.0, 0.0},
                                              Point2D{-0.005, -1.0}, Point2D{-0.005, 1.0}, hit));
     ASSERT_TRUE(Geometry::intersect_segments(Point2D{0.0, 0.0}, Point2D{0.1, 0.0},
@@ -714,6 +714,20 @@ TEST_CASE(Policy_NearlyEqual_ContractAndBoundaries) {
     return true;
 }
 
+TEST_CASE(Policy_ScalarPredicates_RejectNonFiniteEps) {
+    const double inf = std::numeric_limits<double>::infinity();
+    ASSERT_FALSE(policy::is_zero(0.0, inf));
+    ASSERT_FALSE(policy::is_zero(inf, inf));
+    ASSERT_FALSE(policy::is_zero(-inf, inf));
+    ASSERT_FALSE(policy::is_zero(1e100, inf));
+    ASSERT_FALSE(policy::is_zero(0.0, -inf));
+
+    ASSERT_FALSE(policy::nearly_equal(0.0, 0.0, inf));
+    ASSERT_FALSE(policy::nearly_equal(1.0, 1e100, inf));
+    ASSERT_FALSE(policy::nearly_equal(0.0, 0.0, -inf));
+    return true;
+}
+
 // A zero vector (0, 0) has no direction. Its unit vector is (0, 0).
 TEST_CASE(Point_AZeroVectorHasNoDirection) {
     const Point2D zero{0.0, 0.0};
@@ -923,7 +937,7 @@ TEST_CASE(Point_NormalizedNonFiniteLengthIsNaN) {
     ASSERT_TRUE(still_u.x > 0.5);
     ASSERT_TRUE(std::fpclassify(still_u.y) == FP_ZERO);
 
-    const Point2D env{MAX_COORDINATE, -MAX_COORDINATE};
+    const Point2D env{policy::MAX_COORDINATE, -policy::MAX_COORDINATE};
     const Point2D env_u = env.normalized();
     ASSERT_TRUE(std::isfinite(env_u.x) && std::isfinite(env_u.y));
     ASSERT_NEAR(env_u.length(), 1.0, 1e-9);

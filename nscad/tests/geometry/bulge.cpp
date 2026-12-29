@@ -188,7 +188,7 @@ TEST_CASE(FlatArc_BoundsFollowQuarterTurns) {
 // chord of 1.8e7 just under the top of the range, an arc rising 0.004 stays
 // inside and one rising 0.01 leaves it.
 TEST_CASE(FlatArc_EnvelopeCheckUsesTrueBox) {
-    const double y = MAX_COORDINATE - 0.005;
+    const double y = policy::MAX_COORDINATE - 0.005;
     const std::vector<Point2D> pts{{-9e6, y}, {9e6, y}};
     CadDatabase db;
     ASSERT_TRUE(db.add_polyline(pts, {-2.0 * 0.004 / 1.8e7, 0.0}, false) != 0);

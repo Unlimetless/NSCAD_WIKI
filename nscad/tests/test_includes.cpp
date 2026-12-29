@@ -59,7 +59,6 @@ TEST_CASE(Header_GeometryHpp_Alone) {
                 std::to_string(NSCAD_KERNEL_VERSION_PATCH));
     ASSERT_NEAR(PI, std::acos(-1.0), 1e-15);
     ASSERT_NEAR(TWO_PI, 2.0 * PI, 1e-15);
-    ASSERT_NEAR(GEOMETRIC_TOLERANCE, 1e-6, 1e-12);
     ASSERT_EQ(MAX_EXPLODE_DEPTH, std::size_t{64});
     ASSERT_EQ(MAX_RESOLVE_DEPTH, std::size_t{64});
     ASSERT_EQ(DEFAULT_RESOLVE_BUDGET, std::size_t{1'000'000});
@@ -100,7 +99,7 @@ TEST_CASE(Header_DatabaseHpp_Alone) {
 
 // 6. precision.hpp, checked_cast.hpp, limits.hpp, and policy.hpp umbrella
 TEST_CASE(Header_PrecisionHpp_Alone) {
-    ASSERT_TRUE(policy::GEOMETRIC_EPS > 0.0);
+    ASSERT_NEAR(policy::GEOMETRIC_EPS, 1e-6, 1e-12);
     ASSERT_TRUE(policy::MAX_COORDINATE > 1e6);
     ASSERT_TRUE(policy::is_zero(0.0));
     ASSERT_TRUE(policy::nearly_equal(1.0, 1.0));

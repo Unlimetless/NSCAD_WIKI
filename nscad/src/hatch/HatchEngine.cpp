@@ -129,15 +129,8 @@ const HatchPattern* PatternTable::get(const std::string& name) const noexcept {
     return nullptr;
 }
 
-HatchResult compute_hatch_fill(const HatchKernel& hk, double tolerance) noexcept {
+HatchResult compute_hatch_fill(const HatchKernel& hk) noexcept {
     HatchResult res;
-
-    // 1) Tolerance rail: a non-finite or non-positive tolerance is
-    // rejected before anything else, and the reason is reported.
-    if (!std::isfinite(tolerance) || tolerance <= 0.0) {
-        res.error = KernelError::InvalidTolerance;
-        return res;
-    }
 
     // Collect all loops (outer boundaries + inner holes) and compute overall extent
     std::vector<Polygon2D> loops;

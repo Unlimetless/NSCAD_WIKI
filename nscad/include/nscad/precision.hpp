@@ -12,10 +12,11 @@
 #define NSCAD_PRECISION_HPP
 
 #include <cmath>
+#include <limits>
 
 namespace nscad::kernel::policy {
 
-// Coordinate envelope, inclusive. A finite coordinate is in range when
+// Coordinate envelope, inclusive (metres). A finite coordinate is in range when
 // |x| <= MAX_COORDINATE and |y| <= MAX_COORDINATE. The next representable
 // value past either side is CoordinateOutOfRange.
 // 1e8 lies in [2^26, 2^27), so one ULP there is 2^-26
@@ -23,49 +24,82 @@ namespace nscad::kernel::policy {
 // this magnitude does not represent every decimal exactly.
 inline constexpr double MAX_COORDINATE           = 1e8;
 
-// Spatial and Geometric Tolerances:
-// Physical CAD tolerance floor is 1 micrometer (1e-6 m), safely above floating-point noise.
-inline constexpr double GEOMETRIC_EPS            = 1e-6;   // 1 um coordinate comparison (m)
-inline constexpr double ANGLE_EPS                = 1e-9;   // ~5.73e-8 deg (~0.000000057 deg) angular resolution (rad)
-// Floor of the angle tolerance on an arc: GEOMETRIC_EPS over the
+// Spatial and geometric tolerances:
+// Physical CAD linear coincidence floor (metres): 1 micrometer (1e-6 m),
+// safely above double-precision noise across [-MAX_COORDINATE, MAX_COORDINATE].
+inline constexpr double GEOMETRIC_EPS            = 1e-6;
+// Angular resolution floor (radians): ~5.73e-8 deg (~0.000000057 deg).
+inline constexpr double ANGLE_EPS                = 1e-9;
+// Lower bound on arc angular tolerance (radians): GEOMETRIC_EPS over the
 // largest radius the envelope holds (MAX_COORDINATE), so DIST / r never
-// goes below it for an arc inside the envelope. The quotient is 1e-14
-// at MAX_COORDINATE = 1e8.
+// goes below it for an arc inside the envelope (1e-14 rad at 1e8 m).
 inline constexpr double ANGLE_ABS                = GEOMETRIC_EPS / MAX_COORDINATE;
-inline constexpr double PARALLEL_REL_TOL         = 1e-7;   // Scale-aware parallelism relative tolerance (dimensionless)
-inline constexpr double MIN_LEN_SQ               = 1e-12;  // Degenerate collapsed edge / area squared length floor (m^2)
+// Relative parallelism tolerance (dimensionless): |det| <= tol * |d1| * |d2|.
+// Calibrated for the coordinate envelope (|coord| <= MAX_COORDINATE) with
+// >= 1 m edges: stays safely above floating-point noise while flagging only
+// nearly parallel directions.
+inline constexpr double PARALLEL_REL_TOL         = 1e-7;
+// Squared linear degeneracy floor (m^2): collapsed edge squared length and
+// degenerate polygon area floor, derived directly from GEOMETRIC_EPS.
+inline constexpr double MIN_LEN_SQ               = GEOMETRIC_EPS * GEOMETRIC_EPS;
 // Dimensionless factor for Transform2D::is_invertible. The linear part is
 // singular when abs(det) is not strictly greater than DET_EPS * scale * scale,
 // where scale is the largest absolute value of m00, m01, m10, and m11.
 // It is not an absolute determinant floor. A uniform scale and its inverse
 // both pass while their determinants stay finite.
 inline constexpr double DET_EPS                  = 1e-12;
-// Pure divide-by-zero denominator floor for line/halfplane clipping
+// Pure divide-by-zero denominator floor (metres) for half-plane clipping
 // (PolygonSlice): keeps t = dc / (dc - dn) finite when dc and dn coincide.
 inline constexpr double DENOM_EPS                = 1e-15;
-inline constexpr double UNDERFLOW_EPS            = 1e-300; // Subnormal underflow guard for numerical algorithms
-// Default largest distance (metres) between a tessellated arc and
-// its chords, for callers that do not pass one.
+// Subnormal underflow guard (dimensionless) for numerical algorithms
+// (e.g. off-diagonal e12 threshold in BlockMath eigendecomposition to select
+// an axis eigenvector before dividing by vector length).
+inline constexpr double UNDERFLOW_EPS            = 1e-300;
+// Default largest sagitta distance (metres) between a tessellated arc and
+// its chords, for callers that do not pass an explicit chord error.
 inline constexpr double TESSELLATION_CHORD_ERROR = 0.01;
 
-// Fast absolute scalar comparison: true iff std::abs(a - b) <= eps.
-// Uses IEEE-754 rounded subtraction (boundary acceptance may vary by up to
-// ~0.5 ULP at large magnitudes). Non-finite operands (NaN, (+Inf, +Inf),
-// (-Inf, -Inf)) and NaN or negative eps return false. Default eps is
-// GEOMETRIC_EPS (linear metres); callers comparing squared lengths, areas,
-// or angles must pass the matching dimensioned tolerance explicitly.
+// Compile-time ordering and derivation invariants (each compares same units).
+static_assert(MAX_COORDINATE > 0.0, "MAX_COORDINATE must be positive");
+static_assert(GEOMETRIC_EPS > MAX_COORDINATE * std::numeric_limits<double>::epsilon(),
+              "GEOMETRIC_EPS must exceed 1 ULP at MAX_COORDINATE");
+static_assert(GEOMETRIC_EPS < MAX_COORDINATE,
+              "GEOMETRIC_EPS must be strictly below MAX_COORDINATE");
+static_assert(DENOM_EPS > 0.0 && DENOM_EPS < GEOMETRIC_EPS,
+              "DENOM_EPS must lie strictly inside (0, GEOMETRIC_EPS)");
+static_assert(TESSELLATION_CHORD_ERROR > GEOMETRIC_EPS,
+              "TESSELLATION_CHORD_ERROR must exceed GEOMETRIC_EPS");
+static_assert(MIN_LEN_SQ > 0.0, "MIN_LEN_SQ must be positive");
+static_assert(ANGLE_ABS > 0.0 && ANGLE_ABS < ANGLE_EPS,
+              "ANGLE_ABS must lie strictly inside (0, ANGLE_EPS)");
+static_assert(PARALLEL_REL_TOL > 0.0 && PARALLEL_REL_TOL < 1.0,
+              "PARALLEL_REL_TOL must lie strictly inside (0, 1)");
+static_assert(DET_EPS > 0.0 && DET_EPS < 1.0,
+              "DET_EPS must lie strictly inside (0, 1)");
+static_assert(UNDERFLOW_EPS >= std::numeric_limits<double>::min() && UNDERFLOW_EPS < 1.0,
+              "UNDERFLOW_EPS must stay in the normal double range below 1");
+
+// Fast absolute scalar comparison: true iff eps is finite and
+// std::abs(a - b) <= eps. Uses IEEE-754 rounded subtraction (boundary
+// acceptance may vary by up to ~0.5 ULP at large magnitudes). Non-finite
+// operands (NaN, (+Inf, +Inf), (-Inf, -Inf)) and non-finite (NaN, +/-Inf)
+// or negative eps return false. Default eps is GEOMETRIC_EPS (linear metres);
+// callers comparing squared lengths, areas, or angles must pass the matching
+// dimensioned tolerance explicitly.
 [[nodiscard]] inline bool nearly_equal(double a, double b, double eps = GEOMETRIC_EPS) noexcept {
+    if (!std::isfinite(eps)) return false;
     return std::abs(a - b) <= eps;
 }
 
-// Fast absolute zero predicate: true iff std::abs(a) <= eps (inclusive at
-// +/-eps; signed zeros +0.0 and -0.0 match any eps >= 0.0). Returns false
-// for NaN, +/-Inf, NaN eps, or negative eps. Because NaN returns false,
-// callers that negate this predicate (!is_zero(x)) must also check
-// std::isfinite(x) before treating x as a non-zero finite value. Default
-// eps is GEOMETRIC_EPS (linear metres); squared/area callers must pass
+// Fast absolute zero predicate: true iff eps is finite and std::abs(a) <= eps
+// (inclusive at +/-eps; signed zeros +0.0 and -0.0 match any finite eps >= 0.0).
+// Returns false for NaN, +/-Inf, non-finite eps (NaN, +/-Inf), or negative eps.
+// Because NaN returns false, callers that negate this predicate (!is_zero(x))
+// must also check std::isfinite(x) before treating x as a non-zero finite value.
+// Default eps is GEOMETRIC_EPS (linear metres); squared/area callers must pass
 // MIN_LEN_SQ (or a matching dimensioned tolerance) explicitly.
 [[nodiscard]] inline bool is_zero(double a, double eps = GEOMETRIC_EPS) noexcept {
+    if (!std::isfinite(eps)) return false;
     return std::abs(a) <= eps;
 }
 

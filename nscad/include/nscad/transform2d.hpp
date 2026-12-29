@@ -141,7 +141,7 @@ public:
 
     [[nodiscard]] Transform2D inverse(bool* ok = nullptr) const noexcept;
 
-    [[nodiscard]] bool is_identity(double eps = GEOMETRIC_TOLERANCE) const noexcept;
+    [[nodiscard]] bool is_identity(double eps = policy::GEOMETRIC_EPS) const noexcept;
 
     // Composition / Multiplication
     [[nodiscard]] Transform2D operator*(const Transform2D& rhs) const noexcept;
@@ -176,7 +176,7 @@ public:
     // False when eps is non-finite or negative, or when any entry of either
     // matrix is non-finite. Finite entries match when no absolute difference
     // is strictly greater than eps. +0 and -0 match.
-    [[nodiscard]] bool nearly_equals(const Transform2D& rhs, double eps = GEOMETRIC_TOLERANCE) const noexcept;
+    [[nodiscard]] bool nearly_equals(const Transform2D& rhs, double eps = policy::GEOMETRIC_EPS) const noexcept;
     [[nodiscard]] bool operator==(const Transform2D& rhs) const noexcept;
     [[nodiscard]] bool operator!=(const Transform2D& rhs) const noexcept { return !(*this == rhs); }
 

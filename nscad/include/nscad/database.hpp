@@ -674,6 +674,7 @@ public:
     // =========================================================================
 
     /// \brief Queries entity IDs intersecting or within tolerance of point pt.
+    /// Returns an empty list for a non-finite or negative tolerance.
     [[nodiscard]] std::vector<uint64_t> query_point(const Point2D& pt, double tolerance = 0.0) const;
 
     /// \brief Queries entity IDs completely enclosed within the given box.

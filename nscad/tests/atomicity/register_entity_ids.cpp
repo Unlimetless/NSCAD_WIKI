@@ -40,7 +40,7 @@ bool refusals_use_no_id(CadDatabase& db) {
     CadEntity too_big = line_entity(6.0);
     too_big.id = policy::MAX_ENTITY_ID + 1;
     return refused(db, db.add_line({nan, 0.0}, {1.0, 1.0}), KernelError::InvalidCoordinates) &&
-           refused(db, db.add_line({0.0, 0.0}, {2.0 * MAX_COORDINATE, 0.0}),
+           refused(db, db.add_line({0.0, 0.0}, {2.0 * policy::MAX_COORDINATE, 0.0}),
                    KernelError::CoordinateOutOfRange) &&
            refused(db, db.add_line({1.0, 1.0}, {1.0, 1.0}), KernelError::DegenerateLine) &&
            refused(db, db.add_line({0.0, 0.0}, {1.0, 1.0}, "NO_SUCH_LAYER"), KernelError::UnknownLayer) &&

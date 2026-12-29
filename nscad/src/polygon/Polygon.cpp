@@ -11,10 +11,11 @@
 //   Polygon2D::bounds          - axis-aligned bounding box
 //
 // Internal steps / helpers (in file order):
-//   internal::all_finite       - true when every vertex coordinate is finite
-//   raw_signed_area            - translation-invariant shoelace formula
+//   internal::all_finite            - true when every vertex coordinate is finite
+//   raw_signed_area                 - translation-invariant shoelace formula
+//   internal::polygon_contains_point - ray-cast + boundary check with explicit tolerance
 //
-// Shared with: PolygonValidate.cpp via src/internal/polygon_internal.hpp
+// Shared with: PolygonValidate.cpp and Region.cpp via src/internal/polygon_internal.hpp
 // Tests: tests/geometry/polygon_basics.cpp, tests/input_gate/polygon_validation.cpp
 // Contract: returns 0.0 / false / empty bounds on degenerate or non-finite input.
 #include "nscad/geometry.hpp"
@@ -136,38 +137,47 @@ double Polygon2D::perimeter() const noexcept {
     return total;
 }
 
-bool Polygon2D::contains_point(const Point2D& pt) const noexcept {
-    // An invalid polygon contains no point.
-    if (validate() != KernelError::None) {
+namespace internal {
+
+bool polygon_contains_point(const Polygon2D& poly, const Point2D& pt,
+                            double boundary_tol) noexcept {
+    // An invalid polygon or invalid query/tolerance contains no point.
+    if (poly.validate() != KernelError::None) {
         return false;
     }
-    // A non-finite query point is never inside.
-    if (!std::isfinite(pt.x) || !std::isfinite(pt.y)) {
+    if (!std::isfinite(pt.x) || !std::isfinite(pt.y) ||
+        !std::isfinite(boundary_tol) || boundary_tol < 0.0) {
         return false;
     }
-    const size_t n = vertices.size();
+    const size_t n = poly.vertices.size();
     if (n < 3) {
         return false;
     }
 
     bool inside = false;
     for (size_t i = 0, j = n - 1; i < n; j = i++) {
-        // Boundary check (1 um geometric tolerance)
-        if (Geometry::distance_to_segment(pt, vertices[i], vertices[j]) <= GEOMETRIC_TOLERANCE) {
+        if (Geometry::distance_to_segment(pt, poly.vertices[i], poly.vertices[j]) <= boundary_tol) {
             return true;
         }
 
-        const bool yi_gt = vertices[i].y > pt.y;
-        const bool yj_gt = vertices[j].y > pt.y;
+        const bool yi_gt = poly.vertices[i].y > pt.y;
+        const bool yj_gt = poly.vertices[j].y > pt.y;
         if (yi_gt != yj_gt) {
-            const double intersect_x = vertices[j].x +
-                (pt.y - vertices[j].y) * (vertices[i].x - vertices[j].x) / (vertices[i].y - vertices[j].y);
+            const double intersect_x = poly.vertices[j].x +
+                (pt.y - poly.vertices[j].y) * (poly.vertices[i].x - poly.vertices[j].x) /
+                (poly.vertices[i].y - poly.vertices[j].y);
             if (pt.x < intersect_x) {
                 inside = !inside;
             }
         }
     }
     return inside;
+}
+
+} // namespace internal
+
+bool Polygon2D::contains_point(const Point2D& pt) const noexcept {
+    return internal::polygon_contains_point(*this, pt, policy::GEOMETRIC_EPS);
 }
 
 Bounds2D Polygon2D::bounds() const noexcept {

@@ -36,9 +36,10 @@ struct Region {
 /// hole.validate() must be None; returns the first failing code.
 [[nodiscard]] KernelError validate(const Region& r) noexcept;
 
-/// Material test: inside the outer boundary and neither inside a hole nor
-/// within `tol` of any hole edge (hole-boundary proximity tolerance).
-/// False for an invalid region or a non-finite p.
+/// Material test: inside the outer boundary (using policy::GEOMETRIC_EPS) and
+/// neither inside a hole nor within `tol` of any hole edge (hole-boundary
+/// proximity tolerance). False for an invalid region, a non-finite p, or a
+/// non-finite/negative tol.
 [[nodiscard]] bool is_point_inside(const Region& r, Point2D p,
                                    double tol = policy::GEOMETRIC_EPS) noexcept;
 

@@ -1,10 +1,9 @@
 // NSCAD 2D CAD Kernel - geometry primitives.
 // Single-responsibility header (point/box/analytic/polygon). Also hosts the
-// kernel-wide constants (GEOMETRIC_TOLERANCE, MAX_COORDINATE, PI,
-// TWO_PI), the resolve safety rails (MAX_EXPLODE_DEPTH,
-// DEFAULT_RESOLVE_BUDGET, ResolveBudget), and the KernelError enum +
-// to_string - because every layer (entities, db, dimensions) depends on
-// these.
+// kernel-wide mathematical constants (PI, TWO_PI), the resolve safety rails
+// (MAX_EXPLODE_DEPTH, DEFAULT_RESOLVE_BUDGET, ResolveBudget), and the
+// KernelError enum + to_string - because every layer (entities, db,
+// dimensions) depends on these.
 #ifndef NSCAD_GEOMETRY_HPP
 #define NSCAD_GEOMETRY_HPP
 
@@ -26,9 +25,7 @@
 
 namespace nscad::kernel {
 
-// Constants & Coordinate Envelope bound to centralized precision.hpp
-inline constexpr double GEOMETRIC_TOLERANCE = policy::GEOMETRIC_EPS;
-inline constexpr double MAX_COORDINATE = policy::MAX_COORDINATE;
+// Mathematical constants (numeric tolerances and coordinate envelope live in nscad/precision.hpp)
 inline constexpr double PI = 3.14159265358979323846;
 inline constexpr double TWO_PI = 6.28318530717958647692;
 
@@ -339,7 +336,11 @@ struct Point2D {
 #endif
     }
 
-    [[nodiscard]] bool nearly_equals(const Point2D& rhs, double tolerance = GEOMETRIC_TOLERANCE) const noexcept;
+    // Axis-aligned (L-infinity) comparison: true iff both coordinates and
+    // tolerance are finite, tolerance >= 0, and |x - rhs.x| <= tolerance &&
+    // |y - rhs.y| <= tolerance (not Euclidean distance; diagonal separation may
+    // reach sqrt(2) * tolerance).
+    [[nodiscard]] bool nearly_equals(const Point2D& rhs, double tolerance = policy::GEOMETRIC_EPS) const noexcept;
     // {+0,+0} only for policy::is_zero(length()). A non-finite length returns {NaN,NaN}.
     [[nodiscard]] Point2D normalized()        const noexcept;
     [[nodiscard]] Point2D perpendicular()     const noexcept { return {-y, x}; }
@@ -368,7 +369,7 @@ inline constexpr Point2D operator*(double s, const Point2D& p) noexcept {
     return {s * p.x, s * p.y};
 }
 
-// Bounds2D - axis-aligned bounding box. Comparisons use GEOMETRIC_TOLERANCE
+// Bounds2D - axis-aligned bounding box. Comparisons use policy::GEOMETRIC_EPS
 // (1 um geometric tolerance contract; audit C-8).
 struct Bounds2D {
     Point2D min_pt{0.0, 0.0};

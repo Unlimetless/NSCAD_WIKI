@@ -3,6 +3,7 @@
 // Owns expand, intersects, contains, reset, and similar primitive ops
 // on Bounds2D. Database-level bounds CACHE lives in src/database/DatabaseBounds.cpp.
 #include "nscad/geometry.hpp"
+#include "nscad/precision.hpp"
 #include <algorithm>
 #include <cmath>
 
@@ -58,32 +59,32 @@ void Bounds2D::expand(const Bounds2D& other) noexcept {
     expand(other.max_pt);
 }
 
-// Containment/intersection tests use GEOMETRIC_TOLERANCE (1 um coordinate envelope contract)
+// Containment/intersection tests use policy::GEOMETRIC_EPS (1 um coordinate envelope contract)
 // safely above the double-precision floating-point noise floor across the entire coordinate grid.
 bool Bounds2D::contains(const Point2D& pt) const noexcept {
     if (empty || !corners_finite(*this)) {
         return false;
     }
-    return pt.x >= min_pt.x - GEOMETRIC_TOLERANCE && pt.x <= max_pt.x + GEOMETRIC_TOLERANCE &&
-           pt.y >= min_pt.y - GEOMETRIC_TOLERANCE && pt.y <= max_pt.y + GEOMETRIC_TOLERANCE;
+    return pt.x >= min_pt.x - policy::GEOMETRIC_EPS && pt.x <= max_pt.x + policy::GEOMETRIC_EPS &&
+           pt.y >= min_pt.y - policy::GEOMETRIC_EPS && pt.y <= max_pt.y + policy::GEOMETRIC_EPS;
 }
 
 bool Bounds2D::contains(const Bounds2D& other) const noexcept {
     if (empty || other.empty || !corners_finite(*this) || !corners_finite(other)) {
         return false;
     }
-    return other.min_pt.x >= min_pt.x - GEOMETRIC_TOLERANCE && other.max_pt.x <= max_pt.x + GEOMETRIC_TOLERANCE &&
-           other.min_pt.y >= min_pt.y - GEOMETRIC_TOLERANCE && other.max_pt.y <= max_pt.y + GEOMETRIC_TOLERANCE;
+    return other.min_pt.x >= min_pt.x - policy::GEOMETRIC_EPS && other.max_pt.x <= max_pt.x + policy::GEOMETRIC_EPS &&
+           other.min_pt.y >= min_pt.y - policy::GEOMETRIC_EPS && other.max_pt.y <= max_pt.y + policy::GEOMETRIC_EPS;
 }
 
 bool Bounds2D::intersects(const Bounds2D& other) const noexcept {
     if (empty || other.empty || !corners_finite(*this) || !corners_finite(other)) {
         return false;
     }
-    if (max_pt.x < other.min_pt.x - GEOMETRIC_TOLERANCE || min_pt.x > other.max_pt.x + GEOMETRIC_TOLERANCE) {
+    if (max_pt.x < other.min_pt.x - policy::GEOMETRIC_EPS || min_pt.x > other.max_pt.x + policy::GEOMETRIC_EPS) {
         return false;
     }
-    if (max_pt.y < other.min_pt.y - GEOMETRIC_TOLERANCE || min_pt.y > other.max_pt.y + GEOMETRIC_TOLERANCE) {
+    if (max_pt.y < other.min_pt.y - policy::GEOMETRIC_EPS || min_pt.y > other.max_pt.y + policy::GEOMETRIC_EPS) {
         return false;
     }
     return true;

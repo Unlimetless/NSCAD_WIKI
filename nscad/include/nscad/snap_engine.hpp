@@ -141,6 +141,7 @@ private:
                                 const Point2D& origin = Point2D{0.0, 0.0}) noexcept;
 
 /// Tangent from `from` onto a circle or arc. The cursor only chooses the object and which of the two points.
+/// A non-finite or negative tolerance returns an unsnapped SnapResult.
 [[nodiscard]] SnapResult snap_tangent(const Point2D& from,
                                       const Point2D& cursor,
                                       const CadEntity& entity,
