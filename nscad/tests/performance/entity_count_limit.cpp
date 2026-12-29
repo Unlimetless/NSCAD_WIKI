@@ -7,7 +7,7 @@
 // already fitted the limit.
 #include "test_framework.h"
 #include "kernel.h"
-#include "nscad/policy.hpp"
+#include "nscad/limits.hpp"
 
 #include <cstdint>
 #include <string_view>

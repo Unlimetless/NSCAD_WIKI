@@ -4,7 +4,7 @@
 #include "internal/exact_orient.hpp"
 #include "internal/exact_crossing.hpp"
 #include "internal/tolerance.hpp"
-#include "nscad/policy.hpp"
+#include "nscad/precision.hpp"
 
 #include <bit>
 #include <cmath>

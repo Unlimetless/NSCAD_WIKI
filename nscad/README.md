@@ -10,7 +10,7 @@ A deterministic, dependency-free 2D CAD engine: entity database, spatial indexin
 
 1. [Overview & Core Guardrails](#1-overview--core-guardrails)
    - [1.5 Contract](#15-contract)
-2. [Modular Architecture - 27 Header Matrix (`kernel.h` umbrella and 26 `nscad/` headers)](#2-modular-architecture---27-header-matrix-kernelh-umbrella-and-26-nscad-headers)
+2. [Modular Architecture - Header Matrix](#2-modular-architecture---header-matrix)
    - [2.1 Source layout](#21-source-layout)
 3. [Integration Guide](#3-integration-guide)
 4. [Comprehensive API Handbook](#4-comprehensive-api-handbook)
@@ -45,7 +45,7 @@ The kernel has no notion of "parcel," "municipality," "zoning," or any other app
 
 ### 1.4 Numerical Tolerance Policy
 
-All tolerances are centralized in [`nscad/policy.hpp`](include/nscad/policy.hpp) - nothing in the kernel hardcodes a magic epsilon:
+All tolerances live in [`nscad/precision.hpp`](include/nscad/precision.hpp), UB-free float/stream integer conversions live in [`nscad/checked_cast.hpp`](include/nscad/checked_cast.hpp), and document/format/work caps live in [`nscad/limits.hpp`](include/nscad/limits.hpp) ([`nscad/policy.hpp`](include/nscad/policy.hpp) is a thin umbrella combining those three headers) - nothing in the kernel hardcodes a magic epsilon:
 
 | Constant | Value | Meaning |
 |---|---|---|
@@ -77,23 +77,31 @@ All trigonometric, inverse-trigonometric, and Euclidean norm calls in the kernel
 
 ---
 
-## 2. Modular Architecture - 27 Header Matrix (kernel.h umbrella and 26 nscad headers)
+## 2. Modular Architecture - Header Matrix
 
-The kernel can be consumed either via the single umbrella header `kernel.h` or via the 26 single-responsibility headers under `nscad/` directly. The matrix below lists the umbrella and the core headers; public includes form a DAG: `persistence.hpp` depends on `database.hpp`, and `database.hpp` does not include `persistence.hpp`. `policy.hpp` and `styles.hpp` include no project header; `geometry.hpp` includes `policy.hpp` and the generated `nscad/version.hpp`.
+The kernel can be consumed either via the single umbrella header `kernel.h` or via the single-responsibility headers under `nscad/` directly. The matrix below lists the umbrella and every public header; public includes form a DAG: `persistence.hpp` depends on `database.hpp`, and `database.hpp` does not include `persistence.hpp`. `precision.hpp`, `checked_cast.hpp`, `limits.hpp`, `math.hpp`, `semantic.hpp`, and `styles.hpp` include no project header; `geometry.hpp` includes `precision.hpp` and the generated `nscad/version.hpp`.
 
 | Header File | Responsibility | Depends On |
 |---|---|---|
-| [`<kernel.h>`](include/kernel.h) | Umbrella header including the complete kernel API. | the 22 `nscad/` headers below |
-| [`<nscad/policy.hpp>`](include/nscad/policy.hpp) | Centralized numerical contract (tolerances, epsilons, coordinate envelope). | - |
-| [`<nscad/geometry.hpp>`](include/nscad/geometry.hpp) | Mathematical primitives (`Point2D`, `Bounds2D`, `Geometry`, `Polygon2D`), kernel constants, `KernelError`. | `policy.hpp`, `version.hpp` (generated) |
-| [`<nscad/transform2d.hpp>`](include/nscad/transform2d.hpp) | 2D affine transformation matrices (`Transform2D`). | `geometry.hpp`, `policy.hpp` |
+| [`<kernel.h>`](include/kernel.h) | Umbrella header including the complete kernel API (29 `nscad/` headers; `semantic.hpp` enters via `entities.hpp`). | all `nscad/` headers below except standalone `semantic.hpp` |
+| [`<nscad/precision.hpp>`](include/nscad/precision.hpp) | Coordinate envelope, geometric/angular/algebraic tolerances, and scalar predicates (`nearly_equal`, `is_zero`). | - |
+| [`<nscad/checked_cast.hpp>`](include/nscad/checked_cast.hpp) | Controlled UB-free `double` / stream-size integer conversions (`checked_*`). | - |
+| [`<nscad/limits.hpp>`](include/nscad/limits.hpp) | Document, format, undo, hatch, snap, and DoS resource caps. | - |
+| [`<nscad/policy.hpp>`](include/nscad/policy.hpp) | Thin policy umbrella combining `precision.hpp`, `checked_cast.hpp`, and `limits.hpp`. | `precision.hpp`, `checked_cast.hpp`, `limits.hpp` |
+| [`<nscad/math.hpp>`](include/nscad/math.hpp) | Deterministic fdlibm-derived trigonometry, inverse trig, and `hypot` (`<= 1 ULP`). | - |
+| [`<nscad/geometry.hpp>`](include/nscad/geometry.hpp) | Mathematical primitives (`Point2D`, `Bounds2D`, `Geometry`, `Polygon2D`), kernel constants, `KernelError`. | `precision.hpp`, `version.hpp` (generated) |
+| [`<nscad/polygon_offset.hpp>`](include/nscad/polygon_offset.hpp) | Single-loop polygon offsetting (`offset`, `offset_edges`). | `geometry.hpp` |
+| [`<nscad/offset_rings.hpp>`](include/nscad/offset_rings.hpp) | Multi-ring cleaned polygon offsetting (`offset_rings`). | `geometry.hpp` |
+| [`<nscad/polygon_slice.hpp>`](include/nscad/polygon_slice.hpp) | Half-plane line slicing of polygons (`slice`). | `geometry.hpp` |
+| [`<nscad/transform2d.hpp>`](include/nscad/transform2d.hpp) | 2D affine transformation matrices (`Transform2D`). | `geometry.hpp`, `precision.hpp` |
 | [`<nscad/spatial_index.hpp>`](include/nscad/spatial_index.hpp) | R-Tree spatial index for point/window/crossing queries (`SpatialIndex`). | `geometry.hpp` |
-| [`<nscad/region.hpp>`](include/nscad/region.hpp) | Formal 2D region (outer boundary + holes, AutoCAD winding convention). | `geometry.hpp` |
+| [`<nscad/region.hpp>`](include/nscad/region.hpp) | Formal 2D region (outer boundary + holes, AutoCAD winding convention). | `geometry.hpp`, `precision.hpp` |
 | [`<nscad/polygon_boolean.hpp>`](include/nscad/polygon_boolean.hpp) | Planar polygon clipping: Union, Intersection, Difference, Xor. | `geometry.hpp`, `region.hpp` |
 | [`<nscad/simplify.hpp>`](include/nscad/simplify.hpp) | Douglas-Peucker polyline vertex reduction for LOD. | `geometry.hpp` |
 | [`<nscad/attribute.hpp>`](include/nscad/attribute.hpp) | Block attribute definitions/values (`AttributeDef`, `AttributeValue`). | `geometry.hpp` |
-| [`<nscad/hatch.hpp>`](include/nscad/hatch.hpp) | Solid/pattern hatch boundary calculations (`HatchKernel`). | `geometry.hpp`, `polygon_boolean.hpp` |
-| [`<nscad/entities.hpp>`](include/nscad/entities.hpp) | Discriminated entity payload (`CadEntity`), `CadBlock`, `CadLayer`. | `geometry.hpp`, `hatch.hpp`, `attribute.hpp` |
+| [`<nscad/semantic.hpp>`](include/nscad/semantic.hpp) | Opaque key/value extended-data records (`SemanticField`, `SemanticValue`). | - |
+| [`<nscad/hatch.hpp>`](include/nscad/hatch.hpp) | Solid/pattern hatch boundary calculations (`HatchKernel`). | `geometry.hpp`, `limits.hpp`, `precision.hpp`, `polygon_boolean.hpp` |
+| [`<nscad/entities.hpp>`](include/nscad/entities.hpp) | Discriminated entity payload (`CadEntity`), `CadBlock`, `CadLayer`. | `geometry.hpp`, `limits.hpp`, `hatch.hpp`, `attribute.hpp`, `semantic.hpp` |
 | [`<nscad/styles.hpp>`](include/nscad/styles.hpp) | Symbol tables: linetypes, text styles, dimension styles. | - |
 | [`<nscad/dimensions.hpp>`](include/nscad/dimensions.hpp) | Aligned, radial, diameter, angular, and ordinate dimension geometry (`Dimension`). | `entities.hpp` |
 | [`<nscad/leader.hpp>`](include/nscad/leader.hpp) | Leader arrow, landing, and note (`Leader::explode`). | `entities.hpp` |
@@ -102,12 +110,12 @@ The kernel can be consumed either via the single umbrella header `kernel.h` or v
 | [`<nscad/snap_engine.hpp>`](include/nscad/snap_engine.hpp) | Object snap (`SnapEngine`) plus ortho, polar, grid, and tangent helpers. | `geometry.hpp`, `entities.hpp` |
 | [`<nscad/selection.hpp>`](include/nscad/selection.hpp) | Selection sets and bulk atomic transformations (`SelectionSet`). | `geometry.hpp` |
 | [`<nscad/transaction.hpp>`](include/nscad/transaction.hpp) | Inverse-delta journaling and single-step transaction guard. | `entities.hpp`, `styles.hpp`, `dimensions.hpp`, `constraint.hpp` |
-| [`<nscad/undo_stack.hpp>`](include/nscad/undo_stack.hpp) | Bounded (100-deep and by `policy::MAX_UNDO_BYTES`, 256 MiB) multi-step Undo/Redo journal container. | `policy.hpp`, `transaction.hpp` |
+| [`<nscad/undo_stack.hpp>`](include/nscad/undo_stack.hpp) | Bounded (100-deep and by `policy::MAX_UNDO_BYTES`, 256 MiB) multi-step Undo/Redo journal container. | `limits.hpp`, `transaction.hpp` |
 | [`<nscad/constraint.hpp>`](include/nscad/constraint.hpp) | Closed-form 2D geometric constraint solver. | `geometry.hpp` |
-| [`<nscad/persistence.hpp>`](include/nscad/persistence.hpp) | Native `.nscad` streaming JSON save/load with schema validation. | `database.hpp` |
-| [`<nscad/database.hpp>`](include/nscad/database.hpp) | `CadDatabase` - entity CRUD, draw order, spatial/undo/constraint orchestration. | `entities.hpp`, `geometry.hpp`, `hatch.hpp`, `grip.hpp`, `selection.hpp`, `transform2d.hpp`, `styles.hpp`, `dimensions.hpp`, `transaction.hpp`, `undo_stack.hpp`, `constraint.hpp`, `spatial_index.hpp` |
+| [`<nscad/persistence.hpp>`](include/nscad/persistence.hpp) | Native `.nscad` streaming JSON save/load with schema validation. | `database.hpp`, `limits.hpp` |
+| [`<nscad/database.hpp>`](include/nscad/database.hpp) | `CadDatabase` - entity CRUD, draw order, spatial/undo/constraint orchestration. | `entities.hpp`, `geometry.hpp`, `limits.hpp`, `hatch.hpp`, `grip.hpp`, `selection.hpp`, `transform2d.hpp`, `styles.hpp`, `dimensions.hpp`, `transaction.hpp`, `undo_stack.hpp`, `constraint.hpp`, `spatial_index.hpp` |
 
-Every header in this table is independently `#include`-able with no hidden ordering requirement - verified by [`tests/test_includes.cpp`](tests/test_includes.cpp), which includes and exercises each one in isolation.
+Every header in this table is independently `#include`-able with no hidden ordering requirement - enforced at build time by the CMake `kernel_header_checks` target (which compiles each header in `KERNEL_HEADERS` in its own isolated translation unit under `-Werror`). Functional API smoke tests for the main public headers live in [`tests/test_includes.cpp`](tests/test_includes.cpp).
 
 ### 2.1 Source layout
 
@@ -122,6 +130,7 @@ Directories under `src/`:
 - `src/geometry/`: `Point2D`, `Bounds2D`, `Geometry`, `CadEntity`, and `Transform2D`.
 - `src/hatch/`: hatch boundary loops and pattern/solid fill generation.
 - `src/internal/`: private headers shared only across `src/` translation units.
+- `src/math/`: deterministic fdlibm-derived trigonometry, inverse trigonometry, and `hypot`.
 - `src/polygon/`: `Polygon2D` measurements, validation, offset, offset rings, slicing, `Region`, and simplification.
 - `src/selection/`: selection sets and R-tree spatial index.
 - `src/snap/`: object snap engine and intersection/tangent helpers.
@@ -158,7 +167,7 @@ Downstream projects should never vendor the kernel's source tree. Consume it thr
 kernel-dist/
 |-- include/
 |   |-- kernel.h
-|   `-- nscad/            # the 22 nscad/ headers
+|   `-- nscad/            # modular nscad/ headers plus generated version.hpp
 `-- lib/
     |-- libnscad_kernel.a             # host archive used by find_package (macOS or Linux)
     |-- macos/libnscad_kernel.a     # produced by ./build.sh on macOS

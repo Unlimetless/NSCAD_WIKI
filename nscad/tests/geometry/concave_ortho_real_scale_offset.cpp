@@ -10,7 +10,7 @@
 #include "kernel.h"
 #include "nscad/offset_rings.hpp"
 #include "nscad/polygon_offset.hpp"
-#include "nscad/policy.hpp"
+#include "nscad/precision.hpp"
 #include "geometry/concave_ortho_shapes.h"
 #include <cmath>
 #include <cstddef>

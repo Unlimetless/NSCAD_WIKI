@@ -4,7 +4,7 @@
 #include "test_framework.h"
 #include "kernel.h"
 #include "nscad/polygon_offset.hpp"
-#include "nscad/policy.hpp"
+#include "nscad/precision.hpp"
 #include "geometry/concave_ortho_shapes.h"
 
 using namespace nscad::kernel;

@@ -24,7 +24,7 @@ using namespace nscad::kernel;
 
 namespace {
 
-// D8: the merge distance, 1 mm (policy::DIM_CHAIN_MERGE_DIST).
+// D8: the merge distance, 1 mm (DIM_CHAIN_MERGE_DIST in dimensions.hpp).
 constexpr double kMerge = 1e-3;
 
 bool same_bits(const Point2D& a, const Point2D& b) {

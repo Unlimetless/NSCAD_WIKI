@@ -1,7 +1,7 @@
 // NSCAD 2D CAD Kernel - Closed-Form 2D Geometric Constraints Unit Tests
 #include "test_framework.h"
 #include "kernel.h"
-#include "nscad/policy.hpp"
+#include "nscad/precision.hpp"
 #include <cmath>
 #include <limits>
 

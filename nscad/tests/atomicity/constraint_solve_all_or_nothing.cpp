@@ -4,7 +4,7 @@
 // nor the stored constraints change.
 #include "test_framework.h"
 #include "kernel.h"
-#include "nscad/policy.hpp"
+#include "nscad/precision.hpp"
 #include <cmath>
 #include <limits>
 

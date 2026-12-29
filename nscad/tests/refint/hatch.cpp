@@ -9,7 +9,7 @@
 #include "test_framework.h"
 #include "kernel.h"
 #include "internal/refint.hpp"
-#include "nscad/policy.hpp"
+#include "nscad/precision.hpp"
 #include <cstddef>
 #include <cstdint>
 #include <limits>

@@ -17,7 +17,8 @@
 #include "kernel.h"
 #include "nscad/geometry.hpp"
 #include "nscad/persistence.hpp"
-#include "nscad/policy.hpp"
+#include "nscad/precision.hpp"
+#include "nscad/limits.hpp"
 #include <cstddef>
 #include <cstdint>
 #include <string>

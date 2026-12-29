@@ -14,7 +14,7 @@
 // exact shoelace area of the routed rings (16-ulp window).
 #include "test_framework.h"
 #include "kernel.h"
-#include "nscad/policy.hpp"
+#include "nscad/precision.hpp"
 
 #include <cmath>
 #include <limits>

@@ -5,6 +5,7 @@
 
 #include "geometry.hpp"
 #include "limits.hpp"
+#include "precision.hpp"
 #include "polygon_boolean.hpp"
 #include <cstddef>
 #include <cstdint>

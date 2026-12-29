@@ -4,7 +4,7 @@
 // 0.6.0 and 0.7.0 files have none.
 #include "test_framework.h"
 #include "kernel.h"
-#include "nscad/policy.hpp"
+#include "nscad/limits.hpp"
 #include <cstddef>
 #include <cstdint>
 #include <string>

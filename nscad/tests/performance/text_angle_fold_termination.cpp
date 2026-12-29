@@ -6,7 +6,6 @@
 #include "test_framework.h"
 #include "kernel.h"
 #include "nscad/geometry.hpp"
-#include "nscad/policy.hpp"
 #include <cmath>
 #include <cstddef>
 #include <string>

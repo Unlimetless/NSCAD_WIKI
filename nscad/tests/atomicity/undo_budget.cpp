@@ -9,7 +9,7 @@
 // cleared and CadDatabase::history_dropped() reports it.
 #include "test_framework.h"
 #include "kernel.h"
-#include "nscad/policy.hpp"
+#include "nscad/limits.hpp"
 #include "nscad/transaction.hpp"
 
 #include <cstddef>

@@ -1,6 +1,6 @@
 // NSCAD 2D CAD Kernel - geometry primitives.
 // Single-responsibility header (point/box/analytic/polygon). Also hosts the
-// kernel-wide constants (EPSILON, GEOMETRIC_TOLERANCE, MAX_COORDINATE, PI,
+// kernel-wide constants (GEOMETRIC_TOLERANCE, MAX_COORDINATE, PI,
 // TWO_PI), the resolve safety rails (MAX_EXPLODE_DEPTH,
 // DEFAULT_RESOLVE_BUDGET, ResolveBudget), and the KernelError enum +
 // to_string - because every layer (entities, db, dimensions) depends on
@@ -27,7 +27,6 @@
 namespace nscad::kernel {
 
 // Constants & Coordinate Envelope bound to centralized precision.hpp
-inline constexpr double EPSILON = policy::ANGLE_EPS;
 inline constexpr double GEOMETRIC_TOLERANCE = policy::GEOMETRIC_EPS;
 inline constexpr double MAX_COORDINATE = policy::MAX_COORDINATE;
 inline constexpr double PI = 3.14159265358979323846;

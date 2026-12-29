@@ -773,7 +773,7 @@ if(NSCAD_BUILD_TESTS)
     endif()
 
     add_test(NAME kernel_tests COMMAND kernel_tests)
-    # No tolerance literal in src/ outside policy.hpp.
+    # No tolerance literal in src/ outside precision.hpp.
     add_test(NAME tolerance_literal_gate
              COMMAND ${CMAKE_COMMAND} -DSRC_DIR=${CMAKE_CURRENT_SOURCE_DIR}/src
                      -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/check_tolerance_literals.cmake)
@@ -788,6 +788,48 @@ if(NSCAD_BUILD_TESTS)
                                  PASS_REGULAR_EXPRESSION "src/x.cpp:1: tolerance literal")
         endif()
     endforeach()
+
+    # ==========================================================================
+    # Standalone header self-containment checks: compile one generated TU per
+    # header in KERNEL_HEADERS, including ONLY that header, under the same
+    # strict warning flags as kernel. Catches hidden include-order dependencies
+    # that tests/test_includes.cpp cannot see because it includes kernel.h first.
+    # ==========================================================================
+    set(_nscad_header_check_sources)
+    foreach(_hdr IN LISTS KERNEL_HEADERS)
+        string(REGEX REPLACE "^include/" "" _inc_path "${_hdr}")
+        string(MAKE_C_IDENTIFIER "${_inc_path}" _hdr_id)
+        set(_stub "${CMAKE_CURRENT_BINARY_DIR}/header_checks/check_${_hdr_id}.cpp")
+        file(GENERATE OUTPUT "${_stub}"
+             CONTENT "// Auto-generated standalone header check.\n#include \"${_inc_path}\"\n")
+        list(APPEND _nscad_header_check_sources "${_stub}")
+    endforeach()
+    add_library(kernel_header_checks OBJECT ${_nscad_header_check_sources})
+    target_link_libraries(kernel_header_checks PRIVATE kernel)
+    if(MSVC)
+        target_compile_options(kernel_header_checks PRIVATE
+            /W4 /WX /permissive- /utf-8 /DNOMINMAX /D_CRT_SECURE_NO_WARNINGS /fp:precise)
+        if(NOT NSCAD_ENABLE_EXCEPTIONS)
+            target_compile_options(kernel_header_checks PRIVATE /EHs-c-)
+            target_compile_definitions(kernel_header_checks PRIVATE _HAS_EXCEPTIONS=0)
+        endif()
+        if(NOT NSCAD_ENABLE_RTTI)
+            target_compile_options(kernel_header_checks PRIVATE /GR-)
+        endif()
+    else()
+        target_compile_options(kernel_header_checks PRIVATE
+            ${NSCAD_BASE_STRICT_WARNING_FLAGS}
+            -ffp-contract=off
+        )
+        nscad_apply_strict_warnings(kernel_header_checks)
+        nscad_apply_stdlib_hardening(kernel_header_checks)
+        if(NOT NSCAD_ENABLE_EXCEPTIONS)
+            target_compile_options(kernel_header_checks PRIVATE -fno-exceptions)
+        endif()
+        if(NOT NSCAD_ENABLE_RTTI)
+            target_compile_options(kernel_header_checks PRIVATE -fno-rtti)
+        endif()
+    endif()
 
     # ==========================================================================
     # Allocation-order probe for register_entity

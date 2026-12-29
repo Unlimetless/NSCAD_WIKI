@@ -12,7 +12,7 @@
 // meeting only at corners, so that xor stays two shapes.
 #include "test_framework.h"
 #include "kernel.h"
-#include "nscad/policy.hpp"
+#include "nscad/precision.hpp"
 #include "geometry/concave_ortho_shapes.h"
 
 using namespace nscad::kernel;

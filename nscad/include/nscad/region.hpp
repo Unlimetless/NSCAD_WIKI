@@ -8,6 +8,7 @@
 #define NSCAD_REGION_HPP
 
 #include "geometry.hpp"
+#include "precision.hpp"
 #include <cstddef>
 #include <vector>
 

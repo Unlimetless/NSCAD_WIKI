@@ -22,7 +22,8 @@
 #include "kernel.h"
 #include "nscad/geometry.hpp"
 #include "nscad/hatch.hpp"
-#include "nscad/policy.hpp"
+#include "nscad/precision.hpp"
+#include "nscad/limits.hpp"
 #include <cmath>
 #include <cstddef>
 

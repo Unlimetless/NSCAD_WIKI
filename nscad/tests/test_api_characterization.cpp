@@ -10,11 +10,10 @@
 using namespace nscad::kernel;
 using namespace nscad::test;
 
-// Api_Char_A3_SolveOnMovedDatabase and Api_Char_D2_MTextWrapExtremeWidth
-// moved verbatim to tests/test_ub_characterization.cpp (opt-in
-// kernel_ub_characterization target): they deliberately trigger a
-// stack-use-after-scope and an out-of-range cast; the pinned baseline varies
-// by compiler. UB characterization; intended to become a contract test.
+// Api_Char_A3_SolveOnMovedDatabase was promoted to a contract test in
+// tests/geometry/constraint_solver.cpp (Constraint_SolveOnMovedDatabase_AppliesConstraint).
+// Api_Char_D2_MTextWrapExtremeWidth was promoted to a contract test in
+// tests/test_mtext.cpp (MText_WrapInvalidOrOverflowWidthFailsClosed).
 
 TEST_CASE(Api_Char_A5_LastErrorConsistency) {
     CadDatabase db;
@@ -97,11 +96,8 @@ TEST_CASE(Api_Char_A6_DegenerateEntities) {
     return true;
 }
 
-// Api_Char_D2_MTextWrapExtremeWidth moved verbatim to
-// tests/test_ub_characterization.cpp (opt-in kernel_ub_characterization
-// target): the extreme 1e300 width triggers an out-of-range cast whose
-// pinned baseline varies by compiler. UB characterization is intended to
-// become a contract test.
+// Api_Char_D2_MTextWrapExtremeWidth was promoted to a contract test in
+// tests/test_mtext.cpp (MText_WrapInvalidOrOverflowWidthFailsClosed).
 
 TEST_CASE(Api_Char_D3_HatchScanlineTruncation) {
     HatchKernel hk;

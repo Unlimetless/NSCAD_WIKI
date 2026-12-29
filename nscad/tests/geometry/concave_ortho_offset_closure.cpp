@@ -6,7 +6,7 @@
 #include "kernel.h"
 #include "nscad/polygon_offset.hpp"
 #include "nscad/offset_rings.hpp"
-#include "nscad/policy.hpp"
+#include "nscad/precision.hpp"
 
 #include <algorithm>
 #include <cmath>

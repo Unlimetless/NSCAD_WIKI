@@ -12,7 +12,7 @@
 // callers (Geometry::tessellate_bulge and MText::wrap) for inputs above 2^32.
 #include "test_framework.h"
 #include "kernel.h"
-#include "nscad/policy.hpp"
+#include "nscad/checked_cast.hpp"
 #include <cmath>
 #include <cstddef>
 #include <cstdint>

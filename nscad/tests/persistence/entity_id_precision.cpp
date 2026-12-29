@@ -8,7 +8,7 @@
 // document unchanged and sets last_error() to PersistenceFailed.
 #include "test_framework.h"
 #include "kernel.h"
-#include "nscad/policy.hpp"
+#include "nscad/limits.hpp"
 #include <cstdint>
 #include <string>
 

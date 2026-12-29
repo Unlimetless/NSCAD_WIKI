@@ -4,7 +4,8 @@
 
 #include "test_framework.h"
 #include "kernel.h"
-#include "nscad/policy.hpp"
+#include "nscad/checked_cast.hpp"
+#include "nscad/limits.hpp"
 #include <string>
 #include <cmath>
 #include <climits>

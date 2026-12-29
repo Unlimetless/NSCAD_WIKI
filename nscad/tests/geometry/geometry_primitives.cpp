@@ -500,7 +500,7 @@ TEST_CASE(Geometry_OffsetPolygonVariable_ZeroAreaCollapseReturnsEmpty) {
 
 // ---------------------------------------------------------------------------
 // Contract tests for the controlled float -> integer
-// conversion helpers in nscad/policy.hpp.
+// conversion helpers in nscad/checked_cast.hpp.
 // ---------------------------------------------------------------------------
 
 TEST_CASE(Policy_CheckedFloatToInt_RejectsNonFiniteValues) {

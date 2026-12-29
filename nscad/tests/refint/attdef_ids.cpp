@@ -14,7 +14,6 @@
 // CorruptBlock and leaves the open document unchanged.
 #include "test_framework.h"
 #include "kernel.h"
-#include "nscad/policy.hpp"
 #include <cstdint>
 #include <limits>
 #include <string>

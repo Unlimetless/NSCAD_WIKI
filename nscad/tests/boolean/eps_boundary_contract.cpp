@@ -13,7 +13,7 @@
 // Adding the gap to 4 rounds the stored separation above GEOMETRIC_EPS.
 #include "test_framework.h"
 #include "kernel.h"
-#include "nscad/policy.hpp"
+#include "nscad/precision.hpp"
 #include "internal/polygon_boolean_internal.hpp"
 
 #include <algorithm>

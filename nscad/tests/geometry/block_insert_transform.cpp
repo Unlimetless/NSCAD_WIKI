@@ -4,7 +4,7 @@
 // scale is applied before rotation, and a negative scale component mirrors.
 #include "test_framework.h"
 #include "kernel.h"
-#include "nscad/policy.hpp"
+#include "nscad/precision.hpp"
 #include <cmath>
 
 using namespace nscad::kernel;

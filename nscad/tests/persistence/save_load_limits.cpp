@@ -13,7 +13,7 @@
 #include "test_framework.h"
 #include "kernel.h"
 #include "nscad/persistence.hpp"
-#include "nscad/policy.hpp"
+#include "nscad/limits.hpp"
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>

@@ -12,7 +12,6 @@
 #define NSCAD_PRECISION_HPP
 
 #include <cmath>
-#include <cstdint>
 
 namespace nscad::kernel::policy {
 

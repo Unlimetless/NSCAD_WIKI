@@ -5,7 +5,7 @@
 // short edge and a long edge. A corner touch chains as two simple squares.
 #include "test_framework.h"
 #include "kernel.h"
-#include "nscad/policy.hpp"
+#include "nscad/precision.hpp"
 #include "geometry/concave_ortho_shapes.h"
 #include "internal/polygon_boolean_internal.hpp"
 

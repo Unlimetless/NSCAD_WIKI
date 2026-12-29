@@ -9,6 +9,7 @@
 // leaves its journal only after it is applied.
 #include "nscad/undo_stack.hpp"
 #include "nscad/database.hpp"
+#include "nscad/limits.hpp"
 #include "internal/ascii_utils.hpp"
 #include "internal/refint.hpp"
 #include "internal/reserve.hpp"

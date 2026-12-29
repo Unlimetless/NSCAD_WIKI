@@ -1,7 +1,7 @@
 // NSCAD 2D CAD Kernel - Selection Set Unit Tests (FAZ 4.2)
 #include "test_framework.h"
 #include "kernel.h"
-#include "nscad/policy.hpp"
+#include "nscad/precision.hpp"
 #include <cmath>
 #include <limits>
 

@@ -1,5 +1,7 @@
-// NSCAD 2D CAD Kernel - Standalone Header Inclusion Tests (G9)
-// Verifies that every single modular header under nscad/ is fully self-contained.
+// NSCAD 2D CAD Kernel - Public Header API Smoke Tests (G9)
+// Exercises the main public headers functionally (standalone self-contained
+// compilation of every header in KERNEL_HEADERS is enforced by CMake's
+// kernel_header_checks target).
 #include "test_framework.h"
 #include "kernel.h"
 #include "nscad/precision.hpp"
