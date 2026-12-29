@@ -107,17 +107,18 @@ Point2D closest_on_segment(const Point2D& p, const Point2D& a, const Point2D& b)
     return proj;
 }
 
-bool point_on_segment(const Point2D& p, const Point2D& a, const Point2D& b, double eps = policy::GEOMETRIC_EPS) noexcept {
-    const double min_x = std::min(a.x, b.x) - eps;
-    const double max_x = std::max(a.x, b.x) + eps;
-    const double min_y = std::min(a.y, b.y) - eps;
-    const double max_y = std::max(a.y, b.y) + eps;
+bool point_on_segment(const Point2D& p, const Point2D& a, const Point2D& b) noexcept {
+    const double min_x = std::min(a.x, b.x) - policy::GEOMETRIC_EPS;
+    const double max_x = std::max(a.x, b.x) + policy::GEOMETRIC_EPS;
+    const double min_y = std::min(a.y, b.y) - policy::GEOMETRIC_EPS;
+    const double max_y = std::max(a.y, b.y) + policy::GEOMETRIC_EPS;
     if (p.x < min_x || p.x > max_x || p.y < min_y || p.y > max_y) {
         return false;
     }
     double t = 0.0;
     const Point2D proj = project_on_segment(p, a, b, t);
-    return t >= -eps && t <= 1.0 + eps && p.distance_to_sq(proj) <= eps * eps;
+    return detail::param_on_segment(t, (b - a).length()) &&
+           p.distance_to_sq(proj) <= policy::MIN_LEN_SQ;
 }
 
 // Conservative axis-aligned box of an entity the intersection section can
@@ -197,7 +198,7 @@ struct NearCandidate {
 // entities and is within tolerance_ of the cursor. Therefore each entity's
 // conservative bounding box, expanded by
 //     r = tolerance_ + 2 * policy::GEOMETRIC_EPS
-// (the point_on_segment eps plus one GEOMETRIC_EPS margin), must contain the
+// (the point_on_segment GEOMETRIC_EPS tolerance plus one GEOMETRIC_EPS margin), must contain the
 // cursor. Filtering the candidates by that box therefore never drops a
 // valid result.
 //
@@ -665,7 +666,7 @@ SnapResult snap_tangent(const Point2D& from,
 
     const Point2D from_v = from - entity.center_pt();
     const double d = from_v.length();
-    if (d <= entity.radius() + policy::GEOMETRIC_EPS) return result;
+    if (!std::isfinite(d) || detail::length_reaches(entity.radius(), d)) return result;
 
     const double alpha = math::acos(entity.radius() / d);
     const double base = math::atan2(from_v.y, from_v.x);

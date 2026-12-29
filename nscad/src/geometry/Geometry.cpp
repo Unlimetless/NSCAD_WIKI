@@ -259,13 +259,8 @@ bool Geometry::segments_overlap(const Point2D& p1, const Point2D& p2,
     const double thi = std::max(t3, t4);
     const double ulo = std::min(u1, u2);
     const double uhi = std::max(u1, u2);
-    const double tol1 = policy::GEOMETRIC_EPS / len1;
-    const double tol2 = policy::GEOMETRIC_EPS / len2;
-    if (!std::isfinite(tol1) || !std::isfinite(tol2)) {
-        return false;
-    }
-    const bool on1 = tlo <= 1.0 + tol1 && thi >= -tol1;
-    const bool on2 = ulo <= 1.0 + tol2 && uhi >= -tol2;
+    const bool on1 = !detail::param_after_end(tlo, len1) && !detail::param_before_start(thi, len1);
+    const bool on2 = !detail::param_after_end(ulo, len2) && !detail::param_before_start(uhi, len2);
     return on1 && on2;
 }
 

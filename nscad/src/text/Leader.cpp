@@ -2,6 +2,7 @@
 #include "nscad/math.hpp"
 #include "nscad/precision.hpp"
 #include "nscad/geometry.hpp"
+#include "internal/text_angle.hpp"
 
 namespace nscad::kernel {
 
@@ -48,10 +49,9 @@ void add_note(std::vector<CadEntity>& out, const CadEntity& src) {
     if (src.text_value().empty() || src.points().size() < 2) return;
     const Point2D& a = src.points()[src.points().size() - 2];
     const Point2D& b = src.points().back();
-    double angle = math::atan2(b.y - a.y, b.x - a.x);
-    const bool flip = angle > PI * 0.5 + policy::ANGLE_EPS || angle < -PI * 0.5 - policy::ANGLE_EPS;
-    if (angle > PI * 0.5 + policy::ANGLE_EPS) angle -= PI;
-    else if (angle < -PI * 0.5 - policy::ANGLE_EPS) angle += PI;
+    const double raw = math::atan2(b.y - a.y, b.x - a.x);
+    const double angle = detail::readable_text_angle(raw);
+    const bool flip = std::abs(angle - raw) > 0.0;
 
     CadEntity note;
     note.become(EntityType::Text);

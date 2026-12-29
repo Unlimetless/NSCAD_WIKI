@@ -7,6 +7,7 @@
 #include "nscad/precision.hpp"
 #include "internal/angle_reduce.hpp"
 #include "internal/block_resolve.hpp"
+#include "internal/text_angle.hpp"
 #include <algorithm>
 #include <cmath>
 #include <functional>
@@ -180,12 +181,7 @@ CadEntity transform_entity(const CadEntity& sub, const Transform2D& m) {
                 // finite angle because subtracting TWO_PI no longer changes it.
                 angle = Geometry::normalize_angle(angle);   // [0, TWO_PI)
                 if (angle > PI) angle -= TWO_PI;            // (-PI, PI]
-                if (angle > PI * 0.5 + policy::ANGLE_EPS) {
-                    angle -= PI;
-                } else if (angle < -PI * 0.5 - policy::ANGLE_EPS) {
-                    angle += PI;
-                }
-                out.rotation_rad() = angle;
+                out.rotation_rad() = detail::readable_text_angle(angle);
             }
             out.text_height() *= sv.s1;
             break;

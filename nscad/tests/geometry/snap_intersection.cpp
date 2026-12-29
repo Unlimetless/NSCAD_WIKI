@@ -17,7 +17,9 @@
 // reported entity id.
 #include "test_framework.h"
 #include "kernel.h"
+#include "nscad/precision.hpp"
 
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <vector>
@@ -242,5 +244,46 @@ TEST_CASE(SnapIntersection_NullCandidatesAreTolerated) {
     ASSERT_EQ(res.entity_id, uint64_t{701});
     ASSERT_NEAR(res.point.x, 5.0, 1e-9);
     ASSERT_NEAR(res.point.y, 5.0, 1e-9);
+    return true;
+}
+
+// 9) On a short (0.1 m) line, an intersection 0.5 um past either end lies
+//    within physical GEOMETRIC_EPS (detail::param_on_segment) and must snap.
+TEST_CASE(SnapIntersection_ShortLineEndSlackMatchesGeometricEps) {
+    const CadEntity seg = make_line(801, Point2D{0.0, 0.0}, Point2D{0.1, 0.0});
+    const double slack = 0.5 * policy::GEOMETRIC_EPS;
+
+    const CadEntity past_end = make_line(802, Point2D{0.1 + slack, -1.0}, Point2D{0.1 + slack, 1.0});
+    const CadEntity* end_cands[] = {&seg, &past_end};
+    SnapEngine engine(SNAP_INTERSECTION, 1.0);
+    const SnapResult res_end = engine.snap(Point2D{0.1, 0.0}, end_cands);
+    ASSERT_TRUE(res_end.snapped);
+    ASSERT_TRUE(res_end.mode == SnapMode::Intersection);
+    ASSERT_NEAR(res_end.point.x, 0.1 + slack, 1e-12);
+    ASSERT_NEAR(res_end.point.y, 0.0, 1e-12);
+
+    const CadEntity before_start = make_line(803, Point2D{-slack, -1.0}, Point2D{-slack, 1.0});
+    const CadEntity* start_cands[] = {&seg, &before_start};
+    const SnapResult res_start = engine.snap(Point2D{0.0, 0.0}, start_cands);
+    ASSERT_TRUE(res_start.snapped);
+    ASSERT_TRUE(res_start.mode == SnapMode::Intersection);
+    ASSERT_NEAR(res_start.point.x, -slack, 1e-12);
+    ASSERT_NEAR(res_start.point.y, 0.0, 1e-12);
+    return true;
+}
+
+// 10) On a diagonal (0,0)-(10,10) line, an intersection 1.2 um past (10,10)
+//     passes the axis-aligned box check (each axis < 1 um) but exceeds physical
+//     GEOMETRIC_EPS along the segment and must NOT snap.
+TEST_CASE(SnapIntersection_DiagonalLinePastGeometricEpsDoesNotSnap) {
+    const CadEntity diag = make_line(811, Point2D{0.0, 0.0}, Point2D{10.0, 10.0});
+    const double delta = 1.2 * policy::GEOMETRIC_EPS / std::sqrt(2.0);
+    const Point2D hit{10.0 + delta, 10.0 + delta};
+    const CadEntity cross = make_line(812, Point2D{hit.x - 1.0, hit.y + 1.0},
+                                           Point2D{hit.x + 1.0, hit.y - 1.0});
+    const CadEntity* cands[] = {&diag, &cross};
+    SnapEngine engine(SNAP_INTERSECTION, 1.0);
+    const SnapResult res = engine.snap(hit, cands);
+    ASSERT_FALSE(res.snapped);
     return true;
 }

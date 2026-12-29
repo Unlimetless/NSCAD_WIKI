@@ -134,9 +134,11 @@ double arc_sweep(double start, double end) noexcept {
 // r is the arc radius: a direction past the end by no more than
 // the same-point distance along the arc is on the sweep.
 double angle_on_sweep(double start, double sweep, double angle, double r) noexcept {
+    const double tol = detail::arc_angle_tol(r);
+    if (std::isnan(tol)) return -1.0;
     double d = Geometry::normalize_angle(angle) - Geometry::normalize_angle(start);
     if (d < 0.0) d += TWO_PI;
-    if (d > sweep + detail::arc_angle_tol(r)) return -1.0;
+    if (d > sweep + tol) return -1.0;
     return d / sweep;
 }
 
@@ -159,6 +161,7 @@ double pick_on_sweep(double start, double sweep, double angle, double r) noexcep
 double fraction_on_sweep(double start, double sweep, double angle, double r) noexcept {
     if (!(sweep < 0.0)) return angle_on_sweep(start, sweep, angle, r);
     const double tol = detail::arc_angle_tol(r);
+    if (std::isnan(tol)) return -1.0;
     double d = Geometry::normalize_angle(angle) - Geometry::normalize_angle(start);
     if (d > tol) d -= TWO_PI;
     else if (d > 0.0) d = 0.0;
@@ -454,12 +457,7 @@ std::vector<Hit> chain_hits(const CadDatabase& db, uint64_t id,
         if (!(elen > policy::GEOMETRIC_EPS)) continue;
         const std::vector<Hit> local = collect_hits(db, query_for(e), id, cutters);
         for (const Hit& h : local) {
-            if (!e.curved) {
-                if (!detail::param_on_segment(h.t, elen)) continue;
-            } else if (h.t * elen < -policy::GEOMETRIC_EPS ||
-                       (h.t - 1.0) * elen > policy::GEOMETRIC_EPS) {
-                continue;
-            }
+            if (!detail::param_on_segment(h.t, elen)) continue;
             double f = h.t;
             if (f < 0.0) f = 0.0;
             if (f > 1.0) f = 1.0;
@@ -528,7 +526,7 @@ bool closed_pair(const std::vector<Hit>& hits, double pick, double total, double
     const Bracket side = bracket_at(hits, pick, unit);
     before = side.has_before ? side.before : hits.back();
     after = side.has_after ? side.after : hits.front();
-    if (std::abs(before.t - after.t) * unit <= policy::GEOMETRIC_EPS) return false;
+    if (detail::same_param(before.t, after.t, unit)) return false;
     double removed = after.t - before.t;
     if (removed <= 0.0) removed += total;
     if (removed * unit <= policy::GEOMETRIC_EPS) return false;
@@ -862,6 +860,10 @@ bool CadDatabase::trim_entity(uint64_t id, const std::vector<uint64_t>& cutter_i
         const double sweep = target.sweep;
         const std::vector<Hit> hits = collect_hits(*this, target, id, cutter_ids);
         const double tol = detail::arc_angle_tol(ent->radius());
+        if (std::isnan(tol)) {
+            last_error_ = KernelError::InvalidRadius;
+            return false;
+        }
         std::vector<Hit> inside;
         for (const Hit& hit : hits) {
             // Inside: more than the same-point distance along

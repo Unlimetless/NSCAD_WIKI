@@ -109,3 +109,18 @@ TEST_CASE(BlockText_UpsideDownFlipped) {
 
     return true;
 }
+
+// 5. Downward vertical text (-PI/2) folds to upright +PI/2, matching
+//    detail::readable_text_angle used by Dimension and Selection.
+TEST_CASE(BlockText_DownwardVerticalFlipsToPlusHalfPi) {
+    CadDatabase db;
+    ASSERT_TRUE(db.add_block(make_text_block("TXT", -PI * 0.5)));
+
+    double r = 0.0;
+    ASSERT_TRUE(exploded_text_rotation(db, "TXT", r));
+
+    ASSERT_TRUE(std::isfinite(r));
+    ASSERT_NEAR(r, PI * 0.5, 1e-12);
+
+    return true;
+}

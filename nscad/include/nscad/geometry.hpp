@@ -496,7 +496,8 @@ public:
     /// is non-finite, when either segment is farther than GEOMETRIC_EPS
     /// from the other supporting line, or when the projected intervals are
     /// disjoint beyond GEOMETRIC_EPS. The relation is symmetric in the two
-    /// segments. Interval slack is GEOMETRIC_EPS / length on each axis.
+    /// segments. Interval slack is GEOMETRIC_EPS along each segment (via
+    /// detail::param_before_start and detail::param_after_end).
     /// Precondition: finite coordinates inside [-MAX_COORDINATE, MAX_COORDINATE].
     /// DBL_MAX-scale spans are out of contract. Arithmetic is unscaled.
     [[nodiscard]] static bool segments_overlap(const Point2D& p1, const Point2D& p2,

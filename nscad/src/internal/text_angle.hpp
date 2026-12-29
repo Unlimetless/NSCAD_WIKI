@@ -15,6 +15,8 @@
 // Used by:
 //   - src/dimension/Dimension.cpp (calculate, calculate_radial, calculate_diameter)
 //   - src/selection/Selection.cpp (apply_record_transform)
+//   - src/block/BlockMath.cpp (transform_entity Text/MText)
+//   - src/text/Leader.cpp (add_note)
 //
 // WARNING: PRIVATE HEADER. Not installed. Public API is in include/nscad/*.hpp.
 #ifndef NSCAD_SRC_INTERNAL_TEXT_ANGLE_HPP

@@ -132,3 +132,23 @@ TEST_CASE(Leader_SkipsAZeroSegmentAndAZeroArrow) {
     ASSERT_TRUE(Leader::explode(line).empty());
     return true;
 }
+
+TEST_CASE(Leader_DownwardVerticalNoteFlipsToPlusHalfPi) {
+    // A downward vertical landing (0,0) -> (0,-10) has atan2 == -PI/2;
+    // readable_text_angle folds it to +PI/2 and sets flip == true (Right).
+    CadEntity led;
+    led.become(EntityType::Leader);
+    led.points() = {{0.0, 0.0}, {0.0, -10.0}};
+    led.text_value() = "N";
+    led.arrow_size() = 0.2;
+    led.text_height() = 1.0;
+    const auto parts = Leader::explode(led);
+    const CadEntity* note = nullptr;
+    for (const auto& part : parts) {
+        if (part.type() == EntityType::Text) note = &part;
+    }
+    ASSERT_TRUE(note != nullptr);
+    ASSERT_EQ(note->text_halign(), TextHAlign::Right);
+    ASSERT_NEAR(note->rotation_rad(), PI * 0.5, 1e-12);
+    return true;
+}
