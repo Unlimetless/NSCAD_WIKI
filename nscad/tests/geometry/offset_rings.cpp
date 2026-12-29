@@ -21,6 +21,7 @@
 #include "nscad/precision.hpp"
 #include "nscad/polygon_boolean.hpp"
 #include "internal/offset_construction.hpp"
+#include "internal/tolerance.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -44,7 +45,7 @@ double clearance_slack(const Polygon2D& result, const Polygon2D& src) {
     for (const Point2D& p : src.vertices) {
         magnitude = std::max(magnitude, std::max(std::abs(p.x), std::abs(p.y)));
     }
-    return std::max(policy::ANGLE_EPS, 64.0 * std::numeric_limits<double>::epsilon() * magnitude);
+    return detail::clearance_slack(magnitude);
 }
 
 double boundary_distance(const Polygon2D& src, const Point2D& p) {
@@ -840,8 +841,7 @@ TEST_CASE(OffsetRings_ClosedNeck_SameRectanglesWhenTranslated) {
             p.x += shift;
             p.y += shift;
         }
-        const double slack =
-            std::max(policy::ANGLE_EPS, 64.0 * std::numeric_limits<double>::epsilon() * shift);
+        const double slack = detail::clearance_slack(shift);
         const std::vector<Polygon2D> got = offset_rings(Polygon2D(moved), 0.7, 4.0);
         if (got.size() != lobes.size()) {
             std::cerr << "  translated rings " << got.size() << " shift " << shift << "\n";
@@ -946,8 +946,7 @@ TEST_CASE(OffsetRings_Case28511_FourGonAtThreeTranslations) {
             p.x += shift;
             p.y += shift;
         }
-        const double slack =
-            std::max(policy::ANGLE_EPS, 64.0 * std::numeric_limits<double>::epsilon() * shift);
+        const double slack = detail::clearance_slack(shift);
         const std::vector<Polygon2D> got = offset_rings(Polygon2D(moved), d, 4.0);
         if (got.size() != 1 || got[0].size() != quad.size()) {
             std::cerr << "  28511 shift " << shift << " n=" << got.size() << "\n";
@@ -1023,8 +1022,7 @@ TEST_CASE(OffsetRings_Neck13_TwoRectanglesAtThreeTranslations) {
             p.x += shift;
             p.y += shift;
         }
-        const double slack =
-            std::max(policy::ANGLE_EPS, 64.0 * std::numeric_limits<double>::epsilon() * shift);
+        const double slack = detail::clearance_slack(shift);
         const std::vector<Polygon2D> got = offset_rings(Polygon2D(moved), 1.5, 4.0);
         if (got.size() != lobes.size()) {
             std::cerr << "  neck13 rings " << got.size() << " shift " << shift << "\n";

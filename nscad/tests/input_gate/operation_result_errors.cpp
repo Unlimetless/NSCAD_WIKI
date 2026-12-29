@@ -125,6 +125,33 @@ TEST_CASE(HatchValidSolid_NoError) {
     return true;
 }
 
+TEST_CASE(HatchSmallPositiveScale_ValidNotInvalidHatchScale) {
+    // Matches DatabaseValidation (scale > 0): positive finite scales in
+    // (0, GEOMETRIC_EPS] are valid hatch scales, not InvalidHatchScale
+    // (individual pattern lines whose effective spacing <= GEOMETRIC_EPS are
+    // skipped cleanly).
+    PolygonWithHoles pwh;
+    pwh.outer = Polygon2D({{0.0, 0.0}, {10.0, 0.0}, {10.0, 10.0}, {0.0, 10.0}});
+
+    for (const double s : {5e-7, 1e-6}) {
+        HatchKernel hk;
+        hk.pattern_id = "ANSI31";
+        hk.flags = HATCH_NONE;
+        hk.scale = s;
+        hk.boundary_loops.push_back(pwh);
+        const auto res = compute_hatch_fill(hk);
+        ASSERT_TRUE(res.error == KernelError::None);
+    }
+
+    HatchKernel zero_hk;
+    zero_hk.pattern_id = "ANSI31";
+    zero_hk.flags = HATCH_NONE;
+    zero_hk.scale = 0.0;
+    zero_hk.boundary_loops.push_back(pwh);
+    ASSERT_TRUE(compute_hatch_fill(zero_hk).error == KernelError::InvalidHatchScale);
+    return true;
+}
+
 // ----- simplify_dp / simplify_dp_closed ----------------------------------------
 
 TEST_CASE(SimplifyNegativeEpsilon_InvalidTolerance) {

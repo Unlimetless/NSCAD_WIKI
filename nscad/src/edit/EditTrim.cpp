@@ -827,7 +827,7 @@ bool CadDatabase::trim_entity(uint64_t id, const std::vector<uint64_t>& cutter_i
 
     if (ent->type() == EntityType::Circle) {
         const Point2D from_center = pick - ent->center_pt();
-        if (from_center.length_sq() <= policy::GEOMETRIC_EPS * policy::GEOMETRIC_EPS) {
+        if (from_center.length_sq() <= policy::MIN_LEN_SQ) {
             last_error_ = KernelError::NoIntersection;
             return false;
         }

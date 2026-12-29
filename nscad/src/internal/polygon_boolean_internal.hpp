@@ -135,7 +135,7 @@ inline std::vector<std::vector<Point2D>> split_repeated_vertices(std::vector<Poi
         }
         return done;
     }
-    const double eps_sq = policy::GEOMETRIC_EPS * policy::GEOMETRIC_EPS;
+    const double eps_sq = policy::MIN_LEN_SQ;
     std::vector<std::vector<Point2D>> pending;
     pending.push_back(std::move(loop));
     while (!pending.empty()) {

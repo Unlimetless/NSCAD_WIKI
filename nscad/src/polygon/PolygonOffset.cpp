@@ -41,6 +41,7 @@
 #include "internal/loop_width.hpp"
 #include "internal/polygon_boolean_internal.hpp"
 #include "internal/polygon_internal.hpp"
+#include "internal/tolerance.hpp"
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
@@ -63,10 +64,10 @@ bool edges_parallel(const Point2D& a, const Point2D& b, bool opposite) noexcept 
     return std::abs(a.cross(b)) <= policy::PARALLEL_REL_TOL * scale;
 }
 
-// GEOMETRIC_EPS widened by PARALLEL_REL_TOL. The tie rounds an ulp over
+// GEOMETRIC_EPS widened by REL_TOL. The tie rounds an ulp over
 // GEOMETRIC_EPS; a gap of 2*GEOMETRIC_EPS stays above this band.
 double notch_snap() noexcept {
-    return policy::GEOMETRIC_EPS * (1.0 + policy::PARALLEL_REL_TOL);
+    return policy::GEOMETRIC_EPS * (1.0 + policy::REL_TOL);
 }
 
 // Convex side of the offset at `vertex`: the intersection lies past the
@@ -94,7 +95,7 @@ bool offset_corner_is_convex_side(const Point2D& prev_a, const Point2D& vertex,
 }
 
 bool within_geometric_eps(const Point2D& a, const Point2D& b) noexcept {
-    return a.distance_to_sq(b) <= policy::GEOMETRIC_EPS * policy::GEOMETRIC_EPS;
+    return a.distance_to_sq(b) <= policy::MIN_LEN_SQ;
 }
 
 // Proper crossing of the open segments. A shared endpoint is not a crossing.
@@ -124,11 +125,7 @@ bool offset_keeps_clearance(const Polygon2D& result, const Polygon2D& src,
     for (const Point2D& p : src.vertices) {
         magnitude = std::max(magnitude, std::max(std::abs(p.x), std::abs(p.y)));
     }
-    // ANGLE_EPS is 1e-9, the clearance slack at drawing scale. At 1e8 one
-    // ulp is about 1.5e-8, and a corner built from those coordinates needs
-    // a few dozen ulps.
-    const double slack = std::max(policy::ANGLE_EPS,
-                                   64.0 * std::numeric_limits<double>::epsilon() * magnitude);
+    const double slack = detail::clearance_slack(magnitude);
     const double need = min_abs - slack;
     if (!(need > 0.0)) {
         return true;
@@ -365,7 +362,11 @@ void compute_corners(const OffsetInput& in, bool inherit, RingState& state) {
                         target = isect;
                     }
                 } else if (intersected && own_ok && min_d > policy::GEOMETRIC_EPS &&
-                           gap < min_d - policy::ANGLE_EPS) {
+                           gap < min_d - detail::clearance_slack(std::max(
+                                     1.0, std::max(
+                                              std::max(std::abs(in.working[v].x),
+                                                       std::abs(in.working[v].y)),
+                                              std::max(std::abs(ref.x), std::abs(ref.y)))))) {
                     tier = 2;
                     cut_dist = over ? in.miter_limit * max_d : min_d;
                     target = own;
@@ -409,11 +410,11 @@ void compute_corners(const OffsetInput& in, bool inherit, RingState& state) {
                 chosen.cut_dist += extra;
             }
         } else if (!intersected && (prev_edge_idx + 1) % in.n != curr_edge_idx &&
-                   (in.lines[prev_edge_idx].normal.dot(in.lines[curr_edge_idx].normal) <
-                        -1.0 + policy::GEOMETRIC_EPS ||
+                   (edges_parallel(in.lines[prev_edge_idx].normal,
+                                   in.lines[curr_edge_idx].normal, true) ||
                     (!adjacent &&
-                     in.lines[prev_edge_idx].normal.dot(in.lines[curr_edge_idx].normal) >
-                         1.0 - policy::GEOMETRIC_EPS))) {
+                     edges_parallel(in.lines[prev_edge_idx].normal,
+                                    in.lines[curr_edge_idx].normal, false)))) {
             // Dropped short-edge chain between antiparallel (or parallel
             // after a neighbour collapsed) lined edges: cap on the convex
             // side at the offset distance.

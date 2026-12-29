@@ -759,3 +759,45 @@ TEST_CASE(Selection_OverflowScaleIsSingular) {
     ASSERT_NEAR(db.get_entity(id)->end_pt().x, 1.0, 1e-9);
     return true;
 }
+
+TEST_CASE(Selection_TinyNonUniformScaleDoesNotKeepCircle) {
+    // A 2:1 non-uniform scale (5e-7, 2.5e-7) on a unit circle is NOT uniform:
+    // it must take the ellipse path, where the 5e-7 major axis is rejected as
+    // degenerate rather than silently keeping a circle of radius 5e-7.
+    CadDatabase db;
+    const uint64_t cid = db.add_circle({0.0, 0.0}, 1.0);
+    ASSERT_TRUE(cid > 0);
+    SelectionSet one;
+    one.add(cid);
+    ASSERT_TRUE(db.set_selection(one));
+    ASSERT_EQ(db.transform_selection(Transform2D::scaling(5e-7, 2.5e-7)), std::size_t{0});
+    ASSERT_EQ(db.last_error(), KernelError::DegenerateEllipse);
+    ASSERT_EQ(db.get_entity(cid)->type(), EntityType::Circle);
+    ASSERT_NEAR(db.get_entity(cid)->radius(), 1.0, 1e-12);
+    return true;
+}
+
+TEST_CASE(Selection_TinyScaleUpdatesAssociativeHatchScale) {
+    // Selecting an associative hatch together with its 1e6 x 1e6 boundary and
+    // scaling by 5e-7 shrinks the boundary to a valid 0.5 x 0.5 square and
+    // must scale hatch.scale from 1.0 to 5e-7 instead of skipping <= 1e-6.
+    CadDatabase db;
+    const uint64_t poly = db.add_polyline(
+        {{0.0, 0.0}, {1e6, 0.0}, {1e6, 1e6}, {0.0, 1e6}}, true);
+    ASSERT_TRUE(poly > 0);
+    HatchKernel hk;
+    hk.pattern_id = "ANSI31";
+    hk.scale = 1.0;
+    hk.angle_rad = 0.0;
+    const uint64_t hat = db.add_hatch_associative(hk, {poly});
+    ASSERT_TRUE(hat > 0);
+
+    SelectionSet sel;
+    sel.add(poly);
+    sel.add(hat);
+    ASSERT_TRUE(db.set_selection(sel));
+    ASSERT_EQ(db.transform_selection(Transform2D::scaling(5e-7)), std::size_t{2});
+    ASSERT_EQ(db.last_error(), KernelError::None);
+    ASSERT_NEAR(db.get_entity(hat)->hatch().scale, 5e-7, 1e-12);
+    return true;
+}

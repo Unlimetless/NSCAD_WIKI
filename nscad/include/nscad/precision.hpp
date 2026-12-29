@@ -5,9 +5,10 @@
 //
 // Boundary with src/internal/tolerance.hpp:
 //   precision.hpp holds the fundamental scalar tolerances and raw scalar
-//   predicates. Length-scaled and radius-scaled derived predicates
-//   (param_on_segment, length_reaches, arc_angle_tol) live in
-//   src/internal/tolerance.hpp and depend only on precision.hpp.
+//   predicates. Length-scaled, radius-scaled, and magnitude-scaled derived
+//   predicates (param_on_segment, length_reaches, arc_angle_tol,
+//   clearance_slack) live in src/internal/tolerance.hpp and depend only on
+//   precision.hpp.
 #ifndef NSCAD_PRECISION_HPP
 #define NSCAD_PRECISION_HPP
 
@@ -39,6 +40,18 @@ inline constexpr double ANGLE_ABS                = GEOMETRIC_EPS / MAX_COORDINAT
 // >= 1 m edges: stays safely above floating-point noise while flagging only
 // nearly parallel directions.
 inline constexpr double PARALLEL_REL_TOL         = 1e-7;
+// General dimensionless relative tolerance for non-parallelism scale-invariant
+// comparisons (e.g. isotropic singular-value equality in BlockMath, notch-tie
+// snap band in PolygonOffset).
+inline constexpr double REL_TOL                  = 1e-7;
+// Minimum non-zero insert scale factor magnitude (dimensionless, closed lower
+// bound: |scale.x| <= SCALE_EPS or |scale.y| <= SCALE_EPS is rejected by
+// DatabaseValidation).
+inline constexpr double SCALE_EPS                = 1e-6;
+// Drawing-scale rounding allowance (metres, 1 nm) for offset clearance checks
+// and shifted-line matching; detail::clearance_slack scales it up by 64 ULPs
+// at large coordinates.
+inline constexpr double CLEARANCE_SLACK          = 1e-9;
 // Squared linear degeneracy floor (m^2): collapsed edge squared length and
 // degenerate polygon area floor, derived directly from GEOMETRIC_EPS.
 inline constexpr double MIN_LEN_SQ               = GEOMETRIC_EPS * GEOMETRIC_EPS;
@@ -67,6 +80,8 @@ static_assert(GEOMETRIC_EPS < MAX_COORDINATE,
               "GEOMETRIC_EPS must be strictly below MAX_COORDINATE");
 static_assert(DENOM_EPS > 0.0 && DENOM_EPS < GEOMETRIC_EPS,
               "DENOM_EPS must lie strictly inside (0, GEOMETRIC_EPS)");
+static_assert(CLEARANCE_SLACK > 0.0 && CLEARANCE_SLACK < GEOMETRIC_EPS,
+              "CLEARANCE_SLACK must lie strictly inside (0, GEOMETRIC_EPS)");
 static_assert(TESSELLATION_CHORD_ERROR > GEOMETRIC_EPS,
               "TESSELLATION_CHORD_ERROR must exceed GEOMETRIC_EPS");
 static_assert(MIN_LEN_SQ > 0.0, "MIN_LEN_SQ must be positive");
@@ -74,6 +89,10 @@ static_assert(ANGLE_ABS > 0.0 && ANGLE_ABS < ANGLE_EPS,
               "ANGLE_ABS must lie strictly inside (0, ANGLE_EPS)");
 static_assert(PARALLEL_REL_TOL > 0.0 && PARALLEL_REL_TOL < 1.0,
               "PARALLEL_REL_TOL must lie strictly inside (0, 1)");
+static_assert(REL_TOL > 0.0 && REL_TOL < 1.0,
+              "REL_TOL must lie strictly inside (0, 1)");
+static_assert(SCALE_EPS > 0.0 && SCALE_EPS < 1.0,
+              "SCALE_EPS must lie strictly inside (0, 1)");
 static_assert(DET_EPS > 0.0 && DET_EPS < 1.0,
               "DET_EPS must lie strictly inside (0, 1)");
 static_assert(UNDERFLOW_EPS >= std::numeric_limits<double>::min() && UNDERFLOW_EPS < 1.0,

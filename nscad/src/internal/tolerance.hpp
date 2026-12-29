@@ -4,8 +4,8 @@
 // Boundary with include/nscad/precision.hpp:
 //   precision.hpp defines the fundamental scalar tolerances and raw scalar
 //   predicates (nearly_equal, is_zero). This internal header holds the
-//   length-scaled and radius-scaled predicates derived from GEOMETRIC_EPS
-//   and ANGLE_ABS.
+//   length-scaled, radius-scaled, and magnitude-scaled predicates derived
+//   from GEOMETRIC_EPS, ANGLE_ABS, and CLEARANCE_SLACK.
 //
 // A parameter t on a segment of length L is a distance only once
 // it is multiplied by L: a fixed tolerance on t (1e-6) was 1 cm on a 10 km
@@ -65,6 +65,14 @@ namespace nscad::kernel::detail {
 // GEOMETRIC_EPS: the point it falls short of is its end.
 [[nodiscard]] inline bool length_reaches(double far, double need) noexcept {
     return far >= need - policy::GEOMETRIC_EPS;
+}
+
+// Rounding allowance (metres) for offset clearance and shifted-line matching:
+// CLEARANCE_SLACK (1 nm) at drawing scale, growing to 64 ULPs at large
+// coordinates (e.g. near MAX_COORDINATE where 1 ULP is ~1.49e-8 m).
+[[nodiscard]] inline double clearance_slack(double magnitude) noexcept {
+    return std::max(policy::CLEARANCE_SLACK,
+                    64.0 * std::numeric_limits<double>::epsilon() * std::abs(magnitude));
 }
 
 } // namespace nscad::kernel::detail

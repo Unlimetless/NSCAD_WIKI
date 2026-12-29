@@ -45,6 +45,7 @@
 #include "internal/offset_construction.hpp"
 #include "internal/polygon_boolean_internal.hpp"
 #include "internal/polygon_internal.hpp"
+#include "internal/tolerance.hpp"
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
@@ -75,8 +76,7 @@ double construction_slack(const Polygon2D& ring, const Polygon2D& src) noexcept 
     for (const Point2D& p : src.vertices) {
         magnitude = std::max(magnitude, std::max(std::abs(p.x), std::abs(p.y)));
     }
-    return std::max(policy::ANGLE_EPS,
-                     64.0 * std::numeric_limits<double>::epsilon() * magnitude);
+    return detail::clearance_slack(magnitude);
 }
 
 // Counter-clockwise copy without consecutive vertices within

@@ -632,7 +632,8 @@ KernelError CadDatabase::entity_error(const CadEntity& entity, bool blocks_must_
             e = point_error(entity.insert_pt());
             if (e != KernelError::None) return e;
             if (!std::isfinite(entity.scale().x) || !std::isfinite(entity.scale().y) ||
-                policy::is_zero(entity.scale().x) || policy::is_zero(entity.scale().y) ||
+                policy::is_zero(entity.scale().x, policy::SCALE_EPS) ||
+                policy::is_zero(entity.scale().y, policy::SCALE_EPS) ||
                 !std::isfinite(entity.rotation_rad())) {
                 return KernelError::InvalidCoordinates;
             }

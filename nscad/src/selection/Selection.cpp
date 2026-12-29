@@ -684,9 +684,7 @@ std::size_t CadDatabase::transform_selection(const Transform2D& xform) {
             return 0;
         }
         next.hatch().angle_rad = Geometry::normalize_angle(ent->hatch().angle_rad + rot);
-        if (linear > policy::GEOMETRIC_EPS) {
-            next.hatch().scale *= linear;
-        }
+        next.hatch().scale *= linear;
         if (!geometry_in_range(next)) {
             last_error_ = KernelError::CoordinateOutOfRange;
             return 0;

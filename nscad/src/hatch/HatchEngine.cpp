@@ -176,8 +176,10 @@ HatchResult compute_hatch_fill(const HatchKernel& hk) noexcept {
     }
 
     // An invalid scale is reported, never silently replaced by 1.0.
-    // The check runs before the pattern lookup.
-    if (!std::isfinite(hk.scale) || hk.scale <= policy::GEOMETRIC_EPS) {
+    // The check runs before the pattern lookup and matches DatabaseValidation
+    // (any finite positive scale is accepted; degenerate line spacing is
+    // skipped per pattern line below).
+    if (!std::isfinite(hk.scale) || hk.scale <= 0.0) {
         res.error = KernelError::InvalidHatchScale;
         return res;
     }

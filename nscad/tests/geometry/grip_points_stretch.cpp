@@ -789,3 +789,16 @@ TEST_CASE(Grip_ARoleTheEntityDoesNotHaveLeavesIt) {
     ASSERT_NEAR(db.get_entity(fill)->hatch().boundary_loops[0].outer.vertices[2].y, 3.0, 1e-9);
     return true;
 }
+
+TEST_CASE(Grip_EllipseMinorRatioBelowGeometricEpsNotClampedUp) {
+    // Major axis length 4.0, minor grip dragged to distance 2e-6 (> GEOMETRIC_EPS):
+    // ratio = 2e-6 / 4.0 = 5e-7 must be stored directly rather than clamped up to 1e-6.
+    CadDatabase db;
+    const uint64_t ellipse = db.add_ellipse({0.0, 0.0}, {4.0, 0.0}, 0.5);
+    ASSERT_TRUE(ellipse > 0);
+    const GripPoint minor = grip_copy(grip_points(db, ellipse), GripRole::Quadrant, 2);
+    ASSERT_EQ(minor.role, GripRole::Quadrant);
+    ASSERT_EQ(db.stretch_grip(ellipse, minor, {0.0, 2e-6}), StretchResult::Ok);
+    ASSERT_NEAR(db.get_entity(ellipse)->axis_ratio(), 5e-7, 1e-12);
+    return true;
+}

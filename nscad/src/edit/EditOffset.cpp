@@ -28,6 +28,7 @@
 #include "internal/edit_guards.hpp"
 #include "internal/edit_internal.hpp"
 #include "internal/polygon_internal.hpp"
+#include "internal/tolerance.hpp"
 #include <algorithm>
 #include <cmath>
 #include <limits>
@@ -92,11 +93,7 @@ bool open_offset_keeps_clearance(const std::vector<Point2D>& result,
     for (const Point2D& p : src) {
         magnitude = std::max(magnitude, std::max(std::abs(p.x), std::abs(p.y)));
     }
-    // ANGLE_EPS is 1e-9, the clearance slack at drawing scale. At 1e8 one
-    // ulp is about 1.5e-8, and a corner built from those coordinates needs
-    // a few dozen ulps.
-    const double slack = std::max(policy::ANGLE_EPS,
-                                   64.0 * std::numeric_limits<double>::epsilon() * magnitude);
+    const double slack = detail::clearance_slack(magnitude);
     const double need = min_abs - slack;
     if (!(need > 0.0)) {
         return true;
@@ -206,7 +203,7 @@ bool build_open_offset(const std::vector<Point2D>& pts, double distance,
     edges.reserve(pts.size());
     for (std::size_t i = 0; i + 1 < pts.size(); ++i) {
         const Point2D nrm = left_normal(pts[i], pts[i + 1]);
-        if (nrm.length_sq() < policy::GEOMETRIC_EPS) {
+        if (nrm.length_sq() <= policy::MIN_LEN_SQ) {
             continue;
         }
         OpenEdge edge;
@@ -339,7 +336,7 @@ std::vector<uint64_t> CadDatabase::offset_entity(uint64_t id, double distance) {
 
     if (src->type() == EntityType::Line) {
         const Point2D n = left_normal(src->start_pt(), src->end_pt());
-        if (n.length_sq() < policy::GEOMETRIC_EPS) {
+        if (n.length_sq() <= policy::MIN_LEN_SQ) {
             last_error_ = KernelError::DegeneratePolyline;
             return {};
         }

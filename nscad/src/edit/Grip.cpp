@@ -418,7 +418,7 @@ StretchResult CadDatabase::stretch_grip(uint64_t id, const GripPoint& grip, cons
                     if (policy::is_zero(maj_len) || dist <= policy::GEOMETRIC_EPS) {
                         return StretchResult::DegenerateShape;
                     }
-                    ent->axis_ratio() = std::clamp(dist / maj_len, policy::GEOMETRIC_EPS, 1.0);
+                    ent->axis_ratio() = std::min(dist / maj_len, 1.0);
                 } else {
                     return StretchResult::InvalidGrip;
                 }

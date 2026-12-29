@@ -41,47 +41,37 @@ inline Svd2D svd_linear(const Transform2D& m) noexcept {
 
     // v1 is a unit eigenvector of E for l1, in the input frame.
     // e12 == 0 (every R*S, and every axis-aligned scale) keeps the
-    // axis branch, so those results stay bitwise identical. When
-    // {e12, l1-e11} is longer than GEOMETRIC_EPS it is divided the
-    // way Point2D::normalized() divides it. A shorter vector is not
-    // a zero direction: normalized() would return (0, 0) and the
-    // major axis would collapse. Take the longer of
-    // {e12, l1-e11} and {l1-e22, e12} and divide by hypot, with no
-    // absolute floor. Fall back to an axis only when the matrix is
-    // isotropic or both candidates vanish.
+    // axis branch, so those results stay bitwise identical. Otherwise
+    // take the longer of {e12, l1 - e11} and {l1 - e22, e12} and divide
+    // by math::hypot, with no absolute length floor. Fall back to an axis
+    // only when the matrix is isotropic or both candidates vanish.
     Point2D v1;
     if (!(std::abs(e12) > policy::UNDERFLOW_EPS)) {
         v1 = (e11 >= e22) ? Point2D{1.0, 0.0} : Point2D{0.0, 1.0};
     } else {
         const double ax = e12;
         const double ay = l1 - e11;
-        const double alen = std::sqrt(ax * ax + ay * ay);
-        if (alen > policy::GEOMETRIC_EPS) {
-            v1 = Point2D{ax / alen, ay / alen};
+        const double bx = l1 - e22;
+        const double by = e12;
+        const double ahyp = math::hypot(ax, ay);
+        const double blen = math::hypot(bx, by);
+        double vx = ax;
+        double vy = ay;
+        double vlen = ahyp;
+        if (blen > ahyp) {
+            vx = bx;
+            vy = by;
+            vlen = blen;
+            if (ax * bx + ay * by < 0.0) {
+                vx = -vx;
+                vy = -vy;
+            }
+        }
+        const bool isotropic = std::abs(s1 - s2) <= policy::REL_TOL * s1;
+        if (isotropic || !std::isfinite(vlen) || !(vlen > 0.0)) {
+            v1 = (e11 >= e22) ? Point2D{1.0, 0.0} : Point2D{0.0, 1.0};
         } else {
-            const double bx = l1 - e22;
-            const double by = e12;
-            const double ahyp = math::hypot(ax, ay);
-            const double blen = math::hypot(bx, by);
-            double vx = ax;
-            double vy = ay;
-            double vlen = ahyp;
-            if (blen > ahyp) {
-                vx = bx;
-                vy = by;
-                vlen = blen;
-                if (ax * bx + ay * by < 0.0) {
-                    vx = -vx;
-                    vy = -vy;
-                }
-            }
-            const bool isotropic = s1 <= policy::GEOMETRIC_EPS ||
-                std::abs(s1 - s2) <= policy::PARALLEL_REL_TOL * s1;
-            if (isotropic || !std::isfinite(vlen) || !(vlen > 0.0)) {
-                v1 = (e11 >= e22) ? Point2D{1.0, 0.0} : Point2D{0.0, 1.0};
-            } else {
-                v1 = Point2D{vx / vlen, vy / vlen};
-            }
+            v1 = Point2D{vx / vlen, vy / vlen};
         }
     }
     // Rank 0 has no image direction; keep the input-frame vector.
@@ -96,7 +86,7 @@ inline Svd2D svd_linear(const Transform2D& m) noexcept {
 
 inline bool uniform_linear(const Transform2D& m) noexcept {
     const Svd2D sv = svd_linear(m);
-    return sv.s1 <= policy::GEOMETRIC_EPS || std::abs(sv.s1 - sv.s2) <= policy::PARALLEL_REL_TOL * sv.s1;
+    return std::abs(sv.s1 - sv.s2) <= policy::REL_TOL * sv.s1;
 }
 
 inline double ellipse_param(const Point2D& v, const Point2D& u1,

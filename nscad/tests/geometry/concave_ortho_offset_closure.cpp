@@ -7,6 +7,7 @@
 #include "nscad/polygon_offset.hpp"
 #include "nscad/offset_rings.hpp"
 #include "nscad/precision.hpp"
+#include "internal/tolerance.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -96,7 +97,7 @@ double clearance_slack(const Polygon2D& result, const Polygon2D& src) {
     for (const Point2D& p : src.vertices) {
         magnitude = std::max(magnitude, std::max(std::abs(p.x), std::abs(p.y)));
     }
-    return std::max(policy::ANGLE_EPS, 64.0 * std::numeric_limits<double>::epsilon() * magnitude);
+    return detail::clearance_slack(magnitude);
 }
 
 // Sharp square of the 10 by 10 block, or the limit-1 chamfer.
