@@ -8,7 +8,7 @@
 #ifndef NSCAD_GEOMETRY_HPP
 #define NSCAD_GEOMETRY_HPP
 
-#include "policy.hpp"
+#include "precision.hpp"
 #include <cstddef>
 #include <cstdint>
 #include <cmath>
@@ -26,7 +26,7 @@
 
 namespace nscad::kernel {
 
-// Constants & Coordinate Envelope bound to centralized policy.hpp
+// Constants & Coordinate Envelope bound to centralized precision.hpp
 inline constexpr double EPSILON = policy::ANGLE_EPS;
 inline constexpr double GEOMETRIC_TOLERANCE = policy::GEOMETRIC_EPS;
 inline constexpr double MAX_COORDINATE = policy::MAX_COORDINATE;

@@ -53,31 +53,59 @@ TEST_CASE(MText_WrapsOnWidthAndNewline) {
     return true;
 }
 
-// Contract test (moved from the UB characterization suite):
-// an extreme or non-finite wrap width must not trigger undefined behaviour
-// while converting the width to a byte count. Such a width means "unbounded
-// width", so every paragraph stays on a single line.
-TEST_CASE(MText_WrapExtremeWidthIsUnboundedAndDoesNotCorrupt) {
-    const auto huge = MText::wrap("hello world", 1e300, 1e-3);
-    ASSERT_EQ(huge.size(), std::size_t{1});
-    ASSERT_EQ(huge[0], std::string{"hello world"});
+// Contract test: non-finite or negative wrap width, non-finite or
+// non-positive height, or a byte-count conversion overflow (1e300 width)
+// must fail closed and return an empty vector instead of silently turning
+// into unbounded wrapping or triggering UB. Width == 0.0 remains the
+// explicit unbounded-width sentinel.
+TEST_CASE(MText_WrapInvalidOrOverflowWidthFailsClosed) {
+    const double qnan = std::numeric_limits<double>::quiet_NaN();
+    const double inf  = std::numeric_limits<double>::infinity();
 
-    const auto nan_width = MText::wrap("hello world", std::numeric_limits<double>::quiet_NaN(), 1e-3);
-    ASSERT_EQ(nan_width.size(), std::size_t{1});
-    ASSERT_EQ(nan_width[0], std::string{"hello world"});
+    ASSERT_TRUE(MText::wrap("hello world", 1e300, 1e-3).empty());
+    ASSERT_TRUE(MText::wrap("hello world", -1.0, 1.0).empty());
+    ASSERT_TRUE(MText::wrap("hello world", qnan, 1e-3).empty());
+    ASSERT_TRUE(MText::wrap("hello world", inf, 1e-3).empty());
+    ASSERT_TRUE(MText::wrap("hello world", -inf, 1e-3).empty());
 
-    const auto inf_width = MText::wrap("hello world", std::numeric_limits<double>::infinity(), 1e-3);
-    ASSERT_EQ(inf_width.size(), std::size_t{1});
-    ASSERT_EQ(inf_width[0], std::string{"hello world"});
+    ASSERT_TRUE(MText::wrap("hello world", 1.0, qnan).empty());
+    ASSERT_TRUE(MText::wrap("hello world", 1.0, inf).empty());
+    ASSERT_TRUE(MText::wrap("hello world", 1.0, -inf).empty());
+    ASSERT_TRUE(MText::wrap("hello world", 1.0, 0.0).empty());
+    ASSERT_TRUE(MText::wrap("hello world", 1.0, -1.0).empty());
+    ASSERT_TRUE(MText::wrap("hello world", 0.0, qnan).empty());
+    ASSERT_TRUE(MText::wrap("hello world", 0.0, 0.0).empty());
 
-    const auto neg_inf_width = MText::wrap("hello world", -std::numeric_limits<double>::infinity(), 1e-3);
-    ASSERT_EQ(neg_inf_width.size(), std::size_t{1});
-    ASSERT_EQ(neg_inf_width[0], std::string{"hello world"});
+    // Overflowing byte-count ratio (height = 1e-20, width = 1.0 -> ~1.67e20 > 2^53)
+    // and subnormal height underflow also fail closed.
+    ASSERT_TRUE(MText::wrap("hello world", 1.0, 1e-20).empty());
+    ASSERT_TRUE(MText::wrap("hello world", 1.0, std::numeric_limits<double>::denorm_min()).empty());
 
-    // A NaN height makes the character width meaningless as well.
-    const auto nan_height = MText::wrap("hello world", 1.0, std::numeric_limits<double>::quiet_NaN());
-    ASSERT_EQ(nan_height.size(), std::size_t{1});
-    ASSERT_EQ(nan_height[0], std::string{"hello world"});
+    // Valid small positive heights (below GEOMETRIC_EPS / TEXT_WIDTH_FACTOR)
+    // whose byte-count ratio fits in std::size_t must wrap, explode, and keep
+    // non-collapsed bounds rather than failing closed.
+    for (const double small_h : {1e-6, 1e-7}) {
+        const auto wrapped = MText::wrap("hello world", 1.0, small_h);
+        ASSERT_EQ(wrapped.size(), std::size_t{1});
+        ASSERT_EQ(wrapped[0], std::string{"hello world"});
+
+        CadDatabase db;
+        const uint64_t id = db.add_mtext({0.0, 0.0}, "hello world", small_h, 1.0);
+        ASSERT_TRUE(id != 0);
+        const CadEntity* ent = db.get_entity(id);
+        ASSERT_TRUE(ent != nullptr);
+        const auto exploded = MText::explode(*ent);
+        ASSERT_EQ(exploded.size(), std::size_t{1});
+        ASSERT_EQ(exploded[0].text_value(), std::string{"hello world"});
+        const Bounds2D bb = ent->bounds(nullptr);
+        ASSERT_FALSE(bb.is_empty());
+        ASSERT_TRUE(bb.max_pt.x > bb.min_pt.x);
+    }
+
+    // Control: width == 0.0 with valid height stays unbounded.
+    const auto unbounded = MText::wrap("hello world", 0.0, 1.0);
+    ASSERT_EQ(unbounded.size(), std::size_t{1});
+    ASSERT_EQ(unbounded[0], std::string{"hello world"});
 
     return true;
 }

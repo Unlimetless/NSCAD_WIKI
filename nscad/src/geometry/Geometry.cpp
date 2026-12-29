@@ -6,7 +6,8 @@
 #include "nscad/geometry.hpp"
 #include "nscad/math.hpp"
 #include "nscad/polygon_offset.hpp"
-#include "nscad/policy.hpp"
+#include "nscad/checked_cast.hpp"
+#include "nscad/precision.hpp"
 #include "internal/tolerance.hpp"
 #include <algorithm>
 #include <cmath>

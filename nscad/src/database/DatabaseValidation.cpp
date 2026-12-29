@@ -5,7 +5,9 @@
 #include "nscad/entities.hpp"
 #include "nscad/geometry.hpp"
 #include "nscad/hatch.hpp"
-#include "nscad/policy.hpp"
+#include "nscad/dimensions.hpp"
+#include "nscad/limits.hpp"
+#include "nscad/precision.hpp"
 #include "nscad/transaction.hpp"
 #include "internal/ascii_utils.hpp"
 #include "internal/layer_rules.hpp"
@@ -598,7 +600,7 @@ KernelError CadDatabase::entity_error(const CadEntity& entity, bool blocks_must_
             }
             // The style fields the entity caches follow the style
             // rule (DimStyle::validate): precision and a single-line suffix.
-            if (entity.dim_precision() > policy::MAX_DIM_PRECISION ||
+            if (entity.dim_precision() > MAX_DIM_PRECISION ||
                 detail::has_control_chars(entity.dim_unit_suffix())) {
                 return KernelError::InvalidEntityProperty;
             }

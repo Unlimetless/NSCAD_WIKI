@@ -16,7 +16,6 @@
 #define NSCAD_INTERNAL_BLOCK_RESOLVE_HPP
 
 #include "nscad/entities.hpp"
-#include "nscad/policy.hpp"
 #include "nscad/transform2d.hpp"
 #include <cstdint>
 #include <functional>

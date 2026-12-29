@@ -2,7 +2,8 @@
 #include "nscad/snap_engine.hpp"
 #include "nscad/database.hpp"
 #include "nscad/math.hpp"
-#include "nscad/policy.hpp"
+#include "nscad/limits.hpp"
+#include "nscad/precision.hpp"
 #include "nscad/grip.hpp"
 #include "internal/angle_reduce.hpp"
 #include <algorithm>

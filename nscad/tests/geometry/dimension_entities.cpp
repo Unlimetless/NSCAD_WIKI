@@ -698,7 +698,7 @@ TEST_CASE(Dimension_TextOnTheFarEndLeavesOneStub) {
     style.extension_overshoot = 0.0;
     style.text_gap = 0.15;
     style.text_height = 0.60;
-    const double half = 5.0 * style.text_height * policy::TEXT_WIDTH_FACTOR * 0.5 + style.text_gap;
+    const double half = 5.0 * style.text_height * MText::TEXT_WIDTH_FACTOR * 0.5 + style.text_gap;
     const std::vector<CadEntity> parts = Dimension::explode(dim, style);
     int lines = 0;
     bool text = false;

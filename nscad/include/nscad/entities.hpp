@@ -5,6 +5,7 @@
 #define NSCAD_ENTITIES_HPP
 
 #include "geometry.hpp"
+#include "limits.hpp"
 #include "hatch.hpp"
 #include "attribute.hpp"
 #include "semantic.hpp"

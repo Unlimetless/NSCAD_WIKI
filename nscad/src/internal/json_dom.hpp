@@ -4,7 +4,8 @@
 #define NSCAD_INTERNAL_JSON_DOM_HPP
 
 #include "nscad/geometry.hpp"
-#include "nscad/policy.hpp"
+#include "nscad/checked_cast.hpp"
+#include "nscad/limits.hpp"
 #include <algorithm>
 #include <cerrno>
 #include <cctype>

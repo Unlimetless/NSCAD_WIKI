@@ -9,7 +9,7 @@
 // (SelfIntersectingPolygon).
 #include "nscad/entities.hpp"
 #include "nscad/geometry.hpp"
-#include "nscad/policy.hpp"
+#include "nscad/precision.hpp"
 #include "nscad/polygon_boolean.hpp"
 #include "internal/refint.hpp"
 #include <algorithm>

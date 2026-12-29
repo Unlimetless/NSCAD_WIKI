@@ -18,6 +18,7 @@
 #define NSCAD_SRC_INTERNAL_REFINT_HPP
 
 #include "nscad/database.hpp"
+#include "nscad/limits.hpp"
 #include "internal/ascii_utils.hpp"
 #include <algorithm>
 #include <cstddef>

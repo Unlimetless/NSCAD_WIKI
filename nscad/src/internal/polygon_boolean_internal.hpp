@@ -6,7 +6,7 @@
 
 #include "nscad/geometry.hpp"
 #include "nscad/math.hpp"
-#include "nscad/policy.hpp"
+#include "nscad/precision.hpp"
 #include <algorithm>
 #include <cmath>
 #include <vector>

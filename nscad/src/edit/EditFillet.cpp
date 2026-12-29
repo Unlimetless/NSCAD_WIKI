@@ -17,7 +17,7 @@
 #include "nscad/entities.hpp"
 #include "nscad/geometry.hpp"
 #include "nscad/math.hpp"
-#include "nscad/policy.hpp"
+#include "nscad/precision.hpp"
 #include "internal/edit_guards.hpp"
 #include "internal/edit_internal.hpp"
 #include "internal/tolerance.hpp"

@@ -6,7 +6,7 @@
 #ifndef NSCAD_INTERNAL_SEMANTIC_PERSISTENCE_HPP
 #define NSCAD_INTERNAL_SEMANTIC_PERSISTENCE_HPP
 
-#include "nscad/policy.hpp"
+#include "nscad/limits.hpp"
 #include "nscad/semantic.hpp"
 #include "internal/json_dom.hpp"
 #include <algorithm>

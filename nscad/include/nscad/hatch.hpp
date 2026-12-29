@@ -4,6 +4,7 @@
 #define NSCAD_HATCH_HPP
 
 #include "geometry.hpp"
+#include "limits.hpp"
 #include "polygon_boolean.hpp"
 #include <cstddef>
 #include <cstdint>

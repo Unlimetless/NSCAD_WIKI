@@ -591,15 +591,23 @@ TEST_CASE(Policy_CheckedFloatToInt_SizeVariantsRejectNegativeValues) {
     ASSERT_FALSE(policy::checked_ceil_to_size(-1.0, sz));
     ASSERT_FALSE(policy::checked_floor_to_size(-0.5, sz));
     ASSERT_FALSE(policy::checked_ceil_to_size(-0.5, sz));
+    ASSERT_FALSE(policy::checked_floor_to_size(-1e-300, sz));
+    ASSERT_FALSE(policy::checked_ceil_to_size(-1e-300, sz));
     ASSERT_FALSE(policy::checked_floor_to_size(-policy::MAX_SAFE_INTEGRAL, sz));
 
     // The output is untouched on failure.
     ASSERT_EQ(sz, static_cast<std::size_t>(4242));
 
-    // Zero is fine for the size variants.
+    // Both +0.0 and -0.0 are accepted as 0 for the size variants.
     ASSERT_TRUE(policy::checked_floor_to_size(0.0, sz));
     ASSERT_EQ(sz, static_cast<std::size_t>(0));
     ASSERT_TRUE(policy::checked_ceil_to_size(0.0, sz));
+    ASSERT_EQ(sz, static_cast<std::size_t>(0));
+    sz = 4242;
+    ASSERT_TRUE(policy::checked_floor_to_size(-0.0, sz));
+    ASSERT_EQ(sz, static_cast<std::size_t>(0));
+    sz = 4242;
+    ASSERT_TRUE(policy::checked_ceil_to_size(-0.0, sz));
     ASSERT_EQ(sz, static_cast<std::size_t>(0));
     return true;
 }
@@ -666,6 +674,43 @@ TEST_CASE(Policy_IsZero_ContractAndBoundaries) {
     ASSERT_FALSE(policy::is_zero(inf));
     ASSERT_FALSE(policy::is_zero(-inf));
     ASSERT_FALSE(policy::is_zero(0.0, qnan));
+    return true;
+}
+
+TEST_CASE(Policy_NearlyEqual_ContractAndBoundaries) {
+    // Signed zeros and identical values match under default tolerance.
+    ASSERT_TRUE(policy::nearly_equal(0.0, 0.0));
+    ASSERT_TRUE(policy::nearly_equal(0.0, -0.0));
+    ASSERT_TRUE(policy::nearly_equal(-0.0, 0.0));
+    ASSERT_TRUE(policy::nearly_equal(42.5, 42.5));
+
+    // Inclusive boundary at default GEOMETRIC_EPS (1e-6); one ULP past fails.
+    ASSERT_TRUE(policy::nearly_equal(0.0, policy::GEOMETRIC_EPS));
+    ASSERT_TRUE(policy::nearly_equal(0.0, -policy::GEOMETRIC_EPS));
+    const double past_default = std::nextafter(policy::GEOMETRIC_EPS, 2.0);
+    ASSERT_FALSE(policy::nearly_equal(0.0, past_default));
+    ASSERT_FALSE(policy::nearly_equal(0.0, -past_default));
+
+    // Custom tolerances: exact equality (eps = 0), negative eps, explicit eps.
+    ASSERT_TRUE(policy::nearly_equal(1.0, 1.0, 0.0));
+    ASSERT_TRUE(policy::nearly_equal(0.0, -0.0, 0.0));
+    ASSERT_FALSE(policy::nearly_equal(1.0, std::nextafter(1.0, 2.0), 0.0));
+    ASSERT_FALSE(policy::nearly_equal(1.0, 1.0, -1e-6));
+    ASSERT_TRUE(policy::nearly_equal(10.0, 10.0 + 1e-3, 1e-3));
+    ASSERT_FALSE(policy::nearly_equal(10.0, std::nextafter(10.0 + 1e-3, 11.0), 1e-3));
+
+    // Non-finite inputs (including same-sign infinities where Inf - Inf = NaN)
+    // and NaN epsilon always return false.
+    const double qnan = std::numeric_limits<double>::quiet_NaN();
+    const double inf  = std::numeric_limits<double>::infinity();
+    ASSERT_FALSE(policy::nearly_equal(qnan, 0.0));
+    ASSERT_FALSE(policy::nearly_equal(0.0, qnan));
+    ASSERT_FALSE(policy::nearly_equal(qnan, qnan));
+    ASSERT_FALSE(policy::nearly_equal(inf, inf));
+    ASSERT_FALSE(policy::nearly_equal(-inf, -inf));
+    ASSERT_FALSE(policy::nearly_equal(inf, -inf));
+    ASSERT_FALSE(policy::nearly_equal(inf, 0.0));
+    ASSERT_FALSE(policy::nearly_equal(1.0, 1.0, qnan));
     return true;
 }
 

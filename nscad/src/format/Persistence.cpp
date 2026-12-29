@@ -2,7 +2,8 @@
 // Single-responsibility translation unit: database table dispatch and file I/O.
 #include "nscad/persistence.hpp"
 #include "nscad/database.hpp"
-#include "nscad/policy.hpp"
+#include "nscad/checked_cast.hpp"
+#include "nscad/limits.hpp"
 #include "internal/ascii_utils.hpp"
 #include "internal/json_dom.hpp"
 #include "internal/persistence_entities.hpp"

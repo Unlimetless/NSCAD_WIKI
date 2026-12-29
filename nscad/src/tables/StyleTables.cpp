@@ -1,5 +1,6 @@
 // NSCAD 2D CAD Kernel - Style Tables Implementation (Linetype, TextStyle, DimStyle)
 #include "nscad/database.hpp"
+#include "nscad/precision.hpp"
 #include "internal/ascii_utils.hpp"
 #include "internal/name_checks.hpp"
 #include "internal/reserve.hpp"

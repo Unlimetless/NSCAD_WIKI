@@ -9,7 +9,7 @@
 #pragma once
 
 #include "nscad/geometry.hpp"
-#include "nscad/policy.hpp"
+#include "nscad/precision.hpp"
 #include <algorithm>
 #include <cmath>
 #include <limits>

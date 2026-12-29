@@ -6,6 +6,7 @@
 
 #include "entities.hpp"
 #include "geometry.hpp"
+#include "limits.hpp"
 #include "hatch.hpp"
 #include "grip.hpp"
 #include "selection.hpp"

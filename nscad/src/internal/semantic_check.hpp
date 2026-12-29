@@ -4,7 +4,8 @@
 #define NSCAD_INTERNAL_SEMANTIC_CHECK_HPP
 
 #include "nscad/geometry.hpp"
-#include "nscad/policy.hpp"
+#include "nscad/checked_cast.hpp"
+#include "nscad/limits.hpp"
 #include "nscad/semantic.hpp"
 #include <cmath>
 #include <cstddef>

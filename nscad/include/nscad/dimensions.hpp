@@ -11,6 +11,19 @@
 
 namespace nscad::kernel {
 
+// Most decimals a dimension text may show. A 7th decimal is a
+// 0.1 um digit, below the 1 um resolution (GEOMETRIC_EPS) under which the
+// kernel calls two points the same, so it is not a digit of the geometry.
+inline constexpr std::uint8_t MAX_DIM_PRECISION = 6;
+
+// 1/sqrt(2): oblique dimension tick direction.
+inline constexpr double INV_SQRT_2 = 0.70710678118654752440;
+
+// Stacked tiers: chain points this close (metres, along the line)
+// are one vertex. A distance, not a fraction of the segment: 0.01 of a 10 m
+// segment merged two gaps 9 cm apart (D8).
+inline constexpr double DIM_CHAIN_MERGE_DIST = 1e-3;
+
 // DimStyle - DIMTXT/DIMGAP/DIMEXO/DIMEXE/DIMTSZ/DIMDLI/DIMDEC equivalent.
 // A measure call with a named style adds it when absent, writes
 // nothing when the stored style has equal fields and is refused with
@@ -34,7 +47,7 @@ struct DimStyle {
     // or tier_spacing is not finite or < 0. The name is not checked here
     // (add_dim_style checks it). Also InvalidDimStyle for one of
     // those six lengths above policy::MAX_COORDINATE, a precision above
-    // policy::MAX_DIM_PRECISION (6) or a unit_suffix with a C0 control
+    // MAX_DIM_PRECISION (6) or a unit_suffix with a C0 control
     // character or DEL. tick_size 0 is valid and means no ticks. A file
     // with such a style is refused on load (CorruptStyle).
     [[nodiscard]] KernelError validate() const noexcept;
@@ -166,7 +179,7 @@ public:
     /// The inner chain partitions start.end: its first dimension
     /// starts at start, its last ends at end (both copied as given) and
     /// consecutive ones share a vertex. Points whose gaps along the line are
-    /// at most policy::DIM_CHAIN_MERGE_DIST (1 mm) are one vertex at the
+    /// at most DIM_CHAIN_MERGE_DIST (1 mm) are one vertex at the
     /// first of them; a group that holds start or end is that endpoint.
     /// When no interior vertex is left, one plain dimension is added.
     /// An intermediate point more than policy::GEOMETRIC_EPS (1 um) from

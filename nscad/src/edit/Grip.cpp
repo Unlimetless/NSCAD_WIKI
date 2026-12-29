@@ -4,7 +4,7 @@
 #include "nscad/dimensions.hpp"
 #include "nscad/geometry.hpp"
 #include "nscad/math.hpp"
-#include "nscad/policy.hpp"
+#include "nscad/precision.hpp"
 #include "nscad/transaction.hpp"
 #include "internal/angle_reduce.hpp"
 #include "internal/refint.hpp"
@@ -385,9 +385,10 @@ StretchResult CadDatabase::stretch_grip(uint64_t id, const GripPoint& grip, cons
                     return StretchResult::InvalidGrip;
                 }
                 const double new_r = ent->center_pt().distance_to(new_pos);
-                if (!policy::is_zero(new_r)) {
-                    ent->radius() = new_r;
+                if (!std::isfinite(new_r) || policy::is_zero(new_r)) {
+                    return StretchResult::DegenerateShape;
                 }
+                ent->radius() = new_r;
             } else if (grip.role == GripRole::Midpoint || grip.role == GripRole::Radius) {
                 const double new_r = ent->center_pt().distance_to(new_pos);
                 if (policy::is_zero(new_r) || !std::isfinite(new_r)) {

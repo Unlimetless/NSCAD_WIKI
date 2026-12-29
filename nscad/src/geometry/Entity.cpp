@@ -9,7 +9,7 @@
 #include "nscad/geometry.hpp"
 #include "nscad/math.hpp"
 #include "nscad/mtext.hpp"
-#include "nscad/policy.hpp"
+#include "nscad/precision.hpp"
 #include "internal/angle_reduce.hpp"
 #include <algorithm>
 #include <cmath>
@@ -110,7 +110,7 @@ Bounds2D CadEntity::bounds(const CadDatabase* db) const noexcept {
             // Estimated text box: ALL 4 corners of the rotated rectangle.
             // Width heuristic: TEXT_WIDTH_FACTOR * text height per byte (ASCII-oriented
             // byte count, matches AutoCAD convention; no Unicode awareness).
-            const double est_width = static_cast<double>(text_value().size()) * text_height() * policy::TEXT_WIDTH_FACTOR;
+            const double est_width = static_cast<double>(text_value().size()) * text_height() * MText::TEXT_WIDTH_FACTOR;
             double sin_r = 0.0;
             double cos_r = 0.0;
             detail::sincos_reduced(rotation_rad(), sin_r, cos_r);
@@ -273,7 +273,7 @@ Bounds2D CadEntity::bounds(const CadDatabase* db) const noexcept {
             if (!text_value().empty() && !points().empty()) {
                 const double h = text_height();
                 const double w = std::max(1.0, static_cast<double>(text_value().size())) *
-                                 h * policy::TEXT_WIDTH_FACTOR;
+                                 h * MText::TEXT_WIDTH_FACTOR;
                 const Point2D& end = points().back();
                 b.expand({end.x + w, end.y + h});
                 b.expand({end.x - w, end.y - h});

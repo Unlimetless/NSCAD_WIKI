@@ -1,13 +1,19 @@
 // NSCAD 2D CAD Kernel - tolerance rules derived from the one distance
 // tolerance, policy::GEOMETRIC_EPS (1e-6, the same-point distance).
 //
+// Boundary with include/nscad/precision.hpp:
+//   precision.hpp defines the fundamental scalar tolerances and raw scalar
+//   predicates (nearly_equal, is_zero). This internal header holds the
+//   length-scaled and radius-scaled predicates derived from GEOMETRIC_EPS
+//   and ANGLE_ABS.
+//
 // A parameter t on a segment of length L is a distance only once
 // it is multiplied by L: a fixed tolerance on t (1e-6) was 1 cm on a 10 km
 // segment and 10 nm on a 1 cm line. Each rule below is the same-point rule
 // applied to t L. Kernel-only, so it is compiled with the kernel flags.
 #pragma once
 
-#include "nscad/policy.hpp"
+#include "nscad/precision.hpp"
 #include <algorithm>
 #include <cmath>
 #include <limits>

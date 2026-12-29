@@ -3,7 +3,7 @@
 // rendering semantics. Pure data operations; zero database coupling.
 #include "nscad/attribute.hpp"
 #include "nscad/entities.hpp"
-#include "nscad/policy.hpp"
+#include "nscad/limits.hpp"
 #include "internal/ascii_utils.hpp"
 #include "internal/attribute_ids.hpp"
 #include "internal/name_checks.hpp"

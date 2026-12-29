@@ -691,6 +691,20 @@ TEST_CASE(Grip_AnArcMidpointOnTheCenterStaysAndTheOtherMinorSetsTheRatio) {
     ASSERT_NEAR(db.get_entity(arc)->start_angle(), 0.0, 1e-9);
     ASSERT_NEAR(db.get_entity(arc)->end_angle(), PI * 0.5, 1e-9);
 
+    // Dragging an Arc Endpoint onto the center hits Grip.cpp's degenerate-radius
+    // guard and leaves the stored arc untouched; non-finite new_pos is rejected
+    // upfront at the stretch_grip entry gate with InvalidGrip.
+    const GripPoint start_ep = grip_copy(grip_points(db, arc), GripRole::Endpoint, 0);
+    ASSERT_EQ(start_ep.role, GripRole::Endpoint);
+    ASSERT_EQ(db.stretch_grip(arc, start_ep, {0.0, 0.0}), StretchResult::DegenerateShape);
+    ASSERT_NEAR(db.get_entity(arc)->radius(), 10.0, 1e-9);
+    ASSERT_NEAR(db.get_entity(arc)->start_angle(), 0.0, 1e-9);
+    ASSERT_NEAR(db.get_entity(arc)->end_angle(), PI * 0.5, 1e-9);
+
+    const double qnan = std::numeric_limits<double>::quiet_NaN();
+    ASSERT_EQ(db.stretch_grip(arc, start_ep, {qnan, 0.0}), StretchResult::InvalidGrip);
+    ASSERT_NEAR(db.get_entity(arc)->radius(), 10.0, 1e-9);
+
     const uint64_t ellipse = db.add_ellipse({0.0, 0.0}, {4.0, 0.0}, 0.5);
     ASSERT_TRUE(ellipse > 0);
     const GripPoint minor = grip_copy(grip_points(db, ellipse), GripRole::Quadrant, 3);

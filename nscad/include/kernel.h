@@ -1,9 +1,10 @@
 // NSCAD 2D CAD Kernel - umbrella header (back-compat).
 // All content lives in the SRP-aligned modular headers under nscad/
-// (policy, math, geometry, polygon_offset, offset_rings, polygon_slice,
-// transform2d, spatial_index, snap_engine, polygon_boolean, region, simplify,
-// attribute, entities, styles, dimensions, leader, mtext, grip, hatch,
-// selection, transaction, undo_stack, constraint, persistence, database).
+// (precision, checked_cast, limits, policy, math, geometry, polygon_offset,
+// offset_rings, polygon_slice, transform2d, spatial_index, snap_engine,
+// polygon_boolean, region, simplify, attribute, entities, styles, dimensions,
+// leader, mtext, grip, hatch, selection, transaction, undo_stack, constraint,
+// persistence, database).
 // New code should prefer the modular includes directly:
 //
 //     #include <nscad/geometry.hpp>     // Point2D, Bounds2D, Geometry, Polygon2D
@@ -16,6 +17,9 @@
 #ifndef NSCAD_KERNEL_H
 #define NSCAD_KERNEL_H
 
+#include "nscad/precision.hpp"
+#include "nscad/checked_cast.hpp"
+#include "nscad/limits.hpp"
 #include "nscad/policy.hpp"
 #include "nscad/math.hpp"
 #include "nscad/geometry.hpp"

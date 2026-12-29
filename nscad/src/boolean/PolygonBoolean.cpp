@@ -137,7 +137,7 @@
 //     smallest outer that strictly contains one of its vertices.
 #include "nscad/polygon_boolean.hpp"
 #include "nscad/math.hpp"
-#include "nscad/policy.hpp"
+#include "nscad/precision.hpp"
 #include "internal/exact_crossing.hpp"
 #include "internal/loop_width.hpp"
 #include "internal/polygon_boolean_internal.hpp"

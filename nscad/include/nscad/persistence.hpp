@@ -4,6 +4,7 @@
 #define NSCAD_PERSISTENCE_HPP
 
 #include "database.hpp"
+#include "limits.hpp"
 #include <cstddef>
 #include <cstdint>
 #include <string>

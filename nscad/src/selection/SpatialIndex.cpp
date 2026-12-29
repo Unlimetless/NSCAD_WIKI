@@ -1,5 +1,6 @@
 // NSCAD 2D CAD Kernel - SpatialIndex implementation.
 #include "nscad/spatial_index.hpp"
+#include "nscad/precision.hpp"
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -138,7 +139,7 @@ std::unique_ptr<SpatialIndex::Node> split_node(SpatialIndex::Node* old_node) {
             if (diff > max_diff) {
                 max_diff = diff;
                 next_idx = i;
-                prefer_old = (d1 < d2) || (policy::nearly_equal(d1, d2, policy::AREA_EPS) && calc_area(old_node->bounds) < calc_area(new_sibling->bounds));
+                prefer_old = (d1 < d2) || (policy::nearly_equal(d1, d2, SpatialIndex::AREA_EPS) && calc_area(old_node->bounds) < calc_area(new_sibling->bounds));
             }
         }
 
@@ -173,7 +174,7 @@ std::unique_ptr<SpatialIndex::Node> insert_recursive(SpatialIndex::Node* current
         for (std::size_t i = 0; i < current->entries.size(); ++i) {
             const double enlarge = calc_enlargement(current->entries[i].bounds, new_entry.bounds);
             const double area = calc_area(current->entries[i].bounds);
-            if (enlarge < min_enlarge || (policy::nearly_equal(enlarge, min_enlarge, policy::AREA_EPS) && area < min_area)) {
+            if (enlarge < min_enlarge || (policy::nearly_equal(enlarge, min_enlarge, SpatialIndex::AREA_EPS) && area < min_area)) {
                 min_enlarge = enlarge;
                 min_area = area;
                 best_child = i;

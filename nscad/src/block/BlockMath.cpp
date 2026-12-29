@@ -4,7 +4,7 @@
 #include "nscad/geometry.hpp"
 #include "nscad/math.hpp"
 #include "nscad/transform2d.hpp"
-#include "nscad/policy.hpp"
+#include "nscad/precision.hpp"
 #include "internal/angle_reduce.hpp"
 #include "internal/block_resolve.hpp"
 #include <algorithm>

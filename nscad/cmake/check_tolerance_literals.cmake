@@ -5,8 +5,8 @@
 # Fails when code in src/ (line comments removed) spells a floating literal
 # with an exponent (1e-6, 1E-6, 1.0e-6, 2e30, 1e+40), a hexadecimal one
 # (0x1p-20) or a decimal with a zero right after the point (0.000001, the
-# spelling of 1e-2 and below). A tolerance lives in include/nscad/policy.hpp
-# (outside src/) or in a helper built on it; a sentinel is
+# spelling of 1e-2 and below). A tolerance lives in include/nscad/precision.hpp
+# (or limits.hpp / domain header outside src/) or in a helper built on it; a sentinel is
 # std::numeric_limits. A named algorithm constant with its derivation is
 # allowed by file and name in ALLOWED below.
 # It matched only a lower case e with a negative exponent and
@@ -64,7 +64,7 @@ foreach(f IN LISTS files)
 endforeach()
 
 if(found GREATER 0)
-    message(FATAL_ERROR "check_tolerance_literals: ${found} literal(s); use policy.hpp")
+    message(FATAL_ERROR "check_tolerance_literals: ${found} literal(s); use precision.hpp / limits.hpp")
 endif()
 list(LENGTH files count)
 message(STATUS "check_tolerance_literals: ${count} files clean")

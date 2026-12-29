@@ -16,7 +16,7 @@
 // Tests: tests/geometry/polygon_validate.cpp, tests/input_gate/polygon_validation.cpp
 // Contract: conservative within GEOMETRIC_EPS; returns KernelError::None only for valid simple polygons.
 #include "nscad/geometry.hpp"
-#include "nscad/policy.hpp"
+#include "nscad/precision.hpp"
 #include "internal/loop_width.hpp"
 #include "internal/polygon_boolean_internal.hpp"
 #include "internal/polygon_internal.hpp"

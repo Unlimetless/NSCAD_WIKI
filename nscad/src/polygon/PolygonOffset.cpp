@@ -37,7 +37,7 @@
 // Contract: never a wrong result; may return empty
 #include "nscad/geometry.hpp"
 #include "nscad/polygon_offset.hpp"
-#include "nscad/policy.hpp"
+#include "nscad/precision.hpp"
 #include "internal/loop_width.hpp"
 #include "internal/polygon_boolean_internal.hpp"
 #include "internal/polygon_internal.hpp"

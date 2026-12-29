@@ -24,7 +24,7 @@
 //     do not overlap (exact angular order); rings that do not touch do
 //     not contain one another (exact point in polygon).
 #include "nscad/geometry.hpp"
-#include "nscad/policy.hpp"
+#include "nscad/precision.hpp"
 #include "internal/exact_orient.hpp"
 #include "internal/offset_construction.hpp"
 #include <algorithm>

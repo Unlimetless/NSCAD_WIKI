@@ -3,7 +3,7 @@
 // operator*, operator/, nearly_equals, distance_to, length, normalized.
 // Pure math, no state.
 #include "nscad/geometry.hpp"
-#include "nscad/policy.hpp"
+#include "nscad/precision.hpp"
 #include <cmath>
 #include <limits>
 

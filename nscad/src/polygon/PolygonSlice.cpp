@@ -11,7 +11,8 @@
 // Contract: returns empty on invalid polygon or degenerate/non-finite cutter line; returns original if unsplit.
 #include "nscad/geometry.hpp"
 #include "nscad/polygon_slice.hpp"
-#include "nscad/policy.hpp"
+#include "nscad/precision.hpp"
+#include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <utility>
@@ -75,11 +76,15 @@ std::vector<Polygon2D> slice(const Polygon2D& polygon, const Point2D& p1, const 
                 out.push_back(nxt);
             } else if (c_in && !n_in) {
                 const double denom = dc - dn;
-                const double t = (std::abs(denom) > policy::DENOM_EPS) ? (dc / denom) : 0.5;
+                const double t = (std::abs(denom) > policy::DENOM_EPS)
+                                     ? std::clamp(dc / denom, 0.0, 1.0)
+                                     : 0.5;
                 out.push_back(c + (nxt - c) * t);
             } else if (!c_in && n_in) {
                 const double denom = dc - dn;
-                const double t = (std::abs(denom) > policy::DENOM_EPS) ? (dc / denom) : 0.5;
+                const double t = (std::abs(denom) > policy::DENOM_EPS)
+                                     ? std::clamp(dc / denom, 0.0, 1.0)
+                                     : 0.5;
                 out.push_back(c + (nxt - c) * t);
                 out.push_back(nxt);
             }

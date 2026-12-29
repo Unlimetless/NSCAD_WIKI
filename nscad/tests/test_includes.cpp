@@ -2,6 +2,9 @@
 // Verifies that every single modular header under nscad/ is fully self-contained.
 #include "test_framework.h"
 #include "kernel.h"
+#include "nscad/precision.hpp"
+#include "nscad/checked_cast.hpp"
+#include "nscad/limits.hpp"
 #include "nscad/policy.hpp"
 #include "nscad/math.hpp"
 #include "nscad/geometry.hpp"
@@ -74,6 +77,9 @@ TEST_CASE(Header_EntitiesHpp_Alone) {
 
 // 4. dimensions.hpp - DimStyle, DimensionGeometry, Dimension.
 TEST_CASE(Header_DimensionsHpp_Alone) {
+    ASSERT_EQ(MAX_DIM_PRECISION, std::uint8_t{6});
+    ASSERT_TRUE(INV_SQRT_2 > 0.7);
+    ASSERT_TRUE(DIM_CHAIN_MERGE_DIST > 0.0);
     DimStyle style;
     style.precision = 2;
     style.unit_suffix = " m";
@@ -90,11 +96,34 @@ TEST_CASE(Header_DatabaseHpp_Alone) {
     return true;
 }
 
-// 6. policy.hpp - Numerical contracts
+// 6. precision.hpp, checked_cast.hpp, limits.hpp, and policy.hpp umbrella
+TEST_CASE(Header_PrecisionHpp_Alone) {
+    ASSERT_TRUE(policy::GEOMETRIC_EPS > 0.0);
+    ASSERT_TRUE(policy::MAX_COORDINATE > 1e6);
+    ASSERT_TRUE(policy::is_zero(0.0));
+    ASSERT_TRUE(policy::nearly_equal(1.0, 1.0));
+    return true;
+}
+
+TEST_CASE(Header_CheckedCastHpp_Alone) {
+    std::size_t out = 0;
+    ASSERT_TRUE(policy::MAX_SIZE_FROM_DOUBLE <= policy::MAX_SAFE_INTEGRAL);
+    ASSERT_TRUE(policy::checked_floor_to_size(3.5, out));
+    ASSERT_EQ(out, std::size_t{3});
+    return true;
+}
+
+TEST_CASE(Header_LimitsHpp_Alone) {
+    ASSERT_TRUE(policy::MAX_JSON_DEPTH > 0);
+    ASSERT_TRUE(policy::MAX_UNDO_BYTES > 0);
+    return true;
+}
+
 TEST_CASE(Header_PolicyHpp_Alone) {
     ASSERT_TRUE(policy::GEOMETRIC_EPS > 0.0);
-    ASSERT_TRUE(policy::INV_SQRT_2 > 0.7);
     ASSERT_TRUE(policy::MAX_COORDINATE > 1e6);
+    ASSERT_TRUE(policy::MAX_SAFE_INTEGRAL > 0.0);
+    ASSERT_TRUE(policy::MAX_JSON_DEPTH > 0);
     return true;
 }
 
@@ -109,6 +138,7 @@ TEST_CASE(Header_Transform2DHpp_Alone) {
 
 // 8. spatial_index.hpp - R-Tree spatial indexing
 TEST_CASE(Header_SpatialIndexHpp_Alone) {
+    ASSERT_TRUE(SpatialIndex::AREA_EPS > 0.0);
     SpatialIndex idx;
     idx.insert(1, Bounds2D({0.0, 0.0}, {10.0, 10.0}));
     auto hits = idx.query_window(Bounds2D({-1.0, -1.0}, {11.0, 11.0}));
@@ -187,6 +217,7 @@ TEST_CASE(Header_LeaderHpp_Alone) {
 
 TEST_CASE(Header_MTextHpp_Alone) {
     ASSERT_NEAR(MText::DEFAULT_TEXT_HEIGHT, 0.60, 1e-12);
+    ASSERT_NEAR(MText::TEXT_WIDTH_FACTOR, 0.6, 1e-12);
     const auto lines = MText::wrap("ONE\nTWO", 0.0, 1.0);
     ASSERT_EQ(lines.size(), std::size_t{2});
     return true;

@@ -18,7 +18,7 @@
 // Tests: tests/geometry/polygon_basics.cpp, tests/input_gate/polygon_validation.cpp
 // Contract: returns 0.0 / false / empty bounds on degenerate or non-finite input.
 #include "nscad/geometry.hpp"
-#include "nscad/policy.hpp"
+#include "nscad/precision.hpp"
 #include "internal/polygon_internal.hpp"
 #include <algorithm>
 #include <cmath>

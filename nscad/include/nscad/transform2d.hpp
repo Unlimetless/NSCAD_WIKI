@@ -5,7 +5,7 @@
 #define NSCAD_TRANSFORM2D_HPP
 
 #include "geometry.hpp"
-#include "policy.hpp"
+#include "precision.hpp"
 #include <array>
 #include <cmath>
 #include <vector>

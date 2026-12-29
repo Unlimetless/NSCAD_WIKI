@@ -15,7 +15,7 @@
 
 #include "nscad/entities.hpp"
 #include "nscad/geometry.hpp"
-#include "nscad/policy.hpp"
+#include "nscad/precision.hpp"
 #include <cmath>
 
 namespace nscad::kernel::detail {

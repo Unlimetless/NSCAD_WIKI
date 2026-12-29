@@ -40,7 +40,7 @@
 #include "nscad/geometry.hpp"
 #include "nscad/offset_rings.hpp"
 #include "nscad/polygon_offset.hpp"
-#include "nscad/policy.hpp"
+#include "nscad/precision.hpp"
 #include "nscad/polygon_boolean.hpp"
 #include "internal/offset_construction.hpp"
 #include "internal/polygon_boolean_internal.hpp"

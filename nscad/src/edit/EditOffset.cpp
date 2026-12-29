@@ -24,7 +24,7 @@
 #include "nscad/entities.hpp"
 #include "nscad/geometry.hpp"
 #include "nscad/offset_rings.hpp"
-#include "nscad/policy.hpp"
+#include "nscad/precision.hpp"
 #include "internal/edit_guards.hpp"
 #include "internal/edit_internal.hpp"
 #include "internal/polygon_internal.hpp"

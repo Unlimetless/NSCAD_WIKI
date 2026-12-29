@@ -1,7 +1,8 @@
 // NSCAD 2D CAD Kernel - Closed-Form 2D Geometric Constraints Implementation
 #include "nscad/constraint.hpp"
 #include "nscad/database.hpp"
-#include "nscad/policy.hpp"
+#include "nscad/limits.hpp"
+#include "nscad/precision.hpp"
 #include "internal/refint.hpp"
 #include "internal/reserve.hpp"
 #include <algorithm>

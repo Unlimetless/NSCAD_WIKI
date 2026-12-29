@@ -21,7 +21,7 @@
 #define NSCAD_SRC_INTERNAL_TEXT_ANGLE_HPP
 
 #include "nscad/geometry.hpp"
-#include "nscad/policy.hpp"
+#include "nscad/precision.hpp"
 
 namespace nscad::kernel::detail {
 

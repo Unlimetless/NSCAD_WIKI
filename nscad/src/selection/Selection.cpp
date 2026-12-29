@@ -3,7 +3,7 @@
 #include "nscad/database.hpp"
 #include "nscad/grip.hpp"
 #include "nscad/math.hpp"
-#include "nscad/policy.hpp"
+#include "nscad/precision.hpp"
 #include "nscad/transform2d.hpp"
 #include "internal/refint.hpp"
 #include "internal/text_angle.hpp"

@@ -1,9 +1,11 @@
 #include "nscad/mtext.hpp"
 #include "nscad/math.hpp"
-#include "nscad/policy.hpp"
+#include "nscad/checked_cast.hpp"
+#include "nscad/precision.hpp"
 #include "nscad/geometry.hpp"
 #include "internal/angle_reduce.hpp"
 #include <algorithm>
+#include <cmath>
 
 namespace nscad::kernel {
 
@@ -65,19 +67,29 @@ void wrap_paragraph(const std::string& para, std::size_t max_bytes, std::vector<
 
 std::vector<std::string> MText::wrap(const std::string& text, double width, double height) {
     std::vector<std::string> lines;
-    const double char_w = height * policy::TEXT_WIDTH_FACTOR;
+    if (!std::isfinite(width) || width < 0.0 ||
+        !std::isfinite(height) || !(height > 0.0)) {
+        return lines;
+    }
+    const double char_w = height * MText::TEXT_WIDTH_FACTOR;
+    if (!std::isfinite(char_w)) {
+        return lines;
+    }
     std::size_t max_bytes = 0;
-    if (width > policy::GEOMETRIC_EPS && char_w > policy::GEOMETRIC_EPS) {
-        // The byte count is a controlled conversion: an
-        // unrepresentable width (NaN, Inf, or a value beyond the exactly
-        // representable integer range) means "unbounded width", so every
-        // paragraph is kept on a single line instead of casting UB.
+    if (width > policy::GEOMETRIC_EPS) {
+        if (!(char_w > 0.0)) {
+            return lines;
+        }
+        // The byte count is a controlled conversion: if the ratio overflows
+        // or exceeds policy::MAX_SIZE_FROM_DOUBLE, fail closed instead of
+        // silently degrading to unbounded width or triggering UB.
         std::size_t converted = 0;
         // A width short of n characters by at most the same-point
         // distance holds n characters.
-        if (policy::checked_floor_to_size((width + policy::GEOMETRIC_EPS) / char_w, converted)) {
-            max_bytes = converted < 1 ? 1 : converted;
+        if (!policy::checked_floor_to_size((width + policy::GEOMETRIC_EPS) / char_w, converted)) {
+            return lines;
         }
+        max_bytes = converted < 1 ? 1 : converted;
     }
 
     std::string para;
@@ -122,7 +134,7 @@ std::vector<CadEntity> MText::explode(const CadEntity& mtext) {
 
     for (std::size_t i = 0; i < n; ++i) {
         if (lines[i].empty()) continue;
-        const double line_w = static_cast<double>(lines[i].size()) * step * policy::TEXT_WIDTH_FACTOR;
+        const double line_w = static_cast<double>(lines[i].size()) * step * MText::TEXT_WIDTH_FACTOR;
         double along = 0.0;
         if (mtext.text_halign() == TextHAlign::Center) along = line_w * 0.5;
         else if (mtext.text_halign() == TextHAlign::Right) along = line_w;

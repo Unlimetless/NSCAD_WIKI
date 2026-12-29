@@ -1,7 +1,9 @@
 // NSCAD 2D CAD Kernel - Hatch Engine Implementation (FAZ 6)
 #include "nscad/hatch.hpp"
 #include "nscad/math.hpp"
-#include "nscad/policy.hpp"
+#include "nscad/checked_cast.hpp"
+#include "nscad/limits.hpp"
+#include "nscad/precision.hpp"
 #include <algorithm>
 #include <cctype>
 #include <cmath>

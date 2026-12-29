@@ -9,7 +9,8 @@
 #include "nscad/entities.hpp"
 #include "nscad/geometry.hpp"
 #include "nscad/math.hpp"
-#include "nscad/policy.hpp"
+#include "nscad/mtext.hpp"
+#include "nscad/precision.hpp"
 #include "internal/name_checks.hpp"
 #include "internal/text_angle.hpp"
 #include <array>
@@ -68,7 +69,7 @@ KernelError DimStyle::validate() const noexcept {
     // One value per field: a precision the text cannot show, or a
     // single-line suffix with a C0 control character or DEL (LF breaks the
     // line, NUL cuts the string), would store one value and show another.
-    if (precision > policy::MAX_DIM_PRECISION || detail::has_control_chars(unit_suffix)) {
+    if (precision > MAX_DIM_PRECISION || detail::has_control_chars(unit_suffix)) {
         return KernelError::InvalidDimStyle;
     }
     return KernelError::None;
@@ -90,7 +91,7 @@ std::string Dimension::format_length(double value, uint8_t precision, const std:
     // to_chars with chars_format::fixed is locale independent: the decimal
     // separator is always '.', never the LC_NUMERIC comma of a locale such
     // as de_DE or tr_TR.
-    const int prec = static_cast<int>(precision > policy::MAX_DIM_PRECISION ? policy::MAX_DIM_PRECISION : precision);
+    const int prec = static_cast<int>(precision > MAX_DIM_PRECISION ? MAX_DIM_PRECISION : precision);
     std::array<char, 352> buf{};
     const std::to_chars_result res = std::to_chars(buf.data(), buf.data() + buf.size(),
                                                    value, std::chars_format::fixed, prec);
@@ -156,7 +157,7 @@ DimensionGeometry Dimension::calculate(const Point2D& start,
 
     // 45 degree ticks
     if (style.tick_size > 0.0) {
-        const Point2D tick_vec = (u + n) * (style.tick_size * policy::INV_SQRT_2);
+        const Point2D tick_vec = (u + n) * (style.tick_size * INV_SQRT_2);
         g.tick1_start = g.dim_line_start - tick_vec;
         g.tick1_end = g.dim_line_start + tick_vec;
         g.tick2_start = g.dim_line_end - tick_vec;
@@ -237,7 +238,7 @@ DimensionGeometry Dimension::calculate_radial(const Point2D& center, const Point
 
     // Tick at arc contact point
     if (style.tick_size > 0.0) {
-        const Point2D tick_vec = (u + n) * (style.tick_size * policy::INV_SQRT_2);
+        const Point2D tick_vec = (u + n) * (style.tick_size * INV_SQRT_2);
         g.tick2_start = pt_on_arc - tick_vec;
         g.tick2_end = pt_on_arc + tick_vec;
     }
@@ -283,7 +284,7 @@ DimensionGeometry Dimension::calculate_diameter(const Point2D& p1, const Point2D
     g.dim_line_end = p2;
 
     if (style.tick_size > 0.0) {
-        const Point2D tick_vec = (u + n) * (style.tick_size * policy::INV_SQRT_2);
+        const Point2D tick_vec = (u + n) * (style.tick_size * INV_SQRT_2);
         g.tick1_start = p1 - tick_vec;
         g.tick1_end = p1 + tick_vec;
         g.tick2_start = p2 - tick_vec;
@@ -768,7 +769,7 @@ std::vector<uint64_t> Dimension::measure_stacked_tiers(CadDatabase& db,
 
     // Every position is within DIST, so within the merge distance, of
     // [0, length]: the first group holds start and the last holds end.
-    const double merge = policy::DIM_CHAIN_MERGE_DIST;
+    const double merge = DIM_CHAIN_MERGE_DIST;
     std::size_t last_group = along.size() - 1;
     while (last_group > 0 && along[last_group] - along[last_group - 1] <= merge) {
         --last_group;
@@ -884,7 +885,7 @@ std::vector<CadEntity> Dimension::explode(const CadEntity& dim, const DimStyle& 
     } else {
         const std::string label = !dim.text_override().empty() ? dim.text_override() : g.formatted_text;
         const double height = (dim.text_height() > 0.0) ? dim.text_height() : effective_style.text_height;
-        const double estimated = static_cast<double>(label.size()) * height * policy::TEXT_WIDTH_FACTOR;
+        const double estimated = static_cast<double>(label.size()) * height * MText::TEXT_WIDTH_FACTOR;
         const double clearance = std::isfinite(effective_style.text_gap) ? std::max(0.0, effective_style.text_gap) : 0.0;
         const double half = estimated * 0.5 + clearance;
         const Point2D a = g.dim_line_start;

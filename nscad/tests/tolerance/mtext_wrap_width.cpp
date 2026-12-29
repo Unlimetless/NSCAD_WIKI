@@ -11,7 +11,7 @@ using namespace nscad::kernel;
 
 // Character width 1 mm: 6 mm less 0.5 um holds 6, 6 mm less 2 um holds 5.
 TEST_CASE(MTextWrap_WidthShortByLessThanDistFitsWord) {
-    const double height = 0.001 / policy::TEXT_WIDTH_FACTOR;
+    const double height = 0.001 / MText::TEXT_WIDTH_FACTOR;
     const std::string word = "abcdef";
     const std::vector<std::string> fit = MText::wrap(word, 0.006 - 5e-7, height);
     ASSERT_EQ(fit.size(), std::size_t{1});

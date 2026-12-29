@@ -16,7 +16,7 @@
 #ifndef NSCAD_UNDO_STACK_HPP
 #define NSCAD_UNDO_STACK_HPP
 
-#include "policy.hpp"
+#include "limits.hpp"
 #include "transaction.hpp"
 #include <cstddef>
 #include <optional>

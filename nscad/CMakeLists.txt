@@ -312,6 +312,9 @@ set(KERNEL_HEADERS
     include/nscad/entities.hpp
     include/nscad/dimensions.hpp
     include/nscad/database.hpp
+    include/nscad/precision.hpp
+    include/nscad/checked_cast.hpp
+    include/nscad/limits.hpp
     include/nscad/policy.hpp
     include/nscad/transform2d.hpp
     include/nscad/spatial_index.hpp

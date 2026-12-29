@@ -17,6 +17,8 @@ class SpatialIndex {
 public:
     static constexpr std::size_t MAX_CHILDREN = 16;
     static constexpr std::size_t MIN_CHILDREN = 4;
+    // R-tree bounding-box enlargement tie-breaker tolerance (m^2).
+    static constexpr double AREA_EPS = 1e-5;
 
     SpatialIndex() noexcept;
     ~SpatialIndex();
