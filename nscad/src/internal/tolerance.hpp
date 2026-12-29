@@ -75,4 +75,10 @@ namespace nscad::kernel::detail {
                     64.0 * std::numeric_limits<double>::epsilon() * std::abs(magnitude));
 }
 
+// Closed degeneracy predicate for squared lengths (m^2): true when
+// len_sq <= MIN_LEN_SQ or len_sq is NaN (fail-closed).
+[[nodiscard]] inline bool is_degenerate_length_sq(double len_sq) noexcept {
+    return !(len_sq > policy::MIN_LEN_SQ);
+}
+
 } // namespace nscad::kernel::detail

@@ -5,6 +5,7 @@
 #include "nscad/precision.hpp"
 #include "internal/refint.hpp"
 #include "internal/reserve.hpp"
+#include "internal/tolerance.hpp"
 #include <algorithm>
 #include <cmath>
 #include <map>
@@ -125,12 +126,12 @@ bool ConstraintSolver::solve() {
             }
 
             case ConstraintKind::Parallel: {
-                if (c.anchor_a.length_sq() < policy::MIN_LEN_SQ) {
+                if (detail::is_degenerate_length_sq(c.anchor_a.length_sq())) {
                     return false;
                 }
                 Point2D u_a = c.anchor_a.normalized();
                 double len_b = c.anchor_b.length();
-                if (len_b < policy::GEOMETRIC_EPS) {
+                if (len_b <= policy::GEOMETRIC_EPS) {
                     len_b = 1.0;
                 }
                 if (c.anchor_b.dot(u_a) < 0.0) {
@@ -141,12 +142,12 @@ bool ConstraintSolver::solve() {
             }
 
             case ConstraintKind::Perpendicular: {
-                if (c.anchor_a.length_sq() < policy::MIN_LEN_SQ) {
+                if (detail::is_degenerate_length_sq(c.anchor_a.length_sq())) {
                     return false;
                 }
                 Point2D perp_a = c.anchor_a.normalized().perpendicular();
                 double len_b = c.anchor_b.length();
-                if (len_b < policy::GEOMETRIC_EPS) {
+                if (len_b <= policy::GEOMETRIC_EPS) {
                     len_b = 1.0;
                 }
                 if (c.anchor_b.dot(perp_a) < 0.0) {
@@ -350,27 +351,27 @@ bool ConstraintSolver::solve(CadDatabase& db) {
                         return false;
                     }
                     const Point2D dir_a = ent_a->end_pt() - ent_a->start_pt();
-                    if (dir_a.length_sq() < policy::MIN_LEN_SQ) {
+                    if (detail::is_degenerate_length_sq(dir_a.length_sq())) {
                         db.last_error_ = KernelError::InvalidConstraint;
                         return false;
                     }
                     Point2D u_a = dir_a.normalized();
                     const Point2D dir_b = ent_b->end_pt() - ent_b->start_pt();
                     double len_b = dir_b.length();
-                    if (len_b < policy::GEOMETRIC_EPS) len_b = 1.0;
+                    if (len_b <= policy::GEOMETRIC_EPS) len_b = 1.0;
                     if (dir_b.dot(u_a) < 0.0) u_a = -u_a;
                     ent_b->end_pt() = ent_b->start_pt() + u_a * len_b;
                     written.insert(c.entity_b);
                     c.anchor_a = dir_a;
                     c.anchor_b = ent_b->end_pt() - ent_b->start_pt();
                 } else {
-                    if (c.anchor_a.length_sq() < policy::MIN_LEN_SQ) {
+                    if (detail::is_degenerate_length_sq(c.anchor_a.length_sq())) {
                         db.last_error_ = KernelError::InvalidConstraint;
                         return false;
                     }
                     Point2D u_a = c.anchor_a.normalized();
                     double len_b = c.anchor_b.length();
-                    if (len_b < policy::GEOMETRIC_EPS) len_b = 1.0;
+                    if (len_b <= policy::GEOMETRIC_EPS) len_b = 1.0;
                     if (c.anchor_b.dot(u_a) < 0.0) u_a = -u_a;
                     c.anchor_b = u_a * len_b;
                 }
@@ -394,27 +395,27 @@ bool ConstraintSolver::solve(CadDatabase& db) {
                         return false;
                     }
                     const Point2D dir_a = ent_a->end_pt() - ent_a->start_pt();
-                    if (dir_a.length_sq() < policy::MIN_LEN_SQ) {
+                    if (detail::is_degenerate_length_sq(dir_a.length_sq())) {
                         db.last_error_ = KernelError::InvalidConstraint;
                         return false;
                     }
                     Point2D perp_a = dir_a.normalized().perpendicular();
                     const Point2D dir_b = ent_b->end_pt() - ent_b->start_pt();
                     double len_b = dir_b.length();
-                    if (len_b < policy::GEOMETRIC_EPS) len_b = 1.0;
+                    if (len_b <= policy::GEOMETRIC_EPS) len_b = 1.0;
                     if (dir_b.dot(perp_a) < 0.0) perp_a = -perp_a;
                     ent_b->end_pt() = ent_b->start_pt() + perp_a * len_b;
                     written.insert(c.entity_b);
                     c.anchor_a = dir_a;
                     c.anchor_b = ent_b->end_pt() - ent_b->start_pt();
                 } else {
-                    if (c.anchor_a.length_sq() < policy::MIN_LEN_SQ) {
+                    if (detail::is_degenerate_length_sq(c.anchor_a.length_sq())) {
                         db.last_error_ = KernelError::InvalidConstraint;
                         return false;
                     }
                     Point2D perp_a = c.anchor_a.normalized().perpendicular();
                     double len_b = c.anchor_b.length();
-                    if (len_b < policy::GEOMETRIC_EPS) len_b = 1.0;
+                    if (len_b <= policy::GEOMETRIC_EPS) len_b = 1.0;
                     if (c.anchor_b.dot(perp_a) < 0.0) perp_a = -perp_a;
                     c.anchor_b = perp_a * len_b;
                 }

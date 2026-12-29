@@ -822,7 +822,7 @@ bool Geometry::intersect_line_circle(const Point2D& p1, const Point2D& p2,
     if (radius < 0.0 || !std::isfinite(radius)) return false;
     const Point2D d = p2 - p1;
     const double a = d.dot(d);
-    if (a < policy::MIN_LEN_SQ) return false;
+    if (detail::is_degenerate_length_sq(a)) return false;
 
     // Decided by distances, so the answer no longer depends on the
     // length of p1-p2: the discriminant compared with GEOMETRIC_EPS scaled
@@ -869,7 +869,7 @@ bool Geometry::intersect_circle_circle(const Point2D& c1, double r1,
     if (r1 < 0.0 || r2 < 0.0 || !std::isfinite(r1) || !std::isfinite(r2)) return false;
     const Point2D d = c2 - c1;
     const double dist = d.length();
-    if (dist < policy::GEOMETRIC_EPS) {
+    if (dist <= policy::GEOMETRIC_EPS) {
         return false;
     }
     if (!detail::length_reaches(r1 + r2, dist)) {

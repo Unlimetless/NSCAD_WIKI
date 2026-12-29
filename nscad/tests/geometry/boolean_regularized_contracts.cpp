@@ -1,6 +1,6 @@
 // Regularized boolean contracts.
 // Pieces that share an edge longer than GEOMETRIC_EPS are one region, so
-// xor equals union. A gap strictly below GEOMETRIC_EPS is on-edge.
+// xor equals union. A gap at most GEOMETRIC_EPS is on-edge (closed <=).
 // A full-edge overlap of height 2*GEOMETRIC_EPS is the same class on a
 // short edge and a long edge. A corner touch chains as two simple squares.
 #include "test_framework.h"
@@ -129,8 +129,9 @@ TEST_CASE(Boolean_GapHalfEps_OnEdgeOneRegion) {
 }
 
 TEST_CASE(Boolean_GapExactlyEps_TwoPieces) {
-    // Distance exactly eps is not strictly below the tolerance, so it is not on-edge.
-    // Two squares, areas 16 + 8 = 24.
+    // Adding eps to 4.0 rounds the stored y to 4.0 + 1.000000000139778e-6,
+    // which exceeds GEOMETRIC_EPS, so the gap is off-edge (exact eps at y = 0
+    // is locked in Boolean_TouchExactlyEps_OneRegion). Two pieces, areas 16 + 8 = 24.
     const double e = policy::GEOMETRIC_EPS;
     const auto a = rect(0.0, 0.0, 4.0, 4.0);
     const auto b = rect(0.0, 4.0 + e, 4.0, 6.0 + e);
@@ -181,5 +182,20 @@ TEST_CASE(ChainLoops_RepeatedVertexSplitsIntoTwoLoops) {
     ASSERT_EQ(loops.size(), std::size_t{2});
     ASSERT_NEAR(Geometry::signed_area(loops[0]), 24.0, kAreaTol);
     ASSERT_NEAR(Geometry::signed_area(loops[1]), 2.0, kAreaTol);
+    return true;
+}
+
+TEST_CASE(Boolean_RepeatedVertexAtExactGeometricEps) {
+    // Two vertices separated by exact GEOMETRIC_EPS (anchored at x = 0 so
+    // dx == eps and dy == 0 bit-exactly, dx*dx + dy*dy == MIN_LEN_SQ)
+    // must count as repeated under the closed (<=) rule in both repeated_vertex
+    // and split_repeated_vertices.
+    const std::vector<Point2D> exact_eps_only = {
+        {-4.0, 0.0}, {0.0, 0.0}, {0.0, 4.0},
+        {4.0, 4.0}, {4.0, 8.0}, {policy::GEOMETRIC_EPS, 8.0},
+        {policy::GEOMETRIC_EPS, 4.0}, {-4.0, 4.0}};
+    ASSERT_TRUE(internal::repeated_vertex(exact_eps_only));
+    const auto split = internal::split_repeated_vertices(exact_eps_only);
+    ASSERT_EQ(split.size(), std::size_t{2});
     return true;
 }

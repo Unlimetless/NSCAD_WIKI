@@ -15,6 +15,7 @@
 #include "internal/refint.hpp"
 #include "internal/reserve.hpp"
 #include "internal/semantic_check.hpp"
+#include "internal/tolerance.hpp"
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
@@ -71,7 +72,7 @@ KernelError arc_angles_error(double start_angle, double end_angle) noexcept {
     if (span < 0.0) {
         span += TWO_PI;
     }
-    if (span < policy::ANGLE_EPS) {
+    if (span <= policy::ANGLE_EPS) {
         return KernelError::DegenerateArc;   // use add_circle for full turns
     }
     return KernelError::None;
@@ -188,11 +189,11 @@ KernelError polyline_bulge_error(const CadEntity& pl) noexcept {
 
 // A closed polyline whose points all coincide is a ring of zero
 // size, like 2 closed points without an arc. Two points whose
-// squared distance is below policy::MIN_LEN_SQ count as one point, as a
-// segment between them carries no arc. pts is not empty.
+// squared distance is at or below policy::MIN_LEN_SQ count as one point,
+// as a segment between them carries no arc. pts is not empty.
 bool all_points_coincide(const std::vector<Point2D>& pts) noexcept {
     for (const Point2D& p : pts) {
-        if ((p - pts.front()).length_sq() >= policy::MIN_LEN_SQ) {
+        if (!detail::is_degenerate_length_sq((p - pts.front()).length_sq())) {
             return false;
         }
     }

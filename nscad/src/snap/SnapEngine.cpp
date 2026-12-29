@@ -6,6 +6,7 @@
 #include "nscad/precision.hpp"
 #include "nscad/grip.hpp"
 #include "internal/angle_reduce.hpp"
+#include "internal/tolerance.hpp"
 #include <algorithm>
 #include <cmath>
 #include <limits>
@@ -90,7 +91,7 @@ void test_candidate_point(const Point2D& cursor,
 Point2D project_on_segment(const Point2D& p, const Point2D& a, const Point2D& b, double& t) noexcept {
     const Point2D v = b - a;
     const double len_sq = v.length_sq();
-    if (len_sq < policy::MIN_LEN_SQ) {
+    if (detail::is_degenerate_length_sq(len_sq)) {
         t = 0.0;
         return a;
     }

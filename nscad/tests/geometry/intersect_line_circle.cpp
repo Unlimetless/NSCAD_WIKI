@@ -5,6 +5,7 @@
 // the line decides, and two hits within GEOMETRIC_EPS are one point (D7).
 #include "test_framework.h"
 #include "kernel.h"
+#include "nscad/precision.hpp"
 
 using namespace nscad::kernel;
 
@@ -49,5 +50,17 @@ TEST_CASE(IntersectLineCircle_TangentWithinDist_OneHit) {
     Point2D i1;
     Point2D i2;
     ASSERT_EQ(hits({-5.0, 1.0 + 2e-6}, {5.0, 1.0 + 2e-6}, 1.0, i1, i2), -1);
+    return true;
+}
+
+TEST_CASE(IntersectLineCircle_ExactEpsLineRejected) {
+    // A line defined by two points at exact distance GEOMETRIC_EPS (a == MIN_LEN_SQ)
+    // is degenerate under the closed (<=) rule and must return false with count 0.
+    Point2D i1{7.0, 7.0};
+    Point2D i2{8.0, 8.0};
+    int count = 9;
+    ASSERT_FALSE(Geometry::intersect_line_circle(
+        {0.0, 0.0}, {policy::GEOMETRIC_EPS, 0.0}, {0.0, 0.0}, 1.0, i1, i2, count));
+    ASSERT_EQ(count, 0);
     return true;
 }

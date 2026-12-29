@@ -12,6 +12,7 @@
 #include "nscad/geometry.hpp"
 #include "nscad/polygon_slice.hpp"
 #include "nscad/precision.hpp"
+#include "internal/loop_width.hpp"
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
@@ -40,7 +41,7 @@ std::vector<Polygon2D> slice(const Polygon2D& polygon, const Point2D& p1, const 
     }
     const Point2D dir = p2 - p1;
     const double dir_len = dir.length();
-    if (dir_len < policy::GEOMETRIC_EPS) {
+    if (dir_len <= policy::GEOMETRIC_EPS) {
         return {};
     }
 
@@ -102,7 +103,8 @@ std::vector<Polygon2D> slice(const Polygon2D& polygon, const Point2D& p1, const 
         }
 
         Polygon2D poly(std::move(cleaned));
-        if (poly.size() >= 3 && poly.area() > policy::MIN_LEN_SQ) {
+        if (poly.size() >= 3 && poly.area() > policy::MIN_LEN_SQ &&
+            !detail::thinner_than_width_cut(poly.vertices)) {
             return poly;
         }
         return Polygon2D{};

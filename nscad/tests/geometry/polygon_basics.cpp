@@ -1,5 +1,7 @@
 #include "test_framework.h"
 #include "kernel.h"
+#include "nscad/precision.hpp"
+#include <cmath>
 #include <limits>
 
 using namespace nscad::kernel;
@@ -125,5 +127,25 @@ TEST_CASE(Polygon_ThinTrapezoidKeepsOrientationAndCentroid) {
     flat.ensure_ccw();
     ASSERT_NEAR(flat.vertices[0].x, 0.0, 0.0);
     ASSERT_NEAR(flat.vertices[2].x, 10.0, 0.0);
+    return true;
+}
+
+TEST_CASE(Polygon_EnsureCcwClosedDegenerateBandLock) {
+    // Exact -MIN_LEN_SQ lies inside the closed degenerate band [-MIN_LEN_SQ, +MIN_LEN_SQ]:
+    // is_ccw() is false and ensure_ccw() leaves it untouched. Just past -MIN_LEN_SQ,
+    // ensure_ccw() reverses the CW triangle so is_ccw() becomes true.
+    Polygon2D exact_band{{0.0, 0.0}, {0.0, 2e-6}, {1e-6, 0.0}};
+    ASSERT_NEAR(exact_band.signed_area(), -policy::MIN_LEN_SQ, 0.0);
+    ASSERT_FALSE(exact_band.is_ccw());
+    exact_band.ensure_ccw();
+    ASSERT_NEAR(exact_band.vertices[1].y, 2e-6, 0.0);
+    ASSERT_FALSE(exact_band.is_ccw());
+
+    const double h = std::nextafter(2e-6, 1.0);
+    Polygon2D outside_band{{0.0, 0.0}, {0.0, h}, {1e-6, 0.0}};
+    ASSERT_TRUE(outside_band.signed_area() < -policy::MIN_LEN_SQ);
+    ASSERT_FALSE(outside_band.is_ccw());
+    outside_band.ensure_ccw();
+    ASSERT_TRUE(outside_band.is_ccw());
     return true;
 }

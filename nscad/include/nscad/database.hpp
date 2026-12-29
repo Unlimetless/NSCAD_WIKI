@@ -242,7 +242,7 @@ public:
     /// \param center      Center point.
     /// \param radius      Positive radius (radius > 0).
     /// \param start_angle Start angle in radians.
-    /// \param end_angle   End angle in radians. Span must be >= ANGLE_EPS.
+    /// \param end_angle   End angle in radians. Span must be > ANGLE_EPS.
     /// \return Non-zero entity ID on success; 0 on failure.
     /// \note Sets last_error() to DegenerateArc, InvalidRadius, UnknownLayer, or LayerLocked.
     uint64_t add_arc(const Point2D& center, double radius,

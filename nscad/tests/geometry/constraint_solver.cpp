@@ -1199,3 +1199,21 @@ TEST_CASE(Constraint_ANonFiniteSecondAnchorIsRefused) {
     ASSERT_EQ(solver.size(), std::size_t{0});
     return true;
 }
+
+TEST_CASE(Constraint_ParallelExactEpsAnchorRejected) {
+    // An anchor direction of exact length GEOMETRIC_EPS (length_sq == MIN_LEN_SQ)
+    // is degenerate under the closed (<=) rule and must be rejected rather than
+    // passing through to Point2D::normalized() (which returns {0, 0}).
+    ConstraintSolver solver;
+    Constraint par;
+    par.kind = ConstraintKind::Parallel;
+    par.anchor_a = {policy::GEOMETRIC_EPS, 0.0};
+    par.anchor_b = {3.0, 4.0};
+    ASSERT_TRUE(solver.add(par));
+    ASSERT_FALSE(solver.solve());
+
+    CadDatabase db;
+    ASSERT_FALSE(solver.solve(db));
+    ASSERT_EQ(db.last_error(), KernelError::InvalidConstraint);
+    return true;
+}

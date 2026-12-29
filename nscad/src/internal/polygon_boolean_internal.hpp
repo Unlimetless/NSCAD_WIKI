@@ -7,6 +7,7 @@
 #include "nscad/geometry.hpp"
 #include "nscad/math.hpp"
 #include "nscad/precision.hpp"
+#include "internal/tolerance.hpp"
 #include <algorithm>
 #include <cmath>
 #include <vector>
@@ -85,12 +86,11 @@ inline bool coincident(const Point2D& p, const Point2D& a, const Point2D& b) noe
     return dx * dx + dy * dy <= eps * eps;
 }
 
-// True when two different vertices are strictly less than GEOMETRIC_EPS
-// apart. Points are sorted by (x, y); later points whose x has already
-// moved by GEOMETRIC_EPS or more cannot be that close.
+// True when two different vertices are at most GEOMETRIC_EPS apart
+// (closed <=). Points are sorted by (x, y); later points whose x has
+// already moved strictly past GEOMETRIC_EPS cannot be that close.
 inline bool repeated_vertex(const std::vector<Point2D>& loop) {
     const double eps = policy::GEOMETRIC_EPS;
-    const double eps_sq = eps * eps;
     const std::size_t n = loop.size();
     std::vector<std::size_t> order(n);
     for (std::size_t i = 0; i < n; ++i) {
@@ -108,11 +108,11 @@ inline bool repeated_vertex(const std::vector<Point2D>& loop) {
         for (std::size_t m = k + 1; m < n; ++m) {
             const Point2D& q = loop[order[m]];
             const double dx = q.x - p.x;
-            if (!(dx < eps)) {
+            if (!(dx <= eps)) {
                 break;
             }
             const double dy = q.y - p.y;
-            if (dx * dx + dy * dy < eps_sq) {
+            if (detail::is_degenerate_length_sq(dx * dx + dy * dy)) {
                 return true;
             }
         }
@@ -135,7 +135,6 @@ inline std::vector<std::vector<Point2D>> split_repeated_vertices(std::vector<Poi
         }
         return done;
     }
-    const double eps_sq = policy::MIN_LEN_SQ;
     std::vector<std::vector<Point2D>> pending;
     pending.push_back(std::move(loop));
     while (!pending.empty()) {
@@ -145,7 +144,7 @@ inline std::vector<std::vector<Point2D>> split_repeated_vertices(std::vector<Poi
         int ib = -1;
         for (std::size_t i = 0; i < cur.size(); ++i) {
             for (std::size_t j = i + 1; j < cur.size(); ++j) {
-                if ((cur[j] - cur[i]).length_sq() < eps_sq) {
+                if (detail::is_degenerate_length_sq((cur[j] - cur[i]).length_sq())) {
                     ia = static_cast<int>(i);
                     ib = static_cast<int>(j);
                     break;

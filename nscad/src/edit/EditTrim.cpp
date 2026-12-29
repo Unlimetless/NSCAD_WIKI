@@ -95,7 +95,7 @@ struct Hit {
 double param_on(const Point2D& p1, const Point2D& p2, const Point2D& hit) noexcept {
     const Point2D d = p2 - p1;
     const double len2 = d.length_sq();
-    if (len2 < policy::MIN_LEN_SQ) return 0.0;
+    if (detail::is_degenerate_length_sq(len2)) return 0.0;
     return (hit - p1).dot(d) / len2;
 }
 
@@ -963,7 +963,7 @@ bool CadDatabase::extend_entity(uint64_t id, const std::vector<uint64_t>& cutter
             b = ent->points()[n - 1];
         }
         // A zero-length end segment has no direction to extend along.
-        if ((b - a).length_sq() < policy::MIN_LEN_SQ) {
+        if (detail::is_degenerate_length_sq((b - a).length_sq())) {
             last_error_ = KernelError::DegeneratePolyline;
             return false;
         }

@@ -1,6 +1,7 @@
 // Boxes of the entity kinds the other tests never measured.
 #include "test_framework.h"
 #include "kernel.h"
+#include "nscad/precision.hpp"
 #include <cmath>
 
 using namespace nscad::kernel;
@@ -266,5 +267,31 @@ TEST_CASE(Bounds_HatchUsesABoundaryWhenTheLoopIsEmpty) {
     const Bounds2D loop_box = baked.bounds(nullptr);
     ASSERT_NEAR(loop_box.max_pt.x, 5.0, 1e-9);
     ASSERT_NEAR(loop_box.max_pt.y, 5.0, 1e-9);
+    return true;
+}
+
+TEST_CASE(Bounds_EllipseExactAngleEpsIsFullBox) {
+    // Under the closed (<= ANGLE_EPS) rule, both span == 0 and span == ANGLE_EPS
+    // resolve to the full ellipse bounding box [-2, 2] x [-1, 1].
+    CadEntity e_zero;
+    e_zero.become(EntityType::Ellipse);
+    e_zero.center_pt() = {0.0, 0.0};
+    e_zero.major_axis() = {2.0, 0.0};
+    e_zero.axis_ratio() = 0.5;
+    e_zero.start_angle() = 0.0;
+    e_zero.end_angle() = 0.0;
+    const Bounds2D b0 = e_zero.bounds();
+    ASSERT_NEAR(b0.min_pt.x, -2.0, 1e-12);
+    ASSERT_NEAR(b0.max_pt.x, 2.0, 1e-12);
+    ASSERT_NEAR(b0.min_pt.y, -1.0, 1e-12);
+    ASSERT_NEAR(b0.max_pt.y, 1.0, 1e-12);
+
+    CadEntity e_eps = e_zero;
+    e_eps.end_angle() = policy::ANGLE_EPS;
+    const Bounds2D be = e_eps.bounds();
+    ASSERT_NEAR(be.min_pt.x, -2.0, 1e-12);
+    ASSERT_NEAR(be.max_pt.x, 2.0, 1e-12);
+    ASSERT_NEAR(be.min_pt.y, -1.0, 1e-12);
+    ASSERT_NEAR(be.max_pt.y, 1.0, 1e-12);
     return true;
 }

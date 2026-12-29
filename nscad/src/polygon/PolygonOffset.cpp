@@ -521,7 +521,7 @@ int check_collapse(const OffsetInput& in, const RingState& state) {
         const double dot = orig_edge.dot(off_edge);
         const double len_sq = off_edge.length_sq();
 
-        if (dot <= 0.0 || len_sq < policy::MIN_LEN_SQ) {
+        if (dot <= 0.0 || detail::is_degenerate_length_sq(len_sq)) {
             if (worst_collapse_idx == -1 || dot < min_dot) {
                 min_dot = dot;
                 worst_collapse_idx = static_cast<int>(j);

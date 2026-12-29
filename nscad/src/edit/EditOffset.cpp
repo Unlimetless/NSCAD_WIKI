@@ -41,7 +41,7 @@ namespace {
 Point2D left_normal(const Point2D& a, const Point2D& b) noexcept {
     const Point2D d = b - a;
     const double len = d.length();
-    if (len < policy::GEOMETRIC_EPS) return {0.0, 0.0};
+    if (len <= policy::GEOMETRIC_EPS) return {0.0, 0.0};
     return Point2D{-d.y / len, d.x / len};
 }
 
@@ -250,7 +250,7 @@ bool build_open_offset(const std::vector<Point2D>& pts, double distance,
             const Point2D orig = edges[j].b - edges[j].a;
             const Point2D off = seg_end[j] - seg_start[j];
             const double dot = orig.dot(off);
-            if (dot <= 0.0 || off.length_sq() < policy::MIN_LEN_SQ) {
+            if (dot <= 0.0 || detail::is_degenerate_length_sq(off.length_sq())) {
                 if (!reversed || dot < worst_dot) {
                     reversed = true;
                     worst = j;

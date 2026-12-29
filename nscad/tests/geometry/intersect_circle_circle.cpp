@@ -4,6 +4,7 @@
 // only when they are within GEOMETRIC_EPS of each other (D7).
 #include "test_framework.h"
 #include "kernel.h"
+#include "nscad/precision.hpp"
 #include <limits>
 
 using namespace nscad::kernel;
@@ -97,5 +98,17 @@ TEST_CASE(IntersectCircleCircle_PreserveOutputsOnFailure) {
     ASSERT_NEAR(i1.y, 0.8660254037844386, 1e-12);
     ASSERT_NEAR(i2.x, 0.5, 1e-12);
     ASSERT_NEAR(i2.y, -0.8660254037844386, 1e-12);
+    return true;
+}
+
+TEST_CASE(IntersectCircleCircle_ExactEpsCenterSeparationRejected) {
+    // Centers separated by exact GEOMETRIC_EPS are coincident under the closed
+    // (<=) rule and must return false with count 0.
+    Point2D i1{7.0, 7.0};
+    Point2D i2{8.0, 8.0};
+    int count = 9;
+    ASSERT_FALSE(Geometry::intersect_circle_circle(
+        {0.0, 0.0}, 1.0, {policy::GEOMETRIC_EPS, 0.0}, 1.0, i1, i2, count));
+    ASSERT_EQ(count, 0);
     return true;
 }

@@ -35,15 +35,25 @@ TEST_CASE(Polygon_ASliceRefusesABrokenCutter) {
     return true;
 }
 
-TEST_CASE(PolygonSlice_ThinPieceBelowLinearEpsIsKept) {
+TEST_CASE(PolygonSlice_ThinPieceAtWidthCutIsDropped) {
+    // A 2*GEOMETRIC_EPS wide strip lies on the closed thin-loop width cut
+    // (Polygon2D::validate rejects it as DegeneratePolygon) and must be dropped.
+    // A 3*GEOMETRIC_EPS wide strip stays above the cut and yields two valid pieces.
     Polygon2D rect{{0.0, 0.0}, {0.4, 0.0}, {0.4, 1e-3}, {0.0, 1e-3}};
     ASSERT_EQ(rect.validate(), KernelError::None);
-    const auto pieces = slice(rect, Point2D{0.0, 2e-6}, Point2D{0.4, 2e-6});
-    ASSERT_EQ(pieces.size(), std::size_t{2});
-    const double a0 = pieces[0].area();
-    const double a1 = pieces[1].area();
+
+    const auto dropped = slice(rect, Point2D{0.0, 2e-6}, Point2D{0.4, 2e-6});
+    ASSERT_EQ(dropped.size(), std::size_t{1});
+    ASSERT_EQ(dropped[0].validate(), KernelError::None);
+
+    const auto kept = slice(rect, Point2D{0.0, 3e-6}, Point2D{0.4, 3e-6});
+    ASSERT_EQ(kept.size(), std::size_t{2});
+    ASSERT_EQ(kept[0].validate(), KernelError::None);
+    ASSERT_EQ(kept[1].validate(), KernelError::None);
+    const double a0 = kept[0].area();
+    const double a1 = kept[1].area();
     const double small = a0 < a1 ? a0 : a1;
-    ASSERT_NEAR(small, 8e-7, 1e-12);
+    ASSERT_NEAR(small, 1.2e-6, 1e-12);
     return true;
 }
 
@@ -60,6 +70,7 @@ TEST_CASE(PolygonSlice_LargeCoordinateEnvelope1e8) {
         if (pieces.size() != expected_count) return false;
         double sum = 0.0;
         for (const auto& p : pieces) {
+            if (p.validate() != KernelError::None) return false;
             for (const auto& v : p.vertices) {
                 if (!std::isfinite(v.x) || !std::isfinite(v.y)) return false;
             }
@@ -70,7 +81,8 @@ TEST_CASE(PolygonSlice_LargeCoordinateEnvelope1e8) {
 
     ASSERT_TRUE(check_split({B, B + 5.0}, {B + 10.0, B + 5.0}, 2));
     ASSERT_TRUE(check_split({B, B + 1e-6}, {B + 10.0, B + 1e-6}, 1));
-    ASSERT_TRUE(check_split({B, B + 2e-6}, {B + 10.0, B + 2e-6}, 2));
+    ASSERT_TRUE(check_split({B, B + 2e-6}, {B + 10.0, B + 2e-6}, 1));
+    ASSERT_TRUE(check_split({B, B + 3e-6}, {B + 10.0, B + 3e-6}, 2));
     ASSERT_TRUE(check_split({B, B}, {B + 10.0, B + 10.0}, 2));
     ASSERT_TRUE(check_split({B, B + 5.0}, {B + 10.0, B + 5.0 + 1e-7}, 2));
     ASSERT_TRUE(check_split({B, B + 5.0}, {B + 10.0, B + 5.0 + 1e-8}, 2));

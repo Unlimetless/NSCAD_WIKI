@@ -60,7 +60,7 @@ Bounds2D CadEntity::bounds(const CadDatabase* db) const noexcept {
 
             // Defensive: a zero-span (or numerically full-turn) arc resolves
             // as a FULL CIRCLE instead of collapsing to a single point.
-            if (span < policy::ANGLE_EPS) {
+            if (span <= policy::ANGLE_EPS) {
                 b.expand(Point2D{center_pt().x - radius(), center_pt().y - radius()});
                 b.expand(Point2D{center_pt().x + radius(), center_pt().y + radius()});
                 break;
@@ -200,7 +200,7 @@ Bounds2D CadEntity::bounds(const CadDatabase* db) const noexcept {
             }
 
             // Full ellipse (or numerically full turn)
-            if (span < policy::ANGLE_EPS || span >= TWO_PI - policy::ANGLE_EPS) {
+            if (span <= policy::ANGLE_EPS || span >= TWO_PI - policy::ANGLE_EPS) {
                 b.expand(Point2D{center_pt().x - hw, center_pt().y - hh});
                 b.expand(Point2D{center_pt().x + hw, center_pt().y + hh});
                 break;

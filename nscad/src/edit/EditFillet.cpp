@@ -39,7 +39,8 @@ KernelError corner_frame(const CadEntity& line_a, const CadEntity& line_b,
     }
     u = ((line_a.start_pt() + line_a.end_pt()) * 0.5) - corner;
     v = ((line_b.start_pt() + line_b.end_pt()) * 0.5) - corner;
-    if (u.length_sq() < policy::MIN_LEN_SQ || v.length_sq() < policy::MIN_LEN_SQ) {
+    if (detail::is_degenerate_length_sq(u.length_sq()) ||
+        detail::is_degenerate_length_sq(v.length_sq())) {
         return KernelError::NoIntersection;
     }
     u = u / u.length();
@@ -70,7 +71,7 @@ KernelError fillet_points(const CadEntity& line_a, const CadEntity& line_b, doub
     const double dot = std::clamp(u.dot(v), -1.0, 1.0);
     const double phi = math::acos(dot);
     // The kept sides point the same or opposite ways: no single corner.
-    if (phi < policy::ANGLE_EPS || phi > PI - policy::ANGLE_EPS) {
+    if (phi <= policy::ANGLE_EPS || phi >= PI - policy::ANGLE_EPS) {
         return KernelError::NoIntersection;
     }
     const double tlen = radius / math::tan(phi * 0.5);

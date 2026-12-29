@@ -20,6 +20,7 @@
 #include "internal/loop_width.hpp"
 #include "internal/polygon_boolean_internal.hpp"
 #include "internal/polygon_internal.hpp"
+#include "internal/tolerance.hpp"
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
@@ -80,7 +81,7 @@ bool adjacent_edges_fold(const Point2D& a, const Point2D& v,
 // policy::MIN_LEN_SQ (squared distance). pts is not empty and i < size.
 bool before_zero_length_edge(const std::vector<Point2D>& pts, std::size_t i) noexcept {
     const Point2D& next = pts[(i + 1) % pts.size()];
-    return (next - pts[i]).length_sq() < policy::MIN_LEN_SQ;
+    return detail::is_degenerate_length_sq((next - pts[i]).length_sq());
 }
 
 // The first index at or after i of a vertex that is not followed
