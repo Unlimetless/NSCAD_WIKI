@@ -860,7 +860,7 @@ private:
     BlockTable block_table_;
     uint64_t next_id_{1};
     uint64_t block_epoch_{1};
-    std::size_t resolve_budget_{DEFAULT_RESOLVE_BUDGET};
+    std::size_t resolve_budget_{policy::DEFAULT_RESOLVE_BUDGET};
     mutable Bounds2D cached_bounds_{};
 
     void ensure_spatial_index() const;

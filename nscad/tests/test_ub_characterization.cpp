@@ -26,9 +26,11 @@ static std::string replace_str(std::string s, const std::string& from, const std
 }
 
 // Api_Char_D2_MTextWrapExtremeWidth removed: the extreme
-// 1e300 width is now handled by the controlled float -> size conversion in
-// MText::wrap, so it is a contract test in tests/test_mtext.cpp
-// (MText_WrapInvalidOrOverflowWidthFailsClosed) instead of UB characterization.
+// 1e300 width is now handled without UB by the per-paragraph fit check and
+// lazy checked_floor_to_size conversion in MText::wrap, tested in
+// tests/test_mtext.cpp (MText_WrapInvalidOrOverflowWidthFailsClosed) and
+// tests/test_r420_size_conversion.cpp
+// (MTextWrapWidthAbove2Pow32IsUnboundedOnEveryPlatform).
 
 // Since the JSON number -> integer conversion is
 // range-checked: an out-of-range, negative, fractional or non-finite number

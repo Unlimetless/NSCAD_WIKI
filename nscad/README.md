@@ -45,7 +45,7 @@ The kernel has no notion of "parcel," "municipality," "zoning," or any other app
 
 ### 1.4 Numerical Tolerance Policy
 
-All tolerances live in [`nscad/precision.hpp`](include/nscad/precision.hpp), UB-free float/stream integer conversions live in [`nscad/checked_cast.hpp`](include/nscad/checked_cast.hpp), and document/format/work caps live in [`nscad/limits.hpp`](include/nscad/limits.hpp) ([`nscad/policy.hpp`](include/nscad/policy.hpp) is a thin umbrella combining those three headers) - nothing in the kernel hardcodes a magic epsilon:
+All tolerances live in [`nscad/precision.hpp`](include/nscad/precision.hpp), UB-free float/stream integer conversions live in [`nscad/checked_cast.hpp`](include/nscad/checked_cast.hpp), and document/format/work/resolve caps live in [`nscad/limits.hpp`](include/nscad/limits.hpp) ([`nscad/policy.hpp`](include/nscad/policy.hpp) is a thin umbrella combining those three headers) - nothing in the kernel hardcodes a magic epsilon:
 
 | Constant | Value | Meaning |
 |---|---|---|
@@ -79,17 +79,17 @@ All trigonometric, inverse-trigonometric, and Euclidean norm calls in the kernel
 
 ## 2. Modular Architecture - Header Matrix
 
-The kernel can be consumed either via the single umbrella header `kernel.h` or via the single-responsibility headers under `nscad/` directly. The matrix below lists the umbrella and every public header; public includes form a DAG: `persistence.hpp` depends on `database.hpp`, and `database.hpp` does not include `persistence.hpp`. `precision.hpp`, `checked_cast.hpp`, `limits.hpp`, `math.hpp`, `semantic.hpp`, and `styles.hpp` include no project header; `geometry.hpp` includes `precision.hpp` and the generated `nscad/version.hpp`.
+The kernel can be consumed either via the single umbrella header `kernel.h` or via the single-responsibility headers under `nscad/` directly. The matrix below lists the umbrella and every public header; public includes form a DAG: `persistence.hpp` depends on `database.hpp`, and `database.hpp` does not include `persistence.hpp`. `precision.hpp`, `checked_cast.hpp`, `limits.hpp`, `math.hpp`, `semantic.hpp`, and `styles.hpp` include no project header; `geometry.hpp` includes `precision.hpp`, `limits.hpp`, and the generated `nscad/version.hpp`.
 
 | Header File | Responsibility | Depends On |
 |---|---|---|
 | [`<kernel.h>`](include/kernel.h) | Umbrella header including the complete kernel API (29 `nscad/` headers; `semantic.hpp` enters via `entities.hpp`). | all `nscad/` headers below except standalone `semantic.hpp` |
 | [`<nscad/precision.hpp>`](include/nscad/precision.hpp) | Coordinate envelope, geometric/angular/algebraic tolerances, and scalar predicates (`nearly_equal`, `is_zero`). | - |
 | [`<nscad/checked_cast.hpp>`](include/nscad/checked_cast.hpp) | Controlled UB-free `double` / stream-size integer conversions (`checked_*`). | - |
-| [`<nscad/limits.hpp>`](include/nscad/limits.hpp) | Document, format, undo, hatch, snap, and DoS resource caps. | - |
+| [`<nscad/limits.hpp>`](include/nscad/limits.hpp) | Document, format, undo, hatch, snap, block resolve/explode, and DoS resource caps. | - |
 | [`<nscad/policy.hpp>`](include/nscad/policy.hpp) | Thin policy umbrella combining `precision.hpp`, `checked_cast.hpp`, and `limits.hpp`. | `precision.hpp`, `checked_cast.hpp`, `limits.hpp` |
 | [`<nscad/math.hpp>`](include/nscad/math.hpp) | Deterministic fdlibm-derived trigonometry, inverse trig, and `hypot` (`<= 1 ULP`). | - |
-| [`<nscad/geometry.hpp>`](include/nscad/geometry.hpp) | Mathematical primitives (`Point2D`, `Bounds2D`, `Geometry`, `Polygon2D`), kernel constants, `KernelError`. | `precision.hpp`, `version.hpp` (generated) |
+| [`<nscad/geometry.hpp>`](include/nscad/geometry.hpp) | Mathematical primitives (`Point2D`, `Bounds2D`, `Geometry`, `Polygon2D`), kernel constants, `KernelError`. | `precision.hpp`, `limits.hpp`, `version.hpp` (generated) |
 | [`<nscad/polygon_offset.hpp>`](include/nscad/polygon_offset.hpp) | Single-loop polygon offsetting (`offset`, `offset_edges`). | `geometry.hpp` |
 | [`<nscad/offset_rings.hpp>`](include/nscad/offset_rings.hpp) | Multi-ring cleaned polygon offsetting (`offset_rings`). | `geometry.hpp` |
 | [`<nscad/polygon_slice.hpp>`](include/nscad/polygon_slice.hpp) | Half-plane line slicing of polygons (`slice`). | `geometry.hpp` |

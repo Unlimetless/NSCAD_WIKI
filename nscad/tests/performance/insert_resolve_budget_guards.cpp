@@ -20,7 +20,7 @@ TEST_CASE(Security_ResolveBudgetBlocksExponentialBlowup) {
     bool truncated = false;
     const auto parts = db.explode_insert(*db.get_entity(id), 16, &truncated);
     ASSERT_TRUE(truncated);
-    ASSERT_TRUE(parts.size() <= DEFAULT_RESOLVE_BUDGET);
+    ASSERT_TRUE(parts.size() <= policy::DEFAULT_RESOLVE_BUDGET);
     ASSERT_TRUE(parts.size() > 100000);           // it really did explode that far
     ASSERT_TRUE(db.last_error() == KernelError::ResolveBudgetExceeded);
     return true;
@@ -34,7 +34,7 @@ TEST_CASE(Security_ExplodeDepthClampedNoStackOverflow) {
     ASSERT_TRUE(id != 0);
 
     // Before the fix: SIGSEGV, exit 139 (stack overflow - audit T2). The
-    // depth is now clamped to MAX_EXPLODE_DEPTH (64): the depths 0..64
+    // depth is now clamped to policy::MAX_EXPLODE_DEPTH (64): the depths 0..64
     // give exactly 65 resolved lines.
     // The chain is cut at the depth cap, so geometry is
     // dropped and the result must be reported as truncated.
@@ -131,6 +131,6 @@ TEST_CASE(Security_ResolveBudgetConfigurable) {
 
     db.set_resolve_budget(0);                     // clamped to at least 1
     ASSERT_EQ(db.resolve_budget(), std::size_t{1});
-    db.set_resolve_budget(DEFAULT_RESOLVE_BUDGET);
+    db.set_resolve_budget(policy::DEFAULT_RESOLVE_BUDGET);
     return true;
 }

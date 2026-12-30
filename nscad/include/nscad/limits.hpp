@@ -1,7 +1,7 @@
-// NSCAD 2D CAD Kernel - Document, Format, and Resource Caps
-// Single-responsibility header: denial-of-service, memory, work, entity-id,
-// JSON, and semantic payload limits. Pure compile-time constants; no math
-// dependency and no functions.
+// NSCAD 2D CAD Kernel - Document, Format, Resolve, and Resource Caps
+// Single-responsibility header: denial-of-service, memory, work, block
+// resolve/explode, entity-id, JSON, and semantic payload limits. Pure
+// compile-time constants; no math dependency and no functions.
 #ifndef NSCAD_LIMITS_HPP
 #define NSCAD_LIMITS_HPP
 
@@ -77,14 +77,21 @@ inline constexpr std::size_t MAX_SIMPLE_CHECK_VERTICES = 4096;
 
 // Maximum nesting depth of objects/arrays accepted by the JSON reader.
 // Real .nscad files nest a few levels; this stays far below the wasm stack limit.
+// Exceeding it stops parsing and reports PersistenceError::DocumentTooLarge
+// (leaving the open document unchanged; save checks the same limits before
+// opening the target file).
 inline constexpr std::size_t MAX_JSON_DEPTH = 128;
 
-// Maximum size in bytes of a .nscad document accepted by load/deserialize.
+// Maximum size in bytes of a .nscad document accepted by load/deserialize/save.
+// Exceeding it fails closed with PersistenceError::DocumentTooLarge (leaving
+// the open document or existing target file unchanged).
 inline constexpr std::uint64_t MAX_DOCUMENT_BYTES = 256ull * 1024ull * 1024ull;
 
 // Maximum number of JSON values (scalars + containers) in one document.
 // Measured: 50k entities = 650k values; 4M allows ~300k entities and caps
-// parser memory near 500 MB.
+// parser memory near 500 MB. Exceeding it fails closed with
+// PersistenceError::DocumentTooLarge on load/deserialize and save (leaving
+// the open document or existing target file unchanged).
 inline constexpr std::size_t MAX_JSON_VALUES = std::size_t{4} * 1024u * 1024u;
 
 // Largest valid entity id: 2^53 - 1. A .nscad file
@@ -96,13 +103,31 @@ inline constexpr std::size_t MAX_JSON_VALUES = std::size_t{4} * 1024u * 1024u;
 // the next automatic add fails with InvalidEntityId (no wrap to 0).
 inline constexpr std::uint64_t MAX_ENTITY_ID = (std::uint64_t{1} << 53) - 1;
 
-// Opaque field records. The byte cap is an upper bound on a later
-// extended-data payload, not a count of heap bytes.
+// Opaque semantic field payload caps. The byte cap is an upper bound on a
+// later extended-data payload, not a count of heap bytes. Exceeding any of
+// these caps is refused with KernelError::InvalidSemanticField on entity/block
+// add or update, and PersistenceError::CorruptEntity / CorruptBlock on load.
 inline constexpr std::size_t MAX_SEMANTIC_KEY_BYTES = 64;
 inline constexpr std::size_t MAX_SEMANTIC_TEXT_BYTES = 4096;
 inline constexpr std::size_t MAX_SEMANTIC_LIST_ITEMS = 256;
 inline constexpr std::size_t MAX_SEMANTIC_FIELDS = 64;
 inline constexpr std::size_t MAX_SEMANTIC_BYTES = 8192;
+
+// Resolve safety rails.
+// Single resolve-depth contract: the bounds/visit walker and the explode
+// walker share one nesting cap, so one graph resolves identically through
+// every API (the AABB never misses exploded geometry).
+//   MAX_EXPLODE_DEPTH      : explode_insert clamps max_depth to this cap.
+//   MAX_RESOLVE_DEPTH      : nesting cap for visit_insert and block bounds.
+//   DEFAULT_RESOLVE_BUDGET : default sub-entity/vertex work budget per walk
+//                            (configurable via CadDatabase::set_resolve_budget).
+// Exceeding depth or budget stops the walk and sets ResolveBudget::overflow,
+// reports *truncated = true and KernelError::ResolveBudgetExceeded on
+// visit_insert / explode_insert, and flags bounds_truncated() with insertion-
+// point containment fallback on bounds walks.
+inline constexpr std::size_t MAX_EXPLODE_DEPTH = 64;
+inline constexpr std::size_t MAX_RESOLVE_DEPTH = 64;
+inline constexpr std::size_t DEFAULT_RESOLVE_BUDGET = 1'000'000;
 
 } // namespace nscad::kernel::policy
 

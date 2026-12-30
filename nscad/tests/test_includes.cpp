@@ -59,9 +59,9 @@ TEST_CASE(Header_GeometryHpp_Alone) {
                 std::to_string(NSCAD_KERNEL_VERSION_PATCH));
     ASSERT_NEAR(PI, std::acos(-1.0), 1e-15);
     ASSERT_NEAR(TWO_PI, 2.0 * PI, 1e-15);
-    ASSERT_EQ(MAX_EXPLODE_DEPTH, std::size_t{64});
-    ASSERT_EQ(MAX_RESOLVE_DEPTH, std::size_t{64});
-    ASSERT_EQ(DEFAULT_RESOLVE_BUDGET, std::size_t{1'000'000});
+    ASSERT_EQ(policy::MAX_EXPLODE_DEPTH, std::size_t{64});
+    ASSERT_EQ(policy::MAX_RESOLVE_DEPTH, std::size_t{64});
+    ASSERT_EQ(policy::DEFAULT_RESOLVE_BUDGET, std::size_t{1'000'000});
     return true;
 }
 

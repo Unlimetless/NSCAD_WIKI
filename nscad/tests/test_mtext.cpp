@@ -53,16 +53,17 @@ TEST_CASE(MText_WrapsOnWidthAndNewline) {
     return true;
 }
 
-// Contract test: non-finite or negative wrap width, non-finite or
-// non-positive height, or a byte-count conversion overflow (1e300 width)
-// must fail closed and return an empty vector instead of silently turning
-// into unbounded wrapping or triggering UB. Width == 0.0 remains the
-// explicit unbounded-width sentinel.
+// Contract test: non-finite or negative wrap width, or non-finite or
+// non-positive height fail closed and return an empty vector. Width <=
+// policy::GEOMETRIC_EPS (including 0.0) stays unbounded; for wider boxes, any
+// paragraph that fits within width + policy::GEOMETRIC_EPS stays unwrapped
+// without calling checked_floor_to_size (including 1e300, 1e-20, denorm_min).
 TEST_CASE(MText_WrapInvalidOrOverflowWidthFailsClosed) {
-    const double qnan = std::numeric_limits<double>::quiet_NaN();
-    const double inf  = std::numeric_limits<double>::infinity();
+    const volatile double qnan_v = std::numeric_limits<double>::quiet_NaN();
+    const volatile double inf_v  = std::numeric_limits<double>::infinity();
+    const double qnan = qnan_v;
+    const double inf  = inf_v;
 
-    ASSERT_TRUE(MText::wrap("hello world", 1e300, 1e-3).empty());
     ASSERT_TRUE(MText::wrap("hello world", -1.0, 1.0).empty());
     ASSERT_TRUE(MText::wrap("hello world", qnan, 1e-3).empty());
     ASSERT_TRUE(MText::wrap("hello world", inf, 1e-3).empty());
@@ -76,10 +77,22 @@ TEST_CASE(MText_WrapInvalidOrOverflowWidthFailsClosed) {
     ASSERT_TRUE(MText::wrap("hello world", 0.0, qnan).empty());
     ASSERT_TRUE(MText::wrap("hello world", 0.0, 0.0).empty());
 
-    // Overflowing byte-count ratio (height = 1e-20, width = 1.0 -> ~1.67e20 > 2^53)
-    // and subnormal height underflow also fail closed.
-    ASSERT_TRUE(MText::wrap("hello world", 1.0, 1e-20).empty());
-    ASSERT_TRUE(MText::wrap("hello world", 1.0, std::numeric_limits<double>::denorm_min()).empty());
+    // Paragraphs whose rendered width fits within width + policy::GEOMETRIC_EPS
+    // bypass checked_floor_to_size and stay unwrapped, even when width/char_w
+    // would exceed MAX_SIZE_FROM_DOUBLE (1e300 width, 1e-20 height, denorm_min).
+    {
+        const auto huge_w = MText::wrap("hello world", 1e300, 1e-3);
+        ASSERT_EQ(huge_w.size(), std::size_t{1});
+        ASSERT_EQ(huge_w[0], std::string{"hello world"});
+
+        const auto tiny_h = MText::wrap("hello world", 1.0, 1e-20);
+        ASSERT_EQ(tiny_h.size(), std::size_t{1});
+        ASSERT_EQ(tiny_h[0], std::string{"hello world"});
+
+        const auto subnormal_h = MText::wrap("hello world", 1.0, std::numeric_limits<double>::denorm_min());
+        ASSERT_EQ(subnormal_h.size(), std::size_t{1});
+        ASSERT_EQ(subnormal_h[0], std::string{"hello world"});
+    }
 
     // Valid small positive heights (below GEOMETRIC_EPS / TEXT_WIDTH_FACTOR)
     // whose byte-count ratio fits in std::size_t must wrap, explode, and keep
@@ -102,10 +115,57 @@ TEST_CASE(MText_WrapInvalidOrOverflowWidthFailsClosed) {
         ASSERT_TRUE(bb.max_pt.x > bb.min_pt.x);
     }
 
-    // Control: width == 0.0 with valid height stays unbounded.
+    // Unbounded box gate: width <= policy::GEOMETRIC_EPS keeps each paragraph
+    // intact; width > policy::GEOMETRIC_EPS enters wrapping and clamps
+    // max_bytes >= 1 (11 single-character lines for "hello world").
     const auto unbounded = MText::wrap("hello world", 0.0, 1.0);
     ASSERT_EQ(unbounded.size(), std::size_t{1});
     ASSERT_EQ(unbounded[0], std::string{"hello world"});
+
+    const auto at_eps = MText::wrap("hello world", policy::GEOMETRIC_EPS, 1.0);
+    ASSERT_EQ(at_eps.size(), std::size_t{1});
+    ASSERT_EQ(at_eps[0], std::string{"hello world"});
+
+    const auto above_eps = MText::wrap("hello world", 2.0 * policy::GEOMETRIC_EPS, 1.0);
+    ASSERT_EQ(above_eps.size(), std::size_t{11});
+
+    // Empty paragraph and newline preservation across unbounded and bounded boxes.
+    {
+        const auto empty_unbounded = MText::wrap("", 0.0, 1.0);
+        ASSERT_EQ(empty_unbounded.size(), std::size_t{1});
+        ASSERT_EQ(empty_unbounded[0], std::string{""});
+
+        const auto empty_bounded = MText::wrap("", 10.0, 1.0);
+        ASSERT_EQ(empty_bounded.size(), std::size_t{1});
+        ASSERT_EQ(empty_bounded[0], std::string{""});
+
+        const auto trailing_nl = MText::wrap("A\n", 0.0, 1.0);
+        ASSERT_EQ(trailing_nl.size(), std::size_t{2});
+        ASSERT_EQ(trailing_nl[0], std::string{"A"});
+        ASSERT_EQ(trailing_nl[1], std::string{""});
+
+        const auto blank_mid = MText::wrap("A\n\nB", 0.0, 1.0);
+        ASSERT_EQ(blank_mid.size(), std::size_t{3});
+        ASSERT_EQ(blank_mid[0], std::string{"A"});
+        ASSERT_EQ(blank_mid[1], std::string{""});
+        ASSERT_EQ(blank_mid[2], std::string{"B"});
+
+        const auto blank_mid_bounded = MText::wrap("A\n\nB", 10.0, 1.0);
+        ASSERT_EQ(blank_mid_bounded.size(), std::size_t{3});
+        ASSERT_EQ(blank_mid_bounded[0], std::string{"A"});
+        ASSERT_EQ(blank_mid_bounded[1], std::string{""});
+        ASSERT_EQ(blank_mid_bounded[2], std::string{"B"});
+
+        const auto crlf = MText::wrap("A\r\nB", 0.0, 1.0);
+        ASSERT_EQ(crlf.size(), std::size_t{2});
+        ASSERT_EQ(crlf[0], std::string{"A"});
+        ASSERT_EQ(crlf[1], std::string{"B"});
+
+        const auto cr = MText::wrap("A\rB", 0.0, 1.0);
+        ASSERT_EQ(cr.size(), std::size_t{2});
+        ASSERT_EQ(cr[0], std::string{"A"});
+        ASSERT_EQ(cr[1], std::string{"B"});
+    }
 
     return true;
 }

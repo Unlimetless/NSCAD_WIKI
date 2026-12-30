@@ -148,7 +148,7 @@ TEST_CASE(Block_PolylineMirrorNegatesBulge) {
     return true;
 }
 
-// 8. MAX_RESOLVE_DEPTH shared cap prevents stack overflow on deep inserts
+// 8. policy::MAX_RESOLVE_DEPTH shared cap prevents stack overflow on deep inserts
 TEST_CASE(Block_MaxResolveDepth_EnforcesCap) {
     CadDatabase db;
     for (std::size_t i = 0; i < 70; ++i) {
@@ -172,7 +172,7 @@ TEST_CASE(Block_MaxResolveDepth_EnforcesCap) {
     ASSERT_TRUE(top_id != 0);
 
     bool truncated = false;
-    const auto parts = db.explode_insert(*db.get_entity(top_id), MAX_RESOLVE_DEPTH, &truncated);
+    const auto parts = db.explode_insert(*db.get_entity(top_id), policy::MAX_RESOLVE_DEPTH, &truncated);
     // The 70-level chain is deeper than the cap: the cut is
     // reported and at most one line per visited level (0..64) is emitted.
     ASSERT_TRUE(truncated);

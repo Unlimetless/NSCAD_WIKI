@@ -113,11 +113,10 @@ TEST_CASE(SizeConversionAround2Pow32) {
     return true;
 }
 
-// Caller audit, MText::wrap: a width whose character count exceeds 2^32
-// (here 5e9 and about 1e15 characters) is accepted as a huge line width on
-// 64-bit platforms and fails closed (empty result) on 32-bit platforms where
-// the byte count exceeds MAX_SIZE_FROM_DOUBLE. A 1e300 width overflows on
-// every platform and fails closed.
+// Caller audit, MText::wrap: when every paragraph fits within
+// width + policy::GEOMETRIC_EPS, wrapping bypasses checked_floor_to_size so
+// widths above 2^32 characters (5e9, 1e15, 2^53) and 1e300 stay unwrapped
+// on every platform (32-bit and 64-bit alike) without UB.
 TEST_CASE(MTextWrapWidthAbove2Pow32IsUnboundedOnEveryPlatform) {
     const double height = 1.0;
     const double char_w = height * MText::TEXT_WIDTH_FACTOR;
@@ -129,17 +128,16 @@ TEST_CASE(MTextWrapWidthAbove2Pow32IsUnboundedOnEveryPlatform) {
 
     for (const double chars : {4294967296.0, 5e9, 1e15, 9007199254740992.0}) {
         const auto lines = MText::wrap(text, chars * char_w, height);
-        if constexpr (SIZE_IS_32_BIT) {
-            ASSERT_TRUE(lines.empty());
-        } else {
-            ASSERT_EQ(lines.size(), std::size_t{2});
-            ASSERT_EQ(lines[0], std::string{"hello world, this is a wrapped paragraph"});
-            ASSERT_EQ(lines[1], std::string{"second"});
-        }
+        ASSERT_EQ(lines.size(), std::size_t{2});
+        ASSERT_EQ(lines[0], std::string{"hello world, this is a wrapped paragraph"});
+        ASSERT_EQ(lines[1], std::string{"second"});
     }
 
-    // Overflowing width fails closed on every platform.
-    ASSERT_TRUE(MText::wrap(text, 1e300, height).empty());
+    // Extreme finite width where every paragraph fits stays unwrapped on every platform.
+    const auto huge = MText::wrap(text, 1e300, height);
+    ASSERT_EQ(huge.size(), std::size_t{2});
+    ASSERT_EQ(huge[0], std::string{"hello world, this is a wrapped paragraph"});
+    ASSERT_EQ(huge[1], std::string{"second"});
     return true;
 }
 

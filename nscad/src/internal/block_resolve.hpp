@@ -1,7 +1,7 @@
 // NSCAD 2D CAD Kernel - Internal block resolve helpers.
 //
 // The resolve walk (src/block/BlockResolve.cpp) is recursive, one level per
-// nested INSERT, up to MAX_RESOLVE_DEPTH / MAX_EXPLODE_DEPTH = 64 levels.
+// nested INSERT, up to policy::MAX_RESOLVE_DEPTH / policy::MAX_EXPLODE_DEPTH = 64 levels.
 // It used to keep two full CadEntity objects in every recursive frame (a
 // copy of each nested INSERT carrying the inherited attributes, and the
 // transformed primitive). With the Emscripten default 64 KB stack a -O0

@@ -120,8 +120,8 @@ TEST_CASE(BoundsBudget_SmallBlock_Unchanged) {
     return true;
 }
 
-// 3. A block chain deeper than MAX_RESOLVE_DEPTH must be reported.
-// The chain L0 -> L1 -> ... -> L(MAX_RESOLVE_DEPTH + 5) inserts the next
+// 3. A block chain deeper than policy::MAX_RESOLVE_DEPTH must be reported.
+// The chain L0 -> L1 -> ... -> L(policy::MAX_RESOLVE_DEPTH + 5) inserts the next
 // block at (1,0); the deepest block holds one line. L0 is inserted at (0,0).
 //
 // The depth guard used to return silently, so the overflow was invisible.
@@ -129,7 +129,7 @@ TEST_CASE(BoundsBudget_SmallBlock_Unchanged) {
 // point and the overflow flag is set. The box stays finite and contains the
 // insert point.
 TEST_CASE(BoundsBudget_DepthOverflow_Flagged) {
-    const std::size_t depth_cap = MAX_RESOLVE_DEPTH;
+    const std::size_t depth_cap = policy::MAX_RESOLVE_DEPTH;
     const std::size_t chain_len = depth_cap + 6;  // strictly deeper than the cap
 
     CadDatabase db;

@@ -75,40 +75,67 @@ std::vector<std::string> MText::wrap(const std::string& text, double width, doub
     if (!std::isfinite(char_w)) {
         return lines;
     }
-    std::size_t max_bytes = 0;
-    if (width > policy::GEOMETRIC_EPS) {
-        if (!(char_w > 0.0)) {
-            return lines;
-        }
-        // The byte count is a controlled conversion: if the ratio overflows
-        // or exceeds policy::MAX_SIZE_FROM_DOUBLE, fail closed instead of
-        // silently degrading to unbounded width or triggering UB.
-        std::size_t converted = 0;
-        // A width short of n characters by at most the same-point
-        // distance holds n characters.
-        if (!policy::checked_floor_to_size((width + policy::GEOMETRIC_EPS) / char_w, converted)) {
-            return lines;
-        }
-        max_bytes = converted < 1 ? 1 : converted;
+    const bool bounded = width > policy::GEOMETRIC_EPS;
+    if (bounded && !(char_w > 0.0)) {
+        return lines;
     }
 
+    // Lazy controlled byte-count conversion: a paragraph whose rendered width
+    // already fits within width + policy::GEOMETRIC_EPS stays unwrapped without
+    // calling checked_floor_to_size. Only a paragraph that exceeds the box
+    // triggers conversion; if that conversion fails, the entire wrap fails
+    // closed (lines cleared, empty vector returned).
+    bool has_max_bytes = false;
+    std::size_t max_bytes = 0;
+
     std::string para;
-    auto flush = [&]() {
+    auto flush = [&]() -> bool {
+        if (!bounded) {
+            lines.push_back(para);
+            para.clear();
+            return true;
+        }
+        const double para_w = static_cast<double>(para.size()) * char_w;
+        // A width short of n characters by at most the same-point
+        // distance holds n characters.
+        if (std::isfinite(para_w) && width + policy::GEOMETRIC_EPS >= para_w) {
+            lines.push_back(para);
+            para.clear();
+            return true;
+        }
+        if (!has_max_bytes) {
+            std::size_t converted = 0;
+            if (!policy::checked_floor_to_size((width + policy::GEOMETRIC_EPS) / char_w, converted)) {
+                return false;
+            }
+            max_bytes = converted < 1 ? 1 : converted;
+            has_max_bytes = true;
+        }
         wrap_paragraph(para, max_bytes, lines);
         para.clear();
+        return true;
     };
     for (std::size_t i = 0; i < text.size(); ++i) {
         const char c = text[i];
         if (c == '\n') {
-            flush();
+            if (!flush()) {
+                lines.clear();
+                return lines;
+            }
         } else if (c == '\r') {
-            flush();
+            if (!flush()) {
+                lines.clear();
+                return lines;
+            }
             if (i + 1 < text.size() && text[i + 1] == '\n') ++i;
         } else {
             para.push_back(c);
         }
     }
-    flush();
+    if (!flush()) {
+        lines.clear();
+        return lines;
+    }
     if (lines.empty()) lines.emplace_back();
     return lines;
 }

@@ -1,12 +1,13 @@
 // NSCAD 2D CAD Kernel - geometry primitives.
 // Single-responsibility header (point/box/analytic/polygon). Also hosts the
-// kernel-wide mathematical constants (PI, TWO_PI), the resolve safety rails
-// (MAX_EXPLODE_DEPTH, DEFAULT_RESOLVE_BUDGET, ResolveBudget), and the
-// KernelError enum + to_string - because every layer (entities, db,
-// dimensions) depends on these.
+// kernel-wide mathematical constants (PI, TWO_PI), the ResolveBudget state
+// (depth and budget limits live in nscad/limits.hpp), and the KernelError
+// enum + to_string - because every layer (entities, db, dimensions) depends
+// on these.
 #ifndef NSCAD_GEOMETRY_HPP
 #define NSCAD_GEOMETRY_HPP
 
+#include "limits.hpp"
 #include "precision.hpp"
 #include <cstddef>
 #include <cstdint>
@@ -29,16 +30,8 @@ namespace nscad::kernel {
 inline constexpr double PI = 3.14159265358979323846;
 inline constexpr double TWO_PI = 6.28318530717958647692;
 
-// Resolve safety rails
-inline constexpr std::size_t MAX_EXPLODE_DEPTH = 64;
-// Single resolve-depth contract: the bounds/visit walker and
-// the explode walker share one nesting cap, so one graph resolves
-// identically through every API (the AABB never misses exploded geometry).
-inline constexpr std::size_t MAX_RESOLVE_DEPTH = 64;
-inline constexpr std::size_t DEFAULT_RESOLVE_BUDGET = 1'000'000;
-
 struct ResolveBudget {
-    std::size_t remaining{DEFAULT_RESOLVE_BUDGET};
+    std::size_t remaining{policy::DEFAULT_RESOLVE_BUDGET};
     bool overflow{false};
     // Charges `units` (default 1). When fewer than `units`
     // remain, the budget is exhausted (remaining = 0) and overflow is set.

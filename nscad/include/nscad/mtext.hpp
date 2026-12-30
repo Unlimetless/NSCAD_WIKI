@@ -16,9 +16,13 @@ public:
     // Monospace glyph width estimate (per height, per byte).
     static constexpr double TEXT_WIDTH_FACTOR   = 0.6;
 
-    // One string per wrapped line. A width of 0 keeps each paragraph intact.
-    // Non-finite or negative width, non-finite or non-positive height, or a
-    // byte-count conversion overflow (checked_floor_to_size failure) fails
+    // One string per wrapped line (preserving empty paragraphs on \n/\r\n/\r).
+    // A width <= policy::GEOMETRIC_EPS (including 0) keeps each paragraph
+    // intact. For wider boxes, any paragraph that fits within
+    // width + policy::GEOMETRIC_EPS stays unwrapped without converting the
+    // byte count; a paragraph that exceeds the box computes max_bytes lazily
+    // via checked_floor_to_size (clamped >= 1). Non-finite or negative width,
+    // non-finite or non-positive height, or a lazy conversion overflow fails
     // closed and returns an empty vector.
     [[nodiscard]] static std::vector<std::string> wrap(const std::string& text,
                                                         double width, double height);

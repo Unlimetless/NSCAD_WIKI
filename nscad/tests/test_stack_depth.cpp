@@ -2,7 +2,7 @@
 //
 // The deepest recursions of the kernel are bounded:
 //   * the block resolve walks (explode_insert, visit_insert, INSERT bounds)
-//     by MAX_EXPLODE_DEPTH / MAX_RESOLVE_DEPTH = 64 nesting levels,
+//     by policy::MAX_EXPLODE_DEPTH / policy::MAX_RESOLVE_DEPTH = 64 nesting levels,
 //   * the JSON parser by policy::MAX_JSON_DEPTH = 128 nesting levels.
 // The resolve walk used to keep two full CadEntity objects in every
 // recursive frame; a wasm -O0 build overflowed the Emscripten default
@@ -30,7 +30,7 @@ namespace {
 
 // Number of blocks in the deepest chain that is resolved without a cut:
 // the top-level INSERT resolves block D64 at depth 0, and D0 is reached at
-// depth 64 = MAX_EXPLODE_DEPTH = MAX_RESOLVE_DEPTH.
+// depth 64 = policy::MAX_EXPLODE_DEPTH = policy::MAX_RESOLVE_DEPTH.
 constexpr int kDeepestChain = 65;
 
 // Blocks D0..D(n-1). Block Di holds a line (0,0)-(1,0) and, for i > 0, an
@@ -88,7 +88,7 @@ TEST_CASE(StackDepth_ChainExplodeMax) {
     const uint64_t id = build_chain(db, kDeepestChain);
     ASSERT_TRUE(id != 0);
     bool truncated = true;
-    const auto parts = db.explode_insert(*db.get_entity(id), MAX_EXPLODE_DEPTH, &truncated);
+    const auto parts = db.explode_insert(*db.get_entity(id), policy::MAX_EXPLODE_DEPTH, &truncated);
     ASSERT_FALSE(truncated);
     ASSERT_EQ(parts.size(), static_cast<std::size_t>(kDeepestChain));
     ASSERT_NEAR(parts.front().start_pt().y, 0.0, policy::GEOMETRIC_EPS);
@@ -116,7 +116,7 @@ TEST_CASE(StackDepth_ChainCutIsBounded) {
     const uint64_t id = build_chain(db, 200);
     ASSERT_TRUE(id != 0);
     bool truncated = false;
-    const auto parts = db.explode_insert(*db.get_entity(id), MAX_EXPLODE_DEPTH, &truncated);
+    const auto parts = db.explode_insert(*db.get_entity(id), policy::MAX_EXPLODE_DEPTH, &truncated);
     ASSERT_TRUE(truncated);
     ASSERT_EQ(parts.size(), static_cast<std::size_t>(kDeepestChain));
     std::size_t count = 0;
@@ -160,7 +160,7 @@ TEST_CASE(StackDepth_ChainSaveLoad) {
         if (ent.type() != EntityType::Insert) continue;
         ++inserts;
         bool truncated = true;
-        const auto parts = loaded.explode_insert(ent, MAX_EXPLODE_DEPTH, &truncated);
+        const auto parts = loaded.explode_insert(ent, policy::MAX_EXPLODE_DEPTH, &truncated);
         ASSERT_FALSE(truncated);
         ASSERT_EQ(parts.size(), static_cast<std::size_t>(kDeepestChain));
     }

@@ -2,6 +2,7 @@
 #include "nscad/database.hpp"
 #include "nscad/entities.hpp"
 #include "nscad/geometry.hpp"
+#include "nscad/limits.hpp"
 #include "nscad/transform2d.hpp"
 #include "nscad/attribute.hpp"
 #include "internal/block_resolve.hpp"
@@ -13,8 +14,9 @@ namespace nscad::kernel {
 
 namespace {
 
-// MAX_RESOLVE_DEPTH moved to geometry.hpp (shared with the
-// explode walker; the old local 32 cap diverged from MAX_EXPLODE_DEPTH = 64).
+// policy::MAX_RESOLVE_DEPTH and policy::MAX_EXPLODE_DEPTH live in
+// nscad/limits.hpp (shared with the explode walker; the old local 32 cap
+// diverged from policy::MAX_EXPLODE_DEPTH = 64).
 
 // Shared resolve walker (depth-first, cycle-safe, budget-capped).
 // Primitive sub-entities are transformed through `m` (local affine
@@ -106,7 +108,7 @@ void resolve_walk(const CadDatabase& db, const CadEntity& ins,
 void expand_block_corners(const CadBlock& blk, const CadDatabase& db,
                           const Transform2D& m, std::size_t depth,
                           ResolveBudget& budget, Bounds2D& out) {
-    if (depth > MAX_RESOLVE_DEPTH) {
+    if (depth > policy::MAX_RESOLVE_DEPTH) {
         // Depth overflow is reported like budget overflow, so the
         // caller adds the insert point and flags bounds_overflow_.
         budget.overflow = true;
@@ -155,7 +157,7 @@ void CadDatabase::visit_insert(const CadEntity& insert_ent,
     ResolveBudget budget{resolve_budget_};
     // The visitor is already type-erased: it is passed straight on.
     resolve_walk(*this, insert_ent, detail::inherited_from_insert(insert_ent),
-                 Transform2D::identity(), depth, MAX_RESOLVE_DEPTH, budget, visitor);
+                 Transform2D::identity(), depth, policy::MAX_RESOLVE_DEPTH, budget, visitor);
     if (budget.overflow) {
         last_error_ = KernelError::ResolveBudgetExceeded;
     }
@@ -172,7 +174,7 @@ std::vector<CadEntity> CadDatabase::explode_insert(const CadEntity& insert_ent,
     }
     last_error_ = KernelError::None;
     const std::size_t capped_depth =
-        (max_depth < MAX_EXPLODE_DEPTH) ? max_depth : MAX_EXPLODE_DEPTH;
+        (max_depth < policy::MAX_EXPLODE_DEPTH) ? max_depth : policy::MAX_EXPLODE_DEPTH;
     ResolveBudget budget{resolve_budget_};
     std::vector<CadEntity> out;
     // Type-erased once here, not once per recursion level.
