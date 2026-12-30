@@ -412,3 +412,88 @@ TEST_CASE(Transform2D_NonFiniteCornerIsEmpty) {
     ASSERT_TRUE(nan_out.empty);
     return true;
 }
+
+TEST_CASE(Transform2D_IsInvertibleRejectsNegativeAndNonFiniteEps) {
+    volatile double nan = std::numeric_limits<double>::quiet_NaN();
+    volatile double pos_inf = std::numeric_limits<double>::infinity();
+    volatile double neg_inf = -std::numeric_limits<double>::infinity();
+
+    const Transform2D singular(1.0, 2.0, 0.0,
+                               2.0, 4.0, 0.0);
+    ASSERT_FALSE(singular.is_invertible(-1.0));
+    ASSERT_FALSE(singular.is_invertible(neg_inf));
+    ASSERT_FALSE(singular.is_invertible(nan));
+    ASSERT_FALSE(singular.is_invertible(pos_inf));
+
+    const Transform2D id = Transform2D::identity();
+    ASSERT_FALSE(id.is_invertible(-1.0));
+    ASSERT_FALSE(id.is_invertible(neg_inf));
+    ASSERT_FALSE(id.is_invertible(nan));
+    ASSERT_FALSE(id.is_invertible(pos_inf));
+    ASSERT_TRUE(id.is_invertible(0.0));
+    return true;
+}
+
+TEST_CASE(Transform2D_InverseValidatesInputAndResult) {
+    volatile double nan = std::numeric_limits<double>::quiet_NaN();
+    volatile double pos_inf = std::numeric_limits<double>::infinity();
+
+    // Non-finite translation on an invertible linear part must fail closed.
+    {
+        bool ok = true;
+        const Transform2D inv = Transform2D::translation(nan, 0.0).inverse(&ok);
+        ASSERT_FALSE(ok);
+        ASSERT_TRUE(inv.is_identity());
+    }
+    {
+        bool ok = true;
+        const Transform2D inv = Transform2D::translation(pos_inf, 0.0).inverse(&ok);
+        ASSERT_FALSE(ok);
+        ASSERT_TRUE(inv.is_identity());
+    }
+
+    // Valid input whose inverse translation overflows to -Inf must fail closed.
+    {
+        const Transform2D t(1e-150, 0.0, 1e200,
+                            0.0, 1e-150, 0.0);
+        ASSERT_EQ(t.validate(), KernelError::None);
+        bool ok = true;
+        const Transform2D inv = t.inverse(&ok);
+        ASSERT_FALSE(ok);
+        ASSERT_TRUE(inv.is_identity());
+    }
+
+    // Valid input with subnormal det whose inverse produces Inf/NaN entries must fail closed.
+    {
+        const Transform2D t = Transform2D::scaling(1e-155, 1e-155);
+        ASSERT_EQ(t.validate(), KernelError::None);
+        bool ok = true;
+        const Transform2D inv = t.inverse(&ok);
+        ASSERT_FALSE(ok);
+        ASSERT_TRUE(inv.is_identity());
+    }
+    return true;
+}
+
+TEST_CASE(Transform2D_IsIdentityRejectsNonFiniteAndNegativeEps) {
+    volatile double nan = std::numeric_limits<double>::quiet_NaN();
+    volatile double pos_inf = std::numeric_limits<double>::infinity();
+    volatile double neg_inf = -std::numeric_limits<double>::infinity();
+
+    const Transform2D id = Transform2D::identity();
+    const Transform2D far_shift = Transform2D::translation(1e6, 1e6);
+    const Transform2D inf_lin(pos_inf, 0.0, 0.0,
+                              0.0, 1.0, 0.0);
+    const Transform2D nan_lin(nan, 0.0, 0.0,
+                              0.0, 1.0, 0.0);
+
+    ASSERT_FALSE(far_shift.is_identity(pos_inf));
+    ASSERT_FALSE(id.is_identity(pos_inf));
+    ASSERT_FALSE(inf_lin.is_identity(pos_inf));
+    ASSERT_FALSE(id.is_identity(nan));
+    ASSERT_FALSE(id.is_identity(neg_inf));
+    ASSERT_FALSE(id.is_identity(-1.0));
+    ASSERT_FALSE(nan_lin.is_identity(1.0));
+    ASSERT_TRUE(id.is_identity(0.0));
+    return true;
+}

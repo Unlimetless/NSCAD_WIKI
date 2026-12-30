@@ -127,20 +127,17 @@ Transform2D Transform2D::operator*(const Transform2D& rhs) const noexcept {
 }
 
 Transform2D Transform2D::inverse(bool* ok) const noexcept {
-    const double det = determinant();
-    // isfinite(det) runs before the cofactor divide. is_invertible() repeats
-    // that check and applies the scale-relative test.
-    if (!std::isfinite(det) || !is_invertible()) {
+    if (validate() != KernelError::None) {
         if (ok) *ok = false;
         return identity();
     }
 
+    const double det = determinant();
     const double inv_det = 1.0 / det;
     const double a = m_[0], b = m_[1], tx = m_[2];
     const double c = m_[3], d = m_[4], ty = m_[5];
 
-    if (ok) *ok = true;
-    return Transform2D(
+    const Transform2D inv(
          d * inv_det,
         -b * inv_det,
         (b * ty - d * tx) * inv_det,
@@ -149,6 +146,12 @@ Transform2D Transform2D::inverse(bool* ok) const noexcept {
          a * inv_det,
         (c * tx - a * ty) * inv_det
     );
+    if (inv.validate() != KernelError::None) {
+        if (ok) *ok = false;
+        return identity();
+    }
+    if (ok) *ok = true;
+    return inv;
 }
 
 // Reports why a matrix cannot be used, if it cannot.
@@ -165,12 +168,7 @@ KernelError Transform2D::validate() const noexcept {
 }
 
 bool Transform2D::is_identity(double eps) const noexcept {
-    return std::abs(m_[0] - 1.0) <= eps &&
-           std::abs(m_[1])       <= eps &&
-           std::abs(m_[2])       <= eps &&
-           std::abs(m_[3])       <= eps &&
-           std::abs(m_[4] - 1.0) <= eps &&
-           std::abs(m_[5])       <= eps;
+    return nearly_equals(identity(), eps);
 }
 
 Bounds2D Transform2D::transform_bounds(const Bounds2D& box) const noexcept {

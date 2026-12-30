@@ -108,10 +108,14 @@ public:
         return m_[0] * m_[4] - m_[1] * m_[3];
     }
 
-    // False when det is non-finite. Otherwise singular when abs(det) is not
-    // strictly greater than eps * scale * scale. scale is the largest absolute
-    // linear entry. Default eps is policy::DET_EPS (dimensionless).
+    // False when eps is negative or non-finite, or when det is non-finite.
+    // Otherwise singular when abs(det) is not strictly greater than
+    // eps * scale * scale, where scale is the largest absolute linear entry.
+    // Default eps is policy::DET_EPS (dimensionless).
     [[nodiscard]] bool is_invertible(double eps = policy::DET_EPS) const noexcept {
+        if (!std::isfinite(eps) || eps < 0.0) {
+            return false;
+        }
         const double det = determinant();
         if (!std::isfinite(det)) {
             return false;
@@ -139,8 +143,13 @@ public:
     // KernelError::None when the matrix is usable.
     [[nodiscard]] KernelError validate() const noexcept;
 
+    // Validates both the input matrix and the computed inverse via validate().
+    // If either fails (non-finite entry, singular determinant, or overflowing
+    // inverse), sets *ok = false (when ok is non-null) and returns identity().
     [[nodiscard]] Transform2D inverse(bool* ok = nullptr) const noexcept;
 
+    // Equivalent to nearly_equals(identity(), eps): returns false when eps is
+    // non-finite or negative, or when any matrix entry is non-finite.
     [[nodiscard]] bool is_identity(double eps = policy::GEOMETRIC_EPS) const noexcept;
 
     // Composition / Multiplication
