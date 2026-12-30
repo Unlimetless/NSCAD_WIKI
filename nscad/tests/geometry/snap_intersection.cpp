@@ -330,3 +330,49 @@ TEST_CASE(SnapIntersection_ShallowLongLineCrossingSnaps) {
     ASSERT_FALSE(engine.snap(Point2D{5.0, 0.0}, bad_cands).snapped);
     return true;
 }
+
+// 12) Circle-Arc and Arc-Arc intersection snap use radius-scaled arc_angle_tol
+//     (strictly SNAP_INTERSECTION so Endpoint snap cannot mask results).
+TEST_CASE(SnapIntersection_ArcUsesRadiusScaledTolerance) {
+    // Small arc (r = 0.01 m, [0, PI/2]): 0.5 um past PI/2 snaps for Circle-Arc and Arc-Arc.
+    {
+        const double r = 0.01;
+        const double th = PI * 0.5 + 5e-5;
+        const Point2D p{r * std::cos(th), r * std::sin(th)};
+        const Point2D c2{p.x - r, p.y};
+        const CadEntity arc1 = make_arc(831, {0.0, 0.0}, r, 0.0, PI * 0.5);
+        const CadEntity circ = make_circle(832, c2, r);
+        const CadEntity arc2 = make_arc(833, c2, r, -PI * 0.5, PI * 0.5);
+        SnapEngine engine(SNAP_INTERSECTION, 0.005);
+
+        const CadEntity* ca_cands[] = {&circ, &arc1};
+        const SnapResult res_ca = engine.snap(p, ca_cands);
+        ASSERT_TRUE(res_ca.snapped);
+        ASSERT_TRUE(res_ca.mode == SnapMode::Intersection);
+        ASSERT_NEAR(res_ca.point.x, p.x, 1e-9);
+        ASSERT_NEAR(res_ca.point.y, p.y, 1e-9);
+
+        const CadEntity* aa_cands[] = {&arc1, &arc2};
+        const SnapResult res_aa = engine.snap(p, aa_cands);
+        ASSERT_TRUE(res_aa.snapped);
+        ASSERT_TRUE(res_aa.mode == SnapMode::Intersection);
+        ASSERT_NEAR(res_aa.point.x, p.x, 1e-9);
+        ASSERT_NEAR(res_aa.point.y, p.y, 1e-9);
+    }
+
+    // Large arc (r = 1e6 m, [0, PI/2]): 0.5 mm (5e-10 rad) past PI/2 must NOT snap.
+    {
+        const double r = 1e6;
+        const double r2 = 100.0;
+        const double th = PI * 0.5 + 5e-10;
+        const Point2D p{r * std::cos(th), r * std::sin(th)};
+        const Point2D c2{p.x - r2, p.y};
+        const CadEntity arc1 = make_arc(834, {0.0, 0.0}, r, 0.0, PI * 0.5);
+        const CadEntity circ = make_circle(835, c2, r2);
+        SnapEngine engine(SNAP_INTERSECTION, 10.0);
+
+        const CadEntity* cands[] = {&circ, &arc1};
+        ASSERT_FALSE(engine.snap(p, cands).snapped);
+    }
+    return true;
+}

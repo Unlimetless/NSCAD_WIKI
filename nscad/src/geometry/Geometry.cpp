@@ -8,6 +8,7 @@
 #include "nscad/polygon_offset.hpp"
 #include "nscad/checked_cast.hpp"
 #include "nscad/precision.hpp"
+#include "internal/arc_angle.hpp"
 #include "internal/tolerance.hpp"
 #include <algorithm>
 #include <cmath>
@@ -924,13 +925,13 @@ bool Geometry::intersect_line_arc(const Point2D& p1, const Point2D& p2,
     int valid = 0;
     if (count >= 1) {
         const double a1 = math::atan2(c1.y - center.y, c1.x - center.x);
-        if (is_angle_on_arc(a1, start_angle, end_angle)) {
+        if (detail::angle_on_arc(a1, start_angle, end_angle, radius)) {
             pts[valid++] = c1;
         }
     }
     if (count == 2) {
         const double a2 = math::atan2(c2.y - center.y, c2.x - center.x);
-        if (is_angle_on_arc(a2, start_angle, end_angle)) {
+        if (detail::angle_on_arc(a2, start_angle, end_angle, radius)) {
             pts[valid++] = c2;
         }
     }

@@ -6,6 +6,7 @@
 #include "nscad/precision.hpp"
 #include "nscad/grip.hpp"
 #include "internal/angle_reduce.hpp"
+#include "internal/arc_angle.hpp"
 #include "internal/tolerance.hpp"
 #include <algorithm>
 #include <cmath>
@@ -549,16 +550,16 @@ SnapResult SnapEngine::snap(
                     Point2D i1, i2;
                     int c = 0;
                     if (Geometry::intersect_circle_circle(e1->center_pt(), e1->radius(), e2->center_pt(), e2->radius(), i1, i2, c)) {
-                        if (c >= 1 && Geometry::is_angle_on_arc(math::atan2(i1.y - e2->center_pt().y, i1.x - e2->center_pt().x), e2->start_angle(), e2->end_angle())) pts[count++] = i1;
-                        if (c >= 2 && Geometry::is_angle_on_arc(math::atan2(i2.y - e2->center_pt().y, i2.x - e2->center_pt().x), e2->start_angle(), e2->end_angle())) pts[count++] = i2;
+                        if (c >= 1 && detail::angle_on_arc(math::atan2(i1.y - e2->center_pt().y, i1.x - e2->center_pt().x), e2->start_angle(), e2->end_angle(), e2->radius())) pts[count++] = i1;
+                        if (c >= 2 && detail::angle_on_arc(math::atan2(i2.y - e2->center_pt().y, i2.x - e2->center_pt().x), e2->start_angle(), e2->end_angle(), e2->radius())) pts[count++] = i2;
                     }
                 }
                 else if (e1->type() == EntityType::Arc && e2->type() == EntityType::Circle) {
                     Point2D i1, i2;
                     int c = 0;
                     if (Geometry::intersect_circle_circle(e2->center_pt(), e2->radius(), e1->center_pt(), e1->radius(), i1, i2, c)) {
-                        if (c >= 1 && Geometry::is_angle_on_arc(math::atan2(i1.y - e1->center_pt().y, i1.x - e1->center_pt().x), e1->start_angle(), e1->end_angle())) pts[count++] = i1;
-                        if (c >= 2 && Geometry::is_angle_on_arc(math::atan2(i2.y - e1->center_pt().y, i2.x - e1->center_pt().x), e1->start_angle(), e1->end_angle())) pts[count++] = i2;
+                        if (c >= 1 && detail::angle_on_arc(math::atan2(i1.y - e1->center_pt().y, i1.x - e1->center_pt().x), e1->start_angle(), e1->end_angle(), e1->radius())) pts[count++] = i1;
+                        if (c >= 2 && detail::angle_on_arc(math::atan2(i2.y - e1->center_pt().y, i2.x - e1->center_pt().x), e1->start_angle(), e1->end_angle(), e1->radius())) pts[count++] = i2;
                     }
                 }
                 // Arc vs Arc
@@ -570,8 +571,8 @@ SnapResult SnapEngine::snap(
                             const Point2D& p = (k == 0) ? i1 : i2;
                             const double a1 = math::atan2(p.y - e1->center_pt().y, p.x - e1->center_pt().x);
                             const double a2 = math::atan2(p.y - e2->center_pt().y, p.x - e2->center_pt().x);
-                            if (Geometry::is_angle_on_arc(a1, e1->start_angle(), e1->end_angle()) &&
-                                Geometry::is_angle_on_arc(a2, e2->start_angle(), e2->end_angle())) {
+                            if (detail::angle_on_arc(a1, e1->start_angle(), e1->end_angle(), e1->radius()) &&
+                                detail::angle_on_arc(a2, e2->start_angle(), e2->end_angle(), e2->radius())) {
                                 pts[count++] = p;
                             }
                         }
@@ -620,17 +621,6 @@ SnapResult SnapEngine::snap(const Point2D& cursor, const CadDatabase& db) const 
 }
 
 namespace {
-
-bool angle_on_ccw_arc(double start, double end, double angle) noexcept {
-    const double s = Geometry::normalize_angle(start);
-    const double e = Geometry::normalize_angle(end);
-    const double a = Geometry::normalize_angle(angle);
-    double span = e - s;
-    if (span <= 0.0) span += TWO_PI;
-    double rel = a - s;
-    if (rel < 0.0) rel += TWO_PI;
-    return rel <= span + policy::ANGLE_EPS;
-}
 
 Point2D point_on_circle(const Point2D& center, double radius, double angle) noexcept {
     double s = 0.0;
@@ -693,8 +683,9 @@ SnapResult snap_tangent(const Point2D& from,
         // ANGLE_EPS (1e-9) was used as the distance threshold. Use the
         // distance tolerance GEOMETRIC_EPS (1 um).
         if (cursor_d <= policy::GEOMETRIC_EPS ||
-            !angle_on_ccw_arc(entity.start_angle(), entity.end_angle(), math::atan2(cursor.y - entity.center_pt().y,
-                                                                                cursor.x - entity.center_pt().x))) {
+            !detail::angle_on_arc(math::atan2(cursor.y - entity.center_pt().y,
+                                              cursor.x - entity.center_pt().x),
+                                  entity.start_angle(), entity.end_angle(), entity.radius())) {
             const Point2D p0 = point_on_circle(entity.center_pt(), entity.radius(), entity.start_angle());
             const Point2D p1 = point_on_circle(entity.center_pt(), entity.radius(), entity.end_angle());
             gap = std::min(cursor.distance_to(p0), cursor.distance_to(p1));
@@ -715,7 +706,7 @@ SnapResult snap_tangent(const Point2D& from,
     double best_dist = 0.0;
     for (double angle : angles) {
         if (entity.type() == EntityType::Arc &&
-            !angle_on_ccw_arc(entity.start_angle(), entity.end_angle(), angle)) {
+            !detail::angle_on_arc(angle, entity.start_angle(), entity.end_angle(), entity.radius())) {
             continue;
         }
         const Point2D pt = point_on_circle(entity.center_pt(), entity.radius(), angle);

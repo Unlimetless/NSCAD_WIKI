@@ -56,6 +56,7 @@
 #include "nscad/geometry.hpp"
 #include "nscad/math.hpp"
 #include "nscad/precision.hpp"
+#include "internal/arc_angle.hpp"
 #include "internal/edit_guards.hpp"
 #include "internal/partial_bulge.hpp"
 #include "internal/edit_internal.hpp"
@@ -256,7 +257,7 @@ void cut_by_round(const Query& target, const CadEntity& cutter, std::vector<Hit>
     auto take = [&](const Point2D& p) {
         if (cutter.type() == EntityType::Arc) {
             const double ang = math::atan2(p.y - cutter.center_pt().y, p.x - cutter.center_pt().x);
-            if (!Geometry::is_angle_on_arc(ang, cutter.start_angle(), cutter.end_angle())) return;
+            if (!detail::angle_on_arc(ang, cutter.start_angle(), cutter.end_angle(), cutter.radius())) return;
         }
         push_arc_hit(target, p, hits);
     };

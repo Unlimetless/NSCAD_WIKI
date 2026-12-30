@@ -300,3 +300,42 @@ TEST_CASE(EditExtend_ShallowCutterOnLongLineExtends) {
   ASSERT_NEAR(ext->end_pt().y, 0.0, 1e-9);
   return true;
 }
+
+TEST_CASE(EditTrim_ArcCutterUsesRadiusScaledArcTolerance) {
+  // Small cutter arc (r = 0.01 m, [0, PI/2]) meeting target arc transversely
+  // 0.5 um (5e-5 rad <= arc_angle_tol(0.01) = 1e-4 rad) past PI/2 must cut.
+  {
+    CadDatabase db;
+    const double r = 0.01;
+    const double th = PI * 0.5 + 5e-5;
+    const Point2D p{r * std::cos(th), r * std::sin(th)};
+    const Point2D tc{p.x - r, p.y};
+    const uint64_t cutter = db.add_arc({0.0, 0.0}, r, 0.0, PI * 0.5);
+    const uint64_t target = db.add_arc(tc, r, -PI * 0.5, PI * 0.5);
+    ASSERT_TRUE(cutter != 0 && target != 0);
+    const Point2D pick{tc.x + r * std::cos(PI * 0.25), tc.y + r * std::sin(PI * 0.25)};
+    ASSERT_TRUE(db.trim_entity(target, {cutter}, pick));
+    ASSERT_EQ(db.last_error(), KernelError::None);
+    const CadEntity* kept = db.get_entity(target);
+    ASSERT_TRUE(kept != nullptr);
+    ASSERT_NEAR(kept->end_angle(), 0.0, 1e-4);
+  }
+
+  // Large cutter arc (r = 1e6 m, [0, PI/2]) missing target arc by 0.5 mm
+  // (5e-10 rad > arc_angle_tol(1e6) = 1e-12 rad) must NOT cut.
+  {
+    CadDatabase db;
+    const double r = 1e6;
+    const double rt = 100.0;
+    const double th = PI * 0.5 + 5e-10;
+    const Point2D p{r * std::cos(th), r * std::sin(th)};
+    const Point2D tc{p.x - rt, p.y};
+    const uint64_t cutter = db.add_arc({0.0, 0.0}, r, 0.0, PI * 0.5);
+    const uint64_t target = db.add_arc(tc, rt, -PI * 0.5, PI * 0.5);
+    ASSERT_TRUE(cutter != 0 && target != 0);
+    const Point2D pick{tc.x + rt * std::cos(PI * 0.25), tc.y + rt * std::sin(PI * 0.25)};
+    ASSERT_FALSE(db.trim_entity(target, {cutter}, pick));
+    ASSERT_EQ(db.last_error(), KernelError::NoIntersection);
+  }
+  return true;
+}

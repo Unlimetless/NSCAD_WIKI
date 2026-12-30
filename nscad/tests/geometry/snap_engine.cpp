@@ -1145,4 +1145,46 @@ TEST_CASE(Snap_CirclesThatDoNotMeetAreNotACrossing) {
     return true;
 }
 
+TEST_CASE(SnapTangent_ArcUsesRadiusScaledTolerance) {
+    // Small arc (r = 0.01 m, [0, PI/2]): tangent point 0.5 um (-5e-5 rad)
+    // before start_angle wraps via TWO_PI - arc_angle_tol(0.01) and snaps.
+    {
+        CadEntity arc;
+        arc.id = 901;
+        arc.become(EntityType::Arc);
+        arc.center_pt() = {0.0, 0.0};
+        arc.radius() = 0.01;
+        arc.start_angle() = 0.0;
+        arc.end_angle() = PI * 0.5;
+        const double th = -5e-5;
+        const double phi = th - PI / 3.0;
+        const Point2D from{0.02 * std::cos(phi), 0.02 * std::sin(phi)};
+        const Point2D cursor{0.01 * std::cos(th), 0.01 * std::sin(th)};
+        const SnapResult res = snap_tangent(from, cursor, arc, 0.005);
+        ASSERT_TRUE(res.snapped);
+        ASSERT_EQ(res.mode, SnapMode::Tangent);
+        ASSERT_NEAR(res.point.x, cursor.x, 1e-9);
+        ASSERT_NEAR(res.point.y, cursor.y, 1e-9);
+    }
+
+    // Large arc (r = 1e6 m, [0, PI/2]): tangent point 0.5 mm (5e-10 rad)
+    // past end_angle exceeds arc_angle_tol(1e6) = 1e-12 rad and must NOT snap.
+    {
+        CadEntity arc;
+        arc.id = 902;
+        arc.become(EntityType::Arc);
+        arc.center_pt() = {0.0, 0.0};
+        arc.radius() = 1e6;
+        arc.start_angle() = 0.0;
+        arc.end_angle() = PI * 0.5;
+        const double th = PI * 0.5 + 5e-10;
+        const double phi = th + PI / 3.0;
+        const Point2D from{2e6 * std::cos(phi), 2e6 * std::sin(phi)};
+        const Point2D cursor{1e6 * std::cos(th), 1e6 * std::sin(th)};
+        const SnapResult res = snap_tangent(from, cursor, arc, 10.0);
+        ASSERT_FALSE(res.snapped);
+    }
+    return true;
+}
+
 

@@ -559,6 +559,10 @@ public:
     /// Returns false (no result) for non-finite input or overflowing output.
     /// Failure leaves out_i1 and out_i2 unchanged and sets out_count to 0.
     /// On success writes the hit or hits that lie on the arc.
+    /// Arc membership uses radius-scaled detail::arc_angle_tol(radius)
+    /// (same-point GEOMETRIC_EPS distance along the arc at both ends).
+    /// A zero-radius arc is a single point at center and accepts any finite
+    /// start_angle/end_angle; non-finite angles are rejected.
     /// out_i1 and out_i2 must be distinct objects; an alias sets out_count to 0,
     /// returns false, and leaves the aliased object unchanged.
     [[nodiscard]] static bool intersect_line_arc(const Point2D& p1, const Point2D& p2,
