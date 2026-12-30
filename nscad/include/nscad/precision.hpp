@@ -70,6 +70,9 @@ inline constexpr double DENOM_EPS                = 1e-15;
 inline constexpr double UNDERFLOW_EPS            = 1e-300;
 // Default largest sagitta distance (metres) between a tessellated arc and
 // its chords, for callers that do not pass an explicit chord error.
+// Geometry::tessellate_bulge clamps its step count to [2, 256]; below that
+// cap, max_chord_error bounds the sagitta, and at the 256-step cap
+// max_chord_error is not guaranteed.
 inline constexpr double TESSELLATION_CHORD_ERROR = 0.01;
 
 // Compile-time ordering and derivation invariants (each compares same units).

@@ -761,9 +761,15 @@ std::vector<Point2D> Geometry::tessellate_bulge(const Point2D& p1, const Point2D
 
     double dtheta = PI / 16.0;
     if (radius > max_chord_error) {
-        const double cos_half = 1.0 - max_chord_error / radius;
-        if (cos_half > -1.0 && cos_half < 1.0) {
-            dtheta = 2.0 * math::acos(cos_half);
+        // Half-angle form avoids catastrophic cancellation in 1 - e/r when
+        // max_chord_error << radius, and 0.5 * (e / r) avoids 2*radius overflow.
+        const double half_ratio = 0.5 * (max_chord_error / radius);
+        if (half_ratio > 0.0) {
+            dtheta = 4.0 * math::asin(std::sqrt(half_ratio));
+        } else {
+            // Underflow on max_chord_error / radius means max_chord_error << radius:
+            // fall through to the 256-step cap rather than coarse PI / 16.
+            dtheta = 0.0;
         }
     }
 
@@ -772,7 +778,7 @@ std::vector<Point2D> Geometry::tessellate_bulge(const Point2D& p1, const Point2D
     // of 256 steps is used as the safe fallback.
     std::size_t steps = 256;
     std::size_t converted = 0;
-    if (policy::checked_ceil_to_size(std::abs(sweep) / dtheta, converted)) {
+    if (dtheta > 0.0 && policy::checked_ceil_to_size(std::abs(sweep) / dtheta, converted)) {
         steps = converted;
     }
     if (steps < 2) steps = 2;

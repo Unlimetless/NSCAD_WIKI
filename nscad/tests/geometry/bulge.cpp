@@ -290,6 +290,35 @@ TEST_CASE(TessellateBulge_ChordErrorHoldsBelowStepCap) {
     return true;
 }
 
+TEST_CASE(TessellateBulge_LargeRadiusAvoidsCancellation) {
+    // Chord 1e8 m, bulge 2e-7 => R ~ 1.25e14 m, sweep ~ 8e-7 rad.
+    // With max_chord_error = 0.01 m, 1 - e/R suffers cancellation in double
+    // (old acos gave 27 steps / size 28, sagitta ~ 0.0137 m > 0.01 m);
+    // the half-angle asin(sqrt(0.5 * (e / R))) gives 32 steps (size 33) and
+    // sagitta ~ 0.00977 m <= 0.01 m.
+    // With max_chord_error = 1e-300, underflow hits the 256-step cap (size 257)
+    // rather than falling back to coarse PI/16 (size 3).
+    const Point2D p1{-5e7, 0.0};
+    const Point2D p2{ 5e7, 0.0};
+    const double bulge = 2e-7;
+    const double chord_error = policy::TESSELLATION_CHORD_ERROR;
+
+    Point2D center;
+    double radius = 0.0, a0 = 0.0, a1 = 0.0;
+    ASSERT_TRUE(Geometry::bulge_to_arc(p1, p2, bulge, center, radius, a0, a1));
+    const double sweep = 4.0 * std::atan(bulge);
+
+    const auto pts = Geometry::tessellate_bulge(p1, p2, bulge, chord_error);
+    ASSERT_EQ(pts.size(), std::size_t{33});
+    const double s = std::sin(sweep / (4.0 * static_cast<double>(pts.size() - 1)));
+    const double sagitta = 2.0 * radius * s * s;
+    ASSERT_TRUE(sagitta <= chord_error);
+
+    const auto capped = Geometry::tessellate_bulge(p1, p2, bulge, 1e-300);
+    ASSERT_EQ(capped.size(), std::size_t{257});
+    return true;
+}
+
 TEST_CASE(Bulge_OneVertexAndABrokenBulgeAreRefused) {
     CadDatabase db;
     ASSERT_EQ(db.add_polyline_vertices({Vertex2D{{1.0, 2.0}, 0.0}}, false), std::uint64_t{0});
