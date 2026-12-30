@@ -45,14 +45,57 @@ The kernel has no notion of "parcel," "municipality," "zoning," or any other app
 
 ### 1.4 Numerical Tolerance Policy
 
-All tolerances live in [`nscad/precision.hpp`](include/nscad/precision.hpp), UB-free float/stream integer conversions live in [`nscad/checked_cast.hpp`](include/nscad/checked_cast.hpp), and document/format/work/resolve caps live in [`nscad/limits.hpp`](include/nscad/limits.hpp) ([`nscad/policy.hpp`](include/nscad/policy.hpp) is a thin umbrella combining those three headers) - nothing in the kernel hardcodes a magic epsilon:
+All tolerances live in [`nscad/precision.hpp`](include/nscad/precision.hpp), UB-free float/stream integer conversions live in [`nscad/checked_cast.hpp`](include/nscad/checked_cast.hpp), and document/format/work/resolve caps live in [`nscad/limits.hpp`](include/nscad/limits.hpp) ([`nscad/policy.hpp`](include/nscad/policy.hpp) is a thin umbrella combining those three headers) - nothing in the kernel hardcodes a magic epsilon. Length-, radius-, and magnitude-scaled derived predicates (`param_*`, `same_param`, `arc_angle_tol`, `length_reaches`, `clearance_slack`, `is_degenerate_length_sq`, `segment_parallel_tol`, `angle_on_arc`) live in the private headers [`src/internal/tolerance.hpp`](src/internal/tolerance.hpp) and [`src/internal/arc_angle.hpp`](src/internal/arc_angle.hpp).
 
-| Constant | Value | Meaning |
+#### Precision constants (`nscad/precision.hpp`, 13 constants)
+
+| Constant | Value | Unit / Contract |
 |---|---|---|
-| `MAX_COORDINATE` | `1e8` | Inclusive coordinate envelope. One ULP at 1e8 is 2^-26 (1.4901161193847656e-8), below the 1e-6 comparison floor. Not every decimal is exact at that magnitude. |
-| `GEOMETRIC_EPS` | `1e-6` | 1 micrometer coordinate-comparison floor |
-| `ANGLE_EPS` | `1e-9` | ~5.73e-8 deg (~0.000000057 deg) angular resolution |
-| `PARALLEL_REL_TOL` | `1e-7` | Scale-aware parallelism relative tolerance |
+| `MAX_COORDINATE` | `1e8` | m; inclusive coordinate envelope (`|x|, |y| <= 1e8`; 1 ULP at `1e8` is `2^-26 ~ 1.49e-8 < GEOMETRIC_EPS`) |
+| `GEOMETRIC_EPS` | `1e-6` | m; 1 micrometer linear coincidence floor (default `eps` for `nearly_equal` / `is_zero`) |
+| `ANGLE_EPS` | `1e-9` | rad; ~5.73e-8 deg angular resolution floor |
+| `ANGLE_ABS` | `GEOMETRIC_EPS / MAX_COORDINATE` (`1e-14`) | rad; lower bound on radius-scaled arc angular tolerance |
+| `PARALLEL_REL_TOL` | `1e-7` | dimensionless; relative parallelism threshold (`|det| <= tol * |d1| * |d2|`) |
+| `REL_TOL` | `1e-7` | dimensionless; general scale-invariant relative tolerance (BlockMath isotropic check, PolygonOffset notch tie) |
+| `SCALE_EPS` | `1e-6` | dimensionless; closed lower bound on non-zero insert scale magnitude (`|scale| <= SCALE_EPS` rejected) |
+| `CLEARANCE_SLACK` | `1e-9` | m; drawing-scale rounding allowance (1 nm) scaled to 64 ULPs at large coordinates by `detail::clearance_slack` |
+| `MIN_LEN_SQ` | `GEOMETRIC_EPS * GEOMETRIC_EPS` (`1e-12`) | m^2; closed squared-length and degenerate polygon-area floor |
+| `DET_EPS` | `1e-12` | dimensionless; `Transform2D::is_invertible` factor (`|det| > DET_EPS * scale * scale`) |
+| `DENOM_EPS` | `1e-15` | m; pure divide-by-zero denominator floor in `PolygonSlice` |
+| `UNDERFLOW_EPS` | `1e-300` | dimensionless; normal-range underflow guard (e.g. `BlockMath` off-diagonal `e12` eigenvector branch) |
+| `TESSELLATION_CHORD_ERROR` | `0.01` | m; default arc chord sagitta error (`Geometry::tessellate_bulge` clamps steps to `[2, 256]`; bounds sagitta below the cap, not guaranteed at the 256-step cap) |
+
+#### Checked-cast constants (`nscad/checked_cast.hpp`, 2 constants)
+
+| Constant | Value | Unit / Contract |
+|---|---|---|
+| `MAX_SAFE_INTEGRAL` | `9007199254740992.0` (`2^53`) | count; exact IEEE-754 integer ceiling for `checked_{floor,ceil}_to_int64` |
+| `MAX_SIZE_FROM_DOUBLE` | `min(SIZE_MAX, 2^53)` | count; platform-safe `std::size_t` ceiling (`2^32 - 1` on 32-bit, `2^53` on 64-bit) for `checked_{floor,ceil}_to_size` |
+
+#### Document, format, resolve, and resource caps (`nscad/limits.hpp`, 20 constants)
+
+| Constant | Value | Unit / Overflow Contract |
+|---|---|---|
+| `MAX_HATCH_SCANLINES_PER_PATTERN_LINE` | `10000` | scanlines; clips pattern line and flags `HatchResult::clipped_pattern_lines` / `truncated` |
+| `MAX_HATCH_SEGMENTS` | `1000000` | segments; stops hatch fill, keeps emitted geometry, flags `HatchResult::output_capped` / `truncated` |
+| `MAX_HATCH_EDGE_TESTS` | `100000000` | tests; stops hatch fill, keeps emitted geometry, flags `HatchResult::output_capped` / `truncated` |
+| `MAX_SNAP_PAIR_TESTS` | `1000000` | pair tests; stops pair loop, keeps best hit, flags `SnapResult::truncated` (`error` stays `None`) |
+| `MAX_UNDO_BYTES` | `256 MiB` | bytes; drops oldest steps to fit; a single step larger than the budget is applied but not journalled, history is cleared, and `CadDatabase::history_dropped()` is flagged |
+| `MAX_ENTITIES` | `1000000` | entities; refuses adds / undo / redo with `KernelError::EntityLimitExceeded` (rollback exempt) |
+| `MAX_CONSTRAINTS` | `MAX_ENTITIES` (`1000000`) | constraints; `add_constraint` refuses with `KernelError::InvalidConstraint` |
+| `MAX_SIMPLE_CHECK_VERTICES` | `4096` | vertices; oversized hatch loop refused with `KernelError::EntityLimitExceeded` |
+| `MAX_JSON_DEPTH` | `128` | nesting levels; load/deserialize/save fails closed with `PersistenceError::DocumentTooLarge` |
+| `MAX_DOCUMENT_BYTES` | `256 MiB` | bytes; load/deserialize/save fails closed with `PersistenceError::DocumentTooLarge` |
+| `MAX_JSON_VALUES` | `4194304` (`4M`) | JSON values; load/deserialize/save fails closed with `PersistenceError::DocumentTooLarge` |
+| `MAX_ENTITY_ID` | `2^53 - 1` | id; exact JSON/JS integer limit; exhaustion fails automatic adds with `KernelError::InvalidEntityId` |
+| `MAX_SEMANTIC_KEY_BYTES` | `64` | bytes; refused with `KernelError::InvalidSemanticField` (load: `CorruptEntity` / `CorruptBlock`) |
+| `MAX_SEMANTIC_TEXT_BYTES` | `4096` | bytes; refused with `KernelError::InvalidSemanticField` (load: `CorruptEntity` / `CorruptBlock`) |
+| `MAX_SEMANTIC_LIST_ITEMS` | `256` | items; refused with `KernelError::InvalidSemanticField` (load: `CorruptEntity` / `CorruptBlock`) |
+| `MAX_SEMANTIC_FIELDS` | `64` | fields; refused with `KernelError::InvalidSemanticField` (load: `CorruptEntity` / `CorruptBlock`) |
+| `MAX_SEMANTIC_BYTES` | `8192` | bytes; refused with `KernelError::InvalidSemanticField` (load: `CorruptEntity` / `CorruptBlock`) |
+| `MAX_EXPLODE_DEPTH` | `64` | levels; `explode_insert` clamps `max_depth` to 64; only when the walk exceeds depth or budget does it stop and set `*truncated` and `KernelError::ResolveBudgetExceeded` |
+| `MAX_RESOLVE_DEPTH` | `64` | levels; shared nesting cap for `visit_insert` and block bounds (`ResolveBudget::overflow`, `bounds_truncated()`) |
+| `DEFAULT_RESOLVE_BUDGET` | `1000000` | work units; default sub-entity/vertex walk budget (`ResolveBudget::overflow`, `*truncated`, `ResolveBudgetExceeded`) |
 
 ### 1.5 Contract
 

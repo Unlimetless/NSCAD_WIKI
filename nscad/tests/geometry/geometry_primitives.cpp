@@ -751,6 +751,51 @@ TEST_CASE(Policy_ScalarPredicates_RejectNonFiniteEps) {
     return true;
 }
 
+TEST_CASE(Policy_PrecisionAndLimitContracts) {
+    auto bits = [](double v) { return std::bit_cast<std::uint64_t>(v); };
+
+    // Exact bit-level values and derivations for all 13 precision.hpp constants.
+    ASSERT_EQ(bits(policy::MAX_COORDINATE), bits(1e8));
+    ASSERT_EQ(bits(policy::GEOMETRIC_EPS), bits(1e-6));
+    ASSERT_EQ(bits(policy::ANGLE_EPS), bits(1e-9));
+    ASSERT_EQ(bits(policy::ANGLE_ABS), bits(policy::GEOMETRIC_EPS / policy::MAX_COORDINATE));
+    ASSERT_EQ(bits(policy::PARALLEL_REL_TOL), bits(1e-7));
+    ASSERT_EQ(bits(policy::REL_TOL), bits(1e-7));
+    ASSERT_EQ(bits(policy::SCALE_EPS), bits(1e-6));
+    ASSERT_EQ(bits(policy::CLEARANCE_SLACK), bits(1e-9));
+    ASSERT_EQ(bits(policy::MIN_LEN_SQ), bits(policy::GEOMETRIC_EPS * policy::GEOMETRIC_EPS));
+    ASSERT_EQ(bits(policy::MIN_LEN_SQ), bits(1e-12));
+    ASSERT_EQ(bits(policy::DET_EPS), bits(1e-12));
+    ASSERT_EQ(bits(policy::DENOM_EPS), bits(1e-15));
+    ASSERT_EQ(bits(policy::UNDERFLOW_EPS), bits(1e-300));
+    ASSERT_EQ(bits(policy::TESSELLATION_CHORD_ERROR), bits(0.01));
+
+    // Same-unit bounds and numeric-range invariants.
+    ASSERT_TRUE(policy::GEOMETRIC_EPS > policy::MAX_COORDINATE * std::numeric_limits<double>::epsilon());
+    ASSERT_TRUE(policy::DENOM_EPS > 0.0 && policy::DENOM_EPS < policy::GEOMETRIC_EPS);
+    ASSERT_TRUE(policy::UNDERFLOW_EPS >= std::numeric_limits<double>::min() &&
+                policy::UNDERFLOW_EPS < 1.0);
+
+    // Behavioral locks for PARALLEL_REL_TOL (intersect_lines / segments_overlap)
+    // and MIN_LEN_SQ (is_zero squared threshold).
+    Point2D hit{};
+    ASSERT_FALSE(Geometry::intersect_lines({0.0, 0.0}, {1.0, 0.0},
+                                           {0.0, 0.0}, {1.0, 0.5 * policy::PARALLEL_REL_TOL}, hit));
+    ASSERT_TRUE(Geometry::intersect_lines({0.0, 0.0}, {1.0, 0.0},
+                                          {0.0, 0.0}, {1.0, 2.0 * policy::PARALLEL_REL_TOL}, hit));
+    ASSERT_TRUE(policy::is_zero(policy::MIN_LEN_SQ, policy::MIN_LEN_SQ));
+    ASSERT_FALSE(policy::is_zero(std::nextafter(policy::MIN_LEN_SQ, 1.0), policy::MIN_LEN_SQ));
+
+    // Resolve limits relocated into limits.hpp and wired into ResolveBudget.
+    ASSERT_EQ(policy::MAX_EXPLODE_DEPTH, std::size_t{64});
+    ASSERT_EQ(policy::MAX_RESOLVE_DEPTH, policy::MAX_EXPLODE_DEPTH);
+    ASSERT_EQ(policy::DEFAULT_RESOLVE_BUDGET, std::size_t{1'000'000});
+    const ResolveBudget budget{};
+    ASSERT_EQ(budget.remaining, policy::DEFAULT_RESOLVE_BUDGET);
+    ASSERT_FALSE(budget.overflow);
+    return true;
+}
+
 // A zero vector (0, 0) has no direction. Its unit vector is (0, 0).
 TEST_CASE(Point_AZeroVectorHasNoDirection) {
     const Point2D zero{0.0, 0.0};

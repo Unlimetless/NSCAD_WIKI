@@ -4,6 +4,7 @@
 #include "internal/exact_orient.hpp"
 #include "internal/exact_crossing.hpp"
 #include "internal/tolerance.hpp"
+#include "internal/arc_angle.hpp"
 #include "nscad/precision.hpp"
 
 #include <bit>
@@ -251,5 +252,94 @@ TEST_CASE(LengthReaches_MaxCoordinate) {
     volatile double nan = std::numeric_limits<double>::quiet_NaN();
     ASSERT_FALSE(detail::length_reaches(nan, need));
     ASSERT_TRUE(detail::length_reaches(std::numeric_limits<double>::infinity(), need));
+    return true;
+}
+
+TEST_CASE(ClearanceSlack_DrawingAndMaxCoordinate) {
+    using nscad::kernel::policy::CLEARANCE_SLACK;
+    ASSERT_EQ(bits_of(detail::clearance_slack(0.0)), bits_of(CLEARANCE_SLACK));
+    ASSERT_EQ(bits_of(detail::clearance_slack(1.0)), bits_of(CLEARANCE_SLACK));
+    ASSERT_EQ(bits_of(detail::clearance_slack(-1.0)), bits_of(CLEARANCE_SLACK));
+
+    const double expected_max =
+        64.0 * std::numeric_limits<double>::epsilon() * MAX_COORDINATE;
+    ASSERT_EQ(bits_of(detail::clearance_slack(MAX_COORDINATE)), bits_of(expected_max));
+    ASSERT_EQ(bits_of(detail::clearance_slack(-MAX_COORDINATE)), bits_of(expected_max));
+    ASSERT_NEAR(detail::clearance_slack(MAX_COORDINATE), 1.4210854715202004e-06, 1e-21);
+    return true;
+}
+
+TEST_CASE(IsDegenerateLengthSq_ClosedBoundaryAndNaN) {
+    using nscad::kernel::policy::MIN_LEN_SQ;
+    ASSERT_TRUE(detail::is_degenerate_length_sq(0.0));
+    ASSERT_TRUE(detail::is_degenerate_length_sq(-0.0));
+    ASSERT_TRUE(detail::is_degenerate_length_sq(-1.0));
+    ASSERT_TRUE(detail::is_degenerate_length_sq(MIN_LEN_SQ));
+    ASSERT_FALSE(detail::is_degenerate_length_sq(std::nextafter(MIN_LEN_SQ, 1.0)));
+
+    volatile double nan = std::numeric_limits<double>::quiet_NaN();
+    ASSERT_TRUE(detail::is_degenerate_length_sq(nan));
+    return true;
+}
+
+TEST_CASE(SegmentParallelTol_RegimesSymmetryAndInvalid) {
+    using nscad::kernel::policy::PARALLEL_REL_TOL;
+    ASSERT_EQ(bits_of(detail::segment_parallel_tol(1.0, 1.0)), bits_of(PARALLEL_REL_TOL));
+    ASSERT_EQ(bits_of(detail::segment_parallel_tol(10.0, 1.0)), bits_of(PARALLEL_REL_TOL));
+    ASSERT_EQ(bits_of(detail::segment_parallel_tol(100.0, 1.0)), bits_of(GEOMETRIC_EPS / 100.0));
+    ASSERT_EQ(bits_of(detail::segment_parallel_tol(1e6, 1.0)), bits_of(GEOMETRIC_EPS / 1e6));
+    ASSERT_EQ(bits_of(detail::segment_parallel_tol(1.0, 1e6)), bits_of(GEOMETRIC_EPS / 1e6));
+    ASSERT_EQ(bits_of(detail::segment_parallel_tol(2e8, 1.0)), bits_of(ANGLE_ABS));
+    ASSERT_EQ(bits_of(detail::segment_parallel_tol(1.0, 2e8)), bits_of(ANGLE_ABS));
+
+    volatile double zero = 0.0;
+    volatile double neg  = -1.0;
+    volatile double nan  = std::numeric_limits<double>::quiet_NaN();
+    volatile double pinf = std::numeric_limits<double>::infinity();
+    volatile double ninf = -std::numeric_limits<double>::infinity();
+    ASSERT_TRUE(std::isnan(detail::segment_parallel_tol(zero, 1.0)));
+    ASSERT_TRUE(std::isnan(detail::segment_parallel_tol(1.0, zero)));
+    ASSERT_TRUE(std::isnan(detail::segment_parallel_tol(neg, 1.0)));
+    ASSERT_TRUE(std::isnan(detail::segment_parallel_tol(nan, 1.0)));
+    ASSERT_TRUE(std::isnan(detail::segment_parallel_tol(1.0, nan)));
+    ASSERT_TRUE(std::isnan(detail::segment_parallel_tol(pinf, 1.0)));
+    ASSERT_TRUE(std::isnan(detail::segment_parallel_tol(1.0, ninf)));
+    return true;
+}
+
+TEST_CASE(AngleOnArc_RadiusScaledWrapZeroAndInvalid) {
+    using nscad::kernel::PI;
+    // Small radius (r = 0.01 m -> tol = 1e-4 rad): 0.5 um outside either end passes, 2 um fails.
+    ASSERT_TRUE(detail::angle_on_arc(0.5 * PI + 5e-5, 0.0, 0.5 * PI, 0.01));
+    ASSERT_TRUE(detail::angle_on_arc(-5e-5, 0.0, 0.5 * PI, 0.01));
+    ASSERT_FALSE(detail::angle_on_arc(0.5 * PI + 2e-4, 0.0, 0.5 * PI, 0.01));
+
+    // Large radius (r = 1e6 m -> tol = 1e-12 rad): 5e-10 rad (0.5 mm) past end fails.
+    ASSERT_FALSE(detail::angle_on_arc(0.5 * PI + 5e-10, 0.0, 0.5 * PI, 1e6));
+    ASSERT_TRUE(detail::angle_on_arc(0.5 * PI + 5e-13, 0.0, 0.5 * PI, 1e6));
+
+    // Full turn (start == end) accepts any finite angle.
+    ASSERT_TRUE(detail::angle_on_arc(1.23, 0.5, 0.5, 10.0));
+
+    // Zero radius (+0.0 and -0.0) accepts any finite angle.
+    volatile double pos0 = 0.0;
+    volatile double neg0 = -0.0;
+    ASSERT_TRUE(detail::angle_on_arc(2.5, 0.0, 0.5 * PI, pos0));
+    ASSERT_TRUE(detail::angle_on_arc(2.5, 0.0, 0.5 * PI, neg0));
+
+    // Invalid radius (negative, NaN, +/-Inf) and non-finite angles fail closed.
+    volatile double neg  = -1.0;
+    volatile double nan  = std::numeric_limits<double>::quiet_NaN();
+    volatile double pinf = std::numeric_limits<double>::infinity();
+    volatile double ninf = -std::numeric_limits<double>::infinity();
+    ASSERT_FALSE(detail::angle_on_arc(0.25, 0.0, 0.5 * PI, neg));
+    ASSERT_FALSE(detail::angle_on_arc(0.25, 0.0, 0.5 * PI, nan));
+    ASSERT_FALSE(detail::angle_on_arc(0.25, 0.0, 0.5 * PI, pinf));
+    ASSERT_FALSE(detail::angle_on_arc(0.25, 0.0, 0.5 * PI, ninf));
+    ASSERT_FALSE(detail::angle_on_arc(nan, 0.0, 0.5 * PI, 1.0));
+    ASSERT_FALSE(detail::angle_on_arc(pinf, 0.0, 0.5 * PI, 1.0));
+    ASSERT_FALSE(detail::angle_on_arc(0.25, nan, 0.5 * PI, 1.0));
+    ASSERT_FALSE(detail::angle_on_arc(0.25, 0.0, nan, 1.0));
+    ASSERT_FALSE(detail::angle_on_arc(nan, 0.0, 0.5 * PI, pos0));
     return true;
 }
