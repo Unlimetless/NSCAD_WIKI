@@ -107,6 +107,10 @@ Point2D closest_on_segment(const Point2D& p, const Point2D& a, const Point2D& b)
     return proj;
 }
 
+bool finite_point(const Point2D& p) noexcept {
+    return std::isfinite(p.x) && std::isfinite(p.y);
+}
+
 bool point_on_segment(const Point2D& p, const Point2D& a, const Point2D& b) noexcept {
     const double min_x = std::min(a.x, b.x) - policy::GEOMETRIC_EPS;
     const double max_x = std::max(a.x, b.x) + policy::GEOMETRIC_EPS;
@@ -119,6 +123,46 @@ bool point_on_segment(const Point2D& p, const Point2D& a, const Point2D& b) noex
     const Point2D proj = project_on_segment(p, a, b, t);
     return detail::param_on_segment(t, (b - a).length()) &&
            p.distance_to_sq(proj) <= policy::MIN_LEN_SQ;
+}
+
+// Finite-segment intersection for intersection snap: uses segment_parallel_tol
+// and param_on_segment on both segments without clamping onto the first
+// segment, so the returned hit is independent of cursor/candidate ordering.
+bool intersect_snap_segments(const Point2D& p1, const Point2D& p2,
+                             const Point2D& p3, const Point2D& p4,
+                             Point2D& out_intersection) noexcept {
+    if (!finite_point(p1) || !finite_point(p2) || !finite_point(p3) || !finite_point(p4)) {
+        return false;
+    }
+    const Point2D d1 = p2 - p1;
+    const Point2D d2 = p4 - p3;
+    const double det = d1.cross(d2);
+    const double len1 = d1.length();
+    const double len2 = d2.length();
+    if (!std::isfinite(det) || !std::isfinite(len1) || !std::isfinite(len2) ||
+        !(std::abs(det) > detail::segment_parallel_tol(len1, len2) * len1 * len2)) {
+        return false;
+    }
+    const Point2D d31 = p3 - p1;
+    const double rhs_t = d31.cross(d2);
+    const double rhs_u = d31.cross(d1);
+    if (!std::isfinite(rhs_t) || !std::isfinite(rhs_u)) {
+        return false;
+    }
+    const double t = rhs_t / det;
+    const double u = rhs_u / det;
+    if (!std::isfinite(t) || !std::isfinite(u)) {
+        return false;
+    }
+    if (!detail::param_on_segment(t, len1) || !detail::param_on_segment(u, len2)) {
+        return false;
+    }
+    const Point2D hit = p1 + d1 * t;
+    if (!finite_point(hit)) {
+        return false;
+    }
+    out_intersection = hit;
+    return true;
 }
 
 // Conservative axis-aligned box of an entity the intersection section can
@@ -452,11 +496,9 @@ SnapResult SnapEngine::snap(
                 // Line vs Line
                 if (e1->type() == EntityType::Line && e2->type() == EntityType::Line) {
                     Point2D inter;
-                    if (Geometry::intersect_lines(e1->start_pt(), e1->end_pt(), e2->start_pt(), e2->end_pt(), inter)) {
-                        if (point_on_segment(inter, e1->start_pt(), e1->end_pt()) &&
-                            point_on_segment(inter, e2->start_pt(), e2->end_pt())) {
-                            pts[count++] = inter;
-                        }
+                    if (intersect_snap_segments(e1->start_pt(), e1->end_pt(),
+                                                e2->start_pt(), e2->end_pt(), inter)) {
+                        pts[count++] = inter;
                     }
                 }
                 // Line vs Circle
@@ -578,10 +620,6 @@ SnapResult SnapEngine::snap(const Point2D& cursor, const CadDatabase& db) const 
 }
 
 namespace {
-
-bool finite_point(const Point2D& p) noexcept {
-    return std::isfinite(p.x) && std::isfinite(p.y);
-}
 
 bool angle_on_ccw_arc(double start, double end, double angle) noexcept {
     const double s = Geometry::normalize_angle(start);

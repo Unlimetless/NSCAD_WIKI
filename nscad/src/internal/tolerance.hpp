@@ -81,4 +81,19 @@ namespace nscad::kernel::detail {
     return !(len_sq > policy::MIN_LEN_SQ);
 }
 
+// Relative parallelism threshold for two finite segments of lengths len1, len2:
+// max(ANGLE_ABS, min(PARALLEL_REL_TOL, GEOMETRIC_EPS / max(len1, len2))).
+// Caps at PARALLEL_REL_TOL for short segments (max_len <= 10 m), scales as
+// GEOMETRIC_EPS / max_len above 10 m so the far-end offset stays at
+// GEOMETRIC_EPS, and floors at ANGLE_ABS (1e-14).
+// Returns quiet_NaN on non-finite or non-positive lengths (fail-closed).
+[[nodiscard]] inline double segment_parallel_tol(double len1, double len2) noexcept {
+    if (!std::isfinite(len1) || !std::isfinite(len2) || !(len1 > 0.0) || !(len2 > 0.0)) {
+        return std::numeric_limits<double>::quiet_NaN();
+    }
+    const double max_len = std::max(len1, len2);
+    return std::max(policy::ANGLE_ABS,
+                    std::min(policy::PARALLEL_REL_TOL, policy::GEOMETRIC_EPS / max_len));
+}
+
 } // namespace nscad::kernel::detail

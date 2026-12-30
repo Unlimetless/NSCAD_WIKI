@@ -177,10 +177,10 @@ bool Geometry::intersect_segments(const Point2D& p1, const Point2D& p2,
     const double len1 = d1.length();
     const double len2 = d2.length();
 
-    // Relative parallel test (scale-aware at 8-digit coordinates).
+    // Length-scaled relative parallel test (detail::segment_parallel_tol).
     // Zero-length segments fail this test. !(abs(det) > rhs) rejects NaN.
     if (!std::isfinite(det) || !std::isfinite(len1) || !std::isfinite(len2) ||
-        !(std::abs(det) > policy::PARALLEL_REL_TOL * len1 * len2)) {
+        !(std::abs(det) > detail::segment_parallel_tol(len1, len2) * len1 * len2)) {
         return false;
     }
 

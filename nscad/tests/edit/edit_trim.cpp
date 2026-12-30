@@ -264,3 +264,39 @@ TEST_CASE(PartialBulge_SweepAbove2To22IsNan) {
   ASSERT_EQ(bits_of(wired), bits_of(direct));
   return true;
 }
+
+TEST_CASE(EditTrim_ShallowCutterOnLongLineTrims) {
+  // 100 m target crossed at x = 50 by a 1 m cutter at sin(theta) = 5e-8:
+  // segment_parallel_tol(100, 1) = 1e-8 < 5e-8, so trim must cut at (50, 0).
+  CadDatabase db;
+  const uint64_t target = db.add_line({0.0, 0.0}, {100.0, 0.0});
+  const uint64_t cutter = db.add_line({49.5, -2.5e-8}, {50.5, 2.5e-8});
+  ASSERT_TRUE(target != 0 && cutter != 0);
+  ASSERT_TRUE(db.trim_entity(target, {cutter}, {80.0, 0.0}));
+  ASSERT_EQ(db.last_error(), KernelError::None);
+  const CadEntity* kept = db.get_entity(target);
+  ASSERT_TRUE(kept != nullptr);
+  ASSERT_NEAR(kept->start_pt().x, 0.0, 1e-9);
+  ASSERT_NEAR(kept->start_pt().y, 0.0, 1e-9);
+  ASSERT_NEAR(kept->end_pt().x, 50.0, 1e-9);
+  ASSERT_NEAR(kept->end_pt().y, 0.0, 1e-9);
+  return true;
+}
+
+TEST_CASE(EditExtend_ShallowCutterOnLongLineExtends) {
+  // 40 m target extended toward the same shallow 1 m cutter (sin(theta) = 5e-8):
+  // segment_parallel_tol(40, 1) = 2.5e-8 < 5e-8, so extend reaches (50, 0).
+  CadDatabase db;
+  const uint64_t target = db.add_line({0.0, 0.0}, {40.0, 0.0});
+  const uint64_t cutter = db.add_line({49.5, -2.5e-8}, {50.5, 2.5e-8});
+  ASSERT_TRUE(target != 0 && cutter != 0);
+  ASSERT_TRUE(db.extend_entity(target, {cutter}, {35.0, 0.0}));
+  ASSERT_EQ(db.last_error(), KernelError::None);
+  const CadEntity* ext = db.get_entity(target);
+  ASSERT_TRUE(ext != nullptr);
+  ASSERT_NEAR(ext->start_pt().x, 0.0, 1e-9);
+  ASSERT_NEAR(ext->start_pt().y, 0.0, 1e-9);
+  ASSERT_NEAR(ext->end_pt().x, 50.0, 1e-9);
+  ASSERT_NEAR(ext->end_pt().y, 0.0, 1e-9);
+  return true;
+}

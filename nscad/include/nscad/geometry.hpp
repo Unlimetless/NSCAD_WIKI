@@ -475,7 +475,8 @@ public:
     /// farther than GEOMETRIC_EPS beyond an endpoint, or a non-finite hit.
     /// A crossing within GEOMETRIC_EPS of an endpoint is accepted and the
     /// hit is clamped onto the segment. The window is
-    /// detail::param_on_segment on each segment length. Zero-length segments
+    /// detail::param_on_segment on each segment length, and parallelism uses
+    /// detail::segment_parallel_tol on both segment lengths. Zero-length segments
     /// are rejected. A non-zero segment shorter than GEOMETRIC_EPS can still
     /// cross. Collinear overlap is reported by segments_overlap.
     /// Precondition: the endpoints of the two segments are finite

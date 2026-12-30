@@ -109,14 +109,17 @@ void add_line_hit(const Point2D& a, const Point2D& b,
     const Point2D d1 = b - a;
     const Point2D d2 = d - c;
     const double det = d1.cross(d2);
-    if (std::abs(det) <= policy::PARALLEL_REL_TOL * d1.length() * d2.length()) {
+    const double len1 = d1.length();
+    const double len2 = d2.length();
+    if (!std::isfinite(det) || !std::isfinite(len1) || !std::isfinite(len2) ||
+        !(std::abs(det) > detail::segment_parallel_tol(len1, len2) * len1 * len2)) {
         return;
     }
     const Point2D d31 = c - a;
     const double t = d31.cross(d2) / det;
     const double s = d31.cross(d1) / det;
     // s is a parameter on the cutter: compared as a length on it.
-    if (clip_cutter && !detail::param_on_segment(s, d2.length())) {
+    if (clip_cutter && !detail::param_on_segment(s, len2)) {
         return;
     }
     hits.push_back(Hit{t, point_at(a, b, t)});

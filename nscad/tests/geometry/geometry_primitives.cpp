@@ -214,6 +214,29 @@ TEST_CASE(IntersectSegments_LengthScaledWindow) {
     return true;
 }
 
+TEST_CASE(IntersectSegments_ShallowLongSegmentCrossingClosesDeadZone) {
+    // At sin(theta) = 5e-8 on a 100 m segment, segments_overlap is false
+    // (5 um > GEOMETRIC_EPS) and intersect_lines stays false (5e-8 <= PARALLEL_REL_TOL),
+    // while intersect_segments uses segment_parallel_tol(100, 1) = 1e-8 and finds (0, 0).
+    Point2D hit{7.0, 7.0};
+    ASSERT_FALSE(Geometry::segments_overlap(Point2D{0.0, 0.0}, Point2D{100.0, 0.0},
+                                            Point2D{0.0, 0.0}, Point2D{1.0, 5e-8}));
+    ASSERT_FALSE(Geometry::intersect_lines(Point2D{0.0, 0.0}, Point2D{100.0, 0.0},
+                                           Point2D{0.0, 0.0}, Point2D{1.0, 5e-8}, hit));
+    ASSERT_TRUE(Geometry::intersect_segments(Point2D{0.0, 0.0}, Point2D{100.0, 0.0},
+                                             Point2D{0.0, 0.0}, Point2D{1.0, 5e-8}, hit));
+    ASSERT_NEAR(hit.x, 0.0, 1e-9);
+    ASSERT_NEAR(hit.y, 0.0, 1e-9);
+
+    // 1000 km segment crossed at midpoint with sin(theta) = 5e-8.
+    ASSERT_TRUE(Geometry::intersect_segments(Point2D{0.0, 0.0}, Point2D{1e6, 0.0},
+                                             Point2D{5e5 - 0.5, -2.5e-8},
+                                             Point2D{5e5 + 0.5, 2.5e-8}, hit));
+    ASSERT_NEAR(hit.x, 5e5, 1e-6);
+    ASSERT_NEAR(hit.y, 0.0, 1e-9);
+    return true;
+}
+
 TEST_CASE(SegmentsOverlap_SwapSymmetric) {
     ASSERT_FALSE(Geometry::segments_overlap(Point2D{0.0, 0.0}, Point2D{100.0, 0.0},
                                             Point2D{0.0, 0.0}, Point2D{1.0, 5e-8}));

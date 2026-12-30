@@ -22,6 +22,7 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <limits>
 #include <vector>
 
 using namespace nscad::kernel;
@@ -285,5 +286,47 @@ TEST_CASE(SnapIntersection_DiagonalLinePastGeometricEpsDoesNotSnap) {
     SnapEngine engine(SNAP_INTERSECTION, 1.0);
     const SnapResult res = engine.snap(hit, cands);
     ASSERT_FALSE(res.snapped);
+    return true;
+}
+
+// 11) Shallow crossing (sin(theta) = 5e-8) on a 100 m line snaps to (50, 0)
+//     via segment_parallel_tol, short-line end slack stays unclamped regardless
+//     of cursor position / candidate order, and non-finite endpoints stay rejected.
+TEST_CASE(SnapIntersection_ShallowLongLineCrossingSnaps) {
+    const CadEntity target = make_line(821, Point2D{0.0, 0.0}, Point2D{100.0, 0.0});
+    const CadEntity cutter = make_line(822, Point2D{49.5, -2.5e-8}, Point2D{50.5, 2.5e-8});
+    SnapEngine engine(SNAP_INTERSECTION, 1.0);
+
+    const CadEntity* fwd[] = {&target, &cutter};
+    const SnapResult res_fwd = engine.snap(Point2D{50.0, 0.0}, fwd);
+    ASSERT_TRUE(res_fwd.snapped);
+    ASSERT_TRUE(res_fwd.mode == SnapMode::Intersection);
+    ASSERT_NEAR(res_fwd.point.x, 50.0, 1e-9);
+    ASSERT_NEAR(res_fwd.point.y, 0.0, 1e-9);
+
+    const CadEntity* rev[] = {&cutter, &target};
+    const SnapResult res_rev = engine.snap(Point2D{50.0, 0.0}, rev);
+    ASSERT_TRUE(res_rev.snapped);
+    ASSERT_NEAR(res_rev.point.x, 50.0, 1e-9);
+    ASSERT_NEAR(res_rev.point.y, 0.0, 1e-9);
+
+    // Cursor-order invariance: both (0.1, 0) and (0.1 + slack, 0) return the
+    // same unclamped true intersection (0.1 + slack, 0).
+    const double slack = 0.5 * policy::GEOMETRIC_EPS;
+    const CadEntity seg = make_line(823, Point2D{0.0, 0.0}, Point2D{0.1, 0.0});
+    const CadEntity cross = make_line(824, Point2D{0.1 + slack, -1.0}, Point2D{0.1 + slack, 1.0});
+    const CadEntity* sc[] = {&seg, &cross};
+    const SnapResult at_end = engine.snap(Point2D{0.1, 0.0}, sc);
+    const SnapResult at_hit = engine.snap(Point2D{0.1 + slack, 0.0}, sc);
+    ASSERT_TRUE(at_end.snapped && at_hit.snapped);
+    ASSERT_NEAR(at_end.point.x, 0.1 + slack, 1e-12);
+    ASSERT_NEAR(at_hit.point.x, 0.1 + slack, 1e-12);
+
+    // Non-finite raw endpoint stays fail-closed.
+    const double nan = std::numeric_limits<double>::quiet_NaN();
+    const CadEntity broken = make_line(825, Point2D{nan, 0.0}, Point2D{10.0, 0.0});
+    const CadEntity good = make_line(826, Point2D{5.0, -5.0}, Point2D{5.0, 5.0});
+    const CadEntity* bad_cands[] = {&broken, &good};
+    ASSERT_FALSE(engine.snap(Point2D{5.0, 0.0}, bad_cands).snapped);
     return true;
 }
