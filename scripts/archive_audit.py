@@ -527,6 +527,17 @@ def run_plan(root: Path, a: argparse.Namespace) -> int:
             raise Refused(
                 "plan folder whitelist failed (nothing copied or deleted): " + lib.summarize(wl_probs)
             )
+        rel_md_probs = []
+        for _, v_plan, _ in versions:
+            v_text = v_plan.read_bytes().decode("utf-8", errors="replace")
+            for lno, raw in plan_schema.find_relative_md_links(v_text):
+                rel_md_probs.append(f"{v_plan.name}:{lno}: ({raw})")
+        if rel_md_probs:
+            raise Refused(
+                "plan-v2-schema folder contains forbidden relative .md link(s) "
+                "(use backticked repo-root paths; archive_audit writes depth-1 links in ## Plan History): "
+                + lib.summarize(rel_md_probs)
+            )
     history = collect_sources(tmp_dir)
     probs = []
     for rel, data in history.items():
@@ -593,6 +604,11 @@ def run_plan(root: Path, a: argparse.Namespace) -> int:
     ndry = sum(1 for rel in history if rel.startswith("dryrun/"))
     if ndry:
         hist_lines.append(f"- dry-run: {BT}{hist_rel}/dryrun/{BT} ({ndry} file(s))")
+    ref_links = ["[backlog.md](backlog.md)"]
+    card_rel = str(unit.get("card", "")).strip()
+    if card_rel and (root / card_rel).is_file():
+        ref_links.append(f"[{Path(card_rel).name}](../{card_rel})")
+    hist_lines.append("- references: " + ", ".join(ref_links))
     text = text.rstrip("\n") + "\n" + "\n".join(hist_lines) + "\n"
     included = a.included if a.included else lib.plan_included_ids(text)
     if not included:

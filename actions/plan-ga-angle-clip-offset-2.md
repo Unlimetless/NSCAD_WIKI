@@ -359,7 +359,7 @@ grep -En 'Any NaN or Inf vertex returns quiet NaN' nscad/include/nscad/geometry.
 
 `actions/plan-ga-angle-clip-offset-2-history/` is an unchanged copy of the Phase 3 plan folder (plan versions, reviews, evidence); each review binds its plan by PLAN-SHA256.
 
-- [plan-v1.md](plan-ga-angle-clip-offset-2-history/plan-v1.md) sha256 `503e7516c9cb855527d4642ded036658ea69044f178c16475f21a9c6bdbf4324`, review [plan-review-v1.md](plan-ga-angle-clip-offset-2-history/plan-review-v1.md) (`PASS`)
+- [plan-v1.md](plan-ga-angle-clip-offset-2-history/plan-v1.md) sha256 `070cf07156de49da9a415f6ebe3bddce5cd59eda4c9aba966357f41c6869caa6`, review [plan-review-v1.md](plan-ga-angle-clip-offset-2-history/plan-review-v1.md) (`PASS`)
 - evidence: `plan-ga-angle-clip-offset-2-history/evidence/` (29 file(s))
 - prep: [plan-prep.md](plan-ga-angle-clip-offset-2-history/plan-prep.md)
 - q5-scan: [plan-prep-q5-v1.md](plan-ga-angle-clip-offset-2-history/plan-prep-q5-v1.md)

@@ -1,6 +1,6 @@
 VERDICT: REVISE
 PLAN-FILE: plan-v2.md
-PLAN-SHA256: 98eaa91443db9d2d6446eeae215cc8d50fce620552cdefe27394dc1e683c2b60
+PLAN-SHA256: 6913df46b3ac7c3990d399df2be5573864b7dc7ccb787681a8d3385255f4ac7b
 
 ## Independent post-fix check on the Q5 tree
 

@@ -464,7 +464,7 @@ Next free proposed ACT ID after this list: `PROPOSED:ACT-GEOMETRY-059`.
 
 `actions/plan-ga-angle-clip-offset-1-history/` is an unchanged copy of the Phase 3 plan folder (plan versions, reviews, evidence); each review binds its plan by PLAN-SHA256.
 
-- [plan-v1.md](plan-ga-angle-clip-offset-1-history/plan-v1.md) sha256 `7b6cfe2d22faed0e2779901ab03919790df7a499abb8a0ea0e98d644d1c3f2e6`, review [plan-review-v1.md](plan-ga-angle-clip-offset-1-history/plan-review-v1.md) (`PASS`)
+- [plan-v1.md](plan-ga-angle-clip-offset-1-history/plan-v1.md) sha256 `d8b6553177eacdd68ca4ed333f942561f6da44e402c695a544635f7c63137e2c`, review [plan-review-v1.md](plan-ga-angle-clip-offset-1-history/plan-review-v1.md) (`PASS`)
 - evidence: `plan-ga-angle-clip-offset-1-history/evidence/` (26 file(s))
 - prep: [plan-prep.md](plan-ga-angle-clip-offset-1-history/plan-prep.md)
 - verdicts: `plan-ga-angle-clip-offset-1-history/verdicts-v1.json` (1 file(s))

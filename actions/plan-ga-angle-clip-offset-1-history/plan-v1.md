@@ -5,9 +5,9 @@
 - **Unit:** `ga-angle-clip-offset` (`wiki/sources/mod-geometry.md`)
 - **Batch:** `1`
 - **Base commit:** `8fc33c5`
-- **Source Archives:** [verdict.md](../audits/ga-angle-clip-offset/8fc33c5/verdict.md), [verify.md](../audits/ga-angle-clip-offset/8fc33c5/verify.md)
-- **Backlog:** [backlog.md](../actions/backlog.md) rows `ACT-GEOMETRY-044` (`:144`) through `ACT-GEOMETRY-047` (`:147`) and `ACT-GEOMETRY-051` (`:151`)
-- **Module Card:** [mod-geometry.md](../wiki/sources/mod-geometry.md)
+- **Source Archives:** [verdict.md](../../audits/ga-angle-clip-offset/8fc33c5/verdict.md), [verify.md](../../audits/ga-angle-clip-offset/8fc33c5/verify.md)
+- **Backlog:** [backlog.md](../backlog.md) rows `ACT-GEOMETRY-044` (`:144`) through `ACT-GEOMETRY-047` (`:147`) and `ACT-GEOMETRY-051` (`:151`)
+- **Module Card:** [mod-geometry.md](../../wiki/sources/mod-geometry.md)
 
 Evidence commands against commit `8fc33c5`:
 

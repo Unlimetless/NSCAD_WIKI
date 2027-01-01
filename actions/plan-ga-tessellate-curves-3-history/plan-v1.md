@@ -5,9 +5,9 @@
 - **Unit:** `ga-tessellate-curves` (`wiki/sources/mod-geometry.md`)
 - **Batch:** `3`
 - **Base commit:** `ccc7519`
-- **Source Archives:** [verdict.md](../audits/ga-tessellate-curves/6cc6630/verdict.md), [verify.md](../audits/ga-tessellate-curves/6cc6630/verify.md)
-- **Backlog:** [backlog.md](../actions/backlog.md)
-- **Module Card:** [mod-geometry.md](../wiki/sources/mod-geometry.md)
+- **Source Archives:** [verdict.md](../../audits/ga-tessellate-curves/6cc6630/verdict.md), [verify.md](../../audits/ga-tessellate-curves/6cc6630/verify.md)
+- **Backlog:** [backlog.md](../backlog.md)
+- **Module Card:** [mod-geometry.md](../../wiki/sources/mod-geometry.md)
 - **Commands:** `python3 scripts/run_probe.py --driver /tmp/nscad-scratch/ga-tessellate-curves-3-pln/gtc_b3_base.cpp --evidence-dir /tmp/nscad-plan/ga-tessellate-curves-3/evidence --name gtc_b3_base`; `python3 scripts/ref_oracle.py --spec /tmp/nscad-scratch/ga-tessellate-curves-3-pln/gtc_b3_oracle.json --evidence-dir /tmp/nscad-plan/ga-tessellate-curves-3/evidence --name gtc_b3_oracle`; `python3 scripts/run_red_test.py --expect-green --overlay nscad/tests/geometry/bulge_polyline_shapes.cpp=/tmp/nscad-scratch/ga-tessellate-curves-3-pln/bulge_polyline_shapes_overlay.cpp --overlay nscad/tests/input_gate/geometry_non_finite.cpp=/tmp/nscad-scratch/ga-tessellate-curves-3-pln/geometry_non_finite_overlay.cpp --evidence-dir /tmp/nscad-plan/ga-tessellate-curves-3/evidence --test TessellatePolyline_NegativeAndInfToleranceReturnEmpty --test IntersectLineCircle_InfReturnsFalse --test IntersectCircleCircle_InfAndPreserveOutputs --test IntersectLineArc_NonFiniteOverflowAndPreserve --name gtc_b3_green`. `-O0` and `-O2` probe bodies are IDENTICAL (`evidence/gtc_b3_base.compare.txt`). Q5 edits only `nscad/tests/`, so `run_probe.py --plan` cannot build a Q5-patched kernel; the live `ccc7519` kernel is the post-fix kernel and the cited base probe is the post-fix measurement.
 
 ## Files Permitted to Edit in Phase 4

@@ -879,6 +879,6 @@ grep -En 'each of [.]pt., [.]seg_a., and [.]seg_[b]' plan-ga-distance-intersect-
 
 `actions/plan-ga-distance-intersect-1-history/` is an unchanged copy of the Phase 3 plan folder (plan versions, reviews, evidence); each review binds its plan by PLAN-SHA256.
 
-- [plan-v1.md](plan-ga-distance-intersect-1-history/plan-v1.md) sha256 `e27d43f920f3ef6dd823c22db3307be7e5fadb1f49184b154eb8c4486c86ed86`, review [plan-review-v1.md](plan-ga-distance-intersect-1-history/plan-review-v1.md) (`REVISE`)
-- [plan-v2.md](plan-ga-distance-intersect-1-history/plan-v2.md) sha256 `aea0f64a69a4bbe3176a4ec90338e5af572f94bce2d8818262c25af3ddaacb06`, review [plan-review-v2.md](plan-ga-distance-intersect-1-history/plan-review-v2.md) (`PASS`)
+- [plan-v1.md](plan-ga-distance-intersect-1-history/plan-v1.md) sha256 `77450fca8dc669bed09a684d7b0e2f0c040a2c8d4e88a862d1bda69d12e8b046`, review [plan-review-v1.md](plan-ga-distance-intersect-1-history/plan-review-v1.md) (`REVISE`)
+- [plan-v2.md](plan-ga-distance-intersect-1-history/plan-v2.md) sha256 `9e3d9c7e0b12f2d772717843e8ed179db6f46a6cf87dac9fdc47b5ef7c7cd49c`, review [plan-review-v2.md](plan-ga-distance-intersect-1-history/plan-review-v2.md) (`PASS`)
 - evidence: `plan-ga-distance-intersect-1-history/evidence/` (68 file(s))

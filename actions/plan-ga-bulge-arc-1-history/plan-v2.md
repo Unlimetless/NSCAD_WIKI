@@ -5,9 +5,9 @@
 - **Unit:** `ga-bulge-arc` (`wiki/sources/mod-geometry.md`)
 - **Batch:** `1`
 - **Base commit:** `5fbfe27`
-- **Source Archives:** [verdict.md](../audits/ga-bulge-arc/5fbfe27/verdict.md), [verify.md](../audits/ga-bulge-arc/5fbfe27/verify.md)
-- **Backlog:** [backlog.md](../actions/backlog.md)
-- **Module Card:** [mod-geometry.md](../wiki/sources/mod-geometry.md)
+- **Source Archives:** [verdict.md](../../audits/ga-bulge-arc/5fbfe27/verdict.md), [verify.md](../../audits/ga-bulge-arc/5fbfe27/verify.md)
+- **Backlog:** [backlog.md](../backlog.md)
+- **Module Card:** [mod-geometry.md](../../wiki/sources/mod-geometry.md)
 - **Commands:** `python3 scripts/run_probe.py --driver /tmp/nscad-scratch/ga-bulge-arc-1-pln/gba_b1_q5v2.cpp --evidence-dir /tmp/nscad-plan/ga-bulge-arc-1/evidence --name gba_b1_q5basev2`; `python3 scripts/run_probe.py --driver /tmp/nscad-scratch/ga-bulge-arc-1-pln/gba_b1_q5v2.cpp --plan /tmp/nscad-plan/ga-bulge-arc-1/plan-v2.md --evidence-dir /tmp/nscad-plan/ga-bulge-arc-1/evidence --name gba_b1_q5v2`; `python3 scripts/run_red_test.py --overlay nscad/tests/geometry/bulge_arc_math.cpp=/tmp/nscad-scratch/ga-bulge-arc-1-pln/bulge_arc_math_overlay.cpp --overlay nscad/tests/geometry/bulge.cpp=/tmp/nscad-scratch/ga-bulge-arc-1-pln/bulge_overlay.cpp --evidence-dir /tmp/nscad-plan/ga-bulge-arc-1/evidence --test BulgeMidpointLength_InvalidInputsReturnNaN --name gba_b1_redv2`; `python3 scripts/ref_oracle.py --spec /tmp/nscad-scratch/ga-bulge-arc-1-pln/gba_b1_oracle_v2.json --evidence-dir /tmp/nscad-plan/ga-bulge-arc-1/evidence --name gba_b1_oraclev2`. `-O0` and `-O2` probe bodies are IDENTICAL (`evidence/gba_b1_q5basev2.compare.txt`, `evidence/gba_b1_q5v2.compare.txt`). Unchanged Round 1 measurements remain in `evidence/gba_b1_q5base-O0.txt` and `evidence/gba_b1_red.result.txt`.
 
 ## Files Permitted to Edit in Phase 4

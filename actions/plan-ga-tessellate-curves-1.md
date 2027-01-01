@@ -554,7 +554,7 @@ Next free proposed ACT ID: `PROPOSED:ACT-GEOMETRY-090`.
 
 `actions/plan-ga-tessellate-curves-1-history/` is an unchanged copy of the Phase 3 plan folder (plan versions, reviews, evidence); each review binds its plan by PLAN-SHA256.
 
-- [plan-v1.md](plan-ga-tessellate-curves-1-history/plan-v1.md) sha256 `60ca30d8b6dbf7cfd93c47cc7dafaa5a265d64505c2ebbd12455f797eb775e08`, review [plan-review-v1.md](plan-ga-tessellate-curves-1-history/plan-review-v1.md) (`PASS`)
+- [plan-v1.md](plan-ga-tessellate-curves-1-history/plan-v1.md) sha256 `4c375d7d14016046a91eed939cc801a9ad3ddbb4fe682954fbc488177a75d526`, review [plan-review-v1.md](plan-ga-tessellate-curves-1-history/plan-review-v1.md) (`PASS`)
 - evidence: `plan-ga-tessellate-curves-1-history/evidence/` (30 file(s))
 - prep: [plan-prep.md](plan-ga-tessellate-curves-1-history/plan-prep.md)
 - q5-scan: [plan-prep-q5-v1.md](plan-ga-tessellate-curves-1-history/plan-prep-q5-v1.md)

@@ -120,6 +120,25 @@ REVIEW_FIX_KEYS: frozenset[str] = frozenset({
 })
 DISPUTE_KEYS: frozenset[str] = frozenset({"id", "evidence", "reason"})
 
+# Frozen set of the 9 pre-existing historical plan-*-history folders that carry
+# depth-2 relative .md links after the B1 migration (scripts/fix_plan_history_links.py).
+# Never extend this set: all active plans and all future archived plan-*-history
+# folders must have 0 relative .md links outside fenced/inline code.
+LEGACY_RELATIVE_MD_LINK_HISTORY_DIRS: frozenset[str] = frozenset({
+    "plan-ga-angle-clip-offset-1-history",
+    "plan-ga-angle-clip-offset-2-history",
+    "plan-ga-bulge-arc-1-history",
+    "plan-ga-bulge-arc-2-history",
+    "plan-ga-distance-intersect-1-history",
+    "plan-ga-distance-intersect-2-history",
+    "plan-ga-tessellate-curves-1-history",
+    "plan-ga-tessellate-curves-2-history",
+    "plan-ga-tessellate-curves-3-history",
+})
+
+_REL_MD_LINK_RE = re.compile(r"(?<!!)\[[^\]]+\]\(([^)\n]+)\)")
+_MD_FENCE_RE = re.compile(r"^\s*(`{3,}|~{3,})")
+
 ALLOWED_PLAN_TOP_FILES: frozenset[str] = frozenset({
     "plan-prep.json",
     "plan-prep.md",
@@ -3189,6 +3208,76 @@ def validate_test_gap_closure(
 # Aggregator for evidence_check.py
 # ---------------------------------------------------------------------------
 
+def find_relative_md_links(text: str) -> list[tuple[int, str]]:
+    """Return (line_no, raw_target) for relative .md Markdown links outside fenced/inline code."""
+    hits: list[tuple[int, str]] = []
+    fence_char: str | None = None
+    fence_len = 0
+    for lno, raw_line in enumerate(text.splitlines(), start=1):
+        fm = _MD_FENCE_RE.match(raw_line)
+        if fence_char is None:
+            if fm:
+                fence_char = fm.group(1)[0]
+                fence_len = len(fm.group(1))
+                continue
+        else:
+            if fm and fm.group(1)[0] == fence_char and len(fm.group(1)) >= fence_len:
+                if raw_line.strip() == fm.group(1):
+                    fence_char = None
+                    fence_len = 0
+            continue
+        # Strip inline backtick spans on this line so code literals are ignored.
+        pos = 0
+        n = len(raw_line)
+        plain_parts: list[str] = []
+        while pos < n:
+            bt = raw_line.find("`", pos)
+            if bt == -1:
+                plain_parts.append(raw_line[pos:])
+                break
+            if bt > pos:
+                plain_parts.append(raw_line[pos:bt])
+            te = bt
+            while te < n and raw_line[te] == "`":
+                te += 1
+            ticks = raw_line[bt:te]
+            cl = raw_line.find(ticks, te)
+            if cl == -1:
+                break
+            pos = cl + len(ticks)
+        plain = "".join(plain_parts)
+        for m in _REL_MD_LINK_RE.finditer(plain):
+            raw = m.group(1).strip()
+            if raw.startswith(("http://", "https://", "mailto:", "#")):
+                continue
+            path_part = raw.split("#", 1)[0].strip()
+            if path_part.endswith(".md"):
+                hits.append((lno, raw))
+    return hits
+
+
+def validate_no_relative_md_links(ctx: Any, text: str, label: str) -> list[str]:
+    """Reject relative .md Markdown links in active and new archived plan-v2-schema plans.
+
+    Only the frozen 9 pre-existing historical plan-*-history folders
+    (LEGACY_RELATIVE_MD_LINK_HISTORY_DIRS) are exempted.
+    """
+    try:
+        rel_dir = ctx.report_dir.resolve().relative_to(ctx.root.resolve()).as_posix()
+        parts = rel_dir.split("/")
+        if len(parts) == 2 and parts[0] == "actions" and parts[1] in LEGACY_RELATIVE_MD_LINK_HISTORY_DIRS:
+            return []
+    except (AttributeError, OSError, ValueError):
+        pass
+    probs: list[str] = []
+    for lno, raw in find_relative_md_links(text):
+        probs.append(
+            f"{label}:{lno}: relative .md Markdown link ({raw}) is forbidden in plan-vN.md "
+            "(archived at both actions/ and actions/plan-*-history/); use backticked repo-root paths instead"
+        )
+    return probs
+
+
 def check_plan_v2(
     ctx: Any,
     text: str,
@@ -3200,6 +3289,7 @@ def check_plan_v2(
     """Run all opt-in `plan-v2-schema` checks on a plan."""
     probs: list[str] = []
     probs.extend(validate_plan_dir_whitelist(ctx.report_dir, label=label))
+    probs.extend(validate_no_relative_md_links(ctx, text, label))
     prep, _, _ = load_prep_json(ctx, label, prep_file=prep_file)
     if isinstance(prep, dict) and prep.get("review_requires_q5_probe"):
         probs.extend(validate_forbidden_paths(text, label))

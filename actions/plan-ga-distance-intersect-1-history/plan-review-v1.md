@@ -1,6 +1,6 @@
 VERDICT: REVISE
 PLAN-FILE: plan-v1.md
-PLAN-SHA256: e27d43f920f3ef6dd823c22db3307be7e5fadb1f49184b154eb8c4486c86ed86
+PLAN-SHA256: 77450fca8dc669bed09a684d7b0e2f0c040a2c8d4e88a862d1bda69d12e8b046
 
 # Plan Review - `ga-distance-intersect` batch 1 (`plan-v1.md`)
 

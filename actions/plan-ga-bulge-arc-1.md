@@ -447,9 +447,9 @@ grep -En 'bulge_midpoint|bulge_segment_length' nscad/src nscad/include nscad/tes
 
 `actions/plan-ga-bulge-arc-1-history/` is an unchanged copy of the Phase 3 plan folder (plan versions, reviews, evidence); each review binds its plan by PLAN-SHA256.
 
-- [plan-v1.md](plan-ga-bulge-arc-1-history/plan-v1.md) sha256 `8fc3891aac3ebcd1c760bebf878aa03c756fb8bd511e2de9a68b31f5a1a558a6`, review [plan-review-v1.md](plan-ga-bulge-arc-1-history/plan-review-v1.md) (`REVISE`)
-- [plan-v2.md](plan-ga-bulge-arc-1-history/plan-v2.md) sha256 `98eaa91443db9d2d6446eeae215cc8d50fce620552cdefe27394dc1e683c2b60`, review [plan-review-v2.md](plan-ga-bulge-arc-1-history/plan-review-v2.md) (`REVISE`)
-- [plan-v3.md](plan-ga-bulge-arc-1-history/plan-v3.md) sha256 `6e774247652b85e3489317886123167520203b6de2df5682d264ca7d7b9208bf`, review [plan-review-v3.md](plan-ga-bulge-arc-1-history/plan-review-v3.md) (`PASS`)
+- [plan-v1.md](plan-ga-bulge-arc-1-history/plan-v1.md) sha256 `3abc8f52a5c7b493bbe9ad1dcc099a35d429f6c3aeda58c16ab5f98e48f6c889`, review [plan-review-v1.md](plan-ga-bulge-arc-1-history/plan-review-v1.md) (`REVISE`)
+- [plan-v2.md](plan-ga-bulge-arc-1-history/plan-v2.md) sha256 `6913df46b3ac7c3990d399df2be5573864b7dc7ccb787681a8d3385255f4ac7b`, review [plan-review-v2.md](plan-ga-bulge-arc-1-history/plan-review-v2.md) (`REVISE`)
+- [plan-v3.md](plan-ga-bulge-arc-1-history/plan-v3.md) sha256 `a5303d153c3ab6b3e38180ad8b5b85452fa3c8cc430ec7e0e47412eb526efcca`, review [plan-review-v3.md](plan-ga-bulge-arc-1-history/plan-review-v3.md) (`PASS`)
 - evidence: `plan-ga-bulge-arc-1-history/evidence/` (90 file(s))
 - prep: [plan-prep.md](plan-ga-bulge-arc-1-history/plan-prep.md)
 - prep: [plan-prep-frozen.md](plan-ga-bulge-arc-1-history/plan-prep-frozen.md)

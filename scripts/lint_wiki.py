@@ -399,22 +399,11 @@ def run_lint(max_age_days: int = 60, root: Path | None = None) -> dict[str, Any]
         for art_rel, art_path in sorted(artifact_mds.items()):
             art_text = art_path.read_text(encoding="utf-8", errors="replace")
             art_dir = art_path.parent
-            parts = art_rel.split("/")
-            in_plan_history = (
-                len(parts) >= 3
-                and parts[0] == "actions"
-                and parts[1].startswith("plan-")
-                and parts[1].endswith("-history")
-            )
             for lno, lkind, tgt in extract_links(art_rel, art_text):
                 if lkind != "md":
                     continue
                 cand = (art_dir / tgt).resolve()
                 resolved = cand if cand.exists() else None
-                if resolved is None and in_plan_history:
-                    alt = (root_dir / "actions" / tgt).resolve()
-                    if alt.exists():
-                        resolved = alt
                 try:
                     c_rel = resolved.relative_to(root_dir.resolve()).as_posix() if resolved is not None else ""
                 except ValueError:
@@ -435,26 +424,9 @@ def run_lint(max_age_days: int = 60, root: Path | None = None) -> dict[str, Any]
                 if nxt not in connected:
                     connected.add(nxt)
                     aq.append(nxt)
-        def v2_audit_subartifact_owner(art_rel: str) -> str | None:
-            parts = art_rel.split("/")
-            if len(parts) < 4 or parts[0] != "audits":
-                return None
-            sub = parts[3:]
-            if sub == ["na-justified.md"] or sub == ["wave1-summary.md"] or (len(sub) >= 2 and sub[0] == "passes"):
-                owner = "/".join(parts[:3] + ["internal.md"])
-                owner_path = root_dir / owner
-                if owner_path.is_file():
-                    owner_text = owner_path.read_text(encoding="utf-8", errors="replace")
-                    if "Pass artifacts:" in owner_text:
-                        return None
-                return owner
-            return None
 
         for art_rel in sorted(artifact_mds.keys()):
             if art_rel not in connected:
-                owner = v2_audit_subartifact_owner(art_rel)
-                if owner and owner in connected:
-                    continue
                 errors.append(
                     f"[artifact-orphan] Unconnected audits/actions file (floating in Obsidian graph): {art_rel}"
                 )

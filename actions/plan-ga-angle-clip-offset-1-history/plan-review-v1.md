@@ -1,6 +1,6 @@
 VERDICT: PASS
 PLAN-FILE: plan-v1.md
-PLAN-SHA256: 7b6cfe2d22faed0e2779901ab03919790df7a499abb8a0ea0e98d644d1c3f2e6
+PLAN-SHA256: d8b6553177eacdd68ca4ed333f942561f6da44e402c695a544635f7c63137e2c
 
 # Independent review - ga-angle-clip-offset batch 1 (plan-v1.md)
 

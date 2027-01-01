@@ -387,7 +387,7 @@ Next free proposed ACT ID: `PROPOSED:ACT-GEOMETRY-076`.
 
 `actions/plan-ga-bulge-arc-2-history/` is an unchanged copy of the Phase 3 plan folder (plan versions, reviews, evidence); each review binds its plan by PLAN-SHA256.
 
-- [plan-v1.md](plan-ga-bulge-arc-2-history/plan-v1.md) sha256 `7cd64fe99a81633fe9e65d76700975e3196f0dde6ed0317f07739152b97590f5`, review [plan-review-v1.md](plan-ga-bulge-arc-2-history/plan-review-v1.md) (`PASS`)
+- [plan-v1.md](plan-ga-bulge-arc-2-history/plan-v1.md) sha256 `48cac65fa66a1fb4ccd26516ac6f9eb3cf8bb728b2f5ad959b5b3442d2987cb7`, review [plan-review-v1.md](plan-ga-bulge-arc-2-history/plan-review-v1.md) (`PASS`)
 - evidence: `plan-ga-bulge-arc-2-history/evidence/` (24 file(s))
 - prep: [plan-prep.md](plan-ga-bulge-arc-2-history/plan-prep.md)
 - q5-scan: [plan-prep-q5-v1.md](plan-ga-bulge-arc-2-history/plan-prep-q5-v1.md)

@@ -1,6 +1,6 @@
 VERDICT: REVISE
 PLAN-FILE: plan-v1.md
-PLAN-SHA256: be6d455c91147a4e0c0f0fe6ca6dc7b99f5ce82dac5906d385b31f09cb8734a3
+PLAN-SHA256: fc84ecd967728a46d59a5b99eb0eb8b2454753db251aeab46a0fc80dcec54ed9
 
 # Independent review of plan-v1.md - unit ga-distance-intersect, batch 2, base commit 335f131
 

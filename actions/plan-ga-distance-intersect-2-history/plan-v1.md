@@ -3,16 +3,16 @@
 - **Target Repo:** Local twin `NSCAD_WIKI/nscad/` (`Unlimetless/nscad` untouched)
 - **Audited Kernel Commit:** `335f131` (`335f1318404819e3985d51f366e9defc1bad1ee3`)
 - **Planned Against:** `nscad/` commit `335f131` (`git log -1 --format=%h -- nscad`). `git status --short -- nscad` is empty. `nscad/build` is absent. This plan does not edit `actions/backlog.md`, `wiki/sources/mod-geometry.md`, or `audits/ga-distance-intersect/`.
-- **Source Archives:** [verdict.md](../audits/ga-distance-intersect/0730f1e/verdict.md), [verify.md](../audits/ga-distance-intersect/0730f1e/verify.md)
-- **Backlog:** [backlog.md](backlog.md) rows `ACT-GEOMETRY-024` (`:110`) through `ACT-GEOMETRY-030` (`:116`).
-- **Module Card:** [mod-geometry.md](../wiki/sources/mod-geometry.md)
+- **Source Archives:** [verdict.md](../../audits/ga-distance-intersect/0730f1e/verdict.md), [verify.md](../../audits/ga-distance-intersect/0730f1e/verify.md)
+- **Backlog:** [backlog.md](../backlog.md) rows `ACT-GEOMETRY-024` (`:110`) through `ACT-GEOMETRY-030` (`:116`).
+- **Module Card:** [mod-geometry.md](../../wiki/sources/mod-geometry.md)
 - **Index:** `python3 scripts/query_index.py` on `wiki/_generated/codebase_index.json` at `source_commit 335f131`. Static AST is a lower bound. Definition symbols often list callers=0; each section uses the `geometry.hpp` declaration.
 - **Plan Status:** `DRAFT` (awaiting owner approval; nothing modified in `nscad/` or `actions/backlog.md`)
 - **Revision:** `plan-v1.md`. No review file exists yet.
 
-Owner decisions applied from [backlog.md](backlog.md): keep unscaled intersection arithmetic inside `[-MAX_COORDINATE, MAX_COORDINATE]`, return false without writing hits when intermediate products overflow, and treat `DBL_MAX`-scale coordinates as out of contract (`ACT-GEOMETRY-025`); after the length-scaled window, keep `intersect_segments` rejecting zero-length segments while `segments_overlap` keeps `policy::is_zero` length rejection, and document the complementary roles (`ACT-GEOMETRY-027`); reject `segments_overlap` when any intermediate length or parameter is non-finite (`ACT-GEOMETRY-030`).
+Owner decisions applied from [backlog.md](../backlog.md): keep unscaled intersection arithmetic inside `[-MAX_COORDINATE, MAX_COORDINATE]`, return false without writing hits when intermediate products overflow, and treat `DBL_MAX`-scale coordinates as out of contract (`ACT-GEOMETRY-025`); after the length-scaled window, keep `intersect_segments` rejecting zero-length segments while `segments_overlap` keeps `policy::is_zero` length rejection, and document the complementary roles (`ACT-GEOMETRY-027`); reject `segments_overlap` when any intermediate length or parameter is non-finite (`ACT-GEOMETRY-030`).
 
-Lessons applied from [lessons.md](../lessons.md): `LES-POLICY-003` (each new guard has a test that fails if that guard is deleted), `LES-POLICY-004` (one parallel-test boundary, NaN-safe form), `LES-POLICY-005` (`GEOMETRIC_EPS` is a length, never a dimensionless parameter window), `LES-POLICY-008` (Inf and NaN probe inputs loaded from volatile), `LES-POLICY-011` (rewrite the near-collinear test that pins the one-way overlap), `LES-POLICY-012` (every copy of each pattern is listed), `LES-POLICY-013` (backlog IDs are canonical), `LES-GEOMETRY-002` (`std::isfinite` before a divide by a computed length or determinant), `LES-GEOMETRY-008` (non-finite length is rejected, not treated as a short vector), `Tree-1.1` (dimensioned tolerances), `Tree-1.3` (sibling predicates share `detail::param_on_segment` and `finite_pt`), `Tree-2.1` (reject non-finite input first), `Tree-2.2` (fail-closed booleans, output preserved on failure), `Tree-2.3` (document preconditions), `Tree-3.1` (sibling agreement), `Tree-3.2` (defer unaudited-unit copies). Pending branches `Tree-4.1.2`, `Tree-4.2`, `Tree-4.3`, `Tree-4.4` carry no contract and are not cited.
+Lessons applied from [lessons.md](../../lessons.md): `LES-POLICY-003` (each new guard has a test that fails if that guard is deleted), `LES-POLICY-004` (one parallel-test boundary, NaN-safe form), `LES-POLICY-005` (`GEOMETRIC_EPS` is a length, never a dimensionless parameter window), `LES-POLICY-008` (Inf and NaN probe inputs loaded from volatile), `LES-POLICY-011` (rewrite the near-collinear test that pins the one-way overlap), `LES-POLICY-012` (every copy of each pattern is listed), `LES-POLICY-013` (backlog IDs are canonical), `LES-GEOMETRY-002` (`std::isfinite` before a divide by a computed length or determinant), `LES-GEOMETRY-008` (non-finite length is rejected, not treated as a short vector), `Tree-1.1` (dimensioned tolerances), `Tree-1.3` (sibling predicates share `detail::param_on_segment` and `finite_pt`), `Tree-2.1` (reject non-finite input first), `Tree-2.2` (fail-closed booleans, output preserved on failure), `Tree-2.3` (document preconditions), `Tree-3.1` (sibling agreement), `Tree-3.2` (defer unaudited-unit copies). Pending branches `Tree-4.1.2`, `Tree-4.2`, `Tree-4.3`, `Tree-4.4` carry no contract and are not cited.
 
 `python3 scripts/query_index.py --tests geometry` reports 111 direct module tests and 201 transitive module tests.
 
@@ -233,7 +233,7 @@ Verification is the shared Phase 4 sequence in section 9.
 
 - `intersect_lines` and `intersect_segments` form `d1 = p2 - p1` and `d2 = p4 - p3` with unscaled subtraction, then `d1.length()` and `d2.length()`. EV:SOURCE nscad/src/geometry/Geometry.cpp:102-107 EV:SOURCE nscad/src/geometry/Geometry.cpp:128-133
 - Callers are the four `intersect_lines` sites and `rings_meet` listed in items 2 and 4. No caller scales the inputs before the call. EV:SOURCE nscad/src/hatch/HatchLoops.cpp:35 EV:SOURCE nscad/src/snap/SnapEngine.cpp:452
-- Owner decision on [backlog.md](backlog.md) `:111`: keep unscaled arithmetic inside the `MAX_COORDINATE` envelope and document that `DBL_MAX`-scale coordinates are out of contract. EV:SOURCE nscad/include/nscad/policy.hpp:11-17
+- Owner decision on [backlog.md](../backlog.md) `:111`: keep unscaled arithmetic inside the `MAX_COORDINATE` envelope and document that `DBL_MAX`-scale coordinates are out of contract. EV:SOURCE nscad/include/nscad/policy.hpp:11-17
 - Copy sweep of unscaled `p2 - p1` intersection arithmetic is the two functions in this unit. `EditTrim.cpp:109-110` forms the same differences in a future unit and is listed as an `Included?` `No` scope row for the parallel NaN form; scaling that unit is that unit's design. EV:SOURCE nscad/src/edit/EditTrim.cpp:109-112
 
 ### Q2. Breakage and contract risk
@@ -460,7 +460,7 @@ Verification is the shared Phase 4 sequence in section 9.
 
 - `intersect_segments` rejects a zero-length segment through the parallel test `std::abs(det) <= PARALLEL_REL_TOL * len1 * len2`, because a zero direction makes `det` and the length product 0. EV:SOURCE nscad/src/geometry/Geometry.cpp:133-134
 - `segments_overlap` rejects `policy::is_zero(len1) || policy::is_zero(len2)`, and `policy::is_zero` is `std::abs(a) <= GEOMETRIC_EPS`. EV:SOURCE nscad/src/geometry/Geometry.cpp:160-161 EV:SOURCE nscad/include/nscad/policy.hpp:126-127
-- Owner decision on [backlog.md](backlog.md) `:113`: keep both thresholds and document the complementary roles. EV:SOURCE nscad/include/nscad/geometry.hpp:465-470
+- Owner decision on [backlog.md](../backlog.md) `:113`: keep both thresholds and document the complementary roles. EV:SOURCE nscad/include/nscad/geometry.hpp:465-470
 - Callers are those of items 4 and 6. No caller depends on a zero-length `intersect_segments` success. EV:SOURCE nscad/src/hatch/HatchLoops.cpp:35
 - Copy sweep commands for the zero-length and `policy::is_zero` length rejects. EV:SOURCE nscad/src/geometry/Geometry.cpp:133-134 EV:SOURCE nscad/src/geometry/Geometry.cpp:160-161
 
@@ -853,7 +853,7 @@ Verification is the shared Phase 4 sequence in section 9.
 ### Q1. Impact map
 
 - The current body divides by `len1` and by `len1 * len1` with no `std::isfinite` check on `len1`, `len2`, `t3`, or `t4`. `std::min` and `std::max` can swallow a NaN parameter. EV:SOURCE nscad/src/geometry/Geometry.cpp:158-184 EV:SOURCE LES-GEOMETRY-002
-- Owner decision on [backlog.md](backlog.md) `:116`: reject the call when any intermediate length or parameter is non-finite. EV:SOURCE nscad/include/nscad/policy.hpp:11-17
+- Owner decision on [backlog.md](../backlog.md) `:116`: reject the call when any intermediate length or parameter is non-finite. EV:SOURCE nscad/include/nscad/policy.hpp:11-17
 - Call sites are the test files listed in item 6. EV:SOURCE nscad/tests/geometry/geometry_primitives.cpp:149
 - Copy sweep of a length divide without `isfinite` in this unit is the `segments_overlap` body. `intersect_segments` divides by `det` and is covered by the item 4 `isfinite` checks. EV:SOURCE nscad/src/geometry/Geometry.cpp:138-139 EV:SOURCE nscad/src/geometry/Geometry.cpp:172-180
 

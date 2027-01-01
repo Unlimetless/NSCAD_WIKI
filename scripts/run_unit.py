@@ -285,7 +285,9 @@ def project_rules_text() -> str:
         "Project rules: never use python3 -c, python3 -, heredoc/here-string to python, "
         "node -e, sed -i, perl -i, or --no-verify; never git commit/push/reset; "
         "never download/read GPL/LGPL/AGPL source code; stay pure 2D geometric CAD kernel; "
-        "write pure ASCII English into repo files; no subagents."
+        "write pure ASCII English into repo files; "
+        "in plan-vN.md never write relative .md markdown links (use backticked repo-root paths instead); "
+        "no subagents."
     )
 
 

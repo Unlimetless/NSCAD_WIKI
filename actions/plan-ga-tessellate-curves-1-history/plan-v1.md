@@ -5,9 +5,9 @@
 - **Unit:** `ga-tessellate-curves` (`wiki/sources/mod-geometry.md`)
 - **Batch:** `1`
 - **Base commit:** `6cc6630`
-- **Source Archives:** [verdict.md](../audits/ga-tessellate-curves/6cc6630/verdict.md), [verify.md](../audits/ga-tessellate-curves/6cc6630/verify.md)
-- **Backlog:** [backlog.md](../actions/backlog.md)
-- **Module Card:** [mod-geometry.md](../wiki/sources/mod-geometry.md)
+- **Source Archives:** [verdict.md](../../audits/ga-tessellate-curves/6cc6630/verdict.md), [verify.md](../../audits/ga-tessellate-curves/6cc6630/verify.md)
+- **Backlog:** [backlog.md](../backlog.md)
+- **Module Card:** [mod-geometry.md](../../wiki/sources/mod-geometry.md)
 - **Commands:** `python3 scripts/run_probe.py --driver /tmp/nscad-scratch/ga-tessellate-curves-1-pln/gtc_b1_q5.cpp --evidence-dir /tmp/nscad-plan/ga-tessellate-curves-1/evidence --name gtc_b1_base`; `python3 scripts/run_probe.py --driver /tmp/nscad-scratch/ga-tessellate-curves-1-pln/gtc_b1_q5.cpp --plan /tmp/nscad-plan/ga-tessellate-curves-1/plan-v1.md --evidence-dir /tmp/nscad-plan/ga-tessellate-curves-1/evidence --name gtc_b1_fix`; `python3 scripts/ref_oracle.py --spec /tmp/nscad-scratch/ga-tessellate-curves-1-pln/gtc_b1_oracle.json --evidence-dir /tmp/nscad-plan/ga-tessellate-curves-1/evidence --name gtc_b1_oracle`; `python3 scripts/run_red_test.py --overlay nscad/tests/geometry/bulge_polyline_shapes.cpp=/tmp/nscad-scratch/ga-tessellate-curves-1-pln/bulge_polyline_shapes_overlay.cpp --overlay nscad/tests/geometry/intersect_circle_circle.cpp=/tmp/nscad-scratch/ga-tessellate-curves-1-pln/intersect_circle_circle_overlay.cpp --evidence-dir /tmp/nscad-plan/ga-tessellate-curves-1/evidence --test Bulge_TessellateBulgeDegenerateInputReturnsTwoPoints --test TessellatePolyline_InvalidInputsReturnEmpty --test IntersectCircleCircle_PreserveOutputsOnFailure --name gtc_b1_red2`. `-O0` and `-O2` probe bodies are IDENTICAL (`evidence/gtc_b1_base.compare.txt`, `evidence/gtc_b1_fix.compare.txt`).
 
 ## Files Permitted to Edit in Phase 4

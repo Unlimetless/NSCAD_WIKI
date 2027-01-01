@@ -1,6 +1,6 @@
 VERDICT: PASS
 PLAN-FILE: plan-v2.md
-PLAN-SHA256: 3c184e91734dae19f648b5937c23eabc6800dbcd29e8d5d297f8491144508743
+PLAN-SHA256: 8bd042bde1e0fce3cd84baf31c61b737a0e266a908b7fccf6f7f6ce7b31bb4cf
 
 ## Independent post-fix verification (Q5 tree)
 

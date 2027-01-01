@@ -1071,6 +1071,6 @@ Hit at line 190 is the intersect_lines header, whose envelope sentence is unchan
 
 `actions/plan-ga-distance-intersect-2-history/` is an unchanged copy of the Phase 3 plan folder (plan versions, reviews, evidence); each review binds its plan by PLAN-SHA256.
 
-- [plan-v1.md](plan-ga-distance-intersect-2-history/plan-v1.md) sha256 `be6d455c91147a4e0c0f0fe6ca6dc7b99f5ce82dac5906d385b31f09cb8734a3`, review [plan-review-v1.md](plan-ga-distance-intersect-2-history/plan-review-v1.md) (`REVISE`)
-- [plan-v2.md](plan-ga-distance-intersect-2-history/plan-v2.md) sha256 `c1dd1414a43f40bb81f72f3c3a17060eaa283d9e52f3e6072dd93ef70ba5b2b8`, review [plan-review-v2.md](plan-ga-distance-intersect-2-history/plan-review-v2.md) (`PASS`)
+- [plan-v1.md](plan-ga-distance-intersect-2-history/plan-v1.md) sha256 `fc84ecd967728a46d59a5b99eb0eb8b2454753db251aeab46a0fc80dcec54ed9`, review [plan-review-v1.md](plan-ga-distance-intersect-2-history/plan-review-v1.md) (`REVISE`)
+- [plan-v2.md](plan-ga-distance-intersect-2-history/plan-v2.md) sha256 `2fedd6d6f1d9b13fd517497efae90999bcc31ba6fd1614b58f267f428e025243`, review [plan-review-v2.md](plan-ga-distance-intersect-2-history/plan-review-v2.md) (`PASS`)
 - evidence: `plan-ga-distance-intersect-2-history/evidence/` (125 file(s))

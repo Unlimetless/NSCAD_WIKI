@@ -2598,6 +2598,53 @@ class PlanSchemaTests(unittest.TestCase):
             )
             self.assertEqual(probs_hist, [], probs_hist)
 
+    def test_validate_no_relative_md_links_and_frozen_legacy_exemption(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            plan_with_rel = (
+                "# Plan v1\n\n"
+                "- Source: [verdict.md](../audits/demo/abc1234/verdict.md)\n"
+                "- Backticked ok: `audits/demo/abc1234/verdict.md`\n"
+                "- Inline ok: `[backlog.md](backlog.md)`\n"
+                "```cpp\n"
+                "auto fn = [&](int x) { return x; }; // [backlog.md](backlog.md)\n"
+                "```\n"
+            )
+            plan_clean = (
+                "# Plan v1\n\n"
+                "- Source: `audits/demo/abc1234/verdict.md`\n"
+                "- Inline ok: `[backlog.md](backlog.md)`\n"
+                "- Anchor ok: [Section](#scope)\n"
+                "- Web ok: [Spec](https://example.com/spec.md)\n"
+                "```cpp\n"
+                "auto fn = [&](int x) { return x; }; // [backlog.md](backlog.md)\n"
+                "```\n"
+            )
+
+            # 1) Active plan in /tmp-style dir: relative .md link is rejected.
+            active_dir = root / "tmp-plan"
+            active_dir.mkdir()
+            ctx_active = evc.Ctx(root, active_dir)
+            probs_active = plan_schema.validate_no_relative_md_links(ctx_active, plan_with_rel, "plan-v1.md")
+            self.assertEqual(len(probs_active), 1, probs_active)
+            self.assertIn("../audits/demo/abc1234/verdict.md", probs_active[0])
+
+            # 2) Clean plan with backticks, inline code, anchor, web link, and C++ lambda: accepted.
+            self.assertEqual(plan_schema.validate_no_relative_md_links(ctx_active, plan_clean, "plan-v1.md"), [])
+
+            # 3) New archived history folder NOT in frozen 9-dir set: still rejected!
+            new_hist = root / "actions" / "plan-policy-1-history"
+            new_hist.mkdir(parents=True)
+            ctx_new_hist = evc.Ctx(root, new_hist)
+            probs_new_hist = plan_schema.validate_no_relative_md_links(ctx_new_hist, plan_with_rel, "plan-v1.md")
+            self.assertEqual(len(probs_new_hist), 1, probs_new_hist)
+
+            # 4) Frozen legacy history folder in LEGACY_RELATIVE_MD_LINK_HISTORY_DIRS: exempted.
+            legacy_hist = root / "actions" / "plan-ga-tessellate-curves-3-history"
+            legacy_hist.mkdir(parents=True)
+            ctx_legacy = evc.Ctx(root, legacy_hist)
+            self.assertEqual(plan_schema.validate_no_relative_md_links(ctx_legacy, plan_with_rel, "plan-v1.md"), [])
+
 
 if __name__ == "__main__":
     unittest.main()

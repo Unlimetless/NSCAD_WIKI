@@ -601,8 +601,8 @@ grep -En 'also rewrite' plan-ga-tessellate-curves-2.md
 
 `actions/plan-ga-tessellate-curves-2-history/` is an unchanged copy of the Phase 3 plan folder (plan versions, reviews, evidence); each review binds its plan by PLAN-SHA256.
 
-- [plan-v1.md](plan-ga-tessellate-curves-2-history/plan-v1.md) sha256 `1d266c25e99c9b20c069cc2877995ebc7d8d740afc1b5a46971af95387f6f8a6`, review [plan-review-v1.md](plan-ga-tessellate-curves-2-history/plan-review-v1.md) (`REVISE`)
-- [plan-v2.md](plan-ga-tessellate-curves-2-history/plan-v2.md) sha256 `3c184e91734dae19f648b5937c23eabc6800dbcd29e8d5d297f8491144508743`, review [plan-review-v2.md](plan-ga-tessellate-curves-2-history/plan-review-v2.md) (`PASS`)
+- [plan-v1.md](plan-ga-tessellate-curves-2-history/plan-v1.md) sha256 `532395cfabd7ee04332a08558550215f85bb87828fab9c707f7931a00000a831`, review [plan-review-v1.md](plan-ga-tessellate-curves-2-history/plan-review-v1.md) (`REVISE`)
+- [plan-v2.md](plan-ga-tessellate-curves-2-history/plan-v2.md) sha256 `8bd042bde1e0fce3cd84baf31c61b737a0e266a908b7fccf6f7f6ce7b31bb4cf`, review [plan-review-v2.md](plan-ga-tessellate-curves-2-history/plan-review-v2.md) (`PASS`)
 - evidence: `plan-ga-tessellate-curves-2-history/evidence/` (81 file(s))
 - prep: [plan-prep.md](plan-ga-tessellate-curves-2-history/plan-prep.md)
 - prep: [plan-prep-frozen.md](plan-ga-tessellate-curves-2-history/plan-prep-frozen.md)

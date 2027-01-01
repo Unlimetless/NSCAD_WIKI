@@ -1,6 +1,6 @@
 VERDICT: PASS
 PLAN-FILE: plan-v2.md
-PLAN-SHA256: c1dd1414a43f40bb81f72f3c3a17060eaa283d9e52f3e6072dd93ef70ba5b2b8
+PLAN-SHA256: 2fedd6d6f1d9b13fd517497efae90999bcc31ba6fd1614b58f267f428e025243
 
 # Independent review of plan-v2.md (patched revision) - unit ga-distance-intersect, batch 2, base commit 335f131
 

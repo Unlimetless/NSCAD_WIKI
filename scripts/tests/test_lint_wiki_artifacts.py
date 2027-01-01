@@ -58,7 +58,7 @@ class LintWikiArtifactsTest(unittest.TestCase):
         write(self.tmp / "actions" / "plan-demo-1.md",
               "# Plan\n\nSee [backlog.md](backlog.md) and [history](plan-demo-1-history/plan-v1.md).\n")
         write(self.tmp / "actions" / "plan-demo-1-history" / "plan-v1.md",
-              "# Plan v1\n\nSee [backlog.md](backlog.md).\n")
+              "# Plan v1\n\nSee [backlog.md](../backlog.md).\n")
 
     def tearDown(self):
         shutil.rmtree(self.tmp, ignore_errors=True)
@@ -70,13 +70,20 @@ class LintWikiArtifactsTest(unittest.TestCase):
             text=True,
         )
 
-    def test_old_audit_without_pass_artifacts_exempts_subartifacts(self):
+    def test_unlinked_audit_subartifact_flagged_and_linked_clears(self):
         write(self.tmp / "audits" / "demo" / "abc1234" / "internal.md",
               "# Internal\n\n## Scope\n\nOld format.\n")
         write(self.tmp / "audits" / "demo" / "abc1234" / "passes" / "helpers" / "report.md",
               "# Helpers\n")
         p = self.run_lint()
-        self.assertNotIn("[artifact-orphan]", p.stdout, p.stdout)
+        self.assertIn("[artifact-orphan]", p.stdout, p.stdout)
+        self.assertIn("passes/helpers/report.md", p.stdout, p.stdout)
+
+        # Linking the sub-artifact from a connected file clears [artifact-orphan].
+        write(self.tmp / "audits" / "demo" / "abc1234" / "internal.md",
+              "# Internal\n\n## Scope\n\nSee [helpers](passes/helpers/report.md).\n")
+        p2 = self.run_lint()
+        self.assertNotIn("[artifact-orphan]", p2.stdout, p2.stdout)
 
     def test_new_audit_with_pass_artifacts_flags_unlinked_pass(self):
         write(self.tmp / "audits" / "demo" / "abc1234" / "internal.md",
@@ -88,13 +95,15 @@ class LintWikiArtifactsTest(unittest.TestCase):
         self.assertIn("[artifact-orphan]", p.stdout, p.stdout)
         self.assertIn("passes/helpers/report.md", p.stdout, p.stdout)
 
-    def test_broken_link_in_audits_flagged_and_plan_history_resolves_against_actions(self):
+    def test_broken_link_in_audits_and_shallow_plan_history_link_flagged(self):
         write(self.tmp / "audits" / "demo" / "abc1234" / "internal.md",
               "# Internal\n\nSee [missing](no-such-file.md).\n")
+        write(self.tmp / "actions" / "plan-demo-1-history" / "plan-v1.md",
+              "# Plan v1\n\nSee [backlog.md](backlog.md) and [internal](../audits/demo/abc1234/internal.md).\n")
         p = self.run_lint()
         self.assertIn("[broken-links]", p.stdout, p.stdout)
         self.assertIn("no-such-file.md", p.stdout, p.stdout)
-        self.assertNotIn("plan-demo-1-history/plan-v1.md", p.stdout, p.stdout)
+        self.assertIn("plan-demo-1-history/plan-v1.md", p.stdout, p.stdout)
 
 
     def test_plan_history_prep_and_frozen_links_are_not_orphans(self):
@@ -441,6 +450,7 @@ class LintWikiArtifactsTest(unittest.TestCase):
             "review-fixes:",
             "(2 file(s))",
             "dry-run: `plan-demo-1-history/dryrun/` (3 file(s))",
+            "- references: [backlog.md](backlog.md), [mod-demo.md](../wiki/sources/mod-demo.md)",
         ):
             self.assertIn(needle, archived_plan)
 
@@ -449,6 +459,35 @@ class LintWikiArtifactsTest(unittest.TestCase):
         self.assertNotIn("[artifact-orphan]", p.stdout, p.stdout)
         self.assertNotIn("[broken-links]", p.stdout, p.stdout)
         self.assertNotIn("[evidence-plan-history]", p.stdout, p.stdout)
+
+    def test_archive_plan_v2_rejects_relative_md_links_before_copy(self):
+        tmp_plan = self._build_clean_v2_three_version_fixture()
+        p3 = tmp_plan / "plan-v3.md"
+        txt = p3.read_text(encoding="utf-8") + "\n- Bad link: [internal](../audits/demo/abc1234/internal.md)\n"
+        p3.write_text(txt, encoding="utf-8")
+        # Keep review SHA synchronized so the relative-.md-link gate triggers cleanly.
+        r3 = tmp_plan / "plan-review-v3.md"
+        r3_lines = r3.read_text(encoding="utf-8").splitlines()
+        r3_lines[2] = f"PLAN-SHA256: {sha256_bytes(txt.encode('utf-8'))}"
+        r3.write_text("\n".join(r3_lines) + "\n", encoding="utf-8")
+
+        res = subprocess.run(
+            [
+                sys.executable,
+                str(ARCHIVE),
+                "--mode", "plan",
+                "--unit", "demo",
+                "--batch", "1",
+                "--tmp-dir", str(tmp_plan),
+                "--root", str(self.tmp),
+            ],
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(res.returncode, 1, msg=res.stdout + res.stderr)
+        self.assertIn("contains forbidden relative .md link(s)", res.stderr)
+        self.assertFalse((self.tmp / "actions" / "plan-demo-1-history").exists())
+        self.assertTrue(tmp_plan.is_dir())
 
     def test_archive_plan_v2_rejects_unauthorized_files_before_copy(self):
         tmp_plan = self._build_clean_v2_three_version_fixture()
