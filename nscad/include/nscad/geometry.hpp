@@ -482,6 +482,44 @@ public:
                                                      double axis_ratio, double start_angle,
                                                      double end_angle, Point2D& out_i1, Point2D& out_i2,
                                                      int& out_count) noexcept;
+    /// Hits of a circle with an ellipse or elliptical arc. ellipse_start =
+    /// ellipse_end = 0 is a full ellipse. Returns false (no result) for
+    /// non-finite input, a negative radius, a degenerate ellipse, overflowing
+    /// output, coincident curves, or a miss farther than GEOMETRIC_EPS.
+    /// Failure leaves out_hits unchanged and sets out_count to 0. On success
+    /// writes 1 to 4 hits in increasing circle angle. Two hits within
+    /// GEOMETRIC_EPS are one point. A miss whose curves lie within
+    /// GEOMETRIC_EPS is one hit. A zero radius is the centre point. A
+    /// partial-arc hit is accepted when it lies on the arc or within
+    /// GEOMETRIC_EPS of an endpoint. Inputs may alias out_hits; outputs are
+    /// written only after a successful local solve.
+    [[nodiscard]] static bool intersect_circle_ellipse(
+        const Point2D& circle_center, double radius, const Point2D& ellipse_center,
+        const Point2D& major_axis, double axis_ratio, double ellipse_start, double ellipse_end,
+        Point2D (&out_hits)[4], int& out_count) noexcept;
+    /// Hits of a circular arc with an ellipse or elliptical arc. Arc
+    /// membership uses radius-scaled detail::arc_angle_tol(radius). A
+    /// zero-radius arc is the centre point and accepts any finite
+    /// arc_start/arc_end; non-finite arc angles are rejected. The remaining
+    /// contract matches intersect_circle_ellipse. Hits are ordered by
+    /// increasing arc angle.
+    [[nodiscard]] static bool intersect_arc_ellipse(
+        const Point2D& arc_center, double radius, double arc_start, double arc_end,
+        const Point2D& ellipse_center, const Point2D& major_axis, double axis_ratio,
+        double ellipse_start, double ellipse_end, Point2D (&out_hits)[4],
+        int& out_count) noexcept;
+    /// Hits of two ellipses or elliptical arcs. start = end = 0 is a full
+    /// ellipse. Returns false for non-finite input, a degenerate ellipse,
+    /// overflowing output, coincident curves, or a miss farther than
+    /// GEOMETRIC_EPS. Failure leaves out_hits unchanged and sets out_count
+    /// to 0. On success writes 1 to 4 hits in increasing parameter of the
+    /// first ellipse. Two hits within GEOMETRIC_EPS are one point. A miss
+    /// whose curves lie within GEOMETRIC_EPS is one hit. Inputs may alias
+    /// out_hits; outputs are written only after a successful local solve.
+    [[nodiscard]] static bool intersect_ellipse_ellipse(
+        const Point2D& c1, const Point2D& major1, double ratio1, double start1, double end1,
+        const Point2D& c2, const Point2D& major2, double ratio2, double start2, double end2,
+        Point2D (&out_hits)[4], int& out_count) noexcept;
 };
 
 // Polygon2D - vertex-based polygon. Translation-invariant area/centroid for

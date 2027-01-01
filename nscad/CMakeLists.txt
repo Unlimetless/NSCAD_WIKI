@@ -618,6 +618,7 @@ if(NSCAD_BUILD_TESTS)
         tests/geometry/bulge.cpp
         tests/geometry/intersect_line_circle.cpp
         tests/geometry/ellipse_l2.cpp
+        tests/geometry/ellipse_intersect.cpp
         tests/geometry/intersect_circle_circle.cpp
         tests/tolerance/line_weight_sentinels.cpp
         tests/tolerance/trim_cut_distance.cpp
