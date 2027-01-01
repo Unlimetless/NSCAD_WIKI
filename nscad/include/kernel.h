@@ -1,6 +1,6 @@
 // NSCAD 2D CAD Kernel - umbrella header (back-compat).
 // All content lives in the SRP-aligned modular headers under nscad/
-// (precision, checked_cast, limits, policy, math, geometry, polygon_offset,
+// (precision, checked_cast, limits, policy, math, error, geometry, polygon_offset,
 // offset_rings, polygon_slice, transform2d, spatial_index, snap_engine,
 // polygon_boolean, region, simplify, attribute, entities, styles, dimensions,
 // leader, mtext, grip, hatch, selection, transaction, undo_stack, constraint,
@@ -22,6 +22,7 @@
 #include "nscad/limits.hpp"
 #include "nscad/policy.hpp"
 #include "nscad/math.hpp"
+#include "nscad/error.hpp"
 #include "nscad/geometry.hpp"
 #include "nscad/polygon_offset.hpp"
 #include "nscad/offset_rings.hpp"

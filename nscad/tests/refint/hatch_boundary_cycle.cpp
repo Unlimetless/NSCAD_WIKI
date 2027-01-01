@@ -62,7 +62,7 @@ TEST_CASE(HatchBounds_PolylineBoundary_Counts) {
     ASSERT_TRUE(!db_box.is_empty());
     ASSERT_TRUE(box_is(db_box, 0.0, 0.0, 10.0, 5.0));
 
-    const Bounds2D hatch_box = hatch->bounds(&db);
+    const Bounds2D hatch_box = db.entity_bounds(*hatch);
     ASSERT_TRUE(!hatch_box.is_empty());
     ASSERT_TRUE(box_is(hatch_box, 0.0, 0.0, 10.0, 5.0));
     return true;

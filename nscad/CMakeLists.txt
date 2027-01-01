@@ -264,7 +264,7 @@ set(KERNEL_SOURCES
     src/polygon/OffsetRings.cpp
     src/polygon/PolygonSlice.cpp
     src/polygon/OffsetRingsCheck.cpp
-    src/geometry/Entity.cpp
+    src/entity/EntityBounds.cpp
     src/database/CadDatabase.cpp
     src/database/DatabaseCrud.cpp
     src/database/DatabaseValidation.cpp
@@ -305,6 +305,7 @@ set(KERNEL_SOURCES
 
 set(KERNEL_HEADERS
     include/kernel.h
+    include/nscad/error.hpp
     include/nscad/geometry.hpp
     include/nscad/polygon_offset.hpp
     include/nscad/offset_rings.hpp

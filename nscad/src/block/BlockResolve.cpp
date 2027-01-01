@@ -131,7 +131,7 @@ void expand_block_corners(const CadBlock& blk, const CadDatabase& db,
                                  m * Transform2D::from_block_insert(sub, *nested),
                                  depth + 1, budget, out);
         } else {
-            const Bounds2D lb = sub.bounds(&db);
+            const Bounds2D lb = db.entity_bounds(sub);
             if (!lb.is_empty()) {
                 out.expand(m.transform_bounds(lb));
             }

@@ -49,24 +49,58 @@ Bounds2D CadDatabase::bounds() const noexcept {
         // a malicious block graph cannot cost more than the budget no matter
         // how many INSERT entities reference it. INSERT (block table) and
         // associative HATCH (boundary entity table) consult the database;
-        // every other type is self-contained (bounds(nullptr) equivalent).
+        // every other type is self-contained (CadEntity::bounds()).
         ResolveBudget budget{resolve_budget_};
         for (const auto& entity : entities_) {
             if (entity.type() == EntityType::Insert) {
                 expand_insert_bounds(entity, cached_bounds_, budget);
             } else if (entity.type() == EntityType::Hatch) {
                 // Associative hatches resolve boundary_ids
-                // through the entity table: entity-level bounds() needs the
-                // database pointer (subset union; defense-in-depth).
-                cached_bounds_.expand(entity.bounds(this));
+                // through the entity table (subset union; defense-in-depth).
+                cached_bounds_.expand(entity_bounds(entity));
             } else {
-                cached_bounds_.expand(entity.bounds(nullptr));
+                cached_bounds_.expand(entity.bounds());
             }
         }
         bounds_overflow_ = budget.overflow;
         bounds_dirty_ = false;
     }
     return cached_bounds_;
+}
+
+Bounds2D CadDatabase::entity_bounds(const CadEntity& ent) const noexcept {
+    if (ent.type() == EntityType::Insert) {
+        Bounds2D b;
+        expand_insert_bounds(ent, b);
+        return b;
+    }
+    Bounds2D b = ent.bounds();
+    if (ent.type() == EntityType::Hatch && b.is_empty()) {
+        for (uint64_t bid : ent.hatch().boundary_ids) {
+            const auto* bent = get_entity(bid);
+            // A hatch is a fill, never a boundary. Skipping hatch
+            // boundaries removes self references and cycles, so bounds cannot
+            // recurse without end.
+            // An INSERT is not a boundary either: its bounds walk the
+            // block, a hatch in that block may list the same INSERT, and the
+            // block depth cap restarted at zero on every such hop. Only
+            // self-contained geometry (bounds never consult the database)
+            // counts, so this lookup is one level deep.
+            if (bent != nullptr && bent->type() != EntityType::Hatch &&
+                bent->type() != EntityType::Insert) {
+                b.expand(bent->bounds());
+            }
+        }
+    }
+    return b;
+}
+
+Bounds2D CadDatabase::entity_bounds(uint64_t id) const noexcept {
+    const CadEntity* ent = get_entity(id);
+    if (ent == nullptr) {
+        return Bounds2D{};
+    }
+    return entity_bounds(*ent);
 }
 
 } // namespace nscad::kernel

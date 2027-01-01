@@ -136,7 +136,7 @@ TEST_CASE(Correctness_LocalBoundsCacheInvalidatedByRedefine) {
     out.entities.push_back(ins);
     ASSERT_TRUE(db.add_block(std::move(out)));
 
-    const Bounds2D b1 = db.get_block("OUT")->local_bounds(&db);
+    const Bounds2D b1 = db.block_bounds("OUT");
     ASSERT_NEAR(b1.max_pt.x, 10.0, 1e-9);
 
     // Redefine IN 100x larger: OUT's cached bounds must invalidate (T4).
@@ -149,8 +149,62 @@ TEST_CASE(Correctness_LocalBoundsCacheInvalidatedByRedefine) {
     in2.entities.push_back(l2);
     ASSERT_TRUE(db.add_block(std::move(in2)));
 
-    const Bounds2D b2 = db.get_block("OUT")->local_bounds(&db);
+    const Bounds2D b2 = db.block_bounds("OUT");
     ASSERT_NEAR(b2.max_pt.x, 1000.0, 1e-9);      // used to stay 10.0 (STALE)
+    return true;
+}
+
+// local_bounds() caches the document-free box (nested INSERT = insert
+// point). block_bounds() resolves one nested level and must not write
+// that cache.
+TEST_CASE(Correctness_LocalBoundsAndBlockBoundsDoNotShareCache) {
+    CadDatabase db;
+    CadBlock in;
+    in.name = "IN";
+    CadEntity l;
+    l.become(EntityType::Line);
+    l.start_pt() = {0.0, 0.0};
+    l.end_pt() = {10.0, 0.0};
+    in.entities.push_back(l);
+    ASSERT_TRUE(db.add_block(std::move(in)));
+
+    CadBlock out;
+    out.name = "OUT";
+    CadEntity ins;
+    ins.become(EntityType::Insert);
+    ins.block_name() = "IN";
+    ins.insert_pt() = {0.0, 0.0};
+    ins.scale() = {1.0, 1.0};
+    out.entities.push_back(ins);
+    ASSERT_TRUE(db.add_block(std::move(out)));
+
+    const CadBlock* placed = db.get_block("OUT");
+    ASSERT_TRUE(placed != nullptr);
+    ASSERT_TRUE(placed->bounds_dirty_);
+
+    const Bounds2D local = placed->local_bounds();
+    ASSERT_NEAR(local.min_pt.x, 0.0, 1e-9);
+    ASSERT_NEAR(local.max_pt.x, 0.0, 1e-9);
+    ASSERT_NEAR(local.min_pt.y, 0.0, 1e-9);
+    ASSERT_NEAR(local.max_pt.y, 0.0, 1e-9);
+    ASSERT_FALSE(placed->bounds_dirty_);
+
+    const Bounds2D resolved = db.block_bounds("OUT");
+    ASSERT_NEAR(resolved.max_pt.x, 10.0, 1e-9);
+    ASSERT_FALSE(placed->bounds_dirty_);
+    ASSERT_NEAR(placed->cached_bounds_.max_pt.x, 0.0, 1e-9);
+
+    const Bounds2D local_again = placed->local_bounds();
+    ASSERT_NEAR(local_again.max_pt.x, 0.0, 1e-9);
+
+    placed->bounds_dirty_ = true;
+    ASSERT_TRUE(placed->bounds_dirty_);
+    const Bounds2D resolved_first = db.block_bounds("OUT");
+    ASSERT_NEAR(resolved_first.max_pt.x, 10.0, 1e-9);
+    ASSERT_TRUE(placed->bounds_dirty_);
+    const Bounds2D local_after = placed->local_bounds();
+    ASSERT_NEAR(local_after.max_pt.x, 0.0, 1e-9);
+    ASSERT_FALSE(placed->bounds_dirty_);
     return true;
 }
 
@@ -255,7 +309,7 @@ TEST_CASE(Correctness_EllipseMajorAxisLengthFloor) {
     at_floor.center_pt() = {3.0, 4.0};
     at_floor.major_axis() = {1.0e-6, 0.0};
     at_floor.axis_ratio() = 0.5;
-    const Bounds2D b = at_floor.bounds(nullptr);
+    const Bounds2D b = at_floor.bounds();
     ASSERT_NEAR(b.min_pt.x, 3.0, 1e-12);
     ASSERT_NEAR(b.min_pt.y, 4.0, 1e-12);
     ASSERT_NEAR(b.max_pt.x, 3.0, 1e-12);

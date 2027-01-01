@@ -408,7 +408,7 @@ void CadDatabase::ensure_spatial_index() const {
     // condense) is deferred behind a benchmark gate.
     spatial_index_.clear();
     for (const auto& ent : entities_) {
-        const Bounds2D b = ent.bounds(this);
+        const Bounds2D b = entity_bounds(ent);
         if (!b.empty) {
             spatial_index_.insert(ent.id, b);
         }

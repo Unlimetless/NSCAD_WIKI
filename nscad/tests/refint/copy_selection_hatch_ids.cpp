@@ -79,7 +79,7 @@ TEST_CASE(CopySelection_OutlineAndIdOnlyHatch_FollowsCopiedOutline) {
     ASSERT_EQ(hatch->hatch().boundary_ids[0], outline->id);
     // The loop the kernel stored, moved with the copy.
     ASSERT_EQ(hatch->hatch().boundary_loops.size(), 1u);
-    const Bounds2D b = hatch->bounds(&db);
+    const Bounds2D b = db.entity_bounds(*hatch);
     ASSERT_TRUE(!b.is_empty() && b.min_pt.nearly_equals({0.0, 20.0}) && b.max_pt.nearly_equals({10.0, 28.0}));
     // The original hatch still follows the original space.
     ASSERT_EQ(db.get_entity(f.hatch)->hatch().boundary_ids[0], f.outline);

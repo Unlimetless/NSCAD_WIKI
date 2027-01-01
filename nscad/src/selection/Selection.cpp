@@ -144,7 +144,7 @@ Bounds2D SelectionSet::bounds(const CadDatabase& db) const noexcept {
     for (uint64_t id : ids()) {
         const auto* ent = db.get_entity(id);
         if (ent) {
-            b.expand(ent->bounds(&db));
+            b.expand(db.entity_bounds(*ent));
         }
     }
     return b;

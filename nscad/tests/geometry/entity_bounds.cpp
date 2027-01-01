@@ -194,11 +194,11 @@ TEST_CASE(Bounds_InsertIsThePointUntilTheBlockIsKnown) {
     ASSERT_TRUE(id > 0);
     const CadEntity* placed = db.get_entity(id);
     ASSERT_TRUE(placed != nullptr);
-    const Bounds2D alone = placed->bounds(nullptr);
+    const Bounds2D alone = placed->bounds();
     ASSERT_NEAR(alone.min_pt.x, 2.0, 1e-9);
     ASSERT_NEAR(alone.max_pt.x, 2.0, 1e-9);
     ASSERT_NEAR(alone.min_pt.y, 3.0, 1e-9);
-    const Bounds2D resolved = placed->bounds(&db);
+    const Bounds2D resolved = db.entity_bounds(*placed);
     ASSERT_NEAR(resolved.min_pt.x, 2.0, 1e-9);
     ASSERT_NEAR(resolved.max_pt.x, 12.0, 1e-9);
     ASSERT_NEAR(resolved.min_pt.y, 3.0, 1e-9);
@@ -253,7 +253,7 @@ TEST_CASE(Bounds_HatchUsesABoundaryWhenTheLoopIsEmpty) {
     CadEntity fill;
     fill.become(EntityType::Hatch);
     fill.hatch().boundary_ids = {line, 999, other, placed};
-    const Bounds2D b = fill.bounds(&db);
+    const Bounds2D b = db.entity_bounds(fill);
     ASSERT_NEAR(b.min_pt.x, 0.0, 1e-9);
     ASSERT_NEAR(b.max_pt.x, 8.0, 1e-9);
     ASSERT_NEAR(b.min_pt.y, 0.0, 1e-9);
@@ -264,7 +264,7 @@ TEST_CASE(Bounds_HatchUsesABoundaryWhenTheLoopIsEmpty) {
     PolygonWithHoles tri;
     tri.outer.vertices = {{0.0, 0.0}, {5.0, 0.0}, {0.0, 5.0}};
     baked.hatch().boundary_loops.push_back(tri);
-    const Bounds2D loop_box = baked.bounds(nullptr);
+    const Bounds2D loop_box = baked.bounds();
     ASSERT_NEAR(loop_box.max_pt.x, 5.0, 1e-9);
     ASSERT_NEAR(loop_box.max_pt.y, 5.0, 1e-9);
     return true;

@@ -93,7 +93,7 @@ TEST_CASE(Bulge_EveryCheckAgrees) {
     CadDatabase db;
     const uint64_t a = db.add_polyline(pts, bgs, false);
     ASSERT_TRUE(a != 0);
-    const Bounds2D b = db.get_entity(a)->bounds(&db);
+    const Bounds2D b = db.get_entity(a)->bounds();
     ASSERT_NEAR(b.min_pt.y, 0.0, 0.0);
     ASSERT_NEAR(b.max_pt.x, 2.0, 0.0);
     std::vector<Vertex2D> vs;

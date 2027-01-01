@@ -96,12 +96,12 @@ TEST_CASE(Block_BoundsEquivalence) {
     const auto* ins_ent = db.get_entity(id);
 
     // INSERT bounds via the corner-transform rule (RFC v3.0 Section4.2)
-    const Bounds2D ib = ins_ent->bounds(&db);
+    const Bounds2D ib = db.entity_bounds(*ins_ent);
 
     // Exploded AABB (ground truth)
     Bounds2D eb;
     for (const auto& resolved : db.explode_insert(*ins_ent)) {
-        eb.expand(resolved.bounds(nullptr));
+        eb.expand(resolved.bounds());
     }
 
     // RFC v3.0 Section10.2: must match within 1e-6 m (the um contract)

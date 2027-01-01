@@ -1,13 +1,10 @@
 // NSCAD 2D CAD Kernel - Block Cycle Tests
-// CadBlock::local_bounds() claimed "one level of resolution", but it called
-// nested->local_bounds(db), which recursed into every level. A block cycle
-// A -> B -> A (forward references are allowed) therefore recursed until the
-// stack overflowed; the epoch cache could not stop it because
-// bounds_dirty_ is only cleared at the end of the call.
-// local_bounds() now resolves exactly ONE level: the nested block's own
-// entities, its INSERTs counted as their insert point. No recursive call,
-// so a block cycle is safe. Exact deep bounds come from
-// CadDatabase::bounds(), which uses the shared resolve budget.
+// CadDatabase::block_bounds() resolves exactly ONE level: the nested
+// block's own entities, its INSERTs counted as their insert point. No
+// recursive call, so a block cycle is safe. CadBlock::local_bounds() is
+// document-free: nested INSERT counts as its insert point. Exact deep
+// bounds come from CadDatabase::bounds(), which uses the shared resolve
+// budget.
 // A cycle has infinite content, so the two cycle tests are
 // deleted; tests/refint/block.cpp tests its refusal (BlockCycle).
 #include "test_framework.h"
@@ -73,7 +70,7 @@ TEST_CASE(BlockLocalBounds_OneLevel_Unchanged) {
 
     const CadBlock* block_p = db.get_block("P");
     ASSERT_TRUE(block_p != nullptr);
-    const Bounds2D box = block_p->local_bounds(&db);
+    const Bounds2D box = db.block_bounds("P");
     ASSERT_TRUE(!box.is_empty());
     ASSERT_TRUE(box_is(box, 4.0, 4.0, 5.0, 5.0));
     return true;
@@ -104,10 +101,10 @@ TEST_CASE(BlockLocalBounds_ANestedInsertIsOnlyItsPoint) {
 
     const CadBlock* placed = db.get_block("OUTER");
     ASSERT_TRUE(placed != nullptr);
-    ASSERT_TRUE(box_is(placed->local_bounds(&db), 1.0, 2.0, 6.0, 6.0));
+    ASSERT_TRUE(box_is(db.block_bounds("OUTER"), 1.0, 2.0, 6.0, 6.0));
 
     CadBlock lost;
     lost.entities.push_back(make_insert("GONE", {2.0, 3.0}));
-    ASSERT_TRUE(box_is(lost.local_bounds(nullptr), 2.0, 3.0, 2.0, 3.0));
+    ASSERT_TRUE(box_is(lost.local_bounds(), 2.0, 3.0, 2.0, 3.0));
     return true;
 }

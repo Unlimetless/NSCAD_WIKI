@@ -132,7 +132,7 @@ TEST_CASE(StackDepth_ChainBounds) {
     CadDatabase db;
     const uint64_t id = build_chain(db, kDeepestChain);
     ASSERT_TRUE(id != 0);
-    const Bounds2D eb = db.get_entity(id)->bounds(&db);
+    const Bounds2D eb = db.entity_bounds(id);
     ASSERT_FALSE(eb.is_empty());
     ASSERT_NEAR(eb.max_pt.y, 64.0, policy::GEOMETRIC_EPS);
     const Bounds2D dbb = db.bounds();

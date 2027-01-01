@@ -165,12 +165,12 @@ TEST_CASE(Block_AddBlock_BoundsDirtyPreserved) {
     const CadBlock* marker = db.get_block("OPEN");
     ASSERT_TRUE(marker != nullptr);
     ASSERT_TRUE(marker->bounds_dirty_);
-    const Bounds2D b = marker->local_bounds(&db);
+    const Bounds2D b = marker->local_bounds();
     ASSERT_FALSE(b.is_empty());
     ASSERT_NEAR(b.min_pt.x, 0.0, 1e-12);
     ASSERT_NEAR(b.max_pt.x, 10.0, 1e-12);
     ASSERT_FALSE(marker->bounds_dirty_);
-    const Bounds2D b2 = marker->local_bounds(&db);
+    const Bounds2D b2 = marker->local_bounds();
     ASSERT_NEAR(b2.min_pt.x, b.min_pt.x, 1e-12);
     ASSERT_NEAR(b2.max_pt.x, b.max_pt.x, 1e-12);
     ASSERT_NEAR(b2.max_pt.y, b.max_pt.y, 1e-12);
@@ -239,10 +239,27 @@ TEST_CASE(Block_AMissingNameLeavesTheInsertPoint) {
     ins.insert_pt() = {2.0, 3.0};
     ins.scale() = {1.0, 1.0};
     ASSERT_TRUE(db.explode_insert(ins).empty());
-    const Bounds2D box = ins.bounds(&db);
+    const Bounds2D box = db.entity_bounds(ins);
     ASSERT_NEAR(box.min_pt.x, 2.0, 0.0);
     ASSERT_NEAR(box.max_pt.x, 2.0, 0.0);
     ASSERT_NEAR(box.min_pt.y, 3.0, 0.0);
     ASSERT_NEAR(box.max_pt.y, 3.0, 0.0);
+    return true;
+}
+
+// Unknown entity id and unknown block name return an empty box and leave
+// a previously set last_error() unchanged.
+TEST_CASE(Block_UnknownBoundsQueriesLeaveLastError) {
+    CadDatabase db;
+    ASSERT_EQ(db.add_insert("NOPE", {0.0, 0.0}), 0UL);
+    ASSERT_TRUE(db.last_error() == KernelError::UnknownBlock);
+
+    const Bounds2D missing_id = db.entity_bounds(999);
+    ASSERT_TRUE(missing_id.is_empty());
+    ASSERT_TRUE(db.last_error() == KernelError::UnknownBlock);
+
+    const Bounds2D missing_block = db.block_bounds("NO_SUCH_BLOCK");
+    ASSERT_TRUE(missing_block.is_empty());
+    ASSERT_TRUE(db.last_error() == KernelError::UnknownBlock);
     return true;
 }

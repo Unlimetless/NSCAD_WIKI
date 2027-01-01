@@ -48,7 +48,7 @@ TEST_CASE(Polyline_SamePointSmallBulgeIsStraight) {
     CadDatabase db;
     const uint64_t id = db.add_polyline(kTwice, {1.0, 0.0, 0.0}, false);
     ASSERT_TRUE(id != 0);
-    const Bounds2D b = db.get_entity(id)->bounds(&db);
+    const Bounds2D b = db.get_entity(id)->bounds();
     ASSERT_NEAR(b.min_pt.y, 0.0, 0.0);
     ASSERT_NEAR(b.max_pt.y, 0.0, 0.0);
     return true;

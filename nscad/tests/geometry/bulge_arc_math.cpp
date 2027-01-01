@@ -333,7 +333,7 @@ TEST_CASE(PolylineBounds_UseTheArc) {
     CadDatabase db;
     const uint64_t id = db.add_polyline({{0.0, 0.0}, {2.0, 0.0}, {2.0, 2.0}}, {0.5, 2.0, 0.0}, false);
     ASSERT_TRUE(id != 0);
-    const Bounds2D b = db.get_entity(id)->bounds(&db);
+    const Bounds2D b = db.get_entity(id)->bounds();
     // Bottom arc down to y = -0.5. Right arc: bulge 2 on (2, 0) to (2, 2),
     // centre (2.75, 1), radius 1.25, so x reaches 4.
     ASSERT_NEAR(b.min_pt.x, 0.0, 1e-12);
@@ -400,7 +400,7 @@ TEST_CASE(GripAndSnapMidpoint_AreTheArcMidpoint) {
             ASSERT_TRUE(res.snapped && res.mode == SnapMode::Midpoint);
             ASSERT_TRUE(near_pt(res.point, Geometry::bulge_midpoint(p1, p2, a.bulge), 0.0));
 
-            const Bounds2D b = db.get_entity(id)->bounds(&db);
+            const Bounds2D b = db.get_entity(id)->bounds();
             const Bounds2D arc = Geometry::arc_segment_bounds(p1, p2, a.bulge);
             ASSERT_TRUE(near_pt(b.min_pt, arc.min_pt, 0.0) && near_pt(b.max_pt, arc.max_pt, 0.0));
             ASSERT_TRUE(apex.x >= b.min_pt.x - tol && apex.x <= b.max_pt.x + tol);
@@ -456,7 +456,7 @@ TEST_CASE(ExplodeInsert_KeepsTheArc) {
     std::vector<CadEntity> parts = db.explode_insert(*db.get_entity(turned));
     ASSERT_EQ(parts.size(), 1u);
     ASSERT_NEAR(parts[0].bulges()[0], 0.5, 0.0);
-    Bounds2D b = parts[0].bounds(&db);
+    Bounds2D b = parts[0].bounds();
     ASSERT_NEAR(b.min_pt.x, 10.0, 1e-12);
     ASSERT_NEAR(b.max_pt.x, 11.5, 1e-12);
     ASSERT_NEAR(b.min_pt.y, 5.0, 1e-12);
@@ -470,7 +470,7 @@ TEST_CASE(ExplodeInsert_KeepsTheArc) {
     parts = db.explode_insert(*db.get_entity(mirrored));
     ASSERT_EQ(parts.size(), 1u);
     ASSERT_NEAR(parts[0].bulges()[0], -0.5, 0.0);
-    b = parts[0].bounds(&db);
+    b = parts[0].bounds();
     ASSERT_NEAR(b.min_pt.x, -2.0, 1e-12);
     ASSERT_NEAR(b.max_pt.x, 0.0, 1e-12);
     ASSERT_NEAR(b.min_pt.y, -0.5, 1e-12);

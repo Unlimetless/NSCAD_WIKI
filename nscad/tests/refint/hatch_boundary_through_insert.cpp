@@ -62,7 +62,7 @@ TEST_CASE(HatchInsertCycle_Api_Terminates) {
     ASSERT_TRUE(ins != 0);
     const CadEntity* ent = db.get_entity(ins);
     ASSERT_TRUE(ent != nullptr);
-    ASSERT_TRUE(box_is(ent->bounds(&db), 0.0, 0.0, 10.0, 10.0));
+    ASSERT_TRUE(box_is(db.entity_bounds(*ent), 0.0, 0.0, 10.0, 10.0));
     ASSERT_TRUE(box_is(db.bounds(), 0.0, 0.0, 10.0, 10.0));
     return true;
 }
@@ -106,6 +106,6 @@ TEST_CASE(HatchBoundary_InsertRefused_PolylineCounts) {
     ASSERT_TRUE(hid != 0);
     const CadEntity* hatch = db.get_entity(hid);
     ASSERT_TRUE(hatch != nullptr);
-    ASSERT_TRUE(box_is(hatch->bounds(&db), 0.0, 0.0, 5.0, 5.0));
+    ASSERT_TRUE(box_is(db.entity_bounds(*hatch), 0.0, 0.0, 5.0, 5.0));
     return true;
 }

@@ -1,7 +1,8 @@
 // NSCAD 2D CAD Kernel - block API + epoch/bounds cache management.
 // This translation unit owns:
 //   * BlockNameLess::operator()       (case-insensitive std::map comparator)
-//   * CadBlock::local_bounds(db)       (epoch-keyed, db-passthrough)
+//   * CadBlock::local_bounds()         (document-free, dirty-keyed cache)
+//   * CadDatabase::block_bounds(name)  (one-level nested INSERT, uncached)
 //   * CadDatabase::add_block           (REDEFINES the cache key - bumps
 //                                       block_epoch_ AND marks bounds dirty)
 //   * CadDatabase::remove_block        (bump + dirty)
@@ -9,9 +10,8 @@
 //                                       `<> / \ " : ; ? * | = \` ,`)
 //   * CadDatabase::get_block / has_block
 //
-// add_block bumps the epoch and marks database bounds dirty in lockstep with remove_block
-// so CadBlock::local_bounds' epoch check updates correctly. Replacing an
-// existing block also marks the spatial index dirty: a query stores each
+// add_block bumps the epoch and marks database bounds dirty in lockstep with remove_block.
+// Replacing an existing block also marks the spatial index dirty: a query stores each
 // insert box and rebuilds it from the block only when that flag is set.
 #include "nscad/attribute.hpp"
 #include "nscad/database.hpp"
@@ -48,25 +48,46 @@ bool BlockNameLess::operator()(const std::string& a, const std::string& b) const
 }
 
 // ============================================================================
-// CadBlock::local_bounds - cached; ONE level of nested-INSERT resolution
+// CadBlock::local_bounds - cached document-free box
 //
-// This resolves exactly one level: the nested block's own
-// entities (its INSERTs count as their insert point). There is no
-// recursive call, so a block cycle (A -> B -> A) cannot recurse.
+// Nested INSERT counts as its insert point. One-level nested resolution
+// lives on CadDatabase::block_bounds and does not write cached_bounds_.
 // Exact deep bounds come from CadDatabase::bounds(), which uses the
 // shared resolve budget.
 // ============================================================================
-Bounds2D CadBlock::local_bounds(const CadDatabase* db) const noexcept {
-    // Epoch-keyed cache: nested redefinitions compare against
-    // the database's current epoch (db-less calls use epoch 0).
-    const uint64_t epoch = (db != nullptr) ? db->block_epoch() : 0;
-    if (!bounds_dirty_ && cached_epoch_ == epoch) {
+Bounds2D CadBlock::local_bounds() const noexcept {
+    if (!bounds_dirty_) {
         return cached_bounds_;
     }
     cached_bounds_.reset();
     for (const auto& sub : entities) {
         if (sub.type() == EntityType::Insert) {
-            const CadBlock* nested = db ? db->get_block(sub.block_name()) : nullptr;
+            cached_bounds_.expand(sub.insert_pt());
+        } else {
+            cached_bounds_.expand(sub.bounds());
+        }
+    }
+    bounds_dirty_ = false;
+    return cached_bounds_;
+}
+
+// ============================================================================
+// CadDatabase::block_bounds - ONE level of nested-INSERT resolution
+//
+// This resolves exactly one level: the nested block's own
+// entities (its INSERTs count as their insert point). There is no
+// recursive call, so a block cycle (A -> B -> A) cannot recurse.
+// The result is not stored in CadBlock::cached_bounds_.
+// ============================================================================
+Bounds2D CadDatabase::block_bounds(const std::string& name) const noexcept {
+    const CadBlock* blk = get_block(name);
+    if (blk == nullptr) {
+        return Bounds2D{};
+    }
+    Bounds2D out;
+    for (const auto& sub : blk->entities) {
+        if (sub.type() == EntityType::Insert) {
+            const CadBlock* nested = get_block(sub.block_name());
             if (nested != nullptr) {
                 // One level only: the nested block's own entities,
                 // its inserts counted as their insert point. No recursive
@@ -78,20 +99,18 @@ Bounds2D CadBlock::local_bounds(const CadDatabase* db) const noexcept {
                     if (inner.type() == EntityType::Insert) {
                         nb.expand(inner.insert_pt());
                     } else {
-                        nb.expand(inner.bounds(nullptr));
+                        nb.expand(inner.bounds());
                     }
                 }
-                cached_bounds_.expand(nm.transform_bounds(nb));
+                out.expand(nm.transform_bounds(nb));
                 continue;
             }
-            cached_bounds_.expand(sub.insert_pt());   // unresolved: point only
+            out.expand(sub.insert_pt());   // unresolved: point only
         } else {
-            cached_bounds_.expand(sub.bounds(nullptr));
+            out.expand(sub.bounds());
         }
     }
-    bounds_dirty_ = false;
-    cached_epoch_ = epoch;
-    return cached_bounds_;
+    return out;
 }
 
 // ============================================================================

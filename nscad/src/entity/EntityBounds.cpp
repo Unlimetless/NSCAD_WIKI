@@ -1,10 +1,9 @@
 // NSCAD 2D CAD Kernel - CadEntity::bounds (SRP: one file, one
 // responsibility - per-type axis-aligned bounding box computation).
-// Owns CadEntity::bounds() for every entity type; routes INSERT sub-
-// entities through CadDatabase::expand_insert_bounds. No entity
+// Owns CadEntity::bounds() for every entity type. INSERT and associative
+// hatch resolution live on CadDatabase::entity_bounds. No entity
 // creation, no database state.
 #include "nscad/entities.hpp"
-#include "nscad/database.hpp"
 #include "nscad/dimensions.hpp"
 #include "nscad/geometry.hpp"
 #include "nscad/math.hpp"
@@ -18,9 +17,9 @@ namespace nscad::kernel {
 
 // CadEntity::bounds - single-responsibility module
 // PHASE B.1). All entity-type AABB logic lives here; no entity is created
-// elsewhere. Database INSERT sub-entities route through CadDatabase::expand
-// _insert_bounds (depth-capped, cycle-safe; see src/block/BlockResolve.cpp).
-Bounds2D CadEntity::bounds(const CadDatabase* db) const noexcept {
+// elsewhere. INSERT counts as its insert point. Hatch counts as its baked
+// boundary loops. Document resolution is CadDatabase::entity_bounds.
+Bounds2D CadEntity::bounds() const noexcept {
     Bounds2D b;
     switch (type()) {
         case EntityType::Line:
@@ -101,7 +100,7 @@ Bounds2D CadEntity::bounds(const CadDatabase* db) const noexcept {
 
         case EntityType::MText:
             for (const CadEntity& line : MText::explode(*this)) {
-                b.expand(line.bounds(nullptr));
+                b.expand(line.bounds());
             }
             if (b.is_empty()) b.expand(insert_pt());
             break;
@@ -243,12 +242,7 @@ Bounds2D CadEntity::bounds(const CadDatabase* db) const noexcept {
         }
 
         case EntityType::Insert:
-            // Resolved through the block table (depth-capped, cycle-safe).
-            if (db != nullptr) {
-                db->expand_insert_bounds(*this, b);
-            } else {
-                b.expand(insert_pt());
-            }
+            b.expand(insert_pt());
             break;
 
         case EntityType::Leader: {
@@ -284,23 +278,6 @@ Bounds2D CadEntity::bounds(const CadDatabase* db) const noexcept {
         case EntityType::Hatch:
             for (const auto& shape : hatch().boundary_loops) {
                 b.expand(shape.outer.bounds());
-            }
-            if (b.is_empty() && db != nullptr) {
-                for (uint64_t bid : hatch().boundary_ids) {
-                    const auto* bent = db->get_entity(bid);
-                    // A hatch is a fill, never a boundary. Skipping hatch
-                    // boundaries removes self references and cycles, so bounds() cannot
-                    // recurse without end.
-                    // An INSERT is not a boundary either: its bounds walk the
-                    // block, a hatch in that block may list the same INSERT, and the
-                    // block depth cap restarted at zero on every such hop. Only
-                    // self-contained geometry (bounds never consult the database)
-                    // counts, so this lookup is one level deep.
-                    if (bent != nullptr && bent->type() != EntityType::Hatch &&
-                        bent->type() != EntityType::Insert) {
-                        b.expand(bent->bounds(db));
-                    }
-                }
             }
             break;
     }

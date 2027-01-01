@@ -23,8 +23,6 @@
 
 namespace nscad::kernel {
 
-class CadDatabase;   // forward: CadEntity::bounds() takes a database pointer
-
 // EntityType - APPENDED at the end (never reorder; raw ints stored by bridges).
 enum class EntityType : uint8_t {
     Line = 0,
@@ -258,7 +256,7 @@ struct CadEntity {
     template <class T>
     [[nodiscard]] const T* try_as() const noexcept { return std::get_if<T>(&payload); }
 
-    [[nodiscard]] Bounds2D bounds(const CadDatabase* db = nullptr) const noexcept;
+    [[nodiscard]] Bounds2D bounds() const noexcept;
 
     Point2D& start_pt() noexcept { return one<LineData>(&LineData::start_pt); }
     const Point2D& start_pt() const noexcept { return one<LineData>(&LineData::start_pt); }
@@ -539,9 +537,9 @@ struct CadBlock {
     mutable bool bounds_dirty_{true};
     mutable uint64_t cached_epoch_{0};
 
-    /// One level of nested INSERT; deeper inserts count as their insert
-    /// point. Never recurses, so block cycles are safe.
-    [[nodiscard]] Bounds2D local_bounds(const CadDatabase* db = nullptr) const noexcept;
+    /// Document-free block box: nested INSERT counts as its insert point.
+    /// One-level nested resolution is CadDatabase::block_bounds.
+    [[nodiscard]] Bounds2D local_bounds() const noexcept;
     void invalidate_bounds() noexcept { bounds_dirty_ = true; }
 
 private:

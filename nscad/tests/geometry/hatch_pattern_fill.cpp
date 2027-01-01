@@ -43,7 +43,7 @@ TEST_CASE(Hatch_Solid_Regression_PureAABB) {
     pwh.outer = Polygon2D({{5.0, 5.0}, {15.0, 5.0}, {15.0, 25.0}, {5.0, 25.0}});
     ent.hatch().boundary_loops.push_back(pwh);
 
-    const Bounds2D b = ent.bounds(nullptr);
+    const Bounds2D b = ent.bounds();
     ASSERT_FALSE(b.is_empty());
     ASSERT_NEAR(b.min_pt.x, 5.0, 1e-6);
     ASSERT_NEAR(b.min_pt.y, 5.0, 1e-6);
@@ -168,7 +168,7 @@ TEST_CASE(Hatch_BlockInsert_TransformSafety) {
     const auto* ins_ent = db.get_entity(ins_id);
     ASSERT_TRUE(ins_ent != nullptr);
 
-    const Bounds2D b = ins_ent->bounds(&db);
+    const Bounds2D b = db.entity_bounds(*ins_ent);
     ASSERT_FALSE(b.is_empty());
     ASSERT_NEAR(b.min_pt.x, 20.0, 1e-4);
     ASSERT_NEAR(b.min_pt.y, 30.0, 1e-4);

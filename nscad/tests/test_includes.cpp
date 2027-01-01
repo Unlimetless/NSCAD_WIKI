@@ -9,6 +9,7 @@
 #include "nscad/limits.hpp"
 #include "nscad/policy.hpp"
 #include "nscad/math.hpp"
+#include "nscad/error.hpp"
 #include "nscad/geometry.hpp"
 #include "nscad/transform2d.hpp"
 #include "nscad/spatial_index.hpp"
@@ -47,7 +48,15 @@ TEST_CASE(Header_KernelH_Alone) {
     return true;
 }
 
-// 2. geometry.hpp - point/box/analytic/polygon + kernel constants + errors.
+// 2a. error.hpp - KernelError + to_string.
+TEST_CASE(Header_ErrorHpp_Alone) {
+    ASSERT_EQ(static_cast<std::uint8_t>(KernelError::None), 0);
+    ASSERT_EQ(static_cast<std::uint8_t>(KernelError::InsertShear), 54);
+    ASSERT_TRUE(std::string{to_string(KernelError::None)} == "None");
+    return true;
+}
+
+// 2. geometry.hpp - point/box/analytic/polygon + kernel constants.
 TEST_CASE(Header_GeometryHpp_Alone) {
     // The version macros come from the generated header;
     // check their internal consistency instead of pinning a literal that

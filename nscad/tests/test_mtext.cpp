@@ -110,7 +110,7 @@ TEST_CASE(MText_WrapInvalidOrOverflowWidthFailsClosed) {
         const auto exploded = MText::explode(*ent);
         ASSERT_EQ(exploded.size(), std::size_t{1});
         ASSERT_EQ(exploded[0].text_value(), std::string{"hello world"});
-        const Bounds2D bb = ent->bounds(nullptr);
+        const Bounds2D bb = ent->bounds();
         ASSERT_FALSE(bb.is_empty());
         ASSERT_TRUE(bb.max_pt.x > bb.min_pt.x);
     }

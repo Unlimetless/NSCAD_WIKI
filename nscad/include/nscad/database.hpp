@@ -686,6 +686,18 @@ public:
     /// \brief Returns cached axis-aligned bounding box enclosing all visible geometry.
     [[nodiscard]] Bounds2D bounds() const noexcept;
 
+    /// Resolved entity box: INSERT walks the block table; an associative
+    /// hatch with empty baked loops resolves boundary_ids one level deep.
+    /// Other types return CadEntity::bounds(). Does not change last_error().
+    [[nodiscard]] Bounds2D entity_bounds(const CadEntity& ent) const noexcept;
+    /// Same as entity_bounds(*get_entity(id)). Unknown id returns an empty
+    /// box and leaves last_error() unchanged.
+    [[nodiscard]] Bounds2D entity_bounds(uint64_t id) const noexcept;
+    /// One level of nested INSERT resolution for a stored block. Unknown
+    /// name returns an empty box and leaves last_error() unchanged. Does
+    /// not write CadBlock::cached_bounds_.
+    [[nodiscard]] Bounds2D block_bounds(const std::string& name) const noexcept;
+
     // =========================================================================
     // Block Table & Instancing
     // =========================================================================

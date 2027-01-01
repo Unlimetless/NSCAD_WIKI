@@ -30,7 +30,7 @@ TEST_CASE(Block_CircleNonUniformScaleBecomesEllipse) {
     ASSERT_TRUE(parts[0].type() == EntityType::Circle);
     ASSERT_TRUE(parts[0].center_pt().nearly_equals(Point2D{12.0, 12.0}));
     ASSERT_NEAR(parts[0].radius(), 2.0, 1e-9);
-    const Bounds2D ub = db.get_entity(id)->bounds(&db);
+    const Bounds2D ub = db.entity_bounds(id);
     ASSERT_NEAR(ub.min_pt.x, 10.0, 1e-6);
     ASSERT_NEAR(ub.max_pt.x, 14.0, 1e-6);
 
@@ -51,7 +51,7 @@ TEST_CASE(Ellipse_FullAndPartialBounds) {
     // Full ellipse: center (10,10), major (4,0), ratio 0.5 -> box 6..14 / 8..12
     uint64_t id = db.add_ellipse({10.0, 10.0}, {4.0, 0.0}, 0.5);
     ASSERT_TRUE(id != 0);
-    Bounds2D b = db.get_entity(id)->bounds(nullptr);
+    Bounds2D b = db.get_entity(id)->bounds();
     ASSERT_NEAR(b.min_pt.x, 6.0, 1e-9);
     ASSERT_NEAR(b.min_pt.y, 8.0, 1e-9);
     ASSERT_NEAR(b.max_pt.x, 14.0, 1e-9);
@@ -59,7 +59,7 @@ TEST_CASE(Ellipse_FullAndPartialBounds) {
 
     // Rotated major axis (0,4): major extent along Y (box 8..12 / 6..14)
     id = db.add_ellipse({10.0, 10.0}, {0.0, 4.0}, 0.5);
-    b = db.get_entity(id)->bounds(nullptr);
+    b = db.get_entity(id)->bounds();
     ASSERT_NEAR(b.min_pt.x, 8.0, 1e-9);
     ASSERT_NEAR(b.min_pt.y, 6.0, 1e-9);
     ASSERT_NEAR(b.max_pt.x, 12.0, 1e-9);
@@ -67,7 +67,7 @@ TEST_CASE(Ellipse_FullAndPartialBounds) {
 
     // Partial ellipse (quarter from 0 to 90 deg): true tight box is 10..14 / 10..12
     id = db.add_ellipse({10.0, 10.0}, {4.0, 0.0}, 0.5, 0.0, Geometry::deg_to_rad(90.0));
-    b = db.get_entity(id)->bounds(nullptr);
+    b = db.get_entity(id)->bounds();
     ASSERT_NEAR(b.min_pt.x, 10.0, 1e-9);
     ASSERT_NEAR(b.min_pt.y, 10.0, 1e-9);
     ASSERT_NEAR(b.max_pt.x, 14.0, 1e-9);
