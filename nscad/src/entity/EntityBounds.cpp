@@ -175,71 +175,10 @@ Bounds2D CadEntity::bounds() const noexcept {
             break;
         }
 
-        case EntityType::Ellipse: {
-            const double a_len = major_axis().length();
-            if (policy::is_zero(a_len)) {
-                b.expand(center_pt());
-                break;
-            }
-            const double b_len = a_len * axis_ratio();
-            const Point2D minor_vec{-major_axis().y * axis_ratio(), major_axis().x * axis_ratio()};
-
-            const double phi = math::atan2(major_axis().y, major_axis().x);
-            double ss = 0.0;
-            double cc = 0.0;
-            math::sincos(phi, ss, cc);
-            const double hw = std::sqrt(a_len * a_len * cc * cc + b_len * b_len * ss * ss);
-            const double hh = std::sqrt(a_len * a_len * ss * ss + b_len * b_len * cc * cc);
-
-            const double ns = Geometry::normalize_angle(start_angle());
-            const double ne = Geometry::normalize_angle(end_angle());
-            double span = ne - ns;
-            if (span < 0.0) {
-                span += TWO_PI;
-            }
-
-            // Full ellipse (or numerically full turn)
-            if (span <= policy::ANGLE_EPS || span >= TWO_PI - policy::ANGLE_EPS) {
-                b.expand(Point2D{center_pt().x - hw, center_pt().y - hh});
-                b.expand(Point2D{center_pt().x + hw, center_pt().y + hh});
-                break;
-            }
-
-            // Partial ellipse: start and end points always bound the arc
-            double sin_s = 0.0;
-            double cos_s = 0.0;
-            detail::sincos_reduced(start_angle(), sin_s, cos_s);
-            double sin_e = 0.0;
-            double cos_e = 0.0;
-            detail::sincos_reduced(end_angle(), sin_e, cos_e);
-            const Point2D ps = center_pt() + major_axis() * cos_s + minor_vec * sin_s;
-            const Point2D pe = center_pt() + major_axis() * cos_e + minor_vec * sin_e;
-            b.expand(ps);
-            b.expand(pe);
-
-            // Analytic extrema of parametric ellipse P(t) = C + u*cos(t) + v*sin(t):
-            // dx/dt = 0 => tan(t) = v.x / u.x => tx1 = atan2(v.x, u.x), tx2 = tx1 + PI
-            // dy/dt = 0 => tan(t) = v.y / u.y => ty1 = atan2(v.y, u.y), ty2 = ty1 + PI
-            const double tx1 = math::atan2(minor_vec.x, major_axis().x);
-            const double tx2 = tx1 + PI;
-            const double ty1 = math::atan2(minor_vec.y, major_axis().y);
-            const double ty2 = ty1 + PI;
-
-            const double candidates[4] = {tx1, tx2, ty1, ty2};
-            for (double c : candidates) {
-                double test_c = Geometry::normalize_angle(c);
-                if (test_c < ns) {
-                    test_c += TWO_PI;
-                }
-                if (test_c >= ns && test_c <= ns + span) {
-                    double sin_c = 0.0;
-                    double cos_c = 0.0;
-                    math::sincos(c, sin_c, cos_c);
-                    b.expand(center_pt() + major_axis() * cos_c + minor_vec * sin_c);
-                }
-            }
+        case EntityType::Ellipse:
+            b.expand(Geometry::ellipse_bounds(center_pt(), major_axis(), axis_ratio(),
+                                              start_angle(), end_angle()));
             break;
-        }
 
         case EntityType::Insert:
             b.expand(insert_pt());

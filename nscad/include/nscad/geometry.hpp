@@ -426,6 +426,62 @@ public:
     [[nodiscard]] static std::vector<Point2D> tessellate_bulge(const Point2D& p1, const Point2D& p2,
                                                               double bulge,
                                                               double max_chord_error = policy::TESSELLATION_CHORD_ERROR) noexcept;
+
+    // ----- Ellipse -----
+    /// Parametric point P(t) = center + major_axis * cos(t) + minor_vec * sin(t),
+    /// with minor_vec = {-major_axis.y * axis_ratio, major_axis.x * axis_ratio}.
+    /// Caller angles, including |t| > 2^20, are evaluated by detail::sincos_reduced.
+    /// Non-finite input, a major-axis length at most GEOMETRIC_EPS, or an
+    /// axis_ratio outside (0, 1] returns a quiet NaN point.
+    [[nodiscard]] static Point2D ellipse_point(const Point2D& center, const Point2D& major_axis,
+                                               double axis_ratio, double t) noexcept;
+    /// Axis-aligned box of the ellipse or elliptical arc. Matches the live
+    /// CadEntity ellipse box: a finite center with major-axis length at most
+    /// GEOMETRIC_EPS is the one-point box at center. A full ellipse is
+    /// span <= ANGLE_EPS or span >= TWO_PI - ANGLE_EPS after normalize_angle.
+    /// An axis_ratio outside (0, 1], or non-finite or overflowing input,
+    /// returns an empty box.
+    [[nodiscard]] static Bounds2D ellipse_bounds(const Point2D& center, const Point2D& major_axis,
+                                                 double axis_ratio, double start_angle,
+                                                 double end_angle) noexcept;
+    /// Closest point on the full ellipse or elliptical arc. Defaults
+    /// start_angle = 0, end_angle = 0 are a full ellipse. On a partial arc
+    /// the result is the minimum-distance candidate among the on-arc
+    /// full-ellipse closest point, the arc endpoints, and the on-arc
+    /// stationary points of the squared-distance function.
+    /// Non-finite or degenerate input returns a quiet NaN point.
+    [[nodiscard]] static Point2D closest_point_on_ellipse(const Point2D& pt, const Point2D& center,
+                                                          const Point2D& major_axis, double axis_ratio,
+                                                          double start_angle = 0.0,
+                                                          double end_angle = 0.0) noexcept;
+    /// Points along the ellipse or elliptical arc. Defaults start_angle = 0,
+    /// end_angle = 0 are a full ellipse. Non-finite input, a degenerate
+    /// ellipse, a non-finite max_chord_error, or max_chord_error <= 0 returns
+    /// empty. A partial arc uses step count [2, 256] and steps + 1 points;
+    /// the first point is the start and the last is the end. A full ellipse
+    /// uses [4, 256] points, includes the four axis ends, and does not repeat
+    /// the first point. Below the cap, max_chord_error is the sagitta bound.
+    /// At the cap, max_chord_error is not guaranteed.
+    [[nodiscard]] static std::vector<Point2D> tessellate_ellipse(
+        const Point2D& center, const Point2D& major_axis, double axis_ratio,
+        double start_angle = 0.0, double end_angle = 0.0,
+        double max_chord_error = policy::TESSELLATION_CHORD_ERROR) noexcept;
+    /// Hits of the infinite line through p1 and p2 with the ellipse or
+    /// elliptical arc. Returns false (no result) for non-finite input,
+    /// overflowing output, a degenerate line (detail::is_degenerate_length_sq),
+    /// or a degenerate ellipse. Failure leaves out_i1 and out_i2 unchanged
+    /// and sets out_count to 0. On success writes the hit or hits in the
+    /// order of p1 to p2. Two hits within GEOMETRIC_EPS are one point. A
+    /// miss whose supporting ellipse point lies within GEOMETRIC_EPS of the
+    /// line is one hit. A partial-arc hit is accepted when it lies on the
+    /// arc or within GEOMETRIC_EPS of an endpoint.
+    /// out_i1 and out_i2 must be distinct objects; an alias sets out_count to 0,
+    /// returns false, and leaves the aliased object unchanged.
+    [[nodiscard]] static bool intersect_line_ellipse(const Point2D& p1, const Point2D& p2,
+                                                     const Point2D& center, const Point2D& major_axis,
+                                                     double axis_ratio, double start_angle,
+                                                     double end_angle, Point2D& out_i1, Point2D& out_i2,
+                                                     int& out_count) noexcept;
 };
 
 // Polygon2D - vertex-based polygon. Translation-invariant area/centroid for
