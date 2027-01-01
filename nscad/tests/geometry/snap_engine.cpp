@@ -234,6 +234,15 @@ TEST_CASE(SnapEngine_ContractMatrixSupports) {
     static_assert(!snap_supports(EntityType::Circle, SnapMode::Midpoint));
 
     // Unsupported entities
+    static_assert(snap_supports(EntityType::Ellipse, SnapMode::Endpoint));
+    static_assert(snap_supports(EntityType::Ellipse, SnapMode::Midpoint));
+    static_assert(snap_supports(EntityType::Ellipse, SnapMode::Center));
+    static_assert(snap_supports(EntityType::Ellipse, SnapMode::Nearest));
+    static_assert(snap_supports(EntityType::Ellipse, SnapMode::Grip));
+    static_assert(!snap_supports(EntityType::Ellipse, SnapMode::Intersection));
+    static_assert(!snap_supports(EntityType::Ellipse, SnapMode::Tangent));
+    static_assert(!snap_supports(EntityType::Ellipse, SnapMode::Perpendicular));
+
     static_assert(!snap_supports(EntityType::Text, SnapMode::Endpoint));
     static_assert(!snap_supports(EntityType::Dimension, SnapMode::Nearest));
     static_assert(!snap_supports(EntityType::Insert, SnapMode::Center));
@@ -1184,6 +1193,124 @@ TEST_CASE(SnapTangent_ArcUsesRadiusScaledTolerance) {
         const SnapResult res = snap_tangent(from, cursor, arc, 10.0);
         ASSERT_FALSE(res.snapped);
     }
+    return true;
+}
+
+TEST_CASE(Snap_FullEllipseCenterNearestAndNoEndpoint) {
+    CadEntity ellipse;
+    ellipse.id = 11;
+    ellipse.become(EntityType::Ellipse);
+    ellipse.center_pt() = {0.0, 0.0};
+    ellipse.major_axis() = {4.0, 0.0};
+    ellipse.axis_ratio() = 0.5;
+    const CadEntity* only[] = {&ellipse};
+
+    SnapEngine center(SNAP_CENTER, 1.0);
+    const SnapResult at_center = center.snap(Point2D{0.1, 0.1}, only);
+    ASSERT_TRUE(at_center.snapped);
+    ASSERT_EQ(at_center.mode, SnapMode::Center);
+    ASSERT_NEAR(at_center.point.x, 0.0, 1e-9);
+    ASSERT_NEAR(at_center.point.y, 0.0, 1e-9);
+
+    SnapEngine nearest(SNAP_NEAREST, 1.0);
+    const SnapResult on_major = nearest.snap(Point2D{4.2, 0.0}, only);
+    ASSERT_TRUE(on_major.snapped);
+    ASSERT_EQ(on_major.mode, SnapMode::Nearest);
+    ASSERT_NEAR(on_major.point.x, 4.0, 1e-9);
+    ASSERT_NEAR(on_major.point.y, 0.0, 1e-9);
+
+    SnapEngine ends(SNAP_ENDPOINT, 5.0);
+    ASSERT_FALSE(ends.snap(Point2D{4.0, 0.0}, only).snapped);
+    SnapEngine mids(SNAP_MIDPOINT, 5.0);
+    ASSERT_FALSE(mids.snap(Point2D{0.0, 2.0}, only).snapped);
+    return true;
+}
+
+TEST_CASE(Snap_EllipseNanCenterDoesNotSnap) {
+    CadEntity ellipse;
+    ellipse.id = 13;
+    ellipse.become(EntityType::Ellipse);
+    ellipse.center_pt() = {std::numeric_limits<double>::quiet_NaN(), 0.0};
+    ellipse.major_axis() = {4.0, 0.0};
+    ellipse.axis_ratio() = 0.5;
+    const CadEntity* only[] = {&ellipse};
+    SnapEngine center(SNAP_CENTER, 1.0);
+    const SnapResult res = center.snap(Point2D{0.0, 0.0}, only);
+    ASSERT_FALSE(res.snapped);
+    return true;
+}
+
+TEST_CASE(Snap_PartialEllipseEndpointAndMidpoint) {
+    CadEntity ellipse;
+    ellipse.id = 12;
+    ellipse.become(EntityType::Ellipse);
+    ellipse.center_pt() = {0.0, 0.0};
+    ellipse.major_axis() = {4.0, 0.0};
+    ellipse.axis_ratio() = 0.5;
+    ellipse.start_angle() = 0.0;
+    ellipse.end_angle() = PI;
+    const CadEntity* only[] = {&ellipse};
+
+    SnapEngine ends(SNAP_ENDPOINT, 1.0);
+    const SnapResult start = ends.snap(Point2D{4.1, 0.0}, only);
+    ASSERT_TRUE(start.snapped);
+    ASSERT_EQ(start.mode, SnapMode::Endpoint);
+    ASSERT_NEAR(start.point.x, 4.0, 1e-9);
+    ASSERT_NEAR(start.point.y, 0.0, 1e-9);
+    const SnapResult finish = ends.snap(Point2D{-4.1, 0.0}, only);
+    ASSERT_TRUE(finish.snapped);
+    ASSERT_NEAR(finish.point.x, -4.0, 1e-9);
+    ASSERT_NEAR(finish.point.y, 0.0, 1e-9);
+
+    SnapEngine mid(SNAP_MIDPOINT, 1.0);
+    const SnapResult half = mid.snap(Point2D{0.0, 2.1}, only);
+    ASSERT_TRUE(half.snapped);
+    ASSERT_EQ(half.mode, SnapMode::Midpoint);
+    ASSERT_NEAR(half.point.x, 0.0, 1e-9);
+    ASSERT_NEAR(half.point.y, 2.0, 1e-9);
+
+    ellipse.start_angle() = 3.0 * PI;
+    ellipse.end_angle() = 4.0 * PI;
+    const SnapResult turned = mid.snap(Point2D{0.0, -2.1}, only);
+    ASSERT_TRUE(turned.snapped);
+    ASSERT_EQ(turned.mode, SnapMode::Midpoint);
+    ASSERT_NEAR(turned.point.x, 0.0, 1e-9);
+    ASSERT_NEAR(turned.point.y, -2.0, 1e-9);
+    return true;
+}
+
+TEST_CASE(Snap_LineMeetsEllipseAndTwoEllipsesMeet) {
+    CadEntity line;
+    line.id = 1;
+    line.become(EntityType::Line);
+    line.start_pt() = {0.0, -4.0};
+    line.end_pt() = {0.0, 4.0};
+    CadEntity oval;
+    oval.id = 2;
+    oval.become(EntityType::Ellipse);
+    oval.center_pt() = {0.0, 0.0};
+    oval.major_axis() = {4.0, 0.0};
+    oval.axis_ratio() = 0.5;
+    SnapEngine engine(SNAP_INTERSECTION, 1.0);
+    const CadEntity* line_first[] = {&line, &oval};
+    const SnapResult up = engine.snap(Point2D{0.1, 2.1}, line_first);
+    ASSERT_TRUE(up.snapped);
+    ASSERT_EQ(up.mode, SnapMode::Intersection);
+    ASSERT_NEAR(up.point.x, 0.0, 1e-9);
+    ASSERT_NEAR(up.point.y, 2.0, 1e-9);
+
+    CadEntity other;
+    other.id = 3;
+    other.become(EntityType::Ellipse);
+    other.center_pt() = {2.0, 0.0};
+    other.major_axis() = {4.0, 0.0};
+    other.axis_ratio() = 0.5;
+    const CadEntity* pair[] = {&oval, &other};
+    const SnapResult meet = engine.snap(Point2D{1.0, 1.8}, pair);
+    ASSERT_TRUE(meet.snapped);
+    ASSERT_EQ(meet.mode, SnapMode::Intersection);
+    ASSERT_NEAR(meet.point.x, 1.0, 1e-6);
+    ASSERT_TRUE(meet.point.y > 0.0);
     return true;
 }
 

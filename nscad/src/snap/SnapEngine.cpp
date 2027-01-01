@@ -192,6 +192,19 @@ bool intersection_conservative_box(const CadEntity* e,
             max_y = e->center_pt().y + rad;
             break;
         }
+        case EntityType::Ellipse: {
+            const Bounds2D box = Geometry::ellipse_bounds(
+                e->center_pt(), e->major_axis(), e->axis_ratio(),
+                e->start_angle(), e->end_angle());
+            if (box.is_empty()) {
+                return false;
+            }
+            min_x = box.min_pt.x;
+            max_x = box.max_pt.x;
+            min_y = box.min_pt.y;
+            max_y = box.max_pt.y;
+            break;
+        }
         default:
             return false;
     }
@@ -432,6 +445,48 @@ SnapResult SnapEngine::snap(
                 break;
             }
 
+            case EntityType::Ellipse: {
+                if ((flags_ & SNAP_CENTER) && finite_point(ent->center_pt())) {
+                    test_candidate_point(cursor, ent->center_pt(), SnapMode::Center, ent->id, tolerance_, best);
+                }
+                double ns = Geometry::normalize_angle(ent->start_angle());
+                double span = Geometry::normalize_angle(ent->end_angle()) - ns;
+                if (span < 0.0) {
+                    span += TWO_PI;
+                }
+                const bool full = span <= policy::ANGLE_EPS || span >= TWO_PI - policy::ANGLE_EPS;
+                if (!full) {
+                    if (flags_ & SNAP_ENDPOINT) {
+                        const Point2D p_start = Geometry::ellipse_point(
+                            ent->center_pt(), ent->major_axis(), ent->axis_ratio(), ent->start_angle());
+                        const Point2D p_end = Geometry::ellipse_point(
+                            ent->center_pt(), ent->major_axis(), ent->axis_ratio(), ent->end_angle());
+                        if (finite_point(p_start)) {
+                            test_candidate_point(cursor, p_start, SnapMode::Endpoint, ent->id, tolerance_, best);
+                        }
+                        if (finite_point(p_end)) {
+                            test_candidate_point(cursor, p_end, SnapMode::Endpoint, ent->id, tolerance_, best);
+                        }
+                    }
+                    if (flags_ & SNAP_MIDPOINT) {
+                        const Point2D p_mid = Geometry::ellipse_point(
+                            ent->center_pt(), ent->major_axis(), ent->axis_ratio(), ns + span * 0.5);
+                        if (finite_point(p_mid)) {
+                            test_candidate_point(cursor, p_mid, SnapMode::Midpoint, ent->id, tolerance_, best);
+                        }
+                    }
+                }
+                if (flags_ & SNAP_NEAREST) {
+                    const Point2D near_pt = Geometry::closest_point_on_ellipse(
+                        cursor, ent->center_pt(), ent->major_axis(), ent->axis_ratio(),
+                        ent->start_angle(), ent->end_angle());
+                    if (finite_point(near_pt)) {
+                        test_candidate_point(cursor, near_pt, SnapMode::Nearest, ent->id, tolerance_, best);
+                    }
+                }
+                break;
+            }
+
             default:
                 break;
         }
@@ -575,6 +630,61 @@ SnapResult SnapEngine::snap(
                                 detail::angle_on_arc(a2, e2->start_angle(), e2->end_angle(), e2->radius())) {
                                 pts[count++] = p;
                             }
+                        }
+                    }
+                }
+                else if ((e1->type() == EntityType::Line && e2->type() == EntityType::Ellipse) ||
+                         (e1->type() == EntityType::Ellipse && e2->type() == EntityType::Line)) {
+                    const CadEntity* line = (e1->type() == EntityType::Line) ? e1 : e2;
+                    const CadEntity* oval = (e1->type() == EntityType::Ellipse) ? e1 : e2;
+                    Point2D i1, i2;
+                    int c = 0;
+                    if (Geometry::intersect_line_ellipse(
+                            line->start_pt(), line->end_pt(), oval->center_pt(), oval->major_axis(),
+                            oval->axis_ratio(), oval->start_angle(), oval->end_angle(), i1, i2, c)) {
+                        if (c >= 1 && point_on_segment(i1, line->start_pt(), line->end_pt())) pts[count++] = i1;
+                        if (c >= 2 && point_on_segment(i2, line->start_pt(), line->end_pt())) pts[count++] = i2;
+                    }
+                }
+                else if ((e1->type() == EntityType::Circle && e2->type() == EntityType::Ellipse) ||
+                         (e1->type() == EntityType::Ellipse && e2->type() == EntityType::Circle)) {
+                    const CadEntity* circ = (e1->type() == EntityType::Circle) ? e1 : e2;
+                    const CadEntity* oval = (e1->type() == EntityType::Ellipse) ? e1 : e2;
+                    Point2D hits[4];
+                    int c = 0;
+                    if (Geometry::intersect_circle_ellipse(
+                            circ->center_pt(), circ->radius(), oval->center_pt(), oval->major_axis(),
+                            oval->axis_ratio(), oval->start_angle(), oval->end_angle(), hits, c)) {
+                        for (int k = 0; k < c && count < 4; ++k) {
+                            pts[count++] = hits[k];
+                        }
+                    }
+                }
+                else if ((e1->type() == EntityType::Arc && e2->type() == EntityType::Ellipse) ||
+                         (e1->type() == EntityType::Ellipse && e2->type() == EntityType::Arc)) {
+                    const CadEntity* arc = (e1->type() == EntityType::Arc) ? e1 : e2;
+                    const CadEntity* oval = (e1->type() == EntityType::Ellipse) ? e1 : e2;
+                    Point2D hits[4];
+                    int c = 0;
+                    if (Geometry::intersect_arc_ellipse(
+                            arc->center_pt(), arc->radius(), arc->start_angle(), arc->end_angle(),
+                            oval->center_pt(), oval->major_axis(), oval->axis_ratio(),
+                            oval->start_angle(), oval->end_angle(), hits, c)) {
+                        for (int k = 0; k < c && count < 4; ++k) {
+                            pts[count++] = hits[k];
+                        }
+                    }
+                }
+                else if (e1->type() == EntityType::Ellipse && e2->type() == EntityType::Ellipse) {
+                    Point2D hits[4];
+                    int c = 0;
+                    if (Geometry::intersect_ellipse_ellipse(
+                            e1->center_pt(), e1->major_axis(), e1->axis_ratio(),
+                            e1->start_angle(), e1->end_angle(),
+                            e2->center_pt(), e2->major_axis(), e2->axis_ratio(),
+                            e2->start_angle(), e2->end_angle(), hits, c)) {
+                        for (int k = 0; k < c && count < 4; ++k) {
+                            pts[count++] = hits[k];
                         }
                     }
                 }

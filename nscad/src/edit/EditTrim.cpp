@@ -1,4 +1,4 @@
-// EditTrim.cpp - Trim and extend operations on Line, Polyline, Arc, and Circle entities.
+// EditTrim.cpp - Trim and extend operations on Line, Polyline, Arc, Circle, and Ellipse entities.
 //
 // Public entry points:
 //   CadDatabase::trim_entity    - trims target entity at intersections with cutter entities near pick
@@ -14,6 +14,7 @@
 //   arc_sweep                   - CCW angular sweep from start to end
 //   angle_on_sweep              - angular offset along CCW arc sweep within tolerance
 //   pick_on_sweep               - picks arc angle closest to target sweep
+//   ellipse_param_on_span       - maps a recovered ellipse angle onto the stored span
 //   fraction_on_sweep           - appends arc hit as normalized sweep fraction in [0, 1]
 //   Query                       - line segment or arc target query descriptor
 //   segment_query               - builds a segment Query from endpoints a, b
@@ -265,6 +266,45 @@ void cut_by_round(const Query& target, const CadEntity& cutter, std::vector<Hit>
     if (count >= 2) take(i2);
 }
 
+void cut_by_ellipse(const Query& target, const CadEntity& cutter, std::vector<Hit>& hits) {
+    if (!target.arc) {
+        Point2D i1;
+        Point2D i2;
+        int count = 0;
+        if (!Geometry::intersect_line_ellipse(
+                target.a, target.b, cutter.center_pt(), cutter.major_axis(), cutter.axis_ratio(),
+                cutter.start_angle(), cutter.end_angle(), i1, i2, count)) {
+            return;
+        }
+        if (count >= 1) hits.push_back(Hit{param_on(target.a, target.b, i1), i1});
+        if (count >= 2) hits.push_back(Hit{param_on(target.a, target.b, i2), i2});
+        return;
+    }
+    Point2D found[4];
+    int count = 0;
+    const bool full_circle = target.sweep >= TWO_PI - policy::ANGLE_EPS;
+    bool ok = false;
+    if (full_circle) {
+        ok = Geometry::intersect_circle_ellipse(
+            target.center, target.radius, cutter.center_pt(), cutter.major_axis(),
+            cutter.axis_ratio(), cutter.start_angle(), cutter.end_angle(), found, count);
+    } else if (target.sweep < 0.0) {
+        ok = Geometry::intersect_arc_ellipse(
+            target.center, target.radius, target.start + target.sweep, target.start,
+            cutter.center_pt(), cutter.major_axis(), cutter.axis_ratio(),
+            cutter.start_angle(), cutter.end_angle(), found, count);
+    } else {
+        ok = Geometry::intersect_arc_ellipse(
+            target.center, target.radius, target.start, target.start + target.sweep,
+            cutter.center_pt(), cutter.major_axis(), cutter.axis_ratio(),
+            cutter.start_angle(), cutter.end_angle(), found, count);
+    }
+    if (!ok) return;
+    for (int k = 0; k < count; ++k) {
+        push_arc_hit(target, found[k], hits);
+    }
+}
+
 void hits_against(const Query& target, const CadEntity& cutter, std::vector<Hit>& hits) {
     switch (cutter.type()) {
         case EntityType::Line:
@@ -283,8 +323,10 @@ void hits_against(const Query& target, const CadEntity& cutter, std::vector<Hit>
         case EntityType::Arc:
             cut_by_round(target, cutter, hits);
             break;
+        case EntityType::Ellipse:
+            cut_by_ellipse(target, cutter, hits);
+            break;
         default:
-            // Ellipse has no intersection with a segment or an arc here.
             break;
     }
 }
@@ -295,7 +337,8 @@ std::vector<Hit> collect_hits(const CadDatabase& db, const Query& target,
     for (uint64_t cid : cutters) {
         if (cid == self) continue;
         const CadEntity* cutter = db.get_entity(cid);
-        if (cutter == nullptr || !internal::editable(cutter->type())) continue;
+        if (cutter == nullptr) continue;
+        if (!internal::editable(cutter->type()) && cutter->type() != EntityType::Ellipse) continue;
         // A cutter is read like the edited entity.
         if (detail::edit_shape_error(*cutter) != KernelError::None) continue;
         hits_against(target, *cutter, hits);
@@ -773,6 +816,179 @@ OpenCut open_cut(const std::vector<Hit>& hits, double pick, double len) {
     return cut;
 }
 
+void ellipse_span_of(const CadEntity& ent, double& ns, double& span, bool& full) noexcept {
+    ns = Geometry::normalize_angle(ent.start_angle());
+    const double ne = Geometry::normalize_angle(ent.end_angle());
+    span = ne - ns;
+    if (span < 0.0) span += TWO_PI;
+    full = span <= policy::ANGLE_EPS || span >= TWO_PI - policy::ANGLE_EPS;
+}
+
+bool recover_ellipse_param(const CadEntity& ent, const Point2D& hit, double& t) noexcept {
+    const Point2D major = ent.major_axis();
+    const Point2D minor{-major.y * ent.axis_ratio(), major.x * ent.axis_ratio()};
+    const double a2 = major.length_sq();
+    const double b2 = minor.length_sq();
+    if (!(a2 > 0.0) || !(b2 > 0.0)) return false;
+    const Point2D rel = hit - ent.center_pt();
+    const double c = rel.dot(major) / a2;
+    const double s = rel.dot(minor) / b2;
+    if (!std::isfinite(c) || !std::isfinite(s)) return false;
+    t = math::atan2(s, c);
+    return std::isfinite(t);
+}
+
+bool remaining_ellipse_span_ok(double start, double end) noexcept {
+    const double ns = Geometry::normalize_angle(start);
+    const double ne = Geometry::normalize_angle(end);
+    if (!std::isfinite(ns) || !std::isfinite(ne)) return false;
+    double span = ne - ns;
+    if (span < 0.0) span += TWO_PI;
+    return span > policy::ANGLE_EPS && span < TWO_PI - policy::ANGLE_EPS;
+}
+
+// A recovered start that sits 1 ULP below ns would otherwise wrap to TWO_PI
+// and land past the end, so the opposite half is trimmed. Values in
+// (span, TWO_PI) clamp to the nearer end, as pick_on_sweep does for an arc.
+double ellipse_param_on_span(double raw, bool full, double ns, double span) noexcept {
+    double cur = Geometry::normalize_angle(raw);
+    if (!std::isfinite(cur)) return cur;
+    if (full) return cur;
+    if (cur < ns) cur += TWO_PI;
+    cur -= ns;
+    if (cur < 0.0) return 0.0;
+    if (cur > span) return (cur - span < TWO_PI - cur) ? span : 0.0;
+    return cur;
+}
+
+void push_ellipse_hit(const CadEntity& ent, const Point2D& p, bool full, double ns, double span,
+                      std::vector<Hit>& hits) {
+    double t = 0.0;
+    if (!recover_ellipse_param(ent, p, t)) return;
+    const double cur = ellipse_param_on_span(t, full, ns, span);
+    if (!std::isfinite(cur)) return;
+    hits.push_back(Hit{cur, p});
+}
+
+void take_ellipse_hits(const CadEntity& ent, const Point2D* pts, int count, bool full,
+                       double ns, double span, std::vector<Hit>& hits) {
+    for (int k = 0; k < count; ++k) {
+        push_ellipse_hit(ent, pts[k], full, ns, span, hits);
+    }
+}
+
+void collect_ellipse_hits(const CadDatabase& db, const CadEntity& ent, uint64_t self,
+                          const std::vector<uint64_t>& cutters, bool full, double ns, double span,
+                          std::vector<Hit>& hits) {
+    for (uint64_t cid : cutters) {
+        if (cid == self) continue;
+        const CadEntity* cutter = db.get_entity(cid);
+        if (cutter == nullptr) continue;
+        if (!internal::editable(cutter->type()) && cutter->type() != EntityType::Ellipse) continue;
+        if (detail::edit_shape_error(*cutter) != KernelError::None) continue;
+        switch (cutter->type()) {
+            case EntityType::Line: {
+                Point2D i1;
+                Point2D i2;
+                int count = 0;
+                if (!Geometry::intersect_line_ellipse(
+                        cutter->start_pt(), cutter->end_pt(), ent.center_pt(), ent.major_axis(),
+                        ent.axis_ratio(), ent.start_angle(), ent.end_angle(), i1, i2, count)) {
+                    break;
+                }
+                const double clen = (cutter->end_pt() - cutter->start_pt()).length();
+                auto take = [&](const Point2D& p) {
+                    if (!detail::param_on_segment(param_on(cutter->start_pt(), cutter->end_pt(), p), clen)) {
+                        return;
+                    }
+                    push_ellipse_hit(ent, p, full, ns, span, hits);
+                };
+                if (count >= 1) take(i1);
+                if (count >= 2) take(i2);
+                break;
+            }
+            case EntityType::Polyline: {
+                const std::size_t n = cutter->points().size();
+                if (n < 2) break;
+                const std::size_t edges = cutter->is_closed() ? n : n - 1;
+                for (std::size_t i = 0; i < edges; ++i) {
+                    const Point2D& a = cutter->points()[i];
+                    const Point2D& b = cutter->points()[(i + 1) % n];
+                    Point2D i1;
+                    Point2D i2;
+                    int count = 0;
+                    if (!Geometry::intersect_line_ellipse(
+                            a, b, ent.center_pt(), ent.major_axis(), ent.axis_ratio(),
+                            ent.start_angle(), ent.end_angle(), i1, i2, count)) {
+                        continue;
+                    }
+                    const double clen = (b - a).length();
+                    auto take = [&](const Point2D& p) {
+                        if (!detail::param_on_segment(param_on(a, b, p), clen)) return;
+                        push_ellipse_hit(ent, p, full, ns, span, hits);
+                    };
+                    if (count >= 1) take(i1);
+                    if (count >= 2) take(i2);
+                }
+                break;
+            }
+            case EntityType::Circle: {
+                Point2D found[4];
+                int count = 0;
+                if (!Geometry::intersect_circle_ellipse(
+                        cutter->center_pt(), cutter->radius(), ent.center_pt(), ent.major_axis(),
+                        ent.axis_ratio(), ent.start_angle(), ent.end_angle(), found, count)) {
+                    break;
+                }
+                take_ellipse_hits(ent, found, count, full, ns, span, hits);
+                break;
+            }
+            case EntityType::Arc: {
+                Point2D found[4];
+                int count = 0;
+                if (!Geometry::intersect_arc_ellipse(
+                        cutter->center_pt(), cutter->radius(), cutter->start_angle(),
+                        cutter->end_angle(), ent.center_pt(), ent.major_axis(), ent.axis_ratio(),
+                        ent.start_angle(), ent.end_angle(), found, count)) {
+                    break;
+                }
+                take_ellipse_hits(ent, found, count, full, ns, span, hits);
+                break;
+            }
+            case EntityType::Ellipse: {
+                Point2D found[4];
+                int count = 0;
+                if (!Geometry::intersect_ellipse_ellipse(
+                        ent.center_pt(), ent.major_axis(), ent.axis_ratio(),
+                        ent.start_angle(), ent.end_angle(),
+                        cutter->center_pt(), cutter->major_axis(), cutter->axis_ratio(),
+                        cutter->start_angle(), cutter->end_angle(), found, count)) {
+                    break;
+                }
+                take_ellipse_hits(ent, found, count, full, ns, span, hits);
+                break;
+            }
+            default:
+                break;
+        }
+    }
+    std::stable_sort(hits.begin(), hits.end(), [](const Hit& p, const Hit& q) { return p.t < q.t; });
+    hits.erase(std::unique(hits.begin(), hits.end(), [](const Hit& p, const Hit& q) {
+        return p.point.distance_to(q.point) <= policy::GEOMETRIC_EPS;
+    }), hits.end());
+    if (full && hits.size() >= 2 &&
+        hits.front().point.distance_to(hits.back().point) <= policy::GEOMETRIC_EPS) {
+        hits.pop_back();
+    }
+}
+
+bool ellipse_pick_on_hit(const std::vector<Hit>& hits, const Point2D& pick_pt) noexcept {
+    for (const Hit& h : hits) {
+        if (pick_pt.distance_to(h.point) <= policy::GEOMETRIC_EPS) return true;
+    }
+    return false;
+}
+
 } // namespace
 
 bool CadDatabase::trim_entity(uint64_t id, const std::vector<uint64_t>& cutter_ids, const Point2D& pick) {
@@ -784,7 +1000,8 @@ bool CadDatabase::trim_entity(uint64_t id, const std::vector<uint64_t>& cutter_i
         return false;
     }
     if (ent->type() != EntityType::Line && ent->type() != EntityType::Arc &&
-        ent->type() != EntityType::Circle && ent->type() != EntityType::Polyline) {
+        ent->type() != EntityType::Circle && ent->type() != EntityType::Polyline &&
+        ent->type() != EntityType::Ellipse) {
         last_error_ = KernelError::InvalidEntityType;
         return false;
     }
@@ -817,6 +1034,139 @@ bool CadDatabase::trim_entity(uint64_t id, const std::vector<uint64_t>& cutter_i
         end_op_scope(scope, ok);
         return ok;
     };
+
+    if (ent->type() == EntityType::Ellipse) {
+        double ns = 0.0;
+        double span = 0.0;
+        bool full = false;
+        ellipse_span_of(*ent, ns, span, full);
+        if (full) {
+            const Point2D from_center = pick - ent->center_pt();
+            if (from_center.length_sq() <= policy::MIN_LEN_SQ) {
+                last_error_ = KernelError::NoIntersection;
+                return false;
+            }
+        }
+        const Point2D pick_pt = Geometry::closest_point_on_ellipse(
+            pick, ent->center_pt(), ent->major_axis(), ent->axis_ratio(),
+            ent->start_angle(), ent->end_angle());
+        if (!std::isfinite(pick_pt.x) || !std::isfinite(pick_pt.y)) {
+            last_error_ = KernelError::NoIntersection;
+            return false;
+        }
+        double pick_raw = 0.0;
+        if (!recover_ellipse_param(*ent, pick_pt, pick_raw)) {
+            last_error_ = KernelError::NoIntersection;
+            return false;
+        }
+        double pick_t = ellipse_param_on_span(pick_raw, full, ns, span);
+        if (!std::isfinite(pick_t)) {
+            last_error_ = KernelError::NoIntersection;
+            return false;
+        }
+        std::vector<Hit> hits;
+        collect_ellipse_hits(*this, *ent, id, cutter_ids, full, ns, span, hits);
+        if (ellipse_pick_on_hit(hits, pick_pt)) {
+            last_error_ = KernelError::NoIntersection;
+            return false;
+        }
+        if (full) {
+            if (hits.size() < 2) {
+                last_error_ = KernelError::NoIntersection;
+                return false;
+            }
+            const Hit* before = nullptr;
+            const Hit* after = nullptr;
+            for (const Hit& h : hits) {
+                if (h.t < pick_t) {
+                    if (before == nullptr || h.t > before->t) before = &h;
+                } else if (h.t > pick_t) {
+                    if (after == nullptr || h.t < after->t) after = &h;
+                }
+            }
+            Hit before_hit = (before != nullptr) ? *before : hits.back();
+            Hit after_hit = (after != nullptr) ? *after : hits.front();
+            if (before_hit.point.distance_to(after_hit.point) <= policy::GEOMETRIC_EPS) {
+                last_error_ = KernelError::NoIntersection;
+                return false;
+            }
+            double kept_span = before_hit.t - after_hit.t;
+            if (kept_span <= 0.0) kept_span += TWO_PI;
+            const double start = after_hit.t;
+            const double end = start + kept_span;
+            if (!remaining_ellipse_span_ok(start, end)) {
+                last_error_ = KernelError::NoIntersection;
+                return false;
+            }
+            CadEntity next = *ent;
+            next.start_angle() = start;
+            next.end_angle() = end;
+            return commit(std::move(next), false, CadEntity{});
+        }
+
+        const Point2D start_pt = Geometry::ellipse_point(
+            ent->center_pt(), ent->major_axis(), ent->axis_ratio(), ent->start_angle());
+        const Point2D end_pt = Geometry::ellipse_point(
+            ent->center_pt(), ent->major_axis(), ent->axis_ratio(), ent->end_angle());
+        if (!std::isfinite(start_pt.x) || !std::isfinite(start_pt.y) ||
+            !std::isfinite(end_pt.x) || !std::isfinite(end_pt.y)) {
+            last_error_ = KernelError::NoIntersection;
+            return false;
+        }
+        if (pick_pt.distance_to(start_pt) <= policy::GEOMETRIC_EPS) {
+            pick_t = 0.0;
+        } else if (pick_pt.distance_to(end_pt) <= policy::GEOMETRIC_EPS) {
+            pick_t = span;
+        }
+        std::vector<Hit> inside;
+        for (const Hit& hit : hits) {
+            if (hit.point.distance_to(start_pt) > policy::GEOMETRIC_EPS &&
+                hit.point.distance_to(end_pt) > policy::GEOMETRIC_EPS) {
+                inside.push_back(hit);
+            }
+        }
+        const Hit* before = nullptr;
+        const Hit* after = nullptr;
+        for (const Hit& h : inside) {
+            if (h.t < pick_t) {
+                if (before == nullptr || h.t > before->t) before = &h;
+            } else if (h.t > pick_t) {
+                if (after == nullptr || h.t < after->t) after = &h;
+            }
+        }
+        const bool keep_left = before != nullptr;
+        const bool keep_right = after != nullptr;
+        if (!keep_left && !keep_right) {
+            last_error_ = KernelError::NoIntersection;
+            return false;
+        }
+        CadEntity kept = *ent;
+        CadEntity rest;
+        bool extra = false;
+        if (keep_right) {
+            kept.start_angle() = ns + after->t;
+            kept.end_angle() = ns + span;
+        } else {
+            kept.start_angle() = ns;
+            kept.end_angle() = ns + before->t;
+        }
+        if (!remaining_ellipse_span_ok(kept.start_angle(), kept.end_angle())) {
+            last_error_ = KernelError::NoIntersection;
+            return false;
+        }
+        if (keep_left && keep_right) {
+            rest = *ent;
+            rest.id = 0;
+            rest.start_angle() = ns;
+            rest.end_angle() = ns + before->t;
+            if (!remaining_ellipse_span_ok(rest.start_angle(), rest.end_angle())) {
+                last_error_ = KernelError::NoIntersection;
+                return false;
+            }
+            extra = true;
+        }
+        return commit(std::move(kept), extra, std::move(rest));
+    }
 
     if (ent->type() == EntityType::Polyline) {
         const Written trimmed = trim_chain(*this, *ent, cutter_ids, pick);

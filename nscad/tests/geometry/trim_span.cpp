@@ -669,18 +669,20 @@ TEST_CASE(TrimCircle_CutsBesideTheSeamAreOne) {
 }
 
 // An ellipse centered at (5, 1), 6 long and 3 tall, crosses the line
-// (0, 0)-(10, 0) and is still not a cut. The line stays.
+// (0, 0)-(10, 0) at 5 +/- sqrt(5). A pick between those hits shortens
+// the line to the side after the pick.
 // A circle at (40, 0) with radius 5 misses the quarter arc of radius 10.
 // The arc stays from 0 to pi/2.
-TEST_CASE(Trim_AnEllipseIsNotACutAndACircleMissesAnArc) {
+TEST_CASE(Trim_AnEllipseCutsTheLineAndACircleMissesAnArc) {
     CadDatabase crossed;
     const uint64_t line = crossed.add_line({0.0, 0.0}, {10.0, 0.0});
     const uint64_t oval = crossed.add_ellipse({5.0, 1.0}, {3.0, 0.0}, 0.5);
     ASSERT_TRUE(line != 0 && oval != 0);
-    ASSERT_TRUE(refused(crossed, line, {oval}, {5.0, 0.0}));
+    ASSERT_TRUE(crossed.trim_entity(line, {oval}, {5.0, 0.0}));
+    ASSERT_NEAR(crossed.get_entity(line)->start_pt().x, 5.0 + std::sqrt(5.0), 1e-6);
     ASSERT_NEAR(crossed.get_entity(line)->end_pt().x, 10.0, 0.0);
     ASSERT_NEAR(crossed.get_entity(line)->end_pt().y, 0.0, 0.0);
-    ASSERT_EQ(crossed.size(), std::size_t{2});
+    ASSERT_EQ(crossed.size(), std::size_t{3});
 
     CadDatabase apart;
     const double quarter = std::acos(-1.0) * 0.5;

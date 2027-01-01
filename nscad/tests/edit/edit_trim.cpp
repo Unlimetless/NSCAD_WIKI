@@ -175,10 +175,21 @@ TEST_CASE(Edit_APickOnTheCenterAndAnEllipseLeaveTheLine) {
     const uint64_t line = db.add_line({0.0, 0.0}, {10.0, 0.0});
     const uint64_t oval = db.add_ellipse({5.0, 0.0}, {2.0, 0.0}, 0.5);
     ASSERT_TRUE(line > 0 && oval > 0);
-    ASSERT_FALSE(db.trim_entity(line, {oval}, {5.0, 0.0}));
-    ASSERT_EQ(db.last_error(), KernelError::NoIntersection);
-    ASSERT_NEAR(db.get_entity(line)->end_pt().x, 10.0, 1e-9);
+    ASSERT_TRUE(db.trim_entity(line, {oval}, {5.0, 0.0}));
+    ASSERT_EQ(db.last_error(), KernelError::None);
+    ASSERT_NEAR(db.get_entity(line)->start_pt().x, 7.0, 1e-6);
+    ASSERT_NEAR(db.get_entity(line)->end_pt().x, 10.0, 1e-6);
     ASSERT_NEAR(db.get_entity(oval)->axis_ratio(), 0.5, 1e-9);
+    bool left = false;
+    for (const CadEntity& ent : db.entities()) {
+        if (ent.id == line || ent.id == oval || ent.id == circle || ent.id == cutter) continue;
+        if (ent.type() == EntityType::Line &&
+            ent.start_pt().nearly_equals({0.0, 0.0}, 1e-6) &&
+            ent.end_pt().nearly_equals({3.0, 0.0}, 1e-6)) {
+            left = true;
+        }
+    }
+    ASSERT_TRUE(left);
     return true;
 }
 
@@ -338,4 +349,134 @@ TEST_CASE(EditTrim_ArcCutterUsesRadiusScaledArcTolerance) {
     ASSERT_EQ(db.last_error(), KernelError::NoIntersection);
   }
   return true;
+}
+
+TEST_CASE(Edit_TrimFullEllipseByLineCircleArcAndEllipse) {
+    CadDatabase db;
+    const uint64_t oval = db.add_ellipse({0.0, 0.0}, {4.0, 0.0}, 0.5);
+    const uint64_t upright = db.add_line({0.0, -4.0}, {0.0, 4.0});
+    ASSERT_TRUE(oval > 0 && upright > 0);
+    ASSERT_FALSE(db.trim_entity(oval, {upright}, {0.0, 0.0}));
+    ASSERT_EQ(db.last_error(), KernelError::NoIntersection);
+    ASSERT_TRUE(db.get_entity(oval)->type() == EntityType::Ellipse);
+    ASSERT_NEAR(db.get_entity(oval)->start_angle(), 0.0, 1e-12);
+    ASSERT_NEAR(db.get_entity(oval)->end_angle(), 0.0, 1e-12);
+
+    ASSERT_TRUE(db.trim_entity(oval, {upright}, {4.0, 0.0}));
+    const CadEntity* kept = db.get_entity(oval);
+    ASSERT_TRUE(kept != nullptr);
+    ASSERT_EQ(kept->type(), EntityType::Ellipse);
+    ASSERT_NEAR(kept->start_angle(), PI * 0.5, 1e-9);
+    ASSERT_NEAR(kept->end_angle(), PI * 1.5, 1e-9);
+
+    CadDatabase circles;
+    const uint64_t target = circles.add_ellipse({0.0, 0.0}, {4.0, 0.0}, 1.0);
+    const uint64_t cutter = circles.add_circle({4.0, 0.0}, 4.0);
+    ASSERT_TRUE(target > 0 && cutter > 0);
+    ASSERT_TRUE(circles.trim_entity(target, {cutter}, {4.0, 0.0}));
+    ASSERT_EQ(circles.get_entity(target)->type(), EntityType::Ellipse);
+    ASSERT_TRUE(circles.get_entity(target)->end_angle() > circles.get_entity(target)->start_angle());
+
+    CadDatabase arcs;
+    const uint64_t arc_target = arcs.add_ellipse({0.0, 0.0}, {4.0, 0.0}, 0.5);
+    const uint64_t arc = arcs.add_arc({0.0, 0.0}, 3.0, 0.0, PI);
+    ASSERT_TRUE(arc_target > 0 && arc > 0);
+    ASSERT_TRUE(arcs.trim_entity(arc_target, {arc}, {4.0, 0.0}));
+    ASSERT_EQ(arcs.get_entity(arc_target)->type(), EntityType::Ellipse);
+
+    CadDatabase pair;
+    const uint64_t first = pair.add_ellipse({0.0, 0.0}, {4.0, 0.0}, 0.5);
+    const uint64_t second = pair.add_ellipse({2.0, 0.0}, {4.0, 0.0}, 0.5);
+    ASSERT_TRUE(first > 0 && second > 0);
+    ASSERT_TRUE(pair.trim_entity(first, {second}, {4.0, 0.0}));
+    ASSERT_EQ(pair.get_entity(first)->type(), EntityType::Ellipse);
+    return true;
+}
+
+TEST_CASE(Edit_TrimPickProjectsOntoTheThinEllipse) {
+    CadDatabase db;
+    const uint64_t oval = db.add_ellipse({0.0, 0.0}, {10.0, 0.0}, 0.1);
+    const uint64_t cutter = db.add_line({2.0, -2.0}, {2.0, 2.0});
+    ASSERT_TRUE(oval > 0 && cutter > 0);
+    ASSERT_TRUE(db.trim_entity(oval, {cutter}, {0.5, 0.0}));
+    const CadEntity* kept = db.get_entity(oval);
+    ASSERT_TRUE(kept != nullptr);
+    ASSERT_EQ(kept->type(), EntityType::Ellipse);
+    const Point2D mid = Geometry::ellipse_point(
+        kept->center_pt(), kept->major_axis(), kept->axis_ratio(),
+        0.5 * (kept->start_angle() + kept->end_angle()));
+    ASSERT_TRUE(mid.x > 2.0);
+    return true;
+}
+
+TEST_CASE(Edit_TrimPartialEllipseKeepsBothOuterPieces) {
+    CadDatabase db;
+    const uint64_t oval = db.add_ellipse({0.0, 0.0}, {4.0, 0.0}, 0.5, 0.0, PI);
+    const uint64_t left = db.add_line({-2.0, -1.0}, {-2.0, 3.0});
+    const uint64_t right = db.add_line({2.0, -1.0}, {2.0, 3.0});
+    ASSERT_TRUE(oval > 0 && left > 0 && right > 0);
+    const Point2D pick = Geometry::ellipse_point({0.0, 0.0}, {4.0, 0.0}, 0.5, PI * 0.5);
+    ASSERT_TRUE(db.trim_entity(oval, {left, right}, pick));
+    const CadEntity* kept = db.get_entity(oval);
+    ASSERT_TRUE(kept != nullptr);
+    ASSERT_EQ(kept->type(), EntityType::Ellipse);
+    int pieces = 0;
+    for (const CadEntity& ent : db.entities()) {
+        if (ent.type() == EntityType::Ellipse) ++pieces;
+    }
+    ASSERT_EQ(pieces, 2);
+    return true;
+}
+
+TEST_CASE(Edit_TrimPartialEllipseStartPickKeepsTheFarHalf) {
+    CadDatabase db;
+    const double s = 0.20;
+    const double span = 1.0;
+    const uint64_t oval = db.add_ellipse({0.0, 0.0}, {4.0, 0.0}, 0.5, s, s + span);
+    const double tm = s + 0.5;
+    const Point2D mid = Geometry::ellipse_point({0.0, 0.0}, {4.0, 0.0}, 0.5, tm);
+    const Point2D tangent{-4.0 * std::sin(tm), 2.0 * std::cos(tm)};
+    const Point2D normal{-tangent.y, tangent.x};
+    const double nlen = std::sqrt(normal.x * normal.x + normal.y * normal.y);
+    const uint64_t cutter = db.add_line(
+        {mid.x + 3.0 * normal.x / nlen, mid.y + 3.0 * normal.y / nlen},
+        {mid.x - 3.0 * normal.x / nlen, mid.y - 3.0 * normal.y / nlen});
+    const Point2D pick = Geometry::ellipse_point({0.0, 0.0}, {4.0, 0.0}, 0.5, s - 0.1);
+    ASSERT_TRUE(oval > 0 && cutter > 0);
+    ASSERT_TRUE(db.trim_entity(oval, {cutter}, pick));
+    const CadEntity* kept = db.get_entity(oval);
+    ASSERT_TRUE(kept != nullptr);
+    ASSERT_EQ(kept->type(), EntityType::Ellipse);
+    ASSERT_NEAR(kept->start_angle(), s + 0.5, 1e-6);
+    ASSERT_NEAR(kept->end_angle(), s + span, 1e-6);
+    return true;
+}
+
+TEST_CASE(Edit_TrimEllipseRefusesACollapsedRemainder) {
+    CadDatabase db;
+    const uint64_t oval = db.add_ellipse({0.0, 0.0}, {1.0e8, 0.0}, 0.5);
+    const double t = 4.0e-10;
+    const double x = 1.0e8 * std::cos(t);
+    const uint64_t cutter = db.add_line({x, -1.0}, {x, 1.0});
+    ASSERT_TRUE(oval > 0 && cutter > 0);
+    ASSERT_FALSE(db.trim_entity(oval, {cutter}, {1.0e8, 0.0}));
+    ASSERT_EQ(db.last_error(), KernelError::NoIntersection);
+    ASSERT_NEAR(db.get_entity(oval)->start_angle(), 0.0, 1e-12);
+    ASSERT_NEAR(db.get_entity(oval)->end_angle(), 0.0, 1e-12);
+    return true;
+}
+
+TEST_CASE(Edit_ExtendLineToEllipseAndOffsetStillRefusesEllipse) {
+    CadDatabase db;
+    const uint64_t line = db.add_line({0.0, 0.0}, {2.0, 0.0});
+    const uint64_t oval = db.add_ellipse({5.0, 0.0}, {2.0, 0.0}, 0.5);
+    ASSERT_TRUE(line > 0 && oval > 0);
+    ASSERT_TRUE(db.extend_entity(line, {oval}, {2.0, 0.0}));
+    ASSERT_NEAR(db.get_entity(line)->end_pt().x, 3.0, 1e-6);
+    ASSERT_NEAR(db.get_entity(line)->end_pt().y, 0.0, 1e-6);
+
+    ASSERT_TRUE(db.offset_entity(oval, 1.0).empty());
+    ASSERT_EQ(db.last_error(), KernelError::InvalidEntityType);
+    ASSERT_EQ(db.get_entity(oval)->type(), EntityType::Ellipse);
+    return true;
 }

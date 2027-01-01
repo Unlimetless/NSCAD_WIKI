@@ -60,6 +60,14 @@ inline constexpr SnapFlags SNAP_TANGENT       = 1u << 7;
             return mode == SnapMode::Center ||
                    mode == SnapMode::Nearest ||
                    mode == SnapMode::Tangent;
+        case EntityType::Ellipse:
+            // Type-only query: a full ellipse still reports Endpoint and
+            // Midpoint here. SnapEngine::snap drops those two modes at
+            // runtime when the stored span is a full ellipse.
+            return mode == SnapMode::Endpoint ||
+                   mode == SnapMode::Midpoint ||
+                   mode == SnapMode::Center ||
+                   mode == SnapMode::Nearest;
         default:
             return false;
     }

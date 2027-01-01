@@ -22,8 +22,8 @@ namespace nscad::kernel::detail {
 
 // Returns KernelError::None when the edit ops can read `e` safely, else the
 // error code they report. Checks the edit-op types (Line, Polyline, Arc,
-// Circle); every other type returns None, the edit ops reject those types
-// with InvalidEntityType.
+// Circle, Ellipse); every other type returns None, the edit ops reject those
+// types with InvalidEntityType.
 [[nodiscard]] inline KernelError edit_shape_error(const CadEntity& e) noexcept {
     const auto finite = [](const Point2D& p) noexcept {
         return std::isfinite(p.x) && std::isfinite(p.y);
@@ -45,6 +45,18 @@ namespace nscad::kernel::detail {
         case EntityType::Circle:
             if (!finite(e.center_pt())) return KernelError::InvalidCoordinates;
             if (!std::isfinite(e.radius()) || !(e.radius() > 0.0)) return KernelError::InvalidRadius;
+            return KernelError::None;
+        case EntityType::Ellipse:
+            if (!finite(e.center_pt()) || !finite(e.major_axis())) return KernelError::InvalidCoordinates;
+            if (!std::isfinite(e.axis_ratio()) || !(e.axis_ratio() > 0.0) || e.axis_ratio() > 1.0) {
+                return KernelError::DegenerateEllipse;
+            }
+            if (!std::isfinite(e.major_axis().length()) || policy::is_zero(e.major_axis().length())) {
+                return KernelError::DegenerateEllipse;
+            }
+            if (!std::isfinite(e.start_angle()) || !std::isfinite(e.end_angle())) {
+                return KernelError::InvalidCoordinates;
+            }
             return KernelError::None;
         default:
             return KernelError::None;
