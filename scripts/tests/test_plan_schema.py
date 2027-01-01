@@ -2550,6 +2550,54 @@ class PlanSchemaTests(unittest.TestCase):
             _, probs_ok = plan_schema.validate_verdicts_json(ctx, "# Plan\n", "plan-v1.md", prep, pdir / "plan-prep.json", [])
             self.assertEqual(probs_ok, [])
 
+    def test_deferred_fixed_ref_rejected_on_active_plan_allowed_on_archived_history(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / "nscad" / "src").mkdir(parents=True)
+            (root / "nscad" / "src" / "a.cpp").write_text("line1\nline2\nline3\n", encoding="utf-8")
+            (root / "actions").mkdir(parents=True)
+            (root / "actions" / "backlog.md").write_text(
+                "# Backlog\n\n## Items\n\n### `mod-demo` (`aaa1111`)\n\n"
+                "| ID | Kind | Target | Summary | Source | Status |\n"
+                "|---|---|---|---|---|---|\n"
+                "| `ACT-DEMO-001` | `DEFECT` | `nscad/src/a.cpp:2` | Fixed later. | [v](x) | `FIXED (bbb2222)` |\n",
+                encoding="utf-8",
+            )
+            prep = {
+                "schema": "plan-prep-v1",
+                "verdict_hits": [{"file": "nscad/src/a.cpp", "line": 2, "sources": ["LES-A"]}],
+            }
+            verdicts = {
+                "schema": "plan-verdicts-v1",
+                "plan_file": "plan-v1.md",
+                "prep_file": "plan-prep.json",
+                "entries": [
+                    {"file": "nscad/src/a.cpp", "line": 2, "verdict": "DEFERRED", "reason": "Future unit.", "ref": "ACT-DEMO-001"},
+                ],
+            }
+
+            # 1) Active plan directory (not under actions/plan-*-history): FIXED ref must be rejected.
+            active_dir = root / "tmp-plan"
+            active_dir.mkdir()
+            (active_dir / "plan-prep.json").write_text(json.dumps(prep), encoding="utf-8")
+            (active_dir / "verdicts-v1.json").write_text(json.dumps(verdicts), encoding="utf-8")
+            ctx_active = evc.Ctx(root, active_dir)
+            _, probs_active = plan_schema.validate_verdicts_json(
+                ctx_active, "# Plan\n", "plan-v1.md", prep, active_dir / "plan-prep.json", []
+            )
+            self.assertTrue(any("status is 'FIXED', expected 'OPEN'" in p for p in probs_active), probs_active)
+
+            # 2) Archived actions/plan-demo-1-history: FIXED ref with overlapping target is accepted.
+            hist_dir = root / "actions" / "plan-demo-1-history"
+            hist_dir.mkdir()
+            (hist_dir / "plan-prep.json").write_text(json.dumps(prep), encoding="utf-8")
+            (hist_dir / "verdicts-v1.json").write_text(json.dumps(verdicts), encoding="utf-8")
+            ctx_hist = evc.Ctx(root, hist_dir)
+            _, probs_hist = plan_schema.validate_verdicts_json(
+                ctx_hist, "# Plan\n", "plan-v1.md", prep, hist_dir / "plan-prep.json", []
+            )
+            self.assertEqual(probs_hist, [], probs_hist)
+
 
 if __name__ == "__main__":
     unittest.main()

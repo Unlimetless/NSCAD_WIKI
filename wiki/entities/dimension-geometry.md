@@ -1,13 +1,13 @@
 ---
 type: entity
 title: "Entity: DimensionGeometry"
-description: "nscad::kernel::DimensionGeometry (struct): referenced by 2 core modules, cross-module C++ type (nscad/include/nscad/dimensions.hpp:44)."
+description: "nscad::kernel::DimensionGeometry (struct): referenced by 2 core modules, cross-module C++ type (nscad/include/nscad/dimensions.hpp:57)."
 resource: "nscad/include/nscad/dimensions.hpp"
 tags: [entity, dimension, dimension-geometry, core-type]
 authored_by: "build_index.py"
-created: "2026-12-27"
-updated: "2026-12-27"
-source_commit: "6f68c58"
+created: "2026-12-30"
+updated: "2026-12-30"
+source_commit: "002b303"
 human_approved: false
 ---
 
@@ -18,12 +18,12 @@ Parent: [Main Index](../../index.md) | Source Module: [mod-dimension](../sources
 
 ## Summary
 
-`nscad::kernel::DimensionGeometry` (`struct`) is a C++ entity defined at `nscad/include/nscad/dimensions.hpp:44` and referenced by `2` core modules.
+`nscad::kernel::DimensionGeometry` (`struct`) is a C++ entity defined at `nscad/include/nscad/dimensions.hpp:57` and referenced by `2` core modules.
 
 ## Main Claims
 
-- `nscad::kernel::DimensionGeometry` (`struct`) type is defined at `nscad/include/nscad/dimensions.hpp:44` and is referenced by `2` core modules.
-- The defining header `nscad/include/nscad/dimensions.hpp:1` is `#include`d by `7` core files in total.
+- `nscad::kernel::DimensionGeometry` (`struct`) type is defined at `nscad/include/nscad/dimensions.hpp:57` and is referenced by `2` core modules.
+- The defining header `nscad/include/nscad/dimensions.hpp:1` is `#include`d by `8` core files in total.
 
 ## Used By Modules
 

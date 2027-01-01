@@ -1,13 +1,13 @@
 ---
 type: source
 title: "Module: snap (Object Snap Engine)"
-description: "Object snap (`SnapEngine`), orthogonal/polar/grid and intersection pair limit. (2 files, 848 LOC)."
+description: "Object snap (`SnapEngine`), orthogonal/polar/grid and intersection pair limit. (2 files, 881 LOC)."
 resource: "nscad/include/nscad/snap_engine.hpp"
 tags: [module, snap, nscad]
 authored_by: "build_index.py"
-created: "2026-12-27"
-updated: "2026-12-27"
-source_commit: "6f68c58"
+created: "2026-12-30"
+updated: "2026-12-30"
+source_commit: "002b303"
 human_approved: false
 ---
 
@@ -22,18 +22,18 @@ Object snap (`SnapEngine`), orthogonal/polar/grid and intersection pair limit.
 
 ## File & Symbol Inventory
 
-- **Total Files**: 2 (`include/`: 1, `src/`: 1), total **848** LOC (`nscad/include/nscad/snap_engine.hpp:1`).
+- **Total Files**: 2 (`include/`: 1, `src/`: 1), total **881** LOC (`nscad/include/nscad/snap_engine.hpp:1`).
 - **Depends On Modules**: [database](mod-database.md), [edit](mod-edit.md), [geometry](mod-geometry.md), [internal](mod-internal.md), [math](mod-math.md), [policy](mod-policy.md)
 - **Used By Modules**: *(none)*
 
 | Layer | File | Lines | SHA-256 |
 |---|---|---|---|
-| `include` | `nscad/include/nscad/snap_engine.hpp` | 151 | `7122628247e4dd01ba10154b06fbbc7ada6ccd185ad454f29f8d906d35288216` |
-| `src` | `nscad/src/snap/SnapEngine.cpp` | 697 | `d04e0b48015690279ebe1c12ee95ec1a1a75cc82ecc0ce744f447142e806026f` |
+| `include` | `nscad/include/nscad/snap_engine.hpp` | 152 | `e3dc96409c796296b7d1e04be1eafec1825f75568de30ad040e0fd705edc5016` |
+| `src` | `nscad/src/snap/SnapEngine.cpp` | 729 | `ac5f411c192b9f7cad9db8556fa6afdf31038a21bca4a869c9f5e6a804729048` |
 
 ## Main Claims
 
-- `struct` `nscad::kernel::(anon)::NearCandidate` type is defined in this module (`nscad/src/snap/SnapEngine.cpp:181`).
+- `struct` `nscad::kernel::(anon)::NearCandidate` type is defined in this module (`nscad/src/snap/SnapEngine.cpp:229`).
 - `class` `nscad::kernel::SnapEngine` type is defined in this module (`nscad/include/nscad/snap_engine.hpp:91`).
 - `using` `nscad::kernel::SnapFlags` type is defined in this module (`nscad/include/nscad/snap_engine.hpp:29`).
 - `enum` `nscad::kernel::SnapMode` type is defined in this module (`nscad/include/nscad/snap_engine.hpp:17`).
@@ -45,13 +45,13 @@ Object snap (`SnapEngine`), orthogonal/polar/grid and intersection pair limit.
 - `nscad::kernel::snap_supports` API entry (`nscad/include/nscad/snap_engine.hpp:42`) 1 direct callers / 1 transitive (including direct) and 1 direct tests.
 - `nscad::kernel::SnapEngine::active_modes` API entry (`nscad/include/nscad/snap_engine.hpp:104`) 0 direct callers / 0 transitive (including direct) and 1 direct tests.
 - `nscad::kernel::SnapEngine::tolerance` API entry (`nscad/include/nscad/snap_engine.hpp:110`) 0 direct callers / 0 transitive (including direct) and 1 direct tests.
-- The module uses the `policy::ANGLE_EPS` constant at 2 points (e.g. `nscad/src/snap/SnapEngine.cpp:591`).
-- The module uses the `policy::GEOMETRIC_EPS` constant at 11 points (e.g. `nscad/src/snap/SnapEngine.cpp:74`).
-- The module uses the `policy::MAX_SNAP_PAIR_TESTS` constant at 1 points (e.g. `nscad/src/snap/SnapEngine.cpp:440`).
-- The module uses the `policy::MIN_LEN_SQ` constant at 1 points (e.g. `nscad/src/snap/SnapEngine.cpp:92`).
-- Deterministic `math::acos` is called at 1 points (e.g. `nscad/src/snap/SnapEngine.cpp:668`).
-- Deterministic `math::atan2` is called at 10 points (e.g. `nscad/src/snap/SnapEngine.cpp:366`).
-- Deterministic `math::sincos` is called at 1 points (e.g. `nscad/src/snap/SnapEngine.cpp:624`).
+- The module uses the `policy::ANGLE_EPS` constant at 1 points (e.g. `nscad/src/snap/SnapEngine.cpp:647`).
+- The module uses the `policy::GEOMETRIC_EPS` constant at 13 points (e.g. `nscad/src/snap/SnapEngine.cpp:77`).
+- The module uses the `policy::MAX_SNAP_PAIR_TESTS` constant at 1 points (e.g. `nscad/src/snap/SnapEngine.cpp:488`).
+- The module uses the `policy::MIN_LEN_SQ` constant at 1 points (e.g. `nscad/src/snap/SnapEngine.cpp:126`).
+- Deterministic `math::acos` is called at 1 points (e.g. `nscad/src/snap/SnapEngine.cpp:700`).
+- Deterministic `math::atan2` is called at 10 points (e.g. `nscad/src/snap/SnapEngine.cpp:414`).
+- Deterministic `math::sincos` is called at 1 points (e.g. `nscad/src/snap/SnapEngine.cpp:655`).
 
 ## Direct AST Test Coverage
 

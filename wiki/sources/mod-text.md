@@ -1,13 +1,13 @@
 ---
 type: source
 title: "Module: text (Leader & MText Layout)"
-description: "Arrow/line/note (`Leader`) and multi-line text wrapping (`MText`). (4 files, 285 LOC)."
+description: "Arrow/line/note (`Leader`) and multi-line text wrapping (`MText`). (4 files, 333 LOC)."
 resource: "nscad/include/nscad/leader.hpp"
 tags: [module, text, nscad]
 authored_by: "build_index.py"
-created: "2026-12-27"
-updated: "2026-12-27"
-source_commit: "6f68c58"
+created: "2026-12-30"
+updated: "2026-12-30"
+source_commit: "002b303"
 human_approved: false
 ---
 
@@ -22,25 +22,24 @@ Arrow/line/note (`Leader`) and multi-line text wrapping (`MText`).
 
 ## File & Symbol Inventory
 
-- **Total Files**: 4 (`include/`: 2, `src/`: 2), total **285** LOC (`nscad/include/nscad/leader.hpp:1`).
+- **Total Files**: 4 (`include/`: 2, `src/`: 2), total **333** LOC (`nscad/include/nscad/leader.hpp:1`).
 - **Depends On Modules**: [database](mod-database.md), [geometry](mod-geometry.md), [internal](mod-internal.md), [math](mod-math.md), [policy](mod-policy.md)
-- **Used By Modules**: [database](mod-database.md), [format](mod-format.md), [geometry](mod-geometry.md)
+- **Used By Modules**: [database](mod-database.md), [dimension](mod-dimension.md), [format](mod-format.md), [geometry](mod-geometry.md)
 
 | Layer | File | Lines | SHA-256 |
 |---|---|---|---|
 | `include` | `nscad/include/nscad/leader.hpp` | 22 | `5ff9686bc818e0c691dc103f5cad13cbc1d096887d244feec459bf7f8c92736a` |
-| `include` | `nscad/include/nscad/mtext.hpp` | 27 | `444ca212dea6137717248e4e445bf65c877b37facaa0901be440edbca1d52f3c` |
-| `src` | `nscad/src/text/Leader.cpp` | 88 | `144bfe821b30be7e2e5e1f01db65f4f367bcf8bd0775a75ec3cff9f2390b02c8` |
-| `src` | `nscad/src/text/MText.cpp` | 148 | `0a40396a7812640a0d178e9d40c6cccabffcf390c8cba8a21bb6f59e0054b6d7` |
+| `include` | `nscad/include/nscad/mtext.hpp` | 36 | `cef308e7a564819a1b75b8ae96966ded8fbfa999c34418f70b7342545f7cb18f` |
+| `src` | `nscad/src/text/Leader.cpp` | 88 | `8acf5cf48e59ae1a639ae62f602c3dc192aa15fc04dfef202ae53f5319612e22` |
+| `src` | `nscad/src/text/MText.cpp` | 187 | `c8749f0680f73ba840222a446ad700452d00f2c67d0d21a4fc963be51ec20b73` |
 
 ## Main Claims
 
 - `class` `nscad::kernel::Leader` type is defined in this module (`nscad/include/nscad/leader.hpp:10`).
 - `class` `nscad::kernel::MText` type is defined in this module (`nscad/include/nscad/mtext.hpp:13`).
-- The module uses the `policy::ANGLE_EPS` constant at 3 points (e.g. `nscad/src/text/Leader.cpp:52`).
-- The module uses the `policy::GEOMETRIC_EPS` constant at 4 points (e.g. `nscad/src/text/Leader.cpp:20`).
-- The module uses the `policy::TEXT_WIDTH_FACTOR` constant at 2 points (e.g. `nscad/src/text/MText.cpp:68`).
-- Deterministic `math::atan2` is called at 1 points (e.g. `nscad/src/text/Leader.cpp:51`).
+- The module uses the `policy::GEOMETRIC_EPS` constant at 5 points (e.g. `nscad/src/text/Leader.cpp:21`).
+- The module defines the `MText::TEXT_WIDTH_FACTOR` constant (`nscad/include/nscad/mtext.hpp:17`); with 5 direct uses across the kernel (e.g. `nscad/src/dimension/Dimension.cpp:888`).
+- Deterministic `math::atan2` is called at 1 points (e.g. `nscad/src/text/Leader.cpp:52`).
 
 ## Direct AST Test Coverage
 

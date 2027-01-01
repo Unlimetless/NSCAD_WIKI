@@ -1595,7 +1595,16 @@ def validate_verdicts_json(
                     probs.append(f"{where} ({loc}): DEFERRED ref {ref_s} not found in actions/backlog.md")
                 else:
                     status, spans = backlog_map[ref_s]
-                    if status != "OPEN":
+                    try:
+                        _rel_hist = ctx.report_dir.resolve().relative_to((ctx.root / "actions").resolve())
+                        _is_archived_hist = (
+                            len(_rel_hist.parts) == 1
+                            and _rel_hist.name.startswith("plan-")
+                            and _rel_hist.name.endswith("-history")
+                        )
+                    except ValueError:
+                        _is_archived_hist = False
+                    if not _is_archived_hist and status != "OPEN":
                         probs.append(
                             f"{where} ({loc}): DEFERRED ref {ref_s} status is {status!r}, expected 'OPEN'"
                         )

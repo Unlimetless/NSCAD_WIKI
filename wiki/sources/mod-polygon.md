@@ -1,13 +1,13 @@
 ---
 type: source
 title: "Module: polygon (Polygon2D, Region, Offset & Simplify)"
-description: "`Polygon2D` measurement/validation, single/multi-ring offset, slicing, `Region` and `Simplify`. (13 files, 3441 LOC)."
+description: "`Polygon2D` measurement/validation, single/multi-ring offset, slicing, `Region` and `Simplify`. (13 files, 3459 LOC)."
 resource: "nscad/include/nscad/offset_rings.hpp"
 tags: [module, polygon, nscad]
 authored_by: "build_index.py"
-created: "2026-12-27"
-updated: "2026-12-27"
-source_commit: "6f68c58"
+created: "2026-12-30"
+updated: "2026-12-30"
+source_commit: "002b303"
 human_approved: false
 ---
 
@@ -22,7 +22,7 @@ Parent: [Main Index](../../index.md) | Inventory: [codebase-inventory.md](../ind
 
 ## File & Symbol Inventory
 
-- **Total Files**: 13 (`include/`: 5, `src/`: 8), total **3441** LOC (`nscad/include/nscad/offset_rings.hpp:1`).
+- **Total Files**: 13 (`include/`: 5, `src/`: 8), total **3459** LOC (`nscad/include/nscad/offset_rings.hpp:1`).
 - **Depends On Modules**: [boolean](mod-boolean.md), [geometry](mod-geometry.md), [internal](mod-internal.md), [policy](mod-policy.md)
 - **Used By Modules**: [boolean](mod-boolean.md), [edit](mod-edit.md), [geometry](mod-geometry.md)
 
@@ -31,39 +31,39 @@ Parent: [Main Index](../../index.md) | Inventory: [codebase-inventory.md](../ind
 | `include` | `nscad/include/nscad/offset_rings.hpp` | 74 | `bbafe8bb84411d962418a63d229be2e25ba49f1060cd58b974b4463a7d1deca2` |
 | `include` | `nscad/include/nscad/polygon_offset.hpp` | 63 | `d4748e921be5dac406c654bc8438d5e9708ba01bd2aa8bcebf1d2732a991836b` |
 | `include` | `nscad/include/nscad/polygon_slice.hpp` | 15 | `c43eacdbc07e5ba7a258c63a86afeb9cd1601203b86b379609fa1b678354cd2d` |
-| `include` | `nscad/include/nscad/region.hpp` | 85 | `5a97095227129fa6e5db251c8edc833de51b19ea02137d6caa2d5b2ac34c9825` |
+| `include` | `nscad/include/nscad/region.hpp` | 87 | `fa3923fdad66b9a860f6dbd4a1434f671066ca75c6e527a49dd8275bc732ba0b` |
 | `include` | `nscad/include/nscad/simplify.hpp` | 69 | `7c424662964b3d02fcae7f2866884324d5b248c1e89a975dd1d9f070bdb27f74` |
-| `src` | `nscad/src/polygon/OffsetRings.cpp` | 755 | `6089d482b8f8f64231d64ed5672339d2e1e80291e10f9aa3ade5a00bf329f46b` |
-| `src` | `nscad/src/polygon/OffsetRingsCheck.cpp` | 400 | `04b0dbdb9f0dc779d52ef10809fedc5219c84eb5de1ac53a4168d7887d56d904` |
-| `src` | `nscad/src/polygon/Polygon.cpp` | 182 | `22b0eea6b2b47d5bae146cd59f55311b9e63b6c3df9663b263e95e5f3f695901` |
-| `src` | `nscad/src/polygon/PolygonOffset.cpp` | 1000 | `111e35ca02e5440e51e8f38e333034c4a751442fe00c86b9c3f399b0b774abe9` |
-| `src` | `nscad/src/polygon/PolygonSlice.cpp` | 117 | `b3f584e48f251fab69ad12273b30d639c0e11a83ea97165d39392e00a7d17188` |
-| `src` | `nscad/src/polygon/PolygonValidate.cpp` | 254 | `9fc48e54c0ad5b412a55d07676a54f0a81fa8e4b08ff4d5b1fe2e40e612b9595` |
-| `src` | `nscad/src/polygon/Region.cpp` | 240 | `251d0cebaac80d02bb708b0e5e688270e75750999f1332dc7df7292be5991ba3` |
+| `src` | `nscad/src/polygon/OffsetRings.cpp` | 755 | `a5b8ca00f762555a79ce816a40e55db3126bf331ec4450374805f8fd1bcfa6a6` |
+| `src` | `nscad/src/polygon/OffsetRingsCheck.cpp` | 400 | `6950952b230a406fe45c82923991dad12cccf1d23208703c54ce7c039f0b84fc` |
+| `src` | `nscad/src/polygon/Polygon.cpp` | 192 | `bea181e8606f59407d81dda6b1c65e0d4ffcbf59dbbd2915a62a5bd002471663` |
+| `src` | `nscad/src/polygon/PolygonOffset.cpp` | 1001 | `3993494c01b9a591ee3b2ed24c603027e9b0871c00c418e451b474ea538091cb` |
+| `src` | `nscad/src/polygon/PolygonSlice.cpp` | 124 | `b76420d609be640a53f578040631a79a28fce8f67dc350534de5973878005d58` |
+| `src` | `nscad/src/polygon/PolygonValidate.cpp` | 255 | `5096fb37f353869b2680d810fd0bad07f5ece82699b1171577bfe50adad9a5ce` |
+| `src` | `nscad/src/polygon/Region.cpp` | 237 | `dd0330656419170a09a336a23ce579c77617055ec6c8c3474a8bb036a2343cf8` |
 | `src` | `nscad/src/polygon/Simplify.cpp` | 187 | `61db180208f42d027fd440ebf0cf6a09368c09da1d7ebf3d3392312ef687c8ba` |
 
 ## Main Claims
 
-- `struct` `nscad::kernel::(anon)::OffsetInput` type is defined in this module (`nscad/src/polygon/PolygonOffset.cpp:200`).
-- `struct` `nscad::kernel::(anon)::RingState` type is defined in this module (`nscad/src/polygon/PolygonOffset.cpp:212`).
-- `struct` `nscad::kernel::(anon)::ShiftedLine` type is defined in this module (`nscad/src/polygon/PolygonOffset.cpp:196`).
-- `struct` `nscad::kernel::Region` type is defined in this module (`nscad/include/nscad/region.hpp:17`).
+- `struct` `nscad::kernel::(anon)::OffsetInput` type is defined in this module (`nscad/src/polygon/PolygonOffset.cpp:197`).
+- `struct` `nscad::kernel::(anon)::RingState` type is defined in this module (`nscad/src/polygon/PolygonOffset.cpp:209`).
+- `struct` `nscad::kernel::(anon)::ShiftedLine` type is defined in this module (`nscad/src/polygon/PolygonOffset.cpp:193`).
+- `struct` `nscad::kernel::Region` type is defined in this module (`nscad/include/nscad/region.hpp:18`).
 - `struct` `nscad::kernel::SimplifyResult` type is defined in this module (`nscad/include/nscad/simplify.hpp:33`).
 - `struct` `nscad::kernel::detail::EdgeRun` type is defined in this module (`nscad/src/polygon/OffsetRings.cpp:246`).
-- `struct` `nscad::kernel::detail::OffsetLine` type is defined in this module (`nscad/src/polygon/OffsetRings.cpp:60`).
+- `struct` `nscad::kernel::detail::OffsetLine` type is defined in this module (`nscad/src/polygon/OffsetRings.cpp:61`).
 - `struct` `nscad::kernel::detail::OnLine` type is defined in this module (`nscad/src/polygon/OffsetRings.cpp:508`).
 - `struct` `nscad::kernel::detail::OutsetRegion` type is defined in this module (`nscad/src/polygon/OffsetRings.cpp:395`).
 - `struct` `nscad::kernel::detail::RingOwner` type is defined in this module (`nscad/src/polygon/OffsetRings.cpp:548`).
 - `struct` `nscad::kernel::detail::TaggedRing` type is defined in this module (`nscad/src/polygon/OffsetRings.cpp:614`).
-- `nscad::kernel::Region::hole_count` API entry (`nscad/include/nscad/region.hpp:31`) 0 direct callers / 0 transitive (including direct) and 2 direct tests.
-- `nscad::kernel::Region::area` API entry (`nscad/include/nscad/region.hpp:23`) 1 direct callers / 1 transitive (including direct) and 2 direct tests.
-- `nscad::kernel::Region::empty` API entry (`nscad/include/nscad/region.hpp:30`) 0 direct callers / 0 transitive (including direct) and 0 direct tests.
-- The module uses the `policy::ANGLE_EPS` constant at 3 points (e.g. `nscad/src/polygon/OffsetRings.cpp:78`).
-- The module uses the `policy::DENOM_EPS` constant at 2 points (e.g. `nscad/src/polygon/PolygonSlice.cpp:78`).
-- The module uses the `policy::GEOMETRIC_EPS` constant at 29 points (e.g. `nscad/include/nscad/region.hpp:42`).
-- The module uses the `policy::MAX_COORDINATE` constant at 2 points (e.g. `nscad/src/polygon/PolygonOffset.cpp:917`).
-- The module uses the `policy::MIN_LEN_SQ` constant at 9 points (e.g. `nscad/src/polygon/Polygon.cpp:79`).
-- The module uses the `policy::PARALLEL_REL_TOL` constant at 3 points (e.g. `nscad/src/polygon/OffsetRings.cpp:523`).
+- `nscad::kernel::Region::hole_count` API entry (`nscad/include/nscad/region.hpp:32`) 0 direct callers / 0 transitive (including direct) and 2 direct tests.
+- `nscad::kernel::Region::area` API entry (`nscad/include/nscad/region.hpp:24`) 1 direct callers / 1 transitive (including direct) and 2 direct tests.
+- `nscad::kernel::Region::empty` API entry (`nscad/include/nscad/region.hpp:31`) 0 direct callers / 0 transitive (including direct) and 0 direct tests.
+- The module uses the `policy::DENOM_EPS` constant at 2 points (e.g. `nscad/src/polygon/PolygonSlice.cpp:80`).
+- The module uses the `policy::GEOMETRIC_EPS` constant at 27 points (e.g. `nscad/include/nscad/region.hpp:44`).
+- The module uses the `policy::MAX_COORDINATE` constant at 2 points (e.g. `nscad/src/polygon/PolygonOffset.cpp:918`).
+- The module uses the `policy::MIN_LEN_SQ` constant at 8 points (e.g. `nscad/src/polygon/Polygon.cpp:80`).
+- The module uses the `policy::PARALLEL_REL_TOL` constant at 2 points (e.g. `nscad/src/polygon/OffsetRings.cpp:523`).
+- The module uses the `policy::REL_TOL` constant at 1 points (e.g. `nscad/src/polygon/PolygonOffset.cpp:70`).
 - Exact/angle helper `exact_range_ok` is called at 2 points (e.g. `nscad/src/polygon/OffsetRingsCheck.cpp:342`).
 - Exact/angle helper `on_closed_segment` is called at 7 points (e.g. `nscad/src/polygon/OffsetRingsCheck.cpp:120`).
 - Exact/angle helper `orient_sign` is called at 11 points (e.g. `nscad/src/polygon/OffsetRingsCheck.cpp:119`).

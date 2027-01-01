@@ -5,9 +5,9 @@ description: "nscad::kernel::SpatialIndex (class): referenced by 2 core modules,
 resource: "nscad/include/nscad/spatial_index.hpp"
 tags: [entity, selection, spatial-index, core-type]
 authored_by: "build_index.py"
-created: "2026-12-27"
-updated: "2026-12-27"
-source_commit: "6f68c58"
+created: "2026-12-30"
+updated: "2026-12-30"
+source_commit: "002b303"
 human_approved: false
 ---
 
@@ -24,10 +24,10 @@ Parent: [Main Index](../../index.md) | Source Module: [mod-selection](../sources
 
 - `nscad::kernel::SpatialIndex` (`class`) type is defined at `nscad/include/nscad/spatial_index.hpp:16` and is referenced by `2` core modules.
 - The defining header `nscad/include/nscad/spatial_index.hpp:1` is `#include`d by `3` core files in total.
-- `nscad::kernel::SpatialIndex::SpatialIndex` method (`nscad/include/nscad/spatial_index.hpp:27`) has `0` direct callers and `0` direct AST tests.
-- `nscad::kernel::SpatialIndex::operator=` method (`nscad/include/nscad/spatial_index.hpp:28`) has `0` direct callers and `0` direct AST tests.
-- `nscad::kernel::SpatialIndex::size` method (`nscad/include/nscad/spatial_index.hpp:50`) has `0` direct callers and `2` direct AST tests.
-- `nscad::kernel::SpatialIndex::empty` method (`nscad/include/nscad/spatial_index.hpp:53`) has `0` direct callers and `2` direct AST tests.
+- `nscad::kernel::SpatialIndex::SpatialIndex` method (`nscad/include/nscad/spatial_index.hpp:29`) has `0` direct callers and `0` direct AST tests.
+- `nscad::kernel::SpatialIndex::operator=` method (`nscad/include/nscad/spatial_index.hpp:30`) has `0` direct callers and `0` direct AST tests.
+- `nscad::kernel::SpatialIndex::size` method (`nscad/include/nscad/spatial_index.hpp:52`) has `0` direct callers and `2` direct AST tests.
+- `nscad::kernel::SpatialIndex::empty` method (`nscad/include/nscad/spatial_index.hpp:55`) has `0` direct callers and `2` direct AST tests.
 
 ## Used By Modules
 
@@ -40,6 +40,7 @@ Parent: [Main Index](../../index.md) | Source Module: [mod-selection](../sources
 
 <!-- AUTO-GENERATED:END -->
 
+<!-- LIVE-REFS-COMMIT: 002b303 -->
 ## Synthesis
 
-- `SpatialIndex` deletes (`= delete`) the copy constructor and assignment operator and hides the node definition behind an opaque `struct Node` kept in `SpatialIndex.cpp` via `std::unique_ptr<Node> root_` (`nscad/include/nscad/spatial_index.hpp:27-28`, `nscad/include/nscad/spatial_index.hpp:72-75`).
+- `SpatialIndex` deletes (`= delete`) the copy constructor and assignment operator and hides the node definition behind an opaque `struct Node` kept in `SpatialIndex.cpp` via `std::unique_ptr<Node> root_` (`nscad/include/nscad/spatial_index.hpp:29-30`, `nscad/include/nscad/spatial_index.hpp:75-78`).

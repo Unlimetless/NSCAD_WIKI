@@ -1,13 +1,13 @@
 ---
 type: entity
 title: "Entity: DimensionType"
-description: "nscad::kernel::DimensionType (enum): referenced by 7 core modules, cross-module C++ type (nscad/include/nscad/entities.hpp:62)."
+description: "nscad::kernel::DimensionType (enum): referenced by 7 core modules, cross-module C++ type (nscad/include/nscad/entities.hpp:63)."
 resource: "nscad/include/nscad/entities.hpp"
 tags: [entity, database, dimension-type, core-type]
 authored_by: "build_index.py"
-created: "2026-12-27"
-updated: "2026-12-27"
-source_commit: "6f68c58"
+created: "2026-12-30"
+updated: "2026-12-30"
+source_commit: "002b303"
 human_approved: false
 ---
 
@@ -18,11 +18,11 @@ Parent: [Main Index](../../index.md) | Source Module: [mod-database](../sources/
 
 ## Summary
 
-`nscad::kernel::DimensionType` (`enum`) is a C++ entity defined at `nscad/include/nscad/entities.hpp:62` and referenced by `7` core modules.
+`nscad::kernel::DimensionType` (`enum`) is a C++ entity defined at `nscad/include/nscad/entities.hpp:63` and referenced by `7` core modules.
 
 ## Main Claims
 
-- `nscad::kernel::DimensionType` (`enum`) type is defined at `nscad/include/nscad/entities.hpp:62` and is referenced by `7` core modules.
+- `nscad::kernel::DimensionType` (`enum`) type is defined at `nscad/include/nscad/entities.hpp:63` and is referenced by `7` core modules.
 - The defining header `nscad/include/nscad/entities.hpp:1` is `#include`d by `32` core files in total.
 
 ## Used By Modules

@@ -1,13 +1,13 @@
 ---
 type: entity
 title: "Entity: CadBlock"
-description: "nscad::kernel::CadBlock (struct): referenced by 8 core modules, cross-module C++ type (nscad/include/nscad/entities.hpp:495)."
+description: "nscad::kernel::CadBlock (struct): referenced by 8 core modules, cross-module C++ type (nscad/include/nscad/entities.hpp:496)."
 resource: "nscad/include/nscad/entities.hpp"
 tags: [entity, database, cad-block, core-type]
 authored_by: "build_index.py"
-created: "2026-12-27"
-updated: "2026-12-27"
-source_commit: "6f68c58"
+created: "2026-12-30"
+updated: "2026-12-30"
+source_commit: "002b303"
 human_approved: false
 ---
 
@@ -18,14 +18,14 @@ Parent: [Main Index](../../index.md) | Source Module: [mod-database](../sources/
 
 ## Summary
 
-`nscad::kernel::CadBlock` (`struct`) is a C++ entity defined at `nscad/include/nscad/entities.hpp:495` and referenced by `8` core modules.
+`nscad::kernel::CadBlock` (`struct`) is a C++ entity defined at `nscad/include/nscad/entities.hpp:496` and referenced by `8` core modules.
 
 ## Main Claims
 
-- `nscad::kernel::CadBlock` (`struct`) type is defined at `nscad/include/nscad/entities.hpp:495` and is referenced by `8` core modules.
+- `nscad::kernel::CadBlock` (`struct`) type is defined at `nscad/include/nscad/entities.hpp:496` and is referenced by `8` core modules.
 - The defining header `nscad/include/nscad/entities.hpp:1` is `#include`d by `32` core files in total.
-- `nscad::kernel::CadBlock::attribute_def_count` method (`nscad/include/nscad/entities.hpp:521`) has `0` direct callers and `5` direct AST tests.
-- `nscad::kernel::CadBlock::invalidate_bounds` method (`nscad/include/nscad/entities.hpp:544`) has `3` direct callers and `0` direct AST tests.
+- `nscad::kernel::CadBlock::attribute_def_count` method (`nscad/include/nscad/entities.hpp:522`) has `0` direct callers and `5` direct AST tests.
+- `nscad::kernel::CadBlock::invalidate_bounds` method (`nscad/include/nscad/entities.hpp:545`) has `3` direct callers and `0` direct AST tests.
 
 ## Used By Modules
 

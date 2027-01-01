@@ -1,13 +1,13 @@
 ---
 type: source
 title: "Module: dimension (Dimensioning Engine)"
-description: "Aligned, radius, diameter, angular and ordinate dimension geometry. (2 files, 1189 LOC)."
+description: "Aligned, radius, diameter, angular and ordinate dimension geometry. (2 files, 1203 LOC)."
 resource: "nscad/include/nscad/dimensions.hpp"
 tags: [module, dimension, nscad]
 authored_by: "build_index.py"
-created: "2026-12-27"
-updated: "2026-12-27"
-source_commit: "6f68c58"
+created: "2026-12-30"
+updated: "2026-12-30"
+source_commit: "002b303"
 human_approved: false
 ---
 
@@ -22,29 +22,29 @@ Aligned, radius, diameter, angular and ordinate dimension geometry.
 
 ## File & Symbol Inventory
 
-- **Total Files**: 2 (`include/`: 1, `src/`: 1), total **1189** LOC (`nscad/include/nscad/dimensions.hpp:1`).
-- **Depends On Modules**: [database](mod-database.md), [geometry](mod-geometry.md), [internal](mod-internal.md), [math](mod-math.md), [policy](mod-policy.md)
+- **Total Files**: 2 (`include/`: 1, `src/`: 1), total **1203** LOC (`nscad/include/nscad/dimensions.hpp:1`).
+- **Depends On Modules**: [database](mod-database.md), [geometry](mod-geometry.md), [internal](mod-internal.md), [math](mod-math.md), [policy](mod-policy.md), [text](mod-text.md)
 - **Used By Modules**: [block](mod-block.md), [database](mod-database.md), [edit](mod-edit.md), [geometry](mod-geometry.md), [undo](mod-undo.md)
 
 | Layer | File | Lines | SHA-256 |
 |---|---|---|---|
-| `include` | `nscad/include/nscad/dimensions.hpp` | 214 | `094e49d5cbb15626359a8262e9ed6daca0ea5be2b14a4006a472b638bde47cb5` |
-| `src` | `nscad/src/dimension/Dimension.cpp` | 975 | `d0bf16ad6e62f1f1f71321debc39aa51b768de9ec0a7044366c79aa6052a18ca` |
+| `include` | `nscad/include/nscad/dimensions.hpp` | 227 | `5d6b3e0be102b0d5cbd99e23540cca94b275c41a85758b75c7424df0c6780097` |
+| `src` | `nscad/src/dimension/Dimension.cpp` | 976 | `8e3e24706f307805385d3dae9071c42f40b0be3c713282570effc7b0c8eb9318` |
 
 ## Main Claims
 
-- `struct` `nscad::kernel::DimStyle` type is defined in this module (`nscad/include/nscad/dimensions.hpp:19`).
-- `class` `nscad::kernel::Dimension` type is defined in this module (`nscad/include/nscad/dimensions.hpp:67`).
-- `struct` `nscad::kernel::DimensionGeometry` type is defined in this module (`nscad/include/nscad/dimensions.hpp:44`).
-- The module uses the `policy::DIM_CHAIN_MERGE_DIST` constant at 1 points (e.g. `nscad/src/dimension/Dimension.cpp:771`).
-- The module uses the `policy::GEOMETRIC_EPS` constant at 12 points (e.g. `nscad/src/dimension/Dimension.cpp:226`).
-- The module uses the `policy::INV_SQRT_2` constant at 3 points (e.g. `nscad/src/dimension/Dimension.cpp:159`).
-- The module uses the `policy::MAX_COORDINATE` constant at 2 points (e.g. `nscad/src/dimension/Dimension.cpp:38`).
-- The module uses the `policy::MAX_DIM_PRECISION` constant at 2 points (e.g. `nscad/src/dimension/Dimension.cpp:71`).
-- The module uses the `policy::TEXT_WIDTH_FACTOR` constant at 1 points (e.g. `nscad/src/dimension/Dimension.cpp:887`).
-- Deterministic `math::atan2` is called at 5 points (e.g. `nscad/src/dimension/Dimension.cpp:170`).
-- Deterministic `math::hypot` is called at 2 points (e.g. `nscad/src/dimension/Dimension.cpp:741`).
-- Deterministic `math::sincos` is called at 3 points (e.g. `nscad/src/dimension/Dimension.cpp:342`).
+- `struct` `nscad::kernel::DimStyle` type is defined in this module (`nscad/include/nscad/dimensions.hpp:32`).
+- `class` `nscad::kernel::Dimension` type is defined in this module (`nscad/include/nscad/dimensions.hpp:80`).
+- `struct` `nscad::kernel::DimensionGeometry` type is defined in this module (`nscad/include/nscad/dimensions.hpp:57`).
+- The module defines the `nscad::kernel::DIM_CHAIN_MERGE_DIST` constant (`nscad/include/nscad/dimensions.hpp:25`); with 1 direct uses across the kernel (e.g. `nscad/src/dimension/Dimension.cpp:772`).
+- The module uses the `policy::GEOMETRIC_EPS` constant at 12 points (e.g. `nscad/src/dimension/Dimension.cpp:227`).
+- The module defines the `nscad::kernel::INV_SQRT_2` constant (`nscad/include/nscad/dimensions.hpp:20`); with 3 direct uses across the kernel (e.g. `nscad/src/dimension/Dimension.cpp:160`).
+- The module uses the `policy::MAX_COORDINATE` constant at 2 points (e.g. `nscad/src/dimension/Dimension.cpp:39`).
+- The module defines the `nscad::kernel::MAX_DIM_PRECISION` constant (`nscad/include/nscad/dimensions.hpp:17`); with 3 direct uses across the kernel (e.g. `nscad/src/database/DatabaseValidation.cpp:604`).
+- The module uses the `MText::TEXT_WIDTH_FACTOR` constant at 1 points (e.g. `nscad/src/dimension/Dimension.cpp:888`).
+- Deterministic `math::atan2` is called at 5 points (e.g. `nscad/src/dimension/Dimension.cpp:171`).
+- Deterministic `math::hypot` is called at 2 points (e.g. `nscad/src/dimension/Dimension.cpp:742`).
+- Deterministic `math::sincos` is called at 3 points (e.g. `nscad/src/dimension/Dimension.cpp:343`).
 
 ## Direct AST Test Coverage
 

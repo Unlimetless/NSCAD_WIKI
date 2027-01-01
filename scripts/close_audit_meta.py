@@ -53,6 +53,105 @@ import nscad_wiki_lib as lib  # noqa: E402
 
 BT = lib.BT
 COUNT_RE = re.compile(r"^[0-9]+/[0-9]+$")
+NSCAD_LINE_RE = re.compile(r"nscad/([A-Za-z0-9_./+-]+):(\d+)(?:-(\d+))?")
+REFRESHED_STAMP_RE = re.compile(r"\(refreshed\s+[0-9a-fA-F]{7,40}\)")
+
+
+def _stamp_refreshed(source: str, sha: str) -> str:
+    stamp = f"(refreshed {sha})"
+    if REFRESHED_STAMP_RE.search(source):
+        return REFRESHED_STAMP_RE.sub(stamp, source, count=1)
+    return f"{source.rstrip()} {stamp}" if source.strip() else stamp
+
+PINNED_DIRECT_RECORD = "actions/direct-policy-closure-002b303.md"
+PINNED_DIRECT_SHA = "002b303"
+DIRECT_SOURCE_LINK = "[direct-policy-closure-002b303.md](direct-policy-closure-002b303.md)"
+
+PINNED_DIRECT_CLOSURES: dict[str, dict[str, object]] = {
+    "ACT-POLICY-003": {
+        "fixed_sha": "7b30d4f",
+        "target": "`nscad/include/nscad/precision.hpp:111-114`",
+        "summary_replacements": [],
+    },
+    "ACT-POLICY-004": {
+        "fixed_sha": "70d9c77",
+        "target": "`nscad/include/nscad/checked_cast.hpp:83-88`",
+        "summary_replacements": [("geometry_primitives.cpp:591-593", "geometry_primitives.cpp:614-618")],
+    },
+    "ACT-POLICY-006": {
+        "fixed_sha": "c7888c7",
+        "target": "`nscad/include/nscad/precision.hpp:123-126`",
+        "summary_replacements": [],
+    },
+    "ACT-POLICY-012": {
+        "fixed_sha": "70d9c77",
+        "target": "`nscad/include/nscad/precision.hpp:66`, `nscad/src/polygon/PolygonSlice.cpp:80`, `:86`",
+        "summary_replacements": [],
+    },
+    "ACT-POLICY-013": {
+        "fixed_sha": "0b77ecf",
+        "target": "`nscad/src/text/MText.cpp:78-115`, `:108-110`",
+        "summary_replacements": [],
+    },
+    "ACT-POLICY-016": {
+        "fixed_sha": "70d9c77",
+        "target": "`nscad/src/polygon/PolygonSlice.cpp:80`, `:86`",
+        "summary_replacements": [],
+    },
+    "ACT-GEOMETRY-038": {
+        "fixed_sha": "c7888c7",
+        "target": "`nscad/src/block/BlockMath.cpp:57-58`",
+        "summary_replacements": [],
+    },
+    "ACT-GEOMETRY-040": {
+        "fixed_sha": "efe650d",
+        "target": "`nscad/src/edit/EditTrim.cpp:115-116`",
+        "summary_replacements": [],
+    },
+    "ACT-GEOMETRY-087": {
+        "fixed_sha": "1627967",
+        "target": "`nscad/src/hatch/HatchLoops.cpp:80-83`",
+        "summary_replacements": [],
+    },
+    "ACT-GEOMETRY-090": {
+        "fixed_sha": "678d2e6",
+        "target": "`nscad/src/snap/SnapEngine.cpp:698`",
+        "summary_replacements": [("nscad/src/internal/tolerance.hpp:58-62", "nscad/src/internal/tolerance.hpp:66-68")],
+    },
+}
+
+PINNED_DIRECT_FIXED_TARGET_UPDATES: dict[str, dict[str, object]] = {
+    "ACT-POLICY-001": {
+        "expected_sha": "5de45e3",
+        "target": "`nscad/include/nscad/precision.hpp:33`",
+        "summary_replacements": [],
+    },
+    "ACT-POLICY-005": {
+        "expected_sha": "9106f00",
+        "target": "`nscad/src/geometry/Geometry.cpp:762-774`, `nscad/include/nscad/precision.hpp:76`, `nscad/include/nscad/geometry.hpp:641-645`",
+        "summary_replacements": [],
+    },
+    "ACT-POLICY-007": {
+        "expected_sha": "5de45e3",
+        "target": "`nscad/include/nscad/precision.hpp:123-126`",
+        "summary_replacements": [],
+    },
+    "ACT-POLICY-008": {
+        "expected_sha": "c1d496b",
+        "target": "`nscad/include/nscad/checked_cast.hpp:93-100`",
+        "summary_replacements": [("`policy.hpp:174-176`, `:240`", "`checked_cast.hpp:57-59`, `:97`")],
+    },
+    "ACT-GEOMETRY-002": {
+        "expected_sha": "3a57002",
+        "target": "`nscad/include/nscad/precision.hpp:63` and `nscad/include/nscad/transform2d.hpp:115-137`",
+        "summary_replacements": [],
+    },
+    "ACT-GEOMETRY-006": {
+        "expected_sha": "3a57002",
+        "target": "`nscad/include/nscad/precision.hpp:63` vs `nscad/src/selection/Selection.cpp:622`",
+        "summary_replacements": [],
+    },
+}
 
 
 class Refused(Exception):
@@ -224,13 +323,149 @@ def run(root: Path, a: argparse.Namespace) -> int:
     return 0
 
 
+def _validate_target_refs_on_disk(root: Path, target: str, act_id: str) -> None:
+    found = False
+    for m in NSCAD_LINE_RE.finditer(target):
+        found = True
+        rel = "nscad/" + m.group(1)
+        s = int(m.group(2))
+        e = int(m.group(3)) if m.group(3) else s
+        fp = root / rel
+        if not fp.is_file():
+            raise Refused(f"{act_id}: target file not found on disk: {rel}")
+        total = len(fp.read_text(encoding="utf-8", errors="replace").splitlines())
+        if s < 1 or e < s or e > total:
+            raise Refused(f"{act_id}: target {rel}:{s}-{e} out of range on disk (1..{total})")
+    if not found:
+        raise Refused(f"{act_id}: no nscad/<path>:<line> ref in target {target!r}")
+
+
+def run_direct_record(root: Path, a: argparse.Namespace) -> int:
+    if a.skip_git_check or a.skip_lint_check:
+        raise Refused("--direct-record forbids --skip-git-check and --skip-lint-check")
+    rec_path = Path(a.direct_record)
+    if not rec_path.is_absolute():
+        rec_path = (root / rec_path).resolve()
+    else:
+        rec_path = rec_path.resolve()
+    try:
+        rec_rel = rec_path.relative_to(root.resolve()).as_posix()
+    except ValueError as exc:
+        raise Refused(f"--direct-record must lie inside repo root: {a.direct_record}") from exc
+    if rec_rel != PINNED_DIRECT_RECORD:
+        raise Refused(f"--direct-record is pinned to {PINNED_DIRECT_RECORD!r}, got {rec_rel!r}")
+    if not rec_path.is_file():
+        raise Refused(f"{PINNED_DIRECT_RECORD} not found")
+    if lib.ascii_problems(rec_path.read_bytes(), PINNED_DIRECT_RECORD):
+        raise Refused(f"{PINNED_DIRECT_RECORD} must be pure ASCII")
+    if a.sha and not lib.same_commit(a.sha, PINNED_DIRECT_SHA):
+        raise Refused(f"--direct-record is pinned to commit {PINNED_DIRECT_SHA}, got {a.sha!r}")
+    if not lib.is_git_root(root):
+        raise Refused("--direct-record requires a git repository")
+    head = lib.nscad_head(root)
+    if not lib.same_commit(head, PINNED_DIRECT_SHA):
+        raise Refused(f"--direct-record requires nscad HEAD {PINNED_DIRECT_SHA}, got {head}")
+    dirty = lib.nscad_dirty(root)
+    if dirty:
+        raise Refused("git status --short nscad is not empty: " + lib.summarize(dirty))
+
+    backlog_path = root / "actions" / "backlog.md"
+    orig_backlog = lib.read_text(backlog_path)
+    bl = lib.Backlog(orig_backlog)
+    modules: list[str] = []
+    closed_ids: list[str] = []
+    relocated_ids: list[str] = []
+
+    for act_id, spec in PINNED_DIRECT_CLOSURES.items():
+        it = bl.find(act_id)
+        if it is None:
+            raise Refused(f"{act_id} not found in actions/backlog.md")
+        fixed_sha = str(spec["fixed_sha"])
+        new_target = str(spec["target"])
+        _validate_target_refs_on_disk(root, new_target, act_id)
+        if it.status == "FIXED":
+            if it.resolution != fixed_sha:
+                raise Refused(f"{act_id} is already FIXED ({it.resolution}), expected {fixed_sha}")
+        elif it.status != "OPEN":
+            raise Refused(f"{act_id} has status {it.status}; expected OPEN (or FIXED ({fixed_sha}))")
+        cells = lib.split_cells(bl.lines[it.line])
+        cells[2] = new_target
+        summary = cells[3]
+        for old_s, new_s in spec["summary_replacements"]:  # type: ignore[union-attr]
+            if old_s in summary:
+                summary = summary.replace(old_s, new_s, 1)
+            elif new_s not in summary:
+                raise Refused(f"{act_id}: expected summary substring {old_s!r} not found")
+        cells[3] = summary
+        src_cell = _stamp_refreshed(cells[4], PINNED_DIRECT_SHA)
+        if DIRECT_SOURCE_LINK not in src_cell:
+            src_cell = f"{src_cell}, {DIRECT_SOURCE_LINK}"
+        cells[4] = src_cell
+        cells[5] = BT + f"FIXED ({fixed_sha})" + BT
+        bl.lines[it.line] = lib.join_cells(cells)
+        if it.status == "OPEN":
+            closed_ids.append(act_id)
+        if it.module not in modules:
+            modules.append(it.module)
+
+    for act_id, spec in PINNED_DIRECT_FIXED_TARGET_UPDATES.items():
+        it = bl.find(act_id)
+        if it is None:
+            raise Refused(f"{act_id} not found in actions/backlog.md")
+        exp_sha = str(spec["expected_sha"])
+        if it.status != "FIXED" or it.resolution != exp_sha:
+            raise Refused(f"{act_id}: expected FIXED ({exp_sha}), got {it.status} ({it.resolution})")
+        new_target = str(spec["target"])
+        _validate_target_refs_on_disk(root, new_target, act_id)
+        cells = lib.split_cells(bl.lines[it.line])
+        summary = cells[3]
+        for old_s, new_s in spec["summary_replacements"]:  # type: ignore[union-attr]
+            if old_s in summary:
+                summary = summary.replace(old_s, new_s, 1)
+            elif new_s not in summary:
+                raise Refused(f"{act_id}: expected summary substring {old_s!r} not found")
+        new_src = _stamp_refreshed(cells[4], PINNED_DIRECT_SHA)
+        if cells[2] != new_target or cells[3] != summary or cells[4] != new_src:
+            relocated_ids.append(act_id)
+        cells[2] = new_target
+        cells[3] = summary
+        cells[4] = new_src
+        bl.lines[it.line] = lib.join_cells(cells)
+
+    for mod in modules:
+        bl.recompute_summary(mod)
+
+    new_backlog = bl.text()
+    lrc, lout = _run_lint_strict(root)
+    if lrc != 0:
+        tail = "\n".join(lout.splitlines()[:25])
+        raise Refused("pre-write lint_wiki.py --strict failed (nothing written):\n" + tail)
+
+    print(f"close_audit_meta (--direct-record): {PINNED_DIRECT_RECORD} @ {PINNED_DIRECT_SHA}")
+    print(f"  closed OPEN -> FIXED ({len(closed_ids)}): " + (", ".join(closed_ids) or "none (already FIXED)"))
+    print(f"  relocated FIXED targets ({len(relocated_ids)}): " + (", ".join(relocated_ids) or "none (already up to date)"))
+    print(f"  summary recomputed for: {', '.join(modules)}")
+    if a.dry_run:
+        print("DRY RUN: nothing written.")
+        return 0
+    if new_backlog != orig_backlog:
+        lib.write_text(backlog_path, new_backlog)
+    lrc2, lout2 = _run_lint_strict(root)
+    if lrc2 != 0:
+        tail2 = "\n".join(lout2.splitlines()[:25])
+        raise Refused("post-write lint_wiki.py --strict failed:\n" + tail2)
+    print("DONE.")
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Phase 4b mechanical updates: backlog FIXED, plan COMPLETED, units.json AUDITED when no APPROVED row of the unit remains.")
-    ap.add_argument("--unit", required=True, help="Audit unit id from audits/units.json")
-    ap.add_argument("--batch", type=int, metavar="N", help="Batch number N of actions/plan-<unit>-<N>.md (required)")
-    ap.add_argument("--sha", required=True, help="New nscad commit short hash after the Phase 4 push")
-    ap.add_argument("--ctest", required=True, metavar="P/T", help="Verified ctest pass count, for example 10/10")
-    ap.add_argument("--kernel-tests", required=True, metavar="P/T", help="Verified kernel_tests count, for example 1743/1743")
+    ap.add_argument("--direct-record", metavar="PATH", help="Pinned owner-approved direct closure record (relaxes Phase 4b flags)")
+    ap.add_argument("--unit", help="Audit unit id from audits/units.json (required unless --direct-record)")
+    ap.add_argument("--batch", type=int, metavar="N", help="Batch number N of actions/plan-<unit>-<N>.md (required unless --direct-record)")
+    ap.add_argument("--sha", help="New nscad commit short hash after the Phase 4 push (required unless --direct-record)")
+    ap.add_argument("--ctest", metavar="P/T", help="Verified ctest pass count, for example 10/10 (required unless --direct-record)")
+    ap.add_argument("--kernel-tests", metavar="P/T", help="Verified kernel_tests count, for example 1743/1743 (required unless --direct-record)")
     ap.add_argument("--fixed", nargs="+", metavar="ACT-ID", help="ACT ids to mark FIXED (default: plan scope table Yes rows)")
     ap.add_argument("--add-file", nargs="+", metavar="PATH", help="New nscad/ files to append to the unit file list")
     ap.add_argument("--skip-git-check", action="store_true", help="Skip the git commit and clean-tree checks")
@@ -238,6 +473,20 @@ def main() -> int:
     ap.add_argument("--dry-run", action="store_true", help="Print the changes and write nothing")
     ap.add_argument("--root", metavar="DIR", help="Repository root (default: parent of scripts/)")
     a = ap.parse_args()
+    root = Path(a.root).resolve() if a.root else lib.DEFAULT_ROOT
+    if a.direct_record:
+        try:
+            return run_direct_record(root, a)
+        except Refused as exc:
+            print(f"REFUSED: {exc}", file=sys.stderr)
+            return 1
+        except (ValueError, OSError, json.JSONDecodeError) as exc:
+            print(f"Error: {exc}", file=sys.stderr)
+            return 2
+    for flag, val in (("--unit", a.unit), ("--sha", a.sha), ("--ctest", a.ctest), ("--kernel-tests", a.kernel_tests)):
+        if not val:
+            print(f"Error: {flag} is required", file=sys.stderr)
+            return 2
     if not lib.UNIT_ID_RE.match(a.unit):
         print(f"Error: invalid unit id {a.unit!r}", file=sys.stderr)
         return 2
@@ -247,7 +496,6 @@ def main() -> int:
     if a.batch < 1:
         print("Error: --batch N must be 1 or greater", file=sys.stderr)
         return 2
-    root = Path(a.root).resolve() if a.root else lib.DEFAULT_ROOT
     try:
         return run(root, a)
     except Refused as exc:

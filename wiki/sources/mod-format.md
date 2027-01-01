@@ -1,13 +1,13 @@
 ---
 type: source
 title: "Module: format (Native .nscad JSON Persistence)"
-description: "Streaming `.nscad` JSON save/load and schema validation. (4 files, 2112 LOC)."
+description: "Streaming `.nscad` JSON save/load and schema validation. (4 files, 2114 LOC)."
 resource: "nscad/include/nscad/persistence.hpp"
 tags: [module, format, nscad]
 authored_by: "build_index.py"
-created: "2026-12-27"
-updated: "2026-12-27"
-source_commit: "6f68c58"
+created: "2026-12-30"
+updated: "2026-12-30"
+source_commit: "002b303"
 human_approved: false
 ---
 
@@ -22,26 +22,26 @@ Streaming `.nscad` JSON save/load and schema validation.
 
 ## File & Symbol Inventory
 
-- **Total Files**: 4 (`include/`: 1, `src/`: 3), total **2112** LOC (`nscad/include/nscad/persistence.hpp:1`).
+- **Total Files**: 4 (`include/`: 1, `src/`: 3), total **2114** LOC (`nscad/include/nscad/persistence.hpp:1`).
 - **Depends On Modules**: [database](mod-database.md), [internal](mod-internal.md), [policy](mod-policy.md), [text](mod-text.md)
 - **Used By Modules**: *(none)*
 
 | Layer | File | Lines | SHA-256 |
 |---|---|---|---|
-| `include` | `nscad/include/nscad/persistence.hpp` | 151 | `dd291e56ef95f4ea712fe02bfc8559730053da665f558824cf60624bf6df4a11` |
+| `include` | `nscad/include/nscad/persistence.hpp` | 152 | `1586ab3b39b285b1d2881e0d628c2cb69fa73f2d792fd3a63860ed1e277606e7` |
 | `src` | `nscad/src/format/AttributePersistence.cpp` | 205 | `959898175198eabbf9147e1ed38bf5c83dd4bd65b5ea7dcb2204679b763720c8` |
-| `src` | `nscad/src/format/Persistence.cpp` | 1139 | `5064d63e330ad97e758a026283b55acbf1b3514e40ca6f63f430d461ffd9b02f` |
+| `src` | `nscad/src/format/Persistence.cpp` | 1140 | `350d415826115177c9cb8cb9fedcdfe3e7d76988be413eea630e922bbede36de` |
 | `src` | `nscad/src/format/PersistenceEntity.cpp` | 617 | `27294f23739a6a5adb5c67985506d5994fbddb292b5bf891f75f03f7cd5bb766` |
 
 ## Main Claims
 
-- `enum` `nscad::kernel::PersistenceError` type is defined in this module (`nscad/include/nscad/persistence.hpp:14`).
-- `struct` `nscad::kernel::PersistenceResult` type is defined in this module (`nscad/include/nscad/persistence.hpp:70`).
-- `nscad::kernel::PersistenceResult::operator bool` API entry (`nscad/include/nscad/persistence.hpp:75`) 0 direct callers / 0 transitive (including direct) and 0 direct tests.
-- The module uses the `policy::MAX_CONSTRAINTS` constant at 1 points (e.g. `nscad/src/format/Persistence.cpp:935`).
-- The module uses the `policy::MAX_DOCUMENT_BYTES` constant at 3 points (e.g. `nscad/src/format/Persistence.cpp:381`).
-- The module uses the `policy::MAX_ENTITY_ID` constant at 4 points (e.g. `nscad/src/format/Persistence.cpp:338`).
-- The module uses the `policy::MAX_JSON_VALUES` constant at 1 points (e.g. `nscad/src/format/Persistence.cpp:1009`).
+- `enum` `nscad::kernel::PersistenceError` type is defined in this module (`nscad/include/nscad/persistence.hpp:15`).
+- `struct` `nscad::kernel::PersistenceResult` type is defined in this module (`nscad/include/nscad/persistence.hpp:71`).
+- `nscad::kernel::PersistenceResult::operator bool` API entry (`nscad/include/nscad/persistence.hpp:76`) 0 direct callers / 0 transitive (including direct) and 0 direct tests.
+- The module uses the `policy::MAX_CONSTRAINTS` constant at 1 points (e.g. `nscad/src/format/Persistence.cpp:936`).
+- The module uses the `policy::MAX_DOCUMENT_BYTES` constant at 3 points (e.g. `nscad/src/format/Persistence.cpp:382`).
+- The module uses the `policy::MAX_ENTITY_ID` constant at 4 points (e.g. `nscad/src/format/Persistence.cpp:339`).
+- The module uses the `policy::MAX_JSON_VALUES` constant at 1 points (e.g. `nscad/src/format/Persistence.cpp:1010`).
 
 ## Direct AST Test Coverage
 

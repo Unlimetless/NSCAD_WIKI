@@ -1,13 +1,13 @@
 ---
 type: entity
 title: "Entity: BulgeKind"
-description: "nscad::kernel::BulgeKind (enum): referenced by 2 core modules, cross-module C++ type (nscad/include/nscad/geometry.hpp:423)."
+description: "nscad::kernel::BulgeKind (enum): referenced by 2 core modules, cross-module C++ type (nscad/include/nscad/geometry.hpp:416)."
 resource: "nscad/include/nscad/geometry.hpp"
 tags: [entity, geometry, bulge-kind, core-type]
 authored_by: "build_index.py"
-created: "2026-12-27"
-updated: "2026-12-27"
-source_commit: "6f68c58"
+created: "2026-12-30"
+updated: "2026-12-30"
+source_commit: "002b303"
 human_approved: false
 ---
 
@@ -18,12 +18,12 @@ Parent: [Main Index](../../index.md) | Source Module: [mod-geometry](../sources/
 
 ## Summary
 
-`nscad::kernel::BulgeKind` (`enum`) is a C++ entity defined at `nscad/include/nscad/geometry.hpp:423` and referenced by `2` core modules.
+`nscad::kernel::BulgeKind` (`enum`) is a C++ entity defined at `nscad/include/nscad/geometry.hpp:416` and referenced by `2` core modules.
 
 ## Main Claims
 
-- `nscad::kernel::BulgeKind` (`enum`) type is defined at `nscad/include/nscad/geometry.hpp:423` and is referenced by `2` core modules.
-- The defining header `nscad/include/nscad/geometry.hpp:1` is `#include`d by `56` core files in total.
+- `nscad::kernel::BulgeKind` (`enum`) type is defined at `nscad/include/nscad/geometry.hpp:416` and is referenced by `2` core modules.
+- The defining header `nscad/include/nscad/geometry.hpp:1` is `#include`d by `57` core files in total.
 
 ## Used By Modules
 
@@ -36,10 +36,10 @@ Parent: [Main Index](../../index.md) | Source Module: [mod-geometry](../sources/
 
 <!-- AUTO-GENERATED:END -->
 
-<!-- LIVE-REFS-COMMIT: 6f68c58 -->
+<!-- LIVE-REFS-COMMIT: 002b303 -->
 ## Synthesis
 
 ## Main Claims
 
-- `BulgeKind` is `Straight`, `Arc`, or `Degenerate`; every bulge consumer asks `bulge_kind` and none compares a raw bulge against its own threshold (`nscad/include/nscad/geometry.hpp:416-422`, `nscad/include/nscad/geometry.hpp:570-573`, `nscad/src/geometry/Geometry.cpp:470-488`).
-- Classification uses sagitta `0.5 * std::abs(bulge) * chord` against `policy::GEOMETRIC_EPS`; non-finite endpoints, bulge, or chord length returns `Degenerate` (`nscad/src/geometry/Geometry.cpp:474-487`, `nscad/include/nscad/policy.hpp:26`).
+- `BulgeKind` is `Straight`, `Arc`, or `Degenerate`; every bulge consumer asks `bulge_kind` and none compares a raw bulge against its own threshold (`nscad/include/nscad/geometry.hpp:409-416`, `nscad/include/nscad/geometry.hpp:570-573`, `nscad/src/geometry/Geometry.cpp:462-481`).
+- Classification uses sagitta `0.5 * std::abs(bulge) * chord` against `policy::GEOMETRIC_EPS`; non-finite endpoints, bulge, or chord length returns `Degenerate` (`nscad/src/geometry/Geometry.cpp:465-481`, `nscad/include/nscad/precision.hpp:31`).

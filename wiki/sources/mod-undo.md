@@ -1,13 +1,13 @@
 ---
 type: source
 title: "Module: undo (Transactions & Undo/Redo Stack)"
-description: "Inverse-delta transaction journal and bounded undo stack (`UndoStack`). (4 files, 1463 LOC)."
+description: "Inverse-delta transaction journal and bounded undo stack (`UndoStack`). (4 files, 1464 LOC)."
 resource: "nscad/include/nscad/transaction.hpp"
 tags: [module, undo, nscad]
 authored_by: "build_index.py"
-created: "2026-12-27"
-updated: "2026-12-27"
-source_commit: "6f68c58"
+created: "2026-12-30"
+updated: "2026-12-30"
+source_commit: "002b303"
 human_approved: false
 ---
 
@@ -22,24 +22,24 @@ Inverse-delta transaction journal and bounded undo stack (`UndoStack`).
 
 ## File & Symbol Inventory
 
-- **Total Files**: 4 (`include/`: 2, `src/`: 2), total **1463** LOC (`nscad/include/nscad/transaction.hpp:1`).
+- **Total Files**: 4 (`include/`: 2, `src/`: 2), total **1464** LOC (`nscad/include/nscad/transaction.hpp:1`).
 - **Depends On Modules**: [constraint](mod-constraint.md), [database](mod-database.md), [dimension](mod-dimension.md), [internal](mod-internal.md), [policy](mod-policy.md), [tables](mod-tables.md)
 - **Used By Modules**: [block](mod-block.md), [database](mod-database.md), [edit](mod-edit.md)
 
 | Layer | File | Lines | SHA-256 |
 |---|---|---|---|
 | `include` | `nscad/include/nscad/transaction.hpp` | 125 | `40f5de80a5427bfca1a3e7456df6a41f8345869a98f9ca7c5285c94f8f941672` |
-| `include` | `nscad/include/nscad/undo_stack.hpp` | 227 | `0d8ad5d815b7ebf7f575a06b0094ae718df3ccbe1c48c4af44477cdc73d378a4` |
+| `include` | `nscad/include/nscad/undo_stack.hpp` | 227 | `d8e9c4ccd657aefdced381ff314ddd04bc59ef88d567af1eb07c13336480c25a` |
 | `src` | `nscad/src/undo/Transaction.cpp` | 445 | `0e86183ff9285f2e09b94f6f673142459bec6915ca8e50e606ac65e3381fdbcc` |
-| `src` | `nscad/src/undo/Undo.cpp` | 666 | `daef3aa6f80f4b18741d2e4a3a5f754f19403258d14f2f0f8b0092e4df53c3a2` |
+| `src` | `nscad/src/undo/Undo.cpp` | 667 | `fe3073fe136614715c0a33439ebc4af46c4b1bbafd8b5db4ad302ff55a83fd79` |
 
 ## Main Claims
 
 - `struct` `nscad::kernel::CadTransaction` type is defined in this module (`nscad/include/nscad/transaction.hpp:69`).
 - `enum` `nscad::kernel::DeltaOp` type is defined in this module (`nscad/include/nscad/transaction.hpp:22`).
 - `struct` `nscad::kernel::InverseDelta` type is defined in this module (`nscad/include/nscad/transaction.hpp:38`).
-- `struct` `nscad::kernel::ReplayPlan::Step` type is defined in this module (`nscad/src/undo/Undo.cpp:133`).
-- `struct` `nscad::kernel::ReplayPlan` type is defined in this module (`nscad/src/undo/Undo.cpp:132`).
+- `struct` `nscad::kernel::ReplayPlan::Step` type is defined in this module (`nscad/src/undo/Undo.cpp:134`).
+- `struct` `nscad::kernel::ReplayPlan` type is defined in this module (`nscad/src/undo/Undo.cpp:133`).
 - `class` `nscad::kernel::TransactionGuard` type is defined in this module (`nscad/include/nscad/transaction.hpp:97`).
 - `struct` `nscad::kernel::UndoStack::Entry` type is defined in this module (`nscad/include/nscad/undo_stack.hpp:107`).
 - `class` `nscad::kernel::UndoStack::Ring` type is defined in this module (`nscad/include/nscad/undo_stack.hpp:116`).
@@ -64,7 +64,7 @@ Inverse-delta transaction journal and bounded undo stack (`UndoStack`).
 - `nscad::kernel::UndoStack::Ring::operator=` API entry (`nscad/include/nscad/undo_stack.hpp:130`) 0 direct callers / 0 transitive (including direct) and 0 direct tests.
 - `nscad::kernel::UndoStack::Ring::operator=` API entry (`nscad/include/nscad/undo_stack.hpp:122`) 0 direct callers / 0 transitive (including direct) and 0 direct tests.
 - `nscad::kernel::UndoStack::push` API entry (`nscad/include/nscad/undo_stack.hpp:45`) 1 direct callers / 14 transitive (including direct) and 3 direct tests.
-- The module uses the `policy::MAX_ENTITY_ID` constant at 1 points (e.g. `nscad/src/undo/Undo.cpp:478`).
+- The module uses the `policy::MAX_ENTITY_ID` constant at 1 points (e.g. `nscad/src/undo/Undo.cpp:479`).
 - The module uses the `policy::MAX_UNDO_BYTES` constant at 1 points (e.g. `nscad/include/nscad/undo_stack.hpp:36`).
 
 ## Direct AST Test Coverage

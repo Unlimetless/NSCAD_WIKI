@@ -164,6 +164,69 @@ class BuildIndexAstCase(unittest.TestCase):
             self.assertTrue(merged["k"]["is_static_method"], order)
             self.assertTrue(merged["k"]["is_definition"], order)
 
+    def test_policy_split_headers_and_helpers_registered(self):
+        for hdr in ("include/nscad/precision.hpp", "include/nscad/checked_cast.hpp", "include/nscad/limits.hpp", "include/nscad/policy.hpp"):
+            self.assertEqual(build_index.HEADER_TO_MODULE.get(hdr), "policy", hdr)
+        for helper in ("clearance_slack", "is_degenerate_length_sq", "segment_parallel_tol", "angle_on_arc"):
+            self.assertIn(helper, build_index.TOLERANCE_HELPERS)
+        self.assertIn("src/internal/arc_angle.hpp", build_index.HELPER_DEF_FILES)
+
+    def test_extract_policy_constants_multiline_and_class_static_members(self):
+        write(
+            self.tmp / "include" / "nscad" / "precision.hpp",
+            "namespace nscad::kernel::policy {\n"
+            "inline constexpr double GEOMETRIC_EPS = 1e-6;\n"
+            "inline constexpr double SCALE_EPS = 1e-6;\n"
+            "}\n",
+        )
+        write(
+            self.tmp / "include" / "nscad" / "checked_cast.hpp",
+            "namespace nscad::kernel::policy {\n"
+            "inline constexpr double MAX_SIZE_FROM_DOUBLE =\n"
+            "    9007199254740992.0;\n"
+            "}\n",
+        )
+        write(
+            self.tmp / "include" / "nscad" / "mtext.hpp",
+            "namespace nscad::kernel {\n"
+            "class MText {\n"
+            "public:\n"
+            "    static constexpr double TEXT_WIDTH_FACTOR = 0.6;\n"
+            "};\n"
+            "}\n",
+        )
+        write(
+            self.tmp / "include" / "nscad" / "spatial_index.hpp",
+            "namespace nscad::kernel {\n"
+            "class SpatialIndex {\n"
+            "    static constexpr double AREA_EPS = 1e-12;\n"
+            "};\n"
+            "}\n",
+        )
+        write(
+            self.tmp / "include" / "nscad" / "dimensions.hpp",
+            "namespace nscad::kernel {\n"
+            "inline constexpr int MAX_DIM_PRECISION = 8;\n"
+            "}\n",
+        )
+        consts = {}
+        for rel_path, qualifier, only_names in build_index.POLICY_CONSTANT_SOURCES:
+            fp = self.tmp / rel_path
+            if not fp.is_file():
+                continue
+            raw = fp.read_text(encoding="utf-8")
+            stripped = build_index.strip_cpp_comments_and_strings(raw)
+            for c in build_index.extract_policy_constants(
+                raw, stripped, rel_path, qualifier=qualifier, only_names=only_names
+            ):
+                consts[c["name"]] = c
+        self.assertEqual(consts["GEOMETRIC_EPS"]["qualified_name"], "policy::GEOMETRIC_EPS")
+        self.assertEqual(consts["MAX_SIZE_FROM_DOUBLE"]["value"], "9007199254740992.0")
+        self.assertEqual(consts["MAX_SIZE_FROM_DOUBLE"]["qualified_name"], "policy::MAX_SIZE_FROM_DOUBLE")
+        self.assertEqual(consts["TEXT_WIDTH_FACTOR"]["qualified_name"], "MText::TEXT_WIDTH_FACTOR")
+        self.assertEqual(consts["AREA_EPS"]["qualified_name"], "SpatialIndex::AREA_EPS")
+        self.assertEqual(consts["MAX_DIM_PRECISION"]["qualified_name"], "nscad::kernel::MAX_DIM_PRECISION")
+
 
 if __name__ == "__main__":
     unittest.main()

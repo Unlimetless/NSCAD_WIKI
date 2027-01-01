@@ -1,13 +1,13 @@
 ---
 type: source
 title: "Module: constraint (Closed-Form Geometric Constraint Solver)"
-description: "Closed-form 2D geometric constraint solver. (2 files, 681 LOC)."
+description: "Closed-form 2D geometric constraint solver. (2 files, 683 LOC)."
 resource: "nscad/include/nscad/constraint.hpp"
 tags: [module, constraint, nscad]
 authored_by: "build_index.py"
-created: "2026-12-27"
-updated: "2026-12-27"
-source_commit: "6f68c58"
+created: "2026-12-30"
+updated: "2026-12-30"
+source_commit: "002b303"
 human_approved: false
 ---
 
@@ -22,14 +22,14 @@ Closed-form 2D geometric constraint solver.
 
 ## File & Symbol Inventory
 
-- **Total Files**: 2 (`include/`: 1, `src/`: 1), total **681** LOC (`nscad/include/nscad/constraint.hpp:1`).
+- **Total Files**: 2 (`include/`: 1, `src/`: 1), total **683** LOC (`nscad/include/nscad/constraint.hpp:1`).
 - **Depends On Modules**: [database](mod-database.md), [geometry](mod-geometry.md), [internal](mod-internal.md), [policy](mod-policy.md)
 - **Used By Modules**: [database](mod-database.md), [undo](mod-undo.md)
 
 | Layer | File | Lines | SHA-256 |
 |---|---|---|---|
 | `include` | `nscad/include/nscad/constraint.hpp` | 115 | `479c5b06d61f4666d1ca4668d540fb0ed498adca21d43df98a9a26f32a0c0e1a` |
-| `src` | `nscad/src/constraint/Constraint.cpp` | 566 | `42c9a3a6c0dde7ac1207f9e57c04dc5d3c67452986a61a6e7a89c067818d3053` |
+| `src` | `nscad/src/constraint/Constraint.cpp` | 568 | `e00cd596df196a0a0e095d6585b5b0331650e17ba10afeef3db673c5c5bd7cb5` |
 
 ## Main Claims
 
@@ -44,9 +44,9 @@ Closed-form 2D geometric constraint solver.
 - `nscad::kernel::ConstraintSolver::constraints` API entry (`nscad/include/nscad/constraint.hpp:104`) 2 direct callers / 8 transitive (including direct) and 3 direct tests.
 - `nscad::kernel::ConstraintSolver::size` API entry (`nscad/include/nscad/constraint.hpp:98`) 2 direct callers / 2 transitive (including direct) and 9 direct tests.
 - `nscad::kernel::ConstraintSolver::empty` API entry (`nscad/include/nscad/constraint.hpp:101`) 0 direct callers / 0 transitive (including direct) and 2 direct tests.
-- The module uses the `policy::GEOMETRIC_EPS` constant at 6 points (e.g. `nscad/src/constraint/Constraint.cpp:132`).
-- The module uses the `policy::MAX_CONSTRAINTS` constant at 1 points (e.g. `nscad/src/constraint/Constraint.cpp:529`).
-- The module uses the `policy::MIN_LEN_SQ` constant at 10 points (e.g. `nscad/src/constraint/Constraint.cpp:127`).
+- The module uses the `policy::GEOMETRIC_EPS` constant at 6 points (e.g. `nscad/src/constraint/Constraint.cpp:134`).
+- The module uses the `policy::MAX_CONSTRAINTS` constant at 1 points (e.g. `nscad/src/constraint/Constraint.cpp:531`).
+- The module uses the `policy::MIN_LEN_SQ` constant at 4 points (e.g. `nscad/src/constraint/Constraint.cpp:165`).
 
 ## Direct AST Test Coverage
 

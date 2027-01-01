@@ -6,8 +6,8 @@ resource: "open-questions.md"
 tags: [open-questions, lint, okf]
 authored_by: "setup"
 created: "2026-12-07"
-updated: "2026-12-07"
-source_commit: "8b747d5"
+updated: "2026-12-30"
+source_commit: "002b303"
 human_approved: false
 ---
 
@@ -19,9 +19,9 @@ Parent: [Main Index](index.md) | Rules: [AGENTS.md](AGENTS.md) | Overview: [over
 
 *(Questions whose answer could not be found in the wiki during query sessions are added here.)*
 
-- For `nscad::kernel::detail::exact::orient_sign` (`nscad/src/internal/exact_orient.hpp:56`), the AST scan shows `0` direct / `41` transitive tests (`python3 scripts/query_index.py --impact orient_sign`); will a separate direct unit test be added?
+- `[RESOLVED in e84897a]` For `nscad::kernel::detail::exact::orient_sign` (`nscad/src/internal/exact_orient.hpp:71`), `ACT-INTERNAL-007` / `LES-INTERNAL-004` added direct production-symbol tests in `nscad/tests/internal/exact_predicates.cpp`; `python3 scripts/query_index.py --tests orient_sign` now reports `1` direct / `42` transitive tests.
 - `lint_wiki.py` checks whether the source citation line ranges exceed the file boundary; however, it does not verify the content of line numbers that drift as the source code changes. Will an additional check (for example a symbol/content match) be added to verify that the cited line shows the correct code?
-- The `stale-pages` check uses `datetime.date.today()` (`scripts/lint_wiki.py:366-378`); therefore the lint result can change depending on the date even if no file changes. Will this check be made date-independent?
+- The `stale-pages` check uses `datetime.date.today()` (`scripts/lint_wiki.py:657-674`); therefore the lint result can change depending on the date even if no file changes. Will this check be made date-independent?
 
 ## Deterministic Lint Findings
 

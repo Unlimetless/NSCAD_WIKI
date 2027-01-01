@@ -1,13 +1,13 @@
 ---
 type: entity
 title: "Entity: Region"
-description: "nscad::kernel::Region (struct): referenced by 10 core modules, cross-module C++ type (nscad/include/nscad/region.hpp:17)."
+description: "nscad::kernel::Region (struct): referenced by 10 core modules, cross-module C++ type (nscad/include/nscad/region.hpp:18)."
 resource: "nscad/include/nscad/region.hpp"
 tags: [entity, polygon, region, core-type]
 authored_by: "build_index.py"
-created: "2026-12-27"
-updated: "2026-12-27"
-source_commit: "6f68c58"
+created: "2026-12-30"
+updated: "2026-12-30"
+source_commit: "002b303"
 human_approved: false
 ---
 
@@ -18,15 +18,15 @@ Parent: [Main Index](../../index.md) | Source Module: [mod-polygon](../sources/m
 
 ## Summary
 
-`nscad::kernel::Region` (`struct`) is a C++ entity defined at `nscad/include/nscad/region.hpp:17` and referenced by `10` core modules.
+`nscad::kernel::Region` (`struct`) is a C++ entity defined at `nscad/include/nscad/region.hpp:18` and referenced by `10` core modules.
 
 ## Main Claims
 
-- `nscad::kernel::Region` (`struct`) type is defined at `nscad/include/nscad/region.hpp:17` and is referenced by `10` core modules.
+- `nscad::kernel::Region` (`struct`) type is defined at `nscad/include/nscad/region.hpp:18` and is referenced by `10` core modules.
 - The defining header `nscad/include/nscad/region.hpp:1` is `#include`d by `3` core files in total.
-- `nscad::kernel::Region::area` method (`nscad/include/nscad/region.hpp:23`) has `1` direct callers and `2` direct AST tests.
-- `nscad::kernel::Region::empty` method (`nscad/include/nscad/region.hpp:30`) has `0` direct callers and `0` direct AST tests.
-- `nscad::kernel::Region::hole_count` method (`nscad/include/nscad/region.hpp:31`) has `0` direct callers and `2` direct AST tests.
+- `nscad::kernel::Region::area` method (`nscad/include/nscad/region.hpp:24`) has `1` direct callers and `2` direct AST tests.
+- `nscad::kernel::Region::empty` method (`nscad/include/nscad/region.hpp:31`) has `0` direct callers and `0` direct AST tests.
+- `nscad::kernel::Region::hole_count` method (`nscad/include/nscad/region.hpp:32`) has `0` direct callers and `2` direct AST tests.
 
 ## Used By Modules
 
@@ -39,6 +39,7 @@ Parent: [Main Index](../../index.md) | Source Module: [mod-polygon](../sources/m
 
 <!-- AUTO-GENERATED:END -->
 
+<!-- LIVE-REFS-COMMIT: 002b303 -->
 ## Synthesis
 
-- `PolygonWithHoles` is defined as a direct alias of the `Region` type (`nscad/include/nscad/polygon_boolean.hpp:24`); the hatch boundary loops use this alias in `HatchKernel::boundary_loops` (`nscad/include/nscad/hatch.hpp:73`).
+- `PolygonWithHoles` is defined as a direct alias of the `Region` type (`nscad/include/nscad/polygon_boolean.hpp:24`); the hatch boundary loops use this alias in `HatchKernel::boundary_loops` (`nscad/include/nscad/hatch.hpp:74`).

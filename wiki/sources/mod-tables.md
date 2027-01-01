@@ -1,13 +1,13 @@
 ---
 type: source
 title: "Module: tables (Style Tables)"
-description: "Linetype, text style and dimension style symbol tables. (2 files, 302 LOC)."
+description: "Linetype, text style and dimension style symbol tables. (2 files, 303 LOC)."
 resource: "nscad/include/nscad/styles.hpp"
 tags: [module, tables, nscad]
 authored_by: "build_index.py"
-created: "2026-12-27"
-updated: "2026-12-27"
-source_commit: "6f68c58"
+created: "2026-12-30"
+updated: "2026-12-30"
+source_commit: "002b303"
 human_approved: false
 ---
 
@@ -22,14 +22,14 @@ Linetype, text style and dimension style symbol tables.
 
 ## File & Symbol Inventory
 
-- **Total Files**: 2 (`include/`: 1, `src/`: 1), total **302** LOC (`nscad/include/nscad/styles.hpp:1`).
-- **Depends On Modules**: [database](mod-database.md), [internal](mod-internal.md)
+- **Total Files**: 2 (`include/`: 1, `src/`: 1), total **303** LOC (`nscad/include/nscad/styles.hpp:1`).
+- **Depends On Modules**: [database](mod-database.md), [internal](mod-internal.md), [policy](mod-policy.md)
 - **Used By Modules**: [database](mod-database.md), [undo](mod-undo.md)
 
 | Layer | File | Lines | SHA-256 |
 |---|---|---|---|
 | `include` | `nscad/include/nscad/styles.hpp` | 35 | `6d2e6fd7d0bd205180c45e3a1e746caeaf4c51187cec7e5155858b6f92db114b` |
-| `src` | `nscad/src/tables/StyleTables.cpp` | 267 | `fc0a1942652c81a40444d451991d03ad04510c50cdcf2e50626b1a6c4bdd9859` |
+| `src` | `nscad/src/tables/StyleTables.cpp` | 268 | `a11ff8bb1a328579b108378183c95c7d3b463327bdc738e49d8e6e73a072c40e` |
 
 ## Main Claims
 

@@ -1,13 +1,13 @@
 ---
 type: entity
 title: "Entity: PatternTable"
-description: "nscad::kernel::PatternTable (class): referenced by 2 core modules, cross-module C++ type (nscad/include/nscad/hatch.hpp:93)."
+description: "nscad::kernel::PatternTable (class): referenced by 2 core modules, cross-module C++ type (nscad/include/nscad/hatch.hpp:94)."
 resource: "nscad/include/nscad/hatch.hpp"
 tags: [entity, hatch, pattern-table, core-type]
 authored_by: "build_index.py"
-created: "2026-12-27"
-updated: "2026-12-27"
-source_commit: "6f68c58"
+created: "2026-12-30"
+updated: "2026-12-30"
+source_commit: "002b303"
 human_approved: false
 ---
 
@@ -18,11 +18,11 @@ Parent: [Main Index](../../index.md) | Source Module: [mod-hatch](../sources/mod
 
 ## Summary
 
-`nscad::kernel::PatternTable` (`class`) is a C++ entity defined at `nscad/include/nscad/hatch.hpp:93` and referenced by `2` core modules.
+`nscad::kernel::PatternTable` (`class`) is a C++ entity defined at `nscad/include/nscad/hatch.hpp:94` and referenced by `2` core modules.
 
 ## Main Claims
 
-- `nscad::kernel::PatternTable` (`class`) type is defined at `nscad/include/nscad/hatch.hpp:93` and is referenced by `2` core modules.
+- `nscad::kernel::PatternTable` (`class`) type is defined at `nscad/include/nscad/hatch.hpp:94` and is referenced by `2` core modules.
 - The defining header `nscad/include/nscad/hatch.hpp:1` is `#include`d by `6` core files in total.
 
 ## Used By Modules

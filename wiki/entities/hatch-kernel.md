@@ -1,13 +1,13 @@
 ---
 type: entity
 title: "Entity: HatchKernel"
-description: "nscad::kernel::HatchKernel (struct): referenced by 8 core modules, cross-module C++ type (nscad/include/nscad/hatch.hpp:57)."
+description: "nscad::kernel::HatchKernel (struct): referenced by 8 core modules, cross-module C++ type (nscad/include/nscad/hatch.hpp:58)."
 resource: "nscad/include/nscad/hatch.hpp"
 tags: [entity, hatch, hatch-kernel, core-type]
 authored_by: "build_index.py"
-created: "2026-12-27"
-updated: "2026-12-27"
-source_commit: "6f68c58"
+created: "2026-12-30"
+updated: "2026-12-30"
+source_commit: "002b303"
 human_approved: false
 ---
 
@@ -18,14 +18,14 @@ Parent: [Main Index](../../index.md) | Source Module: [mod-hatch](../sources/mod
 
 ## Summary
 
-`nscad::kernel::HatchKernel` (`struct`) is a C++ entity defined at `nscad/include/nscad/hatch.hpp:57` and referenced by `8` core modules.
+`nscad::kernel::HatchKernel` (`struct`) is a C++ entity defined at `nscad/include/nscad/hatch.hpp:58` and referenced by `8` core modules.
 
 ## Main Claims
 
-- `nscad::kernel::HatchKernel` (`struct`) type is defined at `nscad/include/nscad/hatch.hpp:57` and is referenced by `8` core modules.
+- `nscad::kernel::HatchKernel` (`struct`) type is defined at `nscad/include/nscad/hatch.hpp:58` and is referenced by `8` core modules.
 - The defining header `nscad/include/nscad/hatch.hpp:1` is `#include`d by `6` core files in total.
-- `nscad::kernel::HatchKernel::is_solid` method (`nscad/include/nscad/hatch.hpp:80`) has `1` direct callers and `2` direct AST tests.
-- `nscad::kernel::HatchKernel::is_associative` method (`nscad/include/nscad/hatch.hpp:84`) has `4` direct callers and `8` direct AST tests.
+- `nscad::kernel::HatchKernel::is_solid` method (`nscad/include/nscad/hatch.hpp:81`) has `1` direct callers and `2` direct AST tests.
+- `nscad::kernel::HatchKernel::is_associative` method (`nscad/include/nscad/hatch.hpp:85`) has `4` direct callers and `8` direct AST tests.
 
 ## Used By Modules
 

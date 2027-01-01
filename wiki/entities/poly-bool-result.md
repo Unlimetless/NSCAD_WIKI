@@ -5,9 +5,9 @@ description: "nscad::kernel::PolyBoolResult (struct): referenced by 2 core modul
 resource: "nscad/include/nscad/polygon_boolean.hpp"
 tags: [entity, boolean, poly-bool-result, core-type]
 authored_by: "build_index.py"
-created: "2026-12-27"
-updated: "2026-12-27"
-source_commit: "6f68c58"
+created: "2026-12-30"
+updated: "2026-12-30"
+source_commit: "002b303"
 human_approved: false
 ---
 

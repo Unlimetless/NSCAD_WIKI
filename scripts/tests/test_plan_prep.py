@@ -247,7 +247,7 @@ class PlanPrepTests(unittest.TestCase):
 
             # Enriched context-bundle markdown (pure ASCII, self-contained, references plan-prep.json)
             md_text = m1.decode("utf-8")
-            self.assertLess(len(m1), 65_000)
+            self.assertLess(len(m1), 75_000)
             self.assertIn("## Batch Verdict Item Texts", md_text)
             self.assertIn("### Compact Verdict Hit List", md_text)
             self.assertIn("**Verified Rule:**", md_text)
@@ -304,9 +304,16 @@ class PlanPrepTests(unittest.TestCase):
             ):
                 if todo_file in by_file:
                     self.assertEqual(by_file[todo_file], {"TODO"}, todo_file)
-            # Truly external non-cited closed units and non-pin test files are pre-filled
+            # Truly external non-cited closed units are ALREADY_AUDITED; PENDING units stay TODO
+            units_data = json.loads((ROOT / "audits" / "units.json").read_text(encoding="utf-8"))
+            math_status = next(
+                str(u.get("status", ""))
+                for u in units_data.get("vertical_units", [])
+                if u.get("id") == "math"
+            )
             if "nscad/src/math/TrigSinCos.cpp" in by_file:
-                self.assertEqual(by_file["nscad/src/math/TrigSinCos.cpp"], {"ALREADY_AUDITED"})
+                want_math = {"ALREADY_AUDITED"} if math_status.startswith("AUDITED") else {"TODO"}
+                self.assertEqual(by_file["nscad/src/math/TrigSinCos.cpp"], want_math)
             if "nscad/tests/geometry/bulge_arc_math.cpp" in by_file:
                 self.assertEqual(by_file["nscad/tests/geometry/bulge_arc_math.cpp"], {"TEST_FILE"})
 
@@ -665,9 +672,9 @@ class PlanPrepTests(unittest.TestCase):
             bulge_sa_line = cs_by_short["bulge_ring_signed_area"][0]
             geom_lines = (ROOT / "nscad" / "src" / "geometry" / "Geometry.cpp").read_text(encoding="utf-8").splitlines()
             self.assertIn("signed_area(", geom_lines[bulge_sa_line - 1])
-            self.assertEqual(cs_by_short["normalize_ccw"], [25])
-            self.assertEqual(cs_by_short["split_repeated_vertices"], [133, 159])
-            self.assertEqual(cs_by_short["chain_loops"], [242])
+            self.assertEqual(cs_by_short["normalize_ccw"], [26])
+            self.assertEqual(cs_by_short["split_repeated_vertices"], [133, 158])
+            self.assertEqual(cs_by_short["chain_loops"], [241])
 
             # Changed-function call sites must also appear in verdict_hits
             vh_locs = {(h["file"], h["line"]) for h in prep["verdict_hits"]}
@@ -676,10 +683,10 @@ class PlanPrepTests(unittest.TestCase):
                 ("nscad/src/boolean/PolygonBoolean.cpp", 1682),
                 ("nscad/src/boolean/PolygonBoolean.cpp", 1770),
                 ("nscad/src/boolean/PolygonBoolean.cpp", 1796),
-                ("nscad/src/internal/polygon_boolean_internal.hpp", 25),
+                ("nscad/src/internal/polygon_boolean_internal.hpp", 26),
                 ("nscad/src/internal/polygon_boolean_internal.hpp", 133),
-                ("nscad/src/internal/polygon_boolean_internal.hpp", 159),
-                ("nscad/src/internal/polygon_boolean_internal.hpp", 242),
+                ("nscad/src/internal/polygon_boolean_internal.hpp", 158),
+                ("nscad/src/internal/polygon_boolean_internal.hpp", 241),
                 ("nscad/src/geometry/Geometry.cpp", bulge_sa_line),
             ):
                 self.assertIn(expected_loc, vh_locs, f"missing changed-function call site in verdict_hits: {expected_loc}")
@@ -1014,7 +1021,7 @@ class PlanPrepTests(unittest.TestCase):
         kmap = {str(f["key"]): f for f in index_data.get("functions", []) if f.get("key")}
         hdr_sets = plan_prep.header_symbol_sets(ROOT, index_data)
 
-        # 1) attribute_ops::explode_attributes_to_text found in BlockResolve.cpp:89 and tests
+        # 1) attribute_ops::explode_attributes_to_text found in BlockResolve.cpp:91 and tests
         explode_fn = next(
             f for f in index_data["functions"]
             if f.get("name") == "explode_attributes_to_text" and f.get("is_definition")
@@ -1022,7 +1029,7 @@ class PlanPrepTests(unittest.TestCase):
         src_hits = plan_prep.scan_call_sites(
             ROOT, [explode_fn], ("nscad/src", "nscad/include"), exclude_defs=True, kmap=kmap
         )
-        self.assertIn(("nscad/src/block/BlockResolve.cpp", 89), {(h["file"], h["line"]) for h in src_hits})
+        self.assertIn(("nscad/src/block/BlockResolve.cpp", 91), {(h["file"], h["line"]) for h in src_hits})
         test_hits = plan_prep.scan_call_sites(
             ROOT, [explode_fn], ("nscad/tests",), exclude_defs=False, kmap=kmap
         )

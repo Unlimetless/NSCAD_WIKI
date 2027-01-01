@@ -5,9 +5,9 @@ description: "Platform-independent, `<= 1 ULP` deterministic trigonometry and `h
 resource: "nscad/include/nscad/math.hpp"
 tags: [module, math, nscad]
 authored_by: "build_index.py"
-created: "2026-12-27"
-updated: "2026-12-27"
-source_commit: "6f68c58"
+created: "2026-12-30"
+updated: "2026-12-30"
+source_commit: "002b303"
 human_approved: false
 ---
 
@@ -58,6 +58,7 @@ Platform-independent, `<= 1 ULP` deterministic trigonometry and `hypot` engine.
 
 <!-- AUTO-GENERATED:END -->
 
+<!-- LIVE-REFS-COMMIT: 002b303 -->
 ## Synthesis
 
 Phase 4 implementation was applied to the local twin `nscad/` at commit `9b40265` ([plan-math.md](../../actions/plan-math.md), [backlog.md](../../actions/backlog.md): `ACT-MATH-001` .. `ACT-MATH-009`).
@@ -68,7 +69,7 @@ Phase 4 implementation was applied to the local twin `nscad/` at commit `9b40265
 - `detail::reduce_large_angle` does not use `std::fmod`; it is the identity for `|a| <= 2^20` and above that returns a single `double` in the range `(-pi, pi]` (`nscad/src/internal/angle_reduce.hpp:33-53`).
 - The `reduce_pio2` comment was corrected: the remainder is not strictly inside `[-fl(pi/4), fl(pi/4)]`, and `509497` of the measured `1335089` reductions exceed the bound (`nscad/src/math/TrigReduce.hpp:66-71`).
 - The radian/degree distinction was documented: core rotations use the radian `sincos` path, and `sin_deg` / `cos_deg` give the exact cardinal result only in the degree API (`nscad/include/nscad/math.hpp:25-29`, `nscad/include/nscad/transform2d.hpp:52-55`).
-- A partial bulge with `|sweep| > 2^22` returns `NaN` and `EditTrim` calls this helper (`nscad/src/internal/partial_bulge.hpp:14-19`, `nscad/src/edit/EditTrim.cpp:634`).
+- A partial bulge with `|sweep| > 2^22` returns `NaN` and `EditTrim` calls this helper (`nscad/src/internal/partial_bulge.hpp:14-19`, `nscad/src/edit/EditTrim.cpp:636`).
 - New test coverage: `MathTrig_OracleSweepToMaxRad` and `MathTrig_LibmSweepToMaxRad` (`nscad/tests/test_math_trig.cpp:235`, `nscad/tests/test_math_trig.cpp:270`), `MathMigrationGeometry_LargeAngleTruth` (`nscad/tests/test_math_migration_geometry.cpp:180`) and `PartialBulge_SweepAbove2To22IsNan` (`nscad/tests/edit/edit_trim.cpp:250`).
 
 ## Approved Audits

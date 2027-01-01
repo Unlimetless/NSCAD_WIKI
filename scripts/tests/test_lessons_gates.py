@@ -252,8 +252,8 @@ class LessonsDeterministicGateTests(unittest.TestCase):
 
     def test_rejects_drifted_les_policy_007_and_009_lines(self):
         # Both cross-function drift (623-625 / 698-702) and intra-function drift (-15 lines) must FAIL.
-        pat_007 = r"`(?P<pre>nscad/src/geometry/Geometry\.cpp:)(?P<s>\d+)-(?P<e>\d+)(?P<post>`, `nscad/include/nscad/policy\.hpp:117-118`)"
-        pat_009 = r"(?P<pre>`nscad/src/hatch/HatchEngine\.cpp:296`, `nscad/src/geometry/Geometry\.cpp:)(?P<s>\d+)-(?P<e>\d+)(?P<post>`)"
+        pat_007 = r"`(?P<pre>nscad/src/geometry/Geometry\.cpp:)(?P<s>\d+)-(?P<e>\d+)(?P<post>`, `nscad/include/nscad/(?:policy|limits)\.hpp:\d+-\d+`)"
+        pat_009 = r"(?P<pre>`nscad/src/hatch/HatchEngine\.cpp:\d+(?:-\d+)?`, `nscad/src/geometry/Geometry\.cpp:)(?P<s>\d+)-(?P<e>\d+)(?P<post>`)"
 
         probs_cross = self._clone_lessons_sandbox(
             lambda t: _sub_once(
@@ -264,9 +264,9 @@ class LessonsDeterministicGateTests(unittest.TestCase):
         )
         joined_cross = "\n".join(probs_cross)
         self.assertIn("LES-POLICY-007 live ref nscad/src/geometry/Geometry.cpp:623-625", joined_cross)
-        self.assertIn("bulge_segment_area", joined_cross)
+        self.assertIn("not in entry functions tessellate_bulge, tessellate_polyline", joined_cross)
         self.assertIn("LES-POLICY-009 live ref nscad/src/geometry/Geometry.cpp:698-702", joined_cross)
-        self.assertIn("tessellate_polyline", joined_cross)
+        self.assertIn("not in entry functions tessellate_bulge", joined_cross)
 
         live_text = (ROOT / "lessons.md").read_text(encoding="utf-8")
         m007 = re.search(pat_007, live_text)
@@ -303,7 +303,7 @@ class LessonsDeterministicGateTests(unittest.TestCase):
             hdr_ms = list(re.finditer(r"(EV:SOURCE nscad/include/nscad/geometry\.hpp:)(\d+)-(\d+)", sec))
             self.assertTrue(hdr_ms, f"{les_id} has no EV:SOURCE geometry.hpp range")
             last = hdr_ms[-1]
-            new_span = f"{int(last.group(2)) - 2}-{int(last.group(3)) - 2}"
+            new_span = f"{int(last.group(2)) - 3}-{int(last.group(3)) - 3}"
             new_sec = sec[:last.start()] + last.group(1) + new_span + sec[last.end():]
             return text[:sec_m.start()] + new_sec + text[sec_m.end():], new_span
 

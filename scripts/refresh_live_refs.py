@@ -40,6 +40,7 @@ Exit codes: 0 ok, 1 refused (conflict or --check drift), 2 usage error.
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import subprocess
 import sys
@@ -57,6 +58,10 @@ LIVE_REFS_COMMIT_RE = re.compile(r"^<!-- LIVE-REFS-COMMIT:\s*([0-9a-f]{7,40})\s*
 NSCAD_REF_RE = re.compile(
     r"\bnscad/([A-Za-z0-9_./-]+\.(?:hpp|h|cpp|c|cc|txt|md|cmake|sh)):(\d+)(?:-(\d+))?\b"
 )
+EXACT_NSCAD_REF_RE = re.compile(
+    r"^nscad/([A-Za-z0-9_./-]+\.(?:hpp|h|cpp|c|cc|txt|md|cmake|sh)):(\d+)(?:-(\d+))?$"
+)
+PINNED_OVERRIDE_PAIR: tuple[str, str] = ("6f68c58", "002b303")
 HUNK_RE = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@")
 SOURCE_COMMIT_FM_RE = re.compile(r'^(source_commit:\s*")([^"]*)(")\s*$')
 HUMAN_APPROVED_TRUE_RE = re.compile(r"^human_approved:\s*true\s*$", re.I)
@@ -288,16 +293,77 @@ def _upsert_live_refs_marker(lines: list[str], body_start: int, to_short: str) -
     return out
 
 
+def _load_override_map(
+    root: Path,
+    override_path: Path,
+    from_short: str,
+    to_short: str,
+) -> dict[str, list[str]]:
+    """Load and validate a pair-pinned conflict override map (fail-closed)."""
+    pin_from, pin_to = PINNED_OVERRIDE_PAIR
+    if not (lib.same_commit(from_short, pin_from) and lib.same_commit(to_short, pin_to)):
+        raise Refused(
+            f"--override-map is pinned to {pin_from}..{pin_to}, got {from_short}..{to_short}"
+        )
+    if not override_path.is_file():
+        raise Refused(f"override map not found: {override_path}")
+    raw = json.loads(override_path.read_text(encoding="utf-8"))
+    if not isinstance(raw, dict):
+        raise Refused("override map must be a JSON object")
+    m_from = str(raw.get("from_sha", "")).strip()
+    m_to = str(raw.get("to_sha", "")).strip()
+    if not (lib.same_commit(m_from, from_short) and lib.same_commit(m_to, to_short)):
+        raise Refused(
+            f"override map commit pair {m_from!r}..{m_to!r} does not match {from_short}..{to_short}"
+        )
+    raw_entries = raw.get("overrides")
+    if not isinstance(raw_entries, dict) or not raw_entries:
+        raise Refused("override map 'overrides' must be a non-empty JSON object")
+    line_counts: dict[str, int] = {}
+    out: dict[str, list[str]] = {}
+    for old_ref, new_val in raw_entries.items():
+        if not isinstance(old_ref, str) or not EXACT_NSCAD_REF_RE.match(old_ref):
+            raise Refused(f"invalid override key: {old_ref!r}")
+        if isinstance(new_val, str):
+            targets = [new_val]
+        elif isinstance(new_val, list) and new_val and all(isinstance(x, str) for x in new_val):
+            targets = list(new_val)
+        else:
+            raise Refused(f"override value for {old_ref!r} must be a ref string or non-empty list of ref strings")
+        for tgt in targets:
+            tm = EXACT_NSCAD_REF_RE.match(tgt)
+            if not tm:
+                raise Refused(f"invalid override target {tgt!r} for {old_ref!r}")
+            rel_nscad = "nscad/" + tm.group(1)
+            s = int(tm.group(2))
+            e = int(tm.group(3)) if tm.group(3) else s
+            if rel_nscad not in line_counts:
+                fp = root / rel_nscad
+                if not fp.is_file():
+                    raise Refused(f"override target file not found on disk: {rel_nscad}")
+                line_counts[rel_nscad] = len(fp.read_text(encoding="utf-8", errors="replace").splitlines())
+            total = line_counts[rel_nscad]
+            if s < 1 or e < s or e > total:
+                raise Refused(f"override target {tgt!r} out of range on disk (1..{total})")
+        out[old_ref] = targets
+    return out
+
+
 def refresh_repo(
     root: Path,
     from_sha: str,
     to_sha: str,
     dry_run: bool = False,
     check_only: bool = False,
+    override_map_path: Path | None = None,
 ) -> tuple[list[str], list[str], list[str]]:
     """Refresh manual live nscad/ refs. Returns (changes, conflicts, skipped_human)."""
     from_short = _resolve_short_sha(root, from_sha)
     to_short = _resolve_short_sha(root, to_sha)
+    overrides: dict[str, list[str]] | None = None
+    used_overrides: set[str] = set()
+    if override_map_path is not None:
+        overrides = _load_override_map(root, override_map_path, from_short, to_short)
     mapper = DiffMapper(root)
 
     pending_writes: dict[Path, str] = {}
@@ -364,6 +430,25 @@ def refresh_repo(
                 e = int(m.group(3)) if m.group(3) else s
                 res = mapper.map_slice(file_from, to_short, rel_nscad, s, e)
                 if isinstance(res, str):
+                    old_ref = m.group(0)
+                    if overrides is not None and old_ref in overrides:
+                        used_overrides.add(old_ref)
+                        targets = overrides[old_ref]
+                        in_backticks = (
+                            m.start() > 0
+                            and m.end() < len(line)
+                            and line[m.start() - 1] == "`"
+                            and line[m.end()] == "`"
+                        )
+                        sep = "`, `" if in_backticks else ", "
+                        repl = sep.join(targets)
+                        changes.append(f"{rel}:{idx + 1}: {old_ref} -> {repl} (override)")
+                        out_parts.append(line[pos : m.start()])
+                        out_parts.append(repl)
+                        pos = m.end()
+                        line_changed = True
+                        ref_shifted = True
+                        continue
                     conflicts.append(
                         f"{rel}:{idx + 1}: {m.group(0)} ({file_from}..{to_short}): {res}"
                     )
@@ -400,6 +485,13 @@ def refresh_repo(
     if conflicts:
         return changes, conflicts, skipped_human
 
+    if overrides is not None:
+        unused = sorted(set(overrides.keys()) - used_overrides)
+        if unused:
+            raise Refused(
+                f"unused override-map entries ({len(unused)}): " + ", ".join(unused[:10])
+            )
+
     if not dry_run and not check_only:
         for path, new_text in pending_writes.items():
             path.write_text(new_text, encoding="utf-8")
@@ -413,16 +505,23 @@ def main() -> int:
     )
     ap.add_argument("--from-sha", required=True, help="Previous nscad commit short hash for wiki manual refs")
     ap.add_argument("--to-sha", help="Target nscad commit short hash (default: current nscad HEAD)")
+    ap.add_argument("--override-map", metavar="JSON", help="Pair-pinned JSON map applied only to conflicting refs")
     ap.add_argument("--root", metavar="DIR", help="Repository root (default: parent of scripts/)")
     ap.add_argument("--dry-run", action="store_true", help="Print planned changes without writing")
     ap.add_argument("--check", action="store_true", help="Exit 1 if any refresh or conflict is pending")
     a = ap.parse_args()
 
     root = Path(a.root).resolve() if a.root else lib.DEFAULT_ROOT
+    override_path = Path(a.override_map).resolve() if a.override_map else None
     try:
         to_sha = a.to_sha or lib.nscad_head(root)
         changes, conflicts, skipped = refresh_repo(
-            root, a.from_sha, to_sha, dry_run=a.dry_run, check_only=a.check
+            root,
+            a.from_sha,
+            to_sha,
+            dry_run=a.dry_run,
+            check_only=a.check,
+            override_map_path=override_path,
         )
     except Refused as exc:
         print(f"REFUSED: {exc}", file=sys.stderr)

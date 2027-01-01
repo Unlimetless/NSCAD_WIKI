@@ -5,9 +5,9 @@ description: "On a planar arrangement of `Union`, `Intersection`, `Difference` a
 resource: "nscad/include/nscad/polygon_boolean.hpp"
 tags: [module, boolean, nscad]
 authored_by: "build_index.py"
-created: "2026-12-27"
-updated: "2026-12-27"
-source_commit: "6f68c58"
+created: "2026-12-30"
+updated: "2026-12-30"
+source_commit: "002b303"
 human_approved: false
 ---
 
@@ -29,7 +29,7 @@ On a planar arrangement of `Union`, `Intersection`, `Difference` and `Xor`.
 | Layer | File | Lines | SHA-256 |
 |---|---|---|---|
 | `include` | `nscad/include/nscad/polygon_boolean.hpp` | 89 | `1a7bb1d99c8ef45f7bf6696b1bcf945b1b082522523f7c11726deb61ec6adc4c` |
-| `src` | `nscad/src/boolean/PolygonBoolean.cpp` | 1885 | `db23e8e647dc4a398dcc95b46502cad9f6d82b2b86a5cdb3af419bffce41bb0d` |
+| `src` | `nscad/src/boolean/PolygonBoolean.cpp` | 1885 | `3488bb761c13d02e09aa89a951941cfb288f2791297755ff293a9512f102e49a` |
 
 ## Main Claims
 

@@ -5,9 +5,9 @@ description: "nscad::kernel::TransactionGuard (class): referenced by 4 core modu
 resource: "nscad/include/nscad/transaction.hpp"
 tags: [entity, undo, transaction-guard, core-type]
 authored_by: "build_index.py"
-created: "2026-12-27"
-updated: "2026-12-27"
-source_commit: "6f68c58"
+created: "2026-12-30"
+updated: "2026-12-30"
+source_commit: "002b303"
 human_approved: false
 ---
 

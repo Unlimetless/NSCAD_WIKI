@@ -1,13 +1,13 @@
 ---
 type: entity
 title: "Entity: TextHAlign"
-description: "nscad::kernel::TextHAlign (enum): referenced by 6 core modules, cross-module C++ type (nscad/include/nscad/geometry.hpp:278)."
+description: "nscad::kernel::TextHAlign (enum): referenced by 6 core modules, cross-module C++ type (nscad/include/nscad/geometry.hpp:267)."
 resource: "nscad/include/nscad/geometry.hpp"
 tags: [entity, geometry, text-halign, core-type]
 authored_by: "build_index.py"
-created: "2026-12-27"
-updated: "2026-12-27"
-source_commit: "6f68c58"
+created: "2026-12-30"
+updated: "2026-12-30"
+source_commit: "002b303"
 human_approved: false
 ---
 
@@ -18,12 +18,12 @@ Parent: [Main Index](../../index.md) | Source Module: [mod-geometry](../sources/
 
 ## Summary
 
-`nscad::kernel::TextHAlign` (`enum`) is a C++ entity defined at `nscad/include/nscad/geometry.hpp:278` and referenced by `6` core modules.
+`nscad::kernel::TextHAlign` (`enum`) is a C++ entity defined at `nscad/include/nscad/geometry.hpp:267` and referenced by `6` core modules.
 
 ## Main Claims
 
-- `nscad::kernel::TextHAlign` (`enum`) type is defined at `nscad/include/nscad/geometry.hpp:278` and is referenced by `6` core modules.
-- The defining header `nscad/include/nscad/geometry.hpp:1` is `#include`d by `56` core files in total.
+- `nscad::kernel::TextHAlign` (`enum`) type is defined at `nscad/include/nscad/geometry.hpp:267` and is referenced by `6` core modules.
+- The defining header `nscad/include/nscad/geometry.hpp:1` is `#include`d by `57` core files in total.
 
 ## Used By Modules
 

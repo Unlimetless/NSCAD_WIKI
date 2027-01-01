@@ -51,6 +51,9 @@ AUTO_ENTITIES_END = "<!-- AUTO-ENTITIES:END -->"
 HEADER_TO_MODULE: dict[str, str] = {
     "include/kernel.h": "policy",
     "include/nscad/policy.hpp": "policy",
+    "include/nscad/precision.hpp": "policy",
+    "include/nscad/checked_cast.hpp": "policy",
+    "include/nscad/limits.hpp": "policy",
     "include/nscad/math.hpp": "math",
     "include/nscad/geometry.hpp": "geometry",
     "include/nscad/transform2d.hpp": "geometry",
@@ -80,7 +83,7 @@ HEADER_TO_MODULE: dict[str, str] = {
 }
 
 MODULE_DESCRIPTIONS: dict[str, tuple[str, str]] = {
-    "policy": ("Policy & Kernel Umbrella", "Central numeric tolerance contract (`policy.hpp`) and `kernel.h` umbrella header."),
+    "policy": ("Policy & Kernel Umbrella", "Central numeric tolerances (`precision.hpp`), checked conversions (`checked_cast.hpp`), resource caps (`limits.hpp`), `policy.hpp` umbrella and `kernel.h`."),
     "math": ("Deterministic Math (fdlibm)", "Platform-independent, `<= 1 ULP` deterministic trigonometry and `hypot` engine."),
     "geometry": ("Geometry Primitives & Transform2D", "`Point2D`, `Bounds2D`, analytic geometry helpers, `KernelError` and `Transform2D`."),
     "polygon": ("Polygon2D, Region, Offset & Simplify", "`Polygon2D` measurement/validation, single/multi-ring offset, slicing, `Region` and `Simplify`."),
@@ -137,7 +140,35 @@ EXACT_PREDICATE_SYMBOLS = (
 TOLERANCE_HELPERS = (
     "param_inside", "param_before_start", "param_after_end",
     "param_on_segment", "same_param", "arc_angle_tol", "length_reaches",
+    "clearance_slack", "is_degenerate_length_sq", "segment_parallel_tol",
+    "angle_on_arc",
 )
+
+POLICY_CONSTANT_SOURCES: tuple[tuple[str, str, set[str] | None], ...] = (
+    ("include/nscad/precision.hpp", "policy", None),
+    ("include/nscad/checked_cast.hpp", "policy", None),
+    ("include/nscad/limits.hpp", "policy", None),
+    ("include/nscad/policy.hpp", "policy", None),
+    ("include/nscad/mtext.hpp", "MText", {"TEXT_WIDTH_FACTOR"}),
+    ("include/nscad/spatial_index.hpp", "SpatialIndex", {"AREA_EPS"}),
+    ("include/nscad/dimensions.hpp", "nscad::kernel", {"MAX_DIM_PRECISION", "DIM_CHAIN_MERGE_DIST", "INV_SQRT_2"}),
+    ("src/internal/tolerance.hpp", "detail", None),
+    ("src/internal/arc_angle.hpp", "detail", None),
+)
+
+POLICY_THRESHOLD_EXEMPT_FILES: frozenset[str] = frozenset({
+    "include/nscad/policy.hpp",
+    "include/nscad/precision.hpp",
+    "include/nscad/checked_cast.hpp",
+    "include/nscad/limits.hpp",
+    "src/internal/tolerance.hpp",
+    "src/internal/arc_angle.hpp",
+})
+
+HELPER_DEF_FILES: frozenset[str] = frozenset({
+    "src/internal/tolerance.hpp",
+    "src/internal/arc_angle.hpp",
+})
 
 
 def get_nscad_git_info() -> tuple[str, str, str]:
@@ -731,15 +762,34 @@ def extract_includes(raw_text: str, rel_path: str, all_rel_set: set[str]) -> lis
     return includes
 
 
-def extract_policy_constants(raw_text: str, stripped_text: str, rel_path: str) -> list[dict[str, Any]]:
+def extract_policy_constants(
+    raw_text: str,
+    stripped_text: str,
+    rel_path: str,
+    qualifier: str = "policy",
+    only_names: set[str] | None = None,
+) -> list[dict[str, Any]]:
     raw_lines = raw_text.splitlines()
     lines = stripped_text.splitlines()
-    const_re = re.compile(r'^\s*(?:inline\s+)?constexpr\s+([^=;]+?)\s+([A-Za-z_][A-Za-z0-9_]*)\s*=\s*([^;]+);')
+    const_re = re.compile(
+        r'^\s*(?:(?:inline|static)\s+)*constexpr\s+([^=;]+?)\s+([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)$'
+    )
     out: list[dict[str, Any]] = []
     for idx, line in enumerate(lines):
         m = const_re.match(line)
         if not m:
             continue
+        name = m.group(2)
+        if only_names is not None and name not in only_names:
+            continue
+        val_part = m.group(3)
+        k = idx
+        while ";" not in val_part and k + 1 < len(lines):
+            k += 1
+            val_part += " " + lines[k]
+        if ";" not in val_part:
+            continue
+        val_str = " ".join(val_part.split(";", 1)[0].split())
         docs: list[str] = []
         j = idx - 1
         while j >= 0 and raw_lines[j].strip().startswith("//"):
@@ -752,9 +802,10 @@ def extract_policy_constants(raw_text: str, stripped_text: str, rel_path: str) -
         if len(doc_str) > 200:
             doc_str = doc_str[:197] + "..."
         out.append({
-            "name": m.group(2),
+            "name": name,
+            "qualified_name": f"{qualifier}::{name}",
             "type": " ".join(m.group(1).split()),
-            "value": " ".join(m.group(3).split()),
+            "value": val_str,
             "line": idx + 1,
             "defined_in": rel_path,
             "doc": doc_str,
@@ -775,15 +826,19 @@ def extract_numerical_and_math_details(
     # 1. Policy constants usage
     tol_refs: list[dict[str, Any]] = []
     if policy_names:
-        pol_re = re.compile(r'\b(?:policy::)?(' + "|".join(re.escape(n) for n in policy_names) + r')\b')
+        pol_re = re.compile(
+            r'\b(policy::|MText::|SpatialIndex::|nscad::kernel::)?('
+            + "|".join(re.escape(n) for n in policy_names)
+            + r')\b'
+        )
         for idx, sl in enumerate(slines):
             seen: set[str] = set()
             for m in pol_re.finditer(sl):
-                name = m.group(1)
+                name = m.group(2)
                 if name in seen:
                     continue
                 seen.add(name)
-                qual = sl[max(0, m.start() - 8):m.start()] == "policy::"
+                qual = bool(m.group(1))
                 tol_refs.append({
                     "constant": name,
                     "file": rel_path,
@@ -793,10 +848,10 @@ def extract_numerical_and_math_details(
                     "snippet": raw_lines[idx].strip()[:140],
                 })
 
-    # 2. Scale-aware tolerance.hpp helpers
+    # 2. Scale-aware tolerance.hpp and arc_angle.hpp helpers
     helper_re = re.compile(r'\b(?:detail::)?(' + "|".join(TOLERANCE_HELPERS) + r')\s*\(')
     tol_helper_refs: list[dict[str, Any]] = []
-    if rel_path != "src/internal/tolerance.hpp":
+    if rel_path not in HELPER_DEF_FILES:
         for idx, sl in enumerate(slines):
             for m in helper_re.finditer(sl):
                 tol_helper_refs.append({
@@ -807,9 +862,9 @@ def extract_numerical_and_math_details(
                     "snippet": raw_lines[idx].strip()[:140],
                 })
 
-    # 3. Local numeric thresholds outside policy.hpp (kUnit, kSlack, epsilon(), local constexpr double eps)
+    # 3. Local numeric thresholds outside policy headers (kUnit, kSlack, epsilon(), local constexpr double eps)
     local_thresholds: list[dict[str, Any]] = []
-    if rel_path not in ("include/nscad/policy.hpp", "src/internal/tolerance.hpp") and not rel_path.startswith("src/math/"):
+    if rel_path not in POLICY_THRESHOLD_EXEMPT_FILES and not rel_path.startswith("src/math/"):
         thresh_re = re.compile(r'(?:kUnit|kSlack|ccwerrbound|exact_range_ok|numeric_limits<double>::epsilon|1e-(?:9|12|15|18|300)\b|1048576\.0)')
         for idx, sl in enumerate(slines):
             if thresh_re.search(sl):
@@ -863,7 +918,7 @@ def extract_numerical_and_math_details(
             if re.search(r'\b(?:inline|int|void|bool|double|std::size_t)\s+' + re.escape(sym) + r'\s*\(', sl):
                 continue
             exact_calls.append({"func": sym, "file": rel_path, "module": mod, "line": ln, "snippet": snip})
-        if rel_path != "include/nscad/policy.hpp" and raw_cast_re.search(sl):
+        if rel_path not in ("include/nscad/policy.hpp", "include/nscad/checked_cast.hpp") and raw_cast_re.search(sl):
             raw_casts.append({"file": rel_path, "module": mod, "line": ln, "snippet": snip})
 
     return {
@@ -1079,11 +1134,15 @@ def build_all(max_workers: int = 2) -> dict[str, Any]:
 
     # Source-level pass: file inventory, includes, policy constants, math/tolerance details
     policy_constants: list[dict[str, Any]] = []
-    for pol_rel in ("include/nscad/policy.hpp", "src/internal/tolerance.hpp"):
+    for pol_rel, pol_qual, pol_only in POLICY_CONSTANT_SOURCES:
         p = NSCAD_DIR / pol_rel
         if p.exists():
             raw = p.read_text(encoding="utf-8", errors="replace")
-            policy_constants.extend(extract_policy_constants(raw, strip_cpp_comments_and_strings(raw), pol_rel))
+            policy_constants.extend(
+                extract_policy_constants(
+                    raw, strip_cpp_comments_and_strings(raw), pol_rel, pol_qual, pol_only
+                )
+            )
     policy_names = sorted({c["name"] for c in policy_constants})
 
     file_records: list[dict[str, Any]] = []
@@ -1451,26 +1510,27 @@ def write_tolerance_map_md(data: dict[str, Any]) -> None:
         make_okf_frontmatter(
             "index",
             "3-Layer Tolerance and Numeric Policy Map",
-            "Map of policy.hpp constants, internal/tolerance.hpp scaled helpers and local numeric thresholds.",
-            "nscad/include/nscad/policy.hpp",
+            "Map of precision.hpp, checked_cast.hpp, limits.hpp and domain constants, internal/tolerance.hpp and arc_angle.hpp scaled helpers, and local numeric thresholds.",
+            "nscad/include/nscad/precision.hpp",
             ["index", "tolerance", "policy", "math"],
             d, c,
         ),
         "# 3-Layer Tolerance and Numeric Policy Map\n",
         "Parent: [Main Index](../../index.md) | Concept: [tolerance-policy](../concepts/tolerance-policy.md) | Module: [mod-policy](../sources/mod-policy.md)\n",
-        "## Layer 1 - Central `policy.hpp` & `internal/tolerance.hpp` Constants\n",
+        "## Layer 1 - Central Policy (`precision.hpp`, `checked_cast.hpp`, `limits.hpp`) & Domain Constants\n",
         "| Constant | Type | Value | Defined At | Usage | Description |",
         "|---|---|---|---|---|---|",
     ]
     usage = data["tolerance_usage"]
     for pc in data["policy_constants"]:
         name = pc["name"]
+        qname = pc.get("qualified_name", f"policy::{name}")
         ucnt = len(usage.get(name, []))
         val = pc["value"].replace("|", "\\|")
         doc = pc["doc"].replace("|", "\\|")
-        lines.append(f"| `{name}` | `{pc['type']}` | `{val}` | `nscad/{pc['defined_in']}:{pc['line']}` | {ucnt} | {doc} |")
+        lines.append(f"| `{qname}` | `{pc['type']}` | `{val}` | `nscad/{pc['defined_in']}:{pc['line']}` | {ucnt} | {doc} |")
 
-    lines.append("\n## Layer 2 - Scale-Sensitive Tolerance Helpers (`src/internal/tolerance.hpp`)\n")
+    lines.append("\n## Layer 2 - Scale-Sensitive Tolerance Helpers (`src/internal/tolerance.hpp`, `src/internal/arc_angle.hpp`)\n")
     husage = data["tolerance_helper_usage"]
     lines.append("| Helper Function | Call Count | Sample Call Sites |")
     lines.append("|---|---|---|")
@@ -1481,7 +1541,7 @@ def write_tolerance_map_md(data: dict[str, Any]) -> None:
             sample += f" *(+{len(refs) - 4})*"
         lines.append(f"| `detail::{hname}` | {len(refs)} | {sample or '*(none)*'} |")
 
-    lines.append("\n## Layer 3 - Local Numeric Thresholds & Error Bounds Outside `policy.hpp`\n")
+    lines.append("\n## Layer 3 - Local Numeric Thresholds & Error Bounds Outside Policy Headers\n")
     for lt in data["local_thresholds"][:60]:
         lines.append(f"- `nscad/{lt['file']}:{lt['line']}` ([{lt['module']}](../sources/mod-{lt['module']}.md)): `{lt['snippet']}`")
     if len(data["local_thresholds"]) > 60:
@@ -1490,8 +1550,9 @@ def write_tolerance_map_md(data: dict[str, Any]) -> None:
     lines.append("\n## All References by Constant\n")
     for pc in data["policy_constants"]:
         name = pc["name"]
+        qname = pc.get("qualified_name", f"policy::{name}")
         refs = usage.get(name, [])
-        lines.append(f"### `{name}` (`{pc['value']}`) - {len(refs)} references\n")
+        lines.append(f"### `{qname}` (`{pc['value']}`) - {len(refs)} references\n")
         for ref in refs:
             qual = "" if ref["qualified"] else " *(unqualified/local)*"
             lines.append(f"- `nscad/{ref['file']}:{ref['line']}` ([{ref['module']}](../sources/mod-{ref['module']}.md)){qual}: `{ref['snippet']}`")
@@ -1616,6 +1677,10 @@ def write_module_cards_md(data: dict[str, Any]) -> None:
         pc["name"]: (pc["defined_in"], pc["line"])
         for pc in data.get("policy_constants", [])
     }
+    policy_qnames = {
+        pc["name"]: pc.get("qualified_name", f"policy::{pc['name']}")
+        for pc in data.get("policy_constants", [])
+    }
     mcalls = data["math_callsites"]
     ecalls = data["exact_predicate_calls"]
 
@@ -1715,6 +1780,9 @@ def write_module_cards_md(data: dict[str, Any]) -> None:
             )
         if mid == "policy":
             for cname, (def_file, def_line) in sorted(policy_defs.items()):
+                if classify_file(def_file)[1] != "policy":
+                    continue
+                qname = policy_qnames.get(cname, f"policy::{cname}")
                 refs = [
                     r for r in tol_usage.get(cname, [])
                     if not (r["file"] == def_file and r["line"] == def_line)
@@ -1724,43 +1792,63 @@ def write_module_cards_md(data: dict[str, Any]) -> None:
                 if direct_refs and alias_refs:
                     u0, a0 = direct_refs[0], alias_refs[0]
                     body.append(
-                        f"- The module defines the `policy::{cname}` constant (`nscad/{def_file}:{def_line}`); "
+                        f"- The module defines the `{qname}` constant (`nscad/{def_file}:{def_line}`); "
                         f"with {len(direct_refs)} direct uses across the kernel (e.g. `nscad/{u0['file']}:{u0['line']}`) "
                         f"and {len(alias_refs)} aliases (e.g. `nscad/{a0['file']}:{a0['line']}`)."
                     )
                 elif direct_refs:
                     u0 = direct_refs[0]
                     body.append(
-                        f"- The module defines the `policy::{cname}` constant (`nscad/{def_file}:{def_line}`); "
+                        f"- The module defines the `{qname}` constant (`nscad/{def_file}:{def_line}`); "
                         f"with {len(direct_refs)} direct uses across the kernel (e.g. `nscad/{u0['file']}:{u0['line']}`)."
                     )
                 elif alias_refs:
                     a0 = alias_refs[0]
                     body.append(
-                        f"- The module defines the `policy::{cname}` constant (`nscad/{def_file}:{def_line}`); "
+                        f"- The module defines the `{qname}` constant (`nscad/{def_file}:{def_line}`); "
                         f"with 0 direct uses across the kernel and {len(alias_refs)} aliases (e.g. `nscad/{a0['file']}:{a0['line']}`)."
                     )
                 else:
                     body.append(
-                        f"- The module defines the `policy::{cname}` constant (`nscad/{def_file}:{def_line}`); "
+                        f"- The module defines the `{qname}` constant (`nscad/{def_file}:{def_line}`); "
                         f"with 0 direct uses across the kernel."
                     )
         else:
             for cname, refs in sorted(mod_tols.items()):
+                qname = policy_qnames.get(cname, f"policy::{cname}")
+                def_info = policy_defs.get(cname)
+                if def_info is not None and classify_file(def_info[0])[1] == mid:
+                    def_file, def_line = def_info
+                    all_refs = [
+                        r for r in tol_usage.get(cname, [])
+                        if not (r["file"] == def_file and r["line"] == def_line)
+                    ]
+                    if all_refs:
+                        u0 = all_refs[0]
+                        body.append(
+                            f"- The module defines the `{qname}` constant (`nscad/{def_file}:{def_line}`); "
+                            f"with {len(all_refs)} direct uses across the kernel (e.g. `nscad/{u0['file']}:{u0['line']}`)."
+                        )
+                    else:
+                        body.append(
+                            f"- The module defines the `{qname}` constant (`nscad/{def_file}:{def_line}`); "
+                            f"with 0 direct uses across the kernel."
+                        )
+                    continue
                 alias_refs = [r for r in refs if is_policy_alias_snippet(r.get("snippet", ""), cname)]
                 direct_refs = [r for r in refs if not is_policy_alias_snippet(r.get("snippet", ""), cname)]
                 if direct_refs and alias_refs:
                     u0, a0 = direct_refs[0], alias_refs[0]
                     body.append(
-                        f"- The module uses the `policy::{cname}` constant directly at {len(direct_refs)} points (e.g. `nscad/{u0['file']}:{u0['line']}`) "
+                        f"- The module uses the `{qname}` constant directly at {len(direct_refs)} points (e.g. `nscad/{u0['file']}:{u0['line']}`) "
                         f"and defines {len(alias_refs)} aliases (e.g. `nscad/{a0['file']}:{a0['line']}`)."
                     )
                 elif direct_refs:
                     u0 = direct_refs[0]
-                    body.append(f"- The module uses the `policy::{cname}` constant at {len(direct_refs)} points (e.g. `nscad/{u0['file']}:{u0['line']}`).")
+                    body.append(f"- The module uses the `{qname}` constant at {len(direct_refs)} points (e.g. `nscad/{u0['file']}:{u0['line']}`).")
                 elif alias_refs:
                     a0 = alias_refs[0]
-                    body.append(f"- For the `policy::{cname}` constant, the module defines {len(alias_refs)} aliases (e.g. `nscad/{a0['file']}:{a0['line']}`).")
+                    body.append(f"- For the `{qname}` constant, the module defines {len(alias_refs)} aliases (e.g. `nscad/{a0['file']}:{a0['line']}`).")
         for fn, refs in sorted(mod_math.items()):
             r0 = refs[0]
             body.append(f"- Deterministic `{fn}` is called at {len(refs)} points (e.g. `nscad/{r0['file']}:{r0['line']}`).")

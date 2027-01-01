@@ -6,8 +6,8 @@ resource: "nscad/README.md"
 tags: [overview, architecture, ci-reference, okf]
 authored_by: "setup"
 created: "2026-12-07"
-updated: "2026-12-07"
-source_commit: "8b747d5"
+updated: "2026-12-30"
+source_commit: "002b303"
 human_approved: false
 ---
 
@@ -19,7 +19,7 @@ Parent: [Main Index](index.md) | Rules: [AGENTS.md](AGENTS.md) | Log: [log.md](l
 
 This workspace is a **Google OKF-compliant LLM Wiki + C++ AST Code Index + Obsidian Vault** system, set up to examine and document the **NSCAD 2D CAD Geometric Kernel** (`nscad/`) repository as a separate development environment and to make safe changes on it.
 
-- **Layer 1 (`nscad/`, `raw/`)**: Read-only source of truth. Code indexing is performed on `/tmp/nscad-index-build` without writing any file into `nscad/` (`scripts/build_index.py:38`, `scripts/build_index.py:156-170`, `AGENTS.md:27`).
+- **Layer 1 (`nscad/`, `raw/`)**: Read-only source of truth. Code indexing is performed on `/tmp/nscad-index-build` without writing any file into `nscad/` (`scripts/build_index.py:38`, `scripts/build_index.py:187-210`, `AGENTS.md:27`).
 - **Layer 2 (`wiki/`, root files)**: Interlinked Markdown knowledge graph that provides progressive disclosure (*gradual unfolding*) through `index.md`.
 - **Layer 3 (`scripts/`)**: `clang++` AST based function call graph, a blast radius query CLI and a deterministic OKF linter.
 

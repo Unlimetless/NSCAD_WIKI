@@ -1,13 +1,13 @@
 ---
 type: entity
 title: "Entity: KernelError"
-description: "nscad::kernel::KernelError (enum): referenced by 14 core modules, cross-module C++ type (nscad/include/nscad/geometry.hpp:58)."
+description: "nscad::kernel::KernelError (enum): referenced by 14 core modules, cross-module C++ type (nscad/include/nscad/geometry.hpp:47)."
 resource: "nscad/include/nscad/geometry.hpp"
 tags: [entity, geometry, kernel-error, core-type]
 authored_by: "build_index.py"
-created: "2026-12-27"
-updated: "2026-12-27"
-source_commit: "6f68c58"
+created: "2026-12-30"
+updated: "2026-12-30"
+source_commit: "002b303"
 human_approved: false
 ---
 
@@ -18,12 +18,12 @@ Parent: [Main Index](../../index.md) | Source Module: [mod-geometry](../sources/
 
 ## Summary
 
-`nscad::kernel::KernelError` (`enum`) is a C++ entity defined at `nscad/include/nscad/geometry.hpp:58` and referenced by `14` core modules.
+`nscad::kernel::KernelError` (`enum`) is a C++ entity defined at `nscad/include/nscad/geometry.hpp:47` and referenced by `14` core modules.
 
 ## Main Claims
 
-- `nscad::kernel::KernelError` (`enum`) type is defined at `nscad/include/nscad/geometry.hpp:58` and is referenced by `14` core modules.
-- The defining header `nscad/include/nscad/geometry.hpp:1` is `#include`d by `56` core files in total.
+- `nscad::kernel::KernelError` (`enum`) type is defined at `nscad/include/nscad/geometry.hpp:47` and is referenced by `14` core modules.
+- The defining header `nscad/include/nscad/geometry.hpp:1` is `#include`d by `57` core files in total.
 
 ## Used By Modules
 
@@ -36,6 +36,7 @@ Parent: [Main Index](../../index.md) | Source Module: [mod-geometry](../sources/
 
 <!-- AUTO-GENERATED:END -->
 
+<!-- LIVE-REFS-COMMIT: 002b303 -->
 ## Synthesis
 
-- `KernelError` is defined as an exception-free error channel based on `uint8_t` and new values are appended at the end (`nscad/include/nscad/geometry.hpp:56-58`); the default of the `NSCAD_ENABLE_EXCEPTIONS` option is `OFF` (`nscad/CMakeLists.txt:126`) and when it is off the kernel is compiled with `-fno-exceptions` on GCC/Clang (`nscad/CMakeLists.txt:423-425`).
+- `KernelError` is defined as an exception-free error channel based on `uint8_t` and new values are appended at the end (`nscad/include/nscad/geometry.hpp:45-47`); the default of the `NSCAD_ENABLE_EXCEPTIONS` option is `OFF` (`nscad/CMakeLists.txt:126`) and when it is off the kernel is compiled with `-fno-exceptions` on GCC/Clang (`nscad/CMakeLists.txt:426-428`).

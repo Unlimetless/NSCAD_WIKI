@@ -1,13 +1,13 @@
 ---
 type: entity
 title: "Entity: ResolveBudget"
-description: "nscad::kernel::ResolveBudget (struct): referenced by 2 core modules, cross-module C++ type (nscad/include/nscad/geometry.hpp:44)."
+description: "nscad::kernel::ResolveBudget (struct): referenced by 2 core modules, cross-module C++ type (nscad/include/nscad/geometry.hpp:33)."
 resource: "nscad/include/nscad/geometry.hpp"
 tags: [entity, geometry, resolve-budget, core-type]
 authored_by: "build_index.py"
-created: "2026-12-27"
-updated: "2026-12-27"
-source_commit: "6f68c58"
+created: "2026-12-30"
+updated: "2026-12-30"
+source_commit: "002b303"
 human_approved: false
 ---
 
@@ -18,13 +18,13 @@ Parent: [Main Index](../../index.md) | Source Module: [mod-geometry](../sources/
 
 ## Summary
 
-`nscad::kernel::ResolveBudget` (`struct`) is a C++ entity defined at `nscad/include/nscad/geometry.hpp:44` and referenced by `2` core modules.
+`nscad::kernel::ResolveBudget` (`struct`) is a C++ entity defined at `nscad/include/nscad/geometry.hpp:33` and referenced by `2` core modules.
 
 ## Main Claims
 
-- `nscad::kernel::ResolveBudget` (`struct`) type is defined at `nscad/include/nscad/geometry.hpp:44` and is referenced by `2` core modules.
-- The defining header `nscad/include/nscad/geometry.hpp:1` is `#include`d by `56` core files in total.
-- `nscad::kernel::ResolveBudget::try_consume` method (`nscad/include/nscad/geometry.hpp:49`) has `2` direct callers and `0` direct AST tests.
+- `nscad::kernel::ResolveBudget` (`struct`) type is defined at `nscad/include/nscad/geometry.hpp:33` and is referenced by `2` core modules.
+- The defining header `nscad/include/nscad/geometry.hpp:1` is `#include`d by `57` core files in total.
+- `nscad::kernel::ResolveBudget::try_consume` method (`nscad/include/nscad/geometry.hpp:38`) has `2` direct callers and `0` direct AST tests.
 
 ## Used By Modules
 

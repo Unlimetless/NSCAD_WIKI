@@ -1,13 +1,13 @@
 ---
 type: source
 title: "Module: hatch (Hatch Boundary & Pattern Engine)"
-description: "Hatch boundary loops and scanline fill generation. (3 files, 719 LOC)."
+description: "Hatch boundary loops and scanline fill generation. (3 files, 714 LOC)."
 resource: "nscad/include/nscad/hatch.hpp"
 tags: [module, hatch, nscad]
 authored_by: "build_index.py"
-created: "2026-12-27"
-updated: "2026-12-27"
-source_commit: "6f68c58"
+created: "2026-12-30"
+updated: "2026-12-30"
+source_commit: "002b303"
 human_approved: false
 ---
 
@@ -22,34 +22,34 @@ Hatch boundary loops and scanline fill generation.
 
 ## File & Symbol Inventory
 
-- **Total Files**: 3 (`include/`: 1, `src/`: 2), total **719** LOC (`nscad/include/nscad/hatch.hpp:1`).
+- **Total Files**: 3 (`include/`: 1, `src/`: 2), total **714** LOC (`nscad/include/nscad/hatch.hpp:1`).
 - **Depends On Modules**: [boolean](mod-boolean.md), [database](mod-database.md), [geometry](mod-geometry.md), [internal](mod-internal.md), [math](mod-math.md), [policy](mod-policy.md)
 - **Used By Modules**: [database](mod-database.md)
 
 | Layer | File | Lines | SHA-256 |
 |---|---|---|---|
-| `include` | `nscad/include/nscad/hatch.hpp` | 164 | `b626fc0497fb34fd3c77b7512fdc3dd69ea021f252a95056d9caac4c25ab07f6` |
-| `src` | `nscad/src/hatch/HatchEngine.cpp` | 411 | `b529a2e3e3dd46de5b353ca04061f106de872f4db75e47f8aad4840dbe8a1894` |
-| `src` | `nscad/src/hatch/HatchLoops.cpp` | 144 | `94dbd81b56684662cd01669317f767b0263a606a00953623de44b55d5c2b69a3` |
+| `include` | `nscad/include/nscad/hatch.hpp` | 162 | `b40928a853e134fce36b2ffd3935b48745c55a99f0a957d730bbbc741d5f2fa4` |
+| `src` | `nscad/src/hatch/HatchEngine.cpp` | 408 | `37d0e5fb5c1d7b4f6ce8306077c40579cb72c21d86e076c285a8491e09661db1` |
+| `src` | `nscad/src/hatch/HatchLoops.cpp` | 144 | `6ba105bf79efae246a0b88cf312c1ab7bb4b856b04158628e59210d9c5374a4f` |
 
 ## Main Claims
 
-- `using` `nscad::kernel::HatchFlags` type is defined in this module (`nscad/include/nscad/hatch.hpp:26`).
-- `struct` `nscad::kernel::HatchKernel` type is defined in this module (`nscad/include/nscad/hatch.hpp:57`).
-- `struct` `nscad::kernel::HatchLine` type is defined in this module (`nscad/include/nscad/hatch.hpp:40`).
-- `struct` `nscad::kernel::HatchPattern` type is defined in this module (`nscad/include/nscad/hatch.hpp:48`).
-- `enum` `nscad::kernel::HatchPatternType` type is defined in this module (`nscad/include/nscad/hatch.hpp:33`).
-- `struct` `nscad::kernel::HatchResult` type is defined in this module (`nscad/include/nscad/hatch.hpp:114`).
-- `enum` `nscad::kernel::HatchRule` type is defined in this module (`nscad/include/nscad/hatch.hpp:20`).
-- `struct` `nscad::kernel::HatchSegment` type is defined in this module (`nscad/include/nscad/hatch.hpp:108`).
-- `class` `nscad::kernel::PatternTable` type is defined in this module (`nscad/include/nscad/hatch.hpp:93`).
-- `nscad::kernel::HatchKernel::is_associative` API entry (`nscad/include/nscad/hatch.hpp:84`) 4 direct callers / 24 transitive (including direct) and 8 direct tests.
-- `nscad::kernel::HatchKernel::is_solid` API entry (`nscad/include/nscad/hatch.hpp:80`) 1 direct callers / 1 transitive (including direct) and 2 direct tests.
-- The module uses the `policy::GEOMETRIC_EPS` constant at 10 points (e.g. `nscad/include/nscad/hatch.hpp:160`).
-- The module uses the `policy::MAX_HATCH_EDGE_TESTS` constant at 1 points (e.g. `nscad/src/hatch/HatchEngine.cpp:313`).
-- The module uses the `policy::MAX_HATCH_SCANLINES_PER_PATTERN_LINE` constant at 2 points (e.g. `nscad/src/hatch/HatchEngine.cpp:292`).
-- The module uses the `policy::MAX_HATCH_SEGMENTS` constant at 1 points (e.g. `nscad/src/hatch/HatchEngine.cpp:359`).
-- Deterministic `math::sincos` is called at 2 points (e.g. `nscad/src/hatch/HatchEngine.cpp:225`).
+- `using` `nscad::kernel::HatchFlags` type is defined in this module (`nscad/include/nscad/hatch.hpp:27`).
+- `struct` `nscad::kernel::HatchKernel` type is defined in this module (`nscad/include/nscad/hatch.hpp:58`).
+- `struct` `nscad::kernel::HatchLine` type is defined in this module (`nscad/include/nscad/hatch.hpp:41`).
+- `struct` `nscad::kernel::HatchPattern` type is defined in this module (`nscad/include/nscad/hatch.hpp:49`).
+- `enum` `nscad::kernel::HatchPatternType` type is defined in this module (`nscad/include/nscad/hatch.hpp:34`).
+- `struct` `nscad::kernel::HatchResult` type is defined in this module (`nscad/include/nscad/hatch.hpp:115`).
+- `enum` `nscad::kernel::HatchRule` type is defined in this module (`nscad/include/nscad/hatch.hpp:21`).
+- `struct` `nscad::kernel::HatchSegment` type is defined in this module (`nscad/include/nscad/hatch.hpp:109`).
+- `class` `nscad::kernel::PatternTable` type is defined in this module (`nscad/include/nscad/hatch.hpp:94`).
+- `nscad::kernel::HatchKernel::is_associative` API entry (`nscad/include/nscad/hatch.hpp:85`) 4 direct callers / 24 transitive (including direct) and 8 direct tests.
+- `nscad::kernel::HatchKernel::is_solid` API entry (`nscad/include/nscad/hatch.hpp:81`) 1 direct callers / 1 transitive (including direct) and 2 direct tests.
+- The module uses the `policy::GEOMETRIC_EPS` constant at 8 points (e.g. `nscad/src/hatch/HatchEngine.cpp:216`).
+- The module uses the `policy::MAX_HATCH_EDGE_TESTS` constant at 1 points (e.g. `nscad/src/hatch/HatchEngine.cpp:310`).
+- The module uses the `policy::MAX_HATCH_SCANLINES_PER_PATTERN_LINE` constant at 2 points (e.g. `nscad/src/hatch/HatchEngine.cpp:289`).
+- The module uses the `policy::MAX_HATCH_SEGMENTS` constant at 1 points (e.g. `nscad/src/hatch/HatchEngine.cpp:356`).
+- Deterministic `math::sincos` is called at 2 points (e.g. `nscad/src/hatch/HatchEngine.cpp:222`).
 
 ## Direct AST Test Coverage
 

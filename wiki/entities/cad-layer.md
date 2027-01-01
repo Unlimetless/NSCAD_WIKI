@@ -1,13 +1,13 @@
 ---
 type: entity
 title: "Entity: CadLayer"
-description: "nscad::kernel::CadLayer (struct): referenced by 7 core modules, cross-module C++ type (nscad/include/nscad/entities.hpp:85)."
+description: "nscad::kernel::CadLayer (struct): referenced by 7 core modules, cross-module C++ type (nscad/include/nscad/entities.hpp:86)."
 resource: "nscad/include/nscad/entities.hpp"
 tags: [entity, database, cad-layer, core-type]
 authored_by: "build_index.py"
-created: "2026-12-27"
-updated: "2026-12-27"
-source_commit: "6f68c58"
+created: "2026-12-30"
+updated: "2026-12-30"
+source_commit: "002b303"
 human_approved: false
 ---
 
@@ -18,15 +18,15 @@ Parent: [Main Index](../../index.md) | Source Module: [mod-database](../sources/
 
 ## Summary
 
-`nscad::kernel::CadLayer` (`struct`) is a C++ entity defined at `nscad/include/nscad/entities.hpp:85` and referenced by `7` core modules.
+`nscad::kernel::CadLayer` (`struct`) is a C++ entity defined at `nscad/include/nscad/entities.hpp:86` and referenced by `7` core modules.
 
 ## Main Claims
 
-- `nscad::kernel::CadLayer` (`struct`) type is defined at `nscad/include/nscad/entities.hpp:85` and is referenced by `7` core modules.
+- `nscad::kernel::CadLayer` (`struct`) type is defined at `nscad/include/nscad/entities.hpp:86` and is referenced by `7` core modules.
 - The defining header `nscad/include/nscad/entities.hpp:1` is `#include`d by `32` core files in total.
-- `nscad::kernel::CadLayer::is_visible` method (`nscad/include/nscad/entities.hpp:96`) has `1` direct callers and `1` direct AST tests.
-- `nscad::kernel::CadLayer::is_selectable` method (`nscad/include/nscad/entities.hpp:97`) has `5` direct callers and `1` direct AST tests.
-- `nscad::kernel::CadLayer::is_plottable` method (`nscad/include/nscad/entities.hpp:98`) has `1` direct callers and `2` direct AST tests.
+- `nscad::kernel::CadLayer::is_visible` method (`nscad/include/nscad/entities.hpp:97`) has `1` direct callers and `1` direct AST tests.
+- `nscad::kernel::CadLayer::is_selectable` method (`nscad/include/nscad/entities.hpp:98`) has `5` direct callers and `1` direct AST tests.
+- `nscad::kernel::CadLayer::is_plottable` method (`nscad/include/nscad/entities.hpp:99`) has `1` direct callers and `2` direct AST tests.
 
 ## Used By Modules
 

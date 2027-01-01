@@ -5,9 +5,9 @@ description: "Direct and indirect test mapping of public/core C++ symbols throug
 resource: "nscad/tests/"
 tags: [index, tests, fuzz, ast]
 authored_by: "build_index.py"
-created: "2026-12-27"
-updated: "2026-12-27"
-source_commit: "6f68c58"
+created: "2026-12-30"
+updated: "2026-12-30"
+source_commit: "002b303"
 human_approved: false
 ---
 
@@ -22,8 +22,8 @@ Parent: [Main Index](../../index.md) | Inventory: [codebase-inventory.md](codeba
 | Symbol | Module | Direct Tests | Total Tests (Including Indirect) | Sample Tests |
 |---|---|---|---|---|
 | `nscad::kernel::get_entity` | [database](../sources/mod-database.md) | 98 | 146 | `tests/alloc_probe.h`, `tests/atomicity/alloc_commit_undo_journal.cpp`, `tests/atomicity/alloc_register_entity_order.cpp` *(+95)* |
-| `nscad::kernel::CadDatabase::last_error` | [database](../sources/mod-database.md) | 93 | 114 | `tests/atomicity/constraint_solve_all_or_nothing.cpp`, `tests/atomicity/edit_all_or_nothing.cpp`, `tests/atomicity/edit_guards_stretch_grip.cpp` *(+90)* |
-| `nscad::kernel::CadEntity::become` | [database](../sources/mod-database.md) | 84 | 151 | `tests/atomicity/alloc_copy_selection.cpp`, `tests/atomicity/alloc_redo_draw_order.cpp`, `tests/atomicity/alloc_register_entity_order.cpp` *(+81)* |
+| `nscad::kernel::CadDatabase::last_error` | [database](../sources/mod-database.md) | 94 | 115 | `tests/atomicity/constraint_solve_all_or_nothing.cpp`, `tests/atomicity/edit_all_or_nothing.cpp`, `tests/atomicity/edit_guards_stretch_grip.cpp` *(+91)* |
+| `nscad::kernel::CadEntity::become` | [database](../sources/mod-database.md) | 84 | 152 | `tests/atomicity/alloc_copy_selection.cpp`, `tests/atomicity/alloc_redo_draw_order.cpp`, `tests/atomicity/alloc_register_entity_order.cpp` *(+81)* |
 | `nscad::kernel::add_line` | [database](../sources/mod-database.md) | 84 | 84 | `tests/atomicity/alloc_commit_undo_journal.cpp`, `tests/atomicity/alloc_copy_selection.cpp`, `tests/atomicity/alloc_redo_draw_order.cpp` *(+81)* |
 | `nscad::kernel::add_block` | [block](../sources/mod-block.md) | 68 | 69 | `tests/atomicity/alloc_copy_selection.cpp`, `tests/atomicity/alloc_redo_draw_order.cpp`, `tests/atomicity/alloc_register_entity_order.cpp` *(+65)* |
 | `nscad::kernel::CadEntity::end_pt` | [database](../sources/mod-database.md) | 62 | 136 | `tests/atomicity/alloc_copy_selection.cpp`, `tests/atomicity/alloc_redo_draw_order.cpp`, `tests/atomicity/alloc_register_entity_order.cpp` *(+59)* |
@@ -35,52 +35,52 @@ Parent: [Main Index](../../index.md) | Inventory: [codebase-inventory.md](codeba
 | `nscad::kernel::CadEntity::start_pt` | [database](../sources/mod-database.md) | 52 | 134 | `tests/atomicity/alloc_register_entity_order.cpp`, `tests/atomicity/block_undo.cpp`, `tests/atomicity/edit_guards_stretch_grip.cpp` *(+49)* |
 | `nscad::kernel::undo` | [undo](../sources/mod-undo.md) | 48 | 48 | `tests/atomicity/alloc_commit_undo_journal.cpp`, `tests/atomicity/alloc_copy_selection.cpp`, `tests/atomicity/alloc_redo_draw_order.cpp` *(+45)* |
 | `nscad::kernel::deserialize_database` | [format](../sources/mod-format.md) | 43 | 52 | `tests/atomicity/edit_guards_stretch_grip.cpp`, `tests/atomicity/transaction_characterization.cpp`, `tests/geometry/dimension_entities.cpp` *(+40)* |
+| `nscad::kernel::add_polyline` | [database](../sources/mod-database.md) | 40 | 40 | `tests/atomicity/alloc_copy_selection.cpp`, `tests/atomicity/alloc_rollback_clear.cpp`, `tests/atomicity/alloc_undo_redo_apply.cpp` *(+37)* |
 | `nscad::kernel::add_entity` | [database](../sources/mod-database.md) | 39 | 68 | `tests/atomicity/alloc_redo_draw_order.cpp`, `tests/atomicity/alloc_register_entity_order.cpp`, `tests/atomicity/edit_all_or_nothing.cpp` *(+36)* |
 | `nscad::kernel::add_insert` | [database](../sources/mod-database.md) | 39 | 40 | `tests/atomicity/alloc_copy_selection.cpp`, `tests/atomicity/alloc_redo_draw_order.cpp`, `tests/atomicity/alloc_rollback_clear.cpp` *(+36)* |
-| `nscad::kernel::add_polyline` | [database](../sources/mod-database.md) | 39 | 39 | `tests/atomicity/alloc_copy_selection.cpp`, `tests/atomicity/alloc_rollback_clear.cpp`, `tests/atomicity/alloc_undo_redo_apply.cpp` *(+36)* |
-| `nscad::kernel::CadEntity::type` | [database](../sources/mod-database.md) | 34 | 157 | `tests/atomicity/edit_all_or_nothing.cpp`, `tests/atomicity/transaction.cpp`, `tests/atomicity/undo_stack.cpp` *(+31)* |
+| `nscad::kernel::CadEntity::type` | [database](../sources/mod-database.md) | 34 | 158 | `tests/atomicity/edit_all_or_nothing.cpp`, `tests/atomicity/transaction.cpp`, `tests/atomicity/undo_stack.cpp` *(+31)* |
 | `nscad::kernel::serialize_database` | [format](../sources/mod-format.md) | 33 | 83 | `tests/atomicity/solve.cpp`, `tests/geometry/dimension_entities.cpp`, `tests/input_gate/associative_hatch_loop_cap.cpp` *(+30)* |
 | `nscad::kernel::CadDatabase::transaction_delta_count` | [database](../sources/mod-database.md) | 33 | 33 | `tests/alloc_probe.h`, `tests/atomicity/alloc_copy_selection.cpp`, `tests/atomicity/alloc_register_entity_order.cpp` *(+30)* |
 | `nscad::kernel::redo` | [undo](../sources/mod-undo.md) | 33 | 33 | `tests/atomicity/alloc_redo_draw_order.cpp`, `tests/atomicity/alloc_undo_redo_apply.cpp`, `tests/atomicity/block_undo.cpp` *(+30)* |
 | `nscad::kernel::CadDatabase::undo_depth` | [database](../sources/mod-database.md) | 32 | 33 | `tests/alloc_probe.h`, `tests/atomicity/alloc_commit_undo_journal.cpp`, `tests/atomicity/alloc_copy_selection.cpp` *(+29)* |
-| `nscad::kernel::CadEntity::start_pt` | [database](../sources/mod-database.md) | 31 | 152 | `tests/atomicity/alloc_commit_undo_journal.cpp`, `tests/atomicity/constraint_solve_all_or_nothing.cpp`, `tests/atomicity/edit_all_or_nothing.cpp` *(+28)* |
+| `nscad::kernel::CadEntity::start_pt` | [database](../sources/mod-database.md) | 31 | 153 | `tests/atomicity/alloc_commit_undo_journal.cpp`, `tests/atomicity/constraint_solve_all_or_nothing.cpp`, `tests/atomicity/edit_all_or_nothing.cpp` *(+28)* |
 | `nscad::kernel::update_entity` | [database](../sources/mod-database.md) | 28 | 54 | `tests/atomicity/alloc_register_entity_order.cpp`, `tests/atomicity/edit_all_or_nothing.cpp`, `tests/atomicity/edit_guards_stretch_grip.cpp` *(+25)* |
 | `nscad::kernel::add_circle` | [database](../sources/mod-database.md) | 27 | 28 | `tests/atomicity/alloc_register_entity_order.cpp`, `tests/atomicity/alloc_rollback_clear.cpp`, `tests/atomicity/constraint_solve_all_or_nothing.cpp` *(+24)* |
 | `nscad::kernel::add` | [selection](../sources/mod-selection.md) | 27 | 27 | `tests/atomicity/alloc_copy_selection.cpp`, `tests/atomicity/alloc_rollback_clear.cpp`, `tests/atomicity/alloc_undo_redo_apply.cpp` *(+24)* |
-| `nscad::kernel::CadEntity::points` | [database](../sources/mod-database.md) | 25 | 119 | `tests/atomicity/edit_guards_stretch_grip.cpp`, `tests/atomicity/undo_budget.cpp`, `tests/geometry/block_resolve_semantics.cpp` *(+22)* |
+| `nscad::kernel::CadEntity::points` | [database](../sources/mod-database.md) | 25 | 120 | `tests/atomicity/edit_guards_stretch_grip.cpp`, `tests/atomicity/undo_budget.cpp`, `tests/geometry/block_resolve_semantics.cpp` *(+22)* |
 | `nscad::kernel::remove_entity` | [database](../sources/mod-database.md) | 25 | 64 | `tests/atomicity/alloc_redo_draw_order.cpp`, `tests/atomicity/alloc_register_entity_order.cpp`, `tests/atomicity/alloc_rollback_clear.cpp` *(+22)* |
 | `nscad::kernel::CadDatabase::entities` | [database](../sources/mod-database.md) | 25 | 25 | `tests/atomicity/alloc_copy_selection.cpp`, `tests/atomicity/alloc_redo_draw_order.cpp`, `tests/atomicity/alloc_register_entity_order.cpp` *(+22)* |
 | `nscad::kernel::set_selection` | [selection](../sources/mod-selection.md) | 25 | 25 | `tests/atomicity/alloc_copy_selection.cpp`, `tests/atomicity/alloc_rollback_clear.cpp`, `tests/atomicity/alloc_undo_redo_apply.cpp` *(+22)* |
-| `nscad::kernel::CadEntity::end_pt` | [database](../sources/mod-database.md) | 24 | 152 | `tests/atomicity/constraint_solve_all_or_nothing.cpp`, `tests/atomicity/edit_guards_stretch_grip.cpp`, `tests/atomicity/transaction.cpp` *(+21)* |
+| `nscad::kernel::CadEntity::end_pt` | [database](../sources/mod-database.md) | 24 | 153 | `tests/atomicity/constraint_solve_all_or_nothing.cpp`, `tests/atomicity/edit_guards_stretch_grip.cpp`, `tests/atomicity/transaction.cpp` *(+21)* |
 | `nscad::kernel::CadEntity::insert_pt` | [database](../sources/mod-database.md) | 23 | 118 | `tests/geometry/block_insert_transform.cpp`, `tests/geometry/block_resolve_semantics.cpp`, `tests/geometry/entity_bounds.cpp` *(+20)* |
 | `nscad::kernel::rollback_transaction` | [undo](../sources/mod-undo.md) | 23 | 54 | `tests/atomicity/alloc_copy_selection.cpp`, `tests/atomicity/alloc_register_entity_order.cpp`, `tests/atomicity/block_undo.cpp` *(+20)* |
 | `nscad::kernel::polygon_boolean` | [boolean](../sources/mod-boolean.md) | 23 | 41 | `tests/boolean/coincidence_predicate_contract.cpp`, `tests/boolean/eps_boundary_contract.cpp`, `tests/boolean/near_collinear_contract.cpp` *(+20)* |
 | `nscad::kernel::nearly_equals` | [geometry](../sources/mod-geometry.md) | 22 | 192 | `tests/edit/edit_fillet.cpp`, `tests/edit/edit_trim.cpp`, `tests/geometry/block_resolve_semantics.cpp` *(+19)* |
 | `nscad::kernel::to_string` | [geometry](../sources/mod-geometry.md) | 22 | 68 | `tests/atomicity/edit_all_or_nothing.cpp`, `tests/atomicity/journal_before_mutate.cpp`, `tests/atomicity/measure_style_conflict_refusal.cpp` *(+19)* |
 | `nscad::kernel::set_layer_locked` | [database](../sources/mod-database.md) | 22 | 22 | `tests/atomicity/alloc_register_entity_order.cpp`, `tests/atomicity/constraint_solve_all_or_nothing.cpp`, `tests/atomicity/edit_all_or_nothing.cpp` *(+19)* |
-| `nscad::kernel::CadEntity::points` | [database](../sources/mod-database.md) | 21 | 154 | `tests/atomicity/edit_guards_stretch_grip.cpp`, `tests/edit/edit_offset.cpp`, `tests/edit/edit_trim.cpp` *(+18)* |
+| `nscad::kernel::CadEntity::points` | [database](../sources/mod-database.md) | 21 | 155 | `tests/atomicity/edit_guards_stretch_grip.cpp`, `tests/edit/edit_offset.cpp`, `tests/edit/edit_trim.cpp` *(+18)* |
 | `nscad::kernel::CadEntity::block_name` | [database](../sources/mod-database.md) | 21 | 85 | `tests/geometry/block_resolve_semantics.cpp`, `tests/geometry/selection_insert_contract.cpp`, `tests/input_gate/entity_type_fields.cpp` *(+18)* |
 | `nscad::kernel::area` | [polygon](../sources/mod-polygon.md) | 21 | 38 | `tests/geometry/boolean_basics.cpp`, `tests/geometry/boolean_holes.cpp`, `tests/geometry/boolean_pinch.cpp` *(+18)* |
 | `nscad::kernel::add_hatch_associative` | [database](../sources/mod-database.md) | 21 | 21 | `tests/atomicity/alloc_copy_selection.cpp`, `tests/atomicity/solve.cpp`, `tests/geometry/bulge_arc_math.cpp` *(+18)* |
 | `nscad::kernel::Point2D::exact_equal` | [geometry](../sources/mod-geometry.md) | 20 | 59 | `tests/atomicity/block_undo.cpp`, `tests/boolean/eps_boundary_contract.cpp`, `tests/boolean/near_collinear_contract.cpp` *(+17)* |
 | `nscad::kernel::move_entity` | [edit](../sources/mod-edit.md) | 20 | 24 | `tests/atomicity/alloc_commit_undo_journal.cpp`, `tests/atomicity/alloc_copy_selection.cpp`, `tests/atomicity/alloc_register_entity_order.cpp` *(+17)* |
-| `nscad::kernel::CadEntity::hatch` | [database](../sources/mod-database.md) | 19 | 154 | `tests/geometry/bulge_arc_math.cpp`, `tests/geometry/grip_points_stretch.cpp`, `tests/geometry/hatch.cpp` *(+16)* |
-| `nscad::kernel::get_layer` | [database](../sources/mod-database.md) | 19 | 150 | `tests/atomicity/edit_all_or_nothing.cpp`, `tests/atomicity/journal_before_mutate.cpp`, `tests/atomicity/nested_transaction.cpp` *(+16)* |
+| `nscad::kernel::CadEntity::hatch` | [database](../sources/mod-database.md) | 19 | 155 | `tests/geometry/bulge_arc_math.cpp`, `tests/geometry/grip_points_stretch.cpp`, `tests/geometry/hatch.cpp` *(+16)* |
+| `nscad::kernel::Bounds2D::is_empty` | [geometry](../sources/mod-geometry.md) | 19 | 152 | `tests/geometry/bulge_arc_math.cpp`, `tests/geometry/bulge_polyline_shapes.cpp`, `tests/geometry/entity_bounds.cpp` *(+16)* |
+| `nscad::kernel::get_layer` | [database](../sources/mod-database.md) | 19 | 151 | `tests/atomicity/edit_all_or_nothing.cpp`, `tests/atomicity/journal_before_mutate.cpp`, `tests/atomicity/nested_transaction.cpp` *(+16)* |
+| `nscad::kernel::bounds` | [geometry](../sources/mod-geometry.md) | 19 | 35 | `tests/geometry/block_transform_parity.cpp`, `tests/geometry/block_transform_shapes.cpp`, `tests/geometry/bulge.cpp` *(+16)* |
 | `nscad::kernel::CadDatabase::can_redo` | [database](../sources/mod-database.md) | 19 | 20 | `tests/alloc_probe.h`, `tests/atomicity/alloc_commit_undo_journal.cpp`, `tests/atomicity/alloc_rollback_clear.cpp` *(+16)* |
-| `nscad::kernel::Bounds2D::is_empty` | [geometry](../sources/mod-geometry.md) | 18 | 151 | `tests/geometry/bulge_arc_math.cpp`, `tests/geometry/bulge_polyline_shapes.cpp`, `tests/geometry/entity_bounds.cpp` *(+15)* |
-| `nscad::kernel::get_block` | [block](../sources/mod-block.md) | 18 | 149 | `tests/atomicity/nested_transaction.cpp`, `tests/atomicity/transaction.cpp`, `tests/input_gate/attdef_rule.cpp` *(+15)* |
-| `nscad::kernel::bounds` | [geometry](../sources/mod-geometry.md) | 18 | 34 | `tests/geometry/block_transform_parity.cpp`, `tests/geometry/block_transform_shapes.cpp`, `tests/geometry/bulge.cpp` *(+15)* |
+| `nscad::kernel::get_block` | [block](../sources/mod-block.md) | 18 | 150 | `tests/atomicity/nested_transaction.cpp`, `tests/atomicity/transaction.cpp`, `tests/input_gate/attdef_rule.cpp` *(+15)* |
 | `nscad::kernel::add_dim_style` | [tables](../sources/mod-tables.md) | 17 | 72 | `tests/atomicity/alloc_register_entity_order.cpp`, `tests/atomicity/measure_style_conflict_refusal.cpp`, `tests/atomicity/nested_transaction.cpp` *(+14)* |
+| `nscad::kernel::add_arc` | [database](../sources/mod-database.md) | 17 | 18 | `tests/atomicity/edit_guards_stretch_grip.cpp`, `tests/atomicity/register_entity_ids.cpp`, `tests/edit/edit_offset.cpp` *(+14)* |
 | `nscad::kernel::explode_insert` | [block](../sources/mod-block.md) | 17 | 17 | `tests/geometry/attribute_explode_to_text.cpp`, `tests/geometry/block_resolve_semantics.cpp`, `tests/geometry/block_transform_parity.cpp` *(+14)* |
 | `nscad::kernel::add_linetype` | [tables](../sources/mod-tables.md) | 16 | 59 | `tests/atomicity/alloc_register_entity_order.cpp`, `tests/atomicity/nested_transaction.cpp`, `tests/atomicity/rollback_and_clear.cpp` *(+13)* |
-| `nscad::kernel::add_arc` | [database](../sources/mod-database.md) | 16 | 17 | `tests/atomicity/edit_guards_stretch_grip.cpp`, `tests/atomicity/register_entity_ids.cpp`, `tests/edit/edit_offset.cpp` *(+13)* |
 | `nscad::kernel::add_attribute_def` | [block](../sources/mod-block.md) | 16 | 16 | `tests/geometry/attribute_explode_to_text.cpp`, `tests/input_gate/attdef_rule.cpp`, `tests/input_gate/entity_type_fields.cpp` *(+13)* |
 | `nscad::kernel::has_dim_style` | [tables](../sources/mod-tables.md) | 15 | 60 | `tests/atomicity/edit_all_or_nothing.cpp`, `tests/atomicity/measure_chain_all_or_nothing.cpp`, `tests/atomicity/measure_refusal.cpp` *(+12)* |
 | `nscad::kernel::Polygon2D::size` | [geometry](../sources/mod-geometry.md) | 15 | 25 | `tests/boolean/eps_boundary_contract.cpp`, `tests/geometry/concave_ortho_offset.cpp`, `tests/geometry/concave_ortho_offset_closure.cpp` *(+12)* |
 | `nscad::kernel::PolyBoolResult::total_shape_area` | [boolean](../sources/mod-boolean.md) | 15 | 20 | `tests/boolean/coincidence_predicate_contract.cpp`, `tests/boolean/eps_boundary_contract.cpp`, `tests/boolean/near_collinear_contract.cpp` *(+12)* |
 | `nscad::kernel::measure_segment` | [dimension](../sources/mod-dimension.md) | 15 | 19 | `tests/atomicity/measure_refusal.cpp`, `tests/atomicity/measure_style_conflict_refusal.cpp`, `tests/edit/edit_offset.cpp` *(+12)* |
 | `nscad::kernel::transform_selection` | [selection](../sources/mod-selection.md) | 15 | 15 | `tests/atomicity/edit_all_or_nothing.cpp`, `tests/atomicity/operation_scope.cpp`, `tests/atomicity/selection_edit_step.cpp` *(+12)* |
-| `nscad::kernel::CadEntity::radius` | [database](../sources/mod-database.md) | 14 | 101 | `tests/atomicity/edit_all_or_nothing.cpp`, `tests/atomicity/edit_guards_stretch_grip.cpp`, `tests/geometry/block_transform_shapes.cpp` *(+11)* |
+| `nscad::kernel::CadEntity::radius` | [database](../sources/mod-database.md) | 14 | 102 | `tests/atomicity/edit_all_or_nothing.cpp`, `tests/atomicity/edit_guards_stretch_grip.cpp`, `tests/geometry/block_transform_shapes.cpp` *(+11)* |
 
 ## Build-Disabled or Uncompiled Test/Fuzz/Fixture Files
 

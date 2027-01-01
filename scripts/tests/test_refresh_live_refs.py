@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import json
 import shutil
 import subprocess
 import sys
@@ -12,6 +13,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "scripts" / "refresh_live_refs.py"
+sys.path.insert(0, str(ROOT / "scripts"))
+import refresh_live_refs  # noqa: E402
 
 
 def _write(path: Path, text: str) -> None:
@@ -296,6 +299,73 @@ class RefreshLiveRefsTests(unittest.TestCase):
         self.assertIn("overlaps edited hunk", p.stdout)
         self.assertEqual(les_path.read_text(encoding="utf-8"), before_les)
         self.assertEqual((self.repo / "wiki" / "entities" / "beta.md").read_text(encoding="utf-8"), before_ent)
+
+    def test_override_map_rejects_unpinned_commit_pair(self) -> None:
+        omap = self.repo / "override.json"
+        omap.write_text(json.dumps({
+            "from_sha": self.sha1,
+            "to_sha": self.sha2,
+            "overrides": {"nscad/src/demo.cpp:2": "nscad/src/demo.cpp:2-4"},
+        }), encoding="utf-8")
+        p = self._run("--override-map", str(omap))
+        self.assertEqual(p.returncode, 1, p.stdout)
+        self.assertIn("pinned to", p.stdout)
+
+    def test_override_map_conflict_only_split_marker_and_unused_refusal(self) -> None:
+        les_path = self.repo / "lessons.md"
+        les_path.write_text(
+            les_path.read_text(encoding="utf-8")
+            + "- Edited split ref `nscad/src/demo.cpp:2` and bare nscad/src/demo.cpp:2\n",
+            encoding="utf-8",
+        )
+        con_path = self.repo / "wiki" / "concepts" / "demo-concept.md"
+        con_path.write_text(
+            con_path.read_text(encoding="utf-8") + "- Concept edited ref `nscad/src/demo.cpp:2`.\n",
+            encoding="utf-8",
+        )
+
+        # 1) Unused entry must refuse without writing.
+        omap_unused = self.repo / "override_unused.json"
+        omap_unused.write_text(json.dumps({
+            "from_sha": self.sha1,
+            "to_sha": self.sha2,
+            "overrides": {
+                "nscad/src/demo.cpp:2": ["nscad/src/demo.cpp:2", "nscad/src/demo.cpp:3-4"],
+                "nscad/include/nscad/demo.hpp:1": "nscad/include/nscad/demo.hpp:1",
+            },
+        }), encoding="utf-8")
+        old_pin = refresh_live_refs.PINNED_OVERRIDE_PAIR
+        refresh_live_refs.PINNED_OVERRIDE_PAIR = (self.sha1, self.sha2)
+        try:
+            with self.assertRaises(refresh_live_refs.Refused) as ctx:
+                refresh_live_refs.refresh_repo(
+                    self.repo, self.sha1, self.sha2, override_map_path=omap_unused
+                )
+            self.assertIn("unused override-map entries", str(ctx.exception))
+
+            # 2) Valid override applies only on conflicting ref, supports 1-to-many split,
+            #    preserves backticks, and stamps LIVE-REFS-COMMIT on wiki concept page.
+            omap_ok = self.repo / "override_ok.json"
+            omap_ok.write_text(json.dumps({
+                "from_sha": self.sha1,
+                "to_sha": self.sha2,
+                "overrides": {
+                    "nscad/src/demo.cpp:2": ["nscad/src/demo.cpp:2", "nscad/src/demo.cpp:3-4"],
+                },
+            }), encoding="utf-8")
+            changes, conflicts, _ = refresh_live_refs.refresh_repo(
+                self.repo, self.sha1, self.sha2, override_map_path=omap_ok
+            )
+            self.assertEqual(conflicts, [])
+            self.assertTrue(any("(override)" in c for c in changes), changes)
+            les_after = les_path.read_text(encoding="utf-8")
+            self.assertIn("`nscad/src/demo.cpp:2`, `nscad/src/demo.cpp:3-4`", les_after)
+            self.assertIn("bare nscad/src/demo.cpp:2, nscad/src/demo.cpp:3-4", les_after)
+            con_after = con_path.read_text(encoding="utf-8")
+            self.assertIn(f"<!-- LIVE-REFS-COMMIT: {self.sha2} -->", con_after)
+            self.assertIn("`nscad/src/demo.cpp:2`, `nscad/src/demo.cpp:3-4`", con_after)
+        finally:
+            refresh_live_refs.PINNED_OVERRIDE_PAIR = old_pin
 
 
 if __name__ == "__main__":

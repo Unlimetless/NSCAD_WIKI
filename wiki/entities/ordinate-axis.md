@@ -1,13 +1,13 @@
 ---
 type: entity
 title: "Entity: OrdinateAxis"
-description: "nscad::kernel::OrdinateAxis (enum): referenced by 6 core modules, cross-module C++ type (nscad/include/nscad/entities.hpp:71)."
+description: "nscad::kernel::OrdinateAxis (enum): referenced by 6 core modules, cross-module C++ type (nscad/include/nscad/entities.hpp:72)."
 resource: "nscad/include/nscad/entities.hpp"
 tags: [entity, database, ordinate-axis, core-type]
 authored_by: "build_index.py"
-created: "2026-12-27"
-updated: "2026-12-27"
-source_commit: "6f68c58"
+created: "2026-12-30"
+updated: "2026-12-30"
+source_commit: "002b303"
 human_approved: false
 ---
 
@@ -18,11 +18,11 @@ Parent: [Main Index](../../index.md) | Source Module: [mod-database](../sources/
 
 ## Summary
 
-`nscad::kernel::OrdinateAxis` (`enum`) is a C++ entity defined at `nscad/include/nscad/entities.hpp:71` and referenced by `6` core modules.
+`nscad::kernel::OrdinateAxis` (`enum`) is a C++ entity defined at `nscad/include/nscad/entities.hpp:72` and referenced by `6` core modules.
 
 ## Main Claims
 
-- `nscad::kernel::OrdinateAxis` (`enum`) type is defined at `nscad/include/nscad/entities.hpp:71` and is referenced by `6` core modules.
+- `nscad::kernel::OrdinateAxis` (`enum`) type is defined at `nscad/include/nscad/entities.hpp:72` and is referenced by `6` core modules.
 - The defining header `nscad/include/nscad/entities.hpp:1` is `#include`d by `32` core files in total.
 
 ## Used By Modules

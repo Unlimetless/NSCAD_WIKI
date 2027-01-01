@@ -5,9 +5,9 @@ description: "nscad::kernel::AttributeDef (struct): referenced by 3 core modules
 resource: "nscad/include/nscad/attribute.hpp"
 tags: [entity, block, attribute-def, core-type]
 authored_by: "build_index.py"
-created: "2026-12-27"
-updated: "2026-12-27"
-source_commit: "6f68c58"
+created: "2026-12-30"
+updated: "2026-12-30"
+source_commit: "002b303"
 human_approved: false
 ---
 

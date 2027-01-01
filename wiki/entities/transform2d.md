@@ -5,9 +5,9 @@ description: "nscad::kernel::Transform2D (class): referenced by 3 core modules, 
 resource: "nscad/include/nscad/transform2d.hpp"
 tags: [entity, geometry, transform2d, core-type]
 authored_by: "build_index.py"
-created: "2026-12-27"
-updated: "2026-12-27"
-source_commit: "6f68c58"
+created: "2026-12-30"
+updated: "2026-12-30"
+source_commit: "002b303"
 human_approved: false
 ---
 
@@ -26,7 +26,7 @@ Parent: [Main Index](../../index.md) | Source Module: [mod-geometry](../sources/
 - The defining header `nscad/include/nscad/transform2d.hpp:1` is `#include`d by `8` core files in total.
 - `nscad::kernel::Transform2D::Transform2D` method (`nscad/include/nscad/transform2d.hpp:30`) has `0` direct callers and `0` direct AST tests.
 - `nscad::kernel::Transform2D::Transform2D` method (`nscad/include/nscad/transform2d.hpp:37`) has `0` direct callers and `0` direct AST tests.
-- `nscad::kernel::Transform2D::identity` method (`nscad/include/nscad/transform2d.hpp:43`) has `3` direct callers and `2` direct AST tests.
+- `nscad::kernel::Transform2D::identity` method (`nscad/include/nscad/transform2d.hpp:43`) has `4` direct callers and `2` direct AST tests.
 - `nscad::kernel::Transform2D::translation` method (`nscad/include/nscad/transform2d.hpp:48`) has `2` direct callers and `7` direct AST tests.
 - `nscad::kernel::Transform2D::scaling` method (`nscad/include/nscad/transform2d.hpp:59`) has `0` direct callers and `4` direct AST tests.
 - `nscad::kernel::Transform2D::m00` method (`nscad/include/nscad/transform2d.hpp:86`) has `4` direct callers and `1` direct AST tests.
@@ -53,11 +53,12 @@ Parent: [Main Index](../../index.md) | Source Module: [mod-geometry](../sources/
 
 <!-- AUTO-GENERATED:END -->
 
+<!-- LIVE-REFS-COMMIT: 002b303 -->
 ## Synthesis
 
 - `Transform2D::from_block_insert` expects input validated by `valid_entity` and `add_block` as a precondition and does no additional validation itself (`nscad/include/nscad/transform2d.hpp:78-80`).
 - `Transform2D::rotation(double angle_rad)` takes the angle in radians and calls `detail::sincos_reduced`; a 90-degree rotation is not routed to the `sin_deg` / `cos_deg` path, so `cos(pi/2)` keeps the radian residue (`nscad/include/nscad/transform2d.hpp:52-56`).
-- `is_invertible` returns false on a non-finite determinant; otherwise it applies the test `abs(det) > eps * scale * scale` (`scale` is the largest absolute value of the linear inputs) (`nscad/include/nscad/transform2d.hpp:111-132`); `inverse` and `validate` share this precondition (`nscad/src/geometry/Transform2D.cpp:129-136`, `nscad/src/geometry/Transform2D.cpp:155-164`).
+- `is_invertible` returns false on a non-finite determinant; otherwise it applies the test `abs(det) > eps * scale * scale` (`scale` is the largest absolute value of the linear inputs) (`nscad/include/nscad/transform2d.hpp:111-137`); `inverse` and `validate` share this precondition (`nscad/src/geometry/Transform2D.cpp:129-155`, `nscad/src/geometry/Transform2D.cpp:158-168`).
 - A `mirror` axis with zero length or non-finite endpoints returns a quiet-NaN matrix; `validate` reports `InvalidCoordinates`, and there is no point-reflection fallback (`nscad/include/nscad/transform2d.hpp:67-70`, `nscad/src/geometry/Transform2D.cpp:72-81`).
-- `nearly_equals` returns false with a negative or non-finite `eps`, or if any matrix entry is non-finite (`nscad/include/nscad/transform2d.hpp:175-179`, `nscad/src/geometry/Transform2D.cpp:209-221`).
-- `transform_bounds` returns an empty box if any corner maps to a non-finite coordinate (`nscad/include/nscad/transform2d.hpp:169-171`, `nscad/src/geometry/Transform2D.cpp:176-191`).
+- `nearly_equals` returns false with a negative or non-finite `eps`, or if any matrix entry is non-finite (`nscad/include/nscad/transform2d.hpp:184-188`, `nscad/src/geometry/Transform2D.cpp:207-220`).
+- `transform_bounds` returns an empty box if any corner maps to a non-finite coordinate (`nscad/include/nscad/transform2d.hpp:178-180`, `nscad/src/geometry/Transform2D.cpp:174-196`).

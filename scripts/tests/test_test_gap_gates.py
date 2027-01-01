@@ -1145,11 +1145,11 @@ class Q3SourceSliceMatchGateTests(unittest.TestCase):
                 "### Q3. Existing tests\n\n"
                 "- `nscad/tests/geometry/bulge.cpp`: unaffected. Default chord error matches `policy::TESSELLATION_CHORD_ERROR` on `(0,0)-(10,0)` bulge `0.5`. EV:SOURCE nscad/tests/geometry/bulge.cpp:220-226\n"
                 "- `nscad/tests/geometry/bulge_tessellation_endpoints.cpp`: unaffected. Positive bulge `0.37` at `0.001` on `(0.1,0.7)` to `(3.3,-2.9)` keeps exact endpoints. EV:SOURCE nscad/tests/geometry/bulge_tessellation_endpoints.cpp:20-30\n"
-                "- `nscad/tests/geometry/intersect_circle_circle.cpp`: unaffected. DBL_MAX/NaN preserve seeds (`72-89`) and finite unit pair stays two hits `(0.5,0.866025)` and `(0.5,-0.866025)` (`94-99`). EV:SOURCE nscad/tests/geometry/intersect_circle_circle.cpp:72-99\n"
+                "- `nscad/tests/geometry/intersect_circle_circle.cpp`: unaffected. DBL_MAX/NaN preserve seeds (`73-90`) and finite unit pair stays two hits `(0.5,0.866025)` and `(0.5,-0.866025)` (`95-100`). EV:SOURCE nscad/tests/geometry/intersect_circle_circle.cpp:73-100\n"
                 "- `nscad/tests/geometry/intersect_line_circle.cpp`: unaffected. Short line through small circle radius `0.001` stays two hits `(-0.001,0)` and `(0.001,0)`. EV:SOURCE nscad/tests/geometry/intersect_line_circle.cpp:21-26\n"
                 "- `nscad/tests/geometry/bulge_arc_math.cpp`: unaffected. Closed square with empty bulges stays 4 points. EV:SOURCE nscad/tests/geometry/bulge_arc_math.cpp:281-282\n"
                 "- `nscad/tests/geometry/bulge_polyline_shapes.cpp`: unaffected. Finite square stays 4 points, short-chord Degenerate stays 2 points, closed semicircle stays 15 points. EV:SOURCE nscad/tests/geometry/bulge_polyline_shapes.cpp:281-287\n"
-                "- `nscad/tests/geometry/arc_ccw_angle_order.cpp`: unaffected. Line-arc intersection stays two hits. EV:SOURCE nscad/tests/geometry/arc_ccw_angle_order.cpp:50-51\n"
+                "- `nscad/tests/geometry/arc_ccw_angle_order.cpp`: unaffected. Line-arc intersection stays two hits. EV:SOURCE nscad/tests/geometry/arc_ccw_angle_order.cpp:51-52\n"
             )
             good_probs = plan_schema.validate_q3_source_slices(ctx, good_plan, "plan-v1.md", prep=prep)
             self.assertEqual(good_probs, [], good_probs)

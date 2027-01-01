@@ -1,13 +1,13 @@
 ---
 type: entity
 title: "Entity: EntityType"
-description: "nscad::kernel::EntityType (enum): referenced by 11 core modules, cross-module C++ type (nscad/include/nscad/entities.hpp:28)."
+description: "nscad::kernel::EntityType (enum): referenced by 11 core modules, cross-module C++ type (nscad/include/nscad/entities.hpp:29)."
 resource: "nscad/include/nscad/entities.hpp"
 tags: [entity, database, entity-type, core-type]
 authored_by: "build_index.py"
-created: "2026-12-27"
-updated: "2026-12-27"
-source_commit: "6f68c58"
+created: "2026-12-30"
+updated: "2026-12-30"
+source_commit: "002b303"
 human_approved: false
 ---
 
@@ -18,11 +18,11 @@ Parent: [Main Index](../../index.md) | Source Module: [mod-database](../sources/
 
 ## Summary
 
-`nscad::kernel::EntityType` (`enum`) is a C++ entity defined at `nscad/include/nscad/entities.hpp:28` and referenced by `11` core modules.
+`nscad::kernel::EntityType` (`enum`) is a C++ entity defined at `nscad/include/nscad/entities.hpp:29` and referenced by `11` core modules.
 
 ## Main Claims
 
-- `nscad::kernel::EntityType` (`enum`) type is defined at `nscad/include/nscad/entities.hpp:28` and is referenced by `11` core modules.
+- `nscad::kernel::EntityType` (`enum`) type is defined at `nscad/include/nscad/entities.hpp:29` and is referenced by `11` core modules.
 - The defining header `nscad/include/nscad/entities.hpp:1` is `#include`d by `32` core files in total.
 
 ## Used By Modules

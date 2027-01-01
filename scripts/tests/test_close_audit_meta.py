@@ -176,6 +176,59 @@ class CloseBatchTest(unittest.TestCase):
         self.assertEqual(self.backlog(), before_backlog)
         self.assertEqual((self.root / "audits" / "units.json").read_text(encoding="utf-8"), before_units)
 
+    def test_direct_record_relaxes_phase4b_flags_and_rejects_unpinned_path(self) -> None:
+        write(self.root / "actions" / "direct-other.md", "# Other direct record\n")
+        before = self.snapshot()
+        p = subprocess.run(
+            [sys.executable, str(SCRIPT), "--root", str(self.root), "--direct-record", "actions/direct-other.md"],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+        )
+        # Reaches pinned-path check (exit 1), not argparse missing --unit/--batch (exit 2).
+        self.assertEqual(p.returncode, 1, p.stdout)
+        self.assertIn("pinned to", p.stdout)
+        self.assertEqual(self.snapshot(), before)
+
+    def test_direct_record_forbids_skip_flags(self) -> None:
+        write(self.root / "actions" / "direct-policy-closure-002b303.md", "# Record\n")
+        before = self.snapshot()
+        for flag in ("--skip-git-check", "--skip-lint-check"):
+            p = subprocess.run(
+                [sys.executable, str(SCRIPT), "--root", str(self.root),
+                 "--direct-record", "actions/direct-policy-closure-002b303.md", flag],
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                text=True,
+            )
+            self.assertEqual(p.returncode, 1, p.stdout)
+            self.assertIn("forbids --skip-git-check and --skip-lint-check", p.stdout)
+            self.assertEqual(self.snapshot(), before)
+
+    def test_direct_record_rejects_wrong_sha_and_non_git_root(self) -> None:
+        write(self.root / "actions" / "direct-policy-closure-002b303.md", "# Record\n")
+        before = self.snapshot()
+        p_sha = subprocess.run(
+            [sys.executable, str(SCRIPT), "--root", str(self.root),
+             "--direct-record", "actions/direct-policy-closure-002b303.md", "--sha", "deadbee"],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+        )
+        self.assertEqual(p_sha.returncode, 1, p_sha.stdout)
+        self.assertIn("pinned to commit", p_sha.stdout)
+
+        p_git = subprocess.run(
+            [sys.executable, str(SCRIPT), "--root", str(self.root),
+             "--direct-record", "actions/direct-policy-closure-002b303.md"],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+        )
+        self.assertEqual(p_git.returncode, 1, p_git.stdout)
+        self.assertIn("requires a git repository", p_git.stdout)
+        self.assertEqual(self.snapshot(), before)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,13 +1,13 @@
 ---
 type: entity
 title: "Entity: DimStyle"
-description: "nscad::kernel::DimStyle (struct): referenced by 9 core modules, cross-module C++ type (nscad/include/nscad/dimensions.hpp:19)."
+description: "nscad::kernel::DimStyle (struct): referenced by 9 core modules, cross-module C++ type (nscad/include/nscad/dimensions.hpp:32)."
 resource: "nscad/include/nscad/dimensions.hpp"
 tags: [entity, dimension, dim-style, core-type]
 authored_by: "build_index.py"
-created: "2026-12-27"
-updated: "2026-12-27"
-source_commit: "6f68c58"
+created: "2026-12-30"
+updated: "2026-12-30"
+source_commit: "002b303"
 human_approved: false
 ---
 
@@ -18,12 +18,12 @@ Parent: [Main Index](../../index.md) | Source Module: [mod-dimension](../sources
 
 ## Summary
 
-`nscad::kernel::DimStyle` (`struct`) is a C++ entity defined at `nscad/include/nscad/dimensions.hpp:19` and referenced by `9` core modules.
+`nscad::kernel::DimStyle` (`struct`) is a C++ entity defined at `nscad/include/nscad/dimensions.hpp:32` and referenced by `9` core modules.
 
 ## Main Claims
 
-- `nscad::kernel::DimStyle` (`struct`) type is defined at `nscad/include/nscad/dimensions.hpp:19` and is referenced by `9` core modules.
-- The defining header `nscad/include/nscad/dimensions.hpp:1` is `#include`d by `7` core files in total.
+- `nscad::kernel::DimStyle` (`struct`) type is defined at `nscad/include/nscad/dimensions.hpp:32` and is referenced by `9` core modules.
+- The defining header `nscad/include/nscad/dimensions.hpp:1` is `#include`d by `8` core files in total.
 
 ## Used By Modules
 

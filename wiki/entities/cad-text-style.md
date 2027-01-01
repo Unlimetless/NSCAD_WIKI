@@ -5,9 +5,9 @@ description: "nscad::kernel::CadTextStyle (struct): referenced by 7 core modules
 resource: "nscad/include/nscad/styles.hpp"
 tags: [entity, tables, cad-text-style, core-type]
 authored_by: "build_index.py"
-created: "2026-12-27"
-updated: "2026-12-27"
-source_commit: "6f68c58"
+created: "2026-12-30"
+updated: "2026-12-30"
+source_commit: "002b303"
 human_approved: false
 ---
 

@@ -1,13 +1,13 @@
 ---
 type: entity
 title: "Entity: CadDatabase"
-description: "nscad::kernel::CadDatabase (class): referenced by 10 core modules, cross-module C++ type (nscad/include/nscad/database.hpp:77)."
+description: "nscad::kernel::CadDatabase (class): referenced by 10 core modules, cross-module C++ type (nscad/include/nscad/database.hpp:78)."
 resource: "nscad/include/nscad/database.hpp"
 tags: [entity, database, cad-database, core-type]
 authored_by: "build_index.py"
-created: "2026-12-27"
-updated: "2026-12-27"
-source_commit: "6f68c58"
+created: "2026-12-30"
+updated: "2026-12-30"
+source_commit: "002b303"
 human_approved: false
 ---
 
@@ -18,27 +18,27 @@ Parent: [Main Index](../../index.md) | Source Module: [mod-database](../sources/
 
 ## Summary
 
-`nscad::kernel::CadDatabase` (`class`) is a C++ entity defined at `nscad/include/nscad/database.hpp:77` and referenced by `10` core modules.
+`nscad::kernel::CadDatabase` (`class`) is a C++ entity defined at `nscad/include/nscad/database.hpp:78` and referenced by `10` core modules.
 
 ## Main Claims
 
-- `nscad::kernel::CadDatabase` (`class`) type is defined at `nscad/include/nscad/database.hpp:77` and is referenced by `10` core modules.
+- `nscad::kernel::CadDatabase` (`class`) type is defined at `nscad/include/nscad/database.hpp:78` and is referenced by `10` core modules.
 - The defining header `nscad/include/nscad/database.hpp:1` is `#include`d by `24` core files in total.
-- `nscad::kernel::CadDatabase::layers` method (`nscad/include/nscad/database.hpp:110`) has `0` direct callers and `8` direct AST tests.
-- `nscad::kernel::CadDatabase::linetypes` method (`nscad/include/nscad/database.hpp:147`) has `0` direct callers and `4` direct AST tests.
-- `nscad::kernel::CadDatabase::text_styles` method (`nscad/include/nscad/database.hpp:154`) has `0` direct callers and `5` direct AST tests.
-- `nscad::kernel::CadDatabase::dim_styles` method (`nscad/include/nscad/database.hpp:161`) has `0` direct callers and `6` direct AST tests.
-- `nscad::kernel::CadDatabase::selection` method (`nscad/include/nscad/database.hpp:443`) has `0` direct callers and `9` direct AST tests.
-- `nscad::kernel::CadDatabase::clear_selection` method (`nscad/include/nscad/database.hpp:450`) has `0` direct callers and `4` direct AST tests.
-- `nscad::kernel::CadDatabase::in_transaction` method (`nscad/include/nscad/database.hpp:543`) has `2` direct callers and `10` direct AST tests.
-- `nscad::kernel::CadDatabase::transaction_delta_count` method (`nscad/include/nscad/database.hpp:544`) has `0` direct callers and `33` direct AST tests.
-- `nscad::kernel::CadDatabase::can_undo` method (`nscad/include/nscad/database.hpp:583`) has `0` direct callers and `14` direct AST tests.
-- `nscad::kernel::CadDatabase::can_redo` method (`nscad/include/nscad/database.hpp:584`) has `0` direct callers and `19` direct AST tests.
-- `nscad::kernel::CadDatabase::undo_depth` method (`nscad/include/nscad/database.hpp:585`) has `0` direct callers and `32` direct AST tests.
-- `nscad::kernel::CadDatabase::history_dropped` method (`nscad/include/nscad/database.hpp:593`) has `0` direct callers and `4` direct AST tests.
-- `nscad::kernel::CadDatabase::undo_bytes` method (`nscad/include/nscad/database.hpp:596`) has `0` direct callers and `6` direct AST tests.
-- `nscad::kernel::CadDatabase::set_undo_byte_budget` method (`nscad/include/nscad/database.hpp:600`) has `0` direct callers and `4` direct AST tests.
-- `nscad::kernel::CadDatabase::set_entity_limit` method (`nscad/include/nscad/database.hpp:607`) has `0` direct callers and `9` direct AST tests.
+- `nscad::kernel::CadDatabase::layers` method (`nscad/include/nscad/database.hpp:111`) has `0` direct callers and `8` direct AST tests.
+- `nscad::kernel::CadDatabase::linetypes` method (`nscad/include/nscad/database.hpp:148`) has `0` direct callers and `4` direct AST tests.
+- `nscad::kernel::CadDatabase::text_styles` method (`nscad/include/nscad/database.hpp:155`) has `0` direct callers and `5` direct AST tests.
+- `nscad::kernel::CadDatabase::dim_styles` method (`nscad/include/nscad/database.hpp:162`) has `0` direct callers and `6` direct AST tests.
+- `nscad::kernel::CadDatabase::selection` method (`nscad/include/nscad/database.hpp:444`) has `0` direct callers and `9` direct AST tests.
+- `nscad::kernel::CadDatabase::clear_selection` method (`nscad/include/nscad/database.hpp:451`) has `0` direct callers and `4` direct AST tests.
+- `nscad::kernel::CadDatabase::in_transaction` method (`nscad/include/nscad/database.hpp:544`) has `2` direct callers and `10` direct AST tests.
+- `nscad::kernel::CadDatabase::transaction_delta_count` method (`nscad/include/nscad/database.hpp:545`) has `0` direct callers and `33` direct AST tests.
+- `nscad::kernel::CadDatabase::can_undo` method (`nscad/include/nscad/database.hpp:584`) has `0` direct callers and `14` direct AST tests.
+- `nscad::kernel::CadDatabase::can_redo` method (`nscad/include/nscad/database.hpp:585`) has `0` direct callers and `19` direct AST tests.
+- `nscad::kernel::CadDatabase::undo_depth` method (`nscad/include/nscad/database.hpp:586`) has `0` direct callers and `32` direct AST tests.
+- `nscad::kernel::CadDatabase::history_dropped` method (`nscad/include/nscad/database.hpp:594`) has `0` direct callers and `4` direct AST tests.
+- `nscad::kernel::CadDatabase::undo_bytes` method (`nscad/include/nscad/database.hpp:597`) has `0` direct callers and `6` direct AST tests.
+- `nscad::kernel::CadDatabase::set_undo_byte_budget` method (`nscad/include/nscad/database.hpp:601`) has `0` direct callers and `4` direct AST tests.
+- `nscad::kernel::CadDatabase::set_entity_limit` method (`nscad/include/nscad/database.hpp:608`) has `0` direct callers and `9` direct AST tests.
 
 *(+11 more methods; full list in [symbol-index.md](../index/symbol-index.md).)*
 
@@ -53,6 +53,7 @@ Parent: [Main Index](../../index.md) | Source Module: [mod-database](../sources/
 
 <!-- AUTO-GENERATED:END -->
 
+<!-- LIVE-REFS-COMMIT: 002b303 -->
 ## Synthesis
 
-- The `CadDatabase` contract requires that, on failed mutations other than allocation failure, the database state (entities, layers, blocks, indexes and the transaction log) stays unchanged (`nscad/include/nscad/database.hpp:39-46`).
+- The `CadDatabase` contract requires that, on failed mutations other than allocation failure, the database state (entities, layers, blocks, indexes and the transaction log) stays unchanged (`nscad/include/nscad/database.hpp:40-47`).

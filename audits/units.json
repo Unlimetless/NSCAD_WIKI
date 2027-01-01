@@ -1,23 +1,26 @@
 {
   "schema_version": "1.0",
-  "source_commit": "6f68c58",
+  "source_commit": "002b303",
   "vertical_units": [
     {
       "id": "policy",
       "archive_dir": "audits/mod-policy",
       "card": "wiki/sources/mod-policy.md",
-      "status": "AUDITED (c1d496b)",
-      "focus": "Central numeric tolerance policy constants, checked conversions, and umbrella header kernel.h.",
+      "status": "PENDING",
+      "focus": "Central numeric tolerances (precision.hpp), checked conversions (checked_cast.hpp), resource caps (limits.hpp), umbrella policy.hpp, and kernel.h.",
       "files": [
         "nscad/include/kernel.h",
-        "nscad/include/nscad/policy.hpp"
+        "nscad/include/nscad/policy.hpp",
+        "nscad/include/nscad/precision.hpp",
+        "nscad/include/nscad/checked_cast.hpp",
+        "nscad/include/nscad/limits.hpp"
       ]
     },
     {
       "id": "math",
       "archive_dir": "audits/math",
       "card": "wiki/sources/mod-math.md",
-      "status": "AUDITED (9b40265)",
+      "status": "PENDING",
       "focus": "Deterministic <= 1 ULP fdlibm-derived trigonometry, inverse trigonometry, hypot, and large-angle reduction.",
       "files": [
         "nscad/include/nscad/math.hpp",
@@ -35,19 +38,20 @@
       "id": "exact-predicates",
       "archive_dir": "audits/exact-predicates",
       "card": "wiki/sources/mod-internal.md",
-      "status": "AUDITED (e84897a)",
-      "focus": "Adaptive Shewchuk exact_orient, BigInt exact_crossing, and internal scaled tolerance helpers.",
+      "status": "PENDING",
+      "focus": "Adaptive Shewchuk exact_orient, BigInt exact_crossing, and internal scaled tolerance/arc-angle helpers.",
       "files": [
         "nscad/src/internal/exact_orient.hpp",
         "nscad/src/internal/exact_crossing.hpp",
-        "nscad/src/internal/tolerance.hpp"
+        "nscad/src/internal/tolerance.hpp",
+        "nscad/src/internal/arc_angle.hpp"
       ]
     },
     {
       "id": "transform2d",
       "archive_dir": "audits/transform2d",
       "card": "wiki/sources/mod-geometry.md",
-      "status": "AUDITED (3a57002)",
+      "status": "PENDING",
       "focus": "2D affine Transform2D matrix operations, determinant/invertibility, composition, and inverse.",
       "files": [
         "nscad/include/nscad/transform2d.hpp",
@@ -58,7 +62,7 @@
       "id": "geometry-primitives",
       "archive_dir": "audits/geometry-primitives",
       "card": "wiki/sources/mod-geometry.md",
-      "status": "AUDITED (0730f1e)",
+      "status": "PENDING",
       "focus": "Point2D, Bounds2D, geometry header types/structs, and primitive operations.",
       "files": [
         "nscad/include/nscad/geometry.hpp",
@@ -70,7 +74,7 @@
       "id": "ga-distance-intersect",
       "archive_dir": "audits/ga-distance-intersect",
       "card": "wiki/sources/mod-geometry.md",
-      "status": "AUDITED (0a2ff18)",
+      "status": "PENDING",
       "focus": "Point finiteness gate, distances, closest point, line and segment intersection, segment overlap.",
       "files": [
         "nscad/src/geometry/Geometry.cpp"
@@ -89,7 +93,7 @@
       "id": "ga-angle-clip-offset",
       "archive_dir": "audits/ga-angle-clip-offset",
       "card": "wiki/sources/mod-geometry.md",
-      "status": "AUDITED (5fbfe27)",
+      "status": "PENDING",
       "focus": "Signed area, angle, angle normalization, line clipping to a box, segment extension, variable polygon offset.",
       "files": [
         "nscad/src/geometry/Geometry.cpp"
@@ -112,7 +116,7 @@
       "id": "ga-bulge-arc",
       "archive_dir": "audits/ga-bulge-arc",
       "card": "wiki/sources/mod-geometry.md",
-      "status": "AUDITED (6cc6630)",
+      "status": "PENDING",
       "focus": "Bulge classification, bulge arc construction, bulge midpoint, length and area.",
       "files": [
         "nscad/src/geometry/Geometry.cpp"
@@ -132,7 +136,7 @@
       "id": "ga-tessellate-curves",
       "archive_dir": "audits/ga-tessellate-curves",
       "card": "wiki/sources/mod-geometry.md",
-      "status": "AUDITED (6f68c58)",
+      "status": "PENDING",
       "focus": "Chord frame, bulge and polyline tessellation, arc segment bounds, angle on arc, line-circle, circle-circle and line-arc intersection.",
       "files": [
         "nscad/src/geometry/Geometry.cpp"

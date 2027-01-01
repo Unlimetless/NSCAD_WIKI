@@ -1,13 +1,13 @@
 ---
 type: source
 title: "Module: selection (SelectionSet & SpatialIndex (R-Tree))"
-description: "Selection sets, batch transformations and Guttman quadratic R-Tree index. (4 files, 1552 LOC)."
+description: "Selection sets, batch transformations and Guttman quadratic R-Tree index. (4 files, 1556 LOC)."
 resource: "nscad/include/nscad/selection.hpp"
 tags: [module, selection, nscad]
 authored_by: "build_index.py"
-created: "2026-12-27"
-updated: "2026-12-27"
-source_commit: "6f68c58"
+created: "2026-12-30"
+updated: "2026-12-30"
+source_commit: "002b303"
 human_approved: false
 ---
 
@@ -22,34 +22,33 @@ Selection sets, batch transformations and Guttman quadratic R-Tree index.
 
 ## File & Symbol Inventory
 
-- **Total Files**: 4 (`include/`: 2, `src/`: 2), total **1552** LOC (`nscad/include/nscad/selection.hpp:1`).
+- **Total Files**: 4 (`include/`: 2, `src/`: 2), total **1556** LOC (`nscad/include/nscad/selection.hpp:1`).
 - **Depends On Modules**: [database](mod-database.md), [edit](mod-edit.md), [geometry](mod-geometry.md), [internal](mod-internal.md), [math](mod-math.md), [policy](mod-policy.md)
 - **Used By Modules**: [database](mod-database.md)
 
 | Layer | File | Lines | SHA-256 |
 |---|---|---|---|
 | `include` | `nscad/include/nscad/selection.hpp` | 81 | `ef209960baae7e0b2c503a3d0bcf68dd24feb0da1e32983de878a473bc03a293` |
-| `include` | `nscad/include/nscad/spatial_index.hpp` | 83 | `ba8216e1da0648e749084ac9b8a64ccac2c3544533e35730bc8bd31464fc3bb2` |
-| `src` | `nscad/src/selection/Selection.cpp` | 802 | `793a04b92cf58e9ecb18d871e757cc98ccbb5ceae362b65c9b28c50844b4107f` |
-| `src` | `nscad/src/selection/SpatialIndex.cpp` | 586 | `a34b0c65f5318a779ebc2b2d56f53fd6be4163d41e539b46493e599efe11179b` |
+| `include` | `nscad/include/nscad/spatial_index.hpp` | 86 | `5d66e5ddb3d606fb25b894f6380521eb3aaf05a7c45a33089cb53f89e130cdd7` |
+| `src` | `nscad/src/selection/Selection.cpp` | 800 | `9d03c80ef74e01ca1fa94ea615a953a72347f27b4372fb45df8a79e541496098` |
+| `src` | `nscad/src/selection/SpatialIndex.cpp` | 589 | `c86023c1e0a8bce4d5a99ed51b9195c3407b8b8cd62d317dbd11191f693e6a7b` |
 
 ## Main Claims
 
-- `struct` `nscad::kernel::(anon)::InvariantResult` type is defined in this module (`nscad/src/selection/SpatialIndex.cpp:451`).
-- `enum` `nscad::kernel::(anon)::RemoveStatus` type is defined in this module (`nscad/src/selection/SpatialIndex.cpp:221`).
-- `struct` `nscad::kernel::Node::Entry` type is defined in this module (`nscad/src/selection/SpatialIndex.cpp:36`).
-- `struct` `nscad::kernel::Node` type is defined in this module (`nscad/src/selection/SpatialIndex.cpp:32`).
+- `struct` `nscad::kernel::(anon)::InvariantResult` type is defined in this module (`nscad/src/selection/SpatialIndex.cpp:452`).
+- `enum` `nscad::kernel::(anon)::RemoveStatus` type is defined in this module (`nscad/src/selection/SpatialIndex.cpp:222`).
+- `struct` `nscad::kernel::Node::Entry` type is defined in this module (`nscad/src/selection/SpatialIndex.cpp:37`).
+- `struct` `nscad::kernel::Node` type is defined in this module (`nscad/src/selection/SpatialIndex.cpp:33`).
 - `class` `nscad::kernel::SelectionSet` type is defined in this module (`nscad/include/nscad/selection.hpp:24`).
 - `class` `nscad::kernel::SpatialIndex` type is defined in this module (`nscad/include/nscad/spatial_index.hpp:16`).
 - `nscad::kernel::SelectionSet::SelectionSet` API entry (`nscad/include/nscad/selection.hpp:26`) 0 direct callers / 0 transitive (including direct) and 0 direct tests.
-- `nscad::kernel::SpatialIndex::SpatialIndex` API entry (`nscad/include/nscad/spatial_index.hpp:27`) 0 direct callers / 0 transitive (including direct) and 0 direct tests.
-- `nscad::kernel::SpatialIndex::operator=` API entry (`nscad/include/nscad/spatial_index.hpp:28`) 0 direct callers / 0 transitive (including direct) and 0 direct tests.
+- `nscad::kernel::SpatialIndex::SpatialIndex` API entry (`nscad/include/nscad/spatial_index.hpp:29`) 0 direct callers / 0 transitive (including direct) and 0 direct tests.
+- `nscad::kernel::SpatialIndex::operator=` API entry (`nscad/include/nscad/spatial_index.hpp:30`) 0 direct callers / 0 transitive (including direct) and 0 direct tests.
 - `nscad::kernel::SelectionSet::size` API entry (`nscad/include/nscad/selection.hpp:44`) 0 direct callers / 0 transitive (including direct) and 9 direct tests.
 - `nscad::kernel::SelectionSet::empty` API entry (`nscad/include/nscad/selection.hpp:47`) 4 direct callers / 4 transitive (including direct) and 6 direct tests.
-- `nscad::kernel::SpatialIndex::size` API entry (`nscad/include/nscad/spatial_index.hpp:50`) 0 direct callers / 0 transitive (including direct) and 2 direct tests.
-- `nscad::kernel::SpatialIndex::empty` API entry (`nscad/include/nscad/spatial_index.hpp:53`) 0 direct callers / 0 transitive (including direct) and 2 direct tests.
-- The module uses the `policy::AREA_EPS` constant at 2 points (e.g. `nscad/src/selection/SpatialIndex.cpp:141`).
-- The module uses the `policy::GEOMETRIC_EPS` constant at 1 points (e.g. `nscad/src/selection/Selection.cpp:687`).
+- `nscad::kernel::SpatialIndex::size` API entry (`nscad/include/nscad/spatial_index.hpp:52`) 0 direct callers / 0 transitive (including direct) and 2 direct tests.
+- `nscad::kernel::SpatialIndex::empty` API entry (`nscad/include/nscad/spatial_index.hpp:55`) 0 direct callers / 0 transitive (including direct) and 2 direct tests.
+- The module defines the `SpatialIndex::AREA_EPS` constant (`nscad/include/nscad/spatial_index.hpp:21`); with 2 direct uses across the kernel (e.g. `nscad/src/selection/SpatialIndex.cpp:142`).
 - The module uses the `policy::MAX_COORDINATE` constant at 6 points (e.g. `nscad/src/selection/Selection.cpp:180`).
 - The module uses the `policy::MIN_LEN_SQ` constant at 1 points (e.g. `nscad/src/selection/Selection.cpp:465`).
 - The module uses the `policy::PARALLEL_REL_TOL` constant at 1 points (e.g. `nscad/src/selection/Selection.cpp:415`).
