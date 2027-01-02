@@ -1032,5 +1032,366 @@ PolyBoolResult polygon_boolean_arranged(const std::vector<Point2D>& subject,
     return result;
 }
 
+bool build_curve_halves(const CurveGraph& g, std::vector<Half>& halves,
+                        std::vector<double>& half_bulge) {
+    halves.clear();
+    half_bulge.clear();
+    halves.reserve(g.edges.size() * 2);
+    half_bulge.reserve(g.edges.size() * 2);
+    for (std::size_t e = 0; e < g.edges.size(); ++e) {
+        if (g.edges[e].first >= g.nodes.size() || g.edges[e].second >= g.nodes.size()) {
+            return false;
+        }
+        const double bulge = e < g.bulges.size() ? g.bulges[e] : 0.0;
+        const std::size_t i = halves.size();
+        halves.push_back(Half{g.edges[e].first, g.edges[e].second, i + 1, 0, false});
+        halves.push_back(Half{g.edges[e].second, g.edges[e].first, i, 0, false});
+        half_bulge.push_back(bulge);
+        half_bulge.push_back(-bulge);
+    }
+    return true;
+}
+
+double curve_exit_heading(const Point2D& from, const Point2D& to, double bulge) noexcept {
+    return Geometry::normalize_angle(curve_edge_heading(from, to, bulge));
+}
+
+bool curve_headings_equal(double ha, double hb) noexcept {
+    const double d = std::abs(ha - hb);
+    return d <= policy::ANGLE_EPS || d >= TWO_PI - policy::ANGLE_EPS;
+}
+
+bool curve_exit_less(double ha, double ka, double hb, double kb) noexcept {
+    if (curve_headings_equal(ha, hb)) {
+        return ka < kb;
+    }
+    return ha < hb;
+}
+
+bool curve_face_sample(const CurveGraph& g, const std::vector<Half>& halves,
+                       const std::vector<double>& half_bulge, const std::vector<std::size_t>& cycle,
+                       Point2D& sample) noexcept {
+    BulgeRing ring;
+    for (const std::size_t h : cycle) {
+        ring.vertices.push_back(g.nodes[halves[h].from]);
+        ring.bulges.push_back(h < half_bulge.size() ? half_bulge[h] : 0.0);
+    }
+    const std::size_t n = ring.vertices.size();
+    if (n < 2) {
+        return false;
+    }
+    for (std::size_t i = 0; i < n; ++i) {
+        const Point2D& a = ring.vertices[i];
+        const Point2D& b = ring.vertices[(i + 1) % n];
+        const double bulge = i < ring.bulges.size() ? ring.bulges[i] : 0.0;
+        const Point2D mid = Geometry::bulge_midpoint(a, b, bulge);
+        if (!std::isfinite(mid.x) || !std::isfinite(mid.y)) {
+            continue;
+        }
+        const Point2D chord = b - a;
+        const double len = chord.length();
+        if (!(len > 0.0) || !std::isfinite(len)) {
+            continue;
+        }
+        const Point2D left = chord.perpendicular() * (1.0 / len);
+        double step = policy::GEOMETRIC_EPS * 8.0;
+        for (int half = 0; half < 24; ++half) {
+            if (!detail::charge_work()) {
+                return false;
+            }
+            const Point2D cand = mid + left * step;
+            if (winding_on_curve_ray(cand, ring) != 0) {
+                sample = cand;
+                return true;
+            }
+            const Point2D other = mid - left * step;
+            if (winding_on_curve_ray(other, ring) != 0) {
+                sample = other;
+                return true;
+            }
+            step *= 0.5;
+        }
+    }
+    return false;
+}
+
+bool classify_curve_faces(const CurveGraph& g, const std::vector<Half>& halves,
+                          const std::vector<double>& half_bulge, FaceSampleMaterial material,
+                          void* ctx, std::vector<char>& keep) {
+    if (material == nullptr) {
+        return false;
+    }
+    std::vector<std::vector<std::size_t>> outgoing(g.nodes.size());
+    for (std::size_t i = 0; i < halves.size(); ++i) {
+        if (halves[i].from >= outgoing.size()) {
+            return false;
+        }
+        outgoing[halves[i].from].push_back(i);
+    }
+    for (std::size_t n = 0; n < outgoing.size(); ++n) {
+        auto& out = outgoing[n];
+        std::sort(out.begin(), out.end(), [&](std::size_t a, std::size_t b) {
+            const double ba = a < half_bulge.size() ? half_bulge[a] : 0.0;
+            const double bb = b < half_bulge.size() ? half_bulge[b] : 0.0;
+            const double ha = curve_exit_heading(g.nodes[n], g.nodes[halves[a].to], ba);
+            const double hb = curve_exit_heading(g.nodes[n], g.nodes[halves[b].to], bb);
+            const double ka = curve_edge_curvature(g.nodes[n], g.nodes[halves[a].to], ba);
+            const double kb = curve_edge_curvature(g.nodes[n], g.nodes[halves[b].to], bb);
+            if (curve_exit_less(ha, ka, hb, kb)) {
+                return true;
+            }
+            if (curve_exit_less(hb, kb, ha, ka)) {
+                return false;
+            }
+            return a < b;
+        });
+    }
+    std::vector<std::size_t> next(halves.size(), halves.size());
+    for (std::size_t i = 0; i < halves.size(); ++i) {
+        const auto& out = outgoing[halves[i].to];
+        if (out.empty()) {
+            return false;
+        }
+        const std::size_t twin = halves[i].twin;
+        std::size_t twin_at = out.size();
+        for (std::size_t t = 0; t < out.size(); ++t) {
+            if (out[t] == twin) {
+                twin_at = t;
+                break;
+            }
+        }
+        if (twin_at == out.size()) {
+            return false;
+        }
+        next[i] = out[(twin_at + out.size() - 1) % out.size()];
+    }
+    std::vector<char> seen(halves.size(), 0);
+    std::vector<char> face_material(halves.size(), 0);
+    std::vector<std::size_t> face_of(halves.size(), halves.size());
+    keep.assign(halves.size(), 0);
+    for (std::size_t i = 0; i < halves.size(); ++i) {
+        if (seen[i] != 0) {
+            continue;
+        }
+        std::vector<std::size_t> cycle;
+        std::size_t h = i;
+        bool closed = false;
+        for (std::size_t step = 0; step <= halves.size(); ++step) {
+            if (!detail::charge_work()) {
+                return false;
+            }
+            if (seen[h] != 0) {
+                return false;
+            }
+            seen[h] = 1;
+            cycle.push_back(h);
+            h = next[h];
+            if (h == i) {
+                closed = true;
+                break;
+            }
+        }
+        if (!closed) {
+            return false;
+        }
+        if (cycle.size() < 2) {
+            continue;
+        }
+        for (const std::size_t e : cycle) {
+            face_of[e] = i;
+        }
+        BulgeRing ring;
+        for (const std::size_t e : cycle) {
+            ring.vertices.push_back(g.nodes[halves[e].from]);
+            ring.bulges.push_back(e < half_bulge.size() ? half_bulge[e] : 0.0);
+        }
+        const double area = Geometry::bulge_ring_signed_area(ring.vertices, ring.bulges);
+        bool kept_material = false;
+        if (area > 0.0) {
+            Point2D sample{};
+            if (!curve_face_sample(g, halves, half_bulge, cycle, sample)) {
+                return false;
+            }
+            kept_material = material(ctx, sample);
+            if (detail::budget_exceeded()) {
+                return false;
+            }
+        }
+        if (kept_material) {
+            face_material[i] = 1;
+        }
+    }
+    for (std::size_t i = 0; i < halves.size(); ++i) {
+        const std::size_t left = face_of[i];
+        const std::size_t right =
+            halves[i].twin < face_of.size() ? face_of[halves[i].twin] : halves.size();
+        const bool left_mat = left < face_material.size() && face_material[left] != 0;
+        const bool right_mat = right < face_material.size() && face_material[right] != 0;
+        if (left_mat && !right_mat) {
+            keep[i] = 1;
+        }
+    }
+    return true;
+}
+
+bool trace_curve_loops(const CurveGraph& g, const std::vector<Half>& halves,
+                       const std::vector<double>& half_bulge, const std::vector<char>& keep,
+                       std::vector<BulgeRing>& loops, KernelError& error) {
+    loops.clear();
+    std::vector<std::vector<std::size_t>> boundary(g.nodes.size());
+    for (std::size_t i = 0; i < halves.size(); ++i) {
+        if (keep[i] != 0) {
+            boundary[halves[i].from].push_back(i);
+        }
+    }
+    for (std::size_t n = 0; n < boundary.size(); ++n) {
+        auto& out = boundary[n];
+        std::sort(out.begin(), out.end(), [&](std::size_t a, std::size_t b) {
+            const double ba = a < half_bulge.size() ? half_bulge[a] : 0.0;
+            const double bb = b < half_bulge.size() ? half_bulge[b] : 0.0;
+            const double ha = curve_exit_heading(g.nodes[n], g.nodes[halves[a].to], ba);
+            const double hb = curve_exit_heading(g.nodes[n], g.nodes[halves[b].to], bb);
+            const double ka = curve_edge_curvature(g.nodes[n], g.nodes[halves[a].to], ba);
+            const double kb = curve_edge_curvature(g.nodes[n], g.nodes[halves[b].to], bb);
+            if (curve_exit_less(ha, ka, hb, kb)) {
+                return true;
+            }
+            if (curve_exit_less(hb, kb, ha, ka)) {
+                return false;
+            }
+            return a < b;
+        });
+    }
+    std::vector<std::size_t> next(halves.size(), 0);
+    for (std::size_t i = 0; i < halves.size(); ++i) {
+        if (keep[i] == 0) {
+            continue;
+        }
+        const auto& out = boundary[halves[i].to];
+        if (out.empty()) {
+            error = KernelError::BooleanTopologyError;
+            return false;
+        }
+        const double back_b = i < half_bulge.size() ? -half_bulge[i] : 0.0;
+        const double back = curve_exit_heading(g.nodes[halves[i].to], g.nodes[halves[i].from], back_b);
+        const double back_k =
+            curve_edge_curvature(g.nodes[halves[i].to], g.nodes[halves[i].from], back_b);
+        std::size_t best = out.size() - 1;
+        for (std::size_t t = 0; t < out.size(); ++t) {
+            const double bt = out[t] < half_bulge.size() ? half_bulge[out[t]] : 0.0;
+            const double hdg = curve_exit_heading(g.nodes[halves[i].to], g.nodes[halves[out[t]].to], bt);
+            const double curv =
+                curve_edge_curvature(g.nodes[halves[i].to], g.nodes[halves[out[t]].to], bt);
+            if (curve_exit_less(back, back_k, hdg, curv)) {
+                best = (t + out.size() - 1) % out.size();
+                break;
+            }
+        }
+        next[i] = out[best];
+    }
+    std::vector<char> used(halves.size(), 0);
+    for (std::size_t i = 0; i < halves.size(); ++i) {
+        if (keep[i] == 0 || used[i] != 0) {
+            continue;
+        }
+        std::vector<std::size_t> cycle;
+        std::vector<std::size_t> keys;
+        std::size_t h = i;
+        bool closed = false;
+        for (std::size_t step = 0; step <= halves.size(); ++step) {
+            if (!detail::charge_work()) {
+                error = KernelError::WorkBudgetExceeded;
+                return false;
+            }
+            used[h] = 1;
+            cycle.push_back(h);
+            keys.push_back(halves[h].from);
+            h = next[h];
+            if (h == i) {
+                closed = true;
+                break;
+            }
+        }
+        if (!closed || cycle.size() < 2) {
+            error = KernelError::BooleanTopologyError;
+            return false;
+        }
+        std::vector<std::vector<std::size_t>> simple;
+        split_by_keys(std::move(cycle), keys, simple, 2);
+        for (const std::vector<std::size_t>& part : simple) {
+            if (part.size() < 2) {
+                continue;
+            }
+            BulgeRing loop;
+            for (const std::size_t e : part) {
+                loop.vertices.push_back(g.nodes[halves[e].from]);
+                loop.bulges.push_back(e < half_bulge.size() ? half_bulge[e] : 0.0);
+            }
+            loops.push_back(std::move(loop));
+        }
+    }
+    return true;
+}
+
+namespace {
+
+struct CurveBoolCtx {
+    const BulgeRing* subject = nullptr;
+    const BulgeRing* clip = nullptr;
+    PolygonBoolOp op = PolygonBoolOp::Union;
+};
+
+bool curve_material(void* ctx, const Point2D& sample) {
+    const auto* c = static_cast<const CurveBoolCtx*>(ctx);
+    const bool a = winding_on_curve_ray(sample, *c->subject) != 0;
+    const bool b = winding_on_curve_ray(sample, *c->clip) != 0;
+    switch (c->op) {
+    case PolygonBoolOp::Union: return a || b;
+    case PolygonBoolOp::Intersection: return a && b;
+    case PolygonBoolOp::Difference: return a && !b;
+    case PolygonBoolOp::Xor: return a != b;
+    }
+    return false;
+}
+
+}  // namespace
+
+CurveBoolResult curve_boolean_arranged(const BulgeRing& subject, const BulgeRing& clip,
+                                       PolygonBoolOp op) {
+    detail::WorkBudget local;
+    const bool nested = detail::current_budget() != nullptr;
+    detail::BudgetScope scope(nested ? *detail::current_budget() : local);
+
+    CurveBoolResult result;
+    Policy policy;
+    policy.kind = Kind::Boolean;
+    policy.subject_first = op == PolygonBoolOp::Difference;
+    const CurveGraph g = build_curves({subject, clip}, policy);
+    if (g.error != KernelError::None) {
+        result.error = g.error;
+        return result;
+    }
+    std::vector<Half> halves;
+    std::vector<double> half_bulge;
+    if (!build_curve_halves(g, halves, half_bulge)) {
+        result.error = KernelError::BooleanTopologyError;
+        return result;
+    }
+    CurveBoolCtx ctx{&subject, &clip, op};
+    std::vector<char> keep;
+    if (!classify_curve_faces(g, halves, half_bulge, curve_material, &ctx, keep)) {
+        result.error = detail::budget_exceeded() ? KernelError::WorkBudgetExceeded
+                                                 : KernelError::BooleanTopologyError;
+        return result;
+    }
+    if (!trace_curve_loops(g, halves, half_bulge, keep, result.loops, result.error)) {
+        if (result.error == KernelError::None) {
+            result.error = KernelError::BooleanTopologyError;
+        }
+        result.loops.clear();
+    }
+    return result;
+}
+
 }  // namespace arrangement
 }  // namespace nscad::kernel

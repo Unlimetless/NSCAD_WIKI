@@ -285,6 +285,7 @@ set(KERNEL_SOURCES
     src/snap/SnapEngine.cpp
     src/boolean/PolygonBoolean.cpp
     src/boolean/ArrangementGraph.cpp
+    src/boolean/ArrangementArc.cpp
     src/boolean/ArrangementWinding.cpp
     src/boolean/ArrangementTrace.cpp
     src/boolean/HoleValidation.cpp
@@ -688,6 +689,7 @@ if(NSCAD_BUILD_TESTS)
         tests/internal/exact_predicates.cpp
         tests/geometry/a43_hygiene_locks.cpp
         tests/geometry/a4e1_hatch_curve_locks.cpp
+        tests/geometry/a4e2_arrangement_arc_locks.cpp
     )
 
     add_executable(kernel_tests

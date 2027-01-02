@@ -47,6 +47,41 @@ struct Half {
 // graph is empty.
 [[nodiscard]] Graph build(const std::vector<std::vector<Point2D>>& rings, const Policy& policy);
 
+// Line+Arc arrangement. All-straight input takes build() and stays
+// bit-identical to the chord graph. Arc edges stay arcs; there is no
+// tessellation patch.
+struct CurveGraph {
+    std::vector<Point2D> nodes;
+    std::vector<std::pair<std::size_t, std::size_t>> edges;
+    std::vector<double> bulges;
+    std::vector<BulgeRing> arranged;
+    KernelError error{KernelError::None};
+};
+
+[[nodiscard]] bool rings_are_straight(const std::vector<BulgeRing>& rings) noexcept;
+
+[[nodiscard]] CurveGraph build_curves(const std::vector<BulgeRing>& rings, const Policy& policy);
+
+[[nodiscard]] bool split_ring_xy_monotone(const BulgeRing& in, BulgeRing& out);
+
+[[nodiscard]] Bounds2D monotone_arc_bounds(const Point2D& a, const Point2D& b,
+                                           double bulge) noexcept;
+
+[[nodiscard]] double curve_edge_heading(const Point2D& from, const Point2D& to,
+                                        double bulge) noexcept;
+
+[[nodiscard]] double curve_edge_curvature(const Point2D& from, const Point2D& to,
+                                          double bulge) noexcept;
+
+[[nodiscard]] bool ray_crosses_curve(const Point2D& pt, const Point2D& a, const Point2D& b,
+                                     double bulge) noexcept;
+
+[[nodiscard]] int curve_pair_hits(const Point2D& a1, const Point2D& a2, double bulge_a,
+                                  const Point2D& b1, const Point2D& b2, double bulge_b,
+                                  Point2D& hit1, Point2D& hit2) noexcept;
+
+[[nodiscard]] int winding_on_curve_ray(const Point2D& pt, const BulgeRing& ring) noexcept;
+
 [[nodiscard]] bool ray_crosses(const Point2D& pt, Point2D a, Point2D b) noexcept;
 
 [[nodiscard]] int winding_on_ray(const Point2D& pt, const std::vector<Point2D>& ring, bool rotated,
@@ -89,6 +124,27 @@ private:
 // when `material(ctx, sample)` is true for an interior sample. A half is
 // kept when its left face is material and its right face is not.
 using FaceSampleMaterial = bool (*)(void* ctx, const Point2D& sample);
+
+[[nodiscard]] bool build_curve_halves(const CurveGraph& g, std::vector<Half>& halves,
+                                      std::vector<double>& half_bulge);
+
+[[nodiscard]] bool classify_curve_faces(const CurveGraph& g, const std::vector<Half>& halves,
+                                        const std::vector<double>& half_bulge,
+                                        FaceSampleMaterial material, void* ctx,
+                                        std::vector<char>& keep);
+
+[[nodiscard]] bool trace_curve_loops(const CurveGraph& g, const std::vector<Half>& halves,
+                                     const std::vector<double>& half_bulge,
+                                     const std::vector<char>& keep, std::vector<BulgeRing>& loops,
+                                     KernelError& error);
+
+struct CurveBoolResult {
+    std::vector<BulgeRing> loops;
+    KernelError error{KernelError::None};
+};
+
+[[nodiscard]] CurveBoolResult curve_boolean_arranged(const BulgeRing& subject, const BulgeRing& clip,
+                                                     PolygonBoolOp op);
 
 [[nodiscard]] bool classify_faces(const Graph& g, const std::vector<Half>& halves,
                                   FaceSampleMaterial material, void* ctx,

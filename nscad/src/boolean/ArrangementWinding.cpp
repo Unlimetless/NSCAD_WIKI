@@ -399,5 +399,96 @@ bool ring_contains(const std::vector<Point2D>& ring, const Point2D& p) noexcept 
     return RingSideIndex(ring).winding_at(p) != 0;
 }
 
+class CurveRayIndex {
+public:
+    CurveRayIndex(const CurveGraph& g, bool rotated)
+        : g_(g), rotated_(rotated), buckets_(std::min<std::size_t>(g.edges.size(), 4096)) {
+        if (g.edges.empty()) {
+            return;
+        }
+        double lo = 0.0;
+        double hi = 0.0;
+        for (std::size_t k = 0; k < g.edges.size(); ++k) {
+            for (const std::size_t node : {g.edges[k].first, g.edges[k].second}) {
+                const double y = frame(g.nodes[node]).y;
+                if ((k == 0 && node == g.edges[k].first) || y < lo) lo = y;
+                if ((k == 0 && node == g.edges[k].first) || y > hi) hi = y;
+            }
+        }
+        const std::size_t count = buckets_.size();
+        y0_ = lo;
+        scale_ = hi > lo ? static_cast<double>(count) / (hi - lo) : 0.0;
+        const double eps = policy::GEOMETRIC_EPS;
+        for (std::size_t k = 0; k < g.edges.size(); ++k) {
+            const double ya = frame(g.nodes[g.edges[k].first]).y;
+            const double yb = frame(g.nodes[g.edges[k].second]).y;
+            const std::size_t b0 = bucket(std::min(ya, yb) - eps);
+            const std::size_t b1 = bucket(std::max(ya, yb) + eps);
+            for (std::size_t b = b0; b <= b1; ++b) {
+                buckets_[b].push_back(k);
+            }
+        }
+    }
+
+    int winding(const Point2D& at) const noexcept {
+        if (buckets_.empty()) {
+            return 0;
+        }
+        const Point2D pt = frame(at);
+        int w = 0;
+        for (const std::size_t k : buckets_[bucket(pt.y)]) {
+            if (!detail::charge_work()) {
+                return 0;
+            }
+            const Point2D a = frame(g_.nodes[g_.edges[k].first]);
+            const Point2D b = frame(g_.nodes[g_.edges[k].second]);
+            const double bulge = k < g_.bulges.size() ? g_.bulges[k] : 0.0;
+            if (ray_crosses_curve(pt, a, b, bulge)) {
+                w += a.y < b.y ? 1 : -1;
+            }
+        }
+        return w;
+    }
+
+private:
+    Point2D frame(const Point2D& p) const noexcept {
+        return rotated_ ? Point2D{p.y, -p.x} : p;
+    }
+    std::size_t bucket(double y) const noexcept {
+        const double f = (y - y0_) * scale_;
+        if (!(f > 0.0)) {
+            return 0;
+        }
+        const std::size_t b = static_cast<std::size_t>(f);
+        return b < buckets_.size() ? b : buckets_.size() - 1;
+    }
+
+    const CurveGraph& g_;
+    bool rotated_;
+    double y0_ = 0.0;
+    double scale_ = 0.0;
+    std::vector<std::vector<std::size_t>> buckets_;
+};
+
+int winding_on_curve_ray(const Point2D& pt, const BulgeRing& ring) noexcept {
+    BulgeRing mono = ring;
+    if (!rings_are_straight({ring})) {
+        if (!split_ring_xy_monotone(ring, mono)) {
+            return 0;
+        }
+    } else if (mono.bulges.empty()) {
+        mono.bulges.assign(mono.vertices.size(), 0.0);
+    }
+    CurveGraph g;
+    g.nodes = mono.vertices;
+    const std::size_t n = mono.vertices.size();
+    for (std::size_t i = 0; i < n; ++i) {
+        g.edges.emplace_back(i, (i + 1) % n);
+        g.bulges.push_back(i < mono.bulges.size() ? mono.bulges[i] : 0.0);
+    }
+    const CurveRayIndex index(g, false);
+    return index.winding(pt);
+}
+
 }  // namespace arrangement
 }  // namespace nscad::kernel

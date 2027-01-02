@@ -20,6 +20,7 @@ endif()
 
 set(OWNERS
     "boolean/ArrangementGraph.cpp"
+    "boolean/ArrangementArc.cpp"
     "boolean/ArrangementWinding.cpp"
     "boolean/ArrangementTrace.cpp"
     "internal/arrangement.hpp"
