@@ -969,6 +969,27 @@ Polygon2D offset_edges(const Polygon2D& polygon, std::span<const double> distanc
             return Polygon2D{};
         }
     }
+    // An inset cannot survive when the axis-aligned box is narrower than
+    // twice the smallest inset: every interior point is then closer than
+    // that distance to the boundary. Returning empty here keeps the same
+    // result as the collapse pass, without walking every edge off the ring.
+    bool all_inset = true;
+    double min_inset = std::numeric_limits<double>::infinity();
+    for (size_t i = 0; i < n; ++i) {
+        if (!(distances[i] > 0.0)) {
+            all_inset = false;
+            break;
+        }
+        if (distances[i] < min_inset) {
+            min_inset = distances[i];
+        }
+    }
+    if (all_inset) {
+        const Bounds2D box = polygon.bounds();
+        if (!box.empty && box.width() < 2.0 * min_inset && box.height() < 2.0 * min_inset) {
+            return Polygon2D{};
+        }
+    }
 
     const bool was_ccw = polygon.is_ccw();
     OffsetInput in;

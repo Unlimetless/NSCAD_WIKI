@@ -393,3 +393,22 @@ TEST_CASE(Edit_ARepeatedPointDropsOutOfTheOffset) {
     ASSERT_NEAR(db.get_entity(id)->points()[2].x, 10.0, 1e-9);
     return true;
 }
+
+TEST_CASE(Edit_OffsetBudgetOverflowIsWorkBudgetExceeded) {
+    CadDatabase db;
+    constexpr std::size_t n = 14143;
+    std::vector<Point2D> verts;
+    verts.reserve(n);
+    for (std::size_t i = 0; i < n; ++i) {
+        const double t = (2.0 * PI * static_cast<double>(i)) / static_cast<double>(n);
+        verts.push_back(Point2D{1000.0 * std::cos(t), 1000.0 * std::sin(t)});
+    }
+    const uint64_t id = db.add_polyline(verts, true);
+    ASSERT_TRUE(id != 0);
+    const std::size_t depth = db.undo_depth();
+    ASSERT_TRUE(db.offset_entity(id, 2000.0).empty());
+    ASSERT_EQ(db.last_error(), KernelError::WorkBudgetExceeded);
+    ASSERT_EQ(db.undo_depth(), depth);
+    ASSERT_TRUE(db.get_entity(id) != nullptr);
+    return true;
+}

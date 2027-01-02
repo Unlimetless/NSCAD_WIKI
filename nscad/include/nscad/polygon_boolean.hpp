@@ -47,6 +47,8 @@ struct PolyBoolResult {
     //                          hole without a containing outer boundary).
     //                          The result is empty (no polygons, no shapes) and
     //                          this error is set.
+    //   WorkBudgetExceeded   - policy::MAX_TOPOLOGY_WORK was exhausted.
+    //                          The result is empty; no partial loops.
     // A valid empty result keeps error == None; a rejected input always
     // carries a non-None error, so the two cases are distinguishable.
     KernelError error{KernelError::None};
@@ -78,6 +80,7 @@ struct PolyBoolResult {
 /// result (for example the Intersection of two disjoint squares) keeps
 /// PolyBoolResult::error == KernelError::None.
 /// Topology failures report KernelError::BooleanTopologyError;
+/// a work-budget overflow reports KernelError::WorkBudgetExceeded;
 /// partial output is never returned.
 [[nodiscard]] PolyBoolResult polygon_boolean(
     std::span<const Point2D> subject,

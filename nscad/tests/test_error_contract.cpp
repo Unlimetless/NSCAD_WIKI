@@ -68,12 +68,15 @@ TEST_CASE(ErrorContract_ErrorCodesAreStable) {
     ASSERT_EQ(static_cast<uint8_t>(KernelError::InsertShear), 54);
     ASSERT_TRUE(std::string(to_string(KernelError::InsertShear)) ==
                 "InsertShear (composed insert transform is not a translation, rotation and axis scale)");
+    ASSERT_EQ(static_cast<uint8_t>(KernelError::WorkBudgetExceeded), 55);
+    ASSERT_TRUE(std::string(to_string(KernelError::WorkBudgetExceeded)) ==
+                "WorkBudgetExceeded (topology work budget exhausted; result is empty)");
     return true;
 }
 
 TEST_CASE(ErrorContract_ErrorNamesAreUnique) {
     std::set<std::string> seen;
-    for (uint8_t i = 0; i <= 54; ++i) {
+    for (uint8_t i = 0; i <= 55; ++i) {
         auto code = static_cast<KernelError>(i);
         std::string msg = to_string(code);
         ASSERT_FALSE(msg.empty());

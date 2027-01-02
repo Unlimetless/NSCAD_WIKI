@@ -72,7 +72,7 @@ All tolerances live in [`nscad/precision.hpp`](include/nscad/precision.hpp), UB-
 | `MAX_SAFE_INTEGRAL` | `9007199254740992.0` (`2^53`) | count; exact IEEE-754 integer ceiling for `checked_{floor,ceil}_to_int64` |
 | `MAX_SIZE_FROM_DOUBLE` | `min(SIZE_MAX, 2^53)` | count; platform-safe `std::size_t` ceiling (`2^32 - 1` on 32-bit, `2^53` on 64-bit) for `checked_{floor,ceil}_to_size` |
 
-#### Document, format, resolve, and resource caps (`nscad/limits.hpp`, 20 constants)
+#### Document, format, resolve, and resource caps (`nscad/limits.hpp`, 21 constants)
 
 | Constant | Value | Unit / Overflow Contract |
 |---|---|---|
@@ -96,6 +96,7 @@ All tolerances live in [`nscad/precision.hpp`](include/nscad/precision.hpp), UB-
 | `MAX_EXPLODE_DEPTH` | `64` | levels; `explode_insert` clamps `max_depth` to 64; only when the walk exceeds depth or budget does it stop and set `*truncated` and `KernelError::ResolveBudgetExceeded` |
 | `MAX_RESOLVE_DEPTH` | `64` | levels; shared nesting cap for `visit_insert` and block bounds (`ResolveBudget::overflow`, `bounds_truncated()`) |
 | `DEFAULT_RESOLVE_BUDGET` | `1000000` | work units; default sub-entity/vertex walk budget (`ResolveBudget::overflow`, `*truncated`, `ResolveBudgetExceeded`) |
+| `MAX_TOPOLOGY_WORK` | `100000000` | work units; boolean, region decompose, and `offset_rings` fail closed with `KernelError::WorkBudgetExceeded` |
 
 ### 1.5 Contract
 

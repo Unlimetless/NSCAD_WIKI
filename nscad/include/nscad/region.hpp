@@ -56,11 +56,22 @@ struct Region {
 Region& ensure_winding(Region& r) noexcept;
 
 /// Splits self-touching / complex regions into simple ones.
-/// Contract: a region whose outer boundary and all holes are simple
-/// (non-self-intersecting) is already simple -> {r}; complex inputs
-/// decompose to an empty result (sweep-line decomposition is not yet implemented).
-/// Empty for an invalid region.
-[[nodiscard]] std::vector<Region> decompose_into_simple_regions(const Region& r) noexcept;
+/// Fill rule: NonZeroWinding on every ring. Material is
+/// fill(outer) minus the union of fill(hole_i).
+/// A well-formed region (every ring simple, every hole strictly inside
+/// the outer, holes pairwise disjoint) returns one region: a copy of
+/// the input after ensure_winding. Otherwise outer and holes are one
+/// arrangement. Boundary pieces stay only where material differs
+/// across the piece. Each connected material component becomes a
+/// simple Region. Output holes are interior-disjoint; they may meet
+/// at a single vertex and do not share a positive-length edge.
+/// Empty for an invalid region, an untraceable arrangement, or a work
+/// budget overflow. If err is not null, every return writes *err:
+/// None on success or a valid empty result, the validate() code on
+/// invalid input, BooleanTopologyError when the arrangement cannot be
+/// traced, WorkBudgetExceeded when policy::MAX_TOPOLOGY_WORK is hit.
+[[nodiscard]] std::vector<Region> decompose_into_simple_regions(
+    const Region& r, KernelError* err = nullptr) noexcept;
 
 /// Material of region R = O \\ H united with a simple polygon C:
 ///   (O union C) minus the union over i of (H_i minus C).

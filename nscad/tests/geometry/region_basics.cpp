@@ -209,15 +209,26 @@ TEST_CASE(Region_UnionPieceEnclosesVoid_VoidBecomesHole) {
     return true;
 }
 
-// The bowtie (0, 0), (10, 10), (0, 10), (10, 0) crosses itself, so it
-// does not split into a region. The same bowtie, used as a hole in the
-// square (0, 0)-(20, 20), does not split either.
-TEST_CASE(Region_ABowtieDoesNotSplit) {
+// The bowtie (0, 0), (10, 10), (0, 10), (10, 0) crosses itself. NonZero
+// fill is the two lobes, area 50. The same bowtie scaled into the square
+// (0, 0)-(20, 20) as a hole leaves remaining material area 368.
+TEST_CASE(Region_ABowtieSplitsIntoSimpleRegions) {
     Region crossed;
     crossed.outer = Polygon2D{Point2D{0.0, 0.0}, Point2D{10.0, 10.0},
                               Point2D{0.0, 10.0}, Point2D{10.0, 0.0}};
     ASSERT_EQ(crossed.outer.validate(), KernelError::None);
-    ASSERT_TRUE(decompose_into_simple_regions(crossed).empty());
+    KernelError err = KernelError::BooleanTopologyError;
+    const std::vector<Region> lobes = decompose_into_simple_regions(crossed, &err);
+    ASSERT_EQ(err, KernelError::None);
+    ASSERT_FALSE(lobes.empty());
+    double lobe_area = 0.0;
+    for (const Region& part : lobes) {
+        ASSERT_EQ(validate(part), KernelError::None);
+        ASSERT_TRUE(part.outer.is_simple());
+        ASSERT_TRUE(part.outer.is_ccw());
+        lobe_area += part.area();
+    }
+    ASSERT_NEAR(lobe_area, 50.0, 1e-9);
 
     Region holed;
     holed.outer = make_ccw_square(0.0, 0.0, 20.0, 20.0);
@@ -225,8 +236,136 @@ TEST_CASE(Region_ABowtieDoesNotSplit) {
                              Point2D{4.0, 12.0}, Point2D{12.0, 4.0}}};
     ASSERT_EQ(holed.outer.validate(), KernelError::None);
     ASSERT_EQ(holed.holes[0].validate(), KernelError::None);
-    ASSERT_TRUE(decompose_into_simple_regions(holed).empty());
+    err = KernelError::BooleanTopologyError;
+    const std::vector<Region> rest = decompose_into_simple_regions(holed, &err);
+    ASSERT_EQ(err, KernelError::None);
+    ASSERT_FALSE(rest.empty());
+    double rest_area = 0.0;
+    for (const Region& part : rest) {
+        ASSERT_EQ(validate(part), KernelError::None);
+        ASSERT_TRUE(part.outer.is_simple());
+        rest_area += part.area();
+    }
+    ASSERT_NEAR(rest_area, 368.0, 1e-9);
     ASSERT_NEAR(holed.outer.area(), 400.0, 1e-9);
+    ASSERT_EQ(rest.size(), std::size_t{1});
+    ASSERT_EQ(rest[0].holes.size(), std::size_t{2});
+    return true;
+}
+
+TEST_CASE(Region_StarNonZeroIsOneSimpleRing) {
+    Region star;
+    const double radius = 10.0;
+    for (int k = 0; k < 5; ++k) {
+        const int v = (k * 2) % 5;
+        const double t = PI / 2.0 + (2.0 * PI * static_cast<double>(v)) / 5.0;
+        star.outer.vertices.push_back(
+            Point2D{radius * std::cos(t), radius * std::sin(t)});
+    }
+    ASSERT_EQ(star.outer.validate(), KernelError::None);
+    ASSERT_FALSE(star.outer.is_simple());
+    KernelError err = KernelError::BooleanTopologyError;
+    const std::vector<Region> parts = decompose_into_simple_regions(star, &err);
+    ASSERT_EQ(err, KernelError::None);
+    ASSERT_EQ(parts.size(), std::size_t{1});
+    ASSERT_EQ(parts[0].outer.size(), std::size_t{10});
+    ASSERT_TRUE(parts[0].outer.is_simple());
+    ASSERT_EQ(parts[0].holes.size(), std::size_t{0});
+    ASSERT_NEAR(parts[0].area(), 112.25699414489634, 1e-9);
+    return true;
+}
+
+TEST_CASE(Region_OverlappingHolesMerge) {
+    Region overlap;
+    overlap.outer = make_ccw_square(0.0, 0.0, 20.0, 20.0);
+    overlap.holes = {make_cw_square(4.0, 4.0, 12.0, 12.0),
+                     make_cw_square(8.0, 4.0, 16.0, 12.0)};
+    KernelError err = KernelError::BooleanTopologyError;
+    const std::vector<Region> parts = decompose_into_simple_regions(overlap, &err);
+    ASSERT_EQ(err, KernelError::None);
+    ASSERT_EQ(parts.size(), std::size_t{1});
+    ASSERT_EQ(parts[0].holes.size(), std::size_t{1});
+    ASSERT_TRUE(parts[0].holes[0].is_simple());
+    ASSERT_NEAR(parts[0].area(), 304.0, 1e-9);
+    ASSERT_NEAR(parts[0].holes[0].area(), 96.0, 1e-9);
+    return true;
+}
+
+TEST_CASE(Region_ThinStripCrossingHoleIsKept) {
+    Region thin;
+    thin.outer = Polygon2D{Point2D{0.0, 0.0}, Point2D{10.0, 0.0},
+                           Point2D{10.0, 3.0e-6}, Point2D{0.0, 3.0e-6}};
+    thin.holes = {Polygon2D{Point2D{5.0, -1.0}, Point2D{15.0, -1.0},
+                            Point2D{15.0, 1.0}, Point2D{5.0, 1.0}}};
+    ASSERT_EQ(thin.outer.validate(), KernelError::None);
+    KernelError err = KernelError::BooleanTopologyError;
+    const std::vector<Region> parts = decompose_into_simple_regions(thin, &err);
+    ASSERT_EQ(err, KernelError::None);
+    ASSERT_EQ(parts.size(), std::size_t{1});
+    ASSERT_NEAR(parts[0].area(), 1.5e-5, 1e-12);
+    return true;
+}
+
+TEST_CASE(Region_CrossingHoleAndNanErr) {
+    Region cut;
+    cut.outer = make_ccw_square(0.0, 0.0, 10.0, 10.0);
+    cut.holes = {make_cw_square(5.0, -1.0, 12.0, 4.0)};
+    KernelError err = KernelError::BooleanTopologyError;
+    const std::vector<Region> parts = decompose_into_simple_regions(cut, &err);
+    ASSERT_EQ(err, KernelError::None);
+    ASSERT_EQ(parts.size(), std::size_t{1});
+    ASSERT_NEAR(parts[0].area(), 80.0, 1e-9);
+
+    Region nanr;
+    nanr.outer = Polygon2D{Point2D{0.0, 0.0},
+                           Point2D{std::numeric_limits<double>::quiet_NaN(), 0.0},
+                           Point2D{10.0, 10.0}, Point2D{0.0, 10.0}};
+    err = KernelError::None;
+    ASSERT_TRUE(decompose_into_simple_regions(nanr, &err).empty());
+    ASSERT_EQ(err, KernelError::InvalidCoordinates);
+    return true;
+}
+
+TEST_CASE(Region_WellFormedCopyKeepsWindingAndErr) {
+    Region cw;
+    cw.outer = Polygon2D{Point2D{0.0, 0.0}, Point2D{0.0, 10.0},
+                         Point2D{10.0, 10.0}, Point2D{10.0, 0.0}};
+    cw.holes = {make_ccw_square(3.0, 3.0, 7.0, 7.0)};
+    KernelError err = KernelError::BooleanTopologyError;
+    const std::vector<Region> parts = decompose_into_simple_regions(cw, &err);
+    ASSERT_EQ(err, KernelError::None);
+    ASSERT_EQ(parts.size(), std::size_t{1});
+    ASSERT_TRUE(parts[0].outer.is_ccw());
+    ASSERT_FALSE(parts[0].holes[0].is_ccw());
+    ASSERT_NEAR(parts[0].area(), 84.0, 1e-9);
+
+    Region bad;
+    bad.outer = Polygon2D{Point2D{0.0, 0.0}, Point2D{10.0, 0.0}};
+    err = KernelError::None;
+    ASSERT_TRUE(decompose_into_simple_regions(bad, &err).empty());
+    ASSERT_EQ(err, KernelError::DegeneratePolygon);
+    return true;
+}
+
+TEST_CASE(Region_TopologyBudgetOverflowIsEmpty) {
+    constexpr std::size_t n = 15000;
+    std::vector<Point2D> verts;
+    verts.reserve(n);
+    for (std::size_t i = 0; i < n; ++i) {
+        const double t = (2.0 * PI * static_cast<double>(i)) / static_cast<double>(n);
+        verts.push_back(Point2D{1000.0 * std::cos(t), 1000.0 * std::sin(t)});
+    }
+    Region huge;
+    huge.outer = Polygon2D(verts);
+    ASSERT_EQ(huge.outer.validate(), KernelError::None);
+    KernelError err = KernelError::None;
+    ASSERT_TRUE(decompose_into_simple_regions(huge, &err).empty());
+    ASSERT_EQ(err, KernelError::WorkBudgetExceeded);
+
+    const Polygon2D clip{{0.0, 0.0}, {1.0, 0.0}, {1.0, 1.0}, {0.0, 1.0}};
+    const PolyBoolResult over = polygon_boolean(verts, clip.vertices, PolygonBoolOp::Union);
+    ASSERT_TRUE(over.empty());
+    ASSERT_EQ(over.error, KernelError::WorkBudgetExceeded);
     return true;
 }
 

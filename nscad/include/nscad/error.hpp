@@ -128,7 +128,10 @@ enum class KernelError : uint8_t {
     // The composed insert is not a translation, rotation and per-axis
     // scale. Insert stores only T*R*S, so a shear is refused and the
     // entity is left unchanged.
-    InsertShear               // 54
+    InsertShear,              // 54
+    // A boolean, region decomposition, or offset_rings call exhausted
+    // policy::MAX_TOPOLOGY_WORK. The result is empty; no partial rings.
+    WorkBudgetExceeded        // 55
 };
 
 [[nodiscard]] constexpr const char* to_string(KernelError err) noexcept {
@@ -222,6 +225,8 @@ enum class KernelError : uint8_t {
                    "non-finite real, bad text, ref above MAX_ENTITY_ID, or a field, list, or cost cap)";
         case KernelError::InsertShear:
             return "InsertShear (composed insert transform is not a translation, rotation and axis scale)";
+        case KernelError::WorkBudgetExceeded:
+            return "WorkBudgetExceeded (topology work budget exhausted; result is empty)";
     }
     return "Unknown";
 }

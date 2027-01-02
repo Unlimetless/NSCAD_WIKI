@@ -52,6 +52,7 @@ TEST_CASE(Header_KernelH_Alone) {
 TEST_CASE(Header_ErrorHpp_Alone) {
     ASSERT_EQ(static_cast<std::uint8_t>(KernelError::None), 0);
     ASSERT_EQ(static_cast<std::uint8_t>(KernelError::InsertShear), 54);
+    ASSERT_EQ(static_cast<std::uint8_t>(KernelError::WorkBudgetExceeded), 55);
     ASSERT_TRUE(std::string{to_string(KernelError::None)} == "None");
     return true;
 }

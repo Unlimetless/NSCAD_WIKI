@@ -3,6 +3,7 @@
 #include "nscad/polygon_offset.hpp"
 #include "nscad/offset_rings.hpp"
 #include "internal/offset_construction.hpp"
+#include "internal/work_budget.hpp"
 #include <cstring>
 
 #include <algorithm>
@@ -926,5 +927,75 @@ TEST_CASE(Polygon_ALimitBelowOneLeavesTheSquare) {
     ASSERT_TRUE(offset_rings(square, 1.0, 0.5).empty());
     ASSERT_TRUE(offset_rings(square, nan, 4.0).empty());
     ASSERT_NEAR(square.area(), 100.0, 1e-9);
+    return true;
+}
+
+TEST_CASE(OffsetRings_ErrChannelAndBudgetOverflow) {
+    const Polygon2D square{{0.0, 0.0}, {10.0, 0.0}, {10.0, 10.0}, {0.0, 10.0}};
+    KernelError err = KernelError::BooleanTopologyError;
+    const std::vector<Polygon2D> grown = offset_rings(square, 1.0, 4.0, &err);
+    ASSERT_EQ(err, KernelError::None);
+    ASSERT_EQ(grown.size(), std::size_t{1});
+
+    err = KernelError::None;
+    ASSERT_TRUE(offset_rings(square, 1.0, 0.5, &err).empty());
+    ASSERT_EQ(err, KernelError::InvalidTolerance);
+
+    const double nan = std::numeric_limits<double>::quiet_NaN();
+    err = KernelError::None;
+    ASSERT_TRUE(offset_rings(square, nan, 4.0, &err).empty());
+    ASSERT_EQ(err, KernelError::InvalidCoordinates);
+
+    constexpr std::size_t n64 = 64;
+    std::vector<Point2D> verts64;
+    verts64.reserve(n64);
+    for (std::size_t i = 0; i < n64; ++i) {
+        const double t = (2.0 * PI * static_cast<double>(i)) / static_cast<double>(n64);
+        verts64.push_back(Point2D{1000.0 * std::cos(t), 1000.0 * std::sin(t)});
+    }
+    const Polygon2D poly64(verts64);
+    ASSERT_EQ(poly64.validate(), KernelError::None);
+    const Polygon2D kept64 = offset(poly64, 1.0, 4.0);
+    ASSERT_EQ(kept64.size(), n64);
+    err = KernelError::None;
+    detail::WorkBudget tight_ok{0, 1000, false};
+    std::vector<Polygon2D> same64;
+    {
+        detail::BudgetScope scope(tight_ok);
+        same64 = offset_rings(poly64, 1.0, 4.0, &err);
+    }
+    ASSERT_EQ(err, KernelError::None);
+    ASSERT_EQ(same64.size(), std::size_t{1});
+    ASSERT_EQ(same64[0].size(), kept64.size());
+    for (std::size_t i = 0; i < kept64.size(); ++i) {
+        ASSERT_TRUE(same64[0][i].exact_equal(kept64[i]));
+    }
+    ASSERT_EQ(tight_ok.used, std::size_t{0});
+
+    ASSERT_TRUE(offset(poly64, 2000.0, 4.0).empty());
+    err = KernelError::None;
+    detail::WorkBudget tight_over{0, 1000, false};
+    std::vector<Polygon2D> over64;
+    {
+        detail::BudgetScope scope(tight_over);
+        over64 = offset_rings(poly64, 2000.0, 4.0, &err);
+    }
+    ASSERT_TRUE(over64.empty());
+    ASSERT_EQ(err, KernelError::WorkBudgetExceeded);
+    ASSERT_EQ(tight_over.used, std::size_t{1000});
+
+    constexpr std::size_t n = 14143;
+    std::vector<Point2D> verts;
+    verts.reserve(n);
+    for (std::size_t i = 0; i < n; ++i) {
+        const double t = (2.0 * PI * static_cast<double>(i)) / static_cast<double>(n);
+        verts.push_back(Point2D{1000.0 * std::cos(t), 1000.0 * std::sin(t)});
+    }
+    const Polygon2D huge(verts);
+    ASSERT_EQ(huge.validate(), KernelError::None);
+    ASSERT_TRUE(offset(huge, 2000.0, 4.0).empty());
+    err = KernelError::None;
+    ASSERT_TRUE(offset_rings(huge, 2000.0, 4.0, &err).empty());
+    ASSERT_EQ(err, KernelError::WorkBudgetExceeded);
     return true;
 }

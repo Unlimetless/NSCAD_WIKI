@@ -141,6 +141,7 @@
 #include "internal/exact_crossing.hpp"
 #include "internal/loop_width.hpp"
 #include "internal/polygon_boolean_internal.hpp"
+#include "internal/work_budget.hpp"
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -206,6 +207,9 @@ bool is_self_intersecting(const std::vector<Point2D>& poly) noexcept {
         const Point2D& a2 = poly[(i + 1) % n];
         for (std::size_t j = i + 2; j < n; ++j) {
             if (i == 0 && j == n - 1) continue; // adjacent
+            if (!detail::charge_work()) {
+                return false;
+            }
             if (edges_cross(a1, a2, poly[j], poly[(j + 1) % n])) {
                 return true;
             }
@@ -551,6 +555,11 @@ void build_vertex_nodes(const std::vector<Point2D>& S, const std::vector<Point2D
     arr.node_snapped.clear();
     for (const std::size_t r : reps) {
         node_of_rep[r] = arr.nodes.size();
+        if (!detail::charge_work()) {
+            arr.nodes.clear();
+            arr.node_snapped.clear();
+            return;
+        }
         arr.nodes.push_back(moved[r]);
         arr.node_snapped.push_back(moved[r].exact_equal(q[r]) ? char{0} : char{1});
     }
@@ -839,6 +848,9 @@ bool add_crossings(Arrangement& arr, bool allow_rebuild,
                         if (boxes_apart(a1, a2, b1, b2)) {
                             continue;
                         }
+                        if (!detail::charge_work()) {
+                            return false;
+                        }
                         Point2D hit{};
                         if (!canonical_crossing(a1, a2, b1, b2, hit)) {
                             continue;
@@ -961,6 +973,9 @@ bool add_crossings(Arrangement& arr, bool allow_rebuild,
     std::vector<std::size_t> node_of_rep(hits.size(), 0);
     for (const std::size_t r : reps) {
         node_of_rep[r] = arr.nodes.size();
+        if (!detail::charge_work()) {
+            return false;
+        }
         arr.nodes.push_back(hits[r]);
     }
     for (std::size_t h = 0; h < hits.size(); ++h) {
@@ -991,11 +1006,17 @@ Arrangement build_arrangement(const std::vector<Point2D>& S, const std::vector<P
     const std::size_t total_v = S.size() + C.size();
     for (;;) {
         build_vertex_nodes(S, C, subject_first, arr, no_snap, prefer_first);
+        if (detail::budget_exceeded()) {
+            return arr;
+        }
         add_coincident_members(arr, 0);
         std::vector<std::size_t> unsnap_v;
         std::vector<std::size_t> prefer_v;
         if (add_crossings(arr, true, unsnap_v, prefer_v)) {
             break;
+        }
+        if (detail::budget_exceeded()) {
+            return arr;
         }
         if (no_snap.empty()) {
             no_snap.assign(total_v, 0);
@@ -1158,6 +1179,9 @@ public:
             const Piece& p = pieces_[k];
             if (std::min(p.from, p.to) == lo && std::max(p.from, p.to) == hi) {
                 continue;
+            }
+            if (!detail::charge_work()) {
+                return 0;
             }
             const Point2D a = frame(arr_.nodes[p.from]);
             const Point2D b = frame(arr_.nodes[p.to]);
@@ -1837,7 +1861,16 @@ PolyBoolResult polygon_boolean(
     std::span<const Point2D> clip,
     PolygonBoolOp op) noexcept {
 
+    detail::WorkBudget local;
+    const bool nested = detail::current_budget() != nullptr;
+    detail::BudgetScope scope(nested ? *detail::current_budget() : local);
+
     PolyBoolResult empty_res;
+    auto budget_fail = [&]() {
+        PolyBoolResult over;
+        over.error = KernelError::WorkBudgetExceeded;
+        return over;
+    };
 
     // 1. Input validation: the reason for an empty result is
     // reported through PolyBoolResult::error instead of being swallowed.
@@ -1859,21 +1892,36 @@ PolyBoolResult polygon_boolean(
     // report KernelError::SelfIntersectingPolygon, which distinguishes the
     // rejection from a valid empty result (error == None).
     if (is_self_intersecting(S) || is_self_intersecting(C)) {
+        if (detail::budget_exceeded()) {
+            return budget_fail();
+        }
         empty_res.error = KernelError::SelfIntersectingPolygon;
         return empty_res;
+    }
+    if (detail::budget_exceeded()) {
+        return budget_fail();
     }
 
     // 3. One arrangement, one selection, one trace (see the file header).
     const Arrangement arr = build_arrangement(S, C, op == PolygonBoolOp::Difference);
+    if (detail::budget_exceeded()) {
+        return budget_fail();
+    }
     const std::vector<Piece> s_pieces = pieces_of(arr, 0, arr.subject_edges);
     const std::vector<Piece> c_pieces = pieces_of(arr, arr.subject_edges, arr.edge_from.size());
     const std::vector<BoundaryEdge> selected =
         close_coincident_gaps(arr, select_boundary(arr, s_pieces, c_pieces, op));
+    if (detail::budget_exceeded()) {
+        return budget_fail();
+    }
 
     // An unclosed walk is a topology failure: reported through the error
     // channel and never swallowed into a partial result.
     bool all_closed = true;
     auto loops = trace_loops(arr, selected, all_closed);
+    if (detail::budget_exceeded()) {
+        return budget_fail();
+    }
     if (!all_closed) {
         PolyBoolResult topo_error;
         topo_error.error = KernelError::BooleanTopologyError;

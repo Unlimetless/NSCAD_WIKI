@@ -129,6 +129,16 @@ inline constexpr std::size_t MAX_EXPLODE_DEPTH = 64;
 inline constexpr std::size_t MAX_RESOLVE_DEPTH = 64;
 inline constexpr std::size_t DEFAULT_RESOLVE_BUDGET = 1'000'000;
 
+// Cumulative topology work cap for polygon_boolean, region decomposition,
+// region_union_polygon, and offset_rings. One work unit is one closed
+// edge-pair test, one ray/edge winding test, or one arrangement node
+// insertion or edge split. Measured on this machine, Release -O2:
+// is_simple of a 4096-gon is 8386560 pair tests and 178 ms; boolean_comb
+// n=32 is 0.71 ms; offset_comb n=32 is 1.6 ms. The cap is the same order
+// as MAX_HATCH_EDGE_TESTS. Hitting it returns an empty result and
+// KernelError::WorkBudgetExceeded. A partial ring list is never returned.
+inline constexpr std::size_t MAX_TOPOLOGY_WORK = 100000000;
+
 } // namespace nscad::kernel::policy
 
 #endif // NSCAD_LIMITS_HPP

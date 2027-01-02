@@ -259,6 +259,7 @@ set(KERNEL_SOURCES
     src/geometry/Ellipse.cpp
     src/polygon/Simplify.cpp
     src/polygon/Region.cpp
+    src/polygon/RegionDecompose.cpp
     src/polygon/Polygon.cpp
     src/polygon/PolygonValidate.cpp
     src/polygon/PolygonOffset.cpp

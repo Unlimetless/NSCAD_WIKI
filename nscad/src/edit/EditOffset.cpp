@@ -292,9 +292,13 @@ std::vector<uint64_t> CadDatabase::offset_entity(uint64_t id, double distance) {
     // A closed ring can separate into several simple rings. Each one is
     // its own polyline. The source is kept. One undo step covers them all.
     if (src->type() == EntityType::Polyline && src->is_closed() && src->points().size() >= 3) {
-        const std::vector<Polygon2D> rings = offset_rings(Polygon2D(src->points()), distance);
+        KernelError ring_err = KernelError::None;
+        const std::vector<Polygon2D> rings =
+            offset_rings(Polygon2D(src->points()), distance, 4.0, &ring_err);
         if (rings.empty()) {
-            last_error_ = KernelError::DegeneratePolyline;
+            last_error_ = (ring_err == KernelError::WorkBudgetExceeded)
+                              ? KernelError::WorkBudgetExceeded
+                              : KernelError::DegeneratePolyline;
             return {};
         }
         std::vector<CadEntity> copies;

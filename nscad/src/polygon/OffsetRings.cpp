@@ -46,6 +46,7 @@
 #include "internal/polygon_boolean_internal.hpp"
 #include "internal/polygon_internal.hpp"
 #include "internal/tolerance.hpp"
+#include "internal/work_budget.hpp"
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
@@ -685,6 +686,11 @@ std::vector<Polygon2D> offset_rings_by_boolean(const Polygon2D& src, double dist
     // GEOMETRIC_EPS long that folds back at a convex corner, so that its
     // two neighbours cross) has no construction result: the list is empty,
     // as offset() is.
+    const std::size_t simple_n = ring.size();
+    if (simple_n >= 2 && !detail::charge_work(simple_n * (simple_n - 1) / 2)) {
+        stats.fail_reason = 20 + static_cast<int>(KernelError::WorkBudgetExceeded);
+        return {};
+    }
     if (!ring.is_simple()) {
         stats.fail_reason = 2;
         return {};
@@ -735,20 +741,58 @@ std::vector<Polygon2D> offset_rings_by_boolean(const Polygon2D& src, double dist
 
 } // namespace detail
 
-std::vector<Polygon2D> offset_rings(const Polygon2D& polygon, double distance, double miter_limit) {
-    if (polygon.validate() != KernelError::None) {
-        return {};
+std::vector<Polygon2D> offset_rings(const Polygon2D& polygon, double distance, double miter_limit,
+                                   KernelError* err) {
+    detail::WorkBudget local;
+    const bool nested = detail::current_budget() != nullptr;
+    detail::BudgetScope scope(nested ? *detail::current_budget() : local);
+    auto fail = [&](KernelError code) {
+        if (err != nullptr) {
+            *err = code;
+        }
+        return std::vector<Polygon2D>{};
+    };
+    const KernelError valid = polygon.validate();
+    if (valid != KernelError::None) {
+        return fail(valid);
     }
-    if (!std::isfinite(distance) || !std::isfinite(miter_limit) || miter_limit < 1.0) {
-        return {};
+    if (!std::isfinite(distance) || !std::isfinite(miter_limit)) {
+        return fail(KernelError::InvalidCoordinates);
+    }
+    if (miter_limit < 1.0) {
+        return fail(KernelError::InvalidTolerance);
     }
     Polygon2D one = offset(polygon, distance, miter_limit);
     if (!one.empty()) {
+        if (err != nullptr) {
+            *err = KernelError::None;
+        }
         return {std::move(one)};
     }
     // offset() is empty: every component of the region the strips and Y8
     // corner pieces leave (inset) or form with P (outset).
-    return detail::offset_rings_by_boolean(polygon, distance, miter_limit);
+    detail::OffsetConstructionStats stats;
+    std::vector<Polygon2D> rings =
+        detail::offset_rings_by_boolean(polygon, distance, miter_limit, &stats);
+    if (detail::budget_exceeded()) {
+        return fail(KernelError::WorkBudgetExceeded);
+    }
+    if (!rings.empty()) {
+        if (err != nullptr) {
+            *err = KernelError::None;
+        }
+        return rings;
+    }
+    if (stats.fail_reason == 2) {
+        return fail(KernelError::SelfIntersectingPolygon);
+    }
+    if (stats.fail_reason >= 20) {
+        return fail(static_cast<KernelError>(stats.fail_reason - 20));
+    }
+    if (stats.fail_reason == 0 || stats.fail_reason == 1) {
+        return fail(KernelError::None);
+    }
+    return fail(KernelError::BooleanTopologyError);
 }
 
 

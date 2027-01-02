@@ -496,7 +496,8 @@ public:
     /// One curve is a one-element list. A closed polyline whose offset
     /// separates is one id per ring, in offset_rings order. The source
     /// stays. Those rings are one undo step. Empty on error: an empty
-    /// closed offset is DegeneratePolyline, and one free entity slot with
+    /// closed offset is DegeneratePolyline, a topology work-budget
+    /// overflow is WorkBudgetExceeded, and one free entity slot with
     /// two rings is EntityLimitExceeded. Nothing is written in either case.
     std::vector<uint64_t> offset_entity(uint64_t id, double distance);
 

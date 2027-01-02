@@ -5,6 +5,7 @@
 #include "nscad/polygon_boolean.hpp"
 #include "internal/polygon_boolean_internal.hpp"
 #include "internal/polygon_internal.hpp"
+#include "internal/work_budget.hpp"
 #include <algorithm>
 #include <cmath>
 
@@ -142,22 +143,6 @@ Region& ensure_winding(Region& r) noexcept {
     return r;
 }
 
-std::vector<Region> decompose_into_simple_regions(const Region& r) noexcept {
-    // An invalid region decomposes to an empty result.
-    if (validate(r) != KernelError::None) {
-        return {};
-    }
-    if (!r.outer.is_simple()) {
-        return {};  // Complex outer: sweep-line decomposition is not yet implemented.
-    }
-    for (const auto& h : r.holes) {
-        if (!h.is_simple()) {
-            return {};  // Complex hole: same deferred contract.
-        }
-    }
-    return {r};  // Simple region passes through unchanged.
-}
-
 std::vector<Region> region_union_polygon(const Region& r, const Polygon2D& c) {
     // (O union C) \ union_i (H_i \ C). Not (O union C) \ (H union C).
     // The holes of O union C itself are voids outside O; they stay holes.
@@ -165,11 +150,14 @@ std::vector<Region> region_union_polygon(const Region& r, const Polygon2D& c) {
     // fragment on some united component; each residual hole is a C-part that
     // lived inside H_i and becomes its own island Region. No rectangle
     // decomposition; every returned Region must validate.
+    detail::WorkBudget local;
+    const bool nested = detail::current_budget() != nullptr;
+    detail::BudgetScope scope(nested ? *detail::current_budget() : local);
     if (validate(r) != KernelError::None || c.validate() != KernelError::None) {
         return {};
     }
     const PolyBoolResult united = polygon_boolean(r.outer.vertices, c.vertices, PolygonBoolOp::Union);
-    if (united.error != KernelError::None || united.shapes.empty()) {
+    if (detail::budget_exceeded() || united.error != KernelError::None || united.shapes.empty()) {
         return {};
     }
     std::vector<Polygon2D> hole_frags;
@@ -177,7 +165,7 @@ std::vector<Region> region_union_polygon(const Region& r, const Polygon2D& c) {
     for (const Polygon2D& hole : r.holes) {
         const PolyBoolResult shrunk =
             polygon_boolean(hole.vertices, c.vertices, PolygonBoolOp::Difference);
-        if (shrunk.error != KernelError::None) {
+        if (detail::budget_exceeded() || shrunk.error != KernelError::None) {
             return {};
         }
         // Every loop polygon_boolean returns is kept: it has already

@@ -63,11 +63,20 @@ namespace nscad::kernel {
 /// boolean defect and the list is empty. An outset hole cannot be represented by this list, so the
 /// list is empty rather than dropping the hole. A boolean error or an
 /// invalid piece empties the whole list; a partial set is not a
-/// result. offset_entity then sets DegeneratePolyline. No error code is
-/// set and no new error value is added. The first ring owns the lowest
+/// result. offset_entity then sets DegeneratePolyline, or
+/// WorkBudgetExceeded when the topology work budget is exhausted.
+/// If err is not null, every return writes *err: None on success or a
+/// valid empty result, the validate() code on invalid input,
+/// InvalidCoordinates for a non-finite distance or miter_limit,
+/// InvalidTolerance for miter_limit < 1, SelfIntersectingPolygon when
+/// the construction ring is not simple, BooleanTopologyError when the
+/// construction or the output check fails, WorkBudgetExceeded when
+/// policy::MAX_TOPOLOGY_WORK is hit. The first ring owns the lowest
 /// source edge of the counter-clockwise copy, and the piece of that
 /// edge nearest vertex 0; the rest follow by source edge.
-[[nodiscard]] std::vector<Polygon2D> offset_rings(const Polygon2D& polygon, double distance, double miter_limit = 4.0);
+[[nodiscard]] std::vector<Polygon2D> offset_rings(const Polygon2D& polygon, double distance,
+                                                 double miter_limit = 4.0,
+                                                 KernelError* err = nullptr);
 
 } // namespace nscad::kernel
 
