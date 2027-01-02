@@ -1500,10 +1500,9 @@ TEST_CASE(OffsetRings_NearCollinearShortEdge_KeepsClearance) {
 }
 
 // ---------------------------------------------------------------------------
-// Output check of the provisional construction path. The construction
-// composes many booleans and its clearance is not proven over the chain,
-// so every list it builds is checked against the original source and a
-// list that fails is not returned (fail_reason 7).
+// Output check of the arrangement construction. Every list it builds is
+// checked against the original source, and a list that fails is not
+// returned (fail_reason 7).
 
 namespace {
 
@@ -1647,15 +1646,16 @@ TEST_CASE(OffsetRings_Check_AcceptsAndRejectsSyntheticLists) {
 }
 
 TEST_CASE(OffsetRings_UnprovenClearance_ListRejected) {
-    // rg 23215 (d = 0.374999, limit 4) at shift 12345.678: the chain of
+    // rg 23215 (d = 0.374999, limit 4) at shift 12345.678: the old chain of
     // booleans built a ring 1.457e-6 closer than |d| to the original
-    // source (each step within its own bound, the chain not). rg 10568
-    // (d = 0.750003, limit 1) at the same shift: a sliver ring reached a
-    // source vertex next to a GEOMETRIC_EPS-sized loop of the source
-    // (clearance 0). Both lists are rejected: offset_rings is empty, the
-    // construction reports fail_reason 7 with check 3 (clearance). Every
-    // other shift and start variant of both cases returns rings that keep
-    // the contract, or is rejected the same way.
+    // source. The one arrangement now returns rings that pass the output
+    // check. rg 10568 (d = 0.750003, limit 1) at the same shift: a sliver
+    // ring still reaches a source vertex next to a GEOMETRIC_EPS-sized
+    // loop of the source (clearance 0). That list is rejected:
+    // offset_rings is empty, the construction reports fail_reason 7 with
+    // check 3 (clearance). Every other shift and start variant of both
+    // cases returns rings that keep the contract, or is rejected the same
+    // way.
     const std::vector<Point2D> c23215 = pairs_to_points(
         {-0.0, 0.0, -1.1500097190715972, 4.8659508470637949, -2.731443744367331,
          4.4921976883655255, -3.0677038561882615, 5.9149901646497689, -3.0677009366177534,
@@ -1692,15 +1692,26 @@ TEST_CASE(OffsetRings_UnprovenClearance_ListRejected) {
             const Polygon2D src(rg_variant(*c.shape, c.id, variant, 12345.678));
             ASSERT_EQ(src.validate(), KernelError::None);
             ASSERT_TRUE(offset(src, c.d, c.limit).empty());
-            ASSERT_TRUE(offset_rings(src, c.d, c.limit).empty());
             detail::OffsetConstructionStats stats;
-            ASSERT_TRUE(detail::offset_rings_by_boolean(src, c.d, c.limit, &stats).empty());
-            ASSERT_EQ(stats.fail_reason, 7);
-            ASSERT_EQ(stats.check_failure, 3);
+            const std::vector<Polygon2D> built =
+                detail::offset_rings_by_boolean(src, c.d, c.limit, &stats);
+            if (c.id == 23215) {
+                ASSERT_FALSE(built.empty());
+                ASSERT_EQ(stats.fail_reason, 0);
+                ASSERT_EQ(stats.check_failure, 0);
+                ASSERT_EQ(offset_rings(src, c.d, c.limit).size(), built.size());
+            } else {
+                ASSERT_TRUE(offset_rings(src, c.d, c.limit).empty());
+                ASSERT_TRUE(built.empty());
+                ASSERT_EQ(stats.fail_reason, 7);
+                ASSERT_EQ(stats.check_failure, 3);
+            }
         }
         int rejected = 0;
         ASSERT_TRUE(expect_contract_or_rejected(*c.shape, c.id, c.d, c.limit, rejected));
-        ASSERT_TRUE(rejected >= c.variants);
+        if (c.id == 10568) {
+            ASSERT_TRUE(rejected >= c.variants);
+        }
     }
     return true;
 }

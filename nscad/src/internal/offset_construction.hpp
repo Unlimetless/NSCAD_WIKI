@@ -1,7 +1,7 @@
-// Multi-ring offset built from strips, corner pieces, and polygon_boolean.
-// offset_rings calls this only when offset() returned an empty polygon.
-// Tests call it directly to compare the region with offset() where that
-// path still produces one ring.
+// Multi-ring offset built from strips, corner pieces, and one arrangement
+// of P and every piece. offset_rings calls this only when offset()
+// returned an empty polygon. Tests call it directly to compare the region
+// with offset() where that path still produces one ring.
 #ifndef NSCAD_INTERNAL_OFFSET_CONSTRUCTION_HPP
 #define NSCAD_INTERNAL_OFFSET_CONSTRUCTION_HPP
 
@@ -35,7 +35,7 @@ struct OffsetConstructionStats {
     const Polygon2D& src, double distance, double miter_limit,
     OffsetConstructionStats* stats = nullptr);
 
-// Output check of the provisional construction path (OffsetRingsCheck.cpp).
+// Output check of the construction path (OffsetRingsCheck.cpp).
 // Exact or provably conservative: 0 when every ring is simple, lies at
 // least |distance| - GEOMETRIC_EPS from every edge of the ORIGINAL source,
 // is on the offset side of it, and the rings have disjoint interiors;

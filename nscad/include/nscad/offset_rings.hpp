@@ -11,8 +11,8 @@ namespace nscad::kernel {
 /// Every simple ring of the parallel curve. When offset() returns a
 /// ring, the list is that ring, bit-identical to offset(). When
 /// offset() is empty, the rings are the region P minus the edge pieces
-/// (inset) or P union the edge pieces (outset), evaluated with the
-/// in-house polygon boolean only. P is the source with consecutive
+/// (inset) or P union the edge pieces (outset), evaluated as one
+/// arrangement of P and every piece. P is the source with consecutive
 /// vertices within GEOMETRIC_EPS merged; the construction is defined
 /// only when P is simple (is_simple). A valid source whose P is not
 /// simple, for example one with an edge one to three GEOMETRIC_EPS long
@@ -46,25 +46,19 @@ namespace nscad::kernel {
 /// The total area agrees with the exact region within GEOMETRIC_EPS
 /// times the perimeter.
 ///
-/// The construction path is provisional. It runs one boolean per
-/// piece; each boolean keeps every input vertex within GEOMETRIC_EPS
-/// and every boundary piece within 2*GEOMETRIC_EPS of its input edge,
-/// but over the chain of booleans that bound is not proven, and the
-/// chain can bring a ring closer than |distance| - GEOMETRIC_EPS. So
-/// every list the construction builds is checked, exactly or with a
+/// Every list the construction builds is checked, exactly or with a
 /// provably conservative bound, against the original source (not the
 /// merged copy P) before it is returned: each ring is simple, at least
 /// |distance| - GEOMETRIC_EPS from every source edge, on the offset
 /// side of the source, and the rings have disjoint interiors. A list
 /// that fails any check is not returned: the list is empty (a
-/// rejected case), never a list that breaks this contract. A later
-/// step rebuilds the construction as one arrangement of the source and
-/// all pieces; until then such cases stay empty. An inset hole is a
-/// boolean defect and the list is empty. An outset hole cannot be represented by this list, so the
-/// list is empty rather than dropping the hole. A boolean error or an
-/// invalid piece empties the whole list; a partial set is not a
-/// result. offset_entity then sets DegeneratePolyline, or
-/// WorkBudgetExceeded when the topology work budget is exhausted.
+/// rejected case), never a list that breaks this contract. An inset
+/// hole is a construction defect and the list is empty. An outset hole
+/// cannot be represented by this list, so the list is empty rather
+/// than dropping the hole. An arrangement error or an invalid piece
+/// empties the whole list; a partial set is not a result. offset_entity
+/// then sets DegeneratePolyline, or WorkBudgetExceeded when the
+/// topology work budget is exhausted.
 /// If err is not null, every return writes *err: None on success or a
 /// valid empty result, the validate() code on invalid input,
 /// InvalidCoordinates for a non-finite distance or miter_limit,

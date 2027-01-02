@@ -1,13 +1,9 @@
 // NSCAD 2D CAD Kernel - output check of the offset_rings construction.
 //
-// The construction path of offset_rings (offset_rings_by_boolean) is
-// provisional: it composes many polygon_boolean calls, and the clearance
-// bound proven for one boolean does not carry over the chain. Until the
-// construction is rebuilt as one arrangement, every list it builds is
-// checked here against the ORIGINAL source before it is returned, and a
-// list that fails any check is not returned. The checks are exact or
-// provably conservative (they may reject a correct list, never accept a
-// wrong one):
+// Every list built by offset_rings_by_boolean is checked here against
+// the ORIGINAL source before it is returned, and a list that fails any
+// check is not returned. The checks are exact or provably conservative
+// (they may reject a correct list, never accept a wrong one):
 //   - every coordinate is in the range where exact_orient is exact;
 //   - every ring is simple, decided with exact orientation signs: no
 //     repeated vertex, no edge that folds back on its neighbour, no two
