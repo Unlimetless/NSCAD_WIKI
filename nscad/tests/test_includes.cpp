@@ -16,6 +16,7 @@
 #include "nscad/snap_engine.hpp"
 #include "nscad/polygon_boolean.hpp"
 #include "nscad/region.hpp"
+#include "nscad/triangulate.hpp"
 #include "nscad/simplify.hpp"
 #include "nscad/attribute.hpp"
 #include "nscad/entities.hpp"
@@ -197,7 +198,16 @@ TEST_CASE(Header_RegionHpp_Alone) {
     return true;
 }
 
-// 12. simplify.hpp - Douglas-Peucker simplification
+// 12. triangulate.hpp - Point-set Delaunay
+TEST_CASE(Header_TriangulateHpp_Alone) {
+    const Point2D pts[] = {{0.0, 0.0}, {1.0, 0.0}, {0.0, 1.0}};
+    const Triangulation tri = delaunay(pts);
+    ASSERT_EQ(tri.error, KernelError::None);
+    ASSERT_EQ(tri.triangles.size(), 1u);
+    return true;
+}
+
+// 13. simplify.hpp - Douglas-Peucker simplification
 TEST_CASE(Header_SimplifyHpp_Alone) {
     std::vector<Point2D> pts = {{0.0, 0.0}, {5.0, 0.0001}, {10.0, 0.0}};
     auto simp = simplify_dp(pts, 0.1);

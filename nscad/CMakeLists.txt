@@ -291,6 +291,7 @@ set(KERNEL_SOURCES
     src/boolean/ArrangementWinding.cpp
     src/boolean/ArrangementTrace.cpp
     src/boolean/HoleValidation.cpp
+    src/mesh/Delaunay.cpp
     src/tables/StyleTables.cpp
     src/edit/Grip.cpp
     src/hatch/HatchEngine.cpp
@@ -335,6 +336,7 @@ set(KERNEL_HEADERS
     include/nscad/snap_engine.hpp
     include/nscad/polygon_boolean.hpp
     include/nscad/region.hpp
+    include/nscad/triangulate.hpp
     include/nscad/simplify.hpp
     include/nscad/attribute.hpp
     include/nscad/styles.hpp
@@ -693,6 +695,7 @@ if(NSCAD_BUILD_TESTS)
         tests/geometry/a4e1_hatch_curve_locks.cpp
         tests/geometry/a4e2_arrangement_arc_locks.cpp
         tests/geometry/a4e3_curve_consumer_locks.cpp
+        tests/geometry/a4d1_delaunay_locks.cpp
     )
 
     add_executable(kernel_tests

@@ -2,7 +2,7 @@
 // All content lives in the SRP-aligned modular headers under nscad/
 // (precision, checked_cast, limits, policy, math, error, geometry, polygon_offset,
 // offset_rings, polygon_slice, transform2d, spatial_index, snap_engine,
-// polygon_boolean, region, simplify, attribute, entities, styles, dimensions,
+// polygon_boolean, region, triangulate, simplify, attribute, entities, styles, dimensions,
 // leader, mtext, grip, hatch, selection, transaction, undo_stack, constraint,
 // persistence, database).
 // New code should prefer the modular includes directly:
@@ -32,6 +32,7 @@
 #include "nscad/snap_engine.hpp"
 #include "nscad/polygon_boolean.hpp"
 #include "nscad/region.hpp"
+#include "nscad/triangulate.hpp"
 #include "nscad/simplify.hpp"
 #include "nscad/attribute.hpp"
 #include "nscad/entities.hpp"
