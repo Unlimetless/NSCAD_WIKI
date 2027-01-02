@@ -129,8 +129,9 @@ inline constexpr std::size_t MAX_EXPLODE_DEPTH = 64;
 inline constexpr std::size_t MAX_RESOLVE_DEPTH = 64;
 inline constexpr std::size_t DEFAULT_RESOLVE_BUDGET = 1'000'000;
 
-// Cumulative topology work cap for polygon_boolean, region decomposition,
-// region_union_polygon, and offset_rings. One work unit is one closed
+// Cumulative topology work cap for polygon_boolean, region_boolean,
+// region decomposition, region_union_polygon, and offset_rings. One work
+// unit is one closed
 // edge-pair test, one ray/edge winding test, or one arrangement node
 // insertion or edge split. Measured on this machine, Release -O2:
 // is_simple of a 4096-gon is 8386560 pair tests and 178 ms; boolean_comb

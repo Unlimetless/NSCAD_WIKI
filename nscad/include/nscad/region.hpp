@@ -59,8 +59,11 @@ Region& ensure_winding(Region& r) noexcept;
 /// Fill rule: NonZeroWinding on every ring. Material is
 /// fill(outer) minus the union of fill(hole_i).
 /// A well-formed region (every ring simple, every hole strictly inside
-/// the outer, holes pairwise disjoint) returns one region: a copy of
-/// the input after ensure_winding. Otherwise outer and holes are one
+/// the outer, holes interior-disjoint) returns one region: a copy of
+/// the input after ensure_winding. Holes may meet at a single vertex
+/// when their interiors stay disjoint; they must not cross, share a
+/// positive-length edge, T-touch, overlap in interior angle, or nest.
+/// Otherwise outer and holes are one
 /// arrangement. Boundary pieces stay only where material differs
 /// across the piece. Each connected material component becomes a
 /// simple Region. Output holes are interior-disjoint; they may meet
@@ -89,9 +92,14 @@ Region& ensure_winding(Region& r) noexcept;
 /// (O union C) minus (H union C), which would remove C. Empty when R or C
 /// is invalid, a boolean step fails, or no single component contains every
 /// vertex of O. Each returned region validates
-/// with CCW outer and CW holes.
+/// with CCW outer and CW holes. If err is not null, every return writes
+/// *err: None on success or a valid empty result, the validate() code
+/// on invalid input, SelfIntersectingPolygon when a ring is not simple,
+/// BooleanTopologyError when R is not well-formed or the union cannot
+/// be traced, WorkBudgetExceeded when policy::MAX_TOPOLOGY_WORK is hit.
 [[nodiscard]] std::vector<Region> region_union_polygon(const Region& r,
-                                                       const Polygon2D& c);
+                                                       const Polygon2D& c,
+                                                       KernelError* err = nullptr) noexcept;
 
 } // namespace nscad::kernel
 

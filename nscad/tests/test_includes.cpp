@@ -172,6 +172,13 @@ TEST_CASE(Header_PolygonBooleanHpp_Alone) {
     Polygon2D p2({{5.0, 0.0}, {15.0, 0.0}, {15.0, 10.0}, {5.0, 10.0}});
     auto res = polygon_boolean(p1.vertices, p2.vertices, PolygonBoolOp::Union);
     ASSERT_TRUE(res.shapes.size() >= 1);
+    Region ra;
+    ra.outer = p1;
+    Region rb;
+    rb.outer = p2;
+    const RegionBoolResult rr = region_boolean(ra, rb, PolygonBoolOp::Union);
+    ASSERT_TRUE(rr.shapes.size() >= 1);
+    ASSERT_EQ(rr.error, KernelError::None);
     return true;
 }
 

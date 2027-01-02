@@ -495,3 +495,272 @@ TEST_CASE(Region_IsPointInside_HoleToleranceContract) {
     ASSERT_FALSE(is_point_inside(r, {1.0, 1.0}, -inf));
     return true;
 }
+
+TEST_CASE(RegionBoolean_HoleFreeMatchesPolygonBoolean) {
+    Region a;
+    a.outer = make_ccw_square(0.0, 0.0, 10.0, 10.0);
+    Region b;
+    b.outer = make_ccw_square(5.0, 0.0, 15.0, 10.0);
+    const PolygonBoolOp ops[] = {PolygonBoolOp::Union, PolygonBoolOp::Intersection,
+                                 PolygonBoolOp::Difference, PolygonBoolOp::Xor};
+    for (const PolygonBoolOp op : ops) {
+        const PolyBoolResult pb = polygon_boolean(a.outer.vertices, b.outer.vertices, op);
+        const RegionBoolResult rb = region_boolean(a, b, op);
+        ASSERT_EQ(rb.error, pb.error);
+        ASSERT_EQ(rb.shapes.size(), pb.shapes.size());
+        double area_pb = 0.0;
+        double area_rb = 0.0;
+        for (const Region& s : pb.shapes) {
+            area_pb += s.area();
+        }
+        for (const Region& s : rb.shapes) {
+            ASSERT_EQ(validate(s), KernelError::None);
+            ASSERT_TRUE(s.outer.is_ccw());
+            area_rb += s.area();
+        }
+        ASSERT_NEAR(area_rb, area_pb, 1e-9);
+    }
+    return true;
+}
+
+TEST_CASE(RegionBoolean_DisjointIntersectionIsEmptyNone) {
+    Region a;
+    a.outer = make_ccw_square(0.0, 0.0, 10.0, 10.0);
+    Region b;
+    b.outer = make_ccw_square(20.0, 0.0, 30.0, 10.0);
+    const RegionBoolResult rb = region_boolean(a, b, PolygonBoolOp::Intersection);
+    ASSERT_TRUE(rb.empty());
+    ASSERT_EQ(rb.error, KernelError::None);
+    return true;
+}
+
+TEST_CASE(RegionBoolean_AnnulusDifferenceKeepsHole) {
+    Region a;
+    a.outer = make_ccw_square(0.0, 0.0, 10.0, 10.0);
+    a.holes = {make_cw_square(3.0, 3.0, 7.0, 7.0)};
+    Region b;
+    b.outer = make_ccw_square(20.0, 20.0, 21.0, 21.0);
+    const RegionBoolResult rb = region_boolean(a, b, PolygonBoolOp::Difference);
+    ASSERT_EQ(rb.error, KernelError::None);
+    ASSERT_EQ(rb.shapes.size(), std::size_t{1});
+    ASSERT_EQ(rb.shapes[0].holes.size(), std::size_t{1});
+    ASSERT_NEAR(rb.shapes[0].area(), 84.0, 1e-9);
+    ASSERT_TRUE(is_point_inside(rb.shapes[0], Point2D{1.0, 1.0}));
+    ASSERT_FALSE(is_point_inside(rb.shapes[0], Point2D{5.0, 5.0}));
+    return true;
+}
+
+TEST_CASE(RegionBoolean_AnnulusUnionFillsCoveredHole) {
+    Region a;
+    a.outer = make_ccw_square(0.0, 0.0, 10.0, 10.0);
+    a.holes = {make_cw_square(3.0, 3.0, 7.0, 7.0)};
+    Region b;
+    b.outer = make_ccw_square(3.0, 3.0, 7.0, 7.0);
+    const RegionBoolResult rb = region_boolean(a, b, PolygonBoolOp::Union);
+    ASSERT_EQ(rb.error, KernelError::None);
+    ASSERT_EQ(rb.shapes.size(), std::size_t{1});
+    ASSERT_EQ(rb.shapes[0].holes.size(), std::size_t{0});
+    ASSERT_NEAR(rb.shapes[0].area(), 100.0, 1e-9);
+    ASSERT_TRUE(is_point_inside(rb.shapes[0], Point2D{5.0, 5.0}));
+    return true;
+}
+
+TEST_CASE(RegionBoolean_RejectsSelfIntersectingAndIllFormed) {
+    Region bowtie;
+    bowtie.outer = Polygon2D{{0.0, 0.0}, {10.0, 10.0}, {0.0, 10.0}, {10.0, 0.0}};
+    Region square;
+    square.outer = make_ccw_square(0.0, 0.0, 20.0, 20.0);
+    const RegionBoolResult crossed = region_boolean(bowtie, square, PolygonBoolOp::Union);
+    ASSERT_TRUE(crossed.empty());
+    ASSERT_EQ(crossed.error, KernelError::SelfIntersectingPolygon);
+
+    Region outside;
+    outside.outer = make_ccw_square(0.0, 0.0, 10.0, 10.0);
+    outside.holes = {make_cw_square(12.0, 12.0, 14.0, 14.0)};
+    const RegionBoolResult bad_hole = region_boolean(outside, square, PolygonBoolOp::Union);
+    ASSERT_TRUE(bad_hole.empty());
+    ASSERT_EQ(bad_hole.error, KernelError::BooleanTopologyError);
+
+    Region nanr;
+    nanr.outer = make_ccw_square(0.0, 0.0, 10.0, 10.0);
+    nanr.outer.vertices[0].x = std::numeric_limits<double>::quiet_NaN();
+    const RegionBoolResult nan_res = region_boolean(nanr, square, PolygonBoolOp::Union);
+    ASSERT_TRUE(nan_res.empty());
+    ASSERT_EQ(nan_res.error, KernelError::InvalidCoordinates);
+    return true;
+}
+
+TEST_CASE(RegionBoolean_BudgetOverflowIsEmpty) {
+    constexpr std::size_t n = 15000;
+    std::vector<Point2D> verts;
+    verts.reserve(n);
+    for (std::size_t i = 0; i < n; ++i) {
+        const double t = (2.0 * PI * static_cast<double>(i)) / static_cast<double>(n);
+        verts.push_back(Point2D{1000.0 * std::cos(t), 1000.0 * std::sin(t)});
+    }
+    Region huge;
+    huge.outer = Polygon2D(verts);
+    Region clip;
+    clip.outer = make_ccw_square(0.0, 0.0, 1.0, 1.0);
+    const RegionBoolResult over = region_boolean(huge, clip, PolygonBoolOp::Union);
+    ASSERT_TRUE(over.empty());
+    ASSERT_EQ(over.error, KernelError::WorkBudgetExceeded);
+    return true;
+}
+
+TEST_CASE(RegionBoolean_ConcaveCwHoleIsWellFormed) {
+    Region cshape;
+    cshape.outer = Polygon2D{{0.0, 0.0},  {20.0, 0.0},  {20.0, 6.0},  {6.0, 6.0},
+                             {6.0, 14.0}, {20.0, 14.0}, {20.0, 20.0}, {0.0, 20.0}};
+    cshape.holes = {Polygon2D{{1.0, 1.0},  {1.0, 19.0},  {19.0, 19.0}, {19.0, 15.0},
+                              {5.0, 15.0}, {5.0, 5.0},   {19.0, 5.0},  {19.0, 1.0}}};
+    ASSERT_EQ(validate(cshape), KernelError::None);
+    ASSERT_TRUE(cshape.outer.is_simple());
+    ASSERT_TRUE(cshape.holes[0].is_simple());
+    ASSERT_FALSE(cshape.holes[0].is_ccw());
+
+    Region far;
+    far.outer = make_ccw_square(30.0, 0.0, 40.0, 10.0);
+    const RegionBoolResult united = region_boolean(cshape, far, PolygonBoolOp::Union);
+    ASSERT_EQ(united.error, KernelError::None);
+    ASSERT_EQ(united.shapes.size(), std::size_t{2});
+    double union_area = 0.0;
+    for (const Region& s : united.shapes) {
+        union_area += s.area();
+    }
+    ASSERT_NEAR(union_area, 204.0, 1e-9);
+
+    const RegionBoolResult diff = region_boolean(cshape, far, PolygonBoolOp::Difference);
+    ASSERT_EQ(diff.error, KernelError::None);
+    ASSERT_EQ(diff.shapes.size(), std::size_t{1});
+    ASSERT_EQ(diff.shapes[0].holes.size(), std::size_t{1});
+    ASSERT_NEAR(diff.shapes[0].area(), 104.0, 1e-9);
+
+    KernelError err = KernelError::None;
+    const std::vector<Region> parts = decompose_into_simple_regions(cshape, &err);
+    ASSERT_EQ(err, KernelError::None);
+    ASSERT_EQ(parts.size(), std::size_t{1});
+    ASSERT_EQ(parts[0].holes.size(), std::size_t{1});
+    ASSERT_NEAR(parts[0].area(), 104.0, 1e-9);
+    return true;
+}
+
+TEST_CASE(RegionBoolean_VertexTouchHolesRefeed) {
+    Region a;
+    a.outer = make_ccw_square(0.0, 0.0, 20.0, 20.0);
+    a.holes = {make_cw_square(4.0, 4.0, 10.0, 10.0)};
+    Region b;
+    b.outer = make_ccw_square(0.0, 0.0, 20.0, 20.0);
+    b.holes = {make_cw_square(10.0, 10.0, 16.0, 16.0)};
+    const RegionBoolResult inter = region_boolean(a, b, PolygonBoolOp::Intersection);
+    ASSERT_EQ(inter.error, KernelError::None);
+    ASSERT_EQ(inter.shapes.size(), std::size_t{1});
+    ASSERT_EQ(inter.shapes[0].holes.size(), std::size_t{2});
+    ASSERT_NEAR(inter.shapes[0].area(), 328.0, 1e-9);
+
+    Region far;
+    far.outer = make_ccw_square(30.0, 0.0, 40.0, 10.0);
+    const RegionBoolResult refeed = region_boolean(inter.shapes[0], far, PolygonBoolOp::Union);
+    ASSERT_EQ(refeed.error, KernelError::None);
+    ASSERT_EQ(refeed.shapes.size(), std::size_t{2});
+    double area = 0.0;
+    for (const Region& s : refeed.shapes) {
+        area += s.area();
+    }
+    ASSERT_NEAR(area, 428.0, 1e-9);
+
+    Region bowtie_hole;
+    bowtie_hole.outer = make_ccw_square(0.0, 0.0, 20.0, 20.0);
+    bowtie_hole.holes = {Polygon2D{{4.0, 4.0}, {12.0, 12.0}, {4.0, 12.0}, {12.0, 4.0}}};
+    KernelError err = KernelError::None;
+    const std::vector<Region> parts = decompose_into_simple_regions(bowtie_hole, &err);
+    ASSERT_EQ(err, KernelError::None);
+    ASSERT_EQ(parts.size(), std::size_t{1});
+    ASSERT_EQ(parts[0].holes.size(), std::size_t{2});
+    const RegionBoolResult bowtie_refeed = region_boolean(parts[0], far, PolygonBoolOp::Union);
+    ASSERT_EQ(bowtie_refeed.error, KernelError::None);
+    ASSERT_EQ(bowtie_refeed.shapes.size(), std::size_t{2});
+    return true;
+}
+
+TEST_CASE(RegionBoolean_RejectsNestedDiamondAndTeeHoles) {
+    Region square;
+    square.outer = make_ccw_square(30.0, 0.0, 40.0, 10.0);
+
+    Region nested;
+    nested.outer = make_ccw_square(0.0, 0.0, 20.0, 20.0);
+    nested.holes = {Polygon2D{{4.0, 4.0}, {4.0, 12.0}, {12.0, 12.0}, {12.0, 4.0}},
+                    Polygon2D{{4.0, 4.0}, {4.0, 8.0}, {8.0, 8.0}, {8.0, 4.0}}};
+    const RegionBoolResult nested_res = region_boolean(nested, square, PolygonBoolOp::Union);
+    ASSERT_TRUE(nested_res.empty());
+    ASSERT_EQ(nested_res.error, KernelError::BooleanTopologyError);
+
+    Region diamond;
+    diamond.outer = make_ccw_square(0.0, 0.0, 20.0, 20.0);
+    diamond.holes = {make_cw_square(4.0, 4.0, 12.0, 12.0),
+                     Polygon2D{{8.0, 4.0}, {4.0, 8.0}, {8.0, 12.0}, {12.0, 8.0}}};
+    const RegionBoolResult diamond_res = region_boolean(diamond, square, PolygonBoolOp::Union);
+    ASSERT_TRUE(diamond_res.empty());
+    ASSERT_EQ(diamond_res.error, KernelError::BooleanTopologyError);
+
+    Region tee;
+    tee.outer = make_ccw_square(0.0, 0.0, 20.0, 20.0);
+    tee.holes = {make_cw_square(4.0, 4.0, 10.0, 10.0),
+                 Polygon2D{{10.0, 7.0}, {10.0, 13.0}, {16.0, 13.0}, {16.0, 7.0}}};
+    const RegionBoolResult tee_res = region_boolean(tee, square, PolygonBoolOp::Union);
+    ASSERT_TRUE(tee_res.empty());
+    ASSERT_EQ(tee_res.error, KernelError::BooleanTopologyError);
+    return true;
+}
+
+TEST_CASE(RegionBoolean_HoledAnnulusOpsAndUnionErr) {
+    Region a;
+    a.outer = make_ccw_square(0.0, 0.0, 10.0, 10.0);
+    a.holes = {make_cw_square(3.0, 3.0, 7.0, 7.0)};
+    Region b;
+    b.outer = make_ccw_square(5.0, 5.0, 12.0, 12.0);
+    b.holes = {make_cw_square(6.0, 6.0, 8.0, 8.0)};
+
+    const RegionBoolResult united = region_boolean(a, b, PolygonBoolOp::Union);
+    ASSERT_EQ(united.error, KernelError::None);
+    double union_area = 0.0;
+    for (const Region& s : united.shapes) {
+        union_area += s.area();
+    }
+    ASSERT_NEAR(union_area, 111.0, 1e-9);
+
+    const RegionBoolResult inter = region_boolean(a, b, PolygonBoolOp::Intersection);
+    ASSERT_EQ(inter.error, KernelError::None);
+    ASSERT_EQ(inter.shapes.size(), std::size_t{1});
+    ASSERT_NEAR(inter.shapes[0].area(), 18.0, 1e-9);
+
+    const RegionBoolResult diff = region_boolean(a, b, PolygonBoolOp::Difference);
+    ASSERT_EQ(diff.error, KernelError::None);
+    double diff_area = 0.0;
+    for (const Region& s : diff.shapes) {
+        diff_area += s.area();
+    }
+    ASSERT_NEAR(diff_area, 66.0, 1e-9);
+
+    const RegionBoolResult xored = region_boolean(a, b, PolygonBoolOp::Xor);
+    ASSERT_EQ(xored.error, KernelError::None);
+    double xor_area = 0.0;
+    for (const Region& s : xored.shapes) {
+        xor_area += s.area();
+    }
+    ASSERT_NEAR(xor_area, 93.0, 1e-9);
+
+    KernelError err = KernelError::InvalidCoordinates;
+    const Polygon2D piece = make_ccw_square(4.0, 4.0, 6.0, 6.0);
+    const std::vector<Region> got = region_union_polygon(a, piece, &err);
+    ASSERT_EQ(err, KernelError::None);
+    ASSERT_EQ(got.size(), std::size_t{2});
+
+    Region nanr;
+    nanr.outer = make_ccw_square(0.0, 0.0, 10.0, 10.0);
+    nanr.outer.vertices[0].x = std::numeric_limits<double>::quiet_NaN();
+    err = KernelError::None;
+    ASSERT_TRUE(region_union_polygon(nanr, piece, &err).empty());
+    ASSERT_EQ(err, KernelError::InvalidCoordinates);
+    return true;
+}

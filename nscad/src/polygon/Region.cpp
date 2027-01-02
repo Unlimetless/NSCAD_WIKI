@@ -3,74 +3,12 @@
 // coupling; Polygon2D primitives do the heavy lifting.
 #include "nscad/region.hpp"
 #include "nscad/polygon_boolean.hpp"
-#include "internal/polygon_boolean_internal.hpp"
 #include "internal/polygon_internal.hpp"
 #include "internal/work_budget.hpp"
 #include <algorithm>
 #include <cmath>
 
 namespace nscad::kernel {
-
-namespace {
-
-// On the boundary: coincident with an edge, by the polygon boolean's one
-// predicate (Euclidean distance to the finite segment <= GEOMETRIC_EPS).
-bool on_boundary(const Polygon2D& poly, const Point2D& p) noexcept {
-    const std::size_t n = poly.size();
-    for (std::size_t i = 0; i < n; ++i) {
-        if (internal::coincident(p, poly[i], poly[(i + 1) % n])) {
-            return true;
-        }
-    }
-    return false;
-}
-
-// Closed membership of p in a component of a boolean result: inside or
-// on its outer boundary, and not strictly inside one of its holes.
-bool in_component_closed(const PolygonWithHoles& sh, const Point2D& p) noexcept {
-    if (!sh.outer.contains_point(p) && !on_boundary(sh.outer, p)) {
-        return false;
-    }
-    for (const Polygon2D& h : sh.holes) {
-        if (h.contains_point(p) && !on_boundary(h, p)) {
-            return false;
-        }
-    }
-    return true;
-}
-
-// The component of O union C that contains the outer O. O is connected,
-// so it lies in exactly one component, and every vertex of O lies in that
-// component's closure (on its boundary or inside, never in one of its
-// voids: a void of O union C is outside O). Returns the index, or
-// shapes.size() when no component or more than one component contains
-// every vertex of O (no unique owner: the caller reports the failure).
-std::size_t component_of_outer(const std::vector<PolygonWithHoles>& shapes,
-                               const Polygon2D& outer) noexcept {
-    const std::size_t none = shapes.size();
-    if (shapes.size() == 1) {
-        return 0;
-    }
-    std::size_t owner = none;
-    for (std::size_t k = 0; k < shapes.size(); ++k) {
-        bool all = true;
-        for (const Point2D& v : outer.vertices) {
-            if (!in_component_closed(shapes[k], v)) {
-                all = false;
-                break;
-            }
-        }
-        if (all) {
-            if (owner != none) {
-                return none;
-            }
-            owner = k;
-        }
-    }
-    return owner;
-}
-
-} // namespace
 
 KernelError validate(const Region& r) noexcept {
     // Outer first, then every hole: first failing code wins.
@@ -143,83 +81,37 @@ Region& ensure_winding(Region& r) noexcept {
     return r;
 }
 
-std::vector<Region> region_union_polygon(const Region& r, const Polygon2D& c) {
-    // (O union C) \ union_i (H_i \ C). Not (O union C) \ (H union C).
-    // The holes of O union C itself are voids outside O; they stay holes.
-    // Residual H_i \ C may be an annulus (outer + holes): the outer is a hole
-    // fragment on some united component; each residual hole is a C-part that
-    // lived inside H_i and becomes its own island Region. No rectangle
-    // decomposition; every returned Region must validate.
+std::vector<Region> region_union_polygon(const Region& r, const Polygon2D& c,
+                                         KernelError* err) noexcept {
+    // Union of well-formed R with hole-free C. Same material as
+    // (O union C) minus union_i (H_i minus C).
     detail::WorkBudget local;
     const bool nested = detail::current_budget() != nullptr;
     detail::BudgetScope scope(nested ? *detail::current_budget() : local);
-    if (validate(r) != KernelError::None || c.validate() != KernelError::None) {
-        return {};
-    }
-    const PolyBoolResult united = polygon_boolean(r.outer.vertices, c.vertices, PolygonBoolOp::Union);
-    if (detail::budget_exceeded() || united.error != KernelError::None || united.shapes.empty()) {
-        return {};
-    }
-    std::vector<Polygon2D> hole_frags;
-    std::vector<Polygon2D> islands;
-    for (const Polygon2D& hole : r.holes) {
-        const PolyBoolResult shrunk =
-            polygon_boolean(hole.vertices, c.vertices, PolygonBoolOp::Difference);
-        if (detail::budget_exceeded() || shrunk.error != KernelError::None) {
-            return {};
+    auto fail = [&](KernelError code) {
+        if (err != nullptr) {
+            *err = code;
         }
-        // Every loop polygon_boolean returns is kept: it has already
-        // dropped loops no wider than 2*GEOMETRIC_EPS and loops with fewer
-        // than three distinct vertices (the width rule of validate()), so
-        // a small but valid hole or island is never filtered by its area.
-        for (const PolygonWithHoles& sh : shrunk.shapes) {
-            hole_frags.push_back(sh.outer);
-            // C-parts carved out of H_i: separate island Regions.
-            for (const Polygon2D& inner : sh.holes) {
-                islands.push_back(inner);
-            }
-        }
+        return std::vector<Region>{};
+    };
+    const KernelError r_err = validate(r);
+    if (r_err != KernelError::None) {
+        return fail(r_err);
     }
-    // Every hole fragment is a part of some H_i, and H_i lies inside O, so
-    // every fragment belongs to the one component that contains O. The
-    // assignment is topological (by the connectedness of O), never by a
-    // sampled interior point, so a fragment of any valid width is kept.
-    std::size_t owner = united.shapes.size();
-    if (!hole_frags.empty()) {
-        owner = component_of_outer(united.shapes, r.outer);
-        if (owner == united.shapes.size()) {
-            return {};
-        }
+    const KernelError c_err = c.validate();
+    if (c_err != KernelError::None) {
+        return fail(c_err);
     }
-    std::vector<Region> out;
-    out.reserve(united.shapes.size() + islands.size());
-    for (std::size_t k = 0; k < united.shapes.size(); ++k) {
-        const PolygonWithHoles& sh = united.shapes[k];
-        Region reg;
-        reg.outer = sh.outer;
-        // O union C encloses a void wherever C closes a loop around
-        // material-free space outside O (a bracket across the outer
-        // boundary). The void is a hole of the united component.
-        reg.holes = sh.holes;
-        if (k == owner) {
-            reg.holes.insert(reg.holes.end(), hole_frags.begin(), hole_frags.end());
-        }
-        ensure_winding(reg);
-        if (validate(reg) != KernelError::None) {
-            return {};
-        }
-        out.push_back(std::move(reg));
+    Region clip;
+    clip.outer = c;
+    const RegionBoolResult united = region_boolean(r, clip, PolygonBoolOp::Union);
+    if (united.error != KernelError::None) {
+        return fail(united.error);
     }
-    for (Polygon2D& island : islands) {
-        Region reg;
-        reg.outer = std::move(island);
-        ensure_winding(reg);
-        if (validate(reg) != KernelError::None) {
-            return {};
-        }
-        out.push_back(std::move(reg));
+    if (err != nullptr) {
+        *err = KernelError::None;
     }
-    return out;
+    return united.shapes;
 }
 
 } // namespace nscad::kernel

@@ -86,32 +86,165 @@ void write_err(KernelError* err, KernelError code) noexcept {
             return false;
         }
     }
-    if (rings_meet(hole, outer)) {
+    return !rings_meet(hole, outer);
+}
+
+[[nodiscard]] bool same_point(const Point2D& a, const Point2D& b) noexcept {
+    return internal::coincident(a, b, b);
+}
+
+[[nodiscard]] bool strictly_inside_hole(const Polygon2D& hole, const Point2D& p) noexcept {
+    return hole.contains_point(p) && !on_boundary(hole, p);
+}
+
+[[nodiscard]] double ccw_delta(double from, double to) noexcept {
+    double delta = to - from;
+    while (delta <= 0.0) {
+        delta += TWO_PI;
+    }
+    while (delta > TWO_PI) {
+        delta -= TWO_PI;
+    }
+    return delta;
+}
+
+[[nodiscard]] bool same_ray(const Point2D& a, const Point2D& b) noexcept {
+    const double aa = math::atan2(a.y, a.x);
+    const double bb = math::atan2(b.y, b.x);
+    const double d1 = ccw_delta(aa, bb);
+    const double d2 = ccw_delta(bb, aa);
+    return d1 <= policy::ANGLE_EPS || d2 <= policy::ANGLE_EPS;
+}
+
+[[nodiscard]] bool ray_strictly_inside_sector(const Point2D& r0, const Point2D& r1,
+                                              const Point2D& d) noexcept {
+    if (same_ray(d, r0) || same_ray(d, r1)) {
         return false;
     }
-    const Point2D mid{(hole[0].x + hole[1].x) * 0.5, (hole[0].y + hole[1].y) * 0.5};
-    const Point2D dir = hole[1] - hole[0];
-    const double len = dir.length();
-    if (!(len > 0.0)) {
+    const double span = ccw_delta(math::atan2(r0.y, r0.x), math::atan2(r1.y, r1.x));
+    const double to_d = ccw_delta(math::atan2(r0.y, r0.x), math::atan2(d.y, d.x));
+    return to_d > policy::ANGLE_EPS && to_d + policy::ANGLE_EPS < span;
+}
+
+void interior_rays(const Polygon2D& hole, std::size_t i, Point2D& r0, Point2D& r1) noexcept {
+    const std::size_t n = hole.size();
+    const Point2D& prev = hole[(i + n - 1) % n];
+    const Point2D& next = hole[(i + 1) % n];
+    const Point2D& v = hole[i];
+    if (hole.signed_area() > 0.0) {
+        r0 = next - v;
+        r1 = prev - v;
+    } else {
+        r0 = prev - v;
+        r1 = next - v;
+    }
+}
+
+[[nodiscard]] bool wedges_overlap_at(const Polygon2D& a, std::size_t ia, const Polygon2D& b,
+                                     std::size_t ib) noexcept {
+    Point2D a0{};
+    Point2D a1{};
+    Point2D b0{};
+    Point2D b1{};
+    interior_rays(a, ia, a0, a1);
+    interior_rays(b, ib, b0, b1);
+    const bool same = (same_ray(a0, b0) && same_ray(a1, b1)) || (same_ray(a0, b1) && same_ray(a1, b0));
+    if (same) {
+        return true;
+    }
+    return ray_strictly_inside_sector(b0, b1, a0) || ray_strictly_inside_sector(b0, b1, a1) ||
+           ray_strictly_inside_sector(a0, a1, b0) || ray_strictly_inside_sector(a0, a1, b1);
+}
+
+[[nodiscard]] bool hole_samples_inside(const Polygon2D& inner, const Polygon2D& outer) noexcept {
+    for (std::size_t i = 0; i < inner.size(); ++i) {
+        if (!detail::charge_work()) {
+            return true;
+        }
+        if (strictly_inside_hole(outer, inner[i])) {
+            return true;
+        }
+        const Point2D mid{(inner[i].x + inner[(i + 1) % inner.size()].x) * 0.5,
+                          (inner[i].y + inner[(i + 1) % inner.size()].y) * 0.5};
+        if (strictly_inside_hole(outer, mid)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+[[nodiscard]] bool same_segment(const Point2D& a0, const Point2D& a1, const Point2D& b0,
+                                const Point2D& b1) noexcept {
+    return (same_point(a0, b0) && same_point(a1, b1)) || (same_point(a0, b1) && same_point(a1, b0));
+}
+
+[[nodiscard]] bool endpoint_strictly_on(const Point2D& p, const Point2D& s0,
+                                        const Point2D& s1) noexcept {
+    return internal::coincident(p, s0, s1) && !same_point(p, s0) && !same_point(p, s1);
+}
+
+[[nodiscard]] bool positive_length_overlap(const Point2D& a0, const Point2D& a1, const Point2D& b0,
+                                           const Point2D& b1) noexcept {
+    if (!Geometry::segments_overlap(a0, a1, b0, b1)) {
         return false;
     }
-    const Point2D left{-dir.y / len, dir.x / len};
-    const Point2D sample{mid.x + left.x * (policy::GEOMETRIC_EPS * 4.0),
-                         mid.y + left.y * (policy::GEOMETRIC_EPS * 4.0)};
-    const Point2D probe = hole.contains_point(sample) ? sample : hole.centroid();
-    return outer.contains_point(probe) && !on_boundary(outer, probe);
+    if (same_segment(a0, a1, b0, b1)) {
+        return true;
+    }
+    return endpoint_strictly_on(a0, b0, b1) || endpoint_strictly_on(a1, b0, b1) ||
+           endpoint_strictly_on(b0, a0, a1) || endpoint_strictly_on(b1, a0, a1);
+}
+
+[[nodiscard]] bool holes_conflict(const Polygon2D& a, const Polygon2D& b) noexcept {
+    for (std::size_t i = 0; i < a.size(); ++i) {
+        const Point2D& a0 = a[i];
+        const Point2D& a1 = a[(i + 1) % a.size()];
+        for (std::size_t j = 0; j < b.size(); ++j) {
+            if (!detail::charge_work()) {
+                return true;
+            }
+            const Point2D& b0 = b[j];
+            const Point2D& b1 = b[(j + 1) % b.size()];
+            if (positive_length_overlap(a0, a1, b0, b1)) {
+                return true;
+            }
+            const bool a0_on_b = internal::coincident(a0, b0, b1);
+            const bool a1_on_b = internal::coincident(a1, b0, b1);
+            const bool b0_on_a = internal::coincident(b0, a0, a1);
+            const bool b1_on_a = internal::coincident(b1, a0, a1);
+            if ((a0_on_b && !same_point(a0, b0) && !same_point(a0, b1)) ||
+                (a1_on_b && !same_point(a1, b0) && !same_point(a1, b1)) ||
+                (b0_on_a && !same_point(b0, a0) && !same_point(b0, a1)) ||
+                (b1_on_a && !same_point(b1, a0) && !same_point(b1, a1))) {
+                return true;
+            }
+            Point2D hit{};
+            if (Geometry::intersect_segments(a0, a1, b0, b1, hit) && !same_point(hit, a0) &&
+                !same_point(hit, a1) && !same_point(hit, b0) && !same_point(hit, b1)) {
+                return true;
+            }
+        }
+    }
+    if (hole_samples_inside(a, b) || hole_samples_inside(b, a)) {
+        return true;
+    }
+    for (std::size_t i = 0; i < a.size(); ++i) {
+        for (std::size_t j = 0; j < b.size(); ++j) {
+            if (!detail::charge_work()) {
+                return true;
+            }
+            if (same_point(a[i], b[j]) && wedges_overlap_at(a, i, b, j)) {
+                return true;
+            }
+        }
+    }
+    return detail::budget_exceeded();
 }
 
 [[nodiscard]] bool holes_disjoint(const std::vector<Polygon2D>& holes) noexcept {
     for (std::size_t i = 0; i < holes.size(); ++i) {
         for (std::size_t j = i + 1; j < holes.size(); ++j) {
-            if (rings_meet(holes[i], holes[j])) {
-                return false;
-            }
-            if (holes[i].contains_point(holes[j][0]) && !on_boundary(holes[i], holes[j][0])) {
-                return false;
-            }
-            if (holes[j].contains_point(holes[i][0]) && !on_boundary(holes[j], holes[i][0])) {
+            if (holes_conflict(holes[i], holes[j])) {
                 return false;
             }
         }

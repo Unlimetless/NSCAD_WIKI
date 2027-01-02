@@ -87,6 +87,31 @@ struct PolyBoolResult {
     std::span<const Point2D> clip,
     PolygonBoolOp op) noexcept;
 
+/// Result of a Region boolean. shapes is empty on a valid empty result
+/// and on every rejection; a partial list is never returned.
+struct RegionBoolResult {
+    std::vector<Region> shapes;
+    KernelError error{KernelError::None};
+
+    [[nodiscard]] bool empty() const noexcept { return shapes.empty(); }
+};
+
+/// Boolean of two well-formed Regions: every ring simple, every hole
+/// strictly inside its outer, holes interior-disjoint. Holes may meet
+/// at a single vertex when their interiors stay disjoint. Material is
+/// fill(outer) minus the union of fill(hole_i), NonZeroWinding.
+/// validate() failure reports that code. A self-intersecting ring
+/// reports SelfIntersectingPolygon. A simple ring whose hole cuts the
+/// outer or sticks out, or whose holes cross, share a positive-length
+/// edge, T-touch, overlap in interior angle, or nest, reports
+/// BooleanTopologyError.
+/// The operation is not evaluated on a rejected input. Two hole-free
+/// simple Regions produce the same shapes as polygon_boolean of their
+/// outers. A valid empty result keeps error == None. Work-budget
+/// overflow reports WorkBudgetExceeded.
+[[nodiscard]] RegionBoolResult region_boolean(const Region& a, const Region& b,
+                                              PolygonBoolOp op) noexcept;
+
 } // namespace nscad::kernel
 
 #endif // NSCAD_POLYGON_BOOLEAN_HPP

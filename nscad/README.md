@@ -96,7 +96,7 @@ All tolerances live in [`nscad/precision.hpp`](include/nscad/precision.hpp), UB-
 | `MAX_EXPLODE_DEPTH` | `64` | levels; `explode_insert` clamps `max_depth` to 64; only when the walk exceeds depth or budget does it stop and set `*truncated` and `KernelError::ResolveBudgetExceeded` |
 | `MAX_RESOLVE_DEPTH` | `64` | levels; shared nesting cap for `visit_insert` and block bounds (`ResolveBudget::overflow`, `bounds_truncated()`) |
 | `DEFAULT_RESOLVE_BUDGET` | `1000000` | work units; default sub-entity/vertex walk budget (`ResolveBudget::overflow`, `*truncated`, `ResolveBudgetExceeded`) |
-| `MAX_TOPOLOGY_WORK` | `100000000` | work units; boolean, region decompose, and `offset_rings` fail closed with `KernelError::WorkBudgetExceeded` |
+| `MAX_TOPOLOGY_WORK` | `100000000` | work units; boolean, `region_boolean`, region decompose, and `offset_rings` fail closed with `KernelError::WorkBudgetExceeded` |
 
 ### 1.5 Contract
 
@@ -141,7 +141,7 @@ The kernel can be consumed either via the single umbrella header `kernel.h` or v
 | [`<nscad/transform2d.hpp>`](include/nscad/transform2d.hpp) | 2D affine transformation matrices (`Transform2D`). | `geometry.hpp`, `precision.hpp` |
 | [`<nscad/spatial_index.hpp>`](include/nscad/spatial_index.hpp) | R-Tree spatial index for point/window/crossing queries (`SpatialIndex`). | `geometry.hpp` |
 | [`<nscad/region.hpp>`](include/nscad/region.hpp) | Formal 2D region (outer boundary + holes, AutoCAD winding convention). | `geometry.hpp`, `precision.hpp` |
-| [`<nscad/polygon_boolean.hpp>`](include/nscad/polygon_boolean.hpp) | Planar polygon clipping: Union, Intersection, Difference, Xor. | `geometry.hpp`, `region.hpp` |
+| [`<nscad/polygon_boolean.hpp>`](include/nscad/polygon_boolean.hpp) | Planar polygon clipping and well-formed Region boolean: Union, Intersection, Difference, Xor. | `geometry.hpp`, `region.hpp` |
 | [`<nscad/simplify.hpp>`](include/nscad/simplify.hpp) | Douglas-Peucker polyline vertex reduction for LOD. | `geometry.hpp` |
 | [`<nscad/attribute.hpp>`](include/nscad/attribute.hpp) | Block attribute definitions/values (`AttributeDef`, `AttributeValue`). | `geometry.hpp` |
 | [`<nscad/semantic.hpp>`](include/nscad/semantic.hpp) | Opaque key/value extended-data records (`SemanticField`, `SemanticValue`). | - |
