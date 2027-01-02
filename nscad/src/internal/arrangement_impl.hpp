@@ -6,6 +6,7 @@
 #include "internal/arrangement.hpp"
 #include "nscad/math.hpp"
 #include "nscad/precision.hpp"
+#include "internal/finite_point.hpp"
 #include "internal/polygon_boolean_internal.hpp"
 #include "internal/work_budget.hpp"
 
@@ -42,9 +43,7 @@ inline std::vector<std::size_t> order_by_x(const std::vector<Point2D>& pts) {
     return order;
 }
 
-[[nodiscard]] inline bool finite_pt(const Point2D& p) noexcept {
-    return std::isfinite(p.x) && std::isfinite(p.y);
-}
+using nscad::kernel::finite_pt;
 
 [[nodiscard]] inline bool point_outside_segment_box(const Point2D& p, const Point2D& a,
                                                     const Point2D& b) noexcept {

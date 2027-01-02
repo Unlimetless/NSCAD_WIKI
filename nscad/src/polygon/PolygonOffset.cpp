@@ -44,6 +44,7 @@
 #include "internal/polygon_boolean_internal.hpp"
 #include "internal/polygon_internal.hpp"
 #include "internal/tolerance.hpp"
+#include "internal/work_budget.hpp"
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
@@ -921,6 +922,9 @@ Polygon2D build_ring(const OffsetInput& in, bool inherit, double sep_limit, bool
     state.pocket_edge.assign(in.n, 0);
 
     for (;;) {
+        if (!detail::charge_work()) {
+            return Polygon2D{};
+        }
         const size_t m = state.active.size();
         if (m < 3) {
             break;
@@ -999,10 +1003,15 @@ Polygon2D try_candidates(const OffsetInput& in) {
     const bool aggressive[] = {false, true, true, false};
     Polygon2D result;
     bool found = false;
+    // Four passes, each trying inherit then plain: at most eight
+    // build_ring calls. Mixed-sign rings skip the clearance test.
     for (size_t pass = 0; pass < 4 && !found; ++pass) {
+        if (detail::budget_exceeded()) {
+            return Polygon2D{};
+        }
         result = build_ring(in, true, seps[pass], aggressive[pass]);
         found = keeps_clearance(result);
-        if (!found) {
+        if (!found && !detail::budget_exceeded()) {
             result = build_ring(in, false, seps[pass], aggressive[pass]);
             found = keeps_clearance(result);
         }
@@ -1084,12 +1093,16 @@ Polygon2D offset_edges(const Polygon2D& polygon, std::span<const double> distanc
         std::rotate(in.working_dists.begin(), in.working_dists.begin() + 1, in.working_dists.end());
     }
 
+    const bool nested = detail::current_budget() != nullptr;
+    detail::WorkBudget local;
+    detail::BudgetScope scope(nested ? *detail::current_budget() : local);
+
     if (!prepare_shifted_lines(in)) {
         return Polygon2D{};
     }
 
     Polygon2D result = try_candidates(in);
-    if (result.empty()) {
+    if (result.empty() || detail::budget_exceeded()) {
         return Polygon2D{};
     }
 

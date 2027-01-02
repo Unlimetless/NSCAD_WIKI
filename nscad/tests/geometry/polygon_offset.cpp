@@ -971,7 +971,8 @@ TEST_CASE(OffsetRings_ErrChannelAndBudgetOverflow) {
     for (std::size_t i = 0; i < kept64.size(); ++i) {
         ASSERT_TRUE(same64[0][i].exact_equal(kept64[i]));
     }
-    ASSERT_EQ(tight_ok.used, std::size_t{256});
+    // offset() now charges one build_ring iteration on the shared budget.
+    ASSERT_EQ(tight_ok.used, std::size_t{257});
 
     err = KernelError::None;
     detail::WorkBudget tight_over{0, 100, false};

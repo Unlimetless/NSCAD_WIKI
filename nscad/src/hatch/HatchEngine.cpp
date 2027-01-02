@@ -4,27 +4,12 @@
 #include "nscad/checked_cast.hpp"
 #include "nscad/limits.hpp"
 #include "nscad/precision.hpp"
+#include "internal/ascii_utils.hpp"
 #include <algorithm>
-#include <cctype>
 #include <cmath>
 #include <limits>
 
 namespace nscad::kernel {
-
-namespace {
-
-bool ascii_equals_ci(std::string_view a, std::string_view b) noexcept {
-    if (a.size() != b.size()) return false;
-    for (std::size_t i = 0; i < a.size(); ++i) {
-        if (std::tolower(static_cast<unsigned char>(a[i])) !=
-            std::tolower(static_cast<unsigned char>(b[i]))) {
-            return false;
-        }
-    }
-    return true;
-}
-
-} // namespace
 
 PatternTable::PatternTable() {
     init_builtin_patterns();
@@ -117,14 +102,14 @@ void PatternTable::init_builtin_patterns() {
 
 bool PatternTable::has(const std::string& name) const noexcept {
     for (const auto& [k, _] : patterns_) {
-        if (ascii_equals_ci(k, name)) return true;
+        if (detail::ascii_equals_ci(k, name)) return true;
     }
     return false;
 }
 
 const HatchPattern* PatternTable::get(const std::string& name) const noexcept {
     for (const auto& [k, pat] : patterns_) {
-        if (ascii_equals_ci(k, name)) return &pat;
+        if (detail::ascii_equals_ci(k, name)) return &pat;
     }
     return nullptr;
 }

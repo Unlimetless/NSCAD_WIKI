@@ -189,17 +189,20 @@ Algorithm files under `src/polygon/`, `src/boolean/`, and `src/edit/` (mirrored 
 - `src/polygon/PolygonValidate.cpp`: `Polygon2D` simplicity and validity checks.
 - `src/polygon/PolygonOffset.cpp`: single-ring `Polygon2D` uniform and per-edge mitered offset.
 - `src/polygon/OffsetRings.cpp`: multi-ring `Polygon2D` offset via one arrangement of the source and every strip.
-- `src/polygon/OffsetRingsCheck.cpp`: exact/conservative output check for the `offset_rings` construction.
+- `src/polygon/OffsetRingsCheck.cpp`: exact/conservative output check for the `offset_rings` construction. `ACT-GEOMETRY-037` stays OPEN; exact predicates are not loosened here.
 - `src/polygon/PolygonSlice.cpp`: `Polygon2D` half-plane slicing by an infinite line.
 - `src/polygon/Region.cpp`: `Region` (outer boundary + holes) geometry helpers.
 - `src/polygon/Simplify.cpp`: iterative Douglas-Peucker polyline vertex reduction.
+- `src/geometry/Ellipse.cpp`: ellipse point, box, closest point, tessellation, and line hits.
+- `src/geometry/EllipseIntersect.cpp`: circle/arc/ellipse intersections and the degree-4 root solver.
 - `src/geometry/SegmentSweep.cpp`: shared 1D x-sweep and y-interval candidate pairs.
 - `src/boolean/ArrangementGraph.cpp`: clustering, snap, crossings, and graph build of the shared N-ring arrangement.
 - `src/boolean/ArrangementWinding.cpp`: winding, ray classification, and boolean boundary selection.
 - `src/boolean/ArrangementTrace.cpp`: tracing, thin-part cuts, loop nesting, and the two-ring boolean loops.
 - `src/boolean/HoleValidation.cpp`: one owner of hole and well-formed `Region` checks.
 - `src/boolean/PolygonBoolean.cpp`: analytical 2D CSG operations (Union, Intersection, Difference, Xor).
-- `src/edit/EditTrim.cpp`: trim and extend operations on Line, Polyline, Arc, and Circle entities.
+- `src/edit/EditTrim.cpp`: trim operations on Line, Polyline, Arc, Circle, and Ellipse entities.
+- `src/edit/EditExtend.cpp`: extend a Line or open Polyline endpoint to the nearest cutter intersection.
 - `src/edit/EditOffset.cpp`: entity offset operations for Line, Polyline, Arc, and Circle.
 - `src/edit/EditFillet.cpp`: fillet and chamfer operations on two intersecting Line entities.
 - `src/edit/Grip.cpp`: entity grip points and stretch primitives.

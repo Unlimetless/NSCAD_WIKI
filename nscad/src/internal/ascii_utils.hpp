@@ -5,6 +5,7 @@
 // Used by:
 //   - src/block/BlockApi.cpp (BlockNameLess comparator)
 //   - src/tables/StyleTables.cpp (Linetype/TextStyle/DimStyle name tables)
+//   - src/hatch/HatchEngine.cpp (PatternTable name lookup)
 //
 // WARNING: PRIVATE HEADER. Not installed. Public API is in include/nscad/*.hpp.
 #ifndef NSCAD_SRC_INTERNAL_ASCII_UTILS_HPP

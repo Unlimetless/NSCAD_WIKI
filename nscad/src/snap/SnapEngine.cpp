@@ -7,6 +7,7 @@
 #include "nscad/grip.hpp"
 #include "internal/angle_reduce.hpp"
 #include "internal/arc_angle.hpp"
+#include "internal/finite_point.hpp"
 #include "internal/tolerance.hpp"
 #include <algorithm>
 #include <cmath>
@@ -100,16 +101,17 @@ Point2D project_on_segment(const Point2D& p, const Point2D& a, const Point2D& b,
     return a + (v * t);
 }
 
+// Snap keeps its own nearest-point rule: a segment shorter than
+// MIN_LEN_SQ is degenerate, and the projection is the same
+// project_on_segment that point_on_segment uses. The boolean kernel
+// writes axis-parallel coordinates exactly and treats only a zero
+// length as degenerate, so the two stay separate.
 Point2D closest_on_segment(const Point2D& p, const Point2D& a, const Point2D& b) noexcept {
     double t = 0.0;
     const Point2D proj = project_on_segment(p, a, b, t);
     if (t <= 0.0) return a;
     if (t >= 1.0) return b;
     return proj;
-}
-
-bool finite_point(const Point2D& p) noexcept {
-    return std::isfinite(p.x) && std::isfinite(p.y);
 }
 
 bool point_on_segment(const Point2D& p, const Point2D& a, const Point2D& b) noexcept {
@@ -132,7 +134,7 @@ bool point_on_segment(const Point2D& p, const Point2D& a, const Point2D& b) noex
 bool intersect_snap_segments(const Point2D& p1, const Point2D& p2,
                              const Point2D& p3, const Point2D& p4,
                              Point2D& out_intersection) noexcept {
-    if (!finite_point(p1) || !finite_point(p2) || !finite_point(p3) || !finite_point(p4)) {
+    if (!finite_pt(p1) || !finite_pt(p2) || !finite_pt(p3) || !finite_pt(p4)) {
         return false;
     }
     const Point2D d1 = p2 - p1;
@@ -159,7 +161,7 @@ bool intersect_snap_segments(const Point2D& p1, const Point2D& p2,
         return false;
     }
     const Point2D hit = p1 + d1 * t;
-    if (!finite_point(hit)) {
+    if (!finite_pt(hit)) {
         return false;
     }
     out_intersection = hit;
@@ -446,7 +448,7 @@ SnapResult SnapEngine::snap(
             }
 
             case EntityType::Ellipse: {
-                if ((flags_ & SNAP_CENTER) && finite_point(ent->center_pt())) {
+                if ((flags_ & SNAP_CENTER) && finite_pt(ent->center_pt())) {
                     test_candidate_point(cursor, ent->center_pt(), SnapMode::Center, ent->id, tolerance_, best);
                 }
                 double ns = Geometry::normalize_angle(ent->start_angle());
@@ -461,17 +463,17 @@ SnapResult SnapEngine::snap(
                             ent->center_pt(), ent->major_axis(), ent->axis_ratio(), ent->start_angle());
                         const Point2D p_end = Geometry::ellipse_point(
                             ent->center_pt(), ent->major_axis(), ent->axis_ratio(), ent->end_angle());
-                        if (finite_point(p_start)) {
+                        if (finite_pt(p_start)) {
                             test_candidate_point(cursor, p_start, SnapMode::Endpoint, ent->id, tolerance_, best);
                         }
-                        if (finite_point(p_end)) {
+                        if (finite_pt(p_end)) {
                             test_candidate_point(cursor, p_end, SnapMode::Endpoint, ent->id, tolerance_, best);
                         }
                     }
                     if (flags_ & SNAP_MIDPOINT) {
                         const Point2D p_mid = Geometry::ellipse_point(
                             ent->center_pt(), ent->major_axis(), ent->axis_ratio(), ns + span * 0.5);
-                        if (finite_point(p_mid)) {
+                        if (finite_pt(p_mid)) {
                             test_candidate_point(cursor, p_mid, SnapMode::Midpoint, ent->id, tolerance_, best);
                         }
                     }
@@ -480,7 +482,7 @@ SnapResult SnapEngine::snap(
                     const Point2D near_pt = Geometry::closest_point_on_ellipse(
                         cursor, ent->center_pt(), ent->major_axis(), ent->axis_ratio(),
                         ent->start_angle(), ent->end_angle());
-                    if (finite_point(near_pt)) {
+                    if (finite_pt(near_pt)) {
                         test_candidate_point(cursor, near_pt, SnapMode::Nearest, ent->id, tolerance_, best);
                     }
                 }
@@ -743,7 +745,7 @@ Point2D point_on_circle(const Point2D& center, double radius, double angle) noex
 
 // Non-finite input (base point, cursor) leaves the cursor unchanged.
 Point2D snap_ortho(const Point2D& base, const Point2D& cursor) noexcept {
-    if (!finite_point(base) || !finite_point(cursor)) return cursor;
+    if (!finite_pt(base) || !finite_pt(cursor)) return cursor;
     const double dx = cursor.x - base.x;
     const double dy = cursor.y - base.y;
     if (std::abs(dx) >= std::abs(dy)) return {cursor.x, base.y};
@@ -753,7 +755,7 @@ Point2D snap_ortho(const Point2D& base, const Point2D& cursor) noexcept {
 // Non-finite input (base point, cursor) or a non-finite increment
 // leaves the cursor unchanged.
 Point2D snap_polar(const Point2D& base, const Point2D& cursor, double increment) noexcept {
-    if (!finite_point(base) || !finite_point(cursor)) return cursor;
+    if (!finite_pt(base) || !finite_pt(cursor)) return cursor;
     if (!std::isfinite(increment) || increment <= policy::ANGLE_EPS) return cursor;
     const Point2D delta = cursor - base;
     const double len = delta.length();
@@ -769,7 +771,7 @@ Point2D snap_polar(const Point2D& base, const Point2D& cursor, double increment)
 // Non-finite input (cursor, origin) or a non-finite spacing leaves
 // the cursor unchanged.
 Point2D snap_grid(const Point2D& cursor, double spacing, const Point2D& origin) noexcept {
-    if (!finite_point(cursor) || !finite_point(origin)) return cursor;
+    if (!finite_pt(cursor) || !finite_pt(origin)) return cursor;
     if (!std::isfinite(spacing) || spacing <= policy::GEOMETRIC_EPS) return cursor;
     const double x = origin.x + std::round((cursor.x - origin.x) / spacing) * spacing;
     const double y = origin.y + std::round((cursor.y - origin.y) / spacing) * spacing;
@@ -783,7 +785,7 @@ SnapResult snap_tangent(const Point2D& from,
     SnapResult result;
     if (entity.type() != EntityType::Circle && entity.type() != EntityType::Arc) return result;
     if (!std::isfinite(entity.radius()) || entity.radius() <= policy::GEOMETRIC_EPS) return result;
-    if (!finite_point(from) || !finite_point(cursor) || !finite_point(entity.center_pt())) return result;
+    if (!finite_pt(from) || !finite_pt(cursor) || !finite_pt(entity.center_pt())) return result;
     if (!std::isfinite(tolerance) || tolerance < 0.0) return result;
 
     const double cursor_d = (cursor - entity.center_pt()).length();

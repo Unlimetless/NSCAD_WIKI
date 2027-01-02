@@ -257,6 +257,7 @@ set(KERNEL_SOURCES
     src/geometry/Bounds.cpp
     src/geometry/Geometry.cpp
     src/geometry/Ellipse.cpp
+    src/geometry/EllipseIntersect.cpp
     src/geometry/SegmentSweep.cpp
     src/polygon/Simplify.cpp
     src/polygon/Region.cpp
@@ -293,6 +294,7 @@ set(KERNEL_SOURCES
     src/hatch/HatchLoops.cpp
     src/selection/Selection.cpp
     src/edit/EditTrim.cpp
+    src/edit/EditExtend.cpp
     src/edit/EditOffset.cpp
     src/edit/EditFillet.cpp
     src/text/Leader.cpp
@@ -683,6 +685,7 @@ if(NSCAD_BUILD_TESTS)
         tests/test_math_migration_boolean.cpp
         tests/test_determinism_audit.cpp
         tests/internal/exact_predicates.cpp
+        tests/geometry/a43_hygiene_locks.cpp
     )
 
     add_executable(kernel_tests

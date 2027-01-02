@@ -1,4 +1,6 @@
 // NSCAD 2D CAD Kernel - output check of the offset_rings construction.
+// ACT-GEOMETRY-037 stays OPEN: the unscaled sqrt lower bounds below are
+// not changed here. Exact predicates are not loosened.
 //
 // Every list built by offset_rings_by_boolean is checked here against
 // the ORIGINAL source before it is returned, and a list that fails any

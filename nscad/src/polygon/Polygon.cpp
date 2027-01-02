@@ -12,7 +12,6 @@
 //
 // Internal steps / helpers (in file order):
 //   internal::all_finite            - true when every vertex coordinate is finite
-//   raw_signed_area                 - translation-invariant shoelace formula
 //   internal::polygon_contains_point - ray-cast + boundary check with explicit tolerance
 //
 // Shared with: PolygonValidate.cpp and Region.cpp via src/internal/polygon_internal.hpp
@@ -21,6 +20,7 @@
 #include "nscad/geometry.hpp"
 #include "nscad/precision.hpp"
 #include "internal/polygon_internal.hpp"
+#include "internal/shoelace.hpp"
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
@@ -43,32 +43,12 @@ bool all_finite(const std::vector<Point2D>& pts) noexcept {
 
 } // namespace internal
 
-namespace {
-
-// Translation-invariant shoelace (fan around vertex 0): subtracting
-// the anchor keeps intermediate magnitudes at the polygon EXTENT scale, so
-// accuracy is preserved even at large coordinate magnitudes.
-double raw_signed_area(const std::vector<Point2D>& pts) noexcept {
-    const std::size_t n = pts.size();
-    if (n < 3) {
-        return 0.0;
-    }
-    const Point2D& o = pts[0];
-    double sum = 0.0;
-    for (std::size_t i = 1; i + 1 < n; ++i) {
-        sum += (pts[i] - o).cross(pts[i + 1] - o);
-    }
-    return 0.5 * sum;
-}
-
-} // namespace
-
 double Polygon2D::signed_area() const noexcept {
     // Safe value 0 for a non-finite vertex or fewer than 3 vertices.
     if (vertices.size() < 3 || !internal::all_finite(vertices)) {
         return 0.0;
     }
-    return raw_signed_area(vertices);
+    return internal::raw_signed_area(vertices);
 }
 
 double Polygon2D::area() const noexcept {

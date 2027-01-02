@@ -9,6 +9,8 @@
 #include "nscad/checked_cast.hpp"
 #include "nscad/precision.hpp"
 #include "internal/arc_angle.hpp"
+#include "internal/finite_point.hpp"
+#include "internal/shoelace.hpp"
 #include "internal/tolerance.hpp"
 #include <algorithm>
 #include <cmath>
@@ -20,10 +22,6 @@
 namespace nscad::kernel {
 
 namespace {
-// Finite-input predicate shared by the geometric predicates below:
-// a single NaN/Inf coordinate must never turn into a "successful" result.
-[[nodiscard]] bool finite_pt(const Point2D& p) noexcept { return std::isfinite(p.x) && std::isfinite(p.y); }
-
 void add_chunk(double& hi, double& lo, double c) noexcept {
     double s = 0.0;
     double e = 0.0;
@@ -275,16 +273,7 @@ double Geometry::signed_area(std::span<const Point2D> pts) noexcept {
     if (n < 3) {
         return 0.0;
     }
-
-    // Translation-invariant shoelace (fan around vertex 0): subtracting the
-    // anchor keeps intermediate magnitudes at the polygon EXTENT scale, so
-    // accuracy is preserved even at large coordinate magnitudes inside the envelope.
-    const Point2D& o = pts[0];
-    double sum = 0.0;
-    for (std::size_t i = 1; i + 1 < n; ++i) {
-        sum += (pts[i] - o).cross(pts[i + 1] - o);
-    }
-    return 0.5 * sum;
+    return internal::raw_signed_area(pts);
 }
 
 double Geometry::angle(const Point2D& from, const Point2D& to) noexcept {
@@ -801,14 +790,7 @@ std::vector<Point2D> Geometry::tessellate_bulge(const Point2D& p1, const Point2D
 }
 
 bool Geometry::is_angle_on_arc(double angle, double start_angle, double end_angle) noexcept {
-    const double s = normalize_angle(start_angle);
-    const double e = normalize_angle(end_angle);
-    const double a = normalize_angle(angle);
-    double span = e - s;
-    if (span <= 0.0) span += TWO_PI;
-    double cur = a - s;
-    if (cur < 0.0) cur += TWO_PI;
-    return cur <= span + policy::ANGLE_EPS || cur >= TWO_PI - policy::ANGLE_EPS;
+    return detail::angle_on_arc_tol(angle, start_angle, end_angle, policy::ANGLE_EPS);
 }
 
 bool Geometry::intersect_line_circle(const Point2D& p1, const Point2D& p2,

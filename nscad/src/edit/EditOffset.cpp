@@ -30,6 +30,7 @@
 #include "internal/polygon_internal.hpp"
 #include "internal/segment_sweep.hpp"
 #include "internal/tolerance.hpp"
+#include "internal/work_budget.hpp"
 #include <algorithm>
 #include <cmath>
 #include <limits>
@@ -64,11 +65,25 @@ bool open_chain_crosses(const std::vector<Point2D>& pts) noexcept {
     if (n < 4) {
         return false;
     }
-    for (std::size_t i = 0; i + 1 < n; ++i) {
-        for (std::size_t k = i + 2; k + 1 < n; ++k) {
-            if (internal::segments_cross(pts[i], pts[i + 1], pts[k], pts[k + 1])) {
-                return true;
-            }
+    // Open chain: only j == i + 1 is adjacent. The first and last
+    // edges do not share a vertex, so that pair stays in the test.
+    // pad 0 is enough: segments_cross is a proper open crossing.
+    std::vector<detail::SweepSegment> segs = detail::chain_sweep_segments(pts);
+    std::vector<std::pair<std::size_t, std::size_t>> pairs;
+    if (!detail::sweep_overlap_pairs(segs, 0.0, pairs)) {
+        return true;
+    }
+    for (const auto& pair : pairs) {
+        const std::size_t i = pair.first;
+        const std::size_t j = pair.second;
+        if (j == i + 1) {
+            continue;
+        }
+        if (!detail::charge_work()) {
+            return true;
+        }
+        if (internal::segments_cross(pts[i], pts[i + 1], pts[j], pts[j + 1])) {
+            return true;
         }
     }
     return false;
@@ -218,6 +233,9 @@ bool build_open_offset(const std::vector<Point2D>& pts, double distance,
         edges.push_back(edge);
     }
     for (;;) {
+        if (!detail::charge_work()) {
+            return false;
+        }
         const std::size_t m = edges.size();
         if (m == 0) {
             break;
@@ -273,6 +291,9 @@ bool build_open_offset(const std::vector<Point2D>& pts, double distance,
 } // namespace
 
 std::vector<uint64_t> CadDatabase::offset_entity(uint64_t id, double distance) {
+    const bool nested = detail::current_budget() != nullptr;
+    detail::WorkBudget local;
+    detail::BudgetScope budget_scope(nested ? *detail::current_budget() : local);
     if (!std::isfinite(distance)) {
         last_error_ = KernelError::InvalidCoordinates;
         return {};
@@ -367,7 +388,8 @@ std::vector<uint64_t> CadDatabase::offset_entity(uint64_t id, double distance) {
         // Bulge segments stay chords. The copy does not carry bulges.
         std::vector<Point2D> shifted;
         if (!build_open_offset(src->points(), distance, shifted)) {
-            last_error_ = KernelError::DegeneratePolyline;
+            last_error_ = detail::budget_exceeded() ? KernelError::WorkBudgetExceeded
+                                                    : KernelError::DegeneratePolyline;
             return {};
         }
         copy.become(EntityType::Polyline);

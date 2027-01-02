@@ -1,29 +1,13 @@
-// EditTrim.cpp - Trim and extend operations on Line, Polyline, Arc, Circle, and Ellipse entities.
+// EditTrim.cpp - Trim operations on Line, Polyline, Arc, Circle, and Ellipse entities.
 //
 // Public entry points:
 //   CadDatabase::trim_entity    - trims target entity at intersections with cutter entities near pick
-//   CadDatabase::extend_entity  - extends a Line or open Polyline endpoint to the nearest cutter intersection
 //
 // Internal steps / helpers (in file order):
 //   internal::editable          - true for Line, Polyline, Arc, and Circle entities
 //   internal::copy_style        - copies layer, color_rgb, line_weight, and line_type
-//   Hit                         - intersection hit parameter and point
-//   param_on                    - linear parameter of hit along segment p1->p2
-//   point_at                    - interpolates point on segment p1->p2 at parameter t
-//   add_line_hit                - intersects query segment a->b with cutter segment c->d
-//   arc_sweep                   - CCW angular sweep from start to end
-//   angle_on_sweep              - angular offset along CCW arc sweep within tolerance
 //   pick_on_sweep               - picks arc angle closest to target sweep
 //   ellipse_param_on_span       - maps a recovered ellipse angle onto the stored span
-//   fraction_on_sweep           - appends arc hit as normalized sweep fraction in [0, 1]
-//   Query                       - line segment or arc target query descriptor
-//   segment_query               - builds a segment Query from endpoints a, b
-//   arc_query                   - builds an arc Query from an Arc entity
-//   push_arc_hit                - projects point onto arc Query and records Hit
-//   cut_by_segment              - intersects Query target against a cutter segment
-//   cut_by_round                - intersects Query target against an Arc or Circle cutter
-//   hits_against                - dispatches Query target intersection against a cutter entity
-//   collect_hits                - gathers all intersection Hits against cutter_ids
 //   open_piece                  - constructs a Polyline piece preserving source style
 //   ChainEdge                   - single line or bulge-arc edge of a polyline chain
 //   Chain                       - flattened polyline chain with cumulative arc lengths
@@ -49,8 +33,9 @@
 //   OpenCut                     - cut interval [lo, hi] for trimming an open entity
 //   open_cut                    - selects the OpenCut interval around pick
 //
+// Shared with: EditExtend.cpp via src/internal/edit_trim_internal.hpp
 // Shared with: EditOffset.cpp, EditFillet.cpp via src/internal/edit_internal.hpp
-// Tests: tests/edit/edit_trim.cpp, tests/geometry/trim_span.cpp, tests/tolerance/arc_trim_cut_distance.cpp, tests/tolerance/extend_reach.cpp
+// Tests: tests/edit/edit_trim.cpp, tests/geometry/trim_span.cpp, tests/tolerance/arc_trim_cut_distance.cpp
 // Contract: atomic via TransactionGuard; returns false with last_error() set on invalid/locked/missing input.
 #include "nscad/database.hpp"
 #include "nscad/entities.hpp"
@@ -59,6 +44,8 @@
 #include "nscad/precision.hpp"
 #include "internal/arc_angle.hpp"
 #include "internal/edit_guards.hpp"
+#include "internal/edit_trim_internal.hpp"
+#include "internal/ellipse_internal.hpp"
 #include "internal/partial_bulge.hpp"
 #include "internal/edit_internal.hpp"
 #include "internal/tolerance.hpp"
@@ -86,273 +73,26 @@ void copy_style(CadEntity& dst, const CadEntity& src) {
 
 } // namespace internal
 
+using edit_trim::arc_query;
+using edit_trim::collect_hits;
+using edit_trim::Hit;
+using edit_trim::param_on;
+using edit_trim::Query;
+using edit_trim::segment_query;
+
 namespace {
-
-struct Hit {
-    double t{0.0};
-    Point2D point{0.0, 0.0};
-};
-
-
-double param_on(const Point2D& p1, const Point2D& p2, const Point2D& hit) noexcept {
-    const Point2D d = p2 - p1;
-    const double len2 = d.length_sq();
-    if (detail::is_degenerate_length_sq(len2)) return 0.0;
-    return (hit - p1).dot(d) / len2;
-}
-
-Point2D point_at(const Point2D& p1, const Point2D& p2, double t) noexcept {
-    return p1 + (p2 - p1) * t;
-}
-
-void add_line_hit(const Point2D& a, const Point2D& b,
-                  const Point2D& c, const Point2D& d,
-                  bool clip_cutter, std::vector<Hit>& hits) {
-    const Point2D d1 = b - a;
-    const Point2D d2 = d - c;
-    const double det = d1.cross(d2);
-    const double len1 = d1.length();
-    const double len2 = d2.length();
-    if (!std::isfinite(det) || !std::isfinite(len1) || !std::isfinite(len2) ||
-        !(std::abs(det) > detail::segment_parallel_tol(len1, len2) * len1 * len2)) {
-        return;
-    }
-    const Point2D d31 = c - a;
-    const double t = d31.cross(d2) / det;
-    const double s = d31.cross(d1) / det;
-    // s is a parameter on the cutter: compared as a length on it.
-    if (clip_cutter && !detail::param_on_segment(s, len2)) {
-        return;
-    }
-    hits.push_back(Hit{t, point_at(a, b, t)});
-}
-
-// CCW sweep in (0, 2pi]. Stored ends are not folded into one
-// turn, so they are folded before the difference: a raw end minus
-// start of several turns still names the short forward sweep.
-double arc_sweep(double start, double end) noexcept {
-    double sweep = Geometry::normalize_angle(end) - Geometry::normalize_angle(start);
-    if (sweep <= 0.0) sweep += TWO_PI;
-    return sweep;
-}
-
-// r is the arc radius: a direction past the end by no more than
-// the same-point distance along the arc is on the sweep.
-double angle_on_sweep(double start, double sweep, double angle, double r) noexcept {
-    const double tol = detail::arc_angle_tol(r);
-    if (std::isnan(tol)) return -1.0;
-    double d = Geometry::normalize_angle(angle) - Geometry::normalize_angle(start);
-    if (d < 0.0) d += TWO_PI;
-    if (d > sweep + tol) return -1.0;
-    return d / sweep;
-}
 
 // The parameter of a trim pick: on the sweep as angle_on_sweep(),
 // off it the nearer end by angle, as a line pick past an end is clamped.
 // An off-sweep pick was always the start, so a pick just past the end
 // removed the other side.
 double pick_on_sweep(double start, double sweep, double angle, double r) noexcept {
-    const double s = angle_on_sweep(start, sweep, angle, r);
+    const double s = edit_trim::angle_on_sweep(start, sweep, angle, r);
     if (s >= 0.0) return s;
     double d = Geometry::normalize_angle(angle) - Geometry::normalize_angle(start);
     if (d < 0.0) d += TWO_PI;
     return (d - sweep < TWO_PI - d) ? 1.0 : 0.0;
 }
-
-// Fraction along a signed sweep. A positive sweep is angle_on_sweep(),
-// so a stored arc is unchanged. A clockwise bulge (negative sweep) runs
-// the other way: the fraction still grows from the start point toward
-// the end point, and a direction off that sweep is rejected.
-double fraction_on_sweep(double start, double sweep, double angle, double r) noexcept {
-    if (!(sweep < 0.0)) return angle_on_sweep(start, sweep, angle, r);
-    const double tol = detail::arc_angle_tol(r);
-    if (std::isnan(tol)) return -1.0;
-    double d = Geometry::normalize_angle(angle) - Geometry::normalize_angle(start);
-    if (d > tol) d -= TWO_PI;
-    else if (d > 0.0) d = 0.0;
-    if (d < sweep - tol) return -1.0;
-    return d / sweep;
-}
-
-// A segment target (a line, one polyline edge, or an extend)
-// carries a and b. An arc target carries the circle and the sweep;
-// Hit::t is then the fraction along that sweep, not along a chord.
-struct Query {
-    bool arc{false};
-    Point2D a{0.0, 0.0};
-    Point2D b{0.0, 0.0};
-    Point2D center{0.0, 0.0};
-    double radius{0.0};
-    double start{0.0};
-    double sweep{0.0};
-};
-
-Query segment_query(const Point2D& a, const Point2D& b) noexcept {
-    Query q;
-    q.a = a;
-    q.b = b;
-    return q;
-}
-
-Query arc_query(const CadEntity& ent) noexcept {
-    Query q;
-    q.arc = true;
-    q.center = ent.center_pt();
-    q.radius = ent.radius();
-    q.start = ent.start_angle();
-    q.sweep = arc_sweep(ent.start_angle(), ent.end_angle());
-    return q;
-}
-
-void push_arc_hit(const Query& target, const Point2D& p, std::vector<Hit>& hits) {
-    const double s = fraction_on_sweep(target.start, target.sweep,
-                                       math::atan2(p.y - target.center.y, p.x - target.center.x),
-                                       target.radius);
-    if (s < 0.0) return;
-    hits.push_back(Hit{s, p});
-}
-
-// One straight cutter span, clipped to that span. A segment
-// target keeps the infinite-line parameter (extend wants hits past
-// its ends). An arc target keeps a hit only on the cutter segment.
-void cut_by_segment(const Query& target, const Point2D& c, const Point2D& d,
-                    std::vector<Hit>& hits) {
-    if (!target.arc) {
-        add_line_hit(target.a, target.b, c, d, true, hits);
-        return;
-    }
-    Point2D i1;
-    Point2D i2;
-    int count = 0;
-    if (!Geometry::intersect_line_circle(c, d, target.center, target.radius, i1, i2, count)) return;
-    const double clen = (d - c).length();
-    auto take = [&](const Point2D& p) {
-        if (!detail::param_on_segment(param_on(c, d, p), clen)) return;
-        push_arc_hit(target, p, hits);
-    };
-    if (count >= 1) take(i1);
-    if (count >= 2) take(i2);
-}
-
-void cut_by_round(const Query& target, const CadEntity& cutter, std::vector<Hit>& hits) {
-    if (!target.arc) {
-        Point2D i1;
-        Point2D i2;
-        int count = 0;
-        const bool ok = (cutter.type() == EntityType::Circle)
-            ? Geometry::intersect_line_circle(target.a, target.b, cutter.center_pt(), cutter.radius(), i1, i2, count)
-            : Geometry::intersect_line_arc(target.a, target.b, cutter.center_pt(), cutter.radius(),
-                                           cutter.start_angle(), cutter.end_angle(), i1, i2, count);
-        if (!ok) return;
-        if (count >= 1) hits.push_back(Hit{param_on(target.a, target.b, i1), i1});
-        if (count >= 2) hits.push_back(Hit{param_on(target.a, target.b, i2), i2});
-        return;
-    }
-    Point2D i1;
-    Point2D i2;
-    int count = 0;
-    if (!Geometry::intersect_circle_circle(target.center, target.radius, cutter.center_pt(), cutter.radius(),
-                                           i1, i2, count)) {
-        return;
-    }
-    auto take = [&](const Point2D& p) {
-        if (cutter.type() == EntityType::Arc) {
-            const double ang = math::atan2(p.y - cutter.center_pt().y, p.x - cutter.center_pt().x);
-            if (!detail::angle_on_arc(ang, cutter.start_angle(), cutter.end_angle(), cutter.radius())) return;
-        }
-        push_arc_hit(target, p, hits);
-    };
-    if (count >= 1) take(i1);
-    if (count >= 2) take(i2);
-}
-
-void cut_by_ellipse(const Query& target, const CadEntity& cutter, std::vector<Hit>& hits) {
-    if (!target.arc) {
-        Point2D i1;
-        Point2D i2;
-        int count = 0;
-        if (!Geometry::intersect_line_ellipse(
-                target.a, target.b, cutter.center_pt(), cutter.major_axis(), cutter.axis_ratio(),
-                cutter.start_angle(), cutter.end_angle(), i1, i2, count)) {
-            return;
-        }
-        if (count >= 1) hits.push_back(Hit{param_on(target.a, target.b, i1), i1});
-        if (count >= 2) hits.push_back(Hit{param_on(target.a, target.b, i2), i2});
-        return;
-    }
-    Point2D found[4];
-    int count = 0;
-    const bool full_circle = target.sweep >= TWO_PI - policy::ANGLE_EPS;
-    bool ok = false;
-    if (full_circle) {
-        ok = Geometry::intersect_circle_ellipse(
-            target.center, target.radius, cutter.center_pt(), cutter.major_axis(),
-            cutter.axis_ratio(), cutter.start_angle(), cutter.end_angle(), found, count);
-    } else if (target.sweep < 0.0) {
-        ok = Geometry::intersect_arc_ellipse(
-            target.center, target.radius, target.start + target.sweep, target.start,
-            cutter.center_pt(), cutter.major_axis(), cutter.axis_ratio(),
-            cutter.start_angle(), cutter.end_angle(), found, count);
-    } else {
-        ok = Geometry::intersect_arc_ellipse(
-            target.center, target.radius, target.start, target.start + target.sweep,
-            cutter.center_pt(), cutter.major_axis(), cutter.axis_ratio(),
-            cutter.start_angle(), cutter.end_angle(), found, count);
-    }
-    if (!ok) return;
-    for (int k = 0; k < count; ++k) {
-        push_arc_hit(target, found[k], hits);
-    }
-}
-
-void hits_against(const Query& target, const CadEntity& cutter, std::vector<Hit>& hits) {
-    switch (cutter.type()) {
-        case EntityType::Line:
-            cut_by_segment(target, cutter.start_pt(), cutter.end_pt(), hits);
-            break;
-        case EntityType::Polyline: {
-            const std::size_t n = cutter.points().size();
-            if (n < 2) break;
-            const std::size_t edges = cutter.is_closed() ? n : n - 1;
-            for (std::size_t i = 0; i < edges; ++i) {
-                cut_by_segment(target, cutter.points()[i], cutter.points()[(i + 1) % n], hits);
-            }
-            break;
-        }
-        case EntityType::Circle:
-        case EntityType::Arc:
-            cut_by_round(target, cutter, hits);
-            break;
-        case EntityType::Ellipse:
-            cut_by_ellipse(target, cutter, hits);
-            break;
-        default:
-            break;
-    }
-}
-
-std::vector<Hit> collect_hits(const CadDatabase& db, const Query& target,
-                              uint64_t self, const std::vector<uint64_t>& cutters) {
-    std::vector<Hit> hits;
-    for (uint64_t cid : cutters) {
-        if (cid == self) continue;
-        const CadEntity* cutter = db.get_entity(cid);
-        if (cutter == nullptr) continue;
-        if (!internal::editable(cutter->type()) && cutter->type() != EntityType::Ellipse) continue;
-        // A cutter is read like the edited entity.
-        if (detail::edit_shape_error(*cutter) != KernelError::None) continue;
-        hits_against(target, *cutter, hits);
-    }
-    std::stable_sort(hits.begin(), hits.end(), [](const Hit& p, const Hit& q) { return p.t < q.t; });
-    // Two hits are one when they are the same point along the target.
-    // A clockwise bulge has a negative sweep; the length is still positive.
-    const double len = target.arc ? target.radius * std::abs(target.sweep) : (target.b - target.a).length();
-    hits.erase(std::unique(hits.begin(), hits.end(), [len](const Hit& p, const Hit& q) {
-        return detail::same_param(p.t, q.t, len);
-    }), hits.end());
-    return hits;
-}
-
 
 CadEntity open_piece(const CadEntity& src, std::vector<Point2D> pts, std::vector<double> bgs) {
     CadEntity e;
@@ -597,7 +337,7 @@ double project_pick(const Chain& chain, const Point2D& pick) {
             dist = pick.distance_to(q);
         } else {
             const double ang = math::atan2(pick.y - e.shape.center.y, pick.x - e.shape.center.x);
-            const double raw = fraction_on_sweep(e.shape.start_angle, e.shape.sweep, ang, e.shape.radius);
+            const double raw = edit_trim::fraction_on_sweep(e.shape.start_angle, e.shape.sweep, ang, e.shape.radius);
             double best_f = 0.0;
             double best_d = pick.distance_to(e.a);
             const double db = pick.distance_to(e.b);
@@ -817,25 +557,12 @@ OpenCut open_cut(const std::vector<Hit>& hits, double pick, double len) {
 }
 
 void ellipse_span_of(const CadEntity& ent, double& ns, double& span, bool& full) noexcept {
-    ns = Geometry::normalize_angle(ent.start_angle());
-    const double ne = Geometry::normalize_angle(ent.end_angle());
-    span = ne - ns;
-    if (span < 0.0) span += TWO_PI;
-    full = span <= policy::ANGLE_EPS || span >= TWO_PI - policy::ANGLE_EPS;
+    ellipse::ellipse_span(ent.start_angle(), ent.end_angle(), ns, span, full);
 }
 
 bool recover_ellipse_param(const CadEntity& ent, const Point2D& hit, double& t) noexcept {
     const Point2D major = ent.major_axis();
-    const Point2D minor{-major.y * ent.axis_ratio(), major.x * ent.axis_ratio()};
-    const double a2 = major.length_sq();
-    const double b2 = minor.length_sq();
-    if (!(a2 > 0.0) || !(b2 > 0.0)) return false;
-    const Point2D rel = hit - ent.center_pt();
-    const double c = rel.dot(major) / a2;
-    const double s = rel.dot(minor) / b2;
-    if (!std::isfinite(c) || !std::isfinite(s)) return false;
-    t = math::atan2(s, c);
-    return std::isfinite(t);
+    return ellipse::recover_param(hit, ent.center_pt(), major, ellipse::minor_vec_of(major, ent.axis_ratio()), t);
 }
 
 bool remaining_ellipse_span_ok(double start, double end) noexcept {
@@ -1274,86 +1001,5 @@ bool CadDatabase::trim_entity(uint64_t id, const std::vector<uint64_t>& cutter_i
     }
     return commit(std::move(kept), extra, std::move(rest));
 }
-
-bool CadDatabase::extend_entity(uint64_t id, const std::vector<uint64_t>& cutter_ids, const Point2D& pick) {
-    const CadEntity* ent = get_entity(id);
-    if (ent == nullptr) {
-        last_error_ = KernelError::UnknownEntity;
-        return false;
-    }
-    if (ent->type() != EntityType::Line && ent->type() != EntityType::Polyline) {
-        last_error_ = KernelError::InvalidEntityType;
-        return false;
-    }
-    if (ent->type() == EntityType::Polyline && ent->is_closed()) {
-        last_error_ = KernelError::InvalidEntityType;
-        return false;
-    }
-    if (!std::isfinite(pick.x) || !std::isfinite(pick.y)) {
-        last_error_ = KernelError::InvalidCoordinates;
-        return false;
-    }
-    // Check the geometry before any point is read.
-    if (const KernelError err = detail::edit_shape_error(*ent); err != KernelError::None) {
-        last_error_ = err;
-        return false;
-    }
-
-    Point2D a;
-    Point2D b;
-    bool at_start = true;
-    if (ent->type() == EntityType::Line) {
-        a = ent->start_pt();
-        b = ent->end_pt();
-        const double t_pick = param_on(a, b, pick);
-        at_start = t_pick <= 0.5;
-    } else {
-        // edit_shape_error() guarantees n >= 2.
-        const std::size_t n = ent->points().size();
-        at_start = pick.distance_to(ent->points()[0]) <= pick.distance_to(ent->points()[n - 1]);
-        if (at_start) {
-            a = ent->points()[0];
-            b = ent->points()[1];
-        } else {
-            a = ent->points()[n - 2];
-            b = ent->points()[n - 1];
-        }
-        // A zero-length end segment has no direction to extend along.
-        if (detail::is_degenerate_length_sq((b - a).length_sq())) {
-            last_error_ = KernelError::DegeneratePolyline;
-            return false;
-        }
-    }
-
-    const std::vector<Hit> hits = collect_hits(*this, segment_query(a, b), id, cutter_ids);
-    const Hit* best = nullptr;
-    const double len = (b - a).length();
-    for (const Hit& hit : hits) {
-        if (at_start) {
-            if (detail::param_before_start(hit.t, len) && (best == nullptr || hit.t > best->t)) best = &hit;
-        } else if (detail::param_after_end(hit.t, len) && (best == nullptr || hit.t < best->t)) {
-            best = &hit;
-        }
-    }
-    if (best == nullptr) {
-        last_error_ = KernelError::NoIntersection;
-        return false;
-    }
-
-    CadEntity next = *ent;
-    if (next.type() == EntityType::Line) {
-        if (at_start) next.start_pt() = best->point;
-        else next.end_pt() = best->point;
-    } else if (at_start) {
-        next.points().front() = best->point;
-    } else {
-        next.points().back() = best->point;
-    }
-    TransactionGuard scope(*this);
-    const bool ok = update_entity(next);
-    end_op_scope(scope, ok);
-    return ok;
-}
-
 
 } // namespace nscad::kernel
