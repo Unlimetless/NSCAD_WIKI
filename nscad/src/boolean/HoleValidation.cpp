@@ -3,6 +3,7 @@
 #include "nscad/math.hpp"
 #include "nscad/precision.hpp"
 #include "internal/polygon_boolean_internal.hpp"
+#include "internal/segment_sweep.hpp"
 #include "internal/work_budget.hpp"
 
 #include <cmath>
@@ -43,16 +44,19 @@ namespace {
 }
 
 [[nodiscard]] bool rings_meet(const Polygon2D& a, const Polygon2D& b) noexcept {
-    for (std::size_t i = 0; i < a.size(); ++i) {
-        const Point2D& a0 = a[i];
-        const Point2D& a1 = a[(i + 1) % a.size()];
-        for (std::size_t j = 0; j < b.size(); ++j) {
-            if (edges_meet(a0, a1, b[j], b[(j + 1) % b.size()])) {
-                return true;
-            }
-            if (detail::budget_exceeded()) {
-                return true;
-            }
+    std::vector<detail::SweepSegment> sa = detail::ring_sweep_segments(a.vertices);
+    std::vector<detail::SweepSegment> sb = detail::ring_sweep_segments(b.vertices);
+    std::vector<std::pair<std::size_t, std::size_t>> cand;
+    if (!detail::sweep_cross_pairs(sa, sb, policy::GEOMETRIC_EPS, cand)) {
+        return true;
+    }
+    for (const auto& pair : cand) {
+        if (edges_meet(a[pair.first], a[(pair.first + 1) % a.size()], b[pair.second],
+                       b[(pair.second + 1) % b.size()])) {
+            return true;
+        }
+        if (detail::budget_exceeded()) {
+            return true;
         }
     }
     return false;
@@ -217,11 +221,8 @@ void interior_rays(const Polygon2D& hole, std::size_t i, Point2D& r0, Point2D& r
 }
 
 [[nodiscard]] bool charge_simple(const Polygon2D& ring) noexcept {
-    const std::size_t n = ring.size();
-    if (n < 2) {
-        return detail::charge_work();
-    }
-    return detail::charge_work(n * (n - 1) / 2);
+    (void)ring;
+    return detail::charge_work();
 }
 
 }  // namespace

@@ -19,14 +19,29 @@ namespace nscad::kernel {
 
 namespace {
 
-[[nodiscard]] bool material_side(const Region& r, const Point2D& from, const Point2D& to,
-                                 bool left) noexcept {
-    const arrangement::Sides outer = arrangement::ring_sides(r.outer.vertices, from, to);
+struct RegionSideIndex {
+    arrangement::RingSideIndex outer;
+    std::vector<arrangement::RingSideIndex> holes;
+};
+
+[[nodiscard]] RegionSideIndex make_region_index(const Region& r) {
+    RegionSideIndex index;
+    index.outer = arrangement::RingSideIndex(r.outer.vertices);
+    index.holes.reserve(r.holes.size());
+    for (const Polygon2D& hole : r.holes) {
+        index.holes.emplace_back(hole.vertices);
+    }
+    return index;
+}
+
+[[nodiscard]] bool material_side(const RegionSideIndex& index, const Point2D& from,
+                                 const Point2D& to, bool left) noexcept {
+    const arrangement::Sides outer = index.outer.sides(from, to);
     if (!(left ? outer.left : outer.right)) {
         return false;
     }
-    for (const Polygon2D& hole : r.holes) {
-        const arrangement::Sides hs = arrangement::ring_sides(hole.vertices, from, to);
+    for (const arrangement::RingSideIndex& hole : index.holes) {
+        const arrangement::Sides hs = hole.sides(from, to);
         if (left ? hs.left : hs.right) {
             return false;
         }
@@ -91,14 +106,16 @@ void collect_rings(const Region& r, std::vector<std::vector<Point2D>>& rings) {
         out.error = KernelError::BooleanTopologyError;
         return out;
     }
+    const RegionSideIndex index_a = make_region_index(a);
+    const RegionSideIndex index_b = make_region_index(b);
     std::vector<char> keep(halves.size(), 0);
     for (std::size_t i = 0; i < halves.size(); ++i) {
         const Point2D& from = g.nodes[halves[i].from];
         const Point2D& to = g.nodes[halves[i].to];
-        const bool left = apply_op(op, material_side(a, from, to, true),
-                                   material_side(b, from, to, true));
-        const bool right = apply_op(op, material_side(a, from, to, false),
-                                    material_side(b, from, to, false));
+        const bool left = apply_op(op, material_side(index_a, from, to, true),
+                                   material_side(index_b, from, to, true));
+        const bool right = apply_op(op, material_side(index_a, from, to, false),
+                                    material_side(index_b, from, to, false));
         if (left != right && left) {
             keep[i] = 1;
         }

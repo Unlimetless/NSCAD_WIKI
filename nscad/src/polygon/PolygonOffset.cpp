@@ -36,9 +36,11 @@
 // Tests: tests/geometry/polygon_offset.cpp, tests/geometry/concave_ortho_offset.cpp
 // Contract: never a wrong result; may return empty
 #include "nscad/geometry.hpp"
+#include "nscad/math.hpp"
 #include "nscad/polygon_offset.hpp"
 #include "nscad/precision.hpp"
 #include "internal/loop_width.hpp"
+#include "internal/segment_sweep.hpp"
 #include "internal/polygon_boolean_internal.hpp"
 #include "internal/polygon_internal.hpp"
 #include "internal/tolerance.hpp"
@@ -130,21 +132,23 @@ bool offset_keeps_clearance(const Polygon2D& result, const Polygon2D& src,
     if (!(need > 0.0)) {
         return true;
     }
-    const std::size_t n = result.size();
-    const std::size_t s = src.size();
-    for (std::size_t i = 0; i < n; ++i) {
-        const Point2D& a = result[i];
-        const Point2D& b = result[(i + 1) % n];
-        for (std::size_t j = 0; j < s; ++j) {
-            const Point2D& c = src[j];
-            const Point2D& d = src[(j + 1) % s];
-            if (internal::segments_cross(a, b, c, d) ||
-                Geometry::distance_to_segment(a, c, d) < need ||
-                Geometry::distance_to_segment(b, c, d) < need ||
-                Geometry::distance_to_segment(c, a, b) < need ||
-                Geometry::distance_to_segment(d, a, b) < need) {
-                return false;
-            }
+    std::vector<detail::SweepSegment> out_edges = detail::ring_sweep_segments(result.vertices);
+    std::vector<detail::SweepSegment> src_edges = detail::ring_sweep_segments(src.vertices);
+    std::vector<std::pair<std::size_t, std::size_t>> cand;
+    if (!detail::sweep_cross_pairs(out_edges, src_edges, need, cand)) {
+        return false;
+    }
+    for (const auto& pair : cand) {
+        const Point2D& a = result[pair.first];
+        const Point2D& b = result[(pair.first + 1) % result.size()];
+        const Point2D& c = src[pair.second];
+        const Point2D& d = src[(pair.second + 1) % src.size()];
+        if (internal::segments_cross(a, b, c, d) ||
+            Geometry::distance_to_segment(a, c, d) < need ||
+            Geometry::distance_to_segment(b, c, d) < need ||
+            Geometry::distance_to_segment(c, a, b) < need ||
+            Geometry::distance_to_segment(d, a, b) < need) {
+            return false;
         }
     }
     return true;
@@ -204,6 +208,8 @@ struct OffsetInput {
     std::vector<size_t> prev_lined;
     size_t lined_count{0};
     std::vector<Point2D> chain;
+    std::vector<double> edge_ang;
+    std::vector<std::size_t> dir_order;
 };
 
 struct RingState {
@@ -283,6 +289,22 @@ bool prepare_shifted_lines(OffsetInput& in) {
     for (size_t i = 0; i < in.n; ++i) {
         in.chain[i + 1] = in.chain[i] + (in.working[(i + 1) % in.n] - in.working[i]);
     }
+    in.edge_ang.assign(in.n, 0.0);
+    in.dir_order.resize(in.n);
+    for (size_t i = 0; i < in.n; ++i) {
+        const Point2D edge = in.working[(i + 1) % in.n] - in.working[i];
+        in.edge_ang[i] = math::atan2(edge.y, edge.x);
+        in.dir_order[i] = i;
+    }
+    std::sort(in.dir_order.begin(), in.dir_order.end(), [&](std::size_t a, std::size_t b) {
+        if (in.edge_ang[a] < in.edge_ang[b]) {
+            return true;
+        }
+        if (in.edge_ang[b] < in.edge_ang[a]) {
+            return false;
+        }
+        return a < b;
+    });
     return true;
 }
 
@@ -584,14 +606,76 @@ bool close_pocket(const OffsetInput& in, double sep_limit, bool aggressive,
     const auto covers = [&](size_t cover, size_t inner) noexcept -> bool {
         return on_segment(cover, inner) && on_segment(cover, (inner + 1) % in.n);
     };
+    std::vector<std::vector<size_t>> anti_span(m);
+    {
+        std::vector<size_t> active_of(in.n, m);
+        for (size_t j = 0; j < m; ++j) {
+            active_of[state.active[j]] = j;
+        }
+        const double window = 2.0 * policy::PARALLEL_REL_TOL;
+        const auto wrap = [](double ang) noexcept {
+            while (ang > PI) {
+                ang -= 2.0 * PI;
+            }
+            while (ang < -PI) {
+                ang += 2.0 * PI;
+            }
+            return ang;
+        };
+        for (size_t j = 0; j < m; ++j) {
+            const size_t a0 = state.active[j];
+            const double target = wrap(in.edge_ang[a0] + PI);
+            const auto consider = [&](double lo, double hi) {
+                auto it = std::lower_bound(
+                    in.dir_order.begin(), in.dir_order.end(), lo, [&](std::size_t edge, double v) {
+                        return in.edge_ang[edge] < v;
+                    });
+                for (; it != in.dir_order.end() && !(in.edge_ang[*it] > hi); ++it) {
+                    if (active_of[*it] >= m || active_of[*it] == j) {
+                        continue;
+                    }
+                    const size_t span = (active_of[*it] + m - j) % m + 1;
+                    if (span >= 2 && span + 2 <= m) {
+                        anti_span[j].push_back(span);
+                    }
+                }
+            };
+            consider(target - window, target + window);
+            if (target - window < -PI) {
+                consider(target - window + 2.0 * PI, PI);
+            }
+            if (target + window > PI) {
+                consider(-PI, target + window - 2.0 * PI);
+            }
+            std::sort(anti_span[j].begin(), anti_span[j].end());
+            anti_span[j].erase(std::unique(anti_span[j].begin(), anti_span[j].end()),
+                               anti_span[j].end());
+        }
+    }
     for (size_t j = 0; j < m; ++j) {
         const size_t a0 = state.active[j];
         const size_t cap = state.active[(j + m - 1) % m];
         const Point2D& cap_n = in.lines[cap].normal;
+        // worst covers every vertex from a0 through the current span.
+        // anti_span is sorted, so the walk continues from the previous
+        // candidate instead of restarting at a0.
         double worst = chord(in, cap, a0).dot(cap_n);
         size_t walked = a0;
-        for (size_t span = 2; span + 2 <= m; ++span) {
+        for (const size_t span : anti_span[j]) {
             const size_t b = state.active[(j + span - 1) % m];
+            const Point2D ea = in.working[(a0 + 1) % in.n] - in.working[a0];
+            const Point2D eb = in.working[(b + 1) % in.n] - in.working[b];
+            if (!edges_parallel(ea, eb, true)) {
+                continue;
+            }
+            const Point2D disp_early = chord(in, a0, b);
+            const bool outside_early =
+                disp_early.dot(in.lines[a0].normal) < -policy::GEOMETRIC_EPS &&
+                disp_early.dot(in.lines[b].normal) > policy::GEOMETRIC_EPS;
+            const bool short_early = span == 2 && in.prev_lined[b] == a0 && (a0 + 1) % in.n != b;
+            if (!outside_early && !short_early) {
+                continue;
+            }
             const size_t end_v = (b + 1) % in.n;
             size_t v = walked;
             bool stuck = false;
@@ -611,11 +695,6 @@ bool close_pocket(const OffsetInput& in, double sep_limit, bool aggressive,
             walked = end_v;
             if (stuck) {
                 break;
-            }
-            const Point2D ea = in.working[(a0 + 1) % in.n] - in.working[a0];
-            const Point2D eb = in.working[(b + 1) % in.n] - in.working[b];
-            if (!edges_parallel(ea, eb, true)) {
-                continue;
             }
             const Point2D disp = chord(in, a0, b);
             bool outside =
@@ -922,10 +1001,11 @@ Polygon2D try_candidates(const OffsetInput& in) {
     bool found = false;
     for (size_t pass = 0; pass < 4 && !found; ++pass) {
         result = build_ring(in, true, seps[pass], aggressive[pass]);
-        if (!keeps_clearance(result)) {
-            result = build_ring(in, false, seps[pass], aggressive[pass]);
-        }
         found = keeps_clearance(result);
+        if (!found) {
+            result = build_ring(in, false, seps[pass], aggressive[pass]);
+            found = keeps_clearance(result);
+        }
     }
     if (!found) {
         return Polygon2D{};

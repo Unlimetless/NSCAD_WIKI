@@ -6,6 +6,7 @@
 // GEOMETRIC_EPS window through detail::param_on_segment.
 #include "test_framework.h"
 #include "kernel.h"
+#include "nscad/precision.hpp"
 
 #include <vector>
 
@@ -109,5 +110,17 @@ TEST_CASE(IsSimple_CollinearDisjointEdgesDoNotCross) {
     ASSERT_TRUE(p.validate() == KernelError::None);
     ASSERT_TRUE(p.is_simple());
     ASSERT_TRUE(p.is_simple_ignoring_zero_length_edges());
+    return true;
+}
+
+// Parallel non-adjacent edges 0.5*GEOMETRIC_EPS apart, with another edge
+// between them, touch under the closed distance rule.
+TEST_CASE(IsSimple_HalfEpsParallelEdgesAreNotSimple) {
+    const double gap = 0.5 * policy::GEOMETRIC_EPS;
+    const Polygon2D p(std::vector<Point2D>{
+        {0.0, 0.0}, {10.0, 0.0}, {10.0, 10.0}, {6.0, 10.0}, {6.0, gap},
+        {4.0, gap}, {4.0, 10.0}, {0.0, 10.0}});
+    ASSERT_TRUE(p.validate() == KernelError::None);
+    ASSERT_FALSE(p.is_simple());
     return true;
 }

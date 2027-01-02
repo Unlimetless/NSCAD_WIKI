@@ -28,6 +28,7 @@
 #include "internal/edit_guards.hpp"
 #include "internal/edit_internal.hpp"
 #include "internal/polygon_internal.hpp"
+#include "internal/segment_sweep.hpp"
 #include "internal/tolerance.hpp"
 #include <algorithm>
 #include <cmath>
@@ -98,21 +99,23 @@ bool open_offset_keeps_clearance(const std::vector<Point2D>& result,
     if (!(need > 0.0)) {
         return true;
     }
-    const std::size_t n = result.size();
-    const std::size_t s = src.size();
-    for (std::size_t i = 0; i + 1 < n; ++i) {
-        const Point2D& a = result[i];
-        const Point2D& b = result[i + 1];
-        for (std::size_t j = 0; j + 1 < s; ++j) {
-            const Point2D& c = src[j];
-            const Point2D& d = src[j + 1];
-            if (internal::segments_cross(a, b, c, d) ||
-                Geometry::distance_to_segment(a, c, d) < need ||
-                Geometry::distance_to_segment(b, c, d) < need ||
-                Geometry::distance_to_segment(c, a, b) < need ||
-                Geometry::distance_to_segment(d, a, b) < need) {
-                return false;
-            }
+    std::vector<detail::SweepSegment> out_edges = detail::chain_sweep_segments(result);
+    std::vector<detail::SweepSegment> src_edges = detail::chain_sweep_segments(src);
+    std::vector<std::pair<std::size_t, std::size_t>> cand;
+    if (!detail::sweep_cross_pairs(out_edges, src_edges, need, cand)) {
+        return false;
+    }
+    for (const auto& pair : cand) {
+        const Point2D& a = result[pair.first];
+        const Point2D& b = result[pair.first + 1];
+        const Point2D& c = src[pair.second];
+        const Point2D& d = src[pair.second + 1];
+        if (internal::segments_cross(a, b, c, d) ||
+            Geometry::distance_to_segment(a, c, d) < need ||
+            Geometry::distance_to_segment(b, c, d) < need ||
+            Geometry::distance_to_segment(c, a, b) < need ||
+            Geometry::distance_to_segment(d, a, b) < need) {
+            return false;
         }
     }
     return true;

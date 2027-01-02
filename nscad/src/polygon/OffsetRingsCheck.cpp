@@ -23,6 +23,7 @@
 #include "nscad/precision.hpp"
 #include "internal/exact_orient.hpp"
 #include "internal/offset_construction.hpp"
+#include "internal/segment_sweep.hpp"
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
@@ -176,16 +177,19 @@ bool ring_simple_exact(const std::vector<Point2D>& ring) {
     if (n == 3) {
         return orient_sign(ring[0], ring[1], ring[2]) != 0;
     }
-    for (std::size_t i = 0; i < n; ++i) {
-        const Point2D& a = ring[i];
-        const Point2D& b = ring[(i + 1) % n];
-        for (std::size_t j = i + 2; j < n; ++j) {
-            if (i == 0 && j == n - 1) {
-                continue;
-            }
-            if (segments_meet(a, b, ring[j], ring[(j + 1) % n])) {
-                return false;
-            }
+    std::vector<SweepSegment> segs = ring_sweep_segments(ring);
+    std::vector<std::pair<std::size_t, std::size_t>> cand;
+    if (!::nscad::kernel::detail::sweep_overlap_pairs(segs, 0.0, cand)) {
+        return false;
+    }
+    for (const auto& pair : cand) {
+        const std::size_t i = pair.first;
+        const std::size_t j = pair.second;
+        if (j == i + 1 || (i == 0 && j + 1 == n)) {
+            continue;
+        }
+        if (segments_meet(ring[i], ring[(i + 1) % n], ring[j], ring[(j + 1) % n])) {
+            return false;
         }
     }
     return true;
@@ -261,12 +265,17 @@ bool interiors_disjoint(const std::vector<Point2D>& A, const std::vector<Point2D
         }
         contacts.push_back(p);
     };
-    for (std::size_t i = 0; i < A.size(); ++i) {
-        const Point2D& a = A[i];
-        const Point2D& b = A[(i + 1) % A.size()];
-        for (std::size_t j = 0; j < B.size(); ++j) {
-            const Point2D& c = B[j];
-            const Point2D& d = B[(j + 1) % B.size()];
+    std::vector<SweepSegment> sa = ring_sweep_segments(A);
+    std::vector<SweepSegment> sb = ring_sweep_segments(B);
+    std::vector<std::pair<std::size_t, std::size_t>> meet_cand;
+    if (!::nscad::kernel::detail::sweep_cross_pairs(sa, sb, 0.0, meet_cand)) {
+        return false;
+    }
+    for (const auto& pair : meet_cand) {
+        const Point2D& a = A[pair.first];
+        const Point2D& b = A[(pair.first + 1) % A.size()];
+        const Point2D& c = B[pair.second];
+        const Point2D& d = B[(pair.second + 1) % B.size()];
             if (!segments_meet(a, b, c, d)) {
                 continue;
             }
@@ -301,7 +310,6 @@ bool interiors_disjoint(const std::vector<Point2D>& A, const std::vector<Point2D
             if (o4 == 0 && on_closed_segment(c, d, b)) {
                 add_contact(b);
             }
-        }
     }
     if (contacts.empty()) {
         return point_in_ring(A[0], B) < 0 && point_in_ring(B[0], A) < 0;
@@ -359,20 +367,27 @@ int check_offset_rings(const Polygon2D& src, double distance,
     const double threshold = std::nextafter(std::nextafter(target, std::numeric_limits<double>::infinity()),
                                             std::numeric_limits<double>::infinity());
     const std::size_t m = src.size();
+    // Inflate by threshold / (1 - kSlack), rounded up, so every pair whose
+    // box_gap_lower is below threshold stays in the candidate set.
+    double pad = threshold / (1.0 - kSlack);
+    pad = std::nextafter(pad, std::numeric_limits<double>::infinity());
+    std::vector<SweepSegment> src_edges = ring_sweep_segments(src.vertices);
     for (const Polygon2D& ring : rings) {
-        const std::size_t n = ring.size();
-        for (std::size_t i = 0; i < n; ++i) {
-            const Point2D& p = ring[i];
-            const Point2D& q = ring[(i + 1) % n];
-            for (std::size_t j = 0; j < m; ++j) {
-                const Point2D& a = src[j];
-                const Point2D& b = src[(j + 1) % m];
-                if (box_gap_lower(p, q, a, b) >= threshold) {
-                    continue;
-                }
-                if (!(segment_segment_lower(p, q, a, b) >= threshold)) {
-                    return 3;
-                }
+        std::vector<SweepSegment> ring_edges = ring_sweep_segments(ring.vertices);
+        std::vector<std::pair<std::size_t, std::size_t>> cand;
+        if (!::nscad::kernel::detail::sweep_cross_pairs(ring_edges, src_edges, pad, cand)) {
+            return 3;
+        }
+        for (const auto& pair : cand) {
+            const Point2D& p = ring[pair.first];
+            const Point2D& q = ring[(pair.first + 1) % ring.size()];
+            const Point2D& a = src[pair.second];
+            const Point2D& b = src[(pair.second + 1) % m];
+            if (box_gap_lower(p, q, a, b) >= threshold) {
+                continue;
+            }
+            if (!(segment_segment_lower(p, q, a, b) >= threshold)) {
+                return 3;
             }
         }
     }

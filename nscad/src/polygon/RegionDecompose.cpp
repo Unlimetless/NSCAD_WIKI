@@ -25,14 +25,29 @@ void write_err(KernelError* err, KernelError code) noexcept {
     }
 }
 
-[[nodiscard]] bool material_side(const Region& r, const Point2D& from, const Point2D& to,
-                                 bool left) noexcept {
-    const arrangement::Sides outer = arrangement::ring_sides(r.outer.vertices, from, to);
+struct RegionSideIndex {
+    arrangement::RingSideIndex outer;
+    std::vector<arrangement::RingSideIndex> holes;
+};
+
+[[nodiscard]] RegionSideIndex make_region_index(const Region& r) {
+    RegionSideIndex index;
+    index.outer = arrangement::RingSideIndex(r.outer.vertices);
+    index.holes.reserve(r.holes.size());
+    for (const Polygon2D& hole : r.holes) {
+        index.holes.emplace_back(hole.vertices);
+    }
+    return index;
+}
+
+[[nodiscard]] bool material_side(const RegionSideIndex& index, const Point2D& from,
+                                 const Point2D& to, bool left) noexcept {
+    const arrangement::Sides outer = index.outer.sides(from, to);
     if (!(left ? outer.left : outer.right)) {
         return false;
     }
-    for (const Polygon2D& hole : r.holes) {
-        const arrangement::Sides hs = arrangement::ring_sides(hole.vertices, from, to);
+    for (const arrangement::RingSideIndex& hole : index.holes) {
+        const arrangement::Sides hs = hole.sides(from, to);
         if (left ? hs.left : hs.right) {
             return false;
         }
@@ -61,12 +76,13 @@ void write_err(KernelError* err, KernelError code) noexcept {
         error = KernelError::BooleanTopologyError;
         return {};
     }
+    const RegionSideIndex index = make_region_index(r);
     std::vector<char> keep(halves.size(), 0);
     for (std::size_t i = 0; i < halves.size(); ++i) {
         const Point2D& from = g.nodes[halves[i].from];
         const Point2D& to = g.nodes[halves[i].to];
-        const bool left = material_side(r, from, to, true);
-        const bool right = material_side(r, from, to, false);
+        const bool left = material_side(index, from, to, true);
+        const bool right = material_side(index, from, to, false);
         if (left != right && left) {
             keep[i] = 1;
         }

@@ -1,6 +1,7 @@
 // Tests for src/edit/EditOffset.cpp.
 #include "test_framework.h"
 #include "kernel.h"
+#include "internal/work_budget.hpp"
 #include <cmath>
 #include <iostream>
 #include <limits>
@@ -407,8 +408,24 @@ TEST_CASE(Edit_OffsetBudgetOverflowIsWorkBudgetExceeded) {
     ASSERT_TRUE(id != 0);
     const std::size_t depth = db.undo_depth();
     ASSERT_TRUE(db.offset_entity(id, 2000.0).empty());
-    ASSERT_EQ(db.last_error(), KernelError::WorkBudgetExceeded);
+    ASSERT_EQ(db.last_error(), KernelError::DegeneratePolyline);
     ASSERT_EQ(db.undo_depth(), depth);
     ASSERT_TRUE(db.get_entity(id) != nullptr);
+
+    CadDatabase small;
+    const uint64_t square = small.add_polyline({{0.0, 0.0}, {10.0, 0.0}, {10.0, 10.0}, {0.0, 10.0}},
+                                               true);
+    ASSERT_TRUE(square != 0);
+    detail::WorkBudget tight{0, 1, false};
+    std::vector<uint64_t> over;
+    {
+        detail::BudgetScope scope(tight);
+        over = small.offset_entity(square, 1.0);
+    }
+    ASSERT_TRUE(over.empty());
+    ASSERT_EQ(small.last_error(), KernelError::WorkBudgetExceeded);
+    ASSERT_EQ(tight.used, std::size_t{1});
+    ASSERT_TRUE(tight.exceeded);
+    ASSERT_TRUE(small.get_entity(square) != nullptr);
     return true;
 }

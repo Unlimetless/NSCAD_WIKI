@@ -12,6 +12,7 @@
 #include "nscad/precision.hpp"
 #include "nscad/polygon_boolean.hpp"
 #include "internal/refint.hpp"
+#include "internal/segment_sweep.hpp"
 #include <algorithm>
 #include <cstddef>
 #include <utility>
@@ -25,18 +26,22 @@ namespace {
 // GEOMETRIC_EPS of an edge of the other (two segments that do not cross
 // are at the distance of an end of one to the other).
 bool rings_meet(const std::vector<Point2D>& a, const std::vector<Point2D>& b) noexcept {
-    for (std::size_t i = 0; i < a.size(); ++i) {
-        const Point2D& p1 = a[i];
-        const Point2D& p2 = a[(i + 1) % a.size()];
-        for (std::size_t j = 0; j < b.size(); ++j) {
-            const Point2D& q1 = b[j];
-            const Point2D& q2 = b[(j + 1) % b.size()];
-            Point2D hit{0.0, 0.0};
-            if (Geometry::intersect_segments(p1, p2, q1, q2, hit) ||
-                Geometry::distance_to_segment(p1, q1, q2) <= policy::GEOMETRIC_EPS ||
-                Geometry::distance_to_segment(q1, p1, p2) <= policy::GEOMETRIC_EPS) {
-                return true;
-            }
+    std::vector<SweepSegment> sa = ring_sweep_segments(a);
+    std::vector<SweepSegment> sb = ring_sweep_segments(b);
+    std::vector<std::pair<std::size_t, std::size_t>> cand;
+    if (!::nscad::kernel::detail::sweep_cross_pairs(sa, sb, policy::GEOMETRIC_EPS, cand)) {
+        return true;
+    }
+    for (const auto& pair : cand) {
+        const Point2D& p1 = a[pair.first];
+        const Point2D& p2 = a[(pair.first + 1) % a.size()];
+        const Point2D& q1 = b[pair.second];
+        const Point2D& q2 = b[(pair.second + 1) % b.size()];
+        Point2D hit{0.0, 0.0};
+        if (Geometry::intersect_segments(p1, p2, q1, q2, hit) ||
+            Geometry::distance_to_segment(p1, q1, q2) <= policy::GEOMETRIC_EPS ||
+            Geometry::distance_to_segment(q1, p1, p2) <= policy::GEOMETRIC_EPS) {
+            return true;
         }
     }
     return false;

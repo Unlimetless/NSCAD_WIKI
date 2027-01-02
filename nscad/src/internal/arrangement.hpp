@@ -63,7 +63,36 @@ struct Sides {
 [[nodiscard]] Sides ring_sides(const std::vector<Point2D>& ring, const Point2D& from,
                                const Point2D& to) noexcept;
 
+[[nodiscard]] bool ring_contains(const std::vector<Point2D>& ring, const Point2D& p) noexcept;
+
+class RingSideIndex {
+public:
+    RingSideIndex() = default;
+    explicit RingSideIndex(const std::vector<Point2D>& ring);
+    [[nodiscard]] Sides sides(const Point2D& from, const Point2D& to) const noexcept;
+    [[nodiscard]] int dir_on_segment(const Point2D& from, const Point2D& to) const noexcept;
+    [[nodiscard]] int winding_at(const Point2D& p) const noexcept;
+
+private:
+    std::vector<Point2D> ring_;
+    double y0_ = 0.0;
+    double ry0_ = 0.0;
+    double y_scale_ = 0.0;
+    double ry_scale_ = 0.0;
+    std::vector<std::vector<std::size_t>> y_buckets_;
+    std::vector<std::vector<std::size_t>> ry_buckets_;
+};
+
 [[nodiscard]] bool build_halves(const Graph& g, std::vector<Half>& halves);
+
+// Walks every face of the arrangement. A positive-area face is material
+// when `material(ctx, sample)` is true for an interior sample. A half is
+// kept when its left face is material and its right face is not.
+using FaceSampleMaterial = bool (*)(void* ctx, const Point2D& sample);
+
+[[nodiscard]] bool classify_faces(const Graph& g, const std::vector<Half>& halves,
+                                  FaceSampleMaterial material, void* ctx,
+                                  std::vector<char>& keep);
 
 [[nodiscard]] bool trace_selected_loops(const Graph& g, const std::vector<Half>& halves,
                                         const std::vector<char>& keep,

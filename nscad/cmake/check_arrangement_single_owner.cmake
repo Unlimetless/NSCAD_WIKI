@@ -3,8 +3,10 @@
 # Run as: cmake -DSRC_DIR=<repo>/src -P check_arrangement_single_owner.cmake
 #
 # Fails when a retired engine name remains, when a shared arrangement,
-# classification, or tracing helper is defined outside Arrangement.cpp /
-# arrangement.hpp, or when OffsetRings drop helpers skip charge_work().
+# classification, or tracing helper is defined outside the arrangement
+# owner files / arrangement.hpp, when a non-owner file contains an inline
+# face walker (twin_at, classify_offset_faces, or outgoing + halves +
+# atan2), or when OffsetRings drop helpers skip charge_work().
 if(NOT DEFINED SRC_DIR)
     message(FATAL_ERROR "check_arrangement_single_owner: SRC_DIR is not set")
 endif()
@@ -17,8 +19,13 @@ if(NOT files)
 endif()
 
 set(OWNERS
-    "boolean/Arrangement.cpp"
+    "boolean/ArrangementGraph.cpp"
+    "boolean/ArrangementWinding.cpp"
+    "boolean/ArrangementTrace.cpp"
     "internal/arrangement.hpp"
+    "internal/arrangement_impl.hpp"
+    "geometry/SegmentSweep.cpp"
+    "internal/segment_sweep.hpp"
 )
 set(SYMBOLS
     "cluster_points"
@@ -36,6 +43,11 @@ set(SYMBOLS
     "ray_crosses"
     "winding_on_ray"
     "heading"
+    "sweep_overlap_pairs"
+    "sweep_cross_pairs"
+    "sweep_point_hits"
+    "classify_faces"
+    "build_halves"
 )
 set(RETIRED
     "build_vertex_nodes_boolean"
@@ -73,7 +85,7 @@ foreach(f IN LISTS files)
             if(NOT hit)
                 continue()
             endif()
-            string(REGEX MATCH "arrangement::${name}[ \t]*\\(" owned "${code}")
+            string(REGEX MATCH "(arrangement|detail)::${name}[ \t]*\\(" owned "${code}")
             if(NOT owned)
                 message("src/${f}: second owner of ${name}")
                 set(failed 1)
@@ -84,7 +96,32 @@ foreach(f IN LISTS files)
             message("src/${f}: (void)outgoing remains")
             set(failed 1)
         endif()
+        string(FIND "${code}" "twin_at" twin_at)
+        if(NOT twin_at EQUAL -1)
+            message("src/${f}: inline face walker twin_at")
+            set(failed 1)
+        endif()
+        string(FIND "${code}" "classify_offset_faces" class_off)
+        if(NOT class_off EQUAL -1)
+            message("src/${f}: inline offset face walker")
+            set(failed 1)
+        endif()
     endforeach()
+    set(is_owner 0)
+    foreach(owner IN LISTS OWNERS)
+        if(f STREQUAL owner)
+            set(is_owner 1)
+        endif()
+    endforeach()
+    if(NOT is_owner)
+        string(FIND "${text}" "outgoing" has_out)
+        string(FIND "${text}" "halves[" has_halves)
+        string(FIND "${text}" "atan2" has_atan)
+        if(NOT has_out EQUAL -1 AND NOT has_halves EQUAL -1 AND NOT has_atan EQUAL -1)
+            message("src/${f}: inline half-edge face walker")
+            set(failed 1)
+        endif()
+    endif()
 endforeach()
 
 file(READ "${SRC_DIR}/polygon/OffsetRings.cpp" offset_text)

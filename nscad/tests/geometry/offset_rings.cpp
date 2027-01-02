@@ -1800,3 +1800,68 @@ TEST_CASE(Polygon_ANeckFirstPutsTheRightRectangleFirst) {
     ASSERT_NEAR(db.get_entity(id)->points()[0].y, 2.0, 1e-9);
     return true;
 }
+
+namespace {
+
+std::vector<Point2D> timing_chain(int n) {
+    const int lobes = n / 8 > 2 ? n / 8 : 2;
+    std::vector<Point2D> v;
+    for (int i = 0; i < lobes; ++i) {
+        const double x = 5.0 * static_cast<double>(i);
+        v.push_back(Point2D{x, 0.0});
+        v.push_back(Point2D{x + 4.0, 0.0});
+        if (i < lobes - 1) {
+            v.push_back(Point2D{x + 4.0, 1.75});
+            v.push_back(Point2D{x + 5.0, 1.75});
+        }
+    }
+    for (int i = lobes - 1; i >= 0; --i) {
+        const double x = 5.0 * static_cast<double>(i);
+        v.push_back(Point2D{x + 4.0, 4.0});
+        v.push_back(Point2D{x, 4.0});
+        if (i > 0) {
+            v.push_back(Point2D{x, 2.25});
+            v.push_back(Point2D{x - 1.0, 2.25});
+        }
+    }
+    return v;
+}
+
+std::vector<Point2D> timing_star(int n) {
+    std::vector<Point2D> v;
+    v.reserve(static_cast<std::size_t>(n));
+    for (int i = 0; i < n; ++i) {
+        const double t = (2.0 * PI * static_cast<double>(i)) / static_cast<double>(n);
+        const double r = (i % 2) != 0 ? 6.0 : 10.0;
+        v.push_back(Point2D{r * std::cos(t), r * std::sin(t)});
+    }
+    return v;
+}
+
+}  // namespace
+
+TEST_CASE(OffsetRings_Chain996InsetKeepsLobes) {
+    const Polygon2D chain(timing_chain(1000));
+    ASSERT_EQ(chain.size(), std::size_t{996});
+    KernelError err = KernelError::None;
+    const std::vector<Polygon2D> rings = offset_rings(chain, 0.5, 4.0, &err);
+    ASSERT_EQ(err, KernelError::None);
+    ASSERT_EQ(rings.size(), std::size_t{125});
+    return true;
+}
+
+TEST_CASE(OffsetRings_Star1000DistanceOneKeepsRing) {
+    const Polygon2D star(timing_star(1000));
+    ASSERT_EQ(star.size(), std::size_t{1000});
+    KernelError err = KernelError::None;
+    detail::OffsetConstructionStats stats;
+    const std::vector<Polygon2D> rings = offset_rings(star, 1.0, 4.0, &err);
+    ASSERT_EQ(err, KernelError::None);
+    ASSERT_EQ(rings.size(), std::size_t{1});
+    ASSERT_EQ(rings[0].size(), std::size_t{500});
+    const std::vector<Polygon2D> built =
+        detail::offset_rings_by_boolean(star, 1.0, 4.0, &stats);
+    ASSERT_TRUE(stats.fail_reason != 75);
+    ASSERT_EQ(built.size(), std::size_t{1});
+    return true;
+}

@@ -1,8 +1,10 @@
 // NSCAD 2D CAD Kernel - Formal Region Unit Tests
 #include "test_framework.h"
 #include "kernel.h"
+#include "internal/work_budget.hpp"
 #include <cmath>
 #include <limits>
+#include <vector>
 
 using namespace nscad::kernel;
 
@@ -359,13 +361,28 @@ TEST_CASE(Region_TopologyBudgetOverflowIsEmpty) {
     huge.outer = Polygon2D(verts);
     ASSERT_EQ(huge.outer.validate(), KernelError::None);
     KernelError err = KernelError::None;
-    ASSERT_TRUE(decompose_into_simple_regions(huge, &err).empty());
-    ASSERT_EQ(err, KernelError::WorkBudgetExceeded);
+    const std::vector<Region> parts = decompose_into_simple_regions(huge, &err);
+    ASSERT_EQ(err, KernelError::None);
+    ASSERT_EQ(parts.size(), std::size_t{1});
 
     const Polygon2D clip{{0.0, 0.0}, {1.0, 0.0}, {1.0, 1.0}, {0.0, 1.0}};
     const PolyBoolResult over = polygon_boolean(verts, clip.vertices, PolygonBoolOp::Union);
-    ASSERT_TRUE(over.empty());
-    ASSERT_EQ(over.error, KernelError::WorkBudgetExceeded);
+    ASSERT_EQ(over.error, KernelError::None);
+    ASSERT_EQ(over.shapes.size(), std::size_t{1});
+
+    Region square;
+    square.outer = make_ccw_square(0.0, 0.0, 2.0, 2.0);
+    detail::WorkBudget tight{0, 1, false};
+    KernelError tight_err = KernelError::None;
+    std::vector<Region> tight_parts;
+    {
+        detail::BudgetScope scope(tight);
+        tight_parts = decompose_into_simple_regions(square, &tight_err);
+    }
+    ASSERT_TRUE(tight_parts.empty());
+    ASSERT_EQ(tight_err, KernelError::WorkBudgetExceeded);
+    ASSERT_EQ(tight.used, std::size_t{1});
+    ASSERT_TRUE(tight.exceeded);
     return true;
 }
 
@@ -603,8 +620,24 @@ TEST_CASE(RegionBoolean_BudgetOverflowIsEmpty) {
     Region clip;
     clip.outer = make_ccw_square(0.0, 0.0, 1.0, 1.0);
     const RegionBoolResult over = region_boolean(huge, clip, PolygonBoolOp::Union);
-    ASSERT_TRUE(over.empty());
-    ASSERT_EQ(over.error, KernelError::WorkBudgetExceeded);
+    ASSERT_EQ(over.error, KernelError::None);
+    ASSERT_EQ(over.shapes.size(), std::size_t{1});
+
+    Region hole;
+    hole.outer = make_ccw_square(0.0, 0.0, 2.0, 2.0);
+    hole.holes.push_back(make_cw_square(0.5, 0.5, 1.5, 1.5));
+    Region clip_small;
+    clip_small.outer = make_ccw_square(1.0, 1.0, 3.0, 3.0);
+    detail::WorkBudget tight{0, 1, false};
+    RegionBoolResult tight_over;
+    {
+        detail::BudgetScope scope(tight);
+        tight_over = region_boolean(hole, clip_small, PolygonBoolOp::Union);
+    }
+    ASSERT_TRUE(tight_over.empty());
+    ASSERT_EQ(tight_over.error, KernelError::WorkBudgetExceeded);
+    ASSERT_EQ(tight.used, std::size_t{1});
+    ASSERT_TRUE(tight.exceeded);
     return true;
 }
 

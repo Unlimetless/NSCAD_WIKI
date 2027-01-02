@@ -3,6 +3,7 @@
 #include "internal/work_budget.hpp"
 #include <cmath>
 #include <limits>
+#include <vector>
 
 using namespace nscad::kernel;
 
@@ -205,7 +206,7 @@ TEST_CASE(PolygonBoolean_DifferenceTightBudgetIsWorkBudgetExceeded) {
     std::vector<Point2D> outer = {{0.0, 0.0}, {20.0, 0.0}, {20.0, 20.0}, {0.0, 20.0}};
     std::vector<Point2D> inner = {{5.0, 5.0}, {15.0, 5.0}, {15.0, 15.0}, {5.0, 15.0}};
 
-    detail::WorkBudget tight{0, 136, false};
+    detail::WorkBudget tight{0, 96, false};
     PolyBoolResult over;
     {
         detail::BudgetScope scope(tight);
@@ -213,7 +214,25 @@ TEST_CASE(PolygonBoolean_DifferenceTightBudgetIsWorkBudgetExceeded) {
     }
     ASSERT_TRUE(over.empty());
     ASSERT_EQ(over.error, KernelError::WorkBudgetExceeded);
-    ASSERT_EQ(tight.used, std::size_t{136});
+    ASSERT_EQ(tight.used, std::size_t{96});
     ASSERT_TRUE(tight.exceeded);
+    return true;
+}
+
+TEST_CASE(PolygonBoolean_FifteenThousandGonUnionSucceeds) {
+    constexpr std::size_t n = 15000;
+    std::vector<Point2D> verts;
+    verts.reserve(n);
+    for (std::size_t i = 0; i < n; ++i) {
+        const double t = (2.0 * PI * static_cast<double>(i)) / static_cast<double>(n);
+        verts.push_back(Point2D{10.0 * std::cos(t), 10.0 * std::sin(t)});
+    }
+    std::vector<Point2D> shifted = verts;
+    for (Point2D& p : shifted) {
+        p.x += 1.0;
+    }
+    const PolyBoolResult united = polygon_boolean(verts, shifted, PolygonBoolOp::Union);
+    ASSERT_EQ(united.error, KernelError::None);
+    ASSERT_TRUE(!united.empty());
     return true;
 }

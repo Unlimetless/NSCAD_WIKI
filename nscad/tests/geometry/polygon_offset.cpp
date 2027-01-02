@@ -7,6 +7,7 @@
 #include <cstring>
 
 #include <algorithm>
+#include <chrono>
 #include <cmath>
 #include <cstdint>
 #include <iostream>
@@ -970,19 +971,18 @@ TEST_CASE(OffsetRings_ErrChannelAndBudgetOverflow) {
     for (std::size_t i = 0; i < kept64.size(); ++i) {
         ASSERT_TRUE(same64[0][i].exact_equal(kept64[i]));
     }
-    ASSERT_EQ(tight_ok.used, std::size_t{0});
+    ASSERT_EQ(tight_ok.used, std::size_t{256});
 
-    ASSERT_TRUE(offset(poly64, 2000.0, 4.0).empty());
     err = KernelError::None;
-    detail::WorkBudget tight_over{0, 1000, false};
+    detail::WorkBudget tight_over{0, 100, false};
     std::vector<Polygon2D> over64;
     {
         detail::BudgetScope scope(tight_over);
-        over64 = offset_rings(poly64, 2000.0, 4.0, &err);
+        over64 = offset_rings(poly64, 1.0, 4.0, &err);
     }
     ASSERT_TRUE(over64.empty());
     ASSERT_EQ(err, KernelError::WorkBudgetExceeded);
-    ASSERT_EQ(tight_over.used, std::size_t{1000});
+    ASSERT_EQ(tight_over.used, std::size_t{100});
 
     constexpr std::size_t n = 14143;
     std::vector<Point2D> verts;
@@ -996,6 +996,25 @@ TEST_CASE(OffsetRings_ErrChannelAndBudgetOverflow) {
     ASSERT_TRUE(offset(huge, 2000.0, 4.0).empty());
     err = KernelError::None;
     ASSERT_TRUE(offset_rings(huge, 2000.0, 4.0, &err).empty());
-    ASSERT_EQ(err, KernelError::WorkBudgetExceeded);
+    ASSERT_EQ(err, KernelError::None);
+    return true;
+}
+
+TEST_CASE(Polygon_OffsetFifteenThousandGonKeepsVertexCount) {
+    constexpr std::size_t n = 15000;
+    std::vector<Point2D> verts;
+    verts.reserve(n);
+    for (std::size_t i = 0; i < n; ++i) {
+        const double t = (2.0 * PI * static_cast<double>(i)) / static_cast<double>(n);
+        verts.push_back(Point2D{10.0 * std::cos(t), 10.0 * std::sin(t)});
+    }
+    const Polygon2D huge(verts);
+    ASSERT_EQ(huge.validate(), KernelError::None);
+    const auto t0 = std::chrono::steady_clock::now();
+    const Polygon2D grown = offset(huge, -0.2, 4.0);
+    const double ms =
+        std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+    ASSERT_EQ(grown.size(), n);
+    ASSERT_TRUE(ms <= 4000.0);
     return true;
 }

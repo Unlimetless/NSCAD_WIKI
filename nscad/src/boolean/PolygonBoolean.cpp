@@ -3,7 +3,8 @@
 // Public entry points:
 //   polygon_boolean          - evaluates Union, Intersection, Difference, or Xor on two polygons
 //
-// Shared with: src/boolean/Arrangement.cpp via src/internal/arrangement.hpp
+// Shared with: src/boolean/ArrangementGraph.cpp, ArrangementWinding.cpp,
+// and ArrangementTrace.cpp via src/internal/arrangement.hpp
 // Tests: tests/geometry/boolean_basics.cpp, tests/boolean/coincidence_predicate_contract.cpp, tests/boolean/eps_boundary_contract.cpp
 // Contract: never a wrong result; may return empty
 #include "nscad/polygon_boolean.hpp"

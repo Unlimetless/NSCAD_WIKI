@@ -36,6 +36,7 @@
 #include "nscad/polygon_offset.hpp"
 #include "nscad/precision.hpp"
 #include "internal/arrangement.hpp"
+#include "internal/segment_sweep.hpp"
 #include "internal/loop_width.hpp"
 #include "internal/offset_construction.hpp"
 #include "internal/polygon_boolean_internal.hpp"
@@ -338,44 +339,102 @@ bool construction_pieces(const Polygon2D& ring, const std::vector<OffsetLine>& l
     return true;
 }
 
-[[nodiscard]] bool point_outside_piece_box(const Point2D& p,
-                                           const std::vector<Point2D>& piece) noexcept {
+struct PieceBox {
+    double min_x = 0.0;
+    double max_x = 0.0;
+    double min_y = 0.0;
+    double max_y = 0.0;
+    Point2D centre{};
+    Point2D axis_u{1.0, 0.0};
+    Point2D axis_v{0.0, 1.0};
+    double half_u = 0.0;
+    double half_v = 0.0;
+    bool oriented = false;
+};
+
+[[nodiscard]] PieceBox piece_box(const std::vector<Point2D>& piece) noexcept {
+    PieceBox box;
     if (piece.empty()) {
+        return box;
+    }
+    box.min_x = box.max_x = piece[0].x;
+    box.min_y = box.max_y = piece[0].y;
+    std::size_t longest = 0;
+    double longest_len = -1.0;
+    for (std::size_t i = 0; i < piece.size(); ++i) {
+        box.min_x = std::min(box.min_x, piece[i].x);
+        box.max_x = std::max(box.max_x, piece[i].x);
+        box.min_y = std::min(box.min_y, piece[i].y);
+        box.max_y = std::max(box.max_y, piece[i].y);
+        const double len = (piece[(i + 1) % piece.size()] - piece[i]).length();
+        if (len > longest_len) {
+            longest_len = len;
+            longest = i;
+        }
+    }
+    if (!(longest_len > 0.0) || piece.size() < 2) {
+        return box;
+    }
+    const Point2D dir = piece[(longest + 1) % piece.size()] - piece[longest];
+    box.axis_u = dir / longest_len;
+    box.axis_v = Point2D{-box.axis_u.y, box.axis_u.x};
+    double min_u = piece[0].dot(box.axis_u);
+    double max_u = min_u;
+    double min_v = piece[0].dot(box.axis_v);
+    double max_v = min_v;
+    for (const Point2D& q : piece) {
+        const double u = q.dot(box.axis_u);
+        const double v = q.dot(box.axis_v);
+        min_u = std::min(min_u, u);
+        max_u = std::max(max_u, u);
+        min_v = std::min(min_v, v);
+        max_v = std::max(max_v, v);
+    }
+    box.half_u = 0.5 * (max_u - min_u);
+    box.half_v = 0.5 * (max_v - min_v);
+    box.centre = box.axis_u * (0.5 * (min_u + max_u)) + box.axis_v * (0.5 * (min_v + max_v));
+    box.oriented = std::isfinite(box.half_u) && std::isfinite(box.half_v) &&
+                   std::isfinite(box.centre.x) && std::isfinite(box.centre.y);
+    return box;
+}
+
+[[nodiscard]] bool point_outside_piece_box(const Point2D& p, const PieceBox& box) noexcept {
+    const double eps = policy::GEOMETRIC_EPS;
+    if (p.x < box.min_x - eps || p.x > box.max_x + eps || p.y < box.min_y - eps ||
+        p.y > box.max_y + eps) {
         return true;
     }
-    double min_x = piece[0].x;
-    double max_x = piece[0].x;
-    double min_y = piece[0].y;
-    double max_y = piece[0].y;
-    for (std::size_t i = 1; i < piece.size(); ++i) {
-        min_x = std::min(min_x, piece[i].x);
-        max_x = std::max(max_x, piece[i].x);
-        min_y = std::min(min_y, piece[i].y);
-        max_y = std::max(max_y, piece[i].y);
+    if (!box.oriented) {
+        return false;
     }
-    const double eps = policy::GEOMETRIC_EPS;
-    return p.x < min_x - eps || p.x > max_x + eps || p.y < min_y - eps || p.y > max_y + eps;
+    const Point2D d = p - box.centre;
+    return std::abs(d.dot(box.axis_u)) > box.half_u + eps ||
+           std::abs(d.dot(box.axis_v)) > box.half_v + eps;
 }
 
-[[nodiscard]] bool ring_material(const std::vector<Point2D>& ring, const Point2D& from,
-                                 const Point2D& to, bool left) noexcept {
-    const arrangement::Sides sides = arrangement::ring_sides(ring, from, to);
-    return left ? sides.left : sides.right;
-}
+struct OffsetSideIndex {
+    arrangement::RingSideIndex source;
+    std::vector<arrangement::RingSideIndex> pieces;
+};
 
-[[nodiscard]] bool ring_material(const Polygon2D& ring, const Point2D& from, const Point2D& to,
-                                 bool left) noexcept {
-    return ring_material(ring.vertices, from, to, left);
-}
-
-[[nodiscard]] bool piece_union_material(const std::vector<std::vector<Point2D>>& pieces,
-                                        const Point2D& from, const Point2D& to, bool left) noexcept {
-    const Point2D mid{(from.x + to.x) * 0.5, (from.y + to.y) * 0.5};
+[[nodiscard]] OffsetSideIndex make_offset_index(const Polygon2D& ring,
+                                                const std::vector<std::vector<Point2D>>& pieces) {
+    OffsetSideIndex index;
+    index.source = arrangement::RingSideIndex(ring.vertices);
+    index.pieces.reserve(pieces.size());
     for (const std::vector<Point2D>& piece : pieces) {
-        if (point_outside_piece_box(mid, piece)) {
+        index.pieces.emplace_back(piece);
+    }
+    return index;
+}
+
+[[nodiscard]] bool piece_union_contains(const OffsetSideIndex& index,
+                                        const std::vector<PieceBox>& boxes, const Point2D& p) noexcept {
+    for (std::size_t i = 0; i < index.pieces.size(); ++i) {
+        if (point_outside_piece_box(p, boxes[i])) {
             continue;
         }
-        if (ring_material(piece, from, to, left)) {
+        if (index.pieces[i].winding_at(p) != 0) {
             return true;
         }
         if (detail::budget_exceeded()) {
@@ -385,12 +444,34 @@ bool construction_pieces(const Polygon2D& ring, const std::vector<OffsetLine>& l
     return false;
 }
 
-[[nodiscard]] bool offset_material(const Polygon2D& ring,
-                                   const std::vector<std::vector<Point2D>>& pieces, bool inset,
-                                   const Point2D& from, const Point2D& to, bool left) noexcept {
-    const bool in_p = ring_material(ring, from, to, left);
-    const bool in_pieces = piece_union_material(pieces, from, to, left);
-    return inset ? (in_p && !in_pieces) : (in_p || in_pieces);
+[[nodiscard]] bool offset_point_material(const OffsetSideIndex& index,
+                                         const std::vector<PieceBox>& boxes, bool inset,
+                                         const Point2D& p) noexcept {
+    const bool in_p = index.source.winding_at(p) != 0;
+    if (inset) {
+        if (!in_p) {
+            return false;
+        }
+        return !piece_union_contains(index, boxes, p);
+    }
+    if (in_p) {
+        return true;
+    }
+    return piece_union_contains(index, boxes, p);
+}
+
+struct OffsetMaterialCtx {
+    const OffsetSideIndex* index = nullptr;
+    const std::vector<PieceBox>* boxes = nullptr;
+    bool inset = false;
+};
+
+bool offset_face_material(void* ctx, const Point2D& sample) {
+    const auto* material = static_cast<const OffsetMaterialCtx*>(ctx);
+    if (material == nullptr || material->index == nullptr || material->boxes == nullptr) {
+        return false;
+    }
+    return offset_point_material(*material->index, *material->boxes, material->inset, sample);
 }
 
 [[nodiscard]] bool drop_thin(const std::vector<Point2D>& loop) noexcept {
@@ -522,18 +603,16 @@ bool arrange_parts(const Polygon2D& ring, const std::vector<std::vector<Point2D>
         arranged_pieces.push_back(g.arranged[p]);
     }
     const Polygon2D arranged_p(g.arranged[0]);
-    for (std::size_t i = 0; i < halves.size(); ++i) {
-        const Point2D& from = g.nodes[halves[i].from];
-        const Point2D& to = g.nodes[halves[i].to];
-        const bool left = offset_material(arranged_p, arranged_pieces, inset, from, to, true);
-        const bool right = offset_material(arranged_p, arranged_pieces, inset, from, to, false);
-        if (left != right && left) {
-            keep[i] = 1;
-        }
-        if (detail::budget_exceeded()) {
-            set_arrange_fail(stats);
-            return false;
-        }
+    std::vector<PieceBox> piece_boxes;
+    piece_boxes.reserve(arranged_pieces.size());
+    for (const std::vector<Point2D>& piece : arranged_pieces) {
+        piece_boxes.push_back(piece_box(piece));
+    }
+    const OffsetSideIndex side_index = make_offset_index(arranged_p, arranged_pieces);
+    OffsetMaterialCtx material_ctx{&side_index, &piece_boxes, inset};
+    if (!arrangement::classify_faces(g, halves, offset_face_material, &material_ctx, keep)) {
+        set_arrange_fail(stats);
+        return false;
     }
     std::vector<std::vector<Point2D>> loops;
     KernelError trace_error = KernelError::None;
@@ -795,14 +874,24 @@ std::vector<Polygon2D> offset_rings_by_boolean(const Polygon2D& src, double dist
     // GEOMETRIC_EPS long that folds back at a convex corner, so that its
     // two neighbours cross) has no construction result: the list is empty,
     // as offset() is.
-    const std::size_t simple_n = ring.size();
-    if (simple_n >= 2 && !detail::charge_work(simple_n * (simple_n - 1) / 2)) {
+    if (!detail::charge_work()) {
         stats.fail_reason = 20 + static_cast<int>(KernelError::WorkBudgetExceeded);
         return {};
     }
     if (!ring.is_simple()) {
         stats.fail_reason = 2;
         return {};
+    }
+    // An inset of distance d is empty when d is at least half the shorter
+    // side of the axis-aligned box: every interior point is at most that
+    // far from the boundary. The construction pieces of such an inset
+    // cover the ring and need not be arranged.
+    if (distance > 0.0) {
+        const Bounds2D box = ring.bounds();
+        const double span = std::min(box.width(), box.height());
+        if (box.is_empty() || !std::isfinite(span) || !(span > 0.0) || distance >= 0.5 * span) {
+            return {};
+        }
     }
     const std::vector<OffsetLine> lines = offset_lines(ring, distance);
     std::vector<std::vector<Point2D>> pieces;
@@ -853,33 +942,56 @@ std::vector<Polygon2D> offset_rings_by_boolean(const Polygon2D& src, double dist
             }
         }
         std::vector<Point2D> hits;
+        std::vector<detail::SweepSegment> segs;
+        segs.reserve(edges.size());
         for (std::size_t i = 0; i < edges.size(); ++i) {
-            for (std::size_t j = i + 1; j < edges.size(); ++j) {
-                if (arrangement::segments_apart(edges[i].first, edges[i].second, edges[j].first,
-                                                edges[j].second)) {
-                    continue;
-                }
-                if (!detail::charge_work()) {
-                    return false;
-                }
-                Point2D hit{};
-                if (arrangement::proper_crossing(edges[i].first, edges[i].second, edges[j].first,
-                                                 edges[j].second, hit)) {
-                    hits.push_back(hit);
-                }
+            segs.push_back(detail::SweepSegment{edges[i].first, edges[i].second, i});
+        }
+        std::vector<std::pair<std::size_t, std::size_t>> cand;
+        if (!detail::sweep_overlap_pairs(segs, 0.0, cand)) {
+            return false;
+        }
+        for (const auto& pair : cand) {
+            const std::size_t i = pair.first;
+            const std::size_t j = pair.second;
+            if (arrangement::segments_apart(edges[i].first, edges[i].second, edges[j].first,
+                                            edges[j].second)) {
+                continue;
+            }
+            if (!detail::charge_work()) {
+                return false;
+            }
+            Point2D hit{};
+            if (arrangement::proper_crossing(edges[i].first, edges[i].second, edges[j].first,
+                                             edges[j].second, hit)) {
+                hits.push_back(hit);
             }
         }
+        std::vector<Point2D> out_pts;
         for (const Polygon2D& out : rings) {
-            for (const Point2D& v : out.vertices) {
-                for (const Point2D& hit : hits) {
-                    if (!detail::charge_work()) {
-                        return false;
-                    }
-                    if (internal::coincident(v, hit, hit) &&
-                        (v - hit).length() > policy::CLEARANCE_SLACK) {
-                        return true;
-                    }
-                }
+            out_pts.insert(out_pts.end(), out.vertices.begin(), out.vertices.end());
+        }
+        std::vector<detail::SweepSegment> hit_segs;
+        hit_segs.reserve(hits.size());
+        for (std::size_t h = 0; h < hits.size(); ++h) {
+            hit_segs.push_back(detail::SweepSegment{hits[h], hits[h], h});
+        }
+        std::vector<std::pair<std::size_t, std::size_t>> near;
+        if (!detail::sweep_point_hits(out_pts, hit_segs, policy::GEOMETRIC_EPS, near)) {
+            return false;
+        }
+        for (const auto& item : near) {
+            if (item.first >= out_pts.size() || item.second >= hits.size()) {
+                continue;
+            }
+            if (!detail::charge_work()) {
+                return false;
+            }
+            const Point2D& v = out_pts[item.first];
+            const Point2D& hit = hits[item.second];
+            if (internal::coincident(v, hit, hit) &&
+                (v - hit).length() > policy::CLEARANCE_SLACK) {
+                return true;
             }
         }
         return false;

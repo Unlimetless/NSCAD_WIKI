@@ -193,7 +193,10 @@ Algorithm files under `src/polygon/`, `src/boolean/`, and `src/edit/` (mirrored 
 - `src/polygon/PolygonSlice.cpp`: `Polygon2D` half-plane slicing by an infinite line.
 - `src/polygon/Region.cpp`: `Region` (outer boundary + holes) geometry helpers.
 - `src/polygon/Simplify.cpp`: iterative Douglas-Peucker polyline vertex reduction.
-- `src/boolean/Arrangement.cpp`: one N-ring planar arrangement engine shared by `polygon_boolean`, region decompose/boolean, and `offset_rings`.
+- `src/geometry/SegmentSweep.cpp`: shared 1D x-sweep and y-interval candidate pairs.
+- `src/boolean/ArrangementGraph.cpp`: clustering, snap, crossings, and graph build of the shared N-ring arrangement.
+- `src/boolean/ArrangementWinding.cpp`: winding, ray classification, and boolean boundary selection.
+- `src/boolean/ArrangementTrace.cpp`: tracing, thin-part cuts, loop nesting, and the two-ring boolean loops.
 - `src/boolean/HoleValidation.cpp`: one owner of hole and well-formed `Region` checks.
 - `src/boolean/PolygonBoolean.cpp`: analytical 2D CSG operations (Union, Intersection, Difference, Xor).
 - `src/edit/EditTrim.cpp`: trim and extend operations on Line, Polyline, Arc, and Circle entities.

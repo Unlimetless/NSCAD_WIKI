@@ -257,6 +257,7 @@ set(KERNEL_SOURCES
     src/geometry/Bounds.cpp
     src/geometry/Geometry.cpp
     src/geometry/Ellipse.cpp
+    src/geometry/SegmentSweep.cpp
     src/polygon/Simplify.cpp
     src/polygon/Region.cpp
     src/polygon/RegionDecompose.cpp
@@ -282,7 +283,9 @@ set(KERNEL_SOURCES
     src/selection/SpatialIndex.cpp
     src/snap/SnapEngine.cpp
     src/boolean/PolygonBoolean.cpp
-    src/boolean/Arrangement.cpp
+    src/boolean/ArrangementGraph.cpp
+    src/boolean/ArrangementWinding.cpp
+    src/boolean/ArrangementTrace.cpp
     src/boolean/HoleValidation.cpp
     src/tables/StyleTables.cpp
     src/edit/Grip.cpp

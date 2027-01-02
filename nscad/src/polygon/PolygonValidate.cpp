@@ -20,11 +20,14 @@
 #include "internal/loop_width.hpp"
 #include "internal/polygon_boolean_internal.hpp"
 #include "internal/polygon_internal.hpp"
+#include "internal/segment_sweep.hpp"
 #include "internal/tolerance.hpp"
+#include "internal/work_budget.hpp"
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <utility>
+#include <vector>
 
 namespace nscad::kernel {
 
@@ -93,7 +96,32 @@ std::size_t kept_from(const std::vector<Point2D>& pts, std::size_t i) noexcept {
     return i;
 }
 
-// |cross| <= PARALLEL_REL_TOL*|a|*|b|. opposite: antiparallel (dot < 0).
+bool ring_edges_touch(const std::vector<Point2D>& loop) noexcept {
+    const std::size_t n = loop.size();
+    if (n < 4) {
+        return false;
+    }
+    std::vector<detail::SweepSegment> segs = detail::ring_sweep_segments(loop);
+    std::vector<std::pair<std::size_t, std::size_t>> pairs;
+    if (!detail::sweep_overlap_pairs(segs, policy::GEOMETRIC_EPS, pairs)) {
+        return true;
+    }
+    for (const auto& pair : pairs) {
+        const std::size_t i = pair.first;
+        const std::size_t j = pair.second;
+        if (j == i + 1 || (i == 0 && j + 1 == n)) {
+            continue;
+        }
+        if (!detail::charge_work()) {
+            return true;
+        }
+        if (segments_touch(loop[i], loop[(i + 1) % n], loop[j], loop[(j + 1) % n])) {
+            return true;
+        }
+    }
+    return false;
+}
+
 } // namespace
 
 std::size_t Polygon2D::vertex_count_without_zero_length_edges() const noexcept {
@@ -115,41 +143,28 @@ bool Polygon2D::is_simple_ignoring_zero_length_edges() const noexcept {
     }
     const std::size_t n = vertices.size();
     const std::size_t first = kept_from(vertices, 0);
-    std::size_t last = first;
     std::size_t count = 0;
     for (std::size_t k = first; k < n; k = kept_from(vertices, k + 1)) {
-        last = k;
         ++count;
     }
     if (count < 3) {
         return false;
     }
+    std::vector<Point2D> kept;
+    kept.reserve(count);
     for (std::size_t i = first; i < n; i = kept_from(vertices, i + 1)) {
-        const std::size_t ib = kept_from(vertices, i + 1);
-        const Point2D& a = vertices[i];
-        const Point2D& b = vertices[ib < n ? ib : first];
-        for (std::size_t j = ib; j < n; j = kept_from(vertices, j + 1)) {
-            const std::size_t jd = kept_from(vertices, j + 1);
-            const Point2D& c = vertices[j];
-            const Point2D& d = vertices[jd < n ? jd : first];
-            if (j == ib) {
-                if (adjacent_edges_fold(a, b, d)) {
-                    return false;
-                }
-                continue;
-            }
-            if (i == first && j == last) {
-                if (adjacent_edges_fold(c, a, b)) {
-                    return false;
-                }
-                continue;
-            }
-            if (segments_touch(a, b, c, d)) {
-                return false;
-            }
+        kept.push_back(vertices[i]);
+    }
+    const std::size_t m = kept.size();
+    for (std::size_t i = 0; i < m; ++i) {
+        const Point2D& a = kept[i];
+        const Point2D& b = kept[(i + 1) % m];
+        const Point2D& d = kept[(i + 2) % m];
+        if (adjacent_edges_fold(a, b, d)) {
+            return false;
         }
     }
-    return true;
+    return !ring_edges_touch(kept);
 }
 
 
@@ -169,28 +184,12 @@ bool Polygon2D::is_simple() const noexcept {
     for (size_t i = 0; i < n; ++i) {
         const Point2D& a = vertices[i];
         const Point2D& b = vertices[(i + 1) % n];
-        for (size_t j = i + 1; j < n; ++j) {
-            const Point2D& c = vertices[j];
-            const Point2D& d = vertices[(j + 1) % n];
-            if (j == i + 1) {
-                if (adjacent_edges_fold(a, b, d)) {
-                    return false;
-                }
-                continue;
-            }
-            if (i == 0 && j == n - 1) {
-                // Edge n-1 (c -> d == a) is followed by edge 0 (a -> b).
-                if (adjacent_edges_fold(c, a, b)) {
-                    return false;
-                }
-                continue;
-            }
-            if (segments_touch(a, b, c, d)) {
-                return false;   // non-adjacent crossing or touch
-            }
+        const Point2D& d = vertices[(i + 2) % n];
+        if (adjacent_edges_fold(a, b, d)) {
+            return false;
         }
     }
-    return true;
+    return !ring_edges_touch(vertices);
 }
 
 KernelError Polygon2D::validate() const noexcept {
@@ -231,7 +230,8 @@ KernelError Polygon2D::validate() const noexcept {
     }
     // 4) Width. A ring at most 2*GEOMETRIC_EPS plus one ulp of its largest
     // absolute coordinate has no reliable interior. Exactly the cut is
-    // thin. The same cut drops a thin boolean loop. Nothing is allocated.
+    // thin. The same cut drops a thin boolean loop. Loops larger than 64
+    // vertices allocate a convex hull for the width.
     if (detail::thinner_than_width_cut(vertices)) {
         return KernelError::DegeneratePolygon;
     }
