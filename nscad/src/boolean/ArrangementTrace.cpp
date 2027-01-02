@@ -2,6 +2,7 @@
 #include "internal/arrangement_impl.hpp"
 #include "nscad/math.hpp"
 #include "nscad/precision.hpp"
+#include "internal/curve_query.hpp"
 #include "internal/loop_width.hpp"
 #include "internal/segment_sweep.hpp"
 #include "internal/polygon_boolean_internal.hpp"
@@ -1076,43 +1077,7 @@ bool curve_face_sample(const CurveGraph& g, const std::vector<Half>& halves,
         ring.vertices.push_back(g.nodes[halves[h].from]);
         ring.bulges.push_back(h < half_bulge.size() ? half_bulge[h] : 0.0);
     }
-    const std::size_t n = ring.vertices.size();
-    if (n < 2) {
-        return false;
-    }
-    for (std::size_t i = 0; i < n; ++i) {
-        const Point2D& a = ring.vertices[i];
-        const Point2D& b = ring.vertices[(i + 1) % n];
-        const double bulge = i < ring.bulges.size() ? ring.bulges[i] : 0.0;
-        const Point2D mid = Geometry::bulge_midpoint(a, b, bulge);
-        if (!std::isfinite(mid.x) || !std::isfinite(mid.y)) {
-            continue;
-        }
-        const Point2D chord = b - a;
-        const double len = chord.length();
-        if (!(len > 0.0) || !std::isfinite(len)) {
-            continue;
-        }
-        const Point2D left = chord.perpendicular() * (1.0 / len);
-        double step = policy::GEOMETRIC_EPS * 8.0;
-        for (int half = 0; half < 24; ++half) {
-            if (!detail::charge_work()) {
-                return false;
-            }
-            const Point2D cand = mid + left * step;
-            if (winding_on_curve_ray(cand, ring) != 0) {
-                sample = cand;
-                return true;
-            }
-            const Point2D other = mid - left * step;
-            if (winding_on_curve_ray(other, ring) != 0) {
-                sample = other;
-                return true;
-            }
-            step *= 0.5;
-        }
-    }
-    return false;
+    return detail::curve_ring_interior_sample(ring, sample);
 }
 
 bool classify_curve_faces(const CurveGraph& g, const std::vector<Half>& halves,

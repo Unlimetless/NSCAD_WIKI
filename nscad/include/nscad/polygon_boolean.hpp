@@ -112,6 +112,29 @@ struct RegionBoolResult {
 [[nodiscard]] RegionBoolResult region_boolean(const Region& a, const Region& b,
                                               PolygonBoolOp op) noexcept;
 
+/// Result of a line+arc boolean. loops are the raw boundary rings;
+/// shapes are the nested CurveRegion pieces. Empty on a valid empty
+/// result and on every rejection; a partial list is never returned.
+struct CurveBoolResult {
+    std::vector<BulgeRing> loops;
+    std::vector<CurveRegion> shapes;
+    KernelError error{KernelError::None};
+
+    [[nodiscard]] bool empty() const noexcept { return loops.empty() && shapes.empty(); }
+};
+
+/// Boolean of two closed line+arc rings. All-chord input takes
+/// polygon_boolean and stays bit-identical to that path. Arc edges stay
+/// arcs. A valid empty result keeps error == None.
+[[nodiscard]] CurveBoolResult curve_boolean(const BulgeRing& subject, const BulgeRing& clip,
+                                            PolygonBoolOp op) noexcept;
+
+/// Boolean of two well-formed CurveRegions. All-chord input takes
+/// region_boolean and stays bit-identical to that path. Holes nest
+/// under the containing outer. A rejected input is not evaluated.
+[[nodiscard]] CurveBoolResult region_boolean(const CurveRegion& a, const CurveRegion& b,
+                                             PolygonBoolOp op) noexcept;
+
 } // namespace nscad::kernel
 
 #endif // NSCAD_POLYGON_BOOLEAN_HPP

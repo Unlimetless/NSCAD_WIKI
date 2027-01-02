@@ -4,6 +4,7 @@
 #define NSCAD_OFFSET_RINGS_HPP
 
 #include "geometry.hpp"
+#include "region.hpp"
 #include <vector>
 
 namespace nscad::kernel {
@@ -69,6 +70,19 @@ namespace nscad::kernel {
 /// source edge of the counter-clockwise copy, and the piece of that
 /// edge nearest vertex 0; the rest follow by source edge.
 [[nodiscard]] std::vector<Polygon2D> offset_rings(const Polygon2D& polygon, double distance,
+                                                 double miter_limit = 4.0,
+                                                 KernelError* err = nullptr);
+
+/// Parallel curve of a closed line+arc ring. All-chord input takes
+/// offset_rings(Polygon2D) and stays bit-identical to that path. A
+/// circular arc of radius r becomes radius r - distance when the
+/// counter-clockwise copy is offset along its left normal (positive
+/// distance insets). An arc whose offset radius is not positive is
+/// dropped and the neighbouring edges join in the shared arrangement.
+/// The list is empty only when the whole ring vanishes, the input is
+/// invalid, or a check fails. If err is not null, every return writes
+/// *err with the same codes as offset_rings(Polygon2D).
+[[nodiscard]] std::vector<BulgeRing> offset_rings(const BulgeRing& ring, double distance,
                                                  double miter_limit = 4.0,
                                                  KernelError* err = nullptr);
 

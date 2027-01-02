@@ -6,6 +6,7 @@
 #define NSCAD_INTERNAL_OFFSET_CONSTRUCTION_HPP
 
 #include "nscad/geometry.hpp"
+#include "nscad/region.hpp"
 #include <vector>
 
 namespace nscad::kernel::detail {
@@ -44,6 +45,11 @@ struct OffsetConstructionStats {
 // on the wrong side, 5 two rings whose interiors overlap.
 [[nodiscard]] int check_offset_rings(const Polygon2D& src, double distance,
                                      const std::vector<Polygon2D>& rings);
+
+// Same contract as check_offset_rings, with arc-point and arc-arc
+// distances. ACT-GEOMETRY-037 stays OPEN; thresholds are not loosened.
+[[nodiscard]] int check_offset_curve_rings(const BulgeRing& src, double distance,
+                                           const std::vector<BulgeRing>& rings);
 
 } // namespace nscad::kernel::detail
 

@@ -267,6 +267,7 @@ set(KERNEL_SOURCES
     src/polygon/PolygonValidate.cpp
     src/polygon/PolygonOffset.cpp
     src/polygon/OffsetRings.cpp
+    src/polygon/OffsetCurveRings.cpp
     src/polygon/PolygonSlice.cpp
     src/polygon/OffsetRingsCheck.cpp
     src/entity/EntityBounds.cpp
@@ -284,6 +285,7 @@ set(KERNEL_SOURCES
     src/selection/SpatialIndex.cpp
     src/snap/SnapEngine.cpp
     src/boolean/PolygonBoolean.cpp
+    src/boolean/CurveBoolean.cpp
     src/boolean/ArrangementGraph.cpp
     src/boolean/ArrangementArc.cpp
     src/boolean/ArrangementWinding.cpp
@@ -690,6 +692,7 @@ if(NSCAD_BUILD_TESTS)
         tests/geometry/a43_hygiene_locks.cpp
         tests/geometry/a4e1_hatch_curve_locks.cpp
         tests/geometry/a4e2_arrangement_arc_locks.cpp
+        tests/geometry/a4e3_curve_consumer_locks.cpp
     )
 
     add_executable(kernel_tests

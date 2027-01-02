@@ -22,10 +22,15 @@
 //     do not overlap (exact angular order); rings that do not touch do
 //     not contain one another (exact point in polygon).
 #include "nscad/geometry.hpp"
+#include "nscad/math.hpp"
 #include "nscad/precision.hpp"
+#include "internal/arrangement.hpp"
+#include "internal/arc_angle.hpp"
+#include "internal/curve_query.hpp"
 #include "internal/exact_orient.hpp"
 #include "internal/offset_construction.hpp"
 #include "internal/segment_sweep.hpp"
+#include "internal/work_budget.hpp"
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
@@ -403,6 +408,93 @@ int check_offset_rings(const Polygon2D& src, double distance,
     for (std::size_t i = 0; i < rings.size(); ++i) {
         for (std::size_t j = i + 1; j < rings.size(); ++j) {
             if (!interiors_disjoint(rings[i].vertices, rings[j].vertices)) {
+                return 5;
+            }
+        }
+    }
+    return 0;
+}
+
+int check_offset_curve_rings(const BulgeRing& src, double distance,
+                             const std::vector<BulgeRing>& rings) {
+    for (const Point2D& p : src.vertices) {
+        if (!exact::exact_range_ok(p)) {
+            return 1;
+        }
+    }
+    for (const BulgeRing& ring : rings) {
+        for (const Point2D& p : ring.vertices) {
+            if (!exact::exact_range_ok(p)) {
+                return 1;
+            }
+        }
+    }
+    for (const BulgeRing& ring : rings) {
+        if (curve_ring_self_intersects(ring)) {
+            return 2;
+        }
+    }
+    const double target = std::abs(distance) - policy::GEOMETRIC_EPS;
+    if (!(target > 0.0)) {
+        return 3;
+    }
+    const double threshold =
+        std::nextafter(std::nextafter(target, std::numeric_limits<double>::infinity()),
+                       std::numeric_limits<double>::infinity());
+    BulgeRing src_mono;
+    if (!split_curve_ring_for_sweep(src, src_mono)) {
+        return 3;
+    }
+    std::vector<SweepSegment> src_segs;
+    std::vector<double> src_bulges;
+    curve_ring_sweep_segments(src_mono, src_segs, src_bulges);
+    const std::size_t m = src_mono.vertices.size();
+    for (const BulgeRing& ring : rings) {
+        BulgeRing mono;
+        if (!split_curve_ring_for_sweep(ring, mono)) {
+            return 3;
+        }
+        std::vector<SweepSegment> segs;
+        std::vector<double> bulges;
+        curve_ring_sweep_segments(mono, segs, bulges);
+        std::vector<std::pair<std::size_t, std::size_t>> cand;
+        if (!detail::sweep_cross_pairs(segs, src_segs, std::abs(distance), cand)) {
+            return 3;
+        }
+        const std::size_t n = mono.vertices.size();
+        for (const auto& pair : cand) {
+            if (!detail::charge_work()) {
+                return 3;
+            }
+            const double dist = curve_curve_distance(
+                mono.vertices[pair.first], mono.vertices[(pair.first + 1) % n], bulges[pair.first],
+                src_mono.vertices[pair.second], src_mono.vertices[(pair.second + 1) % m],
+                src_bulges[pair.second]);
+            if (!(dist >= threshold)) {
+                return 3;
+            }
+        }
+    }
+    for (const BulgeRing& ring : rings) {
+        Point2D sample{};
+        if (!curve_ring_interior_sample(ring, sample)) {
+            return 4;
+        }
+        const bool side_ok = distance > 0.0 ? arrangement::winding_on_curve_ray(sample, src) != 0
+                                            : arrangement::winding_on_curve_ray(src.vertices[0], ring) != 0;
+        if (!side_ok) {
+            return 4;
+        }
+    }
+    for (std::size_t i = 0; i < rings.size(); ++i) {
+        for (std::size_t j = i + 1; j < rings.size(); ++j) {
+            Point2D si{};
+            Point2D sj{};
+            if (!curve_ring_interior_sample(rings[i], si) || !curve_ring_interior_sample(rings[j], sj)) {
+                return 5;
+            }
+            if (arrangement::winding_on_curve_ray(si, rings[j]) != 0 ||
+                arrangement::winding_on_curve_ray(sj, rings[i]) != 0) {
                 return 5;
             }
         }

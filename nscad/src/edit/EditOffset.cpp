@@ -27,6 +27,8 @@
 #include "nscad/precision.hpp"
 #include "internal/edit_guards.hpp"
 #include "internal/edit_internal.hpp"
+#include "internal/hatch_curve.hpp"
+#include "internal/offset_curve.hpp"
 #include "internal/polygon_internal.hpp"
 #include "internal/segment_sweep.hpp"
 #include "internal/tolerance.hpp"
@@ -315,10 +317,14 @@ std::vector<uint64_t> CadDatabase::offset_entity(uint64_t id, double distance) {
 
     // A closed ring can separate into several simple rings. Each one is
     // its own polyline. The source is kept. One undo step covers them all.
-    if (src->type() == EntityType::Polyline && src->is_closed() && src->points().size() >= 3) {
+    if (src->type() == EntityType::Polyline && src->is_closed() &&
+        (src->points().size() >= 3 ||
+         (src->points().size() >= 2 && !src->bulges().empty()))) {
         KernelError ring_err = KernelError::None;
-        const std::vector<Polygon2D> rings =
-            offset_rings(Polygon2D(src->points()), distance, 4.0, &ring_err);
+        BulgeRing src_ring;
+        src_ring.vertices = src->points();
+        src_ring.bulges = src->bulges();
+        const std::vector<BulgeRing> rings = offset_rings(src_ring, distance, 4.0, &ring_err);
         if (rings.empty()) {
             last_error_ = (ring_err == KernelError::WorkBudgetExceeded)
                               ? KernelError::WorkBudgetExceeded
@@ -327,11 +333,12 @@ std::vector<uint64_t> CadDatabase::offset_entity(uint64_t id, double distance) {
         }
         std::vector<CadEntity> copies;
         copies.reserve(rings.size());
-        for (const Polygon2D& ring : rings) {
+        for (const BulgeRing& ring : rings) {
             CadEntity piece;
             internal::copy_style(piece, *src);
             piece.become(EntityType::Polyline);
             piece.points() = ring.vertices;
+            piece.bulges() = ring.bulges;
             piece.is_closed() = true;
             piece.fields = src->fields;
             if (const KernelError err = check_insert(piece, copies.size()); err != KernelError::None) {
@@ -385,16 +392,34 @@ std::vector<uint64_t> CadDatabase::offset_entity(uint64_t id, double distance) {
             last_error_ = KernelError::DegeneratePolyline;
             return {};
         }
-        // Bulge segments stay chords. The copy does not carry bulges.
-        std::vector<Point2D> shifted;
-        if (!build_open_offset(src->points(), distance, shifted)) {
-            last_error_ = detail::budget_exceeded() ? KernelError::WorkBudgetExceeded
-                                                    : KernelError::DegeneratePolyline;
-            return {};
+        BulgeRing chain;
+        chain.vertices = src->points();
+        chain.bulges = src->bulges();
+        if (detail::ring_has_arc(chain)) {
+            BulgeRing shifted;
+            KernelError open_err = KernelError::None;
+            if (!detail::offset_open_curve(chain, distance, shifted, open_err)) {
+                last_error_ = (open_err == KernelError::WorkBudgetExceeded ||
+                               detail::budget_exceeded())
+                                  ? KernelError::WorkBudgetExceeded
+                                  : KernelError::DegeneratePolyline;
+                return {};
+            }
+            copy.become(EntityType::Polyline);
+            copy.is_closed() = false;
+            copy.points() = std::move(shifted.vertices);
+            copy.bulges() = std::move(shifted.bulges);
+        } else {
+            std::vector<Point2D> shifted;
+            if (!build_open_offset(src->points(), distance, shifted)) {
+                last_error_ = detail::budget_exceeded() ? KernelError::WorkBudgetExceeded
+                                                        : KernelError::DegeneratePolyline;
+                return {};
+            }
+            copy.become(EntityType::Polyline);
+            copy.is_closed() = false;
+            copy.points() = std::move(shifted);
         }
-        copy.become(EntityType::Polyline);
-        copy.is_closed() = false;
-        copy.points() = std::move(shifted);
     }
 
     // Line and polyline offsets start blank, so the source records
