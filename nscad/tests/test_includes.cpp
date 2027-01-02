@@ -184,6 +184,12 @@ TEST_CASE(Header_PolygonBooleanHpp_Alone) {
 
 // 11. region.hpp - Formal Region with holes
 TEST_CASE(Header_RegionHpp_Alone) {
+    BulgeRing ring;
+    ring.vertices = {{0.0, 0.0}, {1.0, 0.0}};
+    ring.bulges = {1.0, 1.0};
+    CurveRegion curves;
+    curves.outer = ring;
+    ASSERT_EQ(curves.outer.vertices.size(), 2u);
     Region r;
     r.outer = Polygon2D({{0.0, 0.0}, {10.0, 0.0}, {10.0, 10.0}, {0.0, 10.0}});
     ASSERT_TRUE(r.hole_count() == 0);
@@ -288,8 +294,8 @@ TEST_CASE(Header_ConstraintHpp_Alone) {
 
 // 21. persistence.hpp - Persistence schemas
 TEST_CASE(Header_PersistenceHpp_Alone) {
-    ASSERT_TRUE(std::string{NSCAD_FORMAT_VERSION} == "0.10.0");
-    ASSERT_TRUE(std::string{NSCAD_FORMAT_VERSION_PREVIOUS} == "0.9.0");
+    ASSERT_TRUE(std::string{NSCAD_FORMAT_VERSION} == "0.11.0");
+    ASSERT_TRUE(std::string{NSCAD_FORMAT_VERSION_PREVIOUS} == "0.10.0");
     return true;
 }
 

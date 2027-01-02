@@ -6,6 +6,7 @@
 #include "nscad/precision.hpp"
 #include "nscad/transform2d.hpp"
 #include "internal/hatch_angle.hpp"
+#include "internal/hatch_curve.hpp"
 #include "internal/refint.hpp"
 #include "internal/text_angle.hpp"
 #include <algorithm>
@@ -255,6 +256,22 @@ std::size_t CadDatabase::move_selection(const Point2D& delta) {
                         }
                     }
                 }
+                for (const auto& shape : ent->hatch().curve_loops) {
+                    Bounds2D outer_box;
+                    detail::expand_bulge_ring_bounds(outer_box, shape.outer);
+                    if (!outer_box.empty && (!check_pt(outer_box.min_pt) || !check_pt(outer_box.max_pt))) {
+                        last_error_ = KernelError::CoordinateOutOfRange;
+                        return 0;
+                    }
+                    for (const auto& hole : shape.holes) {
+                        Bounds2D hole_box;
+                        detail::expand_bulge_ring_bounds(hole_box, hole);
+                        if (!hole_box.empty && (!check_pt(hole_box.min_pt) || !check_pt(hole_box.max_pt))) {
+                            last_error_ = KernelError::CoordinateOutOfRange;
+                            return 0;
+                        }
+                    }
+                }
                 break;
         }
     }
@@ -356,6 +373,22 @@ bool geometry_in_range(const CadEntity& ent) noexcept {
                 for (const auto& hole : shape.holes) {
                     for (const auto& pt : hole.vertices) {
                         if (!point_in_range(pt)) return false;
+                    }
+                }
+            }
+            for (const auto& shape : ent.hatch().curve_loops) {
+                Bounds2D outer_box;
+                detail::expand_bulge_ring_bounds(outer_box, shape.outer);
+                if (!outer_box.empty &&
+                    (!point_in_range(outer_box.min_pt) || !point_in_range(outer_box.max_pt))) {
+                    return false;
+                }
+                for (const auto& hole : shape.holes) {
+                    Bounds2D hole_box;
+                    detail::expand_bulge_ring_bounds(hole_box, hole);
+                    if (!hole_box.empty &&
+                        (!point_in_range(hole_box.min_pt) || !point_in_range(hole_box.max_pt))) {
+                        return false;
                     }
                 }
             }
@@ -481,20 +514,22 @@ using detail::hatch_rebuilds_from_selection;
 // Shared with remove_entity() (internal/refint.hpp).
 // The loops are f of the boundaries (detail::hatch_loops).
 KernelError detail::loops_from_boundaries(const CadDatabase& db, const CadEntity& hatch, const Point2D& delta,
-                                          std::vector<PolygonWithHoles>& loops) {
+                                          HatchKernel& hk) {
     std::vector<const CadEntity*> boundaries;
     boundaries.reserve(hatch.hatch().boundary_ids.size());
     for (uint64_t bid : hatch.hatch().boundary_ids) boundaries.push_back(db.get_entity(bid));
-    std::vector<PolygonWithHoles> built;
-    if (const KernelError err = hatch_loops(boundaries, built); err != KernelError::None) return err;
+    HatchKernel built;
+    if (const KernelError err = hatch_rebuild(boundaries, built); err != KernelError::None) return err;
     const auto shift = [&delta](Polygon2D& ring) {
         for (Point2D& pt : ring.vertices) pt = Point2D{pt.x + delta.x, pt.y + delta.y};
     };
-    for (PolygonWithHoles& shape : built) {
+    for (PolygonWithHoles& shape : built.boundary_loops) {
         shift(shape.outer);
         for (Polygon2D& hole : shape.holes) shift(hole);
     }
-    loops = std::move(built);
+    translate_curve_loops(built.curve_loops, delta);
+    hk.boundary_loops = std::move(built.boundary_loops);
+    hk.curve_loops = std::move(built.curve_loops);
     return KernelError::None;
 }
 
@@ -553,7 +588,7 @@ std::size_t CadDatabase::copy_selection(const Point2D& delta) {
                 remap = true;
             } else {
                 if (copy.hatch().boundary_loops.empty() && ent->hatch().is_associative()) {
-                    (void)detail::loops_from_boundaries(*this, *ent, delta, copy.hatch().boundary_loops);
+                    (void)detail::loops_from_boundaries(*this, *ent, delta, copy.hatch());
                 }
                 detail::dissociate(copy.hatch());
             }
@@ -680,7 +715,7 @@ std::size_t CadDatabase::transform_selection(const Transform2D& xform) {
             const auto found = proposed.find(bid);
             boundaries.push_back(found != proposed.end() ? &found->second : nullptr);
         }
-        if (const KernelError err = detail::hatch_loops(boundaries, next.hatch().boundary_loops); err != KernelError::None) {
+        if (const KernelError err = detail::hatch_rebuild(boundaries, next.hatch()); err != KernelError::None) {
             last_error_ = err;
             return 0;
         }

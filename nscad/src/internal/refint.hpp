@@ -138,12 +138,17 @@ struct UsersScope {
 // unchanged and returns the reason when there is no such nesting.
 KernelError hatch_loops(const std::vector<const CadEntity*>& boundaries, std::vector<PolygonWithHoles>& loops);
 
-// Stores f of boundaries in loops when loops is empty, or
-// returns the reason f has none (loops then stay unchanged).
-// Also when loops holds the same rings (up to order, start
+// Rebuilds tessellated boundary_loops and, when any boundary has an arc,
+// exact curve_loops. Leaves hk loops unchanged on failure.
+KernelError hatch_rebuild(const std::vector<const CadEntity*>& boundaries, HatchKernel& hk);
+
+// Stores f of boundaries in hk when boundary_loops is empty, or
+// returns the reason f has none (hk then stays unchanged).
+// Also when boundary_loops holds the same rings (up to order, start
 // vertex and orientation, each vertex within GEOMETRIC_EPS); other loops
-// are InvalidEntityProperty.
-KernelError settle_hatch_loops(const std::vector<const CadEntity*>& boundaries, std::vector<PolygonWithHoles>& loops);
+// are InvalidEntityProperty. curve_loops is refreshed from the live
+// boundaries on success.
+KernelError settle_hatch_loops(const std::vector<const CadEntity*>& boundaries, HatchKernel& hk);
 
 // Invariant H for the loops of an associative hatch e, against
 // the state find(id) describes (as boundary_ids_error, checked first).
@@ -153,7 +158,7 @@ template <typename Find>
     std::vector<const CadEntity*> boundaries;
     boundaries.reserve(e.hatch().boundary_ids.size());
     for (uint64_t id : e.hatch().boundary_ids) boundaries.push_back(find(id));
-    return settle_hatch_loops(boundaries, e.hatch().boundary_loops);
+    return settle_hatch_loops(boundaries, e.hatch());
 }
 
 // Invariant B for blk against the table find(name) describes
@@ -283,7 +288,7 @@ template <typename Find>
 
 // f of the boundaries of hatch in db, moved by delta (src/selection/Selection.cpp).
 KernelError loops_from_boundaries(const CadDatabase& db, const CadEntity& hatch, const Point2D& delta,
-                                  std::vector<PolygonWithHoles>& loops);
+                                  HatchKernel& hk);
 
 } // namespace nscad::kernel::detail
 

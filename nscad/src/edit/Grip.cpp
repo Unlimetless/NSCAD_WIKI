@@ -7,6 +7,7 @@
 #include "nscad/precision.hpp"
 #include "nscad/transaction.hpp"
 #include "internal/angle_reduce.hpp"
+#include "internal/hatch_curve.hpp"
 #include "internal/refint.hpp"
 #include "internal/reserve.hpp"
 #include <algorithm>
@@ -132,9 +133,17 @@ std::vector<GripPoint> grip_points(const CadEntity& e) noexcept {
         }
         case EntityType::Hatch: {
             uint32_t sidx = 0;
-            for (const auto& shape : e.hatch().boundary_loops) {
-                for (const auto& pt : shape.outer.vertices) {
-                    grips.push_back({pt, GripRole::Endpoint, e.id, sidx++});
+            if (!e.hatch().curve_loops.empty()) {
+                for (const auto& shape : e.hatch().curve_loops) {
+                    for (const auto& pt : shape.outer.vertices) {
+                        grips.push_back({pt, GripRole::Endpoint, e.id, sidx++});
+                    }
+                }
+            } else {
+                for (const auto& shape : e.hatch().boundary_loops) {
+                    for (const auto& pt : shape.outer.vertices) {
+                        grips.push_back({pt, GripRole::Endpoint, e.id, sidx++});
+                    }
                 }
             }
             break;
@@ -274,6 +283,7 @@ void CadDatabase::translate_entity(CadEntity& moved, const Point2D& delta) noexc
                     }
                 }
             }
+            detail::translate_curve_loops(moved.hatch().curve_loops, delta);
             break;
     }
 }
@@ -497,18 +507,37 @@ StretchResult CadDatabase::stretch_grip(uint64_t id, const GripPoint& grip, cons
             if (grip.role == GripRole::Endpoint) {
                 uint32_t sidx = 0;
                 bool found = false;
-                for (auto& shape : ent->hatch().boundary_loops) {
-                    for (auto& pt : shape.outer.vertices) {
-                        if (sidx++ == grip.sub_index) {
-                            pt = new_pos;
-                            found = true;
-                            break;
+                if (!ent->hatch().curve_loops.empty()) {
+                    for (auto& shape : ent->hatch().curve_loops) {
+                        for (auto& pt : shape.outer.vertices) {
+                            if (sidx++ == grip.sub_index) {
+                                pt = new_pos;
+                                found = true;
+                                break;
+                            }
                         }
+                        if (found) break;
                     }
-                    if (found) break;
-                }
-                if (!found) {
-                    return StretchResult::InvalidGrip;
+                    if (!found) {
+                        return StretchResult::InvalidGrip;
+                    }
+                    if (detail::sync_hatch_boundary_view(ent->hatch()) != KernelError::None) {
+                        return StretchResult::DegenerateShape;
+                    }
+                } else {
+                    for (auto& shape : ent->hatch().boundary_loops) {
+                        for (auto& pt : shape.outer.vertices) {
+                            if (sidx++ == grip.sub_index) {
+                                pt = new_pos;
+                                found = true;
+                                break;
+                            }
+                        }
+                        if (found) break;
+                    }
+                    if (!found) {
+                        return StretchResult::InvalidGrip;
+                    }
                 }
                 // A stretched loop is no longer f of the boundaries,
                 // so the hatch is dissociated in the same step (NQ3), as by

@@ -10,6 +10,7 @@
 #include "nscad/hatch.hpp"
 #include "nscad/leader.hpp"
 #include "nscad/mtext.hpp"
+#include "internal/hatch_curve.hpp"
 #include "internal/refint.hpp"
 #include <cmath>
 #include <cstdint>
@@ -288,6 +289,11 @@ uint64_t CadDatabase::add_hatch(HatchKernel hk, const std::string& layer, uint32
     entity.layer = layer;
     entity.color_rgb = color;
     entity.hatch() = std::move(hk);
+    if (const KernelError curve_err = detail::prepare_hatch_curve_view(entity.hatch());
+        curve_err != KernelError::None) {
+        last_error_ = curve_err;
+        return 0;
+    }
     if (!valid_entity(entity, true)) {
         return 0;
     }

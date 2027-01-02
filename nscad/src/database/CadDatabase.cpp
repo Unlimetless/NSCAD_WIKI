@@ -20,6 +20,7 @@
 #include "nscad/transaction.hpp"
 #include "internal/ascii_utils.hpp"
 #include "internal/layer_rules.hpp"
+#include "internal/hatch_curve.hpp"
 #include "internal/refint.hpp"
 #include "internal/reserve.hpp"
 #include <algorithm>
@@ -77,6 +78,13 @@ bool CadDatabase::clear() noexcept {
 }
 
 uint64_t CadDatabase::add_entity(CadEntity entity) {
+    if (entity.type() == EntityType::Hatch) {
+        if (const KernelError curve_err = detail::prepare_hatch_curve_view(entity.hatch());
+            curve_err != KernelError::None) {
+            last_error_ = curve_err;
+            return 0;
+        }
+    }
     KernelError err = check_insert(entity);
     if (err == KernelError::None) {
         err = detail::settle_loops(entity, [this](uint64_t id) { return get_entity(id); });
@@ -109,7 +117,15 @@ CadEntity* CadDatabase::get_entity_mut(uint64_t id) noexcept {
 
 bool CadDatabase::update_entity(const CadEntity& entity) {
     last_error_ = KernelError::None;
-    if (const KernelError err = check_update(entity); err != KernelError::None) {
+    CadEntity prepared = entity;
+    if (prepared.type() == EntityType::Hatch) {
+        if (const KernelError curve_err = detail::prepare_hatch_curve_view(prepared.hatch());
+            curve_err != KernelError::None) {
+            last_error_ = curve_err;
+            return false;
+        }
+    }
+    if (const KernelError err = check_update(prepared); err != KernelError::None) {
         last_error_ = err;
         return false;
     }
@@ -118,8 +134,8 @@ bool CadDatabase::update_entity(const CadEntity& entity) {
     // after them do not allocate. The old copy-assignment allocated after
     // the journal entry (or, outside a transaction, halfway through the
     // stored entity).
-    const auto it = id_index_.find(entity.id);
-    CadEntity next = entity;
+    const auto it = id_index_.find(prepared.id);
+    CadEntity next = prepared;
     // The loops of an associative hatch are f of its boundaries.
     const KernelError err = rollback_in_progress_
         ? KernelError::None

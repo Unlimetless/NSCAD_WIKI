@@ -559,13 +559,15 @@ CadDatabase copy;
 bool ok = copy.deserialize(json);
 ```
 
-The on-disk schema version (`NSCAD_FORMAT_VERSION`, currently `"0.10.0"`) is deliberately decoupled from the kernel's own `NSCAD_KERNEL_VERSION` (`"1.1.0"`). The file format only changes when the schema itself changes, not on every kernel release. The writer always writes the current format version. The reader accepts exactly the versions in `NSCAD_FORMAT_VERSIONS_ACCEPTED` (`"0.10.0"`, `"0.9.0"`, `"0.8.0"`, `"0.7.0"`, `"0.6.0"`); any other version is a `VersionMismatch` (no silent best-effort loading of unknown schemas).
+The on-disk schema version (`NSCAD_FORMAT_VERSION`, currently `"0.11.0"`) is deliberately decoupled from the kernel's own `NSCAD_KERNEL_VERSION` (`"1.1.0"`). The file format only changes when the schema itself changes, not on every kernel release. The writer always writes the current format version. The reader accepts exactly the versions in `NSCAD_FORMAT_VERSIONS_ACCEPTED` (`"0.11.0"`, `"0.10.0"`, `"0.9.0"`, `"0.8.0"`, `"0.7.0"`, `"0.6.0"`); any other version is a `VersionMismatch` (no silent best-effort loading of unknown schemas).
 
 A dimension stores `dim_style_name`, `text_height`, `rotation_rad`, and `unit_suffix` (a missing suffix loads as `""`). An ordinate record also stores `ordinate_axis` and `ordinate_datum`; other dimension kinds omit those keys. Leader records store the path, optional extra tips, the note, the arrow size, and the text height. MText records store the string, the wrap width, the height, the rotation, and the alignment. Entity type strings include `"Leader"` / `"9"` and `"MText"` / `"10"`. The 0.8.0 writer always writes a `"constraints"` key; a file older than 0.8.0 has no constraints.
 
 Format 0.9.0 writes a `"fields"` record (the semantic fields) on every entity and every block. A 0.6.0, 0.7.0 or 0.8.0 file has no such key, and the key in it is refused.
 
-Format 0.10.0 writes `next_attribute_def_id` on every block: the attribute-definition high-water, the id the next attribute definition in that block will get. An older file (0.6.0, 0.7.0, 0.8.0 or 0.9.0) has no such key and the key in it is refused; the reader derives the high-water there as one past the highest attribute definition id stored in that block. In a 0.10.0 file the key is required: a value below that derived floor, a missing key, a value that is not an integer, or a value above 2^53 is `CorruptBlock`.
+Format 0.10.0 writes `next_attribute_def_id` on every block: the attribute-definition high-water, the id the next attribute definition in that block will get. An older file (0.6.0, 0.7.0, 0.8.0 or 0.9.0) has no such key and the key in it is refused; the reader derives the high-water there as one past the highest attribute definition id stored in that block. In a 0.10.0 or 0.11.0 file the key is required: a value below that derived floor, a missing key, a value that is not an integer, or a value above 2^53 is `CorruptBlock`.
+
+Format 0.11.0 writes optional hatch `"curve_loops"` (`outer`, `outer_bulges`, `holes`, `hole_bulges`) when a boundary has an arc. A straight hatch omits the key. A 0.10.0 or older file has no such key, and the key in it is refused. `boundary_loops` stays the tessellated view.
 
 ---
 

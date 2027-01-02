@@ -5,9 +5,11 @@
 #include "nscad/limits.hpp"
 #include "nscad/precision.hpp"
 #include "internal/ascii_utils.hpp"
+#include "internal/hatch_curve.hpp"
 #include <algorithm>
 #include <cmath>
 #include <limits>
+#include <vector>
 
 namespace nscad::kernel {
 
@@ -117,9 +119,29 @@ const HatchPattern* PatternTable::get(const std::string& name) const noexcept {
 HatchResult compute_hatch_fill(const HatchKernel& hk) noexcept {
     HatchResult res;
 
-    // Collect all loops (outer boundaries + inner holes) and compute overall extent
+    // Collect all loops (outer boundaries + inner holes) and compute overall extent.
+    // curve_loops, when present, is the lossless source; fill still uses the
+    // tessellated chord view until the arrangement engine accepts arcs.
+    std::vector<PolygonWithHoles> tess_view;
+    const std::vector<PolygonWithHoles>* shapes = &hk.boundary_loops;
+    if (!hk.curve_loops.empty()) {
+        tess_view.reserve(hk.curve_loops.size());
+        for (const CurveRegion& src : hk.curve_loops) {
+            if (const KernelError curve_err = detail::curve_region_error(src); curve_err != KernelError::None) {
+                res.error = curve_err;
+                return res;
+            }
+            PolygonWithHoles shape;
+            if (!detail::tessellate_curve_region(src, shape)) {
+                res.error = KernelError::DegeneratePolygon;
+                return res;
+            }
+            tess_view.push_back(std::move(shape));
+        }
+        shapes = &tess_view;
+    }
     std::vector<Polygon2D> loops;
-    for (const auto& shape : hk.boundary_loops) {
+    for (const auto& shape : *shapes) {
         if (!shape.outer.empty()) {
             // Every non-empty boundary loop (outer or hole) must be
             // valid; the first failure is the reported reason.

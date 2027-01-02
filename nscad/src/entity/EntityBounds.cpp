@@ -10,6 +10,7 @@
 #include "nscad/mtext.hpp"
 #include "nscad/precision.hpp"
 #include "internal/angle_reduce.hpp"
+#include "internal/hatch_curve.hpp"
 #include <algorithm>
 #include <cmath>
 
@@ -215,8 +216,14 @@ Bounds2D CadEntity::bounds() const noexcept {
         }
 
         case EntityType::Hatch:
-            for (const auto& shape : hatch().boundary_loops) {
-                b.expand(shape.outer.bounds());
+            if (!hatch().curve_loops.empty()) {
+                for (const auto& shape : hatch().curve_loops) {
+                    detail::expand_bulge_ring_bounds(b, shape.outer);
+                }
+            } else {
+                for (const auto& shape : hatch().boundary_loops) {
+                    b.expand(shape.outer.bounds());
+                }
             }
             break;
     }

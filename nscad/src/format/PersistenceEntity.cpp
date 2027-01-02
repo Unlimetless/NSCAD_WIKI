@@ -67,8 +67,9 @@ constexpr std::string_view kLeaderKeys[] = {"text", "height", "arrow_size", "poi
 // The last two are the older spellings of angle_rad and scale, still read.
 constexpr std::string_view kHatchKeys[] = {
     "pattern_id", "angle_rad", "scale", "rule", "flags", "boundary_ids", "boundary_loops",
-    "pattern_angle", "pattern_scale"};
+    "curve_loops", "pattern_angle", "pattern_scale"};
 constexpr std::string_view kHatchLoopKeys[] = {"outer", "holes"};
+constexpr std::string_view kHatchCurveLoopKeys[] = {"outer", "outer_bulges", "holes", "hole_bulges"};
 
 std::span<const std::string_view> type_keys(EntityType type) noexcept {
     switch (type) {
@@ -347,6 +348,53 @@ void serialize_entity(std::string& out, const CadEntity& ent, const std::string&
                 out.push_back('\n');
             }
             out.append(in2).append("]");
+            if (!ent.hatch().curve_loops.empty()) {
+                out.append(",\n").append(in2).append("\"curve_loops\": [\n");
+                for (std::size_t i = 0; i < ent.hatch().curve_loops.size(); ++i) {
+                    const CurveRegion& shape = ent.hatch().curve_loops[i];
+                    out.append(in2).append("  {\n");
+                    out.append(in2).append("    \"outer\": [");
+                    for (std::size_t j = 0; j < shape.outer.vertices.size(); ++j) {
+                        write_point(out, shape.outer.vertices[j]);
+                        if (j + 1 < shape.outer.vertices.size()) out.append(", ");
+                    }
+                    out.append("],\n");
+                    out.append(in2).append("    \"outer_bulges\": [");
+                    for (std::size_t j = 0; j < shape.outer.bulges.size(); ++j) {
+                        write_double(out, shape.outer.bulges[j]);
+                        if (j + 1 < shape.outer.bulges.size()) out.append(", ");
+                    }
+                    out.append("],\n");
+                    out.append(in2).append("    \"holes\": [\n");
+                    for (std::size_t j = 0; j < shape.holes.size(); ++j) {
+                        out.append(in2).append("      [");
+                        for (std::size_t k = 0; k < shape.holes[j].vertices.size(); ++k) {
+                            write_point(out, shape.holes[j].vertices[k]);
+                            if (k + 1 < shape.holes[j].vertices.size()) out.append(", ");
+                        }
+                        out.append("]");
+                        if (j + 1 < shape.holes.size()) out.push_back(',');
+                        out.push_back('\n');
+                    }
+                    out.append(in2).append("    ],\n");
+                    out.append(in2).append("    \"hole_bulges\": [\n");
+                    for (std::size_t j = 0; j < shape.holes.size(); ++j) {
+                        out.append(in2).append("      [");
+                        for (std::size_t k = 0; k < shape.holes[j].bulges.size(); ++k) {
+                            write_double(out, shape.holes[j].bulges[k]);
+                            if (k + 1 < shape.holes[j].bulges.size()) out.append(", ");
+                        }
+                        out.append("]");
+                        if (j + 1 < shape.holes.size()) out.push_back(',');
+                        out.push_back('\n');
+                    }
+                    out.append(in2).append("    ]\n");
+                    out.append(in2).append("  }");
+                    if (i + 1 < ent.hatch().curve_loops.size()) out.push_back(',');
+                    out.push_back('\n');
+                }
+                out.append(in2).append("]");
+            }
             break;
         }
     }
@@ -357,7 +405,7 @@ void serialize_entity(std::string& out, const CadEntity& ent, const std::string&
     out.append(indent).append("}");
 }
 
-bool deserialize_entity(const JsonValue& val, CadEntity& ent, FieldError& err) {
+bool deserialize_entity(const JsonValue& val, CadEntity& ent, FieldError& err, bool allow_curve_loops) {
     // A record that is not an object leaves err.key null: the record itself
     // is invalid, not one of its fields.
     if (!val.is_object()) return false;
@@ -604,6 +652,62 @@ bool deserialize_entity(const JsonValue& val, CadEntity& ent, FieldError& err) {
                         }
                     }
                     ent.hatch().boundary_loops.push_back(std::move(poly));
+                }
+                err.sub = nullptr;
+            }
+
+            const JsonValue* curves_val = val.find("curve_loops");
+            if (curves_val != nullptr) {
+                if (!allow_curve_loops) {
+                    err.key = "curve_loops";
+                    err.unknown_key = true;
+                    return false;
+                }
+                if (!curves_val->is_array()) {
+                    return fail_field(err, "curve_loops", "array");
+                }
+                std::size_t loop_index = 0;
+                for (const auto& lv : curves_val->arr_value()) {
+                    err.sub = "curve loop";
+                    err.sub_index = loop_index++;
+                    if (!lv.is_object() || !known_keys(lv, kHatchCurveLoopKeys, {}, err)) return false;
+                    CurveRegion shape;
+                    if (!parse_point_array(lv.get("outer"), shape.outer.vertices)) {
+                        return fail_field(err, "outer", "array of points");
+                    }
+                    if (lv.has("outer_bulges") && !parse_double_array(lv.get("outer_bulges"), shape.outer.bulges)) {
+                        return fail_field(err, "outer_bulges", "array of numbers");
+                    }
+                    const JsonValue* holes_val = lv.find("holes");
+                    if (holes_val != nullptr && !holes_val->is_array()) {
+                        return fail_field(err, "holes", "array");
+                    }
+                    const JsonValue* hole_bulges_val = lv.find("hole_bulges");
+                    if (hole_bulges_val != nullptr && !hole_bulges_val->is_array()) {
+                        return fail_field(err, "hole_bulges", "array");
+                    }
+                    if (holes_val != nullptr) {
+                        std::size_t hole_index = 0;
+                        for (const auto& hv : holes_val->arr_value()) {
+                            BulgeRing hole;
+                            if (!parse_point_array(hv, hole.vertices)) {
+                                return fail_field(err, "holes", "array of point arrays");
+                            }
+                            if (hole_bulges_val != nullptr) {
+                                if (hole_index >= hole_bulges_val->arr_value().size() ||
+                                    !parse_double_array(hole_bulges_val->arr_value()[hole_index], hole.bulges)) {
+                                    return fail_field(err, "hole_bulges", "array of number arrays");
+                                }
+                            }
+                            shape.holes.push_back(std::move(hole));
+                            ++hole_index;
+                        }
+                    }
+                    if (hole_bulges_val != nullptr &&
+                        hole_bulges_val->arr_value().size() != shape.holes.size()) {
+                        return fail_field(err, "hole_bulges", "one bulge array per hole");
+                    }
+                    ent.hatch().curve_loops.push_back(std::move(shape));
                 }
                 err.sub = nullptr;
             }

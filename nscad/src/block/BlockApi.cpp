@@ -22,6 +22,7 @@
 #include "internal/ascii_utils.hpp"
 #include "internal/attribute_ids.hpp"
 #include "internal/name_checks.hpp"
+#include "internal/hatch_curve.hpp"
 #include "internal/refint.hpp"
 #include "internal/reserve.hpp"
 #include "internal/semantic_check.hpp"
@@ -215,7 +216,14 @@ bool CadDatabase::add_block(CadBlock block) {
         return false;
     }
     // Sub-entities follow the same per-type validation as add_entity.
-    for (const auto& sub : block.entities) {
+    for (auto& sub : block.entities) {
+        if (sub.type() == EntityType::Hatch) {
+            if (const KernelError curve_err = detail::prepare_hatch_curve_view(sub.hatch());
+                curve_err != KernelError::None) {
+                last_error_ = curve_err;
+                return false;
+            }
+        }
         if (!valid_entity(sub, false)) {
             return false;
         }

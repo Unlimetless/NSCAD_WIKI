@@ -11,10 +11,14 @@
 // rings_meet keeps the hatch distance_to_segment rule. HoleValidation
 // uses coincident + overlap + intersect_segments. Both already share
 // sweep_cross_pairs for candidate generation.
+//
+// When any boundary has an arc, f also stores the exact line+arc
+// rings in curve_loops. A straight hatch leaves curve_loops empty.
 #include "nscad/entities.hpp"
 #include "nscad/geometry.hpp"
 #include "nscad/precision.hpp"
 #include "nscad/polygon_boolean.hpp"
+#include "internal/hatch_curve.hpp"
 #include "internal/refint.hpp"
 #include "internal/segment_sweep.hpp"
 #include "internal/work_budget.hpp"
@@ -87,21 +91,25 @@ KernelError hatch_fail() noexcept {
                              : KernelError::SelfIntersectingPolygon;
 }
 
-} // namespace
-
-KernelError hatch_loops(const std::vector<const CadEntity*>& boundaries, std::vector<PolygonWithHoles>& loops) {
-    const bool nested = current_budget() != nullptr;
-    WorkBudget local;
-    BudgetScope scope(nested ? *current_budget() : local);
+KernelError build_hatch_loops(const std::vector<const CadEntity*>& boundaries,
+                              std::vector<PolygonWithHoles>& loops,
+                              std::vector<CurveRegion>& curves) {
     const std::size_t n = boundaries.size();
     std::vector<Polygon2D> rings;
+    std::vector<BulgeRing> curve_rings;
     rings.reserve(n);
+    curve_rings.reserve(n);
     for (const CadEntity* b : boundaries) {
         if (b == nullptr || !is_hatch_boundary(*b)) return KernelError::InvalidEntityProperty;
         rings.emplace_back(Geometry::tessellate_polyline(b->points(), b->bulges(), true));
         if (const KernelError err = rings.back().validate(); err != KernelError::None) return err;
         if (const KernelError err = detail::hatch_loop_vertex_cap_error(rings.back()); err != KernelError::None) return err;
         if (!rings.back().is_simple()) return hatch_fail();
+        BulgeRing curve;
+        curve.vertices = b->points();
+        curve.bulges = b->bulges();
+        pad_ring_bulges(curve);
+        curve_rings.push_back(std::move(curve));
     }
     for (std::size_t i = 0; i < n; ++i) {
         for (std::size_t j = i + 1; j < n; ++j) {
@@ -126,38 +134,79 @@ KernelError hatch_loops(const std::vector<const CadEntity*>& boundaries, std::ve
         }
     }
     std::vector<PolygonWithHoles> built;
+    std::vector<CurveRegion> built_curves;
+    bool any_arc = false;
     for (const bool hole : {false, true}) {
         for (std::size_t i = 0; i < n; ++i) {
             if ((depth[i] % 2 == 1) != hole) continue;
+            const bool flip_ccw = rings[i].signed_area() < -policy::MIN_LEN_SQ;
             rings[i].ensure_ccw();
+            if (flip_ccw) {
+                reverse_bulge_ring(curve_rings[i]);
+            }
+            if (ring_has_arc(curve_rings[i])) {
+                any_arc = true;
+            }
             if (!hole) {
                 slot[i] = built.size();
                 built.emplace_back().outer = std::move(rings[i]);
+                built_curves.emplace_back().outer = std::move(curve_rings[i]);
                 continue;
             }
             std::reverse(rings[i].vertices.begin(), rings[i].vertices.end());
+            reverse_bulge_ring(curve_rings[i]);
             built[slot[parent[i]]].holes.push_back(std::move(rings[i]));
+            built_curves[slot[parent[i]]].holes.push_back(std::move(curve_rings[i]));
         }
     }
     loops = std::move(built);
+    curves = any_arc ? std::move(built_curves) : std::vector<CurveRegion>{};
     return KernelError::None;
 }
 
-KernelError settle_hatch_loops(const std::vector<const CadEntity*>& boundaries, std::vector<PolygonWithHoles>& loops) {
+} // namespace
+
+KernelError hatch_loops(const std::vector<const CadEntity*>& boundaries, std::vector<PolygonWithHoles>& loops) {
+    const bool nested = current_budget() != nullptr;
+    WorkBudget local;
+    BudgetScope scope(nested ? *current_budget() : local);
+    std::vector<CurveRegion> curves;
+    return build_hatch_loops(boundaries, loops, curves);
+}
+
+KernelError hatch_rebuild(const std::vector<const CadEntity*>& boundaries, HatchKernel& hk) {
+    const bool nested = current_budget() != nullptr;
+    WorkBudget local;
+    BudgetScope scope(nested ? *current_budget() : local);
+    std::vector<PolygonWithHoles> loops;
+    std::vector<CurveRegion> curves;
+    if (const KernelError err = build_hatch_loops(boundaries, loops, curves); err != KernelError::None) {
+        return err;
+    }
+    hk.boundary_loops = std::move(loops);
+    hk.curve_loops = std::move(curves);
+    return KernelError::None;
+}
+
+KernelError settle_hatch_loops(const std::vector<const CadEntity*>& boundaries, HatchKernel& hk) {
     const bool nested = current_budget() != nullptr;
     WorkBudget local;
     BudgetScope scope(nested ? *current_budget() : local);
     std::vector<PolygonWithHoles> want;
-    if (const KernelError err = hatch_loops(boundaries, want); err != KernelError::None) return err;
+    std::vector<CurveRegion> curves;
+    if (const KernelError err = build_hatch_loops(boundaries, want, curves); err != KernelError::None) {
+        return err;
+    }
     const auto same_hole = [](const Polygon2D& g, const Polygon2D& w) { return same_ring(g, w, true); };
     const auto same_shape = [&same_hole](const PolygonWithHoles& g, const PolygonWithHoles& w) {
         return same_ring(g.outer, w.outer, false) && matched(g.holes, w.holes, same_hole);
     };
-    if (!loops.empty() && !matched(loops, want, same_shape)) {
+    if (!hk.boundary_loops.empty() && !matched(hk.boundary_loops, want, same_shape)) {
         return budget_exceeded() ? KernelError::WorkBudgetExceeded
                                  : KernelError::InvalidEntityProperty;
     }
-    loops = std::move(want);
+    hk.boundary_loops = std::move(want);
+    hk.curve_loops = std::move(curves);
     return KernelError::None;
 }
 

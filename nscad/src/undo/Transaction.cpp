@@ -55,6 +55,14 @@ std::size_t entity_bytes(const CadEntity& e) noexcept {
                     b += sizeof(Polygon2D) + polygon_bytes(hole);
                 }
             }
+            for (const auto& loop : h.curve_loops) {
+                b += sizeof(CurveRegion) + loop.outer.vertices.size() * sizeof(Point2D) +
+                     loop.outer.bulges.size() * sizeof(double);
+                for (const auto& hole : loop.holes) {
+                    b += sizeof(BulgeRing) + hole.vertices.size() * sizeof(Point2D) +
+                         hole.bulges.size() * sizeof(double);
+                }
+            }
             break;
         }
         default:

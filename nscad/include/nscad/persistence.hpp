@@ -47,14 +47,16 @@ enum class PersistenceError : uint8_t {
 // VersionMismatch (no silent best-effort loading of unknown schemas).
 // 0.7.0: numbers are written in the shortest round-trip form, tiny
 // values are no longer clipped to zero and non-finite values are refused.
-// A 0.6.0, 0.7.0, 0.8.0 or 0.9.0 file is upgraded to 0.10.0 on its next save.
-// 0.8.0, 0.9.0 and 0.10.0 write "constraints". A 0.6.0 or 0.7.0 file has no
-// constraints (the key in it is refused). 0.9.0 and 0.10.0 write "fields" on
+// A 0.6.0, 0.7.0, 0.8.0, 0.9.0 or 0.10.0 file is upgraded to 0.11.0 on its next save.
+// 0.8.0, 0.9.0, 0.10.0 and 0.11.0 write "constraints". A 0.6.0 or 0.7.0 file has no
+// constraints (the key in it is refused). 0.9.0, 0.10.0 and 0.11.0 write "fields" on
 // every entity and every block. A 0.6.0, 0.7.0 or 0.8.0 file has no fields
-// (the key in it is refused). 0.10.0 writes "next_attribute_def_id" on every
+// (the key in it is refused). 0.10.0 and 0.11.0 write "next_attribute_def_id" on every
 // block. A 0.6.0, 0.7.0, 0.8.0 or 0.9.0 file has no such key (the key in it
 // is refused); the reader derives the high-water as one past the highest
-// attribute definition id in that block.
+// attribute definition id in that block. 0.11.0 writes optional hatch
+// "curve_loops" when a boundary has an arc. A 0.10.0 or older file has no
+// such key (the key in it is refused).
 // The reader refuses every key the writer never writes (the key
 // lists in src/format/Persistence.cpp, src/format/PersistenceEntity.cpp and
 // src/format/AttributePersistence.cpp); the lists also hold the older spellings
@@ -63,10 +65,10 @@ enum class PersistenceError : uint8_t {
 // new key, so a file that has it is of a newer schema and must say so;
 // those readers then report VersionMismatch instead of a corrupt record.
 // A key stays in its list while any accepted version can contain it.
-inline constexpr const char* NSCAD_FORMAT_VERSION = "0.10.0";
-inline constexpr const char* NSCAD_FORMAT_VERSION_PREVIOUS = "0.9.0";
+inline constexpr const char* NSCAD_FORMAT_VERSION = "0.11.0";
+inline constexpr const char* NSCAD_FORMAT_VERSION_PREVIOUS = "0.10.0";
 inline constexpr const char* NSCAD_FORMAT_VERSIONS_ACCEPTED[] = {
-    "0.10.0", "0.9.0", "0.8.0", "0.7.0", "0.6.0"};
+    "0.11.0", "0.10.0", "0.9.0", "0.8.0", "0.7.0", "0.6.0"};
 
 struct PersistenceResult {
     bool ok{true};

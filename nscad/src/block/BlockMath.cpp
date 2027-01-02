@@ -8,6 +8,7 @@
 #include "internal/angle_reduce.hpp"
 #include "internal/block_resolve.hpp"
 #include "internal/hatch_angle.hpp"
+#include "internal/hatch_curve.hpp"
 #include "internal/text_angle.hpp"
 #include <algorithm>
 #include <cmath>
@@ -256,6 +257,19 @@ CadEntity transform_entity(const CadEntity& sub, const Transform2D& m) {
                     for (auto& pt : hole.vertices) {
                         pt = m.transform(pt);
                     }
+                }
+            }
+            if (!out.hatch().curve_loops.empty()) {
+                if (uniform_linear(m)) {
+                    transform_curve_loops(out.hatch().curve_loops, m, det < 0.0);
+                    if (sync_hatch_boundary_view(out.hatch()) != KernelError::None) {
+                        out.hatch().curve_loops.clear();
+                    }
+                } else {
+                    // Non-uniform scale turns an arc into an ellipse.
+                    // Keep the affine tessellation and drop the bulge record
+                    // so the two fields cannot disagree.
+                    out.hatch().curve_loops.clear();
                 }
             }
             out.hatch().angle_rad = transformed_hatch_angle(sub.hatch(), m, rot);

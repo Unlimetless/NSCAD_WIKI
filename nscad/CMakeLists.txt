@@ -687,6 +687,7 @@ if(NSCAD_BUILD_TESTS)
         tests/test_determinism_audit.cpp
         tests/internal/exact_predicates.cpp
         tests/geometry/a43_hygiene_locks.cpp
+        tests/geometry/a4e1_hatch_curve_locks.cpp
     )
 
     add_executable(kernel_tests

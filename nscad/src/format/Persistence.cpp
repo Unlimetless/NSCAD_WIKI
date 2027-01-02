@@ -10,6 +10,7 @@
 #include "internal/attribute_persistence.hpp"
 #include "internal/attribute_ids.hpp"
 #include "internal/layer_rules.hpp"
+#include "internal/hatch_curve.hpp"
 #include "internal/refint.hpp"
 #include "internal/semantic_check.hpp"
 #include "internal/semantic_persistence.hpp"
@@ -329,6 +330,11 @@ bool format_writes_fields(const std::string& ver) {
 // Older accepted versions derive it and refuse the key.
 bool format_writes_attdef_high_water(const std::string& ver) {
     return format_writes_fields(ver) && ver != "0.9.0";
+}
+
+// 0.11.0 and every later accepted version may write hatch curve_loops.
+bool format_writes_curve_loops(const std::string& ver) {
+    return ver == "0.11.0";
 }
 
 // One past the highest attribute definition id, never below 1, and
@@ -760,13 +766,18 @@ PersistenceResult deserialize_database(CadDatabase& db, std::string_view json) {
                     const std::size_t entity = entity_index++;
                     CadEntity bent;
                     FieldError bfe;
-                    if (!deserialize_entity(bev, bent, bfe)) {
+                    if (!deserialize_entity(bev, bent, bfe, format_writes_curve_loops(ver))) {
                         return PersistenceResult{false, PersistenceError::CorruptBlock,
                             field_error_message(record, entity, bfe)};
                     }
                     if (!detail::read_semantic_fields(bev, bent.fields, bfe, format_writes_fields(ver))) {
                         return PersistenceResult{false, PersistenceError::CorruptBlock,
                             field_error_message(record, entity, bfe)};
+                    }
+                    if (bent.type() == EntityType::Hatch &&
+                        detail::prepare_hatch_curve_view(bent.hatch()) != KernelError::None) {
+                        return PersistenceResult{false, PersistenceError::CorruptBlock,
+                            "Block entity failed validation"};
                     }
                     // false: a nested Insert is checked after all blocks
                     // are read (below).
@@ -876,13 +887,18 @@ PersistenceResult deserialize_database(CadDatabase& db, std::string_view json) {
             const std::size_t index = entity_index++;
             CadEntity ent;
             FieldError fe;
-            if (!deserialize_entity(ev, ent, fe)) {
+            if (!deserialize_entity(ev, ent, fe, format_writes_curve_loops(ver))) {
                 return PersistenceResult{false, PersistenceError::CorruptEntity,
                     field_error_message("Entity", index, fe)};
             }
             if (!detail::read_semantic_fields(ev, ent.fields, fe, format_writes_fields(ver))) {
                 return PersistenceResult{false, PersistenceError::CorruptEntity,
                     field_error_message("Entity", index, fe)};
+            }
+            if (ent.type() == EntityType::Hatch &&
+                detail::prepare_hatch_curve_view(ent.hatch()) != KernelError::None) {
+                return PersistenceResult{false, PersistenceError::CorruptEntity,
+                    "Entity failed validation"};
             }
             // Entity id 0 is reserved: silently dropping the
             // record made the load look successful while losing data.

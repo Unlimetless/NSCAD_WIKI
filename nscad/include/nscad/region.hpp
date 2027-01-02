@@ -14,6 +14,21 @@
 
 namespace nscad::kernel {
 
+/// Closed line+arc ring. bulges is empty (every edge a chord) or one
+/// value per vertex. A 2-vertex ring is valid only when at least one
+/// edge is an arc.
+struct BulgeRing {
+    std::vector<Point2D> vertices;
+    std::vector<double> bulges;
+};
+
+/// Exact line+arc region: one outer BulgeRing plus 0..N hole rings.
+/// Region stays the tessellated Polygon2D view of the same shape.
+struct CurveRegion {
+    BulgeRing outer;
+    std::vector<BulgeRing> holes;
+};
+
 /// Planar region: one outer boundary plus 0..N interior holes.
 struct Region {
     Polygon2D outer{};

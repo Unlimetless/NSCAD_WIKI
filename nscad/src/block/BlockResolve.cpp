@@ -37,6 +37,10 @@ std::size_t resolve_cost(const CadEntity& e) noexcept {
             v += loop.outer.vertices.size();
             for (const auto& hole : loop.holes) v += hole.vertices.size();
         }
+        for (const auto& loop : hatch->curve_loops) {
+            v += loop.outer.vertices.size();
+            for (const auto& hole : loop.holes) v += hole.vertices.size();
+        }
     }
     return v > 0 ? v : 1;
 }

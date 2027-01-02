@@ -12,6 +12,7 @@
 #include "internal/ascii_utils.hpp"
 #include "internal/layer_rules.hpp"
 #include "internal/name_checks.hpp"
+#include "internal/hatch_curve.hpp"
 #include "internal/refint.hpp"
 #include "internal/reserve.hpp"
 #include "internal/semantic_check.hpp"
@@ -698,8 +699,23 @@ KernelError CadDatabase::entity_error(const CadEntity& entity, bool blocks_must_
                 (entity.hatch().flags & ~(HATCH_SOLID | HATCH_ASSOCIATIVE | HATCH_DOUBLE)) != 0u) {
                 return KernelError::InvalidEntityProperty;
             }
-            if (entity.hatch().boundary_loops.empty() && entity.hatch().boundary_ids.empty()) {
+            if (entity.hatch().boundary_loops.empty() && entity.hatch().boundary_ids.empty() &&
+                entity.hatch().curve_loops.empty()) {
                 return KernelError::InvalidCoordinates;
+            }
+            for (const auto& shape : entity.hatch().curve_loops) {
+                e = detail::curve_region_error(shape);
+                if (e != KernelError::None) return e;
+                PolygonWithHoles tess;
+                if (!detail::tessellate_curve_region(shape, tess)) {
+                    return KernelError::DegeneratePolygon;
+                }
+                e = hatch_loop_error(tess.outer);
+                if (e != KernelError::None) return e;
+                for (const auto& hole : tess.holes) {
+                    e = hatch_loop_error(hole);
+                    if (e != KernelError::None) return e;
+                }
             }
             for (const auto& shape : entity.hatch().boundary_loops) {
                 if (shape.outer.vertices.size() < 3) {

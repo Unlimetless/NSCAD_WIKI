@@ -73,6 +73,12 @@ struct HatchKernel {
     // repeated vertex, a closing duplicate) are ignored and kept as stored.
     std::vector<PolygonWithHoles> boundary_loops;
 
+    // Optional exact line+arc loops (CurveRegion lives in region.hpp).
+    // Empty on a straight hatch, so the stored record and the .nscad
+    // writer stay bit-identical to a chord hatch. When non-empty, this
+    // is the lossless source and boundary_loops is its tessellation view.
+    std::vector<CurveRegion> curve_loops;
+
     // Optional -- present iff associative (boundary tracked in DB, empty if baked/non-associative)
     // In model space each id names a live entity.
     // That entity is a closed polyline (3 or more vertices); no id repeats.

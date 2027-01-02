@@ -164,7 +164,7 @@ TEST_CASE(Persistence_Version_AcceptsCurrentAndPrevious) {
 }
 
 TEST_CASE(Persistence_Version_RejectsOthers) {
-    const char* const rejected[] = {"0.5.0", "0.11.0", "0.7", "0.7.0 ", ""};
+    const char* const rejected[] = {"0.5.0", "0.12.0", "0.7", "0.7.0 ", ""};
     for (const char* const version : rejected) {
         CadDatabase db;
         const auto res = deserialize_database(db, minimal_document_with_version(version));
