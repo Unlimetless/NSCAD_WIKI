@@ -7,6 +7,7 @@
 #include "nscad/precision.hpp"
 #include "internal/angle_reduce.hpp"
 #include "internal/block_resolve.hpp"
+#include "internal/hatch_angle.hpp"
 #include "internal/text_angle.hpp"
 #include <algorithm>
 #include <cmath>
@@ -257,7 +258,7 @@ CadEntity transform_entity(const CadEntity& sub, const Transform2D& m) {
                     }
                 }
             }
-            out.hatch().angle_rad = Geometry::normalize_angle(sub.hatch().angle_rad + rot);
+            out.hatch().angle_rad = transformed_hatch_angle(sub.hatch(), m, rot);
             out.hatch().scale *= sv.s1;
             break;
         }

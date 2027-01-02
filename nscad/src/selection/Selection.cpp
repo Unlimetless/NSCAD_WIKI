@@ -5,6 +5,7 @@
 #include "nscad/math.hpp"
 #include "nscad/precision.hpp"
 #include "nscad/transform2d.hpp"
+#include "internal/hatch_angle.hpp"
 #include "internal/refint.hpp"
 #include "internal/text_angle.hpp"
 #include <algorithm>
@@ -683,7 +684,7 @@ std::size_t CadDatabase::transform_selection(const Transform2D& xform) {
             last_error_ = err;
             return 0;
         }
-        next.hatch().angle_rad = Geometry::normalize_angle(ent->hatch().angle_rad + rot);
+        next.hatch().angle_rad = detail::transformed_hatch_angle(ent->hatch(), xform, rot);
         next.hatch().scale *= linear;
         if (!geometry_in_range(next)) {
             last_error_ = KernelError::CoordinateOutOfRange;

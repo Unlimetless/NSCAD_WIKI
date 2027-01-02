@@ -506,6 +506,7 @@ if(NSCAD_BUILD_TESTS)
         tests/geometry/grip_points_stretch.cpp
         tests/geometry/entity_bounds.cpp
         tests/geometry/hatch_pattern_fill.cpp
+        tests/geometry/hatch_mirror_angle.cpp
         tests/geometry/selection_set_transforms.cpp
         tests/geometry/selection_insert_contract.cpp
         tests/edit/edit_trim.cpp
