@@ -1,5 +1,6 @@
 #include "test_framework.h"
 #include "kernel.h"
+#include "internal/work_budget.hpp"
 #include <cmath>
 #include <limits>
 
@@ -175,5 +176,44 @@ TEST_CASE(PolygonBoolean_DifferenceRetainsHole) {
     ASSERT_EQ(res.shapes.size(), std::size_t{1});
     ASSERT_EQ(res.shapes[0].holes.size(), std::size_t{1});
     ASSERT_NEAR(res.total_shape_area(), 300.0, 1e-6);
+    return true;
+}
+
+TEST_CASE(PolygonBoolean_DifferenceNearbySubjectVerticesKeepsArea) {
+    // Two subject vertices 5e-7 apart cluster. Difference must keep the
+    // subject representative, so the 5 x 1 result stays area 5 with the
+    // corner at (5, 0). A vertex-indexed regroup flag returns a shifted
+    // corner and area 4.99999875.
+    std::vector<Point2D> subject = {
+        {0.0, 0.0}, {5.0 - 5.0e-7, 0.0}, {5.0, 0.0}, {5.0, 1.0}, {0.0, 1.0}};
+    std::vector<Point2D> clip = {
+        {5.0 + 9.0e-7, 5.0e-7}, {6.0, -0.5}, {6.0, 1.5}, {5.0 + 9.0e-7, 0.5}};
+
+    const auto res = polygon_boolean(subject, clip, PolygonBoolOp::Difference);
+    ASSERT_EQ(res.error, KernelError::None);
+    ASSERT_EQ(res.shapes.size(), std::size_t{1});
+    ASSERT_EQ(res.shapes[0].outer.size(), std::size_t{4});
+    ASSERT_TRUE(res.shapes[0].outer[0].exact_equal(Point2D{0.0, 0.0}));
+    ASSERT_TRUE(res.shapes[0].outer[1].exact_equal(Point2D{5.0, 0.0}));
+    ASSERT_TRUE(res.shapes[0].outer[2].exact_equal(Point2D{5.0, 1.0}));
+    ASSERT_TRUE(res.shapes[0].outer[3].exact_equal(Point2D{0.0, 1.0}));
+    ASSERT_TRUE((Point2D{res.total_shape_area(), 0.0}.exact_equal(Point2D{5.0, 0.0})));
+    return true;
+}
+
+TEST_CASE(PolygonBoolean_DifferenceTightBudgetIsWorkBudgetExceeded) {
+    std::vector<Point2D> outer = {{0.0, 0.0}, {20.0, 0.0}, {20.0, 20.0}, {0.0, 20.0}};
+    std::vector<Point2D> inner = {{5.0, 5.0}, {15.0, 5.0}, {15.0, 15.0}, {5.0, 15.0}};
+
+    detail::WorkBudget tight{0, 136, false};
+    PolyBoolResult over;
+    {
+        detail::BudgetScope scope(tight);
+        over = polygon_boolean(outer, inner, PolygonBoolOp::Difference);
+    }
+    ASSERT_TRUE(over.empty());
+    ASSERT_EQ(over.error, KernelError::WorkBudgetExceeded);
+    ASSERT_EQ(tight.used, std::size_t{136});
+    ASSERT_TRUE(tight.exceeded);
     return true;
 }

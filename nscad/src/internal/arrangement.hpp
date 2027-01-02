@@ -1,0 +1,94 @@
+// NSCAD 2D CAD Kernel - INTERNAL N-ring planar arrangement.
+// One owner of clustering, snap, crossings, winding, tracing, thin-part
+// cuts, and loop nesting. Material selection stays in the public shells.
+#pragma once
+
+#include "nscad/geometry.hpp"
+#include "nscad/polygon_boolean.hpp"
+#include "nscad/region.hpp"
+
+#include <cstddef>
+#include <utility>
+#include <vector>
+
+namespace nscad::kernel::arrangement {
+
+enum class Kind { Boolean, Region, Offset };
+
+struct Policy {
+    Kind kind = Kind::Region;
+    bool subject_first = false;
+    bool keep_near_crossings = false;
+    bool split_first_cluster = false;
+    bool no_snap_onto_first = false;
+    bool stay_parallel = false;
+    bool axis_straighten = false;
+    bool skip_zero_edges = false;
+    bool second_edge_snap = false;
+};
+
+struct Graph {
+    std::vector<Point2D> nodes;
+    std::vector<std::pair<std::size_t, std::size_t>> edges;
+    std::vector<std::vector<Point2D>> arranged;
+    KernelError error{KernelError::None};
+};
+
+struct Half {
+    std::size_t from = 0;
+    std::size_t to = 0;
+    std::size_t twin = 0;
+    std::size_t next = 0;
+    bool used = false;
+};
+
+// Builds one arrangement of the given rings. Opens a nested-or-local
+// BudgetScope. On budget overflow, error is WorkBudgetExceeded and the
+// graph is empty.
+[[nodiscard]] Graph build(const std::vector<std::vector<Point2D>>& rings, const Policy& policy);
+
+[[nodiscard]] bool ray_crosses(const Point2D& pt, Point2D a, Point2D b) noexcept;
+
+[[nodiscard]] int winding_on_ray(const Point2D& pt, const std::vector<Point2D>& ring, bool rotated,
+                                 const Point2D& skip_from, const Point2D& skip_to) noexcept;
+
+[[nodiscard]] int ring_dir_on_segment(const std::vector<Point2D>& ring, const Point2D& from,
+                                      const Point2D& to) noexcept;
+
+struct Sides {
+    bool left = false;
+    bool right = false;
+};
+
+[[nodiscard]] Sides ring_sides(const std::vector<Point2D>& ring, const Point2D& from,
+                               const Point2D& to) noexcept;
+
+[[nodiscard]] bool build_halves(const Graph& g, std::vector<Half>& halves);
+
+[[nodiscard]] bool trace_selected_loops(const Graph& g, const std::vector<Half>& halves,
+                                        const std::vector<char>& keep,
+                                        std::vector<std::vector<Point2D>>& loops,
+                                        KernelError& error);
+
+void split_repeated_nodes(std::vector<std::size_t> cycle,
+                          std::vector<std::vector<std::size_t>>& out);
+
+[[nodiscard]] std::vector<Region> nest_loops(std::vector<std::vector<Point2D>> loops,
+                                             KernelError& error);
+
+void cut_thin_parts(std::vector<Point2D>& loop);
+
+// Two-ring boolean: arrangement, selection, gap close, and trace.
+[[nodiscard]] PolyBoolResult polygon_boolean_arranged(const std::vector<Point2D>& subject,
+                                                      const std::vector<Point2D>& clip,
+                                                      PolygonBoolOp op);
+
+[[nodiscard]] bool ring_self_intersects(const std::vector<Point2D>& poly) noexcept;
+
+[[nodiscard]] bool segments_apart(const Point2D& a1, const Point2D& a2, const Point2D& b1,
+                                  const Point2D& b2) noexcept;
+
+[[nodiscard]] bool proper_crossing(const Point2D& a1, const Point2D& a2, const Point2D& b1,
+                                   const Point2D& b2, Point2D& hit) noexcept;
+
+}  // namespace nscad::kernel::arrangement

@@ -282,6 +282,8 @@ set(KERNEL_SOURCES
     src/selection/SpatialIndex.cpp
     src/snap/SnapEngine.cpp
     src/boolean/PolygonBoolean.cpp
+    src/boolean/Arrangement.cpp
+    src/boolean/HoleValidation.cpp
     src/tables/StyleTables.cpp
     src/edit/Grip.cpp
     src/hatch/HatchEngine.cpp
@@ -491,6 +493,7 @@ if(NSCAD_BUILD_TESTS)
         tests/geometry/spatial_index_queries.cpp
         tests/geometry/snap_engine.cpp
         tests/geometry/boolean_basics.cpp
+        tests/geometry/same_ray_lock.cpp
         tests/geometry/region_basics.cpp
         tests/test_styles.cpp
         tests/geometry/bulge_polyline_shapes.cpp
@@ -783,6 +786,9 @@ if(NSCAD_BUILD_TESTS)
     add_test(NAME tolerance_literal_gate
              COMMAND ${CMAKE_COMMAND} -DSRC_DIR=${CMAKE_CURRENT_SOURCE_DIR}/src
                      -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/check_tolerance_literals.cmake)
+    add_test(NAME arrangement_single_owner_gate
+             COMMAND ${CMAKE_COMMAND} -DSRC_DIR=${CMAKE_CURRENT_SOURCE_DIR}/src
+                     -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/check_arrangement_single_owner.cmake)
     # The gate on its fixtures: each form must be reported, and the
     # clean file, which spells look-alikes, must pass.
     foreach(form upper_e dotted_mantissa positive_exponent large_exponent small_decimal hex_float clean)
